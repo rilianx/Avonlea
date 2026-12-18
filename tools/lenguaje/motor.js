@@ -32,6 +32,7 @@
       if (c[0] === 'cosas') return D.cosas?.inicio?.[c[1]]?.[c[2]] ?? 0;   // (cuántas hay ahí al empezar)
       if (c[0] === 'cariño') return D.quiere?.[escenario.vidas]?.[c[1] + '>' + c[2]] ?? 0;   // (cuánto se quieren al empezar: quiereDe)
       if (c[0] === 'prestado') return 0;   // (nadie le debe nada a nadie, al empezar)
+      if (c[0] === 'gusta') { const T = D.cosas?.tipos?.[c[2]], G = D.gustos?.[escenario.vidas]?.[c[1]] || []; return T && [c[2], T.es, ...(T.etiquetas || [])].some(x => x && G.includes(x)) ? 1 : 0; }   // (lo que le gusta: gustosDe)
       if (c[0] === 'rasgo') return D.rasgos?.[escenario.vidas]?.[c[1]]?.includes(c[2]) ? 1 : 0;   // (cómo es cada uno: rasgosDe)
       if (c[0] === 'manda') return D.manda?.[escenario.vidas]?.[c[1] + '>' + c[2]] ? 1 : 0;   // (quién manda a quién: mandaDe)
     }
@@ -495,7 +496,9 @@
     const manosDe = x => (D.cosas?.tipos?.[x]?.en_la_mano ? D.cosas.tipos[x].manos ?? 1 : 0);
     const llevaEnLasManos = q => Object.keys(D.cosas?.tipos || {}).filter(x => manosDe(x) && get(['cosas', q, x]) > 0);
     function noLeCaben(d){
-      for (const e of d.deja || []) { if (e.e !== 'mueve' || !manosDe(e.cosa)) continue; const a = val(e.a); if (typeof a !== 'string' || !D.personas?.[a]) continue;
+      // (lo que le llega: lo que otra le pasa —mueve— o lo que la acción le deja en las manos —ordeñar: los baldes—)
+      const llegan = [...(d.empieza || []), ...(d.deja || [])].map(e => (e.e === 'mueve' ? { cosa: e.cosa, a: val(e.a) } : e.e === 'suma' && !e.menos && e.camino?.[0] === 'cosas' && val(e.n) > 0 ? { cosa: e.camino[2], a: val(e.camino[1]) } : null)).filter(Boolean);
+      for (const e of llegan) { if (!manosDe(e.cosa)) continue; const a = e.a; if (typeof a !== 'string' || !D.personas?.[a]) continue;
         const ya = llevaEnLasManos(a); if (ya.includes(e.cosa)) continue;
         if (ya.reduce((n, x) => n + manosDe(x), 0) + manosDe(e.cosa) > 2) return { quien: a, cosa: e.cosa }; }
       return null;

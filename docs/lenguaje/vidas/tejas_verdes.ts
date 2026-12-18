@@ -22,9 +22,9 @@
 //   y siguen juntas (Ana acompaña a Diana), si lo quedaron la tarde anterior (una charla). Si una no llega —Diana,
 //   algunas mañanas, va directo—, la otra la espera
 //   hasta casi las ocho y va sola; si Diana cambia de planes en el camino, Ana sigue sola.
-import { aceptaDe, es, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
+import { aceptaDe, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
-import { acompañar, dar_recado, devolver, esperar, guardar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
+import { acompañar, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
 import { dichas } from '../charlas/tejas_verdes.ids'
 
 // ---------------------------------------------------------------- cuándo
@@ -53,6 +53,8 @@ export const cosas = cosasDe({
   periodico: { titulo: 'el periódico de Charlottetown', es: 'libro', de: 'matthew' },
   cuentos: { titulo: 'un libro de cuentos', es: 'libro', en_la_mano: true },
   ivanhoe: { titulo: '«Ivanhoe»', es: 'libro', en_la_mano: true },
+  // (las flores del borde de la huerta: Ana las junta y las regala; en un florero de la cocina, duran un día)
+  flores: { titulo: 'un ramo de flores', en_la_mano: true, etiquetas: ['flores', 'adorno'] },
   gallinas: { titulo: 'gallinas', icono: '🐔' },
   // (la vaca que se escapa: la cerca se va soltando; con tres tablas sueltas, una vaca puede salirse a la huerta)
   tablas_sueltas: { titulo: 'tablas sueltas en la cerca' },
@@ -64,7 +66,7 @@ export const cosas = cosasDe({
   granero: { lena: 10 },
   gallinero: { gallinas: 8 },
   corral: { vacas: 3, tablas_sueltas: 1 },
-  huerta: { lechugas: 12 },
+  huerta: { lechugas: 12, flores: 3 },
   cuesta_del_huerto: { pan: 6, mantequilla: 3, cuentos: 1, ivanhoe: 1 },
   pieza: { la_dama_de_shalott: 1, ben_hur: 1 },
 })
@@ -126,6 +128,8 @@ export const se_quieren = quiereDe({
 export const manda = mandaDe({ 'marilla>ana': true })
 // (cómo es cada uno: Ana, sensible —un reto le duele, y pide perdón enseguida—; Marilla, severa —reta si no se hizo lo
 // que pidió—; Matthew, tímido y generoso; Diana, generosa y leal —perdona fácil—)
+// (lo que le gusta a cada uno: a Matthew, las flores —y lo que haga Ana—; a Marilla, lo útil, no los adornos)
+export const gustos = gustosDe({ ana: ['flores', 'libro'], matthew: ['flores'], marilla: ['util'], diana: ['flores', 'libro'] })
 export const rasgos = rasgosDe({ ana: ['sensible', 'imaginativo'], marilla: ['severo'], matthew: ['timido', 'generoso'], diana: ['generoso', 'leal'] })
 // (dónde empieza cada uno: donde duerme; la calesa, en el corral)
 export const inicio = inicioDe({ ana: 'pieza', marilla: 'pieza_marilla', matthew: 'pieza_matthew', diana: 'cuesta_del_huerto', calesa: 'corral' })
@@ -136,6 +140,8 @@ export const pasa_solo = procesos(
     deja: [en('corral').vacas.suma(-1), en('huerta').vaca_suelta.suma(1), hechos.la_vaca_se_salio.deja] },
   { hora: 16, titulo: 'la vaca suelta se come las lechugas de la huerta', se_nota: true, si: en('huerta').vaca_suelta.gt(0), deja: [en('huerta').lechugas.suma(-6), hechos.la_vaca_se_comio_la_huerta.deja] },
   { hora: 19.5, titulo: 'la vaca vuelve sola al corral, al atardecer', se_nota: true, si: en('huerta').vaca_suelta.gt(0), deja: [en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1)] },
+  { hora: 6, titulo: 'florecen las flores del borde de la huerta', si: en('huerta').flores.lt(3), deja: [en('huerta').flores.suma(1)] },
+  { hora: 5, titulo: 'se marchitan las flores del florero', si: en('cocina').flores.gt(0), deja: [en('cocina').flores.vale(0)] },
   { hora: 6, titulo: 'crecen las lechugas', si: en('huerta').lechugas.lt(12), deja: [en('huerta').lechugas.suma(2)] },
   { hora: 6, titulo: 'las gallinas ponen', deja: [si(en('gallinero').huevos.lt(12), en('gallinero').huevos.suma(6))] },
   { hora: 21, titulo: 'se junta la ropa sucia del día', deja: [en('cocina').ropa_sucia.suma(3)] },
@@ -310,6 +316,7 @@ export const dia_de_marilla = receta('dia_de_marilla', (q: Persona) => ({
       { hace: planchar(q), si: y(martes, o(manana, tarde), no(hizo(q, planchar).hoy)), prioridad: 3 },
       { hace: hacer_conservas(q), si: y(tarde, no(domingo), no(hizo(q, hacer_conservas).desde('<', '3d'))), prioridad: 1, peso: 2 },
       { hace: visitar_a_la_sra_lynde(q, 'cocina'), si: y(tiempo.hora.entre(14, 16), no(domingo), no(hizo(q, visitar_a_la_sra_lynde).desde('<', '2d'))), prioridad: 1, peso: 3 },
+      { hace: guardar(q, 'flores', 1, 'cocina'), si: con(q).flores.gt(0), prioridad: 4 },   // (las flores que le regalaron: al florero de la cocina)
       { hace: descansar(q), prioridad: 0 },
     )),
   },
@@ -338,6 +345,7 @@ export const dia_de_matthew = receta('dia_de_matthew', (q: Persona) => ({
       { hace: pasear(q, 'campo'), si: y(domingo, o(manana, tarde)), prioridad: 1 },
       { hace: mirar_las_vacas(q), si: o(manana, tarde), prioridad: 1 },
       { hace: ir_a_la_iglesia(q, 'tejas_verdes'), si: y(domingo, tiempo.hora.entre(10, 10.5), no(hizo(q, ir_a_la_iglesia).hoy)), prioridad: 7 },
+      { hace: guardar(q, 'flores', 1, 'cocina'), si: con(q).flores.gt(0), prioridad: 4 },   // (las flores que le regalaron: al florero de la cocina)
       { hace: descansar(q), prioridad: 0 },
     )),
   },
@@ -378,6 +386,12 @@ export const dia_de_ana = receta('dia_de_ana', (q: Persona) => ({
       { hace: jugar_en_la_huerta(q), si: o(tarde, manana), prioridad: 1, peso: 2 },
       { hace: sonar_despierta(q), prioridad: 1, peso: 2 },
       { hace: mirar_las_vacas(q), si: o(tarde, manana), prioridad: 1 },
+      // (junta flores para regalar —una vez al día—, y se las da al primero que ve de la casa; si a alguien no le
+      // gustaron —a Marilla no le importan los adornos—, se da cuenta, y las lleva a Matthew, que sí las quiere)
+      { hace: ir_por(q, 'flores', 1, 'huerta'), si: y(o(tarde, manana), con(q).flores.lte(0), en('huerta').flores.gt(0), no(hizo(q, regalar).hoy)), prioridad: 1 },
+      { hace: regalar(q, 'matthew', 'flores', 1), si: y(ve(q, 'matthew'), con(q).flores.gt(0)), prioridad: 4 },
+      { hace: regalar(q, 'marilla', 'flores', 1), si: y(ve(q, 'marilla'), con(q).flores.gt(0), no(entre(q, 'marilla', 'no_le_gusto_el_regalo'))), prioridad: 4 },
+      { hace: ir_a_regalar(q, 'matthew', 'flores', 1), si: y(con(q).flores.gt(0), tiempo.hora.entre(7, 20)), prioridad: 2 },
       // (al volver de la escuela, va a buscar a Matthew para contarle cómo le fue: si él está en algo que importa más, no)
       // (si ve la vaca suelta: va a avisarle a Matthew, o la trae ella; o nada —a veces se le pasa—)
       { hace: ir_a_hablar_con(q, 'matthew'), si: y(vio(q, 'vaca_suelta').hoy, en('huerta').vaca_suelta.gt(0), no(vio('matthew', 'vaca_suelta').hoy), tiempo.hora.entre(7, 20)), prioridad: 4, peso: 2 },

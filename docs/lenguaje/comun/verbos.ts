@@ -2,7 +2,7 @@
 // (fijos), por búsqueda (A* sobre el estado) y por mapa (A* sobre el mapa). El primer parámetro es siempre quien lo hace.
 // Las etiquetas de los pasos son los momentos a los que se engancha una escena: el paso «playa» del paso «camino» del
 // encargo «ida» es momento(white_sands.encargo.ida, 'camino.playa', 'cumplido').
-import { busca, gestosDe, hay, ofendida_con, prestado, mapa, mueve, no, o, por_cada, por_cada_uno, primitivo, recado, receta, se_puede, y, type Campo, type Cond, type Duracion, type Llamada } from './lenguaje'
+import { busca, entre, gestosDe, hay, le_gusta, ofendida_con, prestado, quiere, si, mapa, mueve, no, o, por_cada, por_cada_uno, primitivo, recado, receta, se_puede, y, type Campo, type Cond, type Duracion, type Llamada } from './lenguaje'
 import { medio, mundo, tramo, ve, type Lugar, type Medio, type Persona, type Ruta } from './mundo'
 import { ordenar, pedir } from './actos'
 
@@ -222,6 +222,12 @@ export const acompañar = receta('acompañar', (quien: Persona, otra: Persona, h
 // a Ana; Ana se lo devuelve. Estando juntas, hasta que pasa de mano: si la otra se va antes, no se entrega
 export const prestar = primitivo('prestar', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🤲', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',
   pide: y(ve(quien, a), hay(quien, cosa).gte(n)), deja: [mueve(cosa, n, quien, a), prestado(quien, a, cosa).suma(n)] }))
+// REGALAR: le da algo, para que se lo quede; si le gusta —sus gustos: gustosDe—, la quiere un poco más. La otra lo recibe
+export const regalar = primitivo('regalar', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🎁', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',
+  pide: y(ve(quien, a), hay(quien, cosa).gte(n)), deja: [mueve(cosa, n, quien, a), si(le_gusta(a, cosa), quiere(a, quien).suma(1)), si(no(le_gusta(a, cosa)), entre(quien, a, 'no_le_gusto_el_regalo').deja)] }))
+// (y si no le gustó, quien regaló se da cuenta: entre(quien, a, 'no_le_gusto_el_regalo'))
+// (ir a regalarle algo a alguien: va a buscarla donde esté)
+export const ir_a_regalar = receta('ir_a_regalar', (quien: Persona, a: Persona, cosa: string, n: number) => ({ pasos: { va: ir_a(quien, mundo(a).lugar), da: regalar(quien, a, cosa, n) } }))
 export const devolver = primitivo('devolver', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🤲', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',
   pide: y(ve(quien, a), prestado(a, quien, cosa).gte(n), hay(quien, cosa).gte(n)), deja: [mueve(cosa, n, quien, a), prestado(a, quien, cosa).resta(n)] }))
 // RECIBIR: la otra mitad de prestar y devolver —de a dos—: quien recibe se queda, de frente, con las manos estiradas, hasta

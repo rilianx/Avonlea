@@ -338,6 +338,10 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   generoso, severo, rencoroso, orgulloso, tímido, imaginativo, leal—. Pesa en lo que elige cada vida (Marilla, severa,
   reta a Ana si no hizo el recado —`no_cumplio`—; Ana, sensible, pide perdón enseguida) y en lo que le molesta un pedido
   (`molesta_segun`, en el verbo: perdonar le cuesta menos a quien es generoso, y mucho más a quien es rencoroso).
+- **Lo que le gusta a cada uno** (`gustosDe`, en las vidas; `le_gusta('matthew', 'flores')`): etiquetas de las cosas
+  (`etiquetas`, o su clase: `es: 'libro'`). `regalar` pasa la cosa a la otra —que la recibe, de a dos— y, si le gusta,
+  sube el cariño; si no, quien regaló se da cuenta (`entre(quien, a, 'no_le_gusto_el_regalo')`). En Tejas Verdes, Ana
+  junta flores en la huerta: a Matthew le gustan; a Marilla, no —una vez, y Ana no se las vuelve a dar—.
 - **Aceptar un pedido**: quien recibe un pedido —un recado (`dar_recado`) o un acto con pedido— decide si lo hace,
   cada uno a su manera (`aceptaDe`, en las vidas): una condición sobre quién lo pide y cuánto le molesta lo pedido
   (`molesta`, en el verbo, de 0 a 5), que puede mirar cuánto lo quiere (`quiere`), si le manda (`mandaDe`,

@@ -9,7 +9,6 @@
 
 // LAS PIEZAS QUE FALTAN: lo general, no una acción en particular. Cada una, cuando esté, deja escribir varias cosas.
 const piezas = {
-  gustos: 'los gustos de cada uno (le gustan las flores, lo hecho a mano) y las etiquetas de las cosas (comida, adorno, lectura): para que un regalo guste —el carácter ya está: rasgosDe, es(q, rasgo)—',
   saber: 'lo que cada uno sabe —noticias: que se vendió la vaca—, y que conversar lo pase de uno a otro (hoy está «vio», para las cosas que se notan)',
   estado_de_persona: 'estados de cada persona que no son números: enfermo, castigado, con el pelo teñido, sabe la lección',
   individuos: 'cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas)',
@@ -21,7 +20,7 @@ const verbos = {
   ir: { esta: ['ir_a'] },
   tomar: { esta: ['tomar'] },
   recoger: { esta: ['tomar', 'recoger_huevos'], nota: 'lo que queda para recoger, cosas en el lugar que repone un proceso (los huevos)' },
-  dar: { falta: ['gustos'], nota: 'pasar una cosa de uno a otro ya se escribe (con(q).x.suma(-1), con(otro).x.suma(1)); que el regalo guste —y suba el cariño— necesita los gustos' },
+  dar: { esta: ['regalar', 'prestar'], nota: 'regalar: la cosa pasa de una a otra (la otra la recibe); si le gusta —gustosDe, le_gusta: las etiquetas de la cosa—, la quiere más; si no, quien regaló se da cuenta' },
   vender: { falta: ['individuos'], nota: 'vender la vaca: es una vaca en particular, y quien la compra' },
   cambiar: { arma: 'un primitivo en la tienda, abierta (tiempo.hora), que da una cosa y recibe otra; los precios, contenido' },
   comprar: { arma: 'un primitivo en la tienda, abierta, que suma la cosa y la anota en la libreta (una cosa: lo que se debe)' },
@@ -76,7 +75,7 @@ const verbos = {
 const metas = {
   tener: { arma: "con(q).x.gte(n)" },
   dinero: { arma: "con(q).dolares.gte(n) (el dinero, una cosa)" },
-  regalo_gusto: { falta: ['gustos'] },
+  regalo_gusto: { esta: ['regalar'] },
   reconciliar: { arma: 'y(no(ofendida_con(a, b)), no(ofendida_con(b, a)))' },
   intercede: { arma: 'un hecho que deja la charla de interceder' },
   rel_min: { esta: ["quiere(a, b).gte(n)"] },

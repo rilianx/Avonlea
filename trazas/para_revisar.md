@@ -1,10 +1,10 @@
 # Para revisar: los episodios que marcó la auditoría
 
-> Generado por `node tools/mundo/auditar.js`: los 8 episodios de trazas/relatos.md que la auditoría marcó, con el criterio que los marcó. Lo que cuenta como falla está en trazas/auditoria.md (la pauta).
+> Generado por `node tools/mundo/auditar.js`: los 9 episodios de trazas/relatos.md que la auditoría marcó, con el criterio que los marcó. Lo que cuenta como falla está en trazas/auditoria.md (la pauta).
 
 ## 1. Marilla · cocinar(Marilla), día 5, 11:19:02–11:54:06 · se cumplió
 
-Marcado por: cuerpo 65%, cosas 94%, corte 86%
+Marcado por: cuerpo 66%, cosas 96%
 
 **Marilla · cocinar(Marilla)**, día 5, 11:19:02–11:54:06 · se cumplió
 
@@ -31,11 +31,95 @@ Lo que pasó:
 - 11:54:02 huevos: en la cocina de Tejas Verdes 6 → 4
 - 11:54:02 Marilla se ve (al empezar): de pie · mira: estufa · en la mano: leño · gesto: echar_al_fuego
 
-## 2. Ana · cenar(Ana, la cocina de Tejas Verdes), día 5, 18:01:48–18:33:06 · se cumplió
+## 2. Marilla · dar_recado(Marilla, Ana, (una condición), 12h), día 6, 07:29:13–07:30:18 · se cumplió
 
-Marcado por: cosas 90%
+Marcado por: cuerpo 84%, cosas 80%, otra 80%
 
-**Ana · cenar(Ana, la cocina de Tejas Verdes)**, día 5, 18:01:48–18:33:06 · se cumplió
+**Marilla · dar_recado(Marilla, Ana, (una condición), 12h)**, día 6, 07:29:13–07:30:18 · se cumplió
+
+Debería verse:
+- dónde: donde está Ana
+- alrededor: Ana, de frente, escuchando
+- dura: 1 min en total (si lo retoma, lo que le faltaba)
+- mientras (el resto): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: hablar
+- el gesto «hablar»: de frente a quien le habla, mueve la boca y acompaña con una mano abierta, a la altura del pecho (se repite, una vuelta cada 2 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 7, prendas de ropa sucia 9, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 2; Ana en la cocina de Tejas Verdes
+- 07:29:13 Marilla: dar recado
+- 07:29:13 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: hablar
+- 07:29:18 Ana se ve (mientras): sentada · mira: mesa · en la mano: taza · gesto: comer
+- 07:30:18 ✉ Marilla le pide a Ana: barrer
+
+## 3. Ana · quedarse(Ana, (una condición)), día 7, 10:22:36–12:00:06 · no se cumplió (se cortó o falló)
+
+Marcado por: lugar 90%, cosas 79%
+
+**Ana · quedarse(Ana, (una condición))**, día 7, 10:22:36–12:00:06 · no se cumplió (se cortó o falló)
+
+Debería verse:
+1. Ana se queda en el mismo lugar
+2. no se mueve de ahí hasta que se cumple lo que espera
+
+Lo que pasó:
+- al empezar: Ana en la iglesia
+- 10:22:36 Ana está en la iglesia
+- 10:22:36 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 12:00:06 Ana sale hacia la cocina de Tejas Verdes
+- 12:00:06 (se corta: ahora Ana hace comer › ir a)
+
+## 4. Marilla · poner(Marilla, huevos, 12), día 5, 06:43:02–06:44:06 · se cumplió
+
+Marcado por: cosas 85%
+
+**Marilla · poner(Marilla, huevos, 12)**, día 5, 06:43:02–06:44:06 · se cumplió
+
+Debería verse:
+- dónde: donde va huevos
+- alrededor: el sitio donde se deja huevos
+- dura: 1 min en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 5 s): de pie · no mira nada en particular · en la mano: huevos · sin gesto
+- mientras (el resto): agachada · no mira nada en particular · en la mano: huevos · gesto: dejar
+- al terminar (los últimos 5 s): de pie · no mira nada en particular · las manos libres · sin gesto
+- el gesto «dejar»: se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos (se repite, una vuelta cada 3 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, baldes de leche 2; lleva: huevos 6
+- 06:43:02 Marilla: poner huevos
+- 06:43:02 Marilla se ve (al empezar): de pie · no mira nada en particular · en la mano: huevos · sin gesto
+- 06:43:06 Marilla está en la cocina de Tejas Verdes
+- 06:43:07 Marilla se ve (mientras): agachada · no mira nada en particular · en la mano: huevos · gesto: dejar
+- 06:43:57 Marilla se ve (al terminar): de pie · no mira nada en particular · las manos libres · sin gesto
+- 06:44:02 huevos: en la cocina de Tejas Verdes 0 → 6
+- 06:44:02 huevos: con Marilla 6 → 0
+
+## 5. Ana · ir_a_hablar_con(Ana, Matthew), día 11, 07:50:30–07:51:30 · no se cumplió (se cortó o falló)
+
+Marcado por: lugar 86%, cosas 79%, otra 73%
+
+**Ana · ir_a_hablar_con(Ana, Matthew)**, día 11, 07:50:30–07:51:30 · no se cumplió (se cortó o falló)
+
+Debería verse:
+1. Ana va hasta donde está Matthew
+2. llega a su mismo lugar
+3. conversan
+
+Lo que pasó:
+- al empezar: Ana en la huerta (cuadrante 6,2); ahí hay: lechugas 12, ramo de flores 3, vaca suelta 1; Matthew en el corral de Tejas Verdes (cuadrante 2,1)
+- 07:50:30 Ana está en la huerta (cuadrante 6,2)
+- 07:50:30 Ana sale hacia el corral de Tejas Verdes (cuadrante 2,1)
+- 07:50:30 Matthew se ve: caminando · no mira nada en particular · las manos libres · sin gesto
+- 07:50:30 👀 Ana ve una vaca suelta (la huerta)
+- 07:50:54 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:51:18 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:51:30 Ana sale hacia la escuela
+- 07:51:30 (se corta: ahora Ana hace ir a clases › ir a)
+
+## 6. Ana · cenar(Ana, la cocina de Tejas Verdes), día 5, 18:02:18–18:33:36 · se cumplió
+
+Marcado por: cosas 85%
+
+**Ana · cenar(Ana, la cocina de Tejas Verdes)**, día 5, 18:02:18–18:33:36 · se cumplió
 
 Debería verse:
 - dónde: en la cocina de Tejas Verdes, sentada a la mesa
@@ -51,39 +135,25 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1
-- 18:01:48 Ana sale hacia la cocina de Tejas Verdes
-- 18:01:48 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 18:02:18 Ana está en el pasillo de arriba
-- 18:02:42 Ana está en la escalera
-- 18:03:05 Ana: cenar, junto a mesa
-- 18:03:05 Ana se ve (al empezar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
-- 18:03:06 Ana está en la cocina de Tejas Verdes
-- 18:03:15 Ana se ve (mientras): sentada · mira: mesa · en la mano: cuchara · gesto: comer
+- 18:02:18 Ana sale hacia la cocina de Tejas Verdes
+- 18:02:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 18:02:42 Ana está en el pasillo de arriba
+- 18:03:12 Ana está en la escalera
+- 18:03:34 Ana: cenar, junto a mesa
+- 18:03:34 Ana se ve (al empezar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
+- 18:03:36 Ana está en la cocina de Tejas Verdes
+- 18:03:36 💬 que_lees: Uno de los mayores le pregunta a Ana qué está leyendo. (Marilla)
+- 18:03:44 Ana se ve (mientras): sentada · mira: mesa · en la mano: cuchara · gesto: comer
+- 18:04:36 Ana: ««Ben-Hur».»
+- 18:05:36 Ana: «¡La carrera de cuadrigas! No puedo dejarlo, aunque ya sé que Ben-Hur gana. Una nunca está segura del todo, ¿no?»
 - 18:30:03 platos sucios: en la cocina de Tejas Verdes 0 → 1
-- 18:32:55 Ana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
-- 18:33:05 platos sucios: en la cocina de Tejas Verdes 1 → 2
-- 18:33:06 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
+- 18:33:24 Ana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
+- 18:33:34 platos sucios: en la cocina de Tejas Verdes 1 → 2
+- 18:33:36 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
 
-## 3. Ana · quedarse(Ana, (una condición)), día 7, 10:25:30–12:00:06 · no se cumplió (se cortó o falló)
+## 7. Marilla · comer(Marilla, la cocina de Tejas Verdes), día 5, 12:05:13–12:35:13 · se cumplió
 
-Marcado por: lugar 88%, cosas 79%
-
-**Ana · quedarse(Ana, (una condición))**, día 7, 10:25:30–12:00:06 · no se cumplió (se cortó o falló)
-
-Debería verse:
-1. Ana se queda en el mismo lugar
-2. no se mueve de ahí hasta que se cumple lo que espera
-
-Lo que pasó:
-- al empezar: Ana en la iglesia
-- 10:25:30 Ana está en la iglesia
-- 10:25:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 12:00:06 Ana sale hacia la cocina de Tejas Verdes
-- 12:00:06 (se corta: ahora Ana hace comer › ir a)
-
-## 4. Marilla · comer(Marilla, la cocina de Tejas Verdes), día 5, 12:05:13–12:35:13 · se cumplió
-
-Marcado por: cosas 86%
+Marcado por: cosas 81%
 
 **Marilla · comer(Marilla, la cocina de Tejas Verdes)**, día 5, 12:05:13–12:35:13 · se cumplió
 
@@ -108,31 +178,9 @@ Lo que pasó:
 - 12:35:03 Marilla se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - 12:35:13 platos sucios: en la cocina de Tejas Verdes 1 → 2
 
-## 5. Ana · perdonar(Marilla, Ana), día 10, 19:15:18–19:16:18 · no se cumplió (se cortó o falló)
+## 8. Marilla · lavar_platos(Marilla), día 5, 07:29:02–07:49:06 · se cumplió
 
-Marcado por: lugar 82%, cuerpo 64%, cosas 84%, otra 79%
-
-**Ana · perdonar(Marilla, Ana)**, día 10, 19:15:18–19:16:18 · no se cumplió (se cortó o falló)
-
-Debería verse:
-- dónde: donde están las dos
-- alrededor: Ana, de frente, esperando
-- dura: 1 min en total (si lo retoma, lo que le faltaba)
-- mientras (el resto): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: perdonar
-- el gesto «perdonar»: baja la mirada un momento, después la mira, sonríe y le toma las manos (una vez, 4 s)
-
-Lo que pasó:
-- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Marilla en la pieza de Ana, arriba en Tejas Verdes
-- 19:15:18 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 19:15:18 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 19:15:18 ⚖ Marilla: ofendida con Ana
-- 19:16 Marilla está en el pasillo de arriba
-- 19:16:18 ⚖ Marilla: ya no ofendida con Ana
-- 19:16:18 (se corta: ahora Ana hace sonar despierta)
-
-## 6. Marilla · lavar_platos(Marilla), día 5, 07:29:02–07:49:06 · se cumplió
-
-Marcado por: cosas 84%
+Marcado por: cosas 79%
 
 **Marilla · lavar_platos(Marilla)**, día 5, 07:29:02–07:49:06 · se cumplió
 
@@ -155,34 +203,9 @@ Lo que pasó:
 - 07:48:52 Marilla se ve (al terminar): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: secarse_las_manos
 - 07:49:02 platos sucios: en la cocina de Tejas Verdes 3 → 0
 
-## 7. Marilla · poner(Marilla, huevos, 12), día 5, 06:43:02–06:44:06 · se cumplió
+## 9. Marilla · lavar_platos(Marilla), día 5, 12:35:13–12:55:18 · se cumplió
 
-Marcado por: cosas 80%
-
-**Marilla · poner(Marilla, huevos, 12)**, día 5, 06:43:02–06:44:06 · se cumplió
-
-Debería verse:
-- dónde: donde va huevos
-- alrededor: el sitio donde se deja huevos
-- dura: 1 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 5 s): de pie · no mira nada en particular · en la mano: huevos · sin gesto
-- mientras (el resto): agachada · no mira nada en particular · en la mano: huevos · gesto: dejar
-- al terminar (los últimos 5 s): de pie · no mira nada en particular · las manos libres · sin gesto
-- el gesto «dejar»: se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos (se repite, una vuelta cada 3 s, todo el cuadro)
-
-Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, baldes de leche 2; lleva: huevos 6
-- 06:43:02 Marilla: poner huevos
-- 06:43:02 Marilla se ve (al empezar): de pie · no mira nada en particular · en la mano: huevos · sin gesto
-- 06:43:06 Marilla está en la cocina de Tejas Verdes
-- 06:43:07 Marilla se ve (mientras): agachada · no mira nada en particular · en la mano: huevos · gesto: dejar
-- 06:43:57 Marilla se ve (al terminar): de pie · no mira nada en particular · las manos libres · sin gesto
-- 06:44:02 huevos: en la cocina de Tejas Verdes 0 → 6
-- 06:44:02 huevos: con Marilla 6 → 0
-
-## 8. Marilla · lavar_platos(Marilla), día 5, 12:35:13–12:55:18 · se cumplió
-
-Marcado por: cosas 75%
+Marcado por: cosas 72%
 
 **Marilla · lavar_platos(Marilla)**, día 5, 12:35:13–12:55:18 · se cumplió
 
