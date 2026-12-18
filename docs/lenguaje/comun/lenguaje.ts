@@ -242,7 +242,7 @@ export const tiene_recado = (quien: Persona, v: { readonly verbo: string }): Con
 // LAS COSAS: cada una está en algún lado —en un lugar (la leña, en el granero) o con alguien (el libro, con Ana)—, y
 // hay tantas. Se declaran los tipos y dónde hay al empezar; se preguntan y se cambian como números, donde están:
 // en('granero').lena.gt(0), con('ana').libro.suma(-1). Nunca bajan de cero. Se mueven con tomar y poner (y llevar).
-export type DefCosa = { readonly titulo: string; readonly icono?: string; readonly es?: string; readonly se_nota?: true; readonly en_la_mano?: true }   // (en_la_mano: quien la lleva, la lleva a la vista —un balde de leche—, y así se dibuja cuando camina)   // (se_nota: quien está donde está, la ve —vio—: una vaca suelta)
+export type DefCosa = { readonly titulo: string; readonly icono?: string; readonly es?: string; readonly se_nota?: true; readonly en_la_mano?: true; readonly manos?: 1 | 2 }   // (en_la_mano: quien la lleva, la lleva a la vista —un balde de leche—, y así se dibuja cuando camina)   // (se_nota: quien está donde está, la ve —vio—: una vaca suelta)
 // LO QUE ALGUIEN VIO (una cosa que se nota, donde estaba), o supo por otro (<<deja(vio('matthew', 'vaca_suelta'))>>):
 // vio('ana', 'vaca_suelta').hoy; vio(…).desde('<', '1h')
 export const vio = (quien: Persona, cosa: string): Hecho => {

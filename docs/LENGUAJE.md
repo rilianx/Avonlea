@@ -329,6 +329,10 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   gesto; lo que un cuadro no dice lo hereda. Los gestos se definen una vez (`gestosDe`: qué se mueve y cuánto dura una
   vuelta) y los nombran los verbos. Las cosas `en_la_mano` (los baldes de leche) se ven en la mano al caminar. El mundo
   guarda los cuadros con su hora (`cuadro`), y los relatos los cuentan al segundo: se valida solo con la traza.
+- **Las manos: dos.** Lo `en_la_mano` ocupa una (un libro, la canasta de huevos) o `manos: 2` (una brazada de leña,
+  los baldes); varias de la misma cosa van juntas. Si una acción le pone algo en las manos a alguien —`tomar`, o lo
+  que otra le pasa: `prestar`— y no le cabe con lo que ya lleva, no se puede: primero deja algo. Por eso lo de cada
+  uno se guarda en su lugar (los libros de Ana, en su pieza) y se saca para algo: `ir_por` y `guardar`.
 - **Aceptar un pedido**: quien recibe un pedido —un recado (`dar_recado`) o un acto con pedido— decide si lo hace,
   cada uno a su manera (`aceptaDe`, en las vidas): una condición sobre quién lo pide y cuánto le molesta lo pedido
   (`molesta`, en el verbo, de 0 a 5), que puede mirar cuánto lo quiere (`quiere`), si le manda (`mandaDe`,

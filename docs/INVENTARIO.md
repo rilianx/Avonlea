@@ -33,7 +33,7 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 
 ## El núcleo: sobre qué se construye todo
 
-El lenguaje tiene 84 verbos: 50 primitivos (los hace el motor), 24 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
+El lenguaje tiene 86 verbos: 50 primitivos (los hace el motor), 26 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
 
 | Operación | Qué hace | Primitivos que la usan |
 |---|---|---|

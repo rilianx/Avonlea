@@ -218,6 +218,7 @@
           if (d.pide && !cumple(d.pide)) { nota(`✘ ${ll.verbo}: no se puede (${nombre(ll.args[0])})`); return { vale: false }; }
           if (lleno(q, d)) { nota(`✘ ${ll.verbo}: ${d.junto_a} está ocupado (${nombre(q)})`); return { vale: false }; }
           { const x = faltaCosa(q, d, ll); if (x) { nota(`✘ ${ll.verbo}: no hay ${x} a mano (${nombre(q)})`); return { vale: false }; } }
+          { const x = noLeCaben(d); if (x) { nota(`✘ ${ll.verbo}: ${nombre(x.quien)} no tiene las manos libres para ${D.cosas.tipos[x.cosa].titulo}`); return { vale: false }; } }
           for (const e of d.empieza || []) aplicar(e);
           // (lo que usa de una clase —un libro—: el que venía usando, si lo tiene a mano; si no, otro de los suyos)
           for (const x of d.usa || []) { if (D.cosas?.tipos?.[x]) continue; const aqui = d.donde || lugarDe(q), tiene = deClase(x).filter(k => get(['cosas', q, k]) + get(['cosas', aqui, k]) > 0); if (!tiene.length) continue;
@@ -413,7 +414,7 @@
     }
     function dejar(F){ if (F.dejada) return; F.dejada = true; for (const e of def(F.ll).si_se_deja || []) aplicar(e); }
     const pasoMarco = (p, ctx) => (p.elige ? { k: 'elegir', p, ctx, fase: 0 } : p.repite ? { k: 'repetir', p, ctx, fase: 0 } : marco(p, ctx));
-    const puede = (ll, prio = 0) => { if (ll.elige || ll.repite) return true; if (opDe(ll) === 'charlar') return !!charlaPara(ll.args[0], ll.args[1], prio, false); if (opDe(ll) === 'hacer_recado') return !!recadoPara(ll.args[0]);     const d = def(ll); if (d.tipo === 'primitivo' && (lleno(ll.args[0], d) || faltaCosa(ll.args[0], d, ll))) return false; return !d.pide || d.tipo === 'primitivo' && opDe(ll) === 'esperar' || cumple(d.pide); };
+    const puede = (ll, prio = 0) => { if (ll.elige || ll.repite) return true; if (opDe(ll) === 'charlar') return !!charlaPara(ll.args[0], ll.args[1], prio, false); if (opDe(ll) === 'hacer_recado') return !!recadoPara(ll.args[0]);     const d = def(ll); if (d.tipo === 'primitivo' && (lleno(ll.args[0], d) || faltaCosa(ll.args[0], d, ll) || noLeCaben(d))) return false; return !d.pide || d.tipo === 'primitivo' && opDe(ll) === 'esperar' || cumple(d.pide); };
     // (los recados de alguien: los que le dieron —dar_recado—, hasta que los hace, vencen, o ya no hacen falta: lo que
     // pide su verbo ya no se cumple —no quedan huevos en el gallinero—)
     const recadosDe = q => S[k(['recados', q])] || [];
@@ -478,6 +479,17 @@
     // (lo que usa, si es una cosa: tiene que haber una a mano —la lleva, o está donde se hace—; tomar y poner, lo que mueven)
     // (las cosas de una clase —los libros—; una cosa declarada es su propia clase)
     const deClase = x => (D.cosas?.tipos?.[x] ? [x] : Object.keys(D.cosas?.tipos || {}).filter(k => D.cosas.tipos[k].es === x));
+    // (las manos: dos. Lo que va en la mano ocupa una —un libro, la canasta— o las dos —una brazada de leña, los
+    // baldes—; varias de la misma, juntas, ocupan lo mismo. Si lo que una acción le pone en las manos a alguien —tomar,
+    // o lo que otra le pasa— no le cabe con lo que ya lleva, no se puede: primero tiene que dejar algo)
+    const manosDe = x => (D.cosas?.tipos?.[x]?.en_la_mano ? D.cosas.tipos[x].manos ?? 1 : 0);
+    const llevaEnLasManos = q => Object.keys(D.cosas?.tipos || {}).filter(x => manosDe(x) && get(['cosas', q, x]) > 0);
+    function noLeCaben(d){
+      for (const e of d.deja || []) { if (e.e !== 'mueve' || !manosDe(e.cosa)) continue; const a = val(e.a); if (typeof a !== 'string' || !D.personas?.[a]) continue;
+        const ya = llevaEnLasManos(a); if (ya.includes(e.cosa)) continue;
+        if (ya.reduce((n, x) => n + manosDe(x), 0) + manosDe(e.cosa) > 2) return { quien: a, cosa: e.cosa }; }
+      return null;
+    }
     function faltaCosa(q, d, ll){
       const aqui = d.donde || lugarDe(q), hay = x => deClase(x).reduce((n, k) => n + get(['cosas', q, k]) + get(['cosas', aqui, k]), 0);
       for (const x of d.usa || []) if (deClase(x).length && hay(x) < 1) return x;

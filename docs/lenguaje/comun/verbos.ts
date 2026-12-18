@@ -121,6 +121,17 @@ export const traer = receta('traer', (quien: Persona, otro: Persona, a: Destino)
 // (llevar cosas de un lugar a otro: ir, tomarlas, ir, ponerlas —los huevos al canasto de la cocina, la leña a la estufa—)
 export const llevar = receta('llevar', (quien: Persona, cosa: string, n: number, de: Lugar, a: Lugar) => ({
   pasos: { va: ir_a(quien, de), toma: tomar(quien, cosa, n), lleva: ir_a(quien, a), pone: poner(quien, cosa, n) },
+  // (si la cortan a medio camino —la hora de cenar—, deja la carga donde está: no anda con los leños a cuestas)
+  si_se_deja: [mueve(cosa, n, quien, mundo(quien).lugar)],
+}))
+
+// (ir a buscar algo a donde está guardado —el libro a su pieza—, y volver a dejarlo: lo de cada uno se guarda en su lugar,
+// y encima se lleva solo lo que cabe en las manos)
+export const ir_por = receta('ir_por', (quien: Persona, cosa: string, n: number, de: Lugar) => ({
+  pasos: { va: ir_a(quien, de), toma: tomar(quien, cosa, n) },
+}))
+export const guardar = receta('guardar', (quien: Persona, cosa: string, n: number, a: Lugar) => ({
+  pasos: { va: ir_a(quien, a), pone: poner(quien, cosa, n) },
 }))
 
 export const esperar_en = receta('esperar_en', (quien: Persona, lugar: Lugar, hasta: Cond) => ({

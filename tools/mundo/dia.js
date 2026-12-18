@@ -9,6 +9,7 @@
 //   sin_aburrir  nadie pasa más de una hora seguida «descansando» (es lo que hace cuando no tiene nada)
 //   variado      dos días seguidos de Ana no son iguales
 //   la_casa      la casa no se descuida: nunca más de 6 platos sucios, y nunca falta leña para cocinar
+//   dos_manos    nadie lleva más de lo que le cabe en dos manos (un libro, una; una brazada de leña, las dos)
 //   sin_trabas   nadie se queda trabado: algo que no se puede hacer («✘» del motor) pasa a veces —Diana llega y Ana ya
 //                se fue—, pero más de 6 veces en un día es que algo no tiene salida
 // Uso: node tools/mundo/dia.js [--dias 3] [--desde 5] [--semilla 1] [--ver ana] [--diario archivo.txt] [--diarios carpeta] [--recados] [--charlas]
@@ -40,7 +41,7 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m += PASO) {
   if (M.get(['hizo', 'ana', 'ir_a_clases_con']) === Math.floor(m / 1440) + 1) juntasDias.add(Math.floor(m / 1440));   // (los días que fue a la escuela con Diana)
   casa.push({ m, ...Object.fromEntries(Object.keys(D.cosas.tipos).map(x => [x, W.cosasDe('cocina')[x] || 0])), lena_granero: W.cosasDe('granero').lena || 0, huevos_gallinero: W.cosasDe('gallinero').huevos || 0 });
   for (const q of QUIENES) { const p = W.E.personas[q] || {}, h = M.haciendo(q), quieta = h.length > 1 && /^(quedarse|esperar)$/.test(h[h.length - 1]) ? h[h.length - 2] : '·';   // (quedarse en clase: «ir a clases»)
-    foto[q].push({ m, lugar: p.lugar, que: p.viaje ? `→ ${p.viaje.a}` : p.ocupado?.que || quieta, hace: h }); }
+    foto[q].push({ m, manos: Object.entries(W.cosasDe(q)).filter(([x, n]) => n > 0 && D.cosas.tipos[x]?.en_la_mano).reduce((s, [x]) => s + (D.cosas.tipos[x].manos ?? 1), 0), lleva: Object.keys(W.cosasDe(q)).filter(x => W.cosasDe(q)[x] > 0 && D.cosas.tipos[x]?.en_la_mano).join(', '), lugar: p.lugar, que: p.viaje ? `→ ${p.viaje.a}` : p.ocupado?.que || quieta, hace: h }); }
 }
 const ms = Date.now() - t0;
 
@@ -57,6 +58,7 @@ function diario(q){
 const fallas = [], dia = m => Math.floor(m / 1440) + 1;
 const regla = (id, ok, txt) => { if (!ok) fallas.push(`${id}: ${txt}`); };
 { const p = casa.find(c => c.platos_sucios > 6); if (p) regla('la_casa', false, `${p.platos_sucios} platos sucios a las ${hhmm(p.m)} del día ${dia(p.m)}`); }
+for (const q of QUIENES) { const f = foto[q].find(f => f.manos > 2); if (f) regla('dos_manos', false, `${q} lleva más de lo que cabe en dos manos (${f.lleva}) a las ${hhmm(f.m)} del día ${dia(f.m)}`); }
 for (const r of M.registro) if (/^✘ cocinar: no se puede/.test(r.t)) { regla('la_casa', false, `${r.hora}: no hay leña para cocinar`); break; }
 for (const q of QUIENES) {
   const F = foto[q], en = (d, h) => F.find(f => f.m === (d - 1) * 1440 + h * 60);

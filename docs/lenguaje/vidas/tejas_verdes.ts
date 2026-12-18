@@ -10,8 +10,8 @@
 //   puede: nadie se queda sin nada que hacer)
 // - Las cosas existen, en un lugar o con alguien: el pan y los platos en la cocina, la leña en el granero (y la que
 //   entraron, junto a la estufa), los huevos en el gallinero hasta que alguien los trae, la leche con Matthew hasta que
-//   la deja en la cocina, el libro con Ana. Las acciones las piden, las gastan y las dejan; lo que usan —el libro para
-//   leer— tiene que estar a mano. Se hace lo que hace falta: no se lava si no hay platos sucios, no se amasa si queda
+//   la deja en la cocina, los libros de Ana en su pieza. Las acciones las piden, las gastan y las dejan; lo que usan
+//   —el libro para leer— tiene que estar a mano. Las manos son dos: con un libro en la mano no se carga leña. Se hace lo que hace falta: no se lava si no hay platos sucios, no se amasa si queda
 //   pan, alguien entra leña cuando se acaba. Junto a cada mueble caben tantos (el fregadero, uno; la mesa, cuatro).
 //   Algunas cosas pasan solas: las gallinas ponen a las seis, y se junta ropa sucia.
 // - Lo que se deja a medias, se retoma: le falta lo que le faltaba (el motor lo recuerda ese día).
@@ -24,7 +24,7 @@
 //   hasta casi las ocho y va sola; si Diana cambia de planes en el camino, Ana sigue sola.
 import { aceptaDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
-import { acompañar, dar_recado, devolver, esperar, hacer_recado, ir_a, ir_a_hablar_con, llevar, poner, prestar, quedarse } from '../comun/verbos'
+import { acompañar, dar_recado, devolver, esperar, guardar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, poner, prestar, quedarse } from '../comun/verbos'
 import { dichas } from '../charlas/tejas_verdes.ids'
 
 // ---------------------------------------------------------------- cuándo
@@ -38,14 +38,15 @@ const manana = tiempo.hora.entre(6, 12), tarde = tiempo.hora.entre(13, 18), atar
 
 export const cosas = cosasDe({
   pan: { titulo: 'hogazas de pan' },
-  lena: { titulo: 'leños', en_la_mano: true },
-  leche: { titulo: 'baldes de leche', en_la_mano: true },
+  lena: { titulo: 'leños', en_la_mano: true, manos: 2 },   // (una brazada: las dos manos)
+  leche: { titulo: 'baldes de leche', en_la_mano: true, manos: 2 },   // (un balde en cada mano)
   mantequilla: { titulo: 'panes de mantequilla' },
   huevos: { titulo: 'huevos', en_la_mano: true },
   platos_sucios: { titulo: 'platos sucios' },
   ropa_sucia: { titulo: 'prendas de ropa sucia' },
   // (los libros: cada uno, el suyo —«usa: ['libro']» es cualquiera de ellos; el que venía leyendo—)
-  // (los libros de Ana y Diana van en la mano: los llevan a todas partes; la Biblia y el periódico, no)
+  // (los libros de Ana y Diana se guardan en su pieza y su casa; si los sacan, van en la mano —una—. La Biblia y el
+  // periódico no salen de la cocina: con Marilla y Matthew)
   la_dama_de_shalott: { titulo: '«La dama de Shalott»', es: 'libro', en_la_mano: true },
   ben_hur: { titulo: '«Ben-Hur»', es: 'libro', en_la_mano: true },
   biblia: { titulo: 'la Biblia', es: 'libro' },
@@ -64,8 +65,8 @@ export const cosas = cosasDe({
   gallinero: { gallinas: 8 },
   corral: { vacas: 3, tablas_sueltas: 1 },
   huerta: { lechugas: 12 },
-  cuesta_del_huerto: { pan: 6, mantequilla: 3 },
-  ana: { la_dama_de_shalott: 1, ben_hur: 1 }, diana: { cuentos: 1, ivanhoe: 1 }, marilla: { biblia: 1 }, matthew: { periodico: 1 },
+  cuesta_del_huerto: { pan: 6, mantequilla: 3, cuentos: 1, ivanhoe: 1 },
+  pieza: { la_dama_de_shalott: 1, ben_hur: 1 }, marilla: { biblia: 1 }, matthew: { periodico: 1 },
 })
 const { en, con } = cosas
 // (los gestos: cómo se mueve el cuerpo en cada uno; los verbos los nombran en lo que se ve)
@@ -327,6 +328,11 @@ export const dia_de_matthew = receta('dia_de_matthew', (q: Persona) => ({
   },
 }))
 
+// (el libro de cuentos: Diana se lo presta si no se lo debe ya, no más de una vez cada tres días; Ana se lo devuelve
+// pasados un par de días —ya lo leyó—)
+const prestarlo = y(prestado('diana', 'ana', 'cuentos').lte(0), no(hizo('diana', prestar).desde('<', '3d')), no(hizo('ana', devolver).desde('<', '1d')))
+const devolverlo = y(prestado('diana', 'ana', 'cuentos').gt(0), hizo('diana', prestar).desde('>', '2d'))
+
 export const dia_de_ana = receta('dia_de_ana', (q: Persona) => ({
   pasos: {
     vive: repetir(elegir(
@@ -341,6 +347,9 @@ export const dia_de_ana = receta('dia_de_ana', (q: Persona) => ({
       { hace: jugar_con(q, 'diana'), si: y(ve(q, 'diana'), no(hizo(q, jugar_con).desde('<', '2h'))), prioridad: 5 },
       // (lo que Diana le prestó, se lo devuelve la próxima vez que la ve, pasados un par de días: ya lo leyó)
       { hace: devolver(q, 'diana', 'cuentos', 1), si: y(ve(q, 'diana'), prestado('diana', q, 'cuentos').gt(0), con(q).cuentos.gt(0), hizo('diana', prestar).desde('>', '2d')), prioridad: 4 },
+      // (el libro: si lo trae en la mano, lo deja en su pieza; cuando ya toca devolverlo, lo va a buscar para la tarde)
+      { hace: ir_por(q, 'cuentos', 1, 'pieza'), si: y(devolverlo, con(q).cuentos.lte(0), en('pieza').cuentos.gt(0), tiempo.hora.entre(15, 17)), prioridad: 2 },
+      { hace: guardar(q, 'cuentos', 1, 'pieza'), si: y(con(q).cuentos.gt(0), no(devolverlo)), prioridad: 2 },
       { hace: lavar_platos(q), si: tiempo.hora.entre(18.5, 20), prioridad: 3 },   // (si hay platos sucios y nadie los está lavando)
       { hace: estudiar(q, 'cocina'), si: y(dia_de_clases, tiempo.hora.entre(16, 18), no(hizo(q, estudiar).hoy)), prioridad: 3 },
       { hace: recoger_huevos(q), si: o(tarde, manana), prioridad: 1 },   // (si hay huevos en el gallinero)
@@ -373,7 +382,10 @@ export const dia_de_diana = receta('dia_de_diana', (q: Persona) => ({
       { hace: ir_a_la_iglesia(q, 'cuesta_del_huerto'), si: y(domingo, tiempo.hora.entre(10, 10.5), no(hizo(q, ir_a_la_iglesia).hoy)), prioridad: 7 },
       { hace: pasear(q, 'cuesta_del_huerto'), si: y(o(tarde, manana), no(mundo(q).lugar.es('escuela'))), prioridad: 1 },
       // (cuando ve a Ana, le presta su libro de cuentos —si no se lo debe ya—; no más de una vez cada tres días)
-      { hace: prestar(q, 'ana', 'cuentos', 1), si: y(ve(q, 'ana'), con(q).cuentos.gt(0), prestado(q, 'ana', 'cuentos').lte(0), no(hizo(q, prestar).desde('<', '3d'))), prioridad: 4 },
+      { hace: prestar(q, 'ana', 'cuentos', 1), si: y(ve(q, 'ana'), con(q).cuentos.gt(0), prestarlo), prioridad: 4 },
+      // (para prestárselo, antes de salir lo saca de la casa; si vuelve con él —o se lo devolvieron—, lo guarda)
+      { hace: ir_por(q, 'cuentos', 1, 'cuesta_del_huerto'), si: y(prestarlo, con(q).cuentos.lte(0), en('cuesta_del_huerto').cuentos.gt(0), no(hizo(q, visitar).hoy), tiempo.hora.entre(15.5, 17)), prioridad: 3, peso: 6 },
+      { hace: guardar(q, 'cuentos', 1, 'cuesta_del_huerto'), si: y(con(q).cuentos.gt(0), o(no(prestarlo), tiempo.hora.entre(17.5, 24))), prioridad: 2 },
       { hace: visitar(q, 'ana', 'cuesta_del_huerto'), si: y(tiempo.hora.entre(15.75, 17), no(hizo(q, visitar).hoy), no(hizo(q, jugar_con).hoy)), prioridad: 3, peso: 2 },
       { hace: leer(q, 'cuesta_del_huerto'), si: o(tarde, atardecer, manana), prioridad: 1, peso: 2 },
       { hace: descansar(q), prioridad: 0 },
