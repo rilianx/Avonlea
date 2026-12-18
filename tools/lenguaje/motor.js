@@ -32,8 +32,10 @@
       if (c[0] === 'cosas') return D.cosas?.inicio?.[c[1]]?.[c[2]] ?? 0;   // (cuántas hay ahí al empezar)
       if (c[0] === 'cariño') return D.quiere?.[escenario.vidas]?.[c[1] + '>' + c[2]] ?? 0;   // (cuánto se quieren al empezar: quiereDe)
     }
-    const get = c => (k(c) in S ? S[k(c)] : defecto(c));
-    const set = (c, v) => { S[k(c)] = v; };
+    // (un camino puede tener partes que se miran al usarlo —{ camino: ['mundo', 'ana', 'lugar'] }: donde está Ana—)
+    const res = c => (c.some(x => x && typeof x === 'object') ? c.map(x => (x && typeof x === 'object' ? val(x) : x)) : c);
+    const get = c => { c = res(c); return k(c) in S ? S[k(c)] : defecto(c); };
+    const set = (c, v) => { S[k(res(c))] = v; };
     // (los parámetros de una definición, y el elemento de un «por cada», por sus valores)
     function sub(x, env){
       if (Array.isArray(x)) return x.map(y => sub(y, env));
@@ -69,12 +71,16 @@
         case 'no': return !cumple(c.de);
         case 'f': return mundo.funciones[c.f](...c.args.map(val));
         case 'haciendo': return haciendo(c.quien).includes(c.verbo);
+        case 'puede': return puede(c.ll);
         case 'recado': return recadosDe(c.quien).some(r => r.hace.verbo === c.verbo && t <= r.hasta);
       }
       throw new Error('condición desconocida: ' + JSON.stringify(c));
     }
     function aplicar(e){
       if (e.verbo) return instantaneo(e);
+      if (e.camino && e.camino.some(x => x && typeof x === 'object')) e = { ...e, camino: res(e.camino) };   // (donde está alguien: ya resuelto, para el mundo)
+      if (e.e === 'mueve') { const de = val(e.de), a = val(e.a), n = Math.min(e.n, get(['cosas', de, e.cosa])); if (n > 0) { aplicar({ e: 'suma', camino: ['cosas', de, e.cosa], n: -n }); aplicar({ e: 'suma', camino: ['cosas', a, e.cosa], n }); } return; }   // (una cosa de un sitio a otro: las que haya)
+      if (e.e === 'recado') return darRecado(val(e.de), val(e.a), e.hace, e.vence);
       if (e.e === 'deja') { set(e.camino, e.valor === undefined ? dia() : val(e.valor)); if (e.camino[0] === 'vio') set(['vio_t', e.camino[1], e.camino[2]], t); }
       else if (e.e === 'olvida') delete S[k(e.camino)];
       else if (e.e === 'suma' && e.camino[0] === 'cosas') set(e.camino, Math.max(0, get(e.camino) + e.n));   // (las cosas: nunca menos de cero)
@@ -174,20 +180,6 @@
         const ll = F.ll, d = def(ll);
         if (F.fase === 4) { if (!ret) return { vale: false }; F.fase = 0; }   // (fue hasta donde se hace)
         if (F.fase === 7) return { vale: ret };   // (hizo el recado, o no pudo)
-        if (F.fase === 0 && opDe(ll) === 'acompañar') {   // (va con la otra: la sigue; lo que la otra hace ahora es el porqué)
-          const [q, otra] = ll.args;
-          if (!cumple(d.pide)) { nota(`✘ acompañar: ${nombre(q)} no está con ${nombre(otra)}`); return { vale: false }; }
-          F.prop = proposito(otra); F.t0 = t; F.fase = 8; aplicar({ e: 'deja', camino: ['mundo', q, 'sigue'], valor: otra });
-          nota(`👣 ${nombre(q)} acompaña a ${nombre(otra)}${F.prop ? ` (${F.prop.replace(/_/g, ' ')})` : ''}`, 'momento');
-        }
-        if (F.fase === 8) {
-          const [q, otra, hasta] = ll.args, fin = (v, por) => { if (por) nota(`· ${nombre(q)} deja de acompañar a ${nombre(otra)}: ${por}`, 'momento'); aplicar({ e: 'deja', camino: ['mundo', q, 'sigue'], valor: 'nadie' }); return { vale: v }; };
-          if (hasta && cumple(hasta)) return fin(true);
-          if (get(['mundo', q, 'sigue']) !== otra) return fin(false, 'se soltó');
-          if (F.prop ? !haciendo(otra).includes(F.prop) : t - F.t0 >= 30) return fin(!hasta, F.prop ? `${nombre(otra)} dejó de ${F.prop.replace(/_/g, ' ')}` : 'ya fue un rato');
-          if (!cumple(d.pide)) return fin(false, 'se separaron');
-          return { espera: { min: 1 } };
-        }
         if (F.fase === 0 && opDe(ll) === 'charlar') {   // (charlar: elige qué charla, la empieza, y espera a que termine)
           const prio = T.vida ? Math.max(0, ...T.pila.filter(G => G.k === 'elegir' && G.fase === 1).map(G => G.prio ?? 0)) : Infinity;
           const c = charlaPara(ll.args[0], ll.args[1], prio); if (!c) return { vale: false };
@@ -198,8 +190,8 @@
         if (F.fase === 0) {
           const q = ll.args[0];
           if (d.donde && !T.ya && !F.fue && !estaEn(q, d.donde)) { F.fue = true; F.fase = 4; T.pila.push(marco({ verbo: 'ir_a', args: [q, d.donde] }, hijo(F.inst, 'va'))); return; }   // (si no está donde se hace, primero va)
+          if (opDe(ll) === 'esperar' && d.quieto) { F.fase = 5; F.lugar = lugarDe(q); return; }   // (quedarse: esperar sin irse)
           if (opDe(ll) === 'esperar') { F.fase = 2; return cumple(d.pide) ? undefined : { espera: { hasta: d.pide } }; }
-          if (opDe(ll) === 'quedarse') { F.fase = 5; F.lugar = lugarDe(q); return; }
           if (d.deja && d.deja.length && d.deja.every(yaEs)) return { vale: true };   // (lo que deja ya es cierto: se salta)
           if (d.pide && !cumple(d.pide)) { nota(`✘ ${ll.verbo}: no se puede (${nombre(ll.args[0])})`); return { vale: false }; }
           if (lleno(q, d)) { nota(`✘ ${ll.verbo}: ${d.junto_a} está ocupado (${nombre(q)})`); return { vale: false }; }
@@ -227,8 +219,6 @@
           return cumple(d.pide) ? { vale: true } : { espera: { hasta: { c: 'o', de: [d.pide, { c: 'cmp', camino: ['mundo', ll.args[0], 'lugar'], op: '!=', valor: F.lugar }] } } };
         }
         for (const e of d.deja || []) aplicar(e);
-        if (opDe(ll) === 'tomar' || opDe(ll) === 'poner') mover(ll);   // (la cosa va del lugar a quien, o de quien al lugar)
-        if (opDe(ll) === 'dar_recado') darRecado(ll);
         return { vale: true };
       },
       // (ir hasta un lugar: el mundo busca el camino, y avisa al llegar)
@@ -371,7 +361,6 @@
     // (cortar lo que hay encima de un marco: lo que el mundo estaba haciendo se cancela; las recetas a medias dejan lo suyo)
     function cortarDesde(T, n){
       for (const G of T.pila.slice(n + 1).reverse()) {
-        if (G.k === 'primitivo' && G.fase === 8) { nota(`· ${nombre(G.ll.args[0])} deja de acompañar a ${nombre(G.ll.args[1])}`, 'momento'); aplicar({ e: 'deja', camino: ['mundo', G.ll.args[0], 'sigue'], valor: 'nadie' }); }   // (acompañaba: se suelta)
         if (G.acc && mundo.cancelar) mundo.cancelar(G.acc);
         if (G.k === 'receta') dejar(G);
         if (G.k === 'primitivo' && G.fase === 1 && G.acc) {   // (a medias: se guarda lo que le faltaba —lo retoma hoy—, y deja lo suyo)
@@ -384,13 +373,13 @@
     }
     function dejar(F){ if (F.dejada) return; F.dejada = true; for (const e of def(F.ll).si_se_deja || []) aplicar(e); }
     const pasoMarco = (p, ctx) => (p.elige ? { k: 'elegir', p, ctx, fase: 0 } : p.repite ? { k: 'repetir', p, ctx, fase: 0 } : marco(p, ctx));
-    const puede = (ll, prio = 0) => { if (ll.elige || ll.repite) return true; if (opDe(ll) === 'charlar') return !!charlaPara(ll.args[0], ll.args[1], prio, false); if (opDe(ll) === 'hacer_recado') return !!recadoPara(ll.args[0]); if (opDe(ll) === 'dar_recado') { const p = def(ll.args[2]).pide; if (p && !cumple(p)) return false; }   /* (no se pide lo que no se puede: entrar leña, si no hay) */    const d = def(ll); if (d.tipo === 'primitivo' && (lleno(ll.args[0], d) || faltaCosa(ll.args[0], d, ll))) return false; return !d.pide || d.tipo === 'primitivo' && (opDe(ll) === 'esperar' || opDe(ll) === 'quedarse') || cumple(d.pide); };
+    const puede = (ll, prio = 0) => { if (ll.elige || ll.repite) return true; if (opDe(ll) === 'charlar') return !!charlaPara(ll.args[0], ll.args[1], prio, false); if (opDe(ll) === 'hacer_recado') return !!recadoPara(ll.args[0]);     const d = def(ll); if (d.tipo === 'primitivo' && (lleno(ll.args[0], d) || faltaCosa(ll.args[0], d, ll))) return false; return !d.pide || d.tipo === 'primitivo' && opDe(ll) === 'esperar' || cumple(d.pide); };
     // (los recados de alguien: los que le dieron —dar_recado—, hasta que los hace, vencen, o ya no hacen falta: lo que
     // pide su verbo ya no se cumple —no quedan huevos en el gallinero—)
     const recadosDe = q => S[k(['recados', q])] || [];
     const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-    function darRecado(ll){
-      const [de, a, hace, vence] = ll.args, L = recadosDe(a);
+    function darRecado(de, a, hace, vence){
+      const L = recadosDe(a);
       if (L.some(r => igual(r.hace, hace))) return;   // (ya se lo habían pedido)
       S[k(['recados', a])] = [...L, { de, hace, desde: t, hasta: t + aMin(vence || '3h') }];
       nota(`✉ ${nombre(de)} le pide a ${nombre(a)}: ${hace.verbo.replace(/_/g, ' ')}`, 'momento');
@@ -421,15 +410,8 @@
     const deClase = x => (D.cosas?.tipos?.[x] ? [x] : Object.keys(D.cosas?.tipos || {}).filter(k => D.cosas.tipos[k].es === x));
     function faltaCosa(q, d, ll){
       const aqui = d.donde || lugarDe(q), hay = x => deClase(x).reduce((n, k) => n + get(['cosas', q, k]) + get(['cosas', aqui, k]), 0);
-      if (opDe(ll) === 'tomar' && get(['cosas', lugarDe(q), ll.args[1]]) < 1) return ll.args[1];
-      if (opDe(ll) === 'poner' && get(['cosas', q, ll.args[1]]) < 1) return ll.args[1];
       for (const x of d.usa || []) if (deClase(x).length && hay(x) < 1) return x;
       return null;
-    }
-    // (tomar: del lugar a quien, las que haya, hasta n; poner: de quien al lugar)
-    function mover(ll){
-      const [q, x, n0] = ll.args, L = lugarDe(q), [de, a] = opDe(ll) === 'tomar' ? [L, q] : [q, L], n = Math.min(n0, get(['cosas', de, x]));
-      if (n > 0) { aplicar({ e: 'suma', camino: ['cosas', de, x], n: -n }); aplicar({ e: 'suma', camino: ['cosas', a, x], n }); }
     }
     // LO QUE PASA SOLO (procesos de las vidas: las gallinas ponen a las seis): una vez al día, a su hora
     const PROCESOS = () => (escenario.vidas && D.procesos?.[escenario.vidas]) || [];
@@ -493,8 +475,6 @@
         else if (!s && T.susp) { T.susp = false; T.pila = [marco(T.vida, {})]; T.despierta = t; T.accion = null; T.hasta = null; nota(`▷ ${nombre(T.quien)} vuelve a su día`, 'momento'); }
       }
     }
-    // (por qué hace lo que hace alguien: lo que eligió en su día —ir_a_clases—, o lo que le pidieron; nada, si nada)
-    const proposito = q => { const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp); if (!T) return null; const v = T.pila.filter(F => F.k === 'verbo').map(F => F.ll.verbo); return (T.vida ? v[1] : v[0]) || null; };
     // (lo que está haciendo alguien: los verbos de su tarea, de afuera hacia adentro —dia_de_ana › ir_a_clases › quedarse—)
     function haciendo(q){
       const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);

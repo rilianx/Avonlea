@@ -19,6 +19,7 @@ export type Cond =
   | { readonly c: 'f'; readonly f: string; readonly args: readonly unknown[] }
   | { readonly c: 'recado'; readonly quien: string; readonly verbo: string }   // (tiene_recado)
   | { readonly c: 'haciendo'; readonly quien: string; readonly verbo: string }   // (esta_haciendo)
+  | { readonly c: 'puede'; readonly ll: Llamada }   // (se_puede: esa acción se puede ahora)
 export type Efecto =
   | { readonly e: 'deja' | 'olvida'; readonly camino: readonly string[]; readonly valor?: Valor }
   | { readonly e: 'suma'; readonly camino: readonly string[]; readonly n: number }
@@ -28,6 +29,8 @@ export type Efecto =
   | { readonly e: 'nombrar'; readonly cosa: Nombrable; readonly pedir: boolean }
   | { readonly e: 'marca'; readonly id: string }
   | { readonly e: 'si'; readonly si: Cond; readonly entonces: readonly Efecto[] }   // (solo si se cumple: si hay pan, se come uno)
+  | { readonly e: 'mueve'; readonly cosa: string; readonly n: number; readonly de: unknown; readonly a: unknown }   // (mueve: una cosa de un sitio a otro)
+  | { readonly e: 'recado'; readonly de: string; readonly a: string; readonly hace: Llamada; readonly vence: Duracion }   // (recado: en la lista del otro)
 export type Duracion = `${number}${'s' | 'm' | 'h' | 'd'}`
 
 export const y = (...de: Cond[]): Cond => ({ c: 'y', de })
@@ -155,10 +158,12 @@ export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efec
   readonly donde?: Lugar; readonly junto_a?: string; readonly postura?: Postura; readonly usa?: readonly string[]; readonly icono?: string
   readonly empieza?: readonly Efecto[]; readonly si_se_deja?: readonly Efecto[]; readonly opera?: Operacion
   // (callado: haciendo esto no se le habla —dormir, rezar—; de_conversar: mientras se hace, si hay otro, se conversa —comer, coser—)
-  readonly callado?: true; readonly de_conversar?: true }
-// (las operaciones del motor: lo que un primitivo hace además de durar —mover una cosa, esperar, dar un recado…—. El
-// motor las reconoce por esto, no por el nombre del verbo: un verbo nuevo puede ser cualquiera de ellas)
-export type Operacion = 'tomar' | 'poner' | 'esperar' | 'quedarse' | 'dar_recado' | 'hacer_recado' | 'acompañar' | 'charlar'
+  readonly callado?: true; readonly de_conversar?: true
+  // (quieto: esperando sin irse —quedarse en clase—; si se va antes, no se cumplió)
+  readonly quieto?: true }
+// (las operaciones del motor: lo que un primitivo hace que no es durar ni cambiar el estado —esperar algo; hacer lo
+// que está en una lista, un recado; decirse una charla entre varios—. Lo demás se escribe con efectos y recetas)
+export type Operacion = 'esperar' | 'hacer_recado' | 'charlar'
 // lo hace el mundo, con su animación y su duración
 export const primitivo = <A extends unknown[]>(nombre: string, def: (...a: A) => DefPrimitivo) => verbo<A, never>('primitivo', nombre, def)
 
@@ -237,6 +242,18 @@ export type Proceso = { readonly hora: number; readonly titulo: string; readonly
 export const procesos = (...p: Proceso[]) => ({ _procesos: p })
 // un efecto que solo se hace si se cumple algo: si hay pan, se come uno
 export const si = (c: Cond, ...entonces: Efecto[]): Efecto => ({ e: 'si', si: c, entonces })
+// (un sitio donde hay cosas: un lugar, una persona, o donde está alguien ahora —mundo('ana').lugar: se mira al usarlo—)
+type Sitio = Lugar | Persona | Campo<Lugar>
+const sitio = (d: Sitio): string => (d instanceof Campo ? { camino: d.camino } : d) as never
+// cuántas hay de una cosa en un sitio: hay(mundo(q).lugar, 'huevos').gte(1) —los huevos donde está quien lo hace—
+export const hay = (donde: Sitio, cosa: string) => new Numero(['cosas', sitio(donde), cosa])
+// MOVER UNA COSA de un sitio a otro: las que haya, hasta n (tomar: del lugar a quien; poner: de quien al lugar; dar:
+// de uno a otro). Un solo efecto para todo lo que cambia de manos
+export const mueve = (cosa: string, n: number, de: Sitio, a: Sitio): Efecto => ({ e: 'mueve', cosa, n, de: sitio(de), a: sitio(a) })
+// UN RECADO: queda en la lista de «a» —lo que «de» le pidió que haga, hasta que vence— (comun/verbos.ts: dar_recado)
+export const recado = (de: Persona, a: Persona, hace: Llamada, vence: Duracion): Efecto => ({ e: 'recado', de, a, hace, vence })
+// una acción se puede ahora (su «pide», sus cosas, su mueble): no se pide lo que no se puede
+export const se_puede = (ll: Llamada): Cond => ({ c: 'puede', ll })
 // la vida de alguien: lo que hace de fondo, todo el día, cuando nada lo ocupa (una historia, la jugadora)
 export type Vida = { readonly vida: Persona; readonly hace: Llamada<string> }
 export const vida = (quien: Persona, hace: Llamada<string>): Vida => ({ vida: quien, hace })

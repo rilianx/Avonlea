@@ -49,20 +49,22 @@ const personas = juego.personas.map(x => ({ x, hay: !!D.personas[x], nombre: jue
 const NUCLEO = {
   durar: 'tomar un tiempo haciendo algo (dura)',
   estar_en: 'hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va',
-  cambiar: 'cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja: deja, suma, olvida, si)',
+  cambiar: 'cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado',
   pedir: 'poder hacerse solo si se cumple algo (pide)',
   usar: 'necesitar una cosa a mano (usa), y cuál de una clase',
   ir: 'ir a un lugar por el mapa (mapa: ir_a, correr_a)',
   decir: 'decir una línea, una charla (decir, las escenas, charlar)',
-  // (las operaciones con nombre: opera)
-  ...Object.fromEntries(['tomar', 'poner', 'esperar', 'quedarse', 'dar_recado', 'hacer_recado', 'acompañar', 'charlar'].map(o => [o, 'una operación del motor (opera: ' + o + ')'])),
+  // (las operaciones con nombre: opera —lo que no es durar ni cambiar el estado—)
+  esperar: 'esperar a que se cumpla algo; quieto: sin irse —quedarse— (opera: esperar)',
+  hacer_recado: 'hacer lo que está en una lista del estado: un recado (opera: hacer_recado)',
+  charlar: 'decirse una charla entre varios, con su guion (opera: charlar)',
 }
 function usa(v){
   const d = D.verbos[v], L = new Set();
   if (d.tipo === 'mapa') L.add('ir');
   if (d.tipo === 'primitivo') {
     if (d.dura) L.add('durar'); if (d.donde || d.junto_a) L.add('estar_en'); if ((d.deja || []).length || (d.empieza || []).length || (d.si_se_deja || []).length) L.add('cambiar');
-    if (d.pide) L.add('pedir'); if ((d.usa || []).some(x => D.cosas?.tipos?.[x] || clases.has(x))) L.add('usar'); if (d.opera) L.add(d.opera); if (d.de_conversar) L.add('decir');
+    if (d.pide) L.add('pedir'); if ((d.usa || []).some(x => D.cosas?.tipos?.[x] || clases.has(x))) L.add('usar'); if (d.opera) L.add(d.opera); if ((d.deja || []).some(e => e.e === 'mueve' || e.e === 'recado')) L.add('cambiar'); if (d.de_conversar) L.add('decir');
   }
   return [...L];
 }

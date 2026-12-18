@@ -256,13 +256,12 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   ```ts
   { hace: dar_recado(q, 'ana', recoger_huevos('ana'), '12h'), si: y(en('gallinero').huevos.gt(0), no(hizo(q, dar_recado).desde('<', '2h'))), prioridad: 4 },
   ```
-- **Juntos: `acompañar(quien, otra, hasta?)`**: ir con otra, adonde vaya (la sigue: el mundo la lleva con ella). No
-  pausa el día de quien acompaña: es lo que está haciendo, y lo deja como deja cualquier cosa. Termina con lo primero
-  que pase: se cumple `hasta` (llegaron a la escuela: se cumplió); la otra deja lo que hacía cuando empezó (terminó, o
-  cambió de planes: sin `hasta`, se cumplió —la acompañó mientras duró—; con `hasta`, no); se separan, o quien
-  acompaña se suelta; o le aparece algo más importante (la cena). Al soltarse, se detiene: el viaje era de la otra.
-  `esta_haciendo('diana', ir_a_clases_por)` dice si alguien está en eso ahora (o en algo que lo tiene adentro): para
-  no acompañar a alguien que va a otra cosa.
+- **Juntos: `acompañar(quien, otra, hasta, mientras)`**: ir con otra, adonde vaya (la sigue: el mundo la lleva con
+  ella), mientras ella siga en lo suyo (`mientras: esta_haciendo('diana', ir_a_clases_por)`), hasta que se cumpla
+  `hasta` (llegaron a la escuela: se cumplió). Termina también si se separan o quien acompaña se suelta; y, como
+  cualquier cosa, si le aparece algo más importante (la cena): entonces se suelta. Al soltarse, se detiene: el viaje era
+  de la otra. Es una receta —seguir, esperar, dejar de seguir—, no una operación del motor. `esta_haciendo(quien, verbo)`
+  dice si alguien está en eso ahora (o en algo que lo tiene adentro).
 - **Quedar de encontrarse** (en las vidas: `encontrarse_en(q, otra, lugar, hasta)`): cada una va al lugar y espera a la
   otra hasta una hora; se cumple si se ven. Así van Ana y Diana a la escuela, como en el libro: se juntan en el Sendero
   de los Abedules, Diana espera a que Ana vaya con ella, y siguen juntas. Si una no llega, la otra va sola; si Diana
@@ -316,8 +315,12 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   - **Un mueble de afuera con su cuadrante:** `{ caben: 3, en: [0, 1] }`, contando desde el cuadrante principal de su zona.
   - **Dónde empieza cada uno** (`inicioDe`, en las vidas), **cómo se ve** (`aspecto`: su color) y **el ícono de cada
     acción** (`icono`). Los animales son cosas con ícono (`gallinas`, en el gallinero), y se dibujan donde están.
-  - **Las operaciones del motor** (`opera`: `tomar`, `poner`, `esperar`, `quedarse`, `dar_recado`, `hacer_recado`,
-    `acompañar`) se reconocen por lo que declara el verbo, no por su nombre. Un verbo nuevo puede ser cualquiera de ellas.
+  - **El núcleo es chico.** Los primitivos usan 7 operaciones generales (durar, estar en un lugar, cambiar el estado,
+    pedir, usar una cosa, ir, decir) y 3 con nombre (`opera`): `esperar` (con `quieto`: sin irse —quedarse—),
+    `hacer_recado` (hacer lo que está en una lista del estado) y `charlar` (un guion entre varios). Lo demás se escribe
+    encima: tomar y poner son el efecto `mueve(cosa, n, de, a)` —una cosa de un sitio a otro: las que haya—; dar un
+    recado es el efecto `recado(…)`, con `se_puede(acción)` para no pedir lo que no se puede; acompañar es una receta.
+    Un sitio puede ser donde está alguien ahora (`hay(mundo(q).lugar, 'huevos')`): se mira al usarlo.
 - **Retomar lo interrumpido**: lo que se corta a medias guarda lo que le faltaba. La próxima vez que esa persona lo
   hace ese día, le falta solo eso («↩ Matthew retoma partir_lena (le faltan 25 min)»), y al elegir, prefiere retomarlo.
 - **`vida(quien, receta)`**: la vida de cada uno. El motor la corre de fondo si el escenario dice

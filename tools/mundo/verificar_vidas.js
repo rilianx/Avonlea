@@ -16,18 +16,19 @@ function verificar(D){
   const todas = []; (function andar(x){ if (Array.isArray(x)) return x.forEach(andar); if (!x || typeof x !== 'object') return; if (typeof x.verbo === 'string' && Array.isArray(x.args)) todas.push(x); Object.values(x).forEach(andar); })([D.verbos, D.vidas]);
   const llamadas = k => todas.filter(x => x.verbo === k).map(x => x.args);
   // (qué argumento es la cosa que mueve un verbo: tomar y poner, el segundo; una receta que los llama con un parámetro suyo —llevar—, ese)
-  const mueve = (v, vistos = new Set()) => { const d = D.verbos[v]; if (!d || vistos.has(v)) return null; vistos.add(v); if (['tomar', 'poner'].includes(d.opera)) return 1;
+  const mueve = (v, vistos = new Set()) => { const d = D.verbos[v]; if (!d || vistos.has(v)) return null; vistos.add(v); { const m = (d.deja || []).find(e => e.e === 'mueve'); if (m) return m.cosa?.param ?? null; }
     for (const p of Object.values(d.pasos || {})) for (const x of [p].flat()) { const i = x?.verbo && mueve(x.verbo, vistos); if (i != null && x.args?.[i]?.param != null) return x.args[i].param; } return null; };
   // (los efectos de algo: qué cosas suben y cuáles bajan, también dentro de un «si»)
   const efectos = (L, de) => { for (const e of L || []) {
     if (e.e === 'si') { condicion(e.si, de); efectos(e.entonces, de); continue; }
     if (e.camino?.[0] !== 'cosas') continue;
-    const x = e.camino[2]; nombradas.add(x + '\u0000' + de);
+    const x = e.camino[2]; if (typeof x !== 'string') continue;   // (una cosa que le pasan —tomar(q, cosa)—: se revisa donde se llama)
+    nombradas.add(x + '\u0000' + de);
     if (e.e === 'suma' && e.n > 0) (hace[x] ||= []).push(de);
     if ((e.e === 'suma' && e.n < 0) || (e.e === 'deja' && e.valor === 0)) (gasta[x] ||= []).push(de);   // (lavar los platos: quedan en 0)
   } };
   const condicion = (c, de) => { if (!c || typeof c !== 'object') return;
-    if (c.camino?.[0] === 'cosas') nombradas.add(c.camino[2] + '\u0000' + de);
+    if (c.camino?.[0] === 'cosas' && typeof c.camino[2] === 'string') nombradas.add(c.camino[2] + '\u0000' + de);
     for (const v of Object.values(c)) if (Array.isArray(v)) v.forEach(w => condicion(w, de)); else if (v && typeof v === 'object') condicion(v, de); };
   for (const [k, v] of Object.entries(D.verbos)) {
     condicion(v.pide, k); efectos(v.empieza, k); efectos(v.deja, k); efectos(v.si_se_deja, k);

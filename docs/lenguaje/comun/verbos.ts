@@ -2,7 +2,7 @@
 // (fijos), por búsqueda (A* sobre el estado) y por mapa (A* sobre el mapa). El primer parámetro es siempre quien lo hace.
 // Las etiquetas de los pasos son los momentos a los que se engancha una escena: el paso «playa» del paso «camino» del
 // encargo «ida» es momento(white_sands.encargo.ida, 'camino.playa', 'cumplido').
-import { busca, mapa, por_cada, por_cada_uno, primitivo, receta, y, type Campo, type Cond, type Duracion, type Llamada } from './lenguaje'
+import { busca, hay, mapa, mueve, no, o, por_cada, por_cada_uno, primitivo, recado, receta, se_puede, y, type Campo, type Cond, type Duracion, type Llamada } from './lenguaje'
 import { medio, mundo, tramo, ve, type Lugar, type Medio, type Persona, type Ruta } from './mundo'
 import { ordenar, pedir } from './actos'
 
@@ -56,28 +56,23 @@ export const soltar = primitivo('soltar', (quien: Persona, otro: Persona) => ({
 // (no deja nada: se cumple cuando se cumple «hasta»)
 export const esperar = primitivo('esperar', (_quien: Persona, hasta: Cond) => ({ opera: 'esperar', icono: '⏳', pide: hasta }))
 
-// (tomar cosas de donde está, y ponerlas donde está: las que haya, hasta «n». Lo hace el mundo —el motor sabe dónde
-// está cada uno—: la cosa va del lugar a quien, o de quien al lugar)
-export const tomar = primitivo('tomar', (_quien: Persona, _cosa: string, _n: number) => ({ opera: 'tomar', icono: '✋', postura: 'agachada', dura: '1m' }))
-export const poner = primitivo('poner', (_quien: Persona, _cosa: string, _n: number) => ({ opera: 'poner', icono: '📦', postura: 'agachada', dura: '1m' }))
+// (tomar cosas de donde está, y ponerlas donde está: las que haya, hasta «n» —la cosa va del lugar a quien, o de quien
+// al lugar: un efecto, mueve—)
+export const tomar = primitivo('tomar', (quien: Persona, cosa: string, n: number) => ({ icono: '✋', postura: 'agachada', dura: '1m',
+  pide: hay(mundo(quien).lugar, cosa).gte(1), deja: [mueve(cosa, n, mundo(quien).lugar, quien)] }))
+export const poner = primitivo('poner', (quien: Persona, cosa: string, n: number) => ({ icono: '📦', postura: 'agachada', dura: '1m',
+  pide: hay(quien, cosa).gte(1), deja: [mueve(cosa, n, quien, mundo(quien).lugar)] }))
 
 // (quedarse donde está hasta que se cumpla «hasta»: si se va antes —lo corta algo más importante, la jugadora se la
 // lleva—, no se cumple: la clase hasta las tres y media)
-export const quedarse = primitivo('quedarse', (_quien: Persona, hasta: Cond) => ({ opera: 'quedarse', icono: '⏳', pide: hasta }))
+export const quedarse = primitivo('quedarse', (_quien: Persona, hasta: Cond) => ({ opera: 'esperar', quieto: true, icono: '⏳', pide: hasta }))
 
 // LOS RECADOS: alguien le pide a otro que haga algo, cuando pueda, hasta una hora («vence»). No espera la respuesta:
 // queda en la lista del otro, que lo hace cuando su día se lo permite (hacer_recado, una opción de su vida) o cuando la
 // jugadora quiere, si es Ana. Si vence, o ya no hace falta (alguien trajo los huevos), se borra, sin más.
-// (se lo dice en persona: tienen que verse)
-export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, _hace: Llamada, _vence: Duracion) => ({ opera: 'dar_recado', icono: '✉️', pide: ve(quien, a), postura: 'de_pie', dura: '1m' }))
-// ACOMPAÑAR: ir con otra, adonde vaya (la sigue: el mundo la lleva con ella). No es una pausa de su día: es lo que
-// está haciendo, y lo deja como deja cualquier cosa. Termina, lo primero que pase:
-//   · se cumple «hasta» (llegaron a la escuela): se cumplió;
-//   · la otra deja lo que estaba haciendo cuando empezó (terminó, o cambió de planes): sin «hasta», se cumplió —la
-//     acompañó mientras duró—; con «hasta», no;
-//   · se separan, o quien acompaña se suelta (la jugadora, dejar_de_seguir): no se cumplió;
-//   · a quien acompaña le aparece algo más importante (la cena): lo deja, como cualquier cosa.
-export const acompañar = primitivo('acompañar', (quien: Persona, otra: Persona, _hasta?: Cond) => ({ opera: 'acompañar', icono: '👣', pide: ve(quien, otra), postura: 'caminando' }))
+// (se lo dice en persona —tienen que verse—, y no se pide lo que no se puede hacer ahora)
+export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, hace: Llamada, vence: Duracion) => ({ icono: '✉️', pide: y(ve(quien, a), se_puede(hace)), postura: 'de_pie', dura: '1m',
+  deja: [recado(quien, a, hace, vence)] }))
 // CHARLAR: decirse una charla (docs/lenguaje/charlas/) con alguien que está ahí —o, sin «con», con quien esté—. Es una
 // acción como cualquier otra: la vida la elige con su prioridad, y la corta lo que importe más. Se puede si hay una
 // charla para ellos que se pueda ahora, y los otros están disponibles (no en algo que importe más: no se le habla a
@@ -182,3 +177,19 @@ export const llevar_a = receta('llevar_a', (quien: Persona, otro: Persona, a: Lu
 
 // (ir a contarle algo a alguien: ir adonde está, y charlar con él)
 export const ir_a_hablar_con = receta('ir_a_hablar_con', (quien: Persona, otro: Persona) => ({ icono: '💬', pasos: { va: ir_a(quien, mundo(otro).lugar), habla: charlar(quien, otro) } }))
+
+// ACOMPAÑAR: ir con otra, adonde vaya —la sigue: el mundo la lleva con ella—, mientras ella siga en lo suyo («mientras»:
+// esta_haciendo('diana', ir_a_clases_por)), hasta que se cumpla «hasta» (llegaron a la escuela: se cumplió). Termina
+// también si se separan o quien acompaña se suelta; y, como cualquier cosa, si le aparece algo más importante (la cena):
+// entonces se suelta (si_se_deja). Una receta: seguir, esperar, dejar de seguir
+export const acompañar = receta('acompañar', (quien: Persona, otra: Persona, hasta: Cond, mientras: Cond) => ({
+  icono: '👣',
+  pide: ve(quien, otra),
+  pasos: {
+    va: seguir(quien, otra),
+    con: esperar(quien, o(hasta, no(mientras), no(ve(quien, otra)), mundo(quien).sigue.no_es(otra))),
+    suelta: dejar_de_seguir(quien),
+  },
+  cumplido: hasta,
+  si_se_deja: [mundo(quien).sigue.vale('nadie')],
+}))

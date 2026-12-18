@@ -33,10 +33,11 @@ const W = Mundo(G); MundoMinimo.mundo = W; MundoMinimo.viajes = {};
 W.E.t = (DESDE - 1) * 1440;
 const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], semilla: SEMILLA }, MundoMinimo);   // (dónde empieza cada uno: inicioDe, en las vidas)
 // (cada 5 minutos: qué está haciendo cada uno —su acción, o su viaje— y dónde, para el diario y las reglas)
-const PASO = 5, foto = {}, casa = []; for (const q of QUIENES) foto[q] = [];
+const juntasDias = new Set(), PASO = 5, foto = {}, casa = []; for (const q of QUIENES) foto[q] = [];
 const fin = (DESDE - 1 + DIAS) * 1440;
 for (let m = (DESDE - 1) * 1440; m <= fin; m += PASO) {
   M.alTiempo(m); W.avanzarHasta(m);
+  if (M.get(['hizo', 'ana', 'ir_a_clases_con']) === Math.floor(m / 1440) + 1) juntasDias.add(Math.floor(m / 1440));   // (los días que fue a la escuela con Diana)
   casa.push({ m, ...Object.fromEntries(Object.keys(D.cosas.tipos).map(x => [x, W.cosasDe('cocina')[x] || 0])), lena_granero: W.cosasDe('granero').lena || 0, huevos_gallinero: W.cosasDe('gallinero').huevos || 0 });
   for (const q of QUIENES) { const p = W.E.personas[q] || {}, h = M.haciendo(q), quieta = h.length > 1 && /^(quedarse|esperar)$/.test(h[h.length - 1]) ? h[h.length - 2] : '·';   // (quedarse en clase: «ir a clases»)
     foto[q].push({ m, lugar: p.lugar, que: p.viaje ? `→ ${p.viaje.a}` : p.ocupado?.que || quieta, hace: h }); }
@@ -100,7 +101,7 @@ if (DIARIO) fs.writeFileSync(DIARIO, QUIENES.map(diarioDe).join('\n'));
 if (DIARIOS) { fs.mkdirSync(DIARIOS, { recursive: true }); for (const q of QUIENES) fs.writeFileSync(path.join(DIARIOS, q + '.txt'), diarioDe(q)); console.log(`→ ${QUIENES.map(q => path.join(DIARIOS, q + '.txt')).join(', ')}`); }
 if (VER) console.log('\n' + diarioDe(VER));
 console.log(`\n${DIAS} días de Tejas Verdes (desde el ${DESDE}, semilla ${SEMILLA}) en ${ms} ms · ${interrupciones} interrupciones, ${retomas} retomadas`);
-{ const n = M.registro.filter(r => /^👣 Ana acompaña a Diana/.test(r.t)).length; console.log(`  juntas: Ana y Diana se encontraron en el sendero ${n} mañanas`); }
+console.log(`  juntas: Ana y Diana se encontraron en el sendero y fueron juntas a la escuela ${juntasDias.size} mañanas`);
 { const n = {}; for (const c of charlasDichas) n[c] = (n[c] || 0) + 1;
   const todas = Object.keys(D.charlas).map(k => k.split('.')[1]), nunca = todas.filter(c => !n[c]);
   const pares = new Set(Object.values(D.charlas).filter(c => charlasDichas.includes(c.charla.split('.')[1])).map(c => [...c.entre].sort().join('·')));

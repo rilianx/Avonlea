@@ -35,25 +35,20 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 
 ## El núcleo: sobre qué se construye todo
 
-El lenguaje tiene 79 verbos: 47 primitivos (los hace el motor), 22 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
+El lenguaje tiene 79 verbos: 46 primitivos (los hace el motor), 23 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
 
 | Operación | Qué hace | Primitivos que la usan |
 |---|---|---|
 | `durar` | tomar un tiempo haciendo algo (dura) | 42 |
 | `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 30 |
-| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja: deja, suma, olvida, si) | 20 |
-| `pedir` | poder hacerse solo si se cumple algo (pide) | 18 |
+| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 23 |
+| `pedir` | poder hacerse solo si se cumple algo (pide) | 19 |
 | `usar` | necesitar una cosa a mano (usa), y cuál de una clase | 1 |
 | `ir` | ir a un lugar por el mapa (mapa: ir_a, correr_a) | 0 (y los de mapa) |
 | `decir` | decir una línea, una charla (decir, las escenas, charlar) | 11 |
-| `tomar` | una operación del motor (opera: tomar) | 1 |
-| `poner` | una operación del motor (opera: poner) | 1 |
-| `esperar` | una operación del motor (opera: esperar) | 1 |
-| `quedarse` | una operación del motor (opera: quedarse) | 1 |
-| `dar_recado` | una operación del motor (opera: dar_recado) | 1 |
-| `hacer_recado` | una operación del motor (opera: hacer_recado) | 1 |
-| `acompañar` | una operación del motor (opera: acompañar) | 1 |
-| `charlar` | una operación del motor (opera: charlar) | 1 |
+| `esperar` | esperar a que se cumpla algo; quieto: sin irse —quedarse— (opera: esperar) | 2 |
+| `hacer_recado` | hacer lo que está en una lista del estado: un recado (opera: hacer_recado) | 1 |
+| `charlar` | decirse una charla entre varios, con su guion (opera: charlar) | 1 |
 
 Una acción nueva del juego que «se arma» es un primitivo con estas operaciones, o una receta de otros verbos: contenido, no motor.
 

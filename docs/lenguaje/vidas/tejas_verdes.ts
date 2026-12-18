@@ -192,7 +192,7 @@ export const ir_a_clases_por = receta('ir_a_clases_por', (q: Persona, otra: Pers
 export const ir_a_clases_con = receta('ir_a_clases_con', (q: Persona, otra: Persona, l: Lugar, casa: Lugar) => ({ icono: '🏫',
   pasos: {
     encuentro: encontrarse_en(q, otra, l, 7.95),
-    van: acompañar(q, otra, mundo(q).lugar.es('escuela')),
+    van: acompañar(q, otra, mundo(q).lugar.es('escuela'), esta_haciendo(otra, ir_a_clases_por)),   // (mientras Diana vaya a la escuela por el sendero)
     clase: quedarse(q, tiempo.hora.desde(15.5)),
     vuelve: ir_a(q, casa),
   },

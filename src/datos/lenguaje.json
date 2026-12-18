@@ -2372,10 +2372,52 @@
     "cosa",
     "n"
    ],
-   "opera": "tomar",
    "icono": "✋",
    "postura": "agachada",
-   "dura": "1m"
+   "dura": "1m",
+   "pide": {
+    "c": "cmp",
+    "camino": [
+     "cosas",
+     {
+      "camino": [
+       "mundo",
+       {
+        "param": 0
+       },
+       "lugar"
+      ]
+     },
+     {
+      "param": 1
+     }
+    ],
+    "op": ">=",
+    "valor": 1
+   },
+   "deja": [
+    {
+     "e": "mueve",
+     "cosa": {
+      "param": 1
+     },
+     "n": {
+      "param": 2
+     },
+     "de": {
+      "camino": [
+       "mundo",
+       {
+        "param": 0
+       },
+       "lugar"
+      ]
+     },
+     "a": {
+      "param": 0
+     }
+    }
+   ]
   },
   "poner": {
    "tipo": "primitivo",
@@ -2384,10 +2426,46 @@
     "cosa",
     "n"
    ],
-   "opera": "poner",
    "icono": "📦",
    "postura": "agachada",
-   "dura": "1m"
+   "dura": "1m",
+   "pide": {
+    "c": "cmp",
+    "camino": [
+     "cosas",
+     {
+      "param": 0
+     },
+     {
+      "param": 1
+     }
+    ],
+    "op": ">=",
+    "valor": 1
+   },
+   "deja": [
+    {
+     "e": "mueve",
+     "cosa": {
+      "param": 1
+     },
+     "n": {
+      "param": 2
+     },
+     "de": {
+      "param": 0
+     },
+     "a": {
+      "camino": [
+       "mundo",
+       {
+        "param": 0
+       },
+       "lugar"
+      ]
+     }
+    }
+   ]
   },
   "quedarse": {
    "tipo": "primitivo",
@@ -2395,7 +2473,8 @@
     "quien",
     "hasta"
    ],
-   "opera": "quedarse",
+   "opera": "esperar",
+   "quieto": true,
    "icono": "⏳",
    "pide": {
     "param": 1
@@ -2409,45 +2488,49 @@
     "hace",
     "vence"
    ],
-   "opera": "dar_recado",
    "icono": "✉️",
    "pide": {
-    "c": "f",
-    "f": "ve",
-    "args": [
+    "c": "y",
+    "de": [
      {
-      "param": 0
+      "c": "f",
+      "f": "ve",
+      "args": [
+       {
+        "param": 0
+       },
+       {
+        "param": 1
+       }
+      ]
      },
      {
-      "param": 1
+      "c": "puede",
+      "ll": {
+       "param": 2
+      }
      }
     ]
    },
    "postura": "de_pie",
-   "dura": "1m"
-  },
-  "acompañar": {
-   "tipo": "primitivo",
-   "params": [
-    "quien",
-    "otra",
-    "hasta"
-   ],
-   "opera": "acompañar",
-   "icono": "👣",
-   "pide": {
-    "c": "f",
-    "f": "ve",
-    "args": [
-     {
+   "dura": "1m",
+   "deja": [
+    {
+     "e": "recado",
+     "de": {
       "param": 0
      },
-     {
+     "a": {
       "param": 1
+     },
+     "hace": {
+      "param": 2
+     },
+     "vence": {
+      "param": 3
      }
-    ]
-   },
-   "postura": "caminando"
+    }
+   ]
   },
   "charlar": {
    "tipo": "primitivo",
@@ -3023,6 +3106,116 @@
      ]
     }
    }
+  },
+  "acompañar": {
+   "tipo": "receta",
+   "params": [
+    "quien",
+    "otra",
+    "hasta",
+    "mientras"
+   ],
+   "icono": "👣",
+   "pide": {
+    "c": "f",
+    "f": "ve",
+    "args": [
+     {
+      "param": 0
+     },
+     {
+      "param": 1
+     }
+    ]
+   },
+   "pasos": {
+    "va": {
+     "verbo": "seguir",
+     "args": [
+      {
+       "param": 0
+      },
+      {
+       "param": 1
+      }
+     ]
+    },
+    "con": {
+     "verbo": "esperar",
+     "args": [
+      {
+       "param": 0
+      },
+      {
+       "c": "o",
+       "de": [
+        {
+         "param": 2
+        },
+        {
+         "c": "no",
+         "de": {
+          "param": 3
+         }
+        },
+        {
+         "c": "no",
+         "de": {
+          "c": "f",
+          "f": "ve",
+          "args": [
+           {
+            "param": 0
+           },
+           {
+            "param": 1
+           }
+          ]
+         }
+        },
+        {
+         "c": "cmp",
+         "camino": [
+          "mundo",
+          {
+           "param": 0
+          },
+          "sigue"
+         ],
+         "op": "!=",
+         "valor": {
+          "param": 1
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "suelta": {
+     "verbo": "dejar_de_seguir",
+     "args": [
+      {
+       "param": 0
+      }
+     ]
+    }
+   },
+   "cumplido": {
+    "param": 2
+   },
+   "si_se_deja": [
+    {
+     "e": "deja",
+     "camino": [
+      "mundo",
+      {
+       "param": 0
+      },
+      "sigue"
+     ],
+     "valor": "nadie"
+    }
+   ]
   },
   "pedir": {
    "tipo": "acto",
@@ -4237,6 +4430,13 @@
        ],
        "op": "=",
        "valor": "escuela"
+      },
+      {
+       "c": "haciendo",
+       "quien": {
+        "param": 1
+       },
+       "verbo": "ir_a_clases_por"
       }
      ]
     },
