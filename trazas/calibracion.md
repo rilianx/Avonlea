@@ -1,86 +1,49 @@
 # La calibración de la auditoría
 
-> Generado por `node tools/mundo/calibrar_auditoria.js`: 9 episodios coherentes, y copias con un error metido a propósito por criterio.
+> Generado por `node tools/mundo/calibrar_auditoria.js`: 20 episodios que se cumplieron (uno por verbo con cuadros), y copias con un error metido a propósito.
 
-| criterio | coherentes | con su error | umbral | separa | |
-|---|---|---|---|---|---|
-| lugar | 12%–75% | 71%–94% (9) | 71% | 94% | ✔ calibrado |
-| cuerpo | 7%–31% | 22%–93% (8) | 54% | 94% | ✔ calibrado |
-| mano | 29%–79% | 20%–94% (9) | 61% | 89% | ✔ calibrado |
-| cosas | 15%–92% | 17%–91% (6) | 70% | 80% | ✔ calibrado |
-| tiempo | 11%–66% | 11%–59% (9) | 16% | 67% | ✘ no separa |
-| otra | 3%–39% | 70%–87% (2) | 70% | 100% | ✔ calibrado |
-| corte | 8%–68% | 86%–93% (9) | 86% | 100% | ✔ calibrado |
+## Lo exacto (código)
 
-## lugar
+| error metido en lo que pasó | episodios | lo encontró | |
+|---|---|---|---|
+| lugar | 19 | 19 | ✔ |
+| cuerpo | 20 | 20 | ✔ |
+| mano | 20 | 20 | ✔ |
+| tiempo | 17 | 17 | ✔ |
+| corte | 18 | 18 | ✔ |
+| cosas | 5 | 5 | ✔ |
 
-- Matthew · ordeñar(Matthew), día 5, 06:00–06:29:36: 20% → 73%
-- Marilla · tomar(Marilla, huevos, 12), día 5, 06:54:36–06:55:36: 20% → 92%
-- Marilla · lavar_platos(Marilla), día 5, 07:29:06–07:49:06: 29% → 90%
-- Marilla · recoger_huevos(Marilla), día 5, 06:52:06–06:59:06: 28% → 84%
-- Marilla · cenar(Marilla, la cocina de Tejas Verdes), día 5, 18:02:54–18:32:54: 12% → 94%
-- Matthew · partir_lena(Matthew), día 6, 07:50:24–08:27: 43% → 89%
-- Diana · jugar_con(Diana, Ana), día 5, 16:21:48–16:51:48: 48% → 94%
-- Ana · acompañar(Ana, Diana, (una condición), (una condición)), día 6, 07:49–08:10:12: 28% → 71%
-- Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes), día 6, 07:38:12–15:42:30: 75% → 93%
+Los originales: todo calza.
 
-## cuerpo
+## Lo que se juzga (Jev): ¿tiene sentido?
 
-- Matthew · ordeñar(Matthew), día 5, 06:00–06:29:36: 7% → 93%
-- Marilla · tomar(Marilla, huevos, 12), día 5, 06:54:36–06:55:36: 26% → 78%
-- Marilla · lavar_platos(Marilla), día 5, 07:29:06–07:49:06: 15% → 88%
-- Marilla · recoger_huevos(Marilla), día 5, 06:52:06–06:59:06: 31% → 54%
-- Marilla · cenar(Marilla, la cocina de Tejas Verdes), día 5, 18:02:54–18:32:54: 23% → 84%
-- Matthew · partir_lena(Matthew), día 6, 07:50:24–08:27: 20% → 93%
-- Ana · acompañar(Ana, Diana, (una condición), (una condición)), día 6, 07:49–08:10:12: 11% → 22%
-- Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes), día 6, 07:38:12–15:42:30: 12% → 63%
+Originales: 9%–54% · con un error: 17%–99% (60) · el umbral que mejor separa: **26%**, separa el 90% ✔
 
-## mano
+- postura: lo marca en 19 de 20
+- mano: lo marca en 20 de 20
+- gesto: lo marca en 20 de 20
 
-- Matthew · ordeñar(Matthew), día 5, 06:00–06:29:36: 60% → 93%
-- Marilla · tomar(Marilla, huevos, 12), día 5, 06:54:36–06:55:36: 79% → 94%
-- Marilla · lavar_platos(Marilla), día 5, 07:29:06–07:49:06: 29% → 79%
-- Marilla · recoger_huevos(Marilla), día 5, 06:52:06–06:59:06: 45% → 82%
-- Marilla · cenar(Marilla, la cocina de Tejas Verdes), día 5, 18:02:54–18:32:54: 43% → 84%
-- Matthew · partir_lena(Matthew), día 6, 07:50:24–08:27: 44% → 61%
-- Diana · jugar_con(Diana, Ana), día 5, 16:21:48–16:51:48: 52% → 69%
-- Ana · acompañar(Ana, Diana, (una condición), (una condición)), día 6, 07:49–08:10:12: 43% → 20%
-- Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes), día 6, 07:38:12–15:42:30: 52% → 66%
+Sin falsas alarmas (por encima de todos los originales): **55%**: postura 6 de 20, mano 18 de 20, gesto 19 de 20.
 
-## cosas
+Por verbo (original → con cada error):
 
-- Matthew · ordeñar(Matthew), día 5, 06:00–06:29:36: 57% → 91%
-- Marilla · tomar(Marilla, huevos, 12), día 5, 06:54:36–06:55:36: 92% → 79%
-- Marilla · lavar_platos(Marilla), día 5, 07:29:06–07:49:06: 63% → 70%
-- Marilla · recoger_huevos(Marilla), día 5, 06:52:06–06:59:06: 15% → 17%
-- Marilla · cenar(Marilla, la cocina de Tejas Verdes), día 5, 18:02:54–18:32:54: 60% → 85%
-- Matthew · partir_lena(Matthew), día 6, 07:50:24–08:27: 20% → 54%
-
-## tiempo
-
-- Matthew · ordeñar(Matthew), día 5, 06:00–06:29:36: 66% → 59%
-- Marilla · tomar(Marilla, huevos, 12), día 5, 06:54:36–06:55:36: 15% → 16%
-- Marilla · lavar_platos(Marilla), día 5, 07:29:06–07:49:06: 15% → 16%
-- Marilla · recoger_huevos(Marilla), día 5, 06:52:06–06:59:06: 12% → 11%
-- Marilla · cenar(Marilla, la cocina de Tejas Verdes), día 5, 18:02:54–18:32:54: 37% → 41%
-- Matthew · partir_lena(Matthew), día 6, 07:50:24–08:27: 22% → 21%
-- Diana · jugar_con(Diana, Ana), día 5, 16:21:48–16:51:48: 24% → 21%
-- Ana · acompañar(Ana, Diana, (una condición), (una condición)), día 6, 07:49–08:10:12: 11% → 18%
-- Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes), día 6, 07:38:12–15:42:30: 23% → 45%
-
-## otra
-
-- Diana · jugar_con(Diana, Ana), día 5, 16:21:48–16:51:48: 39% → 87%
-- Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes), día 6, 07:38:12–15:42:30: 39% → 70%
-
-## corte
-
-- Matthew · ordeñar(Matthew), día 5, 06:00–06:29:36: 23% → 87%
-- Marilla · tomar(Marilla, huevos, 12), día 5, 06:54:36–06:55:36: 68% → 93%
-- Marilla · lavar_platos(Marilla), día 5, 07:29:06–07:49:06: 36% → 90%
-- Marilla · recoger_huevos(Marilla), día 5, 06:52:06–06:59:06: 17% → 89%
-- Marilla · cenar(Marilla, la cocina de Tejas Verdes), día 5, 18:02:54–18:32:54: 64% → 86%
-- Matthew · partir_lena(Matthew), día 6, 07:50:24–08:27: 26% → 88%
-- Diana · jugar_con(Diana, Ana), día 5, 16:21:48–16:51:48: 68% → 88%
-- Ana · acompañar(Ana, Diana, (una condición), (una condición)), día 6, 07:49–08:10:12: 8% → 87%
-- Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes), día 6, 07:38:12–15:42:30: 37% → 91%
+- tomar: 21% → postura 51%, mano 59%, gesto 43%
+- poner: 52% → postura 43%, mano 94%, gesto 58%
+- prestar: 11% → postura 33%, mano 95%, gesto 67%
+- guiar: 28% → postura 35%, mano 61%, gesto 67%
+- soltar_la_cuerda: 24% → postura 38%, mano 51%, gesto 78%
+- regalar: 17% → postura 53%, mano 95%, gesto 95%
+- devolver: 9% → postura 32%, mano 96%, gesto 89%
+- recibir: 15% → postura 26%, mano 46%, gesto 92%
+- dormir: 19% → postura 56%, mano 96%, gesto 95%
+- desayunar: 54% → postura 50%, mano 98%, gesto 97%
+- comer: 19% → postura 36%, mano 97%, gesto 97%
+- cenar: 21% → postura 30%, mano 98%, gesto 97%
+- cocinar: 18% → postura 80%, mano 94%, gesto 96%
+- lavar_platos: 9% → postura 98%, mano 97%, gesto 99%
+- ordeñar: 39% → postura 67%, mano 94%, gesto 98%
+- partir_lena: 50% → postura 86%, mano 97%, gesto 98%
+- arreglar_cerca: 35% → postura 67%, mano 85%, gesto 94%
+- leer: 9% → postura 17%, mano 98%, gesto 94%
+- hacer_un_picnic: 18% → postura 52%, mano 95%, gesto 97%
+- jugar_con: 33% → postura 45%, mano 55%, gesto 67%

@@ -28,17 +28,23 @@ otro.
   cambian de sitio, a quién sigue, dónde están y cómo se ven los otros, lo que se dicen), con la hora exacta de cada
   cosa —los cuadros y los cambios de cosas los anota el mundo al segundo, aunque se mire cada 6—. Por defecto, 7 días
   desde el 5 con la semilla 1: así salen casi todos los verbos. Un juez —un agente— compara las dos cosas.
-- **La auditoría** (`node tools/mundo/auditar.js` → `trazas/auditoria.md`): el primer filtro de los relatos, barato y
-  rápido. A cada episodio le pregunta a Jev (TypeSafe, un modelo de decisiones con tipo) cuánto calza de 0 a 4, qué es
-  lo principal que no calza y si lo especificado alcanza para animarlo; ordena de peor a mejor, y los de bajo el umbral
-  van al juez fino. Necesita la clave como secreto de red del entorno para `api.typesafe.ai` (no se guarda en el repo).
-  La pauta —un criterio por tipo de error, cada uno con su umbral— marca solo con los criterios **calibrados**
-  (`node tools/mundo/calibrar_auditoria.js` → `trazas/calibracion.md`: episodios coherentes con un error metido a
-  propósito; calibrado si separa al menos el 80%). Hoy: lugar, cuerpo, mano, cosas, la otra persona y el corte; el
-  orden y el tiempo, no (Jev no sigue bien el orden de las líneas): eso lo revisa el código —columna «orden»: que las
-  horas no retrocedan, que los cuadros vayan empieza → mientras → termina y duren lo que dicen, que las cosas del
-  final cambien justo al final, y que quien camina por un tablero pase de un cuadrante al de al lado, sin saltarse
-  ninguno (cada persona por separado; entrar a una pieza corta la cuenta)—. Los marcados, enteros, quedan en `trazas/para_revisar.md`: solo esos van al juez fino.
+- **La auditoría** (`node tools/mundo/auditar.js` → `trazas/auditoria.md`; `--relatos relatos_invierno.md`, `--sin-jev`):
+  el primer filtro de los relatos. Dos partes, lo esencial:
+  - **lo exacto, con código** (gratis, en todos los episodios): «Lo que pasó» lo escribe el mundo, así que compararlo con
+    «Debería verse» no necesita un modelo. El tiempo (las horas no retroceden; los cuadros van empieza → mientras →
+    termina y duran lo que dicen), el lugar (de un cuadrante al de al lado; quieta mientras lo hace, si no camina; si sale
+    hacia un lugar, llega antes de empezar), los cuadros (lo que se vio es lo que dice cada cuadro), el corte (no sigue
+    después de cortarse) y las cosas (lo que deja cambia justo al final; lo que entrega, después de empezar);
+  - **lo que se juzga, con Jev** (TypeSafe; una pregunta, una vez por verbo, solo con lo que debería verse): si tiene
+    sentido para esa acción —la postura, la mirada, la mano, el gesto—. Necesita la clave como secreto de red del entorno
+    para `api.typesafe.ai` (no se guarda en el repo).
+  - y **animable** (código, 0 a 4): dónde y alrededor, los cuadros, en cada uno postura, mirada, mano y gesto, y cada
+    gesto descrito (una receta se anima con sus pasos).
+  La calibración (`node tools/mundo/calibrar_auditoria.js` → `trazas/calibracion.md`) mete errores a propósito: en lo que
+  pasó, el código tiene que encontrar todos; en lo que debería verse —acostada mientras cocina, una escoba en la mano
+  mientras come, el gesto de otra acción—, da el umbral de Jev sin falsas alarmas. Jev ve lo grueso (la mano, el gesto
+  de otra cosa), no lo fino (mirar los patines mientras patina): eso sigue siendo del juez. Lo marcado, entero, queda en
+  `trazas/para_revisar.md`.
 - **El inventario** (`node tools/mundo/inventario.js` → `docs/INVENTARIO.md`): todo lo que sabe hacer el planificador del
   juego —sus acciones, metas, favores y estado, sacados del juego mismo—, clasificado en `tools/mundo/equivalencias.js`:
   está en el lenguaje, se arma con lo que hay, o falta una pieza general (y cuáles faltan, por lo que desbloquean). Y el
