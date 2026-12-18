@@ -22,7 +22,7 @@
 //   y siguen juntas (Ana acompaña a Diana), si lo quedaron la tarde anterior (una charla). Si una no llega —Diana,
 //   algunas mañanas, va directo—, la otra la espera
 //   hasta casi las ocho y va sola; si Diana cambia de planes en el camino, Ana sigue sola.
-import { aceptaDe, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
+import { aceptaDe, como_esta, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
 import { acompañar, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
 import { dichas } from '../charlas/tejas_verdes.ids'
@@ -73,6 +73,9 @@ export const cosas = cosasDe({
 const { en, con } = cosas
 // (los gestos: cómo se mueve el cuerpo en cada uno; los verbos los nombran en lo que se ve)
 export const gestos = gestosDe({
+  toser: { mueve: 'se lleva la mano a la boca y tose, encogida bajo la frazada', vuelta: 6 },
+  tocar_la_frente: { mueve: 'se inclina sobre la cama, le pone la palma en la frente y le arregla la frazada', vuelta: 5, una_vez: true },
+  dar_el_te: { mueve: 'le acerca una taza humeante, la ayuda a sentarse y espera a que tome', vuelta: 6 },
   retar: { mueve: 'los brazos cruzados, la cabeza un poco hacia adelante; al final, un dedo que apunta', vuelta: 4 },
   bajar_la_cabeza: { mueve: 'baja la cabeza, las manos juntas por delante, y mira el suelo', vuelta: 3, una_vez: true },
   descolgar: { mueve: 'estira un brazo hacia el clavo, toma lo que cuelga, y lo baja a la altura de la cintura', vuelta: 3, una_vez: true },
@@ -133,6 +136,14 @@ export const gustos = gustosDe({ ana: ['flores', 'libro'], matthew: ['flores'], 
 export const rasgos = rasgosDe({ ana: ['sensible', 'imaginativo'], marilla: ['severo'], matthew: ['timido', 'generoso'], diana: ['generoso', 'leal'] })
 // (dónde empieza cada uno: donde duerme; la calesa, en el corral)
 export const inicio = inicioDe({ ana: 'pieza', marilla: 'pieza_marilla', matthew: 'pieza_matthew', diana: 'cuesta_del_huerto', calesa: 'corral' })
+// ENFERMA: quien amanece resfriada guarda cama —en su pieza, acostada, tosiendo— hasta que se mejora; y la cuidan: le
+// toman la fiebre y le llevan té. Con cuidados, se mejora antes
+export const guardar_cama = primitivo('guardar_cama', (_q: Persona, l: Lugar) => ({ se_ve: { donde: 'en {l}, en la cama', alrededor: 'la pieza en penumbra; en el velador, una taza', empieza: { postura: 'acostada', mira: 'cama', mano: null, gesto: 'acomodarse', seg: 10 }, mientras: { mira: 'ventana', gesto: 'toser' } }, icono: '🤒', donde: l, junto_a: 'cama', postura: 'acostada', dura: '1h' }))
+export const cuidar = primitivo('cuidar', (q: Persona, otra: Persona) => ({ se_ve: { donde: 'donde está {otra}, junto a la cama', alrededor: '{otra}, acostada y tapada', empieza: { postura: 'de_pie', mira: '{otra}', mano: null, gesto: 'tocar_la_frente', seg: 5 }, mientras: { postura: 'sentada', mano: 'taza', gesto: 'dar_el_te' }, termina: { postura: 'de_pie', mano: null, gesto: null, seg: 5 } },
+  icono: '🫖', pide: y(ve(q, otra), como_esta(otra, 'resfriada'), esta_haciendo(otra, guardar_cama)), mientras: ve(q, otra), postura: 'sentada', dura: '10m' }))
+export const ir_a_cuidar = receta('ir_a_cuidar', (q: Persona, otra: Persona) => ({ pasos: { va: ir_a(q, mundo(otra).lugar), cuida: cuidar(q, otra) } }))
+// (alguien la cuidó desde ayer)
+const hizo_cuidar = (q: 'ana' | 'diana') => q === 'ana' ? o(hizo('marilla', cuidar).desde('<', '1d'), hizo('diana', cuidar).desde('<', '1d')) : hizo('ana', cuidar).desde('<', '1d')
 export const pasa_solo = procesos(
   // (la vaca que se escapa —la primera misión: nadie obliga a nadie; si nadie hace nada, vuelve sola al atardecer—)
   { hora: 22, titulo: 'la cerca del corral se suelta un poco más', deja: [si(en('corral').tablas_sueltas.lt(4), en('corral').tablas_sueltas.suma(1))] },
@@ -142,6 +153,12 @@ export const pasa_solo = procesos(
   { hora: 19.5, titulo: 'la vaca vuelve sola al corral, al atardecer', se_nota: true, si: en('huerta').vaca_suelta.gt(0), deja: [en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1)] },
   { hora: 6, titulo: 'florecen las flores del borde de la huerta', si: en('huerta').flores.lt(3), deja: [en('huerta').flores.suma(1)] },
   { hora: 5, titulo: 'se marchitan las flores del florero', si: en('cocina').flores.gt(0), deja: [en('cocina').flores.vale(0)] },
+  // (a veces una de las niñas amanece resfriada —no más de una vez cada dos semanas—; se mejora a los dos días, o al
+  // otro, si la cuidaron)
+  ...(['ana', 'diana'] as const).flatMap(q => [
+    { hora: 5, titulo: `${q === 'ana' ? 'Ana' : 'Diana'} amanece resfriada`, probabilidad: 0.06, si: y(no(como_esta(q, 'resfriada')), no(como_esta(q, 'resfriada').desde('<', '14d'))), deja: [como_esta(q, 'resfriada').deja] },
+    { hora: 6.5, titulo: `${q === 'ana' ? 'Ana' : 'Diana'} se mejora`, si: y(como_esta(q, 'resfriada'), o(como_esta(q, 'resfriada').desde('>', '2d'), y(como_esta(q, 'resfriada').desde('>', '1d'), hizo_cuidar(q)))), deja: [como_esta(q, 'resfriada').olvida] },
+  ]),
   { hora: 6, titulo: 'crecen las lechugas', si: en('huerta').lechugas.lt(12), deja: [en('huerta').lechugas.suma(2)] },
   { hora: 6, titulo: 'las gallinas ponen', deja: [si(en('gallinero').huevos.lt(12), en('gallinero').huevos.suma(6))] },
   { hora: 21, titulo: 'se junta la ropa sucia del día', deja: [en('cocina').ropa_sucia.suma(3)] },
@@ -290,6 +307,8 @@ export const dia_de_marilla = receta('dia_de_marilla', (q: Persona) => ({
     vive: repetir(elegir(
       { hace: dormir(q, 'pieza_marilla'), si: de_noche(6, 21.5), prioridad: 9 },
       { hace: cocinar(q), si: y(tiempo.hora.entre(6, 7), no(hizo(q, cocinar).hoy)), prioridad: 6 },
+      // (Ana resfriada: le lleva té y le toma la fiebre, cada tanto)
+      { hace: ir_a_cuidar(q, 'ana'), si: y(como_esta('ana', 'resfriada'), esta_haciendo('ana', guardar_cama), tiempo.hora.entre(7, 20.5), no(hizo(q, cuidar).desde('<', '3h'))), prioridad: 5 },
       // (si Ana no hizo el recado, cuando la ve se lo dice: una vez; si fuera blanda, no)
       { hace: ir_a_retar(q, 'ana'), si: y(es(q, 'severo'), no_cumplio('ana', q).hoy, tiempo.hora.entre(6, 21), no(hizo(q, retar).hoy), no(hizo(q, ir_a_retar).desde('<', '30m'))), prioridad: 5 },
       { hace: desayunar(q, 'cocina'), si: y(tiempo.hora.entre(7, 8), no(hizo(q, desayunar).hoy)), prioridad: 8 },
@@ -360,6 +379,10 @@ export const dia_de_ana = receta('dia_de_ana', (q: Persona) => ({
   pasos: {
     vive: repetir(elegir(
       { hace: dormir(q, 'pieza'), si: de_noche(6.5, 21), prioridad: 9 },
+      // (resfriada: guarda cama —no va a la escuela—; se levanta solo a comer)
+      { hace: guardar_cama(q, 'pieza'), si: como_esta(q, 'resfriada'), prioridad: 7.5 },
+      // (si Diana está resfriada, la va a ver en la tarde)
+      { hace: ir_a_cuidar(q, 'diana'), si: y(como_esta('diana', 'resfriada'), esta_haciendo('diana', guardar_cama), no(como_esta(q, 'resfriada')), tiempo.hora.entre(15.75, 17), no(hizo(q, cuidar).hoy)), prioridad: 3 },
       { hace: rezar(q), si: y(tiempo.hora.entre(20.5, 21), no(hizo(q, rezar).hoy)), prioridad: 8 },
       { hace: desayunar(q, 'cocina'), si: y(tiempo.hora.entre(7, 7.75), no(hizo(q, desayunar).hoy)), prioridad: 8 },
       { hace: ir_a_clases(q, 'tejas_verdes'), si: y(dia_de_clases, tiempo.hora.entre(7.85, 8.25), no(hizo(q, ir_a_clases).hoy), no(hizo(q, ir_a_clases_con).hoy)), prioridad: 7 },   // (sola: si no se encontraron)
@@ -406,6 +429,8 @@ export const dia_de_diana = receta('dia_de_diana', (q: Persona) => ({
   pasos: {
     vive: repetir(elegir(
       { hace: dormir(q, 'cuesta_del_huerto'), si: de_noche(6.5, 20.5), prioridad: 9 },
+      { hace: guardar_cama(q, 'cuesta_del_huerto'), si: como_esta(q, 'resfriada'), prioridad: 7.5 },
+      { hace: ir_a_cuidar(q, 'ana'), si: y(como_esta('ana', 'resfriada'), esta_haciendo('ana', guardar_cama), no(como_esta(q, 'resfriada')), tiempo.hora.entre(15.75, 17), no(hizo(q, cuidar).hoy)), prioridad: 3 },
       { hace: volver_a_casa(q, 'cuesta_del_huerto'), si: y(tiempo.hora.entre(18, 7), no(mundo(q).lugar.es('cuesta_del_huerto'))), prioridad: 9 },
       { hace: desayunar(q, 'cuesta_del_huerto'), si: y(tiempo.hora.entre(7, 7.75), no(hizo(q, desayunar).hoy)), prioridad: 8 },
       { hace: ir_a_clases(q, 'cuesta_del_huerto'), si: y(dia_de_clases, tiempo.hora.entre(7.4, 8.25), no(hizo(q, ir_a_clases).hoy), no(hizo(q, ir_a_clases_por).hoy)), prioridad: 7 },   // (directo: algunas mañanas)
@@ -419,7 +444,7 @@ export const dia_de_diana = receta('dia_de_diana', (q: Persona) => ({
       // (para prestárselo, antes de salir lo saca de la casa; si vuelve con él —o se lo devolvieron—, lo guarda)
       { hace: ir_por(q, 'cuentos', 1, 'cuesta_del_huerto'), si: y(prestarlo, con(q).cuentos.lte(0), en('cuesta_del_huerto').cuentos.gt(0), no(hizo(q, visitar).hoy), tiempo.hora.entre(15.5, 17)), prioridad: 3, peso: 6 },
       { hace: guardar(q, 'cuentos', 1, 'cuesta_del_huerto'), si: y(con(q).cuentos.gt(0), o(no(prestarlo), tiempo.hora.entre(17.5, 24))), prioridad: 2 },
-      { hace: visitar(q, 'ana', 'cuesta_del_huerto'), si: y(tiempo.hora.entre(15.75, 17), no(hizo(q, visitar).hoy), no(hizo(q, jugar_con).hoy)), prioridad: 3, peso: 2 },
+      { hace: visitar(q, 'ana', 'cuesta_del_huerto'), si: y(no(como_esta('ana', 'resfriada')), no(como_esta(q, 'resfriada')), tiempo.hora.entre(15.75, 17), no(hizo(q, visitar).hoy), no(hizo(q, jugar_con).hoy)), prioridad: 3, peso: 2 },
       { hace: leer(q, 'cuesta_del_huerto'), si: o(tarde, atardecer, manana), prioridad: 1, peso: 2 },
       { hace: descansar(q), prioridad: 0 },
     )),

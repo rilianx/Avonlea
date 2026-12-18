@@ -338,6 +338,10 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   generoso, severo, rencoroso, orgulloso, tímido, imaginativo, leal—. Pesa en lo que elige cada vida (Marilla, severa,
   reta a Ana si no hizo el recado —`no_cumplio`—; Ana, sensible, pide perdón enseguida) y en lo que le molesta un pedido
   (`molesta_segun`, en el verbo: perdonar le cuesta menos a quien es generoso, y mucho más a quien es rencoroso).
+- **Cómo está alguien** (`como_esta('ana', 'resfriada')`), cuando no es un número: resfriada, castigada, con el pelo
+  teñido. Es un hecho: se deja, se pregunta (`hoy`, `desde`) y se olvida. En Tejas Verdes, a veces una de las niñas
+  amanece resfriada (un proceso): guarda cama, no va a la escuela, Marilla le lleva té y Diana la visita; se mejora a
+  los dos días, o al otro si la cuidaron.
 - **Lo que le gusta a cada uno** (`gustosDe`, en las vidas; `le_gusta('matthew', 'flores')`): etiquetas de las cosas
   (`etiquetas`, o su clase: `es: 'libro'`). `regalar` pasa la cosa a la otra —que la recibe, de a dos— y, si le gusta,
   sube el cariño; si no, quien regaló se da cuenta (`entre(quien, a, 'no_le_gusto_el_regalo')`). En Tejas Verdes, Ana

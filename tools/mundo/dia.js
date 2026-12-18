@@ -5,7 +5,7 @@
 // Las reglas (lo que se ve raro si no se cumple):
 //   duerme       de noche duerme (a las 3:00), y de día no (a las 10:00)
 //   come         desayuna y cena todos los días
-//   escuela      los días de clases, Ana y Diana van, y están en la escuela a mediodía
+//   escuela      los días de clases, Ana y Diana van, y están en la escuela a mediodía (salvo si están resfriadas)
 //   sin_aburrir  nadie pasa más de una hora seguida «descansando» (es lo que hace cuando no tiene nada)
 //   variado      dos días seguidos de Ana no son iguales
 //   la_casa      la casa no se descuida: nunca más de 6 platos sucios, y nunca falta leña para cocinar
@@ -34,10 +34,11 @@ const W = Mundo(G); MundoMinimo.mundo = W; MundoMinimo.viajes = {};
 W.E.t = (DESDE - 1) * 1440;
 const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], semilla: SEMILLA }, MundoMinimo);   // (dónde empieza cada uno: inicioDe, en las vidas)
 // (cada 5 minutos: qué está haciendo cada uno —su acción, o su viaje— y dónde, para el diario y las reglas)
-const juntasDias = new Set(), PASO = 5, foto = {}, casa = []; for (const q of QUIENES) foto[q] = [];
+const enferma = new Set(), juntasDias = new Set(), PASO = 5, foto = {}, casa = []; for (const q of QUIENES) foto[q] = [];
 const fin = (DESDE - 1 + DIAS) * 1440;
 for (let m = (DESDE - 1) * 1440; m <= fin; m += PASO) {
   M.alTiempo(m); W.avanzarHasta(m);
+  for (const q of QUIENES) if (M.get(['como_esta', q, 'resfriada']) != null) enferma.add(q + '|' + (Math.floor(m / 1440) + 1));   // (los días que estuvo resfriada: no va a la escuela)
   if (M.get(['hizo', 'ana', 'ir_a_clases_con']) === Math.floor(m / 1440) + 1) juntasDias.add(Math.floor(m / 1440));   // (los días que fue a la escuela con Diana)
   casa.push({ m, ...Object.fromEntries(Object.keys(D.cosas.tipos).map(x => [x, W.cosasDe('cocina')[x] || 0])), lena_granero: W.cosasDe('granero').lena || 0, huevos_gallinero: W.cosasDe('gallinero').huevos || 0 });
   for (const q of QUIENES) { const p = W.E.personas[q] || {}, h = M.haciendo(q), quieta = h.length > 1 && /^(quedarse|esperar)$/.test(h[h.length - 1]) ? h[h.length - 2] : '·';   // (quedarse en clase: «ir a clases»)
@@ -69,7 +70,7 @@ for (const q of QUIENES) {
     const delDia = F.filter(f => dia(f.m) === d), hizo = v => delDia.some(f => f.que === v);
     regla('come', hizo('desayunar'), `${q} no desayunó el día ${d}`);
     regla('come', hizo('cenar'), `${q} no cenó el día ${d}`);
-    if ((q === 'ana' || q === 'diana') && d % 7 !== 0) regla('escuela', n12?.lugar === 'escuela', `${q}, día ${d} (${SEMANA[d % 7]}) a mediodía: en ${n12?.lugar}, no en la escuela`);
+    if ((q === 'ana' || q === 'diana') && d % 7 !== 0 && !enferma.has(q + '|' + d)) regla('escuela', n12?.lugar === 'escuela', `${q}, día ${d} (${SEMANA[d % 7]}) a mediodía: en ${n12?.lugar}, no en la escuela`);
   }
   let seguido = 0; for (const f of F) { seguido = f.que === 'descansar' ? seguido + PASO : 0; if (seguido > 60) { regla('sin_aburrir', false, `${q} lleva más de una hora descansando, a las ${hhmm(f.m)} del día ${dia(f.m)}`); break; } }
 }

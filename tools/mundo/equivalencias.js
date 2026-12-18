@@ -10,7 +10,6 @@
 // LAS PIEZAS QUE FALTAN: lo general, no una acción en particular. Cada una, cuando esté, deja escribir varias cosas.
 const piezas = {
   saber: 'lo que cada uno sabe —noticias: que se vendió la vaca—, y que conversar lo pase de uno a otro (hoy está «vio», para las cosas que se notan)',
-  estado_de_persona: 'estados de cada persona que no son números: enfermo, castigado, con el pelo teñido, sabe la lección',
   individuos: 'cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas)',
   estaciones: 'las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana)',
 }
@@ -31,7 +30,7 @@ const verbos = {
   devolver: { esta: ['devolver'], nota: 'devuelve lo prestado: baja prestado(de, a, cosa)' },
   jurar: { arma: 'una charla entre Ana y Diana, con cariño alto, que deja un hecho para siempre y el cariño en 5' },
   perdonar: { esta: ['perdonar', 'pedir_perdon'], nota: 'borra la ofensa (ofendida_con); pedir_perdon se lo pide, y la otra decide' },
-  cuidar: { falta: ['estado_de_persona'], nota: 'cuidar a un enfermo: estar enfermo, y mejorarse' },
+  cuidar: { esta: ['cuidar', 'guardar_cama'], nota: 'como_esta(q, \'resfriada\'): guarda cama; la cuidan (Marilla, Diana) y se mejora antes' },
   subir_calesa: { esta: ['subir'] },
   leer_cuento: { arma: 'una charla (o un primitivo de conversar) de Ana y Diana: el club de cuentos' },
   felicitar: { arma: 'una charla' },
@@ -59,7 +58,7 @@ const verbos = {
   patinar: { falta: ['estaciones'], nota: 'en el estanque helado, en invierno' },
   trineo: { falta: ['estaciones'], nota: 'en la colina, con nieve' },
   pedir_permiso: { arma: 'dar_recado(ana, marilla, dar_permiso(…)): Marilla decide con su regla (aceptaDe); dar_permiso deja el permiso como un hecho' },
-  cortar_pelo: { falta: ['estado_de_persona'], nota: 'el pelo de Ana: teñido, corto' },
+  cortar_pelo: { arma: 'un primitivo que deja como_esta(ana, \'pelo_corto\') y olvida \'pelo_teñido\'' },
   trepar: { arma: 'un primitivo (el tejado, el desafío)' },
   guiar: { falta: ['individuos'], nota: 'llevar una vaca de la cuerda' },
   soltar: { falta: ['individuos'], nota: 'dejar la vaca en el corral o el potrero' },
@@ -90,7 +89,7 @@ const metas = {
   devuelto: { esta: ['prestado(de, a, cosa).lte(0)'] },
   amigas: { arma: 'un hecho para siempre (lo deja la charla de jurar)' },
   paces: { arma: 'y(no(ofendida_con(a, b)), no(ofendida_con(b, a)))' },
-  sano: { falta: ['estado_de_persona'] },
+  sano: { esta: ['cuidar'] },
   recito: { arma: 'hizo(q, recitar)' },
   rezo: { esta: ["hizo(q, rezar)"] },
   adornado: { arma: 'un hecho' },
@@ -108,8 +107,8 @@ const metas = {
   patinar: { falta: ['estaciones'] },
   trineo: { falta: ['estaciones'] },
   picnic: { arma: 'un hecho (la merienda)' },
-  teñido: { falta: ['estado_de_persona'] },
-  pelo_corto: { falta: ['estado_de_persona'] },
+  teñido: { arma: 'como_esta(ana, \'pelo_teñido\')' },
+  pelo_corto: { arma: 'como_esta(ana, \'pelo_corto\')' },
   desafio: { arma: 'un hecho' },
   llevar: { esta: ['acompañar', 'subir'] },
   acompana: { esta: ['acompañar'] },
@@ -122,7 +121,7 @@ const favores = {
   pasear: { arma: 'dar_recado(q, otra, acompañar(otra, q, …)): ir con quien pide, si acepta' },
   venir: { arma: 'dar_recado de ir_a + esperar a una hora (el té en la casa parroquial), si acepta' },
   prestar: { esta: ['prestar'], nota: 'la cosa pasa a la otra y queda anotado: prestado(de, a, cosa); pedirlo: dar_recado + aceptaDe' },
-  curar: { falta: ['estado_de_persona'], nota: 'el médico: pedírselo ya se escribe (dar_recado + aceptaDe)' },
+  curar: { arma: 'el médico: pedírselo (dar_recado + aceptaDe) y un primitivo que olvida como_esta(q, \'resfriada\')' },
   quehaceres: { esta: ['dar_recado', 'barrer'], nota: 'Marilla se lo pide a Ana; si Ana está leyendo, no quiere, y Marilla barre ella' },
   llevar: { esta: ['dar_recado', 'llevar'] },
   traer: { esta: ['dar_recado', 'recoger_huevos', 'entrar_lena'] },
@@ -143,7 +142,7 @@ const estado = {
   follow: { esta: ['mundo(q).sigue'] },
   facts: { esta: ['hechos', 'hizo', 'dichas'] },
   stock: { arma: 'cosas en el lugar, que repone un proceso' },
-  sick: { falta: ['estado_de_persona'] },
+  sick: { esta: ['guardar_cama'] },
 }
 
 // (los nombres que el juego y el lenguaje llaman distinto)

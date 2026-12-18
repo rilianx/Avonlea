@@ -409,6 +409,12 @@ export const entre = (a: Persona, b: Persona, que: string): Hecho => {
   const camino = ['entre', a, b, que]
   return { c: 'existe', camino, id: que, hoy: { c: 'existe', camino, ventana: 'hoy' }, desde: (op, valor) => ({ c: 'desde', camino: ['entre_t', a, b, que], op, valor, min: true }), deja: { e: 'deja', camino }, olvida: { e: 'olvida', camino } }
 }
+// cómo está alguien, cuando no es un número: resfriada, castigada, con el pelo teñido. Se deja, se pregunta (hoy, desde
+// cuándo) y se olvida —se mejora—, como cualquier hecho: como_esta('ana', 'resfriada').deja
+export const como_esta = (q: Persona, que: string): Hecho => {
+  const camino = ['como_esta', q, que]
+  return { c: 'existe', camino, id: que, hoy: { c: 'existe', camino, ventana: 'hoy' }, desde: (op, valor) => ({ c: 'desde', camino: ['como_esta_t', q, que], op, valor, min: true }), deja: { e: 'deja', camino }, olvida: { e: 'olvida', camino } }
+}
 export const motivo = (a: Persona, b: Persona, que: string) => new Campo<string>(['entre_por', a, b, que])
 export const ofendida_con = (a: Persona, b: Persona) => entre(a, b, 'ofendida')
 export const prestado = (de: Persona, a: Persona, cosa: string) => new Numero(['prestado', de, a, cosa])
