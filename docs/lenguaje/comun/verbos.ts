@@ -77,7 +77,7 @@ export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, h
 // acción como cualquier otra: la vida la elige con su prioridad, y la corta lo que importe más. Se puede si hay una
 // charla para ellos que se pueda ahora, y los otros están disponibles (no en algo que importe más: no se le habla a
 // quien duerme). Lo que se dicen, lo elige el motor entre las charlas que corresponden
-export const charlar = primitivo('charlar', (_quien: Persona, _con?: Persona) => ({ se_ve: ['{quien} está en el mismo lugar que con quien habla', 'se dicen las líneas de una charla, por turnos', 'mientras hablan, ninguno se va'], opera: 'charlar', icono: '💬', postura: 'de_pie' }))
+export const charlar = primitivo('charlar', (_quien: Persona, _con?: Persona) => ({ se_ve: ['{quien} está en el mismo lugar que con quien habla', 'se dicen las líneas de una charla (cada uno lo suyo; alguien puede decir dos seguidas)', 'mientras hablan, ninguno se va'], opera: 'charlar', icono: '💬', postura: 'de_pie' }))
 // (hacer el primero de sus recados que se pueda ahora: si no hay ninguno, no se puede)
 export const hacer_recado = primitivo('hacer_recado', (_quien: Persona) => ({ opera: 'hacer_recado' }))
 

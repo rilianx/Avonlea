@@ -11,7 +11,7 @@ Debería verse:
 1. Ana deja de seguir a quien seguía
 
 Lo que pasó:
-- al empezar: Ana en la escuela; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
+- al empezar: Ana en la huerta (cuadrante 6,0); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 08:06 Ana está en la escuela
 - 08:06 Ana: dejar de seguir
 - 08:07 Ana deja de seguir a Diana
@@ -24,7 +24,7 @@ Debería verse:
 1. Ana se queda donde está hasta que se cumple lo que espera
 
 Lo que pasó:
-- al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3); lleva: «La dama de Shalott» 1, «Ben-Hur» 1
+- al empezar: Ana en Tejas Verdes (cuadrante 4,2); lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 07:41 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:49 Ana sale hacia la escuela
 - 07:49 Ana sigue a Diana
@@ -41,6 +41,7 @@ Lo que pasó:
 - 07:50 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:51 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:52 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:53 Ana está en la huerta (cuadrante 6,1)
 - 07:53 Ana está en la huerta (cuadrante 6,0)
 - 08:11 Ana está en la escuela
 - 08:11 Ana deja de seguir a Diana
@@ -55,12 +56,12 @@ Debería verse:
 3. hasta 12 de huevos pasan del lugar a sus manos
 
 Lo que pasó:
-- al empezar: Marilla en el gallinero (cuadrante 1,1); ahí hay: gallinas 8, huevos 6; lleva: Biblia 1
+- al empezar: Marilla en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2); lleva: Biblia 1
 - 06:55 Marilla está en el gallinero (cuadrante 1,1)
 - 06:55 Marilla: tomar huevos, agachada
-- 06:56 Marilla sale hacia la cocina de Tejas Verdes
 - 06:56 huevos: en el gallinero 6 → 0
 - 06:56 huevos: con Marilla 0 → 6
+- 06:56 Marilla sale hacia la cocina de Tejas Verdes
 
 **Matthew · tomar(Matthew, leños, 4)**, día 5, 11:29–11:30 · se cumplió
 
@@ -70,12 +71,12 @@ Debería verse:
 3. hasta 4 de leños pasan del lugar a sus manos
 
 Lo que pasó:
-- al empezar: Matthew en el granero (cuadrante 0,1); ahí hay: leños 10; lleva: periódico de Charlottetown 1
+- al empezar: Matthew en el gallinero (cuadrante 1,0); ahí hay: gallinas 8; lleva: periódico de Charlottetown 1
 - 11:29 Matthew está en el granero (cuadrante 0,1)
 - 11:29 Matthew: tomar lena, agachada
-- 11:30 Matthew sale hacia la cocina de Tejas Verdes
 - 11:30 leños: en el granero 10 → 6
 - 11:30 leños: con Matthew 0 → 4
+- 11:30 Matthew sale hacia la cocina de Tejas Verdes
 
 ## poner
 
@@ -87,13 +88,14 @@ Debería verse:
 3. baldes de leche pasa de sus manos al lugar donde está
 
 Lo que pasó:
-- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6; lleva: periódico de Charlottetown 1, baldes de leche 2
+- al empezar: Matthew en Tejas Verdes (cuadrante 4,2); lleva: periódico de Charlottetown 1, baldes de leche 2
 - 06:33 Matthew está en la cocina de Tejas Verdes
 - 06:33 Matthew: poner leche, agachada
-- 06:34 Matthew está en Tejas Verdes (cuadrante 3,2)
-- 06:34 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 06:34 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 06:34 baldes de leche: con Matthew 2 → 0
+- 06:34 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 06:34 Matthew está en Tejas Verdes (cuadrante 3,2)
+- 06:34 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 
 **Marilla · poner(Marilla, huevos, 12)**, día 5, 06:59–07:00 · se cumplió
 
@@ -103,13 +105,13 @@ Debería verse:
 3. huevos pasa de sus manos al lugar donde está
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, baldes de leche 2; lleva: Biblia 1, huevos 6
+- al empezar: Marilla en Tejas Verdes (cuadrante 4,2); lleva: Biblia 1, huevos 6
 - 06:59 Marilla está en la cocina de Tejas Verdes
 - 06:59 Marilla: poner huevos, agachada
-- 07:00 Marilla: batir mantequilla, sentada, junto a mantequera
 - 07:00 baldes de leche: en la cocina de Tejas Verdes 2 → 0
 - 07:00 huevos: en la cocina de Tejas Verdes 0 → 6
 - 07:00 huevos: con Marilla 6 → 0
+- 07:00 Marilla: batir mantequilla, sentada, junto a mantequera
 
 ## quedarse
 
@@ -120,7 +122,7 @@ Debería verse:
 2. no se mueve de ahí hasta que se cumple lo que espera
 
 Lo que pasó:
-- al empezar: Ana en la escuela; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
+- al empezar: Ana en la huerta (cuadrante 6,0); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 08:05 Ana está en la escuela
 - 15:31 Ana sale hacia Tejas Verdes (cuadrante 4,2)
 
@@ -131,7 +133,7 @@ Debería verse:
 2. no se mueve de ahí hasta que se cumple lo que espera
 
 Lo que pasó:
-- al empezar: Diana en la escuela; lleva: libro de cuentos 1
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, platos sucios 1; lleva: libro de cuentos 1
 - 07:55 Diana está en la escuela
 - 15:31 Diana sale hacia La Cuesta del Huerto
 
@@ -142,9 +144,10 @@ Debería verse:
 2. no se mueve de ahí hasta que se cumple lo que espera
 
 Lo que pasó:
-- al empezar: Ana en la iglesia; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
+- al empezar: Ana en la huerta (cuadrante 6,0); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 10:24 Ana está en la iglesia
 - 12:01 Ana sale hacia la cocina de Tejas Verdes
+- 12:01 (se corta: ahora Ana hace comer › ir a)
 
 ## dar_recado
 
@@ -156,10 +159,10 @@ Debería verse:
 3. queda un recado en la lista de Ana
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 5, leños 7, prendas de ropa sucia 9, baldes de leche 4, huevos 2, platos sucios 1; lleva: Biblia 1; Ana en la cocina de Tejas Verdes
-- 07:26 Marilla: dar recado, de pie
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 7, prendas de ropa sucia 9, baldes de leche 4, huevos 2; lleva: Biblia 1; Ana en la cocina de Tejas Verdes
 - 07:26 hogazas de pan: en la cocina de Tejas Verdes 6 → 5
 - 07:26 platos sucios: en la cocina de Tejas Verdes 0 → 1
+- 07:26 Marilla: dar recado, de pie
 - 07:27 Marilla: lavar platos, de pie, junto a fregadero
 - 07:27 ✉ Marilla le pide a Ana: barrer
 
@@ -169,11 +172,11 @@ Lo que pasó:
 
 Debería verse:
 1. Ana está en el mismo lugar que con quien habla
-2. se dicen las líneas de una charla, por turnos
+2. se dicen las líneas de una charla (cada uno lo suyo; alguien puede decir dos seguidas)
 3. mientras hablan, ninguno se va
 
 Lo que pasó:
-- al empezar: Ana en el campo de heno; lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Matthew en el campo de heno
+- al empezar: Ana en Tejas Verdes (cuadrante 5,2); lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Matthew en el campo de heno
 - 15:46 Ana está en el campo de heno
 - 15:46 Ana: charlar
 - 15:46 💬 como_te_fue: Matthew le pregunta a Ana cómo le fue, y Ana le cuenta.
@@ -187,11 +190,11 @@ Lo que pasó:
 
 Debería verse:
 1. Ana está en el mismo lugar que con quien habla
-2. se dicen las líneas de una charla, por turnos
+2. se dicen las líneas de una charla (cada uno lo suyo; alguien puede decir dos seguidas)
 3. mientras hablan, ninguno se va
 
 Lo que pasó:
-- al empezar: Ana en el campo de heno; lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Matthew en el campo de heno
+- al empezar: Ana en Tejas Verdes (cuadrante 5,2); lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Matthew en el campo de heno
 - 15:46 Ana está en el campo de heno
 - 15:46 Ana: charlar
 - 15:46 💬 como_te_fue: Matthew le pregunta a Ana cómo le fue, y Ana le cuenta.
@@ -215,9 +218,9 @@ Lo que pasó:
 - 06:00 Marilla sale hacia la cocina de Tejas Verdes
 - 06:01 Marilla está en el pasillo de arriba
 - 06:02 Marilla está en la escalera
+- 06:03 leños: en la cocina de Tejas Verdes 4 → 3
 - 06:03 Marilla está en la cocina de Tejas Verdes
 - 06:03 Marilla: cocinar, de pie, junto a estufa
-- 06:03 leños: en la cocina de Tejas Verdes 4 → 3
 
 **Matthew · ir_a(Matthew, el corral de Tejas Verdes)**, día 5, 06:00–06:05 · se cumplió
 
@@ -231,7 +234,9 @@ Lo que pasó:
 - 06:00 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 06:01 Matthew está en el pasillo de arriba
 - 06:02 Matthew está en la escalera
+- 06:03 Matthew está en la cocina de Tejas Verdes
 - 06:03 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 06:04 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 06:04 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
 - 06:05 Matthew está en el corral de Tejas Verdes (cuadrante 2,0)
 - 06:05 Matthew: ordeñar, agachada, junto a vacas
@@ -244,11 +249,12 @@ Debería verse:
 3. al final está en el campo de heno
 
 Lo que pasó:
-- al empezar: Matthew en Tejas Verdes (cuadrante 5,2); lleva: periódico de Charlottetown 1
+- al empezar: Matthew en Tejas Verdes (cuadrante 4,2); lleva: periódico de Charlottetown 1
 - 16:59 Matthew está en Tejas Verdes (cuadrante 5,2)
 - 16:59 Matthew sale hacia el campo de heno
 - 17:01 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 17:01 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
+- 17:01 (se corta: ahora Matthew hace ordeñar › ir a)
 
 ## ir_a_hablar_con
 
@@ -260,7 +266,7 @@ Debería verse:
 3. conversan
 
 Lo que pasó:
-- al empezar: Ana en Tejas Verdes (cuadrante 5,2); lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Matthew en el campo de heno
+- al empezar: Ana en la huerta (cuadrante 6,1); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Matthew en el campo de heno
 - 15:43 Ana está en Tejas Verdes (cuadrante 5,2)
 - 15:43 Ana sale hacia el campo de heno
 - 15:46 Ana está en el campo de heno
@@ -280,7 +286,7 @@ Debería verse:
 3. conversan
 
 Lo que pasó:
-- al empezar: Ana en Tejas Verdes (cuadrante 5,2); lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Matthew en el campo de heno
+- al empezar: Ana en la huerta (cuadrante 6,1); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Matthew en el campo de heno
 - 15:43 Ana está en Tejas Verdes (cuadrante 5,2)
 - 15:43 Ana sale hacia el campo de heno
 - 15:46 Ana está en el campo de heno
@@ -305,6 +311,7 @@ Lo que pasó:
 - 07:30 👀 Ana ve una vaca suelta (la huerta)
 - 07:31 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:31 Matthew está en Tejas Verdes (cuadrante 3,2)
+- 07:31 (se corta: no pudo seguir)
 
 ## acompañar
 
@@ -326,6 +333,7 @@ Lo que pasó:
 - 07:51 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:52 Ana está en Tejas Verdes (cuadrante 5,2)
 - 07:52 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:53 Ana está en la huerta (cuadrante 6,1)
 - 07:53 Ana está en la huerta (cuadrante 6,0)
 - 07:53 Diana está en la huerta (cuadrante 6,0)
 - 08:11 Ana está en la escuela
@@ -344,10 +352,12 @@ Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3); lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:46 Ana sale hacia la escuela
 - 07:46 Ana sigue a Diana
+- 07:47 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:47 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:47 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:48 Ana está en Tejas Verdes (cuadrante 5,2)
 - 07:48 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:49 Ana está en la huerta (cuadrante 6,1)
 - 07:49 Ana está en la huerta (cuadrante 6,0)
 - 07:49 Diana está en la huerta (cuadrante 6,0)
 - 08:07 Ana está en la escuela
@@ -364,10 +374,10 @@ Debería verse:
 3. duerme
 
 Lo que pasó:
-- al empezar: Marilla en la pieza de Marilla; lleva: Biblia 1
+- al empezar: Marilla en la pieza de Marilla
+- 00:00 Biblia: con Marilla 0 → 1
 - 00:00 Marilla está en la pieza de Marilla
 - 00:00 Marilla: dormir, acostada, junto a cama
-- 00:00 Biblia: con Marilla 0 → 1
 - 06:00 Marilla sale hacia la cocina de Tejas Verdes
 
 **Matthew · dormir(Matthew, la pieza de Matthew)**, día 5, 00:00–06:00 · se cumplió
@@ -378,10 +388,10 @@ Debería verse:
 3. duerme
 
 Lo que pasó:
-- al empezar: Matthew en la pieza de Matthew; lleva: periódico de Charlottetown 1
+- al empezar: Matthew en la pieza de Matthew
+- 00:00 periódico de Charlottetown: con Matthew 0 → 1
 - 00:00 Matthew está en la pieza de Matthew
 - 00:00 Matthew: dormir, acostada, junto a cama
-- 00:00 periódico de Charlottetown: con Matthew 0 → 1
 - 06:00 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 
 ## desayunar
@@ -397,10 +407,10 @@ Debería verse:
 Lo que pasó:
 - al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 6, panes de mantequilla 3; lleva: libro de cuentos 1
 - 07:00 Diana: desayunar, sentada, junto a mesa
-- 07:25 Diana sale hacia la escuela
 - 07:25 hogazas de pan: en La Cuesta del Huerto, la casa de los Barry 6 → 5
 - 07:25 panes de mantequilla: en La Cuesta del Huerto, la casa de los Barry 3 → 2
 - 07:25 platos sucios: en La Cuesta del Huerto, la casa de los Barry 0 → 1
+- 07:25 Diana sale hacia la escuela
 
 **Ana · desayunar(Ana, la cocina de Tejas Verdes)**, día 5, 07:00–07:27 · se cumplió
 
@@ -413,15 +423,17 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 07:00 Ana sale hacia la cocina de Tejas Verdes
+- 07:01 Ana está en el pasillo de arriba
 - 07:01 Ana está en la escalera
 - 07:02 Ana está en la cocina de Tejas Verdes
 - 07:02 Ana: desayunar, sentada, junto a mesa
 - 07:02 💬 buenos_dias: Marilla le da los buenos días a Ana, a su manera.
-- 07:27 Ana está en Tejas Verdes (cuadrante 5,2)
-- 07:27 Ana sale hacia la huerta (cuadrante 6,2)
 - 07:27 hogazas de pan: en la cocina de Tejas Verdes 3 → 2
 - 07:27 panes de mantequilla: en la cocina de Tejas Verdes 2 → 1
 - 07:27 platos sucios: en la cocina de Tejas Verdes 0 → 1
+- 07:27 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:27 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:27 Ana sale hacia la huerta (cuadrante 6,2)
 
 ## comer
 
@@ -436,13 +448,14 @@ Debería verse:
 Lo que pasó:
 - al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: vacas 3, tablas sueltas en la cerca 1; lleva: periódico de Charlottetown 1
 - 12:02 Matthew sale hacia la cocina de Tejas Verdes
+- 12:03 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 12:03 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 12:04 Matthew está en la cocina de Tejas Verdes
 - 12:04 Matthew: comer, sentada, junto a mesa
 - 12:04 💬 el_dia: Dos que se cruzan comentan el día. (Matthew, Marilla)
 - 12:04 Matthew: «Qué día más lindo.»
-- 12:34 Matthew: descansar, sentada
 - 12:34 platos sucios: en la cocina de Tejas Verdes 0 → 1
+- 12:34 Matthew: descansar, sentada
 
 **Marilla · comer(Marilla, la cocina de Tejas Verdes)**, día 5, 12:06–12:36 · se cumplió
 
@@ -456,8 +469,8 @@ Lo que pasó:
 - al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 5, prendas de ropa sucia 6, huevos 4; lleva: Biblia 1
 - 12:06 Marilla: comer, sentada, junto a mesa
 - 12:34 platos sucios: en la cocina de Tejas Verdes 0 → 1
-- 12:36 Marilla: lavar platos, de pie, junto a fregadero
 - 12:36 platos sucios: en la cocina de Tejas Verdes 1 → 2
+- 12:36 Marilla: lavar platos, de pie, junto a fregadero
 
 ## cenar
 
@@ -472,14 +485,15 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 18:01 Ana sale hacia la cocina de Tejas Verdes
+- 18:02 Ana está en el pasillo de arriba
 - 18:02 Ana está en la escalera
 - 18:03 Ana está en la cocina de Tejas Verdes
 - 18:03 Ana: cenar, sentada, junto a mesa
 - 18:03 💬 que_lees: Uno de los mayores le pregunta a Ana qué está leyendo. (Marilla)
 - 18:04 Ana: ««La dama de Shalott».»
 - 18:05 Ana: «Es de una dama encerrada en una torre, que solo puede mirar el mundo en un espejo. ¡Es trágicamente hermosa!»
-- 18:33 Ana: lavar platos, de pie, junto a fregadero
 - 18:33 platos sucios: en la cocina de Tejas Verdes 0 → 1
+- 18:33 Ana: lavar platos, de pie, junto a fregadero
 
 **Diana · cenar(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 5, 18:05–18:35 · se cumplió
 
@@ -492,8 +506,8 @@ Debería verse:
 Lo que pasó:
 - al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, platos sucios 1; lleva: libro de cuentos 1
 - 18:05 Diana: cenar, sentada, junto a mesa
-- 18:35 Diana: leer, sentada, junto a ventana
 - 18:35 platos sucios: en La Cuesta del Huerto, la casa de los Barry 1 → 2
+- 18:35 Diana: leer, sentada, junto a ventana
 
 ## cocinar
 
@@ -509,9 +523,9 @@ Lo que pasó:
 - 06:00 Marilla sale hacia la cocina de Tejas Verdes
 - 06:01 Marilla está en el pasillo de arriba
 - 06:02 Marilla está en la escalera
+- 06:03 leños: en la cocina de Tejas Verdes 4 → 3
 - 06:03 Marilla está en la cocina de Tejas Verdes
 - 06:03 Marilla: cocinar, de pie, junto a estufa
-- 06:03 leños: en la cocina de Tejas Verdes 4 → 3
 - 06:34 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 06:38 Marilla: barrer, caminando
 
@@ -523,9 +537,9 @@ Debería verse:
 3. cocina
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 2, prendas de ropa sucia 6, huevos 6; lleva: Biblia 1
-- 11:20 Marilla: cocinar, de pie, junto a estufa
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 3, prendas de ropa sucia 6, huevos 6; lleva: Biblia 1
 - 11:20 leños: en la cocina de Tejas Verdes 3 → 2
+- 11:20 Marilla: cocinar, de pie, junto a estufa
 - 11:34 leños: en la cocina de Tejas Verdes 2 → 6
 - 11:55 leños: en la cocina de Tejas Verdes 6 → 5
 - 11:55 huevos: en la cocina de Tejas Verdes 6 → 4
@@ -541,15 +555,16 @@ Debería verse:
 3. cocina
 
 Lo que pasó:
-- al empezar: Marilla en el pasillo de arriba; lleva: Biblia 1
+- al empezar: Marilla en la pieza de Marilla; lleva: Biblia 1
 - 06:34 Marilla está en el pasillo de arriba
 - 06:34 Marilla sale hacia la cocina de Tejas Verdes
 - 06:35 Marilla está en la escalera
+- 06:36 leños: en la cocina de Tejas Verdes 8 → 7
 - 06:36 Marilla está en la cocina de Tejas Verdes
 - 06:36 Marilla: cocinar, de pie, junto a estufa
-- 06:36 leños: en la cocina de Tejas Verdes 8 → 7
 - 06:37 baldes de leche: en la cocina de Tejas Verdes 2 → 4
 - 07:01 Marilla: desayunar, sentada, junto a mesa
+- 07:01 (se corta: ahora Marilla hace desayunar)
 
 ## lavar_platos
 
@@ -561,12 +576,12 @@ Debería verse:
 3. al terminar no quedan platos sucios
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: leños 3, prendas de ropa sucia 6, huevos 6, platos sucios 3; lleva: Biblia 1
-- 07:30 Marilla: lavar platos, de pie, junto a fregadero
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 1, leños 3, prendas de ropa sucia 6, huevos 6, platos sucios 2; lleva: Biblia 1
 - 07:30 hogazas de pan: en la cocina de Tejas Verdes 1 → 0
 - 07:30 platos sucios: en la cocina de Tejas Verdes 2 → 3
-- 07:50 Marilla: amasar, de pie, junto a mesa
+- 07:30 Marilla: lavar platos, de pie, junto a fregadero
 - 07:50 platos sucios: en la cocina de Tejas Verdes 3 → 0
+- 07:50 Marilla: amasar, de pie, junto a mesa
 
 **Marilla · lavar_platos(Marilla)**, día 5, 12:36–12:56 · se cumplió
 
@@ -576,11 +591,11 @@ Debería verse:
 3. al terminar no quedan platos sucios
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 5, prendas de ropa sucia 6, huevos 4, platos sucios 2; lleva: Biblia 1
-- 12:36 Marilla: lavar platos, de pie, junto a fregadero
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 5, prendas de ropa sucia 6, huevos 4, platos sucios 1; lleva: Biblia 1
 - 12:36 platos sucios: en la cocina de Tejas Verdes 1 → 2
-- 12:56 Marilla: descansar, sentada
+- 12:36 Marilla: lavar platos, de pie, junto a fregadero
 - 12:56 platos sucios: en la cocina de Tejas Verdes 2 → 0
+- 12:56 Marilla: descansar, sentada
 
 ## ordeñar
 
@@ -596,12 +611,14 @@ Lo que pasó:
 - 06:00 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 06:01 Matthew está en el pasillo de arriba
 - 06:02 Matthew está en la escalera
+- 06:03 Matthew está en la cocina de Tejas Verdes
 - 06:03 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 06:04 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 06:04 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
 - 06:05 Matthew está en el corral de Tejas Verdes (cuadrante 2,0)
 - 06:05 Matthew: ordeñar, agachada, junto a vacas
-- 06:30 Matthew sale hacia la cocina de Tejas Verdes
 - 06:30 baldes de leche: con Matthew 0 → 2
+- 06:30 Matthew sale hacia la cocina de Tejas Verdes
 
 **Matthew · ordeñar(Matthew)**, día 5, 17:01–17:32 · se cumplió
 
@@ -612,12 +629,13 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en el campo de heno; lleva: periódico de Charlottetown 1
+- 17:05 Matthew está en la huerta (cuadrante 6,0)
 - 17:05 Matthew está en Tejas Verdes (cuadrante 5,0)
 - 17:06 Matthew está en Tejas Verdes (cuadrante 4,0)
 - 17:07 Matthew está en el corral de Tejas Verdes (cuadrante 2,0)
 - 17:07 Matthew: ordeñar, agachada, junto a vacas
-- 17:32 Matthew sale hacia la cocina de Tejas Verdes
 - 17:32 baldes de leche: con Matthew 0 → 2
+- 17:32 Matthew sale hacia la cocina de Tejas Verdes
 
 ## partir_lena
 
@@ -634,8 +652,8 @@ Lo que pasó:
 - 07:52 Matthew está en el granero (cuadrante 0,1)
 - 07:52 Matthew: partir lena, de pie, junto a tronco
 - 07:57 leños: en el granero 0 → 5
-- 08:27 Matthew sale hacia el campo de heno
 - 08:27 leños: en el granero 5 → 10
+- 08:27 Matthew sale hacia el campo de heno
 
 **Matthew · partir_lena(Matthew)**, día 9, 07:29–08:13 · se cumplió
 
@@ -645,23 +663,24 @@ Debería verse:
 3. al terminar hay más leña en el granero
 
 Lo que pasó:
-- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 4, leños 3, panes de mantequilla 1, prendas de ropa sucia 3, baldes de leche 4, huevos 8, platos sucios 2; lleva: periódico de Charlottetown 1
-- 07:29 Matthew sale hacia el granero (cuadrante 0,1)
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 3, panes de mantequilla 3, prendas de ropa sucia 3, baldes de leche 4, huevos 8; lleva: periódico de Charlottetown 1
 - 07:29 hogazas de pan: en la cocina de Tejas Verdes 6 → 4
 - 07:29 panes de mantequilla: en la cocina de Tejas Verdes 3 → 1
 - 07:29 platos sucios: en la cocina de Tejas Verdes 0 → 2
-- 07:30 Matthew está en Tejas Verdes (cuadrante 3,2)
+- 07:29 Matthew sale hacia el granero (cuadrante 0,1)
 - 07:30 hogazas de pan: en la cocina de Tejas Verdes 4 → 3
 - 07:30 panes de mantequilla: en la cocina de Tejas Verdes 1 → 0
 - 07:30 platos sucios: en la cocina de Tejas Verdes 2 → 3
+- 07:30 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 07:30 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 07:31 Matthew está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
 - 07:32 Matthew está en el gallinero (cuadrante 1,2)
 - 07:33 Matthew está en el granero (cuadrante 0,1)
 - 07:33 Matthew: partir lena, de pie, junto a tronco
 - 07:43 leños: en el granero 0 → 5
+- 08:13 leños: en el granero 5 → 10
 - 08:13 Matthew está en el gallinero (cuadrante 1,1)
 - 08:13 Matthew sale hacia el campo de heno
-- 08:13 leños: en el granero 5 → 10
 
 **Matthew · partir_lena(Matthew)**, día 5, 17:55–18:03 · no se cumplió (se cortó o falló)
 
@@ -671,16 +690,18 @@ Debería verse:
 3. al terminar hay más leña en el granero
 
 Lo que pasó:
-- al empezar: Matthew en Tejas Verdes (cuadrante 4,2); lleva: periódico de Charlottetown 1
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 2, prendas de ropa sucia 6, baldes de leche 2, huevos 2; lleva: periódico de Charlottetown 1, leños 4
+- 17:55 leños: con Matthew 4 → 0
 - 17:55 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 17:55 Matthew sale hacia el granero (cuadrante 0,1)
-- 17:55 leños: con Matthew 4 → 0
+- 17:56 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 17:56 Matthew está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
 - 17:57 Matthew está en el gallinero (cuadrante 1,2)
 - 17:58 Matthew está en el granero (cuadrante 0,1)
 - 17:58 Matthew: partir lena, de pie, junto a tronco
 - 18:03 Matthew está en el gallinero (cuadrante 1,1)
 - 18:03 Matthew sale hacia la cocina de Tejas Verdes
+- 18:03 (se corta: ahora Matthew hace cenar › ir a)
 
 ## arrear_la_vaca
 
@@ -694,12 +715,15 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: vacas 2, tablas sueltas en la cerca 3; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 07:39 Ana sale hacia la huerta (cuadrante 6,2)
+- 07:40 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:40 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:40 Ana está en Tejas Verdes (cuadrante 5,2)
 - 07:41 Ana está en la huerta (cuadrante 6,2)
 - 07:41 Ana: arrear la vaca, caminando
+- 07:56 vacas: en el corral de Tejas Verdes 2 → 3
+- 07:56 vaca suelta: en la huerta 1 → 0
 - 07:56 Ana está en Tejas Verdes (cuadrante 5,2)
 - 07:56 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
-- 07:56 vaca suelta: en la huerta 1 → 0
 
 **Matthew · arrear_la_vaca(Matthew)**, día 7, 07:39–07:57 · se cumplió
 
@@ -712,9 +736,11 @@ Lo que pasó:
 - al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: vacas 2, tablas sueltas en la cerca 3; lleva: periódico de Charlottetown 1
 - 07:39 Matthew sale hacia la huerta (cuadrante 6,2)
 - 07:40 Matthew está en Tejas Verdes (cuadrante 3,2)
+- 07:41 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 07:41 Matthew está en Tejas Verdes (cuadrante 5,2)
 - 07:42 Matthew está en la huerta (cuadrante 6,2)
 - 07:42 Matthew: arrear la vaca, caminando
+- 07:56 vacas: en el corral de Tejas Verdes 2 → 3
 - 07:56 vaca suelta: en la huerta 1 → 0
 - 07:57 Matthew está en Tejas Verdes (cuadrante 5,2)
 - 07:57 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
@@ -729,15 +755,15 @@ Debería verse:
 3. al terminar no quedan tablas sueltas
 
 Lo que pasó:
-- al empezar: Matthew en Tejas Verdes (cuadrante 5,2); lleva: periódico de Charlottetown 1
+- al empezar: Matthew en la huerta (cuadrante 6,2); ahí hay: lechugas 12; lleva: periódico de Charlottetown 1
 - 07:57 Matthew está en Tejas Verdes (cuadrante 5,2)
 - 07:57 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 07:58 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 07:59 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 08:00 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
 - 08:00 Matthew: arreglar cerca, agachada, junto a cerca
-- 08:09 Matthew sale hacia el granero (cuadrante 0,1)
 - 08:09 tablas sueltas en la cerca: en el corral de Tejas Verdes 3 → 0
+- 08:09 Matthew sale hacia el granero (cuadrante 0,1)
 
 **Matthew · arreglar_cerca(Matthew)**, día 8, 07:30–07:52 · se cumplió
 
@@ -747,13 +773,14 @@ Debería verse:
 3. al terminar no quedan tablas sueltas
 
 Lo que pasó:
-- al empezar: Matthew en Tejas Verdes (cuadrante 4,2); lleva: periódico de Charlottetown 1
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: leños 3, prendas de ropa sucia 15, baldes de leche 8, huevos 8; lleva: periódico de Charlottetown 1
 - 07:30 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 07:30 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
+- 07:31 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 07:31 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
 - 07:32 Matthew: arreglar cerca, agachada, junto a cerca
-- 07:52 Matthew: dar de comer, caminando
 - 07:52 tablas sueltas en la cerca: en el corral de Tejas Verdes 1 → 0
+- 07:52 Matthew: dar de comer, caminando
 
 **Matthew · arreglar_cerca(Matthew)**, día 7, 06:36–07:03 · no se cumplió (se cortó o falló)
 
@@ -763,14 +790,15 @@ Debería verse:
 3. al terminar no quedan tablas sueltas
 
 Lo que pasó:
-- al empezar: Matthew en Tejas Verdes (cuadrante 4,2); lleva: periódico de Charlottetown 1
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 12, baldes de leche 2, huevos 4; lleva: periódico de Charlottetown 1, baldes de leche 2
+- 06:36 baldes de leche: con Matthew 2 → 0
 - 06:36 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 06:36 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
-- 06:36 baldes de leche: con Matthew 2 → 0
 - 06:37 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 06:38 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
 - 06:38 Matthew: arreglar cerca, agachada, junto a cerca
 - 07:03 Matthew sale hacia la cocina de Tejas Verdes
+- 07:03 (se corta: ahora Matthew hace desayunar › ir a)
 
 ## leer
 
@@ -784,6 +812,7 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 4, prendas de ropa sucia 6, huevos 4; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 17:06 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
+- 17:07 Ana está en la escalera
 - 17:07 Ana está en el pasillo de arriba
 - 17:08 Ana está en la pieza de Ana, arriba en Tejas Verdes
 - 17:08 Ana: leer, sentada, junto a ventana
@@ -798,7 +827,7 @@ Debería verse:
 3. lee
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, platos sucios 1; lleva: libro de cuentos 1
+- al empezar: Diana en la huerta (cuadrante 7,2); ahí hay: lechugas 12; lleva: libro de cuentos 1
 - 17:10 Diana está en La Cuesta del Huerto
 - 17:10 Diana: leer, sentada, junto a ventana
 - 18:05 Diana: cenar, sentada, junto a mesa
@@ -814,10 +843,13 @@ Lo que pasó:
 - al empezar: Ana en el campo de heno; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 15:50 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
 - 15:53 Ana está en Tejas Verdes (cuadrante 5,2)
+- 15:54 Ana está en Tejas Verdes (cuadrante 4,2)
+- 15:54 Ana está en la cocina de Tejas Verdes
 - 15:54 Ana está en la escalera
 - 15:55 Ana está en la pieza de Ana, arriba en Tejas Verdes
 - 15:55 Ana: leer, sentada, junto a ventana
 - 16:05 Ana sale hacia la cocina de Tejas Verdes
+- 16:05 (se corta: ahora Ana hace estudiar › ir a)
 
 ## jugar_con
 
@@ -828,7 +860,7 @@ Debería verse:
 2. juegan, caminando, sin separarse
 
 Lo que pasó:
-- al empezar: Diana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 4, prendas de ropa sucia 6, huevos 4; lleva: libro de cuentos 1; Ana en la cocina de Tejas Verdes
+- al empezar: Diana en el pasillo de arriba; lleva: libro de cuentos 1; Ana en la cocina de Tejas Verdes
 - 16:22 Diana está en la cocina de Tejas Verdes
 - 16:22 Diana: jugar con, caminando
 - 16:26 💬 quedamos: Ana y Diana quedan de juntarse mañana en el Sendero de los Abedules, para ir a la escuela.
@@ -867,12 +899,13 @@ Debería verse:
 3. vuelve a Tejas Verdes
 
 Lo que pasó:
-- al empezar: Ana en la huerta (cuadrante 6,1); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
+- al empezar: Ana en la huerta (cuadrante 6,2); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 07:53 Ana está en la huerta (cuadrante 6,1)
 - 07:53 Ana sale hacia la escuela
 - 07:54 Ana está en la huerta (cuadrante 6,0)
 - 08:05 Ana está en la escuela
 - 15:31 Ana sale hacia Tejas Verdes (cuadrante 4,2)
+- 15:42 Ana está en la huerta (cuadrante 6,0)
 - 15:42 Ana está en la huerta (cuadrante 6,1)
 - 15:43 Ana está en Tejas Verdes (cuadrante 5,2)
 - 15:43 Ana sale hacia el campo de heno
@@ -885,11 +918,11 @@ Debería verse:
 3. vuelve a La Cuesta del Huerto, la casa de los Barry
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, platos sucios 1; lleva: libro de cuentos 1
-- 07:25 Diana sale hacia la escuela
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 6, panes de mantequilla 3; lleva: libro de cuentos 1
 - 07:25 hogazas de pan: en La Cuesta del Huerto, la casa de los Barry 6 → 5
 - 07:25 panes de mantequilla: en La Cuesta del Huerto, la casa de los Barry 3 → 2
 - 07:25 platos sucios: en La Cuesta del Huerto, la casa de los Barry 0 → 1
+- 07:25 Diana sale hacia la escuela
 - 07:55 Diana está en la escuela
 - 15:31 Diana sale hacia La Cuesta del Huerto
 - 16:00 Diana está en La Cuesta del Huerto
@@ -905,7 +938,7 @@ Debería verse:
 3. si llega, las dos están en el mismo lugar
 
 Lo que pasó:
-- al empezar: Ana en Tejas Verdes (cuadrante 4,2); lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en La Cuesta del Huerto
+- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 7, prendas de ropa sucia 9, baldes de leche 4, huevos 2, platos sucios 3; lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en La Cuesta del Huerto
 - 07:40 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:40 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:41 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
@@ -926,6 +959,8 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en la huerta (cuadrante 6,2); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en La Cuesta del Huerto
 - 07:41 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:42 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:42 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:42 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 3,3)
 - 07:42 Diana está en la huerta (cuadrante 7,2)
 - 07:43 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
@@ -948,14 +983,15 @@ Debería verse:
 5. vuelve a La Cuesta del Huerto, la casa de los Barry
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 4, panes de mantequilla 1, platos sucios 3; lleva: libro de cuentos 1; Ana en la cocina de Tejas Verdes
-- 07:30 Diana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, platos sucios 2; lleva: libro de cuentos 1; Ana en la cocina de Tejas Verdes
 - 07:30 hogazas de pan: en La Cuesta del Huerto, la casa de los Barry 5 → 4
 - 07:30 panes de mantequilla: en La Cuesta del Huerto, la casa de los Barry 2 → 1
 - 07:30 platos sucios: en La Cuesta del Huerto, la casa de los Barry 2 → 3
+- 07:30 Diana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:40 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:41 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:46 Diana está en la huerta (cuadrante 7,2)
+- 07:47 Diana está en la huerta (cuadrante 6,2)
 - 07:47 Diana está en Tejas Verdes (cuadrante 5,2)
 - 07:48 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:49 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
@@ -966,6 +1002,7 @@ Lo que pasó:
 - 07:51 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:52 Diana está en Tejas Verdes (cuadrante 5,2)
 - 07:52 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:53 Diana está en la huerta (cuadrante 6,1)
 - 07:53 Diana está en la huerta (cuadrante 6,0)
 - 07:53 Ana está en la huerta (cuadrante 6,0)
 - 08:11 Diana está en la escuela
@@ -992,10 +1029,10 @@ Debería verse:
 5. vuelve a La Cuesta del Huerto, la casa de los Barry
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 2, platos sucios 8; lleva: libro de cuentos 1; Ana en la cocina de Tejas Verdes
-- 07:26 Diana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 3, platos sucios 7; lleva: libro de cuentos 1; Ana en la cocina de Tejas Verdes
 - 07:26 hogazas de pan: en La Cuesta del Huerto, la casa de los Barry 3 → 2
 - 07:26 platos sucios: en La Cuesta del Huerto, la casa de los Barry 7 → 8
+- 07:26 Diana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:30 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:31 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
 - 07:32 Ana está en el gallinero (cuadrante 1,1)
@@ -1007,16 +1044,19 @@ Lo que pasó:
 - 07:36 Ana está en la huerta (cuadrante 6,2)
 - 07:42 Diana está en la huerta (cuadrante 7,2)
 - 07:42 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 3,3)
+- 07:43 Diana está en la huerta (cuadrante 6,2)
 - 07:43 Diana está en Tejas Verdes (cuadrante 5,2)
 - 07:43 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:44 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:45 Diana está en Tejas Verdes (cuadrante 3,2)
 - 07:46 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:46 Diana sale hacia la escuela
+- 07:47 Diana está en Tejas Verdes (cuadrante 3,2)
 - 07:47 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:47 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:48 Diana está en Tejas Verdes (cuadrante 5,2)
 - 07:48 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:49 Diana está en la huerta (cuadrante 6,1)
 - 07:49 Diana está en la huerta (cuadrante 6,0)
 - 07:49 Ana está en la huerta (cuadrante 6,0)
 - 08:07 Diana está en la escuela
@@ -1029,7 +1069,7 @@ Lo que pasó:
 - 15:48 Ana: «Primero, el camino estaba lleno de rocío, y cada gota era como un diamante pequeñito…»
 - 15:53 Ana está en la huerta (cuadrante 6,2)
 - 16:00 Diana está en La Cuesta del Huerto
-- 16:00 Diana sale hacia la huerta (cuadrante 6,2)
+- … (1 más)
 
 ## ir_a_clases_con
 
@@ -1042,7 +1082,7 @@ Debería verse:
 4. vuelve a Tejas Verdes
 
 Lo que pasó:
-- al empezar: Ana en Tejas Verdes (cuadrante 4,2); lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en La Cuesta del Huerto
+- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 7, prendas de ropa sucia 9, baldes de leche 4, huevos 2, platos sucios 3; lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en La Cuesta del Huerto
 - 07:40 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:40 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:41 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
@@ -1058,12 +1098,14 @@ Lo que pasó:
 - 07:51 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:52 Ana está en Tejas Verdes (cuadrante 5,2)
 - 07:52 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:53 Ana está en la huerta (cuadrante 6,1)
 - 07:53 Ana está en la huerta (cuadrante 6,0)
 - 07:53 Diana está en la huerta (cuadrante 6,0)
 - 08:11 Ana está en la escuela
 - 08:11 Ana deja de seguir a Diana
 - 08:11 Diana está en la escuela
 - 15:31 Ana sale hacia Tejas Verdes (cuadrante 4,2)
+- 15:42 Ana está en la huerta (cuadrante 6,0)
 - 15:42 Ana está en la huerta (cuadrante 6,1)
 - 15:43 Ana está en Tejas Verdes (cuadrante 5,2)
 - 15:43 Ana sale hacia el campo de heno
@@ -1079,6 +1121,8 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en la huerta (cuadrante 6,2); ahí hay: lechugas 12; lleva: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en La Cuesta del Huerto
 - 07:41 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:42 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:42 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:42 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 3,3)
 - 07:42 Diana está en la huerta (cuadrante 7,2)
 - 07:43 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
@@ -1088,16 +1132,19 @@ Lo que pasó:
 - 07:46 Ana sale hacia la escuela
 - 07:46 Ana sigue a Diana
 - 07:46 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:47 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:47 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:47 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:48 Ana está en Tejas Verdes (cuadrante 5,2)
 - 07:48 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:49 Ana está en la huerta (cuadrante 6,1)
 - 07:49 Ana está en la huerta (cuadrante 6,0)
 - 07:49 Diana está en la huerta (cuadrante 6,0)
 - 08:07 Ana está en la escuela
 - 08:07 Ana deja de seguir a Diana
 - 08:07 Diana está en la escuela
 - 15:31 Ana sale hacia Tejas Verdes (cuadrante 4,2)
+- 15:42 Ana está en la huerta (cuadrante 6,0)
 - 15:42 Ana está en la huerta (cuadrante 6,1)
 - 15:43 Ana está en Tejas Verdes (cuadrante 5,2)
 - 15:43 Ana sale hacia el campo de heno
@@ -1112,13 +1159,16 @@ Debería verse:
 3. vuelve a La Cuesta del Huerto, la casa de los Barry
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, platos sucios 1; lleva: libro de cuentos 1; Ana en la pieza de Ana, arriba en Tejas Verdes
+- al empezar: Diana en la escuela; lleva: libro de cuentos 1; Ana en la pieza de Ana, arriba en Tejas Verdes
 - 16:00 Diana está en La Cuesta del Huerto
 - 16:00 Diana sale hacia la pieza de Ana, arriba en Tejas Verdes
 - 16:06 Ana está en la cocina de Tejas Verdes
+- 16:16 Diana está en la huerta (cuadrante 7,2)
 - 16:16 Diana está en la huerta (cuadrante 6,2)
 - 16:17 Diana está en Tejas Verdes (cuadrante 5,2)
+- 16:18 Diana está en Tejas Verdes (cuadrante 4,2)
 - 16:18 Diana está en la cocina de Tejas Verdes
+- 16:19 Diana está en la escalera
 - 16:19 Diana está en el pasillo de arriba
 - 16:20 Diana está en la pieza de Ana, arriba en Tejas Verdes
 - 16:20 Diana sale hacia la cocina de Tejas Verdes
@@ -1132,7 +1182,9 @@ Lo que pasó:
 - 16:35 Diana: «Buenas tardes, Srta. Cuthbert.»
 - 16:37 Diana: «Bien, gracias. Le manda saludos.»
 - 16:52 Diana sale hacia La Cuesta del Huerto
+- 16:53 Diana está en Tejas Verdes (cuadrante 4,2)
 - 16:53 Diana está en Tejas Verdes (cuadrante 5,2)
+- 16:54 Diana está en la huerta (cuadrante 6,2)
 - 16:54 Diana está en la huerta (cuadrante 7,2)
 - 17:07 Ana está en el pasillo de arriba
 - 17:08 Ana está en la pieza de Ana, arriba en Tejas Verdes
@@ -1147,13 +1199,16 @@ Debería verse:
 3. vuelve a La Cuesta del Huerto, la casa de los Barry
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 4, panes de mantequilla 1, platos sucios 3; lleva: libro de cuentos 1; Ana en la pieza de Ana, arriba en Tejas Verdes
+- al empezar: Diana en la escuela; lleva: libro de cuentos 1; Ana en la pieza de Ana, arriba en Tejas Verdes
 - 16:00 Diana está en La Cuesta del Huerto
 - 16:00 Diana sale hacia la pieza de Ana, arriba en Tejas Verdes
 - 16:06 Ana está en la cocina de Tejas Verdes
+- 16:16 Diana está en la huerta (cuadrante 7,2)
 - 16:16 Diana está en la huerta (cuadrante 6,2)
 - 16:17 Diana está en Tejas Verdes (cuadrante 5,2)
+- 16:18 Diana está en Tejas Verdes (cuadrante 4,2)
 - 16:18 Diana está en la cocina de Tejas Verdes
+- 16:19 Diana está en la escalera
 - 16:19 Diana está en el pasillo de arriba
 - 16:20 Diana está en la pieza de Ana, arriba en Tejas Verdes
 - 16:20 Diana sale hacia la cocina de Tejas Verdes
@@ -1166,7 +1221,9 @@ Lo que pasó:
 - 16:26 Ana: «Diana, ¿y si jugamos a que el estanque es un lago encantado, y en el fondo vive una dama de niebla?»
 - 16:27 Diana: «¡Sí! Pero tú hablas con ella. A mí me da miedo.»
 - 16:52 Diana sale hacia La Cuesta del Huerto
+- 16:53 Diana está en Tejas Verdes (cuadrante 4,2)
 - 16:53 Diana está en Tejas Verdes (cuadrante 5,2)
+- 16:54 Diana está en la huerta (cuadrante 6,2)
 - 16:54 Diana está en la huerta (cuadrante 7,2)
 - 17:07 Ana está en la huerta (cuadrante 6,2)
 - 17:10 Diana está en La Cuesta del Huerto
@@ -1182,23 +1239,25 @@ Debería verse:
 3. los lleva a la cocina y los deja ahí
 
 Lo que pasó:
-- al empezar: Marilla en Tejas Verdes (cuadrante 4,2); lleva: Biblia 1
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, baldes de leche 2; lleva: Biblia 1
 - 06:53 Marilla está en Tejas Verdes (cuadrante 4,2)
 - 06:53 Marilla sale hacia el gallinero (cuadrante 1,1)
+- 06:54 Marilla está en Tejas Verdes (cuadrante 3,2)
 - 06:54 Marilla está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
 - 06:55 Marilla está en el gallinero (cuadrante 1,1)
 - 06:55 Marilla: tomar huevos, agachada
-- 06:56 Marilla sale hacia la cocina de Tejas Verdes
 - 06:56 huevos: en el gallinero 6 → 0
 - 06:56 huevos: con Marilla 0 → 6
+- 06:56 Marilla sale hacia la cocina de Tejas Verdes
 - 06:57 Marilla está en el corral de Tejas Verdes (cuadrante 2,1)
+- 06:58 Marilla está en Tejas Verdes (cuadrante 3,2)
 - 06:58 Marilla está en Tejas Verdes (cuadrante 4,2)
 - 06:59 Marilla está en la cocina de Tejas Verdes
 - 06:59 Marilla: poner huevos, agachada
-- 07:00 Marilla: batir mantequilla, sentada, junto a mantequera
 - 07:00 baldes de leche: en la cocina de Tejas Verdes 2 → 0
 - 07:00 huevos: en la cocina de Tejas Verdes 0 → 6
 - 07:00 huevos: con Marilla 6 → 0
+- 07:00 Marilla: batir mantequilla, sentada, junto a mantequera
 
 **Marilla · recoger_huevos(Marilla)**, día 6, 13:27–13:34 · se cumplió
 
@@ -1208,22 +1267,24 @@ Debería verse:
 3. los lleva a la cocina y los deja ahí
 
 Lo que pasó:
-- al empezar: Marilla en Tejas Verdes (cuadrante 4,2); lleva: Biblia 1
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 5, panes de mantequilla 2, prendas de ropa sucia 9; lleva: Biblia 1
 - 13:27 Marilla está en Tejas Verdes (cuadrante 4,2)
 - 13:27 Marilla sale hacia el gallinero (cuadrante 1,1)
+- 13:28 Marilla está en Tejas Verdes (cuadrante 3,2)
 - 13:28 Marilla está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
 - 13:29 Marilla está en el gallinero (cuadrante 1,1)
 - 13:29 Marilla: tomar huevos, agachada
-- 13:30 Marilla sale hacia la cocina de Tejas Verdes
 - 13:30 huevos: en el gallinero 6 → 0
 - 13:30 huevos: con Marilla 0 → 6
+- 13:30 Marilla sale hacia la cocina de Tejas Verdes
 - 13:31 Marilla está en el corral de Tejas Verdes (cuadrante 2,1)
+- 13:32 Marilla está en Tejas Verdes (cuadrante 3,2)
 - 13:32 Marilla está en Tejas Verdes (cuadrante 4,2)
 - 13:33 Marilla está en la cocina de Tejas Verdes
 - 13:33 Marilla: poner huevos, agachada
-- 13:34 Marilla: tejer, sentada, junto a ventana
 - 13:34 huevos: en la cocina de Tejas Verdes 0 → 6
 - 13:34 huevos: con Marilla 6 → 0
+- 13:34 Marilla: tejer, sentada, junto a ventana
 
 ## entrar_lena
 
@@ -1239,20 +1300,23 @@ Lo que pasó:
 - 11:22 Matthew sale hacia el granero (cuadrante 0,1)
 - 11:25 Matthew está en la huerta (cuadrante 6,0)
 - 11:26 Matthew está en Tejas Verdes (cuadrante 5,0)
+- 11:27 Matthew está en Tejas Verdes (cuadrante 4,0)
 - 11:27 Matthew está en el corral de Tejas Verdes (cuadrante 3,0)
+- 11:28 Matthew está en el corral de Tejas Verdes (cuadrante 2,0)
 - 11:28 Matthew está en el gallinero (cuadrante 1,0)
 - 11:29 Matthew está en el granero (cuadrante 0,1)
 - 11:29 Matthew: tomar lena, agachada
-- 11:30 Matthew sale hacia la cocina de Tejas Verdes
 - 11:30 leños: en el granero 10 → 6
 - 11:30 leños: con Matthew 0 → 4
+- 11:30 Matthew sale hacia la cocina de Tejas Verdes
 - 11:31 Matthew está en el gallinero (cuadrante 1,1)
+- 11:32 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
 - 11:32 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 11:33 Matthew está en la cocina de Tejas Verdes
 - 11:33 Matthew: poner lena, agachada
-- 11:34 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 11:34 leños: en la cocina de Tejas Verdes 2 → 6
 - 11:34 leños: con Matthew 4 → 0
+- 11:34 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 
 **Ana · entrar_lena(Ana)**, día 5, 17:48–17:55 · se cumplió
 
@@ -1262,25 +1326,30 @@ Debería verse:
 3. la lleva a la cocina y la deja ahí
 
 Lo que pasó:
-- al empezar: Ana en el pasillo de arriba; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
+- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
 - 17:48 Ana está en el pasillo de arriba
 - 17:48 Ana sale hacia el granero (cuadrante 0,1)
+- 17:49 Ana está en la escalera
+- 17:49 Ana está en la cocina de Tejas Verdes
 - 17:49 Ana está en Tejas Verdes (cuadrante 4,2)
+- 17:50 Ana está en Tejas Verdes (cuadrante 3,2)
+- 17:50 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
 - 17:50 Ana está en el gallinero (cuadrante 1,2)
+- 17:51 leños: en el granero 6 → 2
 - 17:51 Ana está en el granero (cuadrante 0,1)
 - 17:51 Ana: tomar lena, agachada
-- 17:51 leños: en el granero 6 → 2
-- 17:52 Ana está en el gallinero (cuadrante 1,1)
-- 17:52 Ana sale hacia la cocina de Tejas Verdes
 - 17:52 leños: en el granero 2 → 0
 - 17:52 leños: con Ana 0 → 2
+- 17:52 Ana está en el gallinero (cuadrante 1,1)
+- 17:52 Ana sale hacia la cocina de Tejas Verdes
+- 17:53 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
 - 17:53 Ana está en Tejas Verdes (cuadrante 3,2)
 - 17:54 Ana está en la cocina de Tejas Verdes
 - 17:54 Ana: poner lena, agachada
-- 17:55 Ana está en la escalera
-- 17:55 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
 - 17:55 leños: en la cocina de Tejas Verdes 2 → 8
 - 17:55 leños: con Ana 2 → 0
+- 17:55 Ana está en la escalera
+- 17:55 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
 
 ## dejar_la_leche
 
@@ -1291,17 +1360,19 @@ Debería verse:
 2. la deja ahí
 
 Lo que pasó:
-- al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,0); ahí hay: vacas 3, tablas sueltas en la cerca 1; lleva: periódico de Charlottetown 1, baldes de leche 2
-- 06:30 Matthew sale hacia la cocina de Tejas Verdes
+- al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,0); ahí hay: vacas 3, tablas sueltas en la cerca 1; lleva: periódico de Charlottetown 1
 - 06:30 baldes de leche: con Matthew 0 → 2
+- 06:30 Matthew sale hacia la cocina de Tejas Verdes
 - 06:31 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
+- 06:32 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 06:32 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 06:33 Matthew está en la cocina de Tejas Verdes
 - 06:33 Matthew: poner leche, agachada
-- 06:34 Matthew está en Tejas Verdes (cuadrante 3,2)
-- 06:34 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 06:34 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 06:34 baldes de leche: con Matthew 2 → 0
+- 06:34 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 06:34 Matthew está en Tejas Verdes (cuadrante 3,2)
+- 06:34 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 
 **Matthew · dejar_la_leche(Matthew)**, día 5, 17:32–17:36 · se cumplió
 
@@ -1310,17 +1381,17 @@ Debería verse:
 2. la deja ahí
 
 Lo que pasó:
-- al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,0); ahí hay: vacas 3, tablas sueltas en la cerca 1; lleva: periódico de Charlottetown 1, baldes de leche 2
-- 17:32 Matthew sale hacia la cocina de Tejas Verdes
+- al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,0); ahí hay: vacas 3, tablas sueltas en la cerca 1; lleva: periódico de Charlottetown 1
 - 17:32 baldes de leche: con Matthew 0 → 2
+- 17:32 Matthew sale hacia la cocina de Tejas Verdes
 - 17:33 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
 - 17:34 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 17:35 Matthew está en la cocina de Tejas Verdes
 - 17:35 Matthew: poner leche, agachada
-- 17:36 Matthew está en Tejas Verdes (cuadrante 4,2)
-- 17:36 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 17:36 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 17:36 baldes de leche: con Matthew 2 → 0
+- 17:36 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 17:36 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 
 ## Sin episodios en estos días
 

@@ -143,7 +143,7 @@ export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ se_ve: [
   pide: en('granero').lena.lt(15), deja: [en('granero').lena.suma(5)] }))
 // (arrear la vaca suelta de vuelta al corral)
 export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ se_ve: ['{q} va a la huerta, donde está la vaca suelta', 'camina detrás de la vaca', 'la vaca vuelve al corral: en la huerta ya no hay vaca suelta'], icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
-  pide: en('huerta').vaca_suelta.gt(0), deja: [en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1)] }))
+  pide: en('huerta').vaca_suelta.gt(0), deja: [si(en('huerta').vaca_suelta.gt(0), en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1))] }))   // (si otro ya la trajo, no hay otra que traer)
 // (arreglar la cerca: las tablas sueltas, firmes otra vez)
 export const arreglar_cerca = primitivo('arreglar_cerca', (_q: Persona) => ({ se_ve: ['{q} va al corral, a la cerca', 'se agacha a clavar las tablas', 'al terminar no quedan tablas sueltas'], pide: en('corral').tablas_sueltas.gt(0), deja: [en('corral').tablas_sueltas.vale(0)], icono: '🔨', donde: 'corral', junto_a: 'cerca', postura: 'agachada', usa: ['martillo'], dura: '40m' }))
 export const fumar_pipa = primitivo('fumar_pipa', (_q: Persona) => ({ de_conversar: true, icono: '🪈', donde: 'tejas_verdes', junto_a: 'porche', postura: 'sentada', usa: ['pipa'], dura: '30m' }))

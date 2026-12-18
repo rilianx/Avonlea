@@ -28,7 +28,7 @@ const sePuede = (txt, ll) => { const ps = D.verbos[ll.verbo].params || []; retur
 // ---------------------------------------------------------------- vivir, minuto a minuto, y anotar
 const abiertos = {}, hechos = {}, cosasAntes = JSON.stringify(W.E.cosas);
 let antesC = JSON.parse(cosasAntes), regVisto = 0;
-const estado = q => { const p = W.E.personas[q] || {}; return { lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, que: p.ocupado?.que || null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie' }; };
+const estado = q => { const p = W.E.personas[q] || {}; return { pasos: p.viaje?.pasos, i: p.viaje?.i || 0, lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, que: p.ocupado?.que || null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie' }; };
 const antes = Object.fromEntries(QUIENES.map(q => [q, estado(q)]));
 const fin = (DESDE - 1 + DIAS) * 1440;
 for (let m = (DESDE - 1) * 1440; m <= fin; m++) {
@@ -37,13 +37,13 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m++) {
   const ahoraC = W.E.cosas, cambios = [];
   for (const sitio of new Set([...Object.keys(antesC), ...Object.keys(ahoraC)])) for (const x of new Set([...Object.keys(antesC[sitio] || {}), ...Object.keys(ahoraC[sitio] || {})])) {
     const a = antesC[sitio]?.[x] || 0, b = ahoraC[sitio]?.[x] || 0; if (a !== b) cambios.push({ sitio, x, a, b }); }
-  antesC = JSON.parse(JSON.stringify(ahoraC));
+  const previoC = antesC; antesC = JSON.parse(JSON.stringify(ahoraC));
   const lineas = M.registro.slice(regVisto).filter(r => r.tipo === 'linea' || /^(💬|✉|✔ .* recado|⚑|👀)/.test(r.t)); regVisto = M.registro.length;
   for (const q of QUIENES) {
     const e = estado(q), pila = M.haciendoCon(q).slice(1), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
     // (lo que cambió de esta persona, este minuto)
     const ev = [];
-    if (e.lugar !== antes[q].lugar) ev.push(`${nom(q)} está en ${lugar(e.lugar)}`);
+    for (const l of pasados(q, antes[q], e)) ev.push(`${nom(q)} está en ${lugar(l)}`);
     if (e.viaje && e.viaje !== antes[q].viaje) ev.push(`${nom(q)} sale hacia ${lugar(e.viaje)}`);
     if (e.que !== antes[q].que && e.que) ev.push(`${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}`);
     if (e.sigue !== antes[q].sigue) ev.push(e.sigue === 'nadie' ? `${nom(q)} deja de seguir a ${nom(antes[q].sigue)}` : `${nom(q)} sigue a ${nom(e.sigue)}`);
@@ -51,9 +51,9 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m++) {
       if (!D.verbos[ll.verbo]?.se_ve) return;
       const clave = q + '|' + i + '|' + ll.verbo + '|' + JSON.stringify(ll.args); claves.add(clave);
       if (!abiertos[clave]) {
-        const z = zona(e.lugar), hay = Object.entries(W.E.cosas[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(W.E.cosas[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
+        const z = zona(antes[q].lugar ?? e.lugar), hay = Object.entries(previoC[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(previoC[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
         const otros = ll.args.filter(a => typeof a === 'string' && D.personas[a] && a !== q);
-        abiertos[clave] = { q, ll, t0: m, otros, ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
+        abiertos[clave] = { q, ll, t0: m, otros, sitios: sitiosDe(ll.verbo), ev: [`al empezar: ${nom(q)} en ${lugar(antes[q].lugar ?? e.lugar)}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
       }
       anotar(abiertos[clave], m, e, ev, cambios, lineas, q);
     });
@@ -61,17 +61,30 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m++) {
     for (const [clave, A] of Object.entries(abiertos)) if (A.q === q && !claves.has(clave)) {
       anotar(A, m, e, ev, cambios, lineas, q);
       const t = M.get(['hizo_t', q, A.ll.verbo]); A.t1 = m; A.ok = t != null && t >= A.t0;
+      if (!A.ok) { const ahora = M.haciendo(q).slice(1); A.ev.push(`${hhmm(m)} (se corta: ${ahora.length ? 'ahora ' + nom(q) + ' hace ' + ahora.join(' › ').replace(/_/g, ' ') : 'no pudo seguir'})`); }
       ((hechos[A.ll.verbo] ||= [])).push(A); delete abiertos[clave];
     }
     antes[q] = e;
   }
 }
+// (los sitios que nombran los efectos del verbo —arrear la vaca: la huerta y el corral—: lo que cambia ahí, es suyo)
+function sitiosDe(v){ const S = new Set(), ver = x => { if (Array.isArray(x)) return x.forEach(ver); if (!x || typeof x !== 'object') return; if (Array.isArray(x.camino) && x.camino[0] === 'cosas' && typeof x.camino[1] === 'string') S.add(x.camino[1]); Object.values(x).forEach(ver); };
+  const d = D.verbos[v]; ver([d.deja, d.empieza]); return [...S]; }
+// (los lugares que pisó desde el minuto anterior: todos los pasos de su viaje que pasó —en un minuto pueden ser dos
+// cuadrantes—, y adonde llegó)
+function pasados(q, a, e){
+  const L = [];
+  if (e.pasos && e.pasos === a.pasos) for (let k = a.i; k < e.i; k++) L.push(e.pasos[k].l);
+  else if (e.pasos) for (let k = 0; k < e.i; k++) L.push(e.pasos[k].l);
+  if (e.lugar !== a.lugar && L.at(-1) !== e.lugar) L.push(e.lugar);
+  return L.filter((l, k) => l !== (k ? L[k - 1] : a.lugar));
+}
 // (lo que pasó este minuto, en el relato de un episodio: lo de quien lo hace, las cosas que cambian cerca, los otros que
 // nombra, lo que se dice)
 function anotar(A, m, e, ev, cambios, lineas, q){
-      for (const x of ev) A.ev.push(`${hhmm(m)} ${x}`);
       // (las cosas que cambian cerca: de quien lo hace, o del lugar donde está —o donde estaba—)
-      for (const c of cambios) if (c.sitio === q || c.sitio === zona(e.lugar) || c.sitio === zona(A.lugarAntes ?? e.lugar) || A.otros.includes(c.sitio)) A.ev.push(`${hhmm(m)} ${cosa(c.x)}: ${c.sitio === q || A.otros.includes(c.sitio) ? 'con ' + nom(c.sitio) : 'en ' + (D.lugares[c.sitio]?.nombre || W.nombre(c.sitio))} ${c.a} → ${c.b}`);
+      for (const c of cambios) if (c.sitio === q || c.sitio === zona(e.lugar) || c.sitio === zona(A.lugarAntes ?? e.lugar) || A.otros.includes(c.sitio) || A.sitios.includes(c.sitio)) A.ev.push(`${hhmm(m)} ${cosa(c.x)}: ${c.sitio === q || A.otros.includes(c.sitio) ? 'con ' + nom(c.sitio) : 'en ' + (D.lugares[c.sitio]?.nombre || W.nombre(c.sitio))} ${c.a} → ${c.b}`);
+      for (const x of ev) A.ev.push(`${hhmm(m)} ${x}`);   // (después de las cosas: lo que se deja, se deja antes de irse)
       // (los otros que nombra: dónde van; y lo que se dice)
       A.lugarAntes = e.lugar;
       for (const o of A.otros) { const eo = W.E.personas[o]; if (eo && eo.lugar !== A['l_' + o]) { if (A['l_' + o] !== undefined) A.ev.push(`${hhmm(m)} ${nom(o)} está en ${lugar(eo.lugar)}`); A['l_' + o] = eo.lugar; } }

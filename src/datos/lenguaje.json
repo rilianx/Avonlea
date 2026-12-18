@@ -2568,7 +2568,7 @@
    ],
    "se_ve": [
     "{quien} está en el mismo lugar que con quien habla",
-    "se dicen las líneas de una charla, por turnos",
+    "se dicen las líneas de una charla (cada uno lo suyo; alguien puede decir dos seguidas)",
     "mientras hablan, ninguno se va"
    ],
    "opera": "charlar",
@@ -4097,22 +4097,37 @@
    },
    "deja": [
     {
-     "e": "suma",
-     "camino": [
-      "cosas",
-      "huerta",
-      "vaca_suelta"
-     ],
-     "n": -1
-    },
-    {
-     "e": "suma",
-     "camino": [
-      "cosas",
-      "corral",
-      "vacas"
-     ],
-     "n": 1
+     "e": "si",
+     "si": {
+      "c": "cmp",
+      "camino": [
+       "cosas",
+       "huerta",
+       "vaca_suelta"
+      ],
+      "op": ">",
+      "valor": 0
+     },
+     "entonces": [
+      {
+       "e": "suma",
+       "camino": [
+        "cosas",
+        "huerta",
+        "vaca_suelta"
+       ],
+       "n": -1
+      },
+      {
+       "e": "suma",
+       "camino": [
+        "cosas",
+        "corral",
+        "vacas"
+       ],
+       "n": 1
+      }
+     ]
     }
    ]
   },
