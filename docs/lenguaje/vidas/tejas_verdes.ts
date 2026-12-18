@@ -119,7 +119,7 @@ export const cocinar = primitivo('cocinar', (_q: Persona) => ({ se_ve: ['{q} est
   pide: en('cocina').lena.gt(0), empieza: [en('cocina').lena.suma(-1)], deja: [si(en('cocina').huevos.gt(1), en('cocina').huevos.suma(-2))] }))
 export const lavar_platos = primitivo('lavar_platos', (_q: Persona) => ({ se_ve: ['{q} está en la cocina, de pie junto al fregadero', 'lava', 'al terminar no quedan platos sucios'], icono: '🧽', donde: 'cocina', junto_a: 'fregadero', postura: 'de_pie', usa: ['platos'], dura: '20m',
   pide: en('cocina').platos_sucios.gt(0), deja: [en('cocina').platos_sucios.vale(0)] }))
-export const barrer = primitivo('barrer', (_q: Persona) => ({ molesta: 2, icono: '🧹', donde: 'cocina', postura: 'caminando', usa: ['escoba'], dura: '15m' }))
+export const barrer = primitivo('barrer', (_q: Persona) => ({ molesta: 2, opcion: 'Barrer la cocina', icono: '🧹', donde: 'cocina', postura: 'caminando', usa: ['escoba'], dura: '15m' }))
 export const amasar = primitivo('amasar', (_q: Persona) => ({ icono: '🍞', donde: 'cocina', junto_a: 'mesa', postura: 'de_pie', usa: ['harina'], dura: '40m',
   pide: en('cocina').pan.lt(3), deja: [en('cocina').pan.suma(6)] }))
 export const coser = primitivo('coser', (_q: Persona) => ({ de_conversar: true, icono: '🧵', donde: 'cocina', junto_a: 'ventana', postura: 'sentada', usa: ['aguja', 'tela'], dura: '45m' }))
@@ -220,9 +220,9 @@ export const visitar_a_la_sra_lynde = receta('visitar_a_la_sra_lynde', (q: Perso
   pasos: { va: ir_a(q, 'hondonada_lynde'), conversan: conversar(q, 'hondonada_lynde'), vuelve: ir_a(q, casa) },
 }))
 // (traer los huevos del gallinero al canasto de la cocina: si hay)
-export const recoger_huevos = receta('recoger_huevos', (q: Persona) => ({ molesta: 1, se_ve: ['{q} va al gallinero', 'toma los huevos', 'los lleva a la cocina y los deja ahí'], pide: en('gallinero').huevos.gt(0), pasos: { trae: llevar(q, 'huevos', 12, 'gallinero', 'cocina') } }))
+export const recoger_huevos = receta('recoger_huevos', (q: Persona) => ({ molesta: 1, opcion: 'Ir por los huevos', se_ve: ['{q} va al gallinero', 'toma los huevos', 'los lleva a la cocina y los deja ahí'], pide: en('gallinero').huevos.gt(0), pasos: { trae: llevar(q, 'huevos', 12, 'gallinero', 'cocina') } }))
 // (entrar leña del granero a la estufa: cuando queda poca, si hay partida)
-export const entrar_lena = receta('entrar_lena', (q: Persona) => ({ molesta: 1, se_ve: ['{q} va al granero', 'toma leña', 'la lleva a la cocina y la deja ahí'], pide: y(en('cocina').lena.lt(3), en('granero').lena.gt(0)), pasos: { trae: llevar(q, 'lena', 4, 'granero', 'cocina') } }))
+export const entrar_lena = receta('entrar_lena', (q: Persona) => ({ molesta: 1, opcion: 'Entrar la leña', se_ve: ['{q} va al granero', 'toma leña', 'la lleva a la cocina y la deja ahí'], pide: y(en('cocina').lena.lt(3), en('granero').lena.gt(0)), pasos: { trae: llevar(q, 'lena', 4, 'granero', 'cocina') } }))
 // (dejar la leche del balde en la cocina)
 export const dejar_la_leche = receta('dejar_la_leche', (q: Persona) => ({ se_ve: ['{q} va a la cocina con la leche', 'la deja ahí'], pide: con(q).leche.gt(0), pasos: { va: ir_a(q, 'cocina'), deja: poner(q, 'leche', 4) } }))
 // (volver a casa, si está afuera cuando ya es tarde)

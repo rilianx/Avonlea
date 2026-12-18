@@ -3818,6 +3818,7 @@
     "q"
    ],
    "molesta": 2,
+   "opcion": "Barrer la cocina",
    "icono": "🧹",
    "donde": "cocina",
    "postura": "caminando",
@@ -4875,6 +4876,7 @@
     "q"
    ],
    "molesta": 1,
+   "opcion": "Ir por los huevos",
    "se_ve": [
     "{q} va al gallinero",
     "toma los huevos",
@@ -4911,6 +4913,7 @@
     "q"
    ],
    "molesta": 1,
+   "opcion": "Entrar la leña",
    "se_ve": [
     "{q} va al granero",
     "toma leña",

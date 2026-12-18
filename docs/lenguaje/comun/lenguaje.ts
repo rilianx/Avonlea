@@ -179,6 +179,7 @@ export const primitivo = <A extends unknown[]>(nombre: string, def: (...a: A) =>
 export type DefReceta<P extends Record<string, Paso>> = {
   readonly cuesta?: number
   readonly molesta?: number   // (cuánto molesta hacerlo porque otro lo pide, de 0 a 5: aceptaDe)
+  readonly opcion?: string   // (cómo se le ofrece a la jugadora, si se lo piden a Ana: «Ir por los huevos»)
   readonly se_ve?: SeVe
   readonly icono?: string   // (para dibujarlo mientras se hace: ⛪)
   readonly pide?: Cond

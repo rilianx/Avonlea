@@ -210,6 +210,9 @@ function ana(){
   // (una charla en que Ana tiene que decir algo: lo eliges tú)
   const ec = M.estado().charla;
   if (ec) { A.insertAdjacentHTML('beforeend', `<div class="t" style="margin-top:6px">💬 ${esc(ec.resumen)} ¿Qué dice Ana?</div>`); ec.ops.forEach((o, i) => b('«' + o + '»', () => { M.elegirCharla(i); pintar(); })); return; }
+  // (un pedido a Ana —un recado—: lo aceptas o no; si no, quien pidió se entera)
+  const ep = M.estado().pregunta;
+  if (ep) { A.insertAdjacentHTML('beforeend', `<div class="t" style="margin-top:6px">✉ ${esc(ep.de)} te pide${ep.recado ? ': ' + esc(ep.recado) : ' algo'}. ¿Qué dice Ana?</div>`); b('«' + ep.si + '»', () => { M.responder(true); pintar(); }); b('«' + ep.no + '»', () => { M.responder(false); pintar(); }); return; }
   const rs = M.recados('ana');
   if (rs.length) A.insertAdjacentHTML('beforeend', `<div class="t" style="margin-top:6px">${rs.map(r => `✉ ${esc(M.nombre(r.de))} te pidió: ${esc(r.hace.verbo.replace(/_/g, ' '))} (hasta las ${hhmm(r.hasta)})`).join('<br>')}</div>`);
   if (W.E.personas.ana?.viaje || W.E.personas.ana?.ocupado) return;
@@ -227,7 +230,7 @@ const ACCIONES_ANA = (() => { const L = [], vistos = new Set();
 // lo que pasa: el registro del mundo (quién va, llega, hace, termina, deja) y el del motor (quién deja lo que hacía, y por qué)
 function diario(){
   const L = [...W.E.registro.slice(-40).map(r => ({ t: r.t, txt: r.txt.replace(/^(\w+)/, (m, k) => D.personas[k] || k).replace(/_/g, ' ') })),
-    ...M.registro.slice(-40).map((r, i) => ({ ...r, i })).filter(r => r.charla || /^([⤳⏸▷✉]|✔ .* recado|· )/.test(r.t)).map(r => ({ t: (+r.hora.match(/día (\d+)/)[1] - 1) * 1440 + (+r.hora.slice(-5, -3)) * 60 + (+r.hora.slice(-2)) + r.i * 1e-3, txt: r.tipo === 'linea' ? `💬 ${M.nombre(r.q)}: «${r.t}»` : r.tipo === 'eleccion' ? `💬 Ana: «${r.t}»` : r.t.replace(/_/g, ' ') }))]
+    ...M.registro.slice(-40).map((r, i) => ({ ...r, i })).filter(r => r.charla || /^([⤳⏸▷✉✋]|✔ .* recado|· )/.test(r.t)).map(r => ({ t: (+r.hora.match(/día (\d+)/)[1] - 1) * 1440 + (+r.hora.slice(-5, -3)) * 60 + (+r.hora.slice(-2)) + r.i * 1e-3, txt: r.tipo === 'linea' ? `💬 ${M.nombre(r.q)}: «${r.t}»` : r.tipo === 'eleccion' ? `💬 Ana: «${r.t}»` : r.t.replace(/_/g, ' ') }))]
     .filter(r => !/termina: (dormir|descansar)|: (dormir|descansar) \(/.test(r.txt)).sort((a, b) => b.t - a.t).slice(0, 30);
   $('diario').innerHTML = L.map(r => `<div><span class="h">${hhmm(r.t)}</span>${esc(r.txt)}</div>`).join('');
 }
