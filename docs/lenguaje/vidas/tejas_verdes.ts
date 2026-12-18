@@ -426,10 +426,10 @@ export const dia_de_ana = receta('dia_de_ana', (q: Persona) => ({
       { hace: ir_por(q, 'cuentos', 1, 'pieza'), si: y(devolverlo, con(q).cuentos.lte(0), en('pieza').cuentos.gt(0), tiempo.hora.entre(15, 17)), prioridad: 2 },
       { hace: guardar(q, 'cuentos', 1, 'pieza'), si: y(con(q).cuentos.gt(0), no(devolverlo)), prioridad: 2 },
       { hace: lavar_platos(q), si: tiempo.hora.entre(18.5, 20), prioridad: 3 },   // (si hay platos sucios y nadie los está lavando)
-      // (si alguien está enojada con ella, le pide perdón cuando la ve —sensible: no lo deja para mañana—; si no se lo
-      // aceptan, vuelve a intentar más tarde)
-      { hace: pedir_perdon(q, 'marilla'), si: y(ofendida_con('marilla', q), ve(q, 'marilla'), o(es(q, 'sensible'), ofendida_con('marilla', q).desde('>', '1d')), no(hizo(q, pedir_perdon).desde('<', '1h'))), prioridad: 5 },
-      { hace: pedir_perdon(q, 'diana'), si: y(ofendida_con('diana', q), ve(q, 'diana'), o(es(q, 'sensible'), ofendida_con('diana', q).desde('>', '1d')), no(hizo(q, pedir_perdon).desde('<', '1h'))), prioridad: 5 },
+      // (si alguien está enojada con ella, le pide perdón cuando la ve —sensible: no lo deja para mañana, pero no en el
+      // instante: un rato después, cuando se le pasó—; si no se lo aceptan, vuelve a intentar más tarde)
+      { hace: pedir_perdon(q, 'marilla'), si: y(ofendida_con('marilla', q), ve(q, 'marilla'), o(y(es(q, 'sensible'), ofendida_con('marilla', q).desde('>', '20m')), ofendida_con('marilla', q).desde('>', '1d')), no(hizo(q, pedir_perdon).desde('<', '1h'))), prioridad: 5 },
+      { hace: pedir_perdon(q, 'diana'), si: y(ofendida_con('diana', q), ve(q, 'diana'), o(y(es(q, 'sensible'), ofendida_con('diana', q).desde('>', '20m')), ofendida_con('diana', q).desde('>', '1d')), no(hizo(q, pedir_perdon).desde('<', '1h'))), prioridad: 5 },
       { hace: estudiar(q, 'cocina'), si: y(dia_de_clases, tiempo.hora.entre(16, 18), no(hizo(q, estudiar).hoy)), prioridad: 3 },
       { hace: recoger_huevos(q), si: o(tarde, manana), prioridad: 1 },   // (si hay huevos en el gallinero)
       { hace: hacer_recado(q), si: tiempo.hora.entre(6.5, 20.5), prioridad: 1, peso: 4 },   // (lo que le pidió Marilla: entre lo libre, lo más probable; a veces sueña despierta antes, o se le pasa)

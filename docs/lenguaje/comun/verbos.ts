@@ -41,6 +41,7 @@ export const gestos_comunes = gestosDe({
   recibir: { mueve: 'estira las manos abiertas, toma lo que le pasan y lo acerca al cuerpo', vuelta: 3, una_vez: true },
   entregar: { mueve: 'estira los brazos con lo que lleva y lo pone en las manos de la otra, que lo recibe', vuelta: 3, una_vez: true },
   perdonar: { mueve: 'baja la mirada un momento, después la mira, sonríe y le toma las manos', vuelta: 4, una_vez: true },
+  pedir_perdon: { mueve: 'las manos juntas por delante, la cabeza un poco gacha; habla bajito y levanta la vista para mirarla', vuelta: 4 },
 })
 export const seguir = primitivo('seguir', (quien: Persona, otro: Persona) => ({ se_ve: { donde: 'donde está {otro}', alrededor: '{otro}, a unos pasos', mientras: { postura: 'de_pie', mira: '{otro}', mano: null, gesto: 'asentir' } },
   deja: [mundo(quien).sigue.vale(otro)],
@@ -250,10 +251,11 @@ export const devolver = primitivo('devolver', (quien: Persona, a: Persona, cosa:
 // más que dar: lo último, ya con la cosa)
 export const recibir = primitivo('recibir', (quien: Persona, de: Persona, _cosa: string, _n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{de}, de frente, con {cosa} en la mano', mientras: { postura: 'de_pie', mira: '{de}', mano: null, gesto: 'recibir' }, termina: { mano: '{cosa}', gesto: null, seg: 5 } }, icono: '🤲', postura: 'de_pie', dura: '25s', juntos: de, opcion: 'Recibir lo que trae {de}',
   pide: ve(quien, de) }))
-// PERDONAR: quien estaba ofendida con otra, ya no (molesta: cuesta; quien se lo pide, lo pide —pedir_perdon—)
+// PERDONAR: quien estaba ofendida con otra, ya no (molesta: cuesta; quien se lo pide, lo pide —pedir_perdon—). Es la otra
+// mitad de pedir perdón: las dos, de frente, a la vez (juntos)
 export const perdonar = primitivo('perdonar', (quien: Persona, otra: Persona) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{otra}, de frente, esperando', mientras: { postura: 'de_pie', mira: '{otra}', mano: null, gesto: 'perdonar' } }, icono: '🕊', molesta: 1, molesta_segun: { generoso: -1, rencoroso: 3, orgulloso: 1 }, opcion: 'Perdonar a {otra}', postura: 'de_pie', dura: '1m',
-  pide: y(ve(quien, otra), ofendida_con(quien, otra)), deja: [ofendida_con(quien, otra).olvida] }))
-// PEDIR PERDÓN: pedirle perdón a quien está ofendida con ella; la otra decide (su regla: cuánto la quiere y cuánto le
-// cuesta perdonar; Ana, la jugadora)
-export const pedir_perdon = receta('pedir_perdon', (quien: Persona, otra: Persona) => ({ se_ve: ['{quien} está donde está {otra}', 'le pide perdón', 'si {otra} acepta, la perdona: ya no está ofendida'], icono: '🙇',
-  pide: ofendida_con(otra, quien), pasos: { pide: pedir(quien, otra, perdonar(otra, quien)) } }))
+  juntos: otra, pide: y(ve(quien, otra), ofendida_con(quien, otra)), deja: [ofendida_con(quien, otra).olvida] }))
+// PEDIR PERDÓN: pedirle perdón a quien está ofendida con ella, de frente; la otra decide si la perdona —su mitad,
+// perdonar: su regla, cuánto la quiere y cuánto le cuesta perdonar; Ana, la jugadora—. Si no, queda sabiendo que no quiso
+export const pedir_perdon = primitivo('pedir_perdon', (quien: Persona, otra: Persona) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{otra}, de frente, escuchándola', empieza: { postura: 'de_pie', mira: '{otra}', mano: null, gesto: null, seg: 5 }, mientras: { gesto: 'pedir_perdon' } }, icono: '🙇',
+  pide: y(ve(quien, otra), ofendida_con(otra, quien)), juntos: otra, la_otra: 'perdonar', postura: 'de_pie', dura: '1m' }))

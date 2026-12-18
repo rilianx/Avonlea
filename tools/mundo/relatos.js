@@ -5,14 +5,14 @@
 // cuadrante que pisa, su postura y junto a qué, las cosas que cambian de sitio cerca, a quién sigue, dónde están los
 // otros que nombra, lo que se dicen; y si se cumplió o se cortó. Lo escribe en trazas/relatos.md: lo que debería verse
 // junto a lo que pasó, para que un juez (una persona, o un agente) diga si es coherente y, si no, en qué paso.
-// Uso: node tools/mundo/relatos.js [--dias 7] [--desde 5] [--semilla 1] [--por 2] [--foco ana,diana] [--salida relatos.md]
+// Uso: node tools/mundo/relatos.js [--dias 7] [--desde 5] [--semilla 1] [--por 2] [--foco ana,diana] [--salida relatos.md] [--cubrir 40]
 //   (el invierno: --desde 200 --salida relatos_invierno.md)
 //   (por: episodios por verbo; foco: a quiénes se evalúa —sus episodios—; las demás salen solo si se cruzan con ellas)
 const path = require('path'), fs = require('fs');
 const RAIZ = path.resolve(__dirname, '..', '..'), SALIDA = path.join(RAIZ, 'trazas', process.argv.includes('--salida') ? process.argv[process.argv.indexOf('--salida') + 1] : 'relatos.md');
 const { datos } = require('../lenguaje/construir.js'), { Motor } = require('../lenguaje/motor.js'), { MundoMinimo } = require('./mundo_minimo.js'), { Mundo } = require('./mundo.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? +process.argv[i + 1] : d; };
-const PASO = arg('paso', .1), DIAS = arg('dias', 7), DESDE = arg('desde', 5), SEMILLA = arg('semilla', 1), POR = arg('por', 2);
+const CUBRIR = arg('cubrir', 0), PASO = arg('paso', .1), DIAS = arg('dias', 7), DESDE = arg('desde', 5), SEMILLA = arg('semilla', 1), POR = arg('por', 2);
 const D = datos(path.join(RAIZ, 'docs', 'lenguaje')), G = Mundo.geografia();
 const W = Mundo(G); MundoMinimo.mundo = W; MundoMinimo.viajes = {}; W.E.t = (DESDE - 1) * 1440;
 const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], semilla: SEMILLA }, MundoMinimo);
@@ -36,11 +36,17 @@ const sePuede = (txt, ll, l, prosa = true) => { const ps = D.verbos[ll.verbo].pa
 // ---------------------------------------------------------------- vivir, minuto a minuto, y anotar
 const abiertos = {}, hechos = {}, cosasAntes = JSON.stringify(W.E.cosas);
 let antesC = JSON.parse(cosasAntes), regVisto = 0;
-const estado = q => { const p = W.E.personas[q] || {}; return { pasos: p.viaje?.pasos, i: p.viaje?.i || 0, lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, llega: p.viaje?.llega, que: p.ocupado?.que || null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie', cuadro: W.E.personas[q] ? JSON.stringify(W.cuadro(q)) : null }; };
+const estado = q => { const p = W.E.personas[q] || {}; return { pasos: p.viaje?.pasos, i: p.viaje?.i || 0, lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, llega: p.viaje?.llega, que: p.ocupado?.que || null, desde: p.ocupado?.desde ?? null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie', cuadro: W.E.personas[q] ? JSON.stringify(W.cuadro(q)) : null }; };
 const antes = Object.fromEntries(QUIENES.map(q => [q, estado(q)]));
 const fin = (DESDE - 1 + DIAS) * 1440;
+// (--cubrir N: después de los días pedidos, sigue viviendo —hasta N días más— solo por los verbos que todavía no tienen
+// episodio —lo que pasa poco: un resfriado, un reto—; para cuando los tiene todos, o cuando pasan diez días sin uno nuevo)
+const conVista = Object.keys(D.verbos).filter(v => D.verbos[v].se_ve), extra = [];
+let ultimoNuevo = fin;
+const falta = v => !(hechos[v] || []).some(A => A.ok) && !extra.includes(v);
 // (cada 6 segundos de juego: un paso de cuadrante dura menos de un minuto, y así el orden de lo que pasa es el real)
-for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10) {
+for (let m = (DESDE - 1) * 1440; m <= fin + CUBRIR * 1440; m = Math.round((m + PASO) * 10) / 10) {
+  if (m > fin && (!conVista.some(falta) || m - ultimoNuevo > 10 * 1440) && !Object.keys(abiertos).length) break;
   M.alTiempo(m); W.avanzarHasta(m);
   // (las cosas que cambiaron de sitio este minuto)
   const ahoraC = W.E.cosas, cambios = [];
@@ -53,20 +59,21 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
     // (lo que cambió de esta persona, este minuto)
     const ev = [];
     // (cuándo empezó lo de ahora, al segundo: su primer cuadro; lo de antes terminó ahí)
-    const ocq = W.E.personas[q]?.ocupado, ini = e.que !== antes[q].que ? Math.min(m, ...(ocq?.cuadros || []).map(c => c.desde).filter(t => t > m - PASO - 1e-6)) : m;
+    const ocq = W.E.personas[q]?.ocupado, ini = e.que !== antes[q].que || e.desde !== antes[q].desde ? Math.min(m, ...(ocq?.cuadros || []).map(c => c.desde).filter(t => t > m - PASO - 1e-6)) : m;
     // (los lugares que pisó, a la hora en que los pisó —la del mundo—: nunca después de empezar lo de ahora)
     for (const x of pasados(q, antes[q], e)) ev.push({ t: Math.max(m - PASO, Math.min(x.t ?? m, ini, m)), x: `${nom(q)} está en ${lugar(x.l)}` });
     if (e.viaje && e.viaje !== antes[q].viaje) ev.push(`${nom(q)} sale hacia ${lugar(e.viaje)}`);
-    if (e.que !== antes[q].que && e.que) ev.push({ t: ini, x: `${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura && !W.E.personas[q]?.ocupado?.cuadros ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}` });
+    if ((e.que !== antes[q].que || e.desde !== antes[q].desde) && e.que) ev.push({ t: ini, x: `${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura && !W.E.personas[q]?.ocupado?.cuadros ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}` });
     // (los cuadros, con su hora exacta —la del mundo—: también los que empiezan y terminan entre dos miradas, de unos
     // segundos —al empezar, 5 s—, que mirando cada 6 se perderían)
     { const oc = W.E.personas[q]?.ocupado, prev = m - PASO, ahora = e.cuadro && JSON.parse(e.cuadro), dc = c => `${nom(q)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`;
-      for (const c of oc?.cuadros || []) if (c.desde > prev - 1e-6 && c.hasta <= m + 1e-6 && c.hasta > c.desde && c.cual !== ahora?.cual && !(antes[q].que === e.que && antes[q].cuadro && JSON.parse(antes[q].cuadro).cual === c.cual)) ev.push({ t: c.desde, x: dc(c) });
+      for (const c of oc?.cuadros || []) if (c.desde > prev - 1e-6 && c.hasta <= m + 1e-6 && c.hasta > c.desde && c.cual !== ahora?.cual && !(antes[q].que === e.que && antes[q].desde === e.desde && antes[q].cuadro && JSON.parse(antes[q].cuadro).cual === c.cual)) ev.push({ t: c.desde, x: dc(c) });
       if (e.cuadro && e.cuadro !== antes[q].cuadro) { const k = oc?.cuadros?.find(x => x.cual === ahora.cual); ev.push({ t: k && k.desde > prev - 1e-6 && k.desde <= m ? k.desde : m, x: dc(ahora) }); } }
     if (e.sigue !== antes[q].sigue) ev.push(e.sigue === 'nadie' ? `${nom(q)} deja de seguir a ${nom(antes[q].sigue)}` : `${nom(q)} sigue a ${nom(e.sigue)}`);
     pila.forEach(({ ll, vez }) => {
       if (!D.verbos[ll.verbo]?.se_ve) return;
       const clave = q + '|' + vez; claves.add(clave);
+      if (!abiertos[clave] && m > fin && !falta(ll.verbo)) return;   // (los días de más: solo lo que falta)
       if (!abiertos[clave]) {
         const z = zona(e.lugar), hay = Object.entries(previoC[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(previoC[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
         const otros = ll.args.filter(a => typeof a === 'string' && D.personas[a] && a !== q);
@@ -79,6 +86,7 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
       anotar(A, m, e, ev.filter(x => typeof x === 'string' || x.t < ini), cambios, lineas, q, ini);
       const t = M.get(['hizo_t', q, A.ll.verbo]); A.t1 = ini; A.ok = t != null && t >= A.t0;
       if (!A.ok) { const ahora = M.haciendo(q).slice(1); A.ev.push(`${hhmm(m)} (se corta: ${ahora.length ? 'ahora ' + nom(q) + ' hace ' + ahora.join(' › ').replace(/_/g, ' ') : 'no pudo seguir'})`); }
+      if (m > fin && A.ok && !(hechos[A.ll.verbo] || []).some(x => x.ok)) { ultimoNuevo = m; extra.push(A.ll.verbo); A.extra = true; }
       ((hechos[A.ll.verbo] ||= [])).push(A); delete abiertos[clave];
     }
     antes[q] = e;
@@ -157,7 +165,7 @@ function verVista(d, ll, l){
 
 // ---------------------------------------------------------------- el informe: por verbo, unos episodios
 const L = ['# Los relatos: lo que debería verse, y lo que pasó', '',
-  `> Generado por \`node tools/mundo/relatos.js\` (${DIAS} días de Tejas Verdes desde el ${DESDE}, semilla ${SEMILLA}). Para cada verbo con «se_ve», hasta ${POR} episodios`,
+  `> Generado por \`node tools/mundo/relatos.js\` (${DIAS} días de Tejas Verdes desde el ${DESDE}, semilla ${SEMILLA}${CUBRIR ? `; y hasta ${CUBRIR} días más, solo por los verbos que faltaban: ${extra.length ? extra.join(', ') : 'ninguno apareció'}` : ''}). Para cada verbo con «se_ve», hasta ${POR} episodios`,
   '> que se cumplieron y uno que no: lo que el verbo dice que debería verse, y lo que el mundo registró de verdad, minuto a minuto.', ''];
 const sinEp = [];
 for (const [v, d] of Object.entries(D.verbos)) {
@@ -166,12 +174,12 @@ for (const [v, d] of Object.entries(D.verbos)) {
   const elegidos = [...E.filter(x => x.ok).slice(0, POR), ...E.filter(x => !x.ok).slice(0, 1)];
   L.push(`## ${v}`, '');
   for (const A of elegidos) {
-    L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.desde ?? A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}`, '',
+    L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.desde ?? A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}${A.extra ? ' · (de los días de más)' : ''}`, '',
       'Debería verse:', ...(Array.isArray(d.se_ve) ? d.se_ve.map((p, i) => `${i + 1}. ${sePuede(p, A.ll)}`) : verVista(d, A.ll, A.lugar0)), '',
       'Lo que pasó:', ...A.ev.slice(0, 90).map(x => '- ' + x), ...(A.ev.length > 90 ? [`- … (${A.ev.length - 90} más)`] : []), '');
   }
 }
-if (sinEp.length) L.push('## Sin episodios en estos días', '', sinEp.map(v => '`' + v + '`').join(', '), '');
+if (sinEp.length) L.push('## Sin episodios en estos días', '', sinEp.map(v => '`' + v + '`').join(', '), '', '(Ninguna vida los hizo en estos días: o pasan muy poco, o nadie los hace —están en el lenguaje, para las historias o la jugadora—.)', '');
 fs.writeFileSync(SALIDA, L.join('\n'));
 const n = Object.values(hechos).reduce((a, E) => a + E.length, 0);
 process.stdout.write(`→ ${path.relative(RAIZ, SALIDA)} · ${n} episodios de ${Object.keys(hechos).length} verbos con «se_ve»${sinEp.length ? ` · sin episodios: ${sinEp.join(', ')}` : ''}\n`);

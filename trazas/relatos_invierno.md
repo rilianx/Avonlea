@@ -747,7 +747,7 @@ Lo que pasó:
 - 06:36:55 Marilla se ve (al terminar): de pie · mira: estufa · nada en la mano (las manos, en el gesto) · gesto: tapar_la_olla
 - 06:37:06 Marilla sale hacia el gallinero (cuadrante 1,1)
 
-**Marilla · cocinar(Marilla)**, día 200, 11:19:02–11:54:06 · se cumplió
+**Marilla · cocinar(Marilla)**, día 200, 11:19:02–11:54:02 · se cumplió
 
 Debería verse:
 - dónde: en la cocina, de pie junto a la estufa
@@ -770,9 +770,8 @@ Lo que pasó:
 - 11:53:52 Marilla se ve (al terminar): de pie · mira: estufa · nada en la mano (las manos, en el gesto) · gesto: tapar_la_olla
 - 11:54:02 leños: en la cocina de Tejas Verdes 6 → 5
 - 11:54:02 huevos: en la cocina de Tejas Verdes 6 → 4
-- 11:54:02 Marilla se ve (al empezar): de pie · mira: estufa · en la mano: leño · gesto: echar_al_fuego
 
-**Marilla · cocinar(Marilla)**, día 200, 11:54:06–12:04:02 · no se cumplió (se cortó o falló)
+**Marilla · cocinar(Marilla)**, día 200, 11:54:02–12:04:02 · no se cumplió (se cortó o falló)
 
 Debería verse:
 - dónde: en la cocina, de pie junto a la estufa
@@ -788,6 +787,8 @@ Debería verse:
 Lo que pasó:
 - al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 6, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, huevos 6
 - 11:54:02 leños: en la cocina de Tejas Verdes 6 → 5
+- 11:54:02 Marilla: cocinar, junto a estufa
+- 11:54:02 Marilla se ve (al empezar): de pie · mira: estufa · en la mano: leño · gesto: echar_al_fuego
 - 11:54:17 Marilla se ve (mientras): de pie · mira: estufa · en la mano: cuchara · gesto: revolver
 - 12:04:06 (se corta: ahora Marilla hace comer)
 
@@ -1055,7 +1056,7 @@ Lo que pasó:
 
 ## leer
 
-**Diana · leer(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 200, 17:09:01–17:39:06 · se cumplió
+**Diana · leer(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 200, 17:09:01–17:39:01 · se cumplió
 
 Debería verse:
 - dónde: en La Cuesta del Huerto, la casa de los Barry, sentada junto a la ventana
@@ -1075,9 +1076,8 @@ Lo que pasó:
 - 17:09:01 Diana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
 - 17:09:06 Diana se ve (mientras): sentada · mira: libro · en la mano: libro · gesto: pasar_la_pagina
 - 17:38:56 Diana se ve (al terminar): sentada · mira: libro · en la mano: libro · gesto: cerrar_el_libro
-- 17:39:01 Diana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
 
-**Diana · leer(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 200, 18:34:01–18:39:06 · se cumplió
+**Diana · leer(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 200, 18:34:01–18:39:01 · se cumplió
 
 Debería verse:
 - dónde: en La Cuesta del Huerto, la casa de los Barry, sentada junto a la ventana
@@ -1096,9 +1096,8 @@ Lo que pasó:
 - 18:34:01 Diana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
 - 18:34:06 Diana se ve (mientras): sentada · mira: libro · en la mano: libro · gesto: pasar_la_pagina
 - 18:38:56 Diana se ve (al terminar): sentada · mira: libro · en la mano: libro · gesto: cerrar_el_libro
-- 18:39:01 Diana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
 
-**Diana · leer(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 200, 17:39:06–18:04:01 · no se cumplió (se cortó o falló)
+**Diana · leer(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 200, 17:39:01–18:04:01 · no se cumplió (se cortó o falló)
 
 Debería verse:
 - dónde: en La Cuesta del Huerto, la casa de los Barry, sentada junto a la ventana
@@ -1113,6 +1112,8 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, «Ivanhoe» 1, platos sucios 1
+- 17:39:01 Diana: leer, junto a ventana
+- 17:39:01 Diana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
 - 17:39:06 Diana se ve (mientras): sentada · mira: libro · en la mano: libro · gesto: pasar_la_pagina
 - 18:04:06 (se corta: ahora Diana hace cenar)
 
@@ -2020,3 +2021,5 @@ Lo que pasó:
 ## Sin episodios en estos días
 
 `seguir`, `dar_recado`, `guiar`, `soltar_la_cuerda`, `vender`, `regalar`, `perdonar`, `pedir_perdon`, `guardar_cama`, `cuidar`, `arrear_la_vaca`, `hacer_un_picnic`, `retar`, `escuchar_reto`
+
+(Ninguna vida los hizo en estos días: o pasan muy poco, o nadie los hace —están en el lenguaje, para las historias o la jugadora—.)
