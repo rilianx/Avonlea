@@ -19,6 +19,10 @@ otro.
   dentro, aparte (la cocina, las piezas); y lo lejos, a un lado (el campo, la escuela, la iglesia, la casa de Diana).
   Las fichas son las personas, con un ícono de lo que hacen, y se deslizan de casilla en casilla cuando van de un lugar
   a otro.
+- **El inventario** (`node tools/mundo/inventario.js` → `docs/INVENTARIO.md`): todo lo que sabe hacer el planificador del
+  juego —sus acciones, metas, favores y estado, sacados del juego mismo—, clasificado en `tools/mundo/equivalencias.js`:
+  está en el lenguaje, se arma con lo que hay, o falta una pieza general (y cuáles faltan, por lo que desbloquean). Y el
+  núcleo: las operaciones del motor sobre las que se construye todo. Falla si el juego gana algo sin clasificar.
 - **Los cuadrantes de Tejas Verdes** (declarados en `docs/lenguaje/comun/mundo.ts`, `tableros` y `planos`; medidos por
   `tools/mundo/exportar.js` → `geografia.json`, `tablero`; el exportador no nombra ningún lugar): afuera, alrededor de la
   casa, el mundo es una grilla de 8×4 cuadrantes del tamaño en que dos se ponen a conversar (120 px del mapa del juego:
