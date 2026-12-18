@@ -2,7 +2,7 @@
 
 > Generado por `node tools/mundo/auditar.js` sobre trazas/relatos.md. Dos partes: **lo exacto**, con código, en todos los episodios (que lo que pasó calce con lo que debería verse: el tiempo, el lugar, los cuadros, el corte, las cosas); y **lo que se juzga**, con Jev (TypeSafe), una vez por verbo: si lo que debería verse tiene sentido para esa acción. «animable», de 0 a 4, con código (una receta se anima con sus pasos).
 
-75 episodios: 0 con algo que no calza · 35 verbos: 0 sin sentido · 21561 tokens de entrada
+75 episodios: 0 con algo que no calza · 35 verbos: 1 sin sentido · 21555 tokens de entrada
 
 ## Lo exacto (código)
 
@@ -12,41 +12,41 @@ Todo calza.
 
 | verbo | sentido (marca desde 55%) | animable | episodio que se juzgó |
 |---|---|---|---|
-| desayunar | 49% | 4 | Ana · desayunar(Ana, la cocina de Tejas Verdes), día 5, 07:00–07:26:24 · se cumplió |
-| poner | 37% | 3 | Marilla · poner(Marilla, huevos, 12), día 5, 06:43:02–06:44:06 · se cumplió |
-| ordeñar | 36% | 4 | Matthew · ordeñar(Matthew), día 5, 17:00:48–17:10:06 · no se cumplió (se cortó o falló) |
-| arreglar_cerca | 35% | 4 | Matthew · arreglar_cerca(Matthew), día 8, 06:37:48–07:00:12 · no se cumplió (se cortó o falló) |
-| partir_lena | 34% | 4 | Matthew · partir_lena(Matthew), día 5, 17:49:54–18:03:06 · no se cumplió (se cortó o falló) |
-| jugar_con | 30% | 4 | Diana · jugar_con(Diana, Ana), día 5, 16:17:36–16:47:36 · se cumplió |
-| soltar_la_cuerda | 27% | 4 | Ana · soltar_la_cuerda(Ana, Dolly), día 8, 15:54:01–15:54:36 · se cumplió |
-| guiar | 25% | 4 | Ana · guiar(Ana, Dolly), día 8, 15:50:51–15:51:54 · se cumplió |
-| cenar | 20% | 4 | Diana · cenar(Diana, La Cuesta del Huerto, la casa de los Barry), día 5, 18:00:36–18:30:36 · se cumplió |
+| desayunar | **⚠ 57%** | 4 | Ana · desayunar(Ana, la cocina de Tejas Verdes), día 5, 07:00–07:26:24 · se cumplió |
+| poner | 53% | 4 | Marilla · poner(Marilla, huevos, 12), día 5, 06:43:02–06:44:06 · se cumplió |
+| partir_lena | 43% | 4 | Matthew · partir_lena(Matthew), día 5, 17:49:54–18:03:06 · no se cumplió (se cortó o falló) |
+| ordeñar | 34% | 4 | Matthew · ordeñar(Matthew), día 5, 17:00:48–17:10:06 · no se cumplió (se cortó o falló) |
+| arreglar_cerca | 33% | 4 | Matthew · arreglar_cerca(Matthew), día 8, 06:37:48–07:00:12 · no se cumplió (se cortó o falló) |
+| jugar_con | 32% | 4 | Diana · jugar_con(Diana, Ana), día 5, 16:17:36–16:47:36 · se cumplió |
+| guiar | 26% | 4 | Ana · guiar(Ana, Dolly), día 8, 15:50:51–15:51:54 · se cumplió |
+| soltar_la_cuerda | 26% | 4 | Ana · soltar_la_cuerda(Ana, Dolly), día 8, 15:54:01–15:54:36 · se cumplió |
+| visitar | 23% | receta | Diana · visitar(Diana, Ana, La Cuesta del Huerto, la casa de los Barry), día 6, 16:00:36–16:18:42 · no se cumplió (se cortó o falló) |
+| regalar | 22% | 4 | Ana · regalar(Ana, Matthew, un ramo de flores, 1), día 7, 17:44:26–17:44:48 · se cumplió |
+| cenar | 21% | 4 | Diana · cenar(Diana, La Cuesta del Huerto, la casa de los Barry), día 5, 18:00:36–18:30:36 · se cumplió |
+| comer | 20% | 4 | Marilla · comer(Marilla, la cocina de Tejas Verdes), día 5, 12:05:13–12:35:13 · se cumplió |
+| tomar | 19% | 4 | Matthew · tomar(Matthew, leños, 4), día 5, 11:28:48–11:29:48 · se cumplió |
+| dormir | 19% | 4 | Marilla · dormir(Marilla, la pieza de Marilla), día 5, 00:00–01:00 · se cumplió |
+| hacer_un_picnic | 19% | 4 | Ana · hacer_un_picnic(Ana, Diana), día 6, 16:18:42–17:05:46 · se cumplió |
 | cocinar | 18% | 4 | Marilla · cocinar(Marilla), día 5, 11:54:06–12:05:13 · no se cumplió (se cortó o falló) |
-| visitar | 18% | receta | Diana · visitar(Diana, Ana, La Cuesta del Huerto, la casa de los Barry), día 6, 16:00:36–16:18:42 · no se cumplió (se cortó o falló) |
-| tomar | 17% | 4 | Matthew · tomar(Matthew, leños, 4), día 5, 11:28:48–11:29:48 · se cumplió |
-| comer | 17% | 4 | Marilla · comer(Marilla, la cocina de Tejas Verdes), día 5, 12:05:13–12:35:13 · se cumplió |
-| dormir | 16% | 4 | Marilla · dormir(Marilla, la pieza de Marilla), día 5, 00:00–01:00 · se cumplió |
-| regalar | 15% | 4 | Ana · regalar(Ana, Matthew, un ramo de flores, 1), día 7, 17:44:26–17:44:48 · se cumplió |
 | ir_a_clases_por | 15% | receta | Diana · ir_a_clases_por(Diana, Ana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), La Cuesta del Huerto, la casa de los Barry), día 11, 07:28:36–15:59:32 · se cumplió |
 | quedarse | 14% | receta | Ana · quedarse(Ana, (una condición)), día 7, 10:20:42–12:00:06 · no se cumplió (se cortó o falló) |
 | recibir | 14% | 4 | Ana · recibir(Ana, Diana, un libro de cuentos, 1), día 6, 17:35:46–17:36:12 · se cumplió |
-| hacer_un_picnic | 14% | 4 | Ana · hacer_un_picnic(Ana, Diana), día 6, 16:18:42–17:05:46 · se cumplió |
+| ir_a_clases | 14% | receta | Diana · ir_a_clases(Diana, La Cuesta del Huerto, la casa de los Barry), día 5, 07:25–15:59:36 · se cumplió |
+| esperar | 13% | receta | Ana · esperar(Ana, (una condición)), día 11, 07:47:54–08:09:06 · se cumplió |
 | ir_a_clases_con | 13% | receta | Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes), día 11, 07:39:30–15:42:30 · se cumplió |
-| esperar | 12% | receta | Ana · esperar(Ana, (una condición)), día 11, 07:47:54–08:09:06 · se cumplió |
-| prestar | 12% | 4 | Diana · prestar(Diana, Ana, un libro de cuentos, 1), día 6, 17:05:30–17:05:46 · no se cumplió (se cortó o falló) |
-| acompañar | 11% | receta | Ana · acompañar(Ana, Diana, (una condición), (una condición)), día 11, 07:47:54–08:09:06 · se cumplió |
+| prestar | 11% | 4 | Diana · prestar(Diana, Ana, un libro de cuentos, 1), día 6, 17:05:30–17:05:46 · no se cumplió (se cortó o falló) |
 | devolver | 11% | 4 | Ana · devolver(Ana, Diana, un libro de cuentos, 1), día 9, 16:51:51–16:52:12 · se cumplió |
-| ir_a_clases | 11% | receta | Diana · ir_a_clases(Diana, La Cuesta del Huerto, la casa de los Barry), día 5, 07:25–15:59:36 · se cumplió |
-| entrar_lena | 11% | receta | Ana · entrar_lena(Ana), día 10, 17:54:18–18:00:29 · no se cumplió (se cortó o falló) |
-| ir_a | 9% | receta | Matthew · ir_a(Matthew, el corral de Tejas Verdes), día 5, 16:58:48–17:00:48 · no se cumplió (se cortó o falló) |
+| ir_a | 10% | receta | Matthew · ir_a(Matthew, el corral de Tejas Verdes), día 5, 16:58:48–17:00:48 · no se cumplió (se cortó o falló) |
+| acompañar | 10% | receta | Ana · acompañar(Ana, Diana, (una condición), (una condición)), día 11, 07:47:54–08:09:06 · se cumplió |
+| entrar_lena | 10% | receta | Ana · entrar_lena(Ana), día 10, 17:54:18–18:00:29 · no se cumplió (se cortó o falló) |
+| charlar | 9% | receta | Ana · charlar(Ana, Matthew), día 6, 15:45:48–15:49:48 · se cumplió |
+| ir_a_hablar_con | 9% | receta | Ana · ir_a_hablar_con(Ana, Matthew), día 8, 17:04:06–17:07:36 · no se cumplió (se cortó o falló) |
 | lavar_platos | 9% | 4 | Marilla · lavar_platos(Marilla), día 5, 12:35:13–12:55:18 · se cumplió |
 | arrear_la_vaca | 9% | receta | Matthew · arrear_la_vaca(Matthew), día 8, 15:49:48–15:54:36 · no se cumplió (se cortó o falló) |
 | recoger_huevos | 9% | receta | Ana · recoger_huevos(Ana), día 9, 15:55:42–16:00:30 · no se cumplió (se cortó o falló) |
-| charlar | 8% | receta | Ana · charlar(Ana, Matthew), día 6, 15:45:48–15:49:48 · se cumplió |
-| ir_a_hablar_con | 8% | receta | Ana · ir_a_hablar_con(Ana, Matthew), día 8, 17:04:06–17:07:36 · no se cumplió (se cortó o falló) |
-| leer | 8% | 4 | Ana · leer(Ana, la pieza de Ana, arriba), día 5, 15:49:48–16:04:42 · no se cumplió (se cortó o falló) |
-| encontrarse_en | 7% | receta | Ana · encontrarse_en(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), 7.95), día 11, 07:39:30–07:47:54 · se cumplió |
-| dejar_la_leche | 7% | receta | Matthew · dejar_la_leche(Matthew), día 5, 17:38:18–17:41:42 · se cumplió |
+| encontrarse_en | 8% | receta | Ana · encontrarse_en(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), 7.95), día 11, 07:39:30–07:47:54 · se cumplió |
+| leer | 7% | 4 | Ana · leer(Ana, la pieza de Ana, arriba), día 5, 15:49:48–16:04:42 · no se cumplió (se cortó o falló) |
+| dejar_la_leche | 6% | receta | Matthew · dejar_la_leche(Matthew), día 5, 17:38:18–17:41:42 · se cumplió |
 
 ## La pauta
 
