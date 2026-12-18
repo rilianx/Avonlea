@@ -5,12 +5,12 @@
 // cuadrante que pisa, su postura y junto a qué, las cosas que cambian de sitio cerca, a quién sigue, dónde están los
 // otros que nombra, lo que se dicen; y si se cumplió o se cortó. Lo escribe en trazas/relatos.md: lo que debería verse
 // junto a lo que pasó, para que un juez (una persona, o un agente) diga si es coherente y, si no, en qué paso.
-// Uso: node tools/mundo/relatos.js [--dias 5] [--desde 5] [--semilla 1] [--por 2]   (por: episodios por verbo)
+// Uso: node tools/mundo/relatos.js [--dias 7] [--desde 5] [--semilla 1] [--por 2]   (por: episodios por verbo)
 const path = require('path'), fs = require('fs');
 const RAIZ = path.resolve(__dirname, '..', '..'), SALIDA = path.join(RAIZ, 'trazas', 'relatos.md');
 const { datos } = require('../lenguaje/construir.js'), { Motor } = require('../lenguaje/motor.js'), { MundoMinimo } = require('./mundo_minimo.js'), { Mundo } = require('./mundo.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? +process.argv[i + 1] : d; };
-const PASO = arg('paso', .1), DIAS = arg('dias', 5), DESDE = arg('desde', 5), SEMILLA = arg('semilla', 1), POR = arg('por', 2);
+const PASO = arg('paso', .1), DIAS = arg('dias', 7), DESDE = arg('desde', 5), SEMILLA = arg('semilla', 1), POR = arg('por', 2);
 const D = datos(path.join(RAIZ, 'docs', 'lenguaje')), G = Mundo.geografia();
 const W = Mundo(G); MundoMinimo.mundo = W; MundoMinimo.viajes = {}; W.E.t = (DESDE - 1) * 1440;
 const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], semilla: SEMILLA }, MundoMinimo);
@@ -43,13 +43,17 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
   const previoC = antesC; antesC = JSON.parse(JSON.stringify(ahoraC));
   const lineas = M.registro.slice(regVisto).filter(r => r.tipo === 'linea' || /^(💬|✉|✋|🤝|⚖|🤲|✔ .* recado|⚑|👀)/.test(r.t)); regVisto = M.registro.length;
   for (const q of QUIENES) {
-    const e = estado(q), pila = M.haciendoVez(q).slice(1), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
+    const e = estado(q), pila = M.haciendoVez(q), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
     // (lo que cambió de esta persona, este minuto)
     const ev = [];
     for (const l of pasados(q, antes[q], e)) ev.push(`${nom(q)} está en ${lugar(l)}`);
     if (e.viaje && e.viaje !== antes[q].viaje) ev.push(`${nom(q)} sale hacia ${lugar(e.viaje)}`);
     if (e.que !== antes[q].que && e.que) ev.push(`${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura && !W.E.personas[q]?.ocupado?.cuadros ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}`);
-    if (e.cuadro && e.cuadro !== antes[q].cuadro) { const c = JSON.parse(e.cuadro); ev.push(`${nom(q)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`); }
+    // (los cuadros, con su hora exacta —la del mundo—: también los que empiezan y terminan entre dos miradas, de unos
+    // segundos —al empezar, 5 s—, que mirando cada 6 se perderían)
+    { const oc = W.E.personas[q]?.ocupado, prev = m - PASO, ahora = e.cuadro && JSON.parse(e.cuadro), dc = c => `${nom(q)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`;
+      for (const c of oc?.cuadros || []) if (c.desde > prev - 1e-6 && c.hasta <= m + 1e-6 && c.hasta > c.desde && c.cual !== ahora?.cual && !(antes[q].que === e.que && antes[q].cuadro && JSON.parse(antes[q].cuadro).cual === c.cual)) ev.push({ t: c.desde, x: dc(c) });
+      if (e.cuadro && e.cuadro !== antes[q].cuadro) { const k = oc?.cuadros?.find(x => x.cual === ahora.cual); ev.push({ t: k && k.desde > prev - 1e-6 && k.desde <= m ? k.desde : m, x: dc(ahora) }); } }
     if (e.sigue !== antes[q].sigue) ev.push(e.sigue === 'nadie' ? `${nom(q)} deja de seguir a ${nom(antes[q].sigue)}` : `${nom(q)} sigue a ${nom(e.sigue)}`);
     pila.forEach(({ ll, vez }) => {
       if (!D.verbos[ll.verbo]?.se_ve) return;
@@ -100,11 +104,16 @@ function pasados(q, a, e){
 }
 // (lo que pasó este minuto, en el relato de un episodio: lo de quien lo hace, las cosas que cambian cerca, los otros que
 // nombra, lo que se dice)
+// (cuándo cambió una cosa, al segundo —lo anota el mundo—; si no lo sabe, la hora de esta mirada)
+function tCosa(c, m){ const t = MundoMinimo.cosas_t?.[c.sitio + '.' + c.x]; return t != null && t > m - PASO - 1e-6 && t <= m + 1e-6 ? t : m; }
 function anotar(A, m, e, ev, cambios, lineas, q){
       // (las cosas que cambian cerca: de quien lo hace, o del lugar donde está —o donde estaba—)
       // (en el lugar: solo las cosas que su acción toca —lo que cambia otro ahí, no es suyo—)
-      for (const c of cambios) if ((m !== A.t0 || A.alEmpezar.has(c.x)) && (c.sitio === q || A.otros.includes(c.sitio) || ((c.sitio === zona(e.lugar) || c.sitio === zona(A.lugarAntes ?? e.lugar) || A.sitios.includes(c.sitio)) && A.suyas.has(c.x)))) A.ev.push(`${hhmm(m)} ${cosa(c.x)}: ${c.sitio === q || A.otros.includes(c.sitio) ? 'con ' + nom(c.sitio) : 'en ' + (D.lugares[c.sitio]?.nombre || W.nombre(c.sitio))} ${c.a} → ${c.b}`);
-      for (const x of ev) A.ev.push(`${hhmm(m)} ${x}`);   // (después de las cosas: lo que se deja, se deja antes de irse)
+      const lote = [];
+      for (const c of cambios) if ((m !== A.t0 || A.alEmpezar.has(c.x)) && (c.sitio === q || A.otros.includes(c.sitio) || ((c.sitio === zona(e.lugar) || c.sitio === zona(A.lugarAntes ?? e.lugar) || A.sitios.includes(c.sitio)) && A.suyas.has(c.x)))) lote.push({ t: tCosa(c, m), x: `${cosa(c.x)}: ${c.sitio === q || A.otros.includes(c.sitio) ? 'con ' + nom(c.sitio) : 'en ' + (D.lugares[c.sitio]?.nombre || W.nombre(c.sitio))} ${c.a} → ${c.b}` });
+      // (después de las cosas —lo que se deja, se deja antes de irse—; lo que tiene su hora exacta, en su orden)
+      for (const x of ev) lote.push(typeof x === 'string' ? { t: m, x } : x);
+      for (const x of lote.sort((p, r) => p.t - r.t)) A.ev.push(`${hhmm(x.t)} ${x.x}`);   // (en el orden en que pasó: sort es estable, y a la misma hora las cosas van primero)
       // (los otros que nombra: dónde van; y lo que se dice)
       A.lugarAntes = e.lugar;
       // (los otros que nombra: cómo se ven —jugar con otra: que la otra juegue también—)

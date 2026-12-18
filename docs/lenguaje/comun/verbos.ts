@@ -36,6 +36,7 @@ export const gestos_comunes = gestosDe({
   recoger: { mueve: 'se agacha doblando las rodillas, junta lo que hay con las dos manos y se lo acerca al cuerpo', vuelta: 3 },
   dejar: { mueve: 'se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos', vuelta: 3 },
   hablar: { mueve: 'de frente a quien le habla, mueve la boca y acompaña con una mano abierta, a la altura del pecho', vuelta: 2 },
+  recibir: { mueve: 'estira las manos abiertas, toma lo que le pasan y lo acerca al cuerpo', vuelta: 3, una_vez: true },
   entregar: { mueve: 'estira los brazos con lo que lleva y lo pone en las manos de la otra, que lo recibe', vuelta: 3, una_vez: true },
   perdonar: { mueve: 'baja la mirada un momento, después la mira, sonríe y le toma las manos', vuelta: 4, una_vez: true },
 })
@@ -207,11 +208,15 @@ export const acompañar = receta('acompañar', (quien: Persona, otra: Persona, h
 // ---------------------------------------------------------------- entre dos
 
 // PRESTAR y DEVOLVER: la cosa pasa de una a otra, y queda anotado cuánto le debe (prestado): Diana le presta un libro
-// a Ana; Ana se lo devuelve. Estando juntas
-export const prestar = primitivo('prestar', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' }, termina: { mano: null, gesto: 'hablar', seg: 10 } }, icono: '🤲', postura: 'de_pie', dura: '1m',
+// a Ana; Ana se lo devuelve. Estando juntas, hasta que pasa de mano: si la otra se va antes, no se entrega
+export const prestar = primitivo('prestar', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🤲', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',
   pide: y(ve(quien, a), hay(quien, cosa).gte(n)), deja: [mueve(cosa, n, quien, a), prestado(quien, a, cosa).suma(n)] }))
-export const devolver = primitivo('devolver', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' }, termina: { mano: null, gesto: 'hablar', seg: 10 } }, icono: '🤲', postura: 'de_pie', dura: '1m',
+export const devolver = primitivo('devolver', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🤲', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',
   pide: y(ve(quien, a), prestado(a, quien, cosa).gte(n), hay(quien, cosa).gte(n)), deja: [mueve(cosa, n, quien, a), prestado(a, quien, cosa).resta(n)] }))
+// RECIBIR: la otra mitad de prestar y devolver —de a dos—: quien recibe se queda, de frente, con las manos estiradas, hasta
+// que la cosa le pasa a las manos (la mueve quien la da, al terminar)
+export const recibir = primitivo('recibir', (quien: Persona, de: Persona) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{de}, de frente, con algo en la mano', mientras: { postura: 'de_pie', mira: '{de}', mano: null, gesto: 'recibir' } }, icono: '🤲', postura: 'de_pie', dura: '20s', juntos: de, opcion: 'Recibir lo que trae {de}',
+  pide: ve(quien, de) }))
 // PERDONAR: quien estaba ofendida con otra, ya no (molesta: cuesta; quien se lo pide, lo pide —pedir_perdon—)
 export const perdonar = primitivo('perdonar', (quien: Persona, otra: Persona) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{otra}, de frente, esperando', mientras: { postura: 'de_pie', mira: '{otra}', mano: null, gesto: 'perdonar' } }, icono: '🕊', molesta: 2, opcion: 'Perdonar a {otra}', postura: 'de_pie', dura: '1m',
   pide: y(ve(quien, otra), ofendida_con(quien, otra)), deja: [ofendida_con(quien, otra).olvida] }))

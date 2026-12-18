@@ -33,14 +33,14 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 
 ## El núcleo: sobre qué se construye todo
 
-El lenguaje tiene 83 verbos: 49 primitivos (los hace el motor), 24 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
+El lenguaje tiene 84 verbos: 50 primitivos (los hace el motor), 24 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
 
 | Operación | Qué hace | Primitivos que la usan |
 |---|---|---|
-| `durar` | tomar un tiempo haciendo algo (dura) | 45 |
+| `durar` | tomar un tiempo haciendo algo (dura) | 46 |
 | `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 30 |
 | `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 26 |
-| `pedir` | poder hacerse solo si se cumple algo (pide) | 22 |
+| `pedir` | poder hacerse solo si se cumple algo (pide) | 23 |
 | `usar` | necesitar una cosa a mano (usa), y cuál de una clase | 1 |
 | `ir` | ir a un lugar por el mapa (mapa: ir_a, correr_a) | 0 (y los de mapa) |
 | `decir` | decir una línea, una charla (decir, las escenas, charlar) | 11 |

@@ -22,7 +22,9 @@ otro.
 - **Los relatos** (`node tools/mundo/relatos.js` → `trazas/relatos.md`): para validar que lo que hace cada verbo se ve como
   debería. Cada verbo dice en su `se_ve` cómo debería verse, paso a paso; esto vive unos días y, por cada vez que alguien
   hace un verbo, cuenta lo que pasó de verdad en el mundo (dónde, qué cuadrantes pisa, postura y mueble, las cosas que
-  cambian de sitio, a quién sigue, dónde están los otros, lo que se dicen). Un juez —un agente— compara las dos cosas.
+  cambian de sitio, a quién sigue, dónde están y cómo se ven los otros, lo que se dicen), con la hora exacta de cada
+  cosa —los cuadros y los cambios de cosas los anota el mundo al segundo, aunque se mire cada 6—. Por defecto, 7 días
+  desde el 5 con la semilla 1: así salen casi todos los verbos. Un juez —un agente— compara las dos cosas.
 - **La auditoría** (`node tools/mundo/auditar.js` → `trazas/auditoria.md`): el primer filtro de los relatos, barato y
   rápido. A cada episodio le pregunta a Jev (TypeSafe, un modelo de decisiones con tipo) cuánto calza de 0 a 4, qué es
   lo principal que no calza y si lo especificado alcanza para animarlo; ordena de peor a mejor, y los de bajo el umbral

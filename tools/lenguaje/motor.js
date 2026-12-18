@@ -194,15 +194,16 @@
         // (de a dos —juntos: jugar con otra—: la otra decide si se suma; si es Ana y la maneja la jugadora, ella)
         if (F.fase === 8) { const si = !!T.valor; T.valor = undefined; if (!juntarse(F, si)) return { vale: false }; F.fase = 0; }
         if (F.fase === 0 && d.juntos && !F.junto) {
-          const q = ll.args[0], o = val(d.juntos), i = D.verbos[ll.verbo].juntos.param, ya = haciendoCon(o).some(x => x.verbo === ll.verbo && x.args[i] === q);
-          if (ya) F.junto = true;   // (la otra ya lo está haciendo con ella: se suma, sin preguntar)
+          const q = ll.args[0], o = val(d.juntos), i = D.verbos[ll.verbo].juntos.param, ya = pareja(o, q, ll.verbo);
+          if (ya) { F.junto = true; F.parejaV = ya.verbo; }   // (la otra ya lo está haciendo con ella: se suma, sin preguntar)
           else {
             if (d.pide && !cumple(d.pide)) return { vale: false };
             { const n = get(['no_quiso_t', o, q]); if (n != null && t - n < 30) return { vale: false }; }   // (le dijo que no hace un rato: no se lo vuelve a pedir todavía)
-            const args = [...ll.args]; args[0] = o; args[i] = q; F.espejo = { verbo: ll.verbo, args }; F.otra = o;
-            if (o === 'ana' && get(['controla', 'ana']) && !auto) { F.fase = 8; const op = d.opcion;
+            const lo = D.verbos[ll.verbo].la_otra, args = lo ? [o, q] : [...ll.args]; if (!lo) { args[0] = o; args[i] = q; }
+            F.espejo = { verbo: lo || ll.verbo, args }; F.otra = o; F.parejaV = F.espejo.verbo;
+            if (o === 'ana' && get(['controla', 'ana']) && !auto) { F.fase = 8; const op = D.verbos[F.espejo.verbo].opcion;
               return { espera: { pregunta: { de: q, acto: ll.verbo, hace: F.espejo, si: op ? texto(op, F.espejo) : 'Sí, ' + ll.verbo.replace(/_/g, ' '), no: D.opcion_no, juntos: true } } }; }
-            if (!juntarse(F, acepta(o, q, F.espejo) && !ocupadaEnSerio(o))) return { vale: false };
+            if (!juntarse(F, acepta(o, q, F.espejo) && !ocupadaEnSerio(o, F.espejo.verbo))) return { vale: false };
           }
         }
         if (F.fase === 0) {
@@ -231,7 +232,7 @@
           return;
         }
         if (F.fase === 1) {
-          if (d.juntos && !sigueJunto(ll, d) && t - (get(['hizo_t', val(d.juntos), ll.verbo]) ?? -Infinity) < 2) { mundo.cancelar?.(F.acc); F.fase = 3; return; }   // (la otra terminó recién: terminan juntas)
+          if (d.juntos && !sigueJunto(ll, d) && t - (get(['hizo_t', val(d.juntos), F.parejaV || ll.verbo]) ?? -Infinity) < 2) { mundo.cancelar?.(F.acc); F.fase = 3; return; }   // (la otra terminó recién: terminan juntas)
           if ((d.mientras && !cumple(d.mientras)) || (d.juntos && !sigueJunto(ll, d))) {   // (lo que tenía que seguir siendo cierto ya no lo es: se corta, y queda lo que faltaba)
             const q = ll.args[0], falta = F.dura - (t - F.t0); mundo.cancelar?.(F.acc);
             if (t - F.t0 >= 1 && falta >= 1) { set(['resto', q, ll.verbo], falta); set(['resto_dia', q, ll.verbo], dia()); }
@@ -418,14 +419,20 @@
     function juntarse(F, si){
       const q = F.ll.args[0], o = F.otra;
       if (!si) { noQuiso(o, q, F.espejo); return false; }
-      nota(`🤝 ${nombre(o)} se suma: ${F.ll.verbo.replace(/_con$/, '').replace(/_/g, ' ')} con ${nombre(q)}`, 'momento');
+      nota(`🤝 ${nombre(o)} se suma: ${F.espejo.verbo.replace(/_con$/, '').replace(/_/g, ' ')} con ${nombre(q)}`, 'momento');
       F.junto = true; nuevaTarea(F.espejo, {}); return true;
     }
-    // (no se suma quien está en algo que no se deja: durmiendo, rezando, en clase)
-    const ocupadaEnSerio = o => haciendo(o).some(v => D.verbos[v]?.callado || D.verbos[v]?.quieto);
+    // (no se suma quien está en algo que no se deja: durmiendo o en clase; y a algo largo —jugar—, tampoco quien reza o
+    // estudia. Algo de un momento —recibir un libro—, sí)
+    const ocupadaEnSerio = (o, v) => { const corto = aMin(D.verbos[v]?.dura || '0m') <= 1;
+      return haciendo(o).some(x => { const d = D.verbos[x]; return d?.quieto || d?.postura === 'acostada' || (!corto && d?.callado); }); };
     // (sigue de a dos mientras se vean y la otra siga en lo mismo: si una se va o deja, la otra también)
+    // (la otra está en lo mismo con ella: el mismo verbo —jugar con—, o su otra mitad —devolver y recibir—)
+    function pareja(o, q, v){ const lv = D.verbos[v].la_otra;
+      const todo = tareas.filter(U => !U.fin && U.quien === o && !U.susp).flatMap(U => U.pila.filter(F => F.k === 'verbo').map(F => F.ll));   // (todas sus tareas: puede estar terminando una cosa de a dos y empezando otra)
+      return todo.find(x => { const dx = D.verbos[x.verbo]; return dx?.juntos && x.args[dx.juntos.param] === q && (x.verbo === v || dx.la_otra === v || lv === x.verbo); }); }
     function sigueJunto(ll, d){ const q = ll.args[0], o = val(d.juntos), i = D.verbos[ll.verbo].juntos.param;
-      return cumple({ c: 'f', f: 've', args: [q, o] }) && haciendoCon(o).some(x => x.verbo === ll.verbo && x.args[i] === q); }
+      return cumple({ c: 'f', f: 've', args: [q, o] }) && !!pareja(o, q, ll.verbo); }
     // (aceptar: quien recibe un pedido decide —su regla, aceptaDe: cuánto quiere a quien pide, si le manda, cuánto le
     // molesta lo pedido, qué está haciendo—; sin regla, acepta. Si no, quien pidió se entera: no_quiso)
     function acepta(a, de, hace){
@@ -546,7 +553,7 @@
     const idMarco = new WeakMap(); let nMarco = 0;
     function haciendoVez(q){
       const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);
-      return T ? T.pila.filter(F => F.k === 'verbo').map(F => { if (!idMarco.has(F)) idMarco.set(F, ++nMarco); return { ll: F.ll, vez: idMarco.get(F) }; }) : [];
+      return T ? T.pila.filter(F => F.k === 'verbo').slice(T.vida ? 1 : 0).map(F => { if (!idMarco.has(F)) idMarco.set(F, ++nMarco); return { ll: F.ll, vez: idMarco.get(F) }; }) : [];   // (sin la vida misma: lo que eligió, y adentro)
     }
 
     // ---------------------------------------------------------------- las historias, los encargos y las escenas

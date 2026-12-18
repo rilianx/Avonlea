@@ -76,7 +76,7 @@
           // (junto a un mueble que tiene su cuadrante —la cerca del corral—: unos pasos, hasta ahí)
           { const c = acc.junto_a && acc.donde && G.tablero?.muebles[acc.donde + '.' + acc.junto_a], p = W.E.personas[acc.quien];
             if (c && p && p.lugar !== c && G.lugares[p.lugar]?.zona === G.lugares[c].zona && !acc.ya) W.poner(acc.quien, c); }
-          if (acc.verbo && acc.dura && !acc.ya && W.E.personas[acc.quien]) W.ocupar(acc.quien, (D.verbos[acc.verbo]?.deja || []).some(e => e.e === 'mueve') ? `${acc.verbo} ${acc.args[1]}` : acc.verbo, acc.dura, { junto_a: acc.junto_a, postura: acc.postura, usa: acc.usa, cuadros: cuadros(acc) });   // (tomar leña: qué cosa)   // (lo que hace, para mirarlo: la lupa)
+          if (acc.verbo && acc.dura && !acc.ya && W.E.personas[acc.quien]) W.ocupar(acc.quien, (x => (x ? `${acc.verbo} ${acc.args[x.cosa?.param ?? 1]}` : acc.verbo))((D.verbos[acc.verbo]?.deja || []).find(e => e.e === 'mueve')), acc.dura, { junto_a: acc.junto_a, postura: acc.postura, usa: acc.usa, cuadros: cuadros(acc) });   // (tomar leña: qué cosa)   // (lo que hace, para mirarlo: la lupa)
         }
         if (acc.nombrar) acc.nombre = D.nombrables[acc.nombrar].libro;
       },
@@ -106,7 +106,7 @@
           else if (c[2] === 'listo' && W.E.medios[c[1]]) W.E.medios[c[1]].listo = v;
           else if (c[2] === 'lugar') W.poner(c[1], v);
         }
-        else if ((e.e === 'deja' || e.e === 'suma') && c[0] === 'cosas') W.cosasDe(c[1])[c[2]] = get(c);
+        else if ((e.e === 'deja' || e.e === 'suma') && c[0] === 'cosas') { W.cosasDe(c[1])[c[2]] = get(c); (MundoMinimo.cosas_t ||= {})[c[1] + '.' + c[2]] = api.ahora(); }   // (y cuándo, al segundo: para contarlo en orden)
         else if (e.e === 'suma' && c[0] === 'cariño') W.E.cariño[c[1] + '>' + c[2]] = get(c);   // (cuánto se quieren: el mismo del planificador)   // (una cosa que se gastó, se hizo o se movió)
         else if (e.e === 'deja' && c[0] === 'estado') W.E.estados[c[1]] = v;
         else if (e.e === 'deja') W.E.hechos[c.join('.')] = v ?? 1;
@@ -118,6 +118,7 @@
   }
   // (quién va de camino ahora, para mirarlo —la consola, la página—: la acción de cada uno; no se guarda, es solo para ver)
   MundoMinimo.viajes = {};
+  MundoMinimo.cosas_t = {};
   MundoMinimo.mundo = null;
   MundoMinimo.inicio = (enNode ? require('../lenguaje/mundo_simulado.js').MundoSimulado : raiz.MundoSimulado).inicio;
   MundoMinimo.geografia = () => Mundo.geografia();

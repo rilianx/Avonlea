@@ -340,15 +340,19 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
 - **De a dos** (`juntos: otra`, en el primitivo: jugar con otra): quien empieza la invita y la otra decide, como un
   pedido (su regla, `aceptaDe`; Ana, la jugadora: «Jugar con Diana» / «Todavía no»). Si acepta, deja lo suyo un
   rato y lo hace también, con ella («🤝 Diana se suma»); si ya lo estaba haciendo con ella, se suma sin preguntar.
-  Dura mientras se vean y las dos sigan: si una deja, la otra también; si una termina, terminan juntas. Quien
-  duerme, reza, estudia o está en clase no se suma; y a quien dijo que no, no se le vuelve a pedir en media hora.
+  Dura mientras se vean y las dos sigan: si una deja, la otra también; si una termina, terminan juntas. La otra
+  puede hacer su mitad, otro verbo (`la_otra: 'recibir'`: quien devuelve un libro lo entrega, la otra lo recibe, y se
+  queda hasta que le pasa a las manos). Quien duerme o está en clase no se suma; a algo largo —jugar—, tampoco quien
+  reza o estudia (a recibir un libro, sí); y a quien dijo que no, no se le vuelve a pedir en media hora.
   Ir adonde está alguien (`ir_a(q, mundo(otra).lugar)`) termina al encontrarla, aunque ella se haya movido.
 - **Entre dos**: lo que hay entre dos personas además del cariño. Un hecho de una a otra, con nombre:
   `entre('ana', 'lynde', 'ofendida')` —o `ofendida_con('ana', 'lynde')`—, y por qué (`motivo(…)`); se deja, se
   pregunta (hoy, desde cuándo) y se olvida como cualquier hecho («⚖ Ana: ofendida con la Sra. Lynde»). El acto
   `ofender` lo deja; `perdonar` lo borra; `pedir_perdon` se lo pide a la ofendida, que decide (le cuesta: molesta 2).
   Y lo prestado, un número: `prestado('diana', 'ana', 'cuentos')`, que sube con `prestar` y baja con `devolver` (la
-  cosa va y vuelve). Para restar un parámetro, `resta(n)`.
+  cosa va y vuelve; de a dos: la otra la recibe). Para restar un parámetro, `resta(n)`. En Tejas Verdes, Diana le
+  presta a Ana su libro de cuentos cuando la ve (no más de una vez cada tres días), y Ana se lo devuelve la próxima
+  vez que se ven, pasados dos días.
 - **Retomar lo interrumpido**: lo que se corta a medias guarda lo que le faltaba. La próxima vez que esa persona lo
   hace ese día, le falta solo eso («↩ Matthew retoma partir_lena (le faltan 25 min)»), y al elegir, prefiere retomarlo.
 - **`vida(quien, receta)`**: la vida de cada uno. El motor la corre de fondo si el escenario dice

@@ -73,6 +73,10 @@
     "titulo": "un libro de cuentos",
     "es": "libro"
    },
+   "ivanhoe": {
+    "titulo": "«Ivanhoe»",
+    "es": "libro"
+   },
    "gallinas": {
     "titulo": "gallinas",
     "icono": "🐔"
@@ -122,7 +126,8 @@
     "ben_hur": 1
    },
    "diana": {
-    "cuentos": 1
+    "cuentos": 1,
+    "ivanhoe": 1
    },
    "marilla": {
     "biblia": 1
@@ -576,6 +581,11 @@
   "hablar": {
    "mueve": "de frente a quien le habla, mueve la boca y acompaña con una mano abierta, a la altura del pecho",
    "vuelta": 2
+  },
+  "recibir": {
+   "mueve": "estira las manos abiertas, toma lo que le pasan y lo acerca al cuerpo",
+   "vuelta": 3,
+   "una_vez": true
   },
   "entregar": {
    "mueve": "estira los brazos con lo que lleva y lo pone en las manos de la otra, que lo recibe",
@@ -3590,16 +3600,15 @@
     },
     "mientras": {
      "gesto": "entregar"
-    },
-    "termina": {
-     "mano": null,
-     "gesto": "hablar",
-     "seg": 10
     }
    },
    "icono": "🤲",
    "postura": "de_pie",
-   "dura": "1m",
+   "dura": "20s",
+   "juntos": {
+    "param": 1
+   },
+   "la_otra": "recibir",
    "pide": {
     "c": "y",
     "de": [
@@ -3689,16 +3698,15 @@
     },
     "mientras": {
      "gesto": "entregar"
-    },
-    "termina": {
-     "mano": null,
-     "gesto": "hablar",
-     "seg": 10
     }
    },
    "icono": "🤲",
    "postura": "de_pie",
-   "dura": "1m",
+   "dura": "20s",
+   "juntos": {
+    "param": 1
+   },
+   "la_otra": "recibir",
    "pide": {
     "c": "y",
     "de": [
@@ -3787,6 +3795,42 @@
      "menos": true
     }
    ]
+  },
+  "recibir": {
+   "tipo": "primitivo",
+   "params": [
+    "quien",
+    "de"
+   ],
+   "se_ve": {
+    "donde": "donde están las dos",
+    "alrededor": "{de}, de frente, con algo en la mano",
+    "mientras": {
+     "postura": "de_pie",
+     "mira": "{de}",
+     "mano": null,
+     "gesto": "recibir"
+    }
+   },
+   "icono": "🤲",
+   "postura": "de_pie",
+   "dura": "20s",
+   "juntos": {
+    "param": 1
+   },
+   "opcion": "Recibir lo que trae {de}",
+   "pide": {
+    "c": "f",
+    "f": "ve",
+    "args": [
+     {
+      "param": 0
+     },
+     {
+      "param": 1
+     }
+    ]
+   }
   },
   "perdonar": {
    "tipo": "primitivo",
@@ -9161,6 +9205,71 @@
        },
        {
         "hace": {
+         "verbo": "devolver",
+         "args": [
+          {
+           "param": 0
+          },
+          "diana",
+          "cuentos",
+          1
+         ]
+        },
+        "si": {
+         "c": "y",
+         "de": [
+          {
+           "c": "f",
+           "f": "ve",
+           "args": [
+            {
+             "param": 0
+            },
+            "diana"
+           ]
+          },
+          {
+           "c": "cmp",
+           "camino": [
+            "prestado",
+            "diana",
+            {
+             "param": 0
+            },
+            "cuentos"
+           ],
+           "op": ">",
+           "valor": 0
+          },
+          {
+           "c": "cmp",
+           "camino": [
+            "cosas",
+            {
+             "param": 0
+            },
+            "cuentos"
+           ],
+           "op": ">",
+           "valor": 0
+          },
+          {
+           "c": "desde",
+           "camino": [
+            "hizo_t",
+            "diana",
+            "prestar"
+           ],
+           "op": ">",
+           "valor": "2d",
+           "min": true
+          }
+         ]
+        },
+        "prioridad": 4
+       },
+       {
+        "hace": {
          "verbo": "lavar_platos",
          "args": [
           {
@@ -10467,6 +10576,76 @@
          ]
         },
         "prioridad": 1
+       },
+       {
+        "hace": {
+         "verbo": "prestar",
+         "args": [
+          {
+           "param": 0
+          },
+          "ana",
+          "cuentos",
+          1
+         ]
+        },
+        "si": {
+         "c": "y",
+         "de": [
+          {
+           "c": "f",
+           "f": "ve",
+           "args": [
+            {
+             "param": 0
+            },
+            "ana"
+           ]
+          },
+          {
+           "c": "cmp",
+           "camino": [
+            "cosas",
+            {
+             "param": 0
+            },
+            "cuentos"
+           ],
+           "op": ">",
+           "valor": 0
+          },
+          {
+           "c": "cmp",
+           "camino": [
+            "prestado",
+            {
+             "param": 0
+            },
+            "ana",
+            "cuentos"
+           ],
+           "op": "<=",
+           "valor": 0
+          },
+          {
+           "c": "no",
+           "de": {
+            "c": "desde",
+            "camino": [
+             "hizo_t",
+             {
+              "param": 0
+             },
+             "prestar"
+            ],
+            "op": "<",
+            "valor": "3d",
+            "min": true
+           }
+          }
+         ]
+        },
+        "prioridad": 4
        },
        {
         "hace": {

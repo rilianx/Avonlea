@@ -169,6 +169,8 @@ export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efec
   // si acepta, deja lo suyo y lo hace también, con ella. Si la otra ya lo estaba haciendo con ella, se suma sin más.
   // Dura mientras se vean y las dos sigan: si una deja, la otra también. Quien duerme, reza o está en clase no se suma)
   readonly juntos?: Persona
+  // (la_otra: si la otra hace otra cosa, su mitad —devolver un libro: la otra lo recibe; recibir(quien, de)—)
+  readonly la_otra?: string
   readonly se_ve?: SeVe }
 // LO QUE SE VE: cómo debería verse, paso a paso y breve, lo que hace un verbo ({parámetro}: su valor). Lo revisa
 // tools/mundo/relatos.js: cuenta lo que pasó de verdad en el mundo, y un juez compara las dos cosas
