@@ -212,7 +212,16 @@
           }
           return;
         }
-        if (F.fase === 1) { if (!mundo.listo(F.acc)) return { espera: { accion: F.acc } }; mundo.terminar?.(F.acc); F.fase = 3; return; }
+        if (F.fase === 1) {
+          if (d.mientras && !cumple(d.mientras)) {   // (lo que tenía que seguir siendo cierto ya no lo es: se corta, y queda lo que faltaba)
+            const q = ll.args[0], falta = F.dura - (t - F.t0); mundo.cancelar?.(F.acc);
+            if (t - F.t0 >= 1 && falta >= 1) { set(['resto', q, ll.verbo], falta); set(['resto_dia', q, ll.verbo], dia()); }
+            for (const e of d.si_se_deja || []) aplicar(e);
+            nota(`✘ ${ll.verbo}: ya no (${nombre(q)})`); return { vale: false };
+          }
+          if (!mundo.listo(F.acc)) return { espera: { accion: F.acc, ...(d.mientras ? { cada: 1 } : {}) } };
+          mundo.terminar?.(F.acc); F.fase = 3; return;
+        }
         if (F.fase === 2) return cumple(d.pide) ? { vale: true } : { espera: { hasta: d.pide } };   // (despertó a mirar otra cosa: si no, sigue esperando)
         if (F.fase === 5) {   // (quedarse: hasta que se cumpla, o hasta que se vaya —entonces no se cumplió—)
           if (lugarDe(ll.args[0]) !== F.lugar) return { vale: false };
@@ -715,7 +724,7 @@
           const w = correr(T);
           if ('fin' in w) { T.fin = true; if (T.etiqueta) { set(['encargo', T.h, T.etiqueta], w.fin ? 'cumplido' : 'fallido'); mundo.encargo?.('termina', T.quien, T.h + '.' + T.etiqueta); } continue; }
           if (w.min != null) T.despierta = t + w.min;
-          else if (w.accion) { T.accion = w.accion; T.despierta = mundo.cuando(w.accion); }
+          else if (w.accion) { T.accion = w.accion; T.despierta = mundo.cuando(w.accion); if (w.cada) T.despierta = Math.min(T.despierta, t + w.cada); }
           else if (w.hasta) T.hasta = w.hasta;
           T.revisa = conMejores(T);   // (algo más importante puede volverse posible: se mira cada tanto)
           if (T.revisa) T.despierta = Math.min(w.hasta ? Infinity : T.despierta ?? Infinity, t + REVISAR);

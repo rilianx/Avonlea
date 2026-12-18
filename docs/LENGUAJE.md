@@ -321,6 +321,8 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
     encima: tomar y poner son el efecto `mueve(cosa, n, de, a)` —una cosa de un sitio a otro: las que haya—; dar un
     recado es el efecto `recado(…)`, con `se_puede(acción)` para no pedir lo que no se puede; acompañar es una receta.
     Un sitio puede ser donde está alguien ahora (`hay(mundo(q).lugar, 'huevos')`): se mira al usarlo.
+    Un primitivo que dura puede pedir algo **mientras** dura (`mientras: ve(q, otra)` en jugar_con): si deja de
+    cumplirse, se corta (y guarda lo que faltaba, como cualquier corte).
 - **Retomar lo interrumpido**: lo que se corta a medias guarda lo que le faltaba. La próxima vez que esa persona lo
   hace ese día, le falta solo eso («↩ Matthew retoma partir_lena (le faltan 25 min)»), y al elegir, prefiere retomarlo.
 - **`vida(quien, receta)`**: la vida de cada uno. El motor la corre de fondo si el escenario dice

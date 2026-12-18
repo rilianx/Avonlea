@@ -161,6 +161,8 @@ export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efec
   readonly callado?: true; readonly de_conversar?: true
   // (quieto: esperando sin irse —quedarse en clase—; si se va antes, no se cumplió)
   readonly quieto?: true
+  // (mientras: lo que tiene que seguir siendo cierto mientras dura —jugar con alguien: que siga ahí—; si deja de serlo, se corta)
+  readonly mientras?: Cond
   readonly se_ve?: SeVe }
 // LO QUE SE VE: cómo debería verse, paso a paso y breve, lo que hace un verbo ({parámetro}: su valor). Lo revisa
 // tools/mundo/relatos.js: cuenta lo que pasó de verdad en el mundo, y un juez compara las dos cosas

@@ -54,7 +54,7 @@ export const soltar = primitivo('soltar', (quien: Persona, otro: Persona) => ({
 }))
 
 // (no deja nada: se cumple cuando se cumple «hasta»)
-export const esperar = primitivo('esperar', (_quien: Persona, hasta: Cond) => ({ se_ve: ['{quien} se queda donde está hasta que se cumple lo que espera'], opera: 'esperar', icono: '⏳', pide: hasta }))
+export const esperar = primitivo('esperar', (_quien: Persona, hasta: Cond) => ({ se_ve: ['{quien} no empieza nada nuevo hasta que se cumple lo que espera', 'si va siguiendo a alguien, se sigue moviendo con esa persona (quedarse quieta es «quedarse»)'], opera: 'esperar', icono: '⏳', pide: hasta }))
 
 // (tomar cosas de donde está, y ponerlas donde está: las que haya, hasta «n» —la cosa va del lugar a quien, o de quien
 // al lugar: un efecto, mueve—)

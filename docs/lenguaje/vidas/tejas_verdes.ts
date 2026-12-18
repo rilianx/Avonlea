@@ -142,7 +142,7 @@ export const trabajar_el_campo = primitivo('trabajar_el_campo', (_q: Persona) =>
 export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ se_ve: ['{q} va al granero, de pie junto al tronco', 'parte leña', 'al terminar hay más leña en el granero'], icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
   pide: en('granero').lena.lt(15), deja: [en('granero').lena.suma(5)] }))
 // (arrear la vaca suelta de vuelta al corral)
-export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ se_ve: ['{q} va a la huerta, donde está la vaca suelta', 'camina detrás de la vaca', 'la vaca vuelve al corral: en la huerta ya no hay vaca suelta'], icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
+export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ se_ve: ['{q} va a la huerta, donde está la vaca suelta', 'arrea la vaca: camina un rato por la huerta', 'la vaca vuelve al corral: en la huerta ya no hay vaca suelta'], icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
   pide: en('huerta').vaca_suelta.gt(0), deja: [si(en('huerta').vaca_suelta.gt(0), en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1))] }))   // (si otro ya la trajo, no hay otra que traer)
 // (arreglar la cerca: las tablas sueltas, firmes otra vez)
 export const arreglar_cerca = primitivo('arreglar_cerca', (_q: Persona) => ({ se_ve: ['{q} va al corral, a la cerca', 'se agacha a clavar las tablas', 'al terminar no quedan tablas sueltas'], pide: en('corral').tablas_sueltas.gt(0), deja: [en('corral').tablas_sueltas.vale(0)], icono: '🔨', donde: 'corral', junto_a: 'cerca', postura: 'agachada', usa: ['martillo'], dura: '40m' }))
@@ -155,7 +155,7 @@ export const mirar_las_vacas = primitivo('mirar_las_vacas', (_q: Persona) => ({ 
 export const rezar = primitivo('rezar', (_q: Persona) => ({ callado: true, icono: '🙏', donde: 'pieza', junto_a: 'cama', postura: 'agachada', dura: '5m' }))
 export const estudiar = primitivo('estudiar', (_q: Persona, l: Lugar) => ({ callado: true, icono: '✏️', donde: l, junto_a: 'mesa', postura: 'sentada', usa: ['pizarra'], dura: '30m' }))
 // (con otra: si se ven; si una se va, la otra deja)
-export const jugar_con = primitivo('jugar_con', (q: Persona, otra: Persona) => ({ se_ve: ['{q} está en el mismo lugar que {otra}', 'juegan, caminando, sin separarse'], de_conversar: true, icono: '🎈', pide: ve(q, otra), postura: 'caminando', dura: '30m' }))
+export const jugar_con = primitivo('jugar_con', (q: Persona, otra: Persona) => ({ se_ve: ['{q} está en el mismo lugar que {otra}', 'juegan, caminando, sin separarse'], de_conversar: true, icono: '🎈', pide: ve(q, otra), mientras: ve(q, otra), postura: 'caminando', dura: '30m' }))
 
 // ---------------------------------------------------------------- las actividades (varios pasos)
 

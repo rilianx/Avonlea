@@ -52,9 +52,9 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
       if (!D.verbos[ll.verbo]?.se_ve) return;
       const clave = q + '|' + i + '|' + ll.verbo + '|' + JSON.stringify(ll.args); claves.add(clave);
       if (!abiertos[clave]) {
-        const z = zona(antes[q].lugar ?? e.lugar), hay = Object.entries(previoC[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(previoC[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
+        const z = zona(e.lugar), hay = Object.entries(previoC[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(previoC[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
         const otros = ll.args.filter(a => typeof a === 'string' && D.personas[a] && a !== q);
-        abiertos[clave] = { q, ll, t0: m, otros, sitios: sitiosDe(ll.verbo), ev: [`al empezar: ${nom(q)} en ${lugar(antes[q].lugar ?? e.lugar)}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
+        abiertos[clave] = { q, ll, t0: m, otros, sitios: sitiosDe(ll.verbo), ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${antes[q].sigue && antes[q].sigue !== 'nadie' ? '; sigue a ' + nom(antes[q].sigue) : ''}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
       }
       anotar(abiertos[clave], m, e, ev, cambios, lineas, q);
     });
@@ -108,7 +108,7 @@ for (const [v, d] of Object.entries(D.verbos)) {
   for (const A of elegidos) {
     L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}`, '',
       'Debería verse:', ...d.se_ve.map((p, i) => `${i + 1}. ${sePuede(p, A.ll)}`), '',
-      'Lo que pasó:', ...A.ev.slice(0, 40).map(x => '- ' + x), ...(A.ev.length > 40 ? [`- … (${A.ev.length - 40} más)`] : []), '');
+      'Lo que pasó:', ...A.ev.slice(0, 90).map(x => '- ' + x), ...(A.ev.length > 90 ? [`- … (${A.ev.length - 90} más)`] : []), '');
   }
 }
 if (sinEp.length) L.push('## Sin episodios en estos días', '', sinEp.map(v => '`' + v + '`').join(', '), '');
