@@ -191,13 +191,12 @@ marilla: (Marilla aprieta los labios para no sonreír.) Hm. Cordelia.
 title: la_vaca
 resumen: Ana le avisa a Matthew que una vaca se escapó a la huerta.
 entre: ana matthew
-si: cosas.en('huerta').vaca_suelta.gt(0), vio('ana', 'vaca_suelta').hoy, no(vio('matthew', 'vaca_suelta').hoy)
+si: noticias.sabe('ana', 'vaca_suelta'), no(noticias.sabe('matthew', 'vaca_suelta'))
 repetir: siempre
 peso: 20
 ---
-ana: ¡Sr. Cuthbert! ¡Una vaca se escapó y está en la huerta, comiéndose todo!
+ana: ¡Sr. Cuthbert! ¡Dolly se escapó y está en la huerta, comiéndose todo!
 matthew: Bueno… bueno. Vamos a ver.
-<<deja(vio('matthew', 'vaca_suelta'))>>
 <<deja(hechos.ana_aviso_la_vaca)>>
 <<quiere('matthew', 'ana').suma(1)>>
 ===
@@ -205,13 +204,12 @@ matthew: Bueno… bueno. Vamos a ver.
 title: la_vaca_marilla
 resumen: Marilla le avisa a Matthew que la vaca está en la huerta.
 entre: marilla matthew
-si: cosas.en('huerta').vaca_suelta.gt(0), vio('marilla', 'vaca_suelta').hoy, no(vio('matthew', 'vaca_suelta').hoy)
+si: noticias.sabe('marilla', 'vaca_suelta'), no(noticias.sabe('matthew', 'vaca_suelta'))
 repetir: siempre
 peso: 20
 ---
-marilla: Matthew, la vaca está en la huerta. Te lo dije: la cerca.
+marilla: Matthew, Dolly está otra vez en la huerta. Te lo dije: la cerca.
 matthew: Bueno… sí. Voy.
-<<deja(vio('matthew', 'vaca_suelta'))>>
 ===
 
 title: gracias_por_la_vaca
@@ -231,7 +229,7 @@ matthew: Me dijeron que trajiste tú sola la vaca de vuelta. Bueno… eres una n
 title: la_huerta_comida
 resumen: Marilla le reprocha a Ana que vio la vaca suelta y no avisó.
 entre: marilla ana
-si: hechos.la_vaca_se_comio_la_huerta.hoy, vio('ana', 'vaca_suelta').hoy, no(hechos.ana_aviso_la_vaca.hoy), no(hizo('ana', arrear_la_vaca).hoy)
+si: hechos.la_vaca_se_comio_la_huerta.hoy, vio('ana', 'dolly').hoy, no(hechos.ana_aviso_la_vaca.hoy), no(hizo('ana', arrear_la_vaca).hoy)
 repetir: dia
 peso: 20
 ---

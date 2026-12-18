@@ -32,6 +32,7 @@
       if (c[0] === 'cosas') return D.cosas?.inicio?.[c[1]]?.[c[2]] ?? 0;   // (cuántas hay ahí al empezar)
       if (c[0] === 'cariño') return D.quiere?.[escenario.vidas]?.[c[1] + '>' + c[2]] ?? 0;   // (cuánto se quieren al empezar: quiereDe)
       if (c[0] === 'prestado') return 0;   // (nadie le debe nada a nadie, al empezar)
+      if (c[0] === 'donde' || c[0] === 'dueño') { const I = INDIVIDUOS()[c[1]]; return I ? (c[0] === 'donde' ? I.en : I.de ?? null) : null; }   // (dónde está, y de quién es: individuosDe)
       if (c[0] === 'gusta') { const T = D.cosas?.tipos?.[c[2]], G = D.gustos?.[escenario.vidas]?.[c[1]] || []; return T && [c[2], T.es, ...(T.etiquetas || [])].some(x => x && G.includes(x)) ? 1 : 0; }   // (lo que le gusta: gustosDe)
       if (c[0] === 'rasgo') return D.rasgos?.[escenario.vidas]?.[c[1]]?.includes(c[2]) ? 1 : 0;   // (cómo es cada uno: rasgosDe)
       if (c[0] === 'manda') return D.manda?.[escenario.vidas]?.[c[1] + '>' + c[2]] ? 1 : 0;   // (quién manda a quién: mandaDe)
@@ -86,6 +87,7 @@
       if (e.camino && e.camino.some(x => x && typeof x === 'object')) e = { ...e, camino: res(e.camino) };   // (donde está alguien: ya resuelto, para el mundo)
       if (e.e === 'mueve') { const de = val(e.de), a = val(e.a), n = Math.min(e.n, get(['cosas', de, e.cosa])); if (n > 0) { aplicar({ e: 'suma', camino: ['cosas', de, e.cosa], n: -n }); aplicar({ e: 'suma', camino: ['cosas', a, e.cosa], n }); } return; }   // (una cosa de un sitio a otro: las que haya)
       if (e.e === 'recado') return darRecado(val(e.de), val(e.a), e.hace, e.vence);
+      if (e.e === 'deja' && e.camino[0] === 'donde' && INDIVIDUOS()[e.camino[1]]) { const a = get(e.camino), b = val(e.valor); if (a !== b) nota(`⇄ ${INDIVIDUOS()[e.camino[1]].titulo}: ${D.personas[a] ? 'con ' : 'en '}${nombre(a)} → ${D.personas[b] ? 'con ' : 'en '}${nombre(b)}`, 'momento'); }   // (un individuo que cambia de lugar —o de manos—: se anota)
       if (e.e === 'deja') { set(e.camino, e.valor === undefined ? dia() : val(e.valor)); if (e.camino[0] === 'vio') set(['vio_t', e.camino[1], e.camino[2]], t); if (e.camino[0] === 'como_esta') { set(['como_esta_t', ...e.camino.slice(1)], t); nota(`🩺 ${nombre(e.camino[1])}: ${e.camino[2].replace(/_/g, ' ')}`, 'momento'); } if (e.camino[0] === 'entre') { set(['entre_t', ...e.camino.slice(1)], t); nota(`⚖ ${nombre(e.camino[1])}: ${e.camino[3].replace(/_/g, ' ')} con ${nombre(e.camino[2])}`, 'momento'); } }
       else if (e.e === 'olvida') { if (e.camino[0] === 'como_esta' && S[k(e.camino)] != null) nota(`🩺 ${nombre(e.camino[1])}: ya no ${e.camino[2].replace(/_/g, ' ')}`, 'momento'); if (e.camino[0] === 'entre' && S[k(e.camino)] != null) nota(`⚖ ${nombre(e.camino[1])}: ya no ${e.camino[3].replace(/_/g, ' ')} con ${nombre(e.camino[2])}`, 'momento'); delete S[k(e.camino)]; }
       else if (e.e === 'suma' && e.camino[0] === 'cosas') set(e.camino, Math.max(0, get(e.camino) + e.n));   // (las cosas: nunca menos de cero)
@@ -514,6 +516,9 @@
     // (lo que se nota —una vaca suelta—: quien está donde está, la ve; queda sabiéndolo: vio)
     // (lo que se sabe: quien ve lo que dice una noticia —o está donde se sabe— se entera; cuando deja de ser cierta,
     // nadie la sabe ya: era de lo que pasaba. Al terminar una charla, se la cuentan: enterarse)
+    const INDIVIDUOS = () => (escenario.vidas && D.individuos?.[escenario.vidas]) || {};
+    // (dónde está un individuo: su lugar, o el de quien lo lleva)
+    const lugarDeIndividuo = id => { const d = get(['donde', id]); return D.personas[d] ? lugarDe(d) : d; };
     const NOTICIAS = () => (escenario.vidas && D.noticias?.[escenario.vidas]) || {};
     function enterarse(q, n, de, callado){ if (get(['sabe', q, n]) != null) return; set(['sabe', q, n], dia()); set(['sabe_t', q, n], t); if (de) set(['sabe_por', q, n], de);
       if (!callado) nota(`📰 ${nombre(q)} ${de ? 'se entera por ' + nombre(de) : 'se entera'}: ${NOTICIAS()[n].titulo}`, 'momento'); }
@@ -521,13 +526,16 @@
       for (const [n, N] of Object.entries(NOTICIAS())) {
         if (!cumple(N.si)) { for (const q of Object.keys(D.personas)) { delete S[k(['sabe', q, n])]; delete S[k(['sabe_t', q, n])]; } continue; }
         for (const q of Object.keys(D.personas)) { if (get(['sabe', q, n]) != null) continue; const l = lugarDe(q); if (l == null) continue;
-          const ve_ = N.ver && (D.personas[N.ver] ? N.ver !== q && cumple({ c: 'f', f: 've', args: [q, N.ver] }) : get(['cosas', l, N.ver]) > 0), esta = N.en && l === N.en;
+          const ve_ = N.ver && (D.personas[N.ver] ? N.ver !== q && cumple({ c: 'f', f: 've', args: [q, N.ver] }) : INDIVIDUOS()[N.ver] ? lugarDeIndividuo(N.ver) === l : get(['cosas', l, N.ver]) > 0), esta = N.en && l === N.en;
           if (ve_ || esta || N.ver === q) enterarse(q, n, null, N.ver === q); }   // (lo suyo —que está resfriada—, lo sabe sin enterarse)
       }
     }
     function contarse(C){ const ns = Object.keys(NOTICIAS()); for (const a of C.quienes) for (const b of C.quienes) if (a !== b) for (const n of ns) if (get(['sabe', a, n]) != null && get(['sabe_por', a, n]) !== b) enterarse(b, n, a); }
     function notar(){
       saber();
+      // (un individuo fuera de su lugar —la vaca en la huerta—: quien está ahí, lo ve)
+      for (const [id, I] of Object.entries(INDIVIDUOS())) { if (!I.su_lugar) continue; const l = get(['donde', id]); if (D.personas[l] || l === I.su_lugar) continue;
+        for (const q of Object.keys(D.personas)) if (lugarDe(q) === l && get(['vio', q, id]) !== dia()) { set(['vio', q, id], dia()); set(['vio_t', q, id], t); } }   // (sin nota: lo cuenta la noticia, si la hay)
       const notables = Object.entries(D.cosas?.tipos || {}).filter(([, t]) => t.se_nota).map(([k]) => k); if (!notables.length) return;
       for (const q of Object.keys(D.personas)) { const l = lugarDe(q); if (l == null) continue;
         for (const x of notables) if (get(['cosas', l, x]) > 0 && get(['vio', q, x]) !== dia()) { set(['vio', q, x], dia()); set(['vio_t', q, x], t); nota(`👀 ${nombre(q)} ve ${D.cosas.tipos[x].titulo} (${nombre(l)})`, 'momento'); } }

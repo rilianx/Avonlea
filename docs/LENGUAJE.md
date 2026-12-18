@@ -342,6 +342,11 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   teñido. Es un hecho: se deja, se pregunta (`hoy`, `desde`) y se olvida. En Tejas Verdes, a veces una de las niñas
   amanece resfriada (un proceso): guarda cama, no va a la escuela, Marilla le lleva té y Diana la visita; se mejora a
   los dos días, o al otro si la cuidaron.
+- **Individuos** (`individuosDe`, en las vidas): cosas con nombre propio, que se siguen de una en una —la vaca
+  Dolly—, no cantidades. Cada uno está en un lugar o con alguien (`donde`), y es de alguien (`dueño`). `guiar` le pone
+  la cuerda (va con quien la lleva), `soltar_la_cuerda` la deja donde está, `llevar_de_la_cuerda` hace las dos cosas
+  con el viaje en medio, y `vender` la pasa a otro. Si tiene su lugar (`su_lugar`: el corral) y está en otro, se nota.
+  Cada cambio queda anotado (⇄ Dolly: en la huerta → con Matthew).
 - **Lo que se sabe** (`noticiasDe`, en las vidas; `sabe('matthew', 'vaca_suelta')`): noticias de lo que pasa ahora.
   Cada una dice cuándo es cierta (`si`) y cómo se entera alguien: viéndola (`ver`: una cosa que se nota, o una
   persona) o estando donde se sabe (`en`: en la escuela se nota quién faltó). Al terminar una charla, cada una le

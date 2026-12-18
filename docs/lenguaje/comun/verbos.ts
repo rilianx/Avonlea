@@ -2,7 +2,7 @@
 // (fijos), por búsqueda (A* sobre el estado) y por mapa (A* sobre el mapa). El primer parámetro es siempre quien lo hace.
 // Las etiquetas de los pasos son los momentos a los que se engancha una escena: el paso «playa» del paso «camino» del
 // encargo «ida» es momento(white_sands.encargo.ida, 'camino.playa', 'cumplido').
-import { busca, entre, gestosDe, hay, le_gusta, ofendida_con, prestado, quiere, si, mapa, mueve, no, o, por_cada, por_cada_uno, primitivo, recado, receta, se_puede, y, type Campo, type Cond, type Duracion, type Llamada } from './lenguaje'
+import { busca, donde, dueño, entre, gestosDe, hay, le_gusta, ofendida_con, prestado, quiere, si, mapa, mueve, no, o, por_cada, por_cada_uno, primitivo, recado, receta, se_puede, y, type Campo, type Cond, type Duracion, type Llamada } from './lenguaje'
 import { medio, mundo, tramo, ve, type Lugar, type Medio, type Persona, type Ruta } from './mundo'
 import { ordenar, pedir } from './actos'
 
@@ -31,6 +31,8 @@ export const enganchar = primitivo('enganchar', (_quien: Persona, m: Medio) => (
 // hacerlo cuando quiera —bajarse de la calesa, salir corriendo—)
 // LOS GESTOS de los verbos comunes (los de cada casa, en su vida): cómo se mueve, y cuánto dura una vuelta
 export const gestos_comunes = gestosDe({
+  atar_la_cuerda: { mueve: 'se acerca despacio, le pasa la cuerda por el cuello y hace un nudo', vuelta: 6, una_vez: true },
+  soltar_la_cuerda: { mueve: 'deshace el nudo, le saca la cuerda por la cabeza y le da una palmada en el anca', vuelta: 4, una_vez: true },
   asentir: { mueve: 'mira a quien va a seguir y mueve la cabeza que sí, una vez', vuelta: 1, una_vez: true },
   detenerse: { mueve: 'se para en seco y deja caer los brazos; quien seguía se aleja', vuelta: 1, una_vez: true },
   recoger: { mueve: 'se agacha doblando las rodillas, junta lo que hay con las dos manos y se lo acerca al cuerpo', vuelta: 3 },
@@ -222,6 +224,19 @@ export const acompañar = receta('acompañar', (quien: Persona, otra: Persona, h
 // a Ana; Ana se lo devuelve. Estando juntas, hasta que pasa de mano: si la otra se va antes, no se entrega
 export const prestar = primitivo('prestar', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🤲', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',
   pide: y(ve(quien, a), hay(quien, cosa).gte(n)), deja: [mueve(cosa, n, quien, a), prestado(quien, a, cosa).suma(n)] }))
+// LLEVAR DE LA CUERDA a un individuo —una vaca—: se le pone la cuerda (guiar: va con quien la lleva), se la lleva, y
+// se la suelta donde va. Si se deja a medias, queda donde está (no se va con ella a otra parte)
+export const guiar = primitivo('guiar', (quien: Persona, cual: string) => ({ se_ve: { donde: 'donde está {cual}', alrededor: '{cual}, quieta', empieza: { postura: 'de_pie', mira: '{cual}', mano: 'cuerda', gesto: null, seg: 5 }, mientras: { gesto: 'atar_la_cuerda' } },
+  icono: '🪢', postura: 'de_pie', dura: '1m', pide: donde(cual).es(mundo(quien).lugar), deja: [donde(cual).vale(quien)] }))
+export const soltar_la_cuerda = primitivo('soltar_la_cuerda', (quien: Persona, cual: string) => ({ se_ve: { donde: 'donde la deja', alrededor: '{cual}, con la cuerda puesta', mientras: { postura: 'de_pie', mira: '{cual}', mano: 'cuerda', gesto: 'soltar_la_cuerda' }, termina: { mano: null, gesto: null, seg: 5 } },
+  icono: '🪢', postura: 'de_pie', dura: '30s', pide: donde(cual).es(quien), deja: [donde(cual).vale(mundo(quien).lugar)] }))
+export const llevar_de_la_cuerda = receta('llevar_de_la_cuerda', (quien: Persona, cual: string, a: Lugar) => ({
+  pasos: { va: ir_a(quien, donde(cual)), ata: guiar(quien, cual), lleva: ir_a(quien, a), suelta: soltar_la_cuerda(quien, cual) },
+  si_se_deja: [si(donde(cual).es(quien), donde(cual).vale(mundo(quien).lugar))],
+}))
+// VENDER un individuo: pasa a ser de otro, que se lo lleva
+export const vender = primitivo('vender', (quien: Persona, cual: string, a: Persona) => ({ se_ve: { donde: 'donde están los dos, con {cual}', alrededor: '{a}, de frente', mientras: { postura: 'de_pie', mira: '{a}', mano: 'cuerda', gesto: 'entregar' } },
+  icono: '🤝', postura: 'de_pie', dura: '2m', pide: y(ve(quien, a), dueño(cual).es(quien), o(donde(cual).es(quien), donde(cual).es(mundo(quien).lugar))), deja: [dueño(cual).vale(a), donde(cual).vale(a)] }))
 // REGALAR: le da algo, para que se lo quede; si le gusta —sus gustos: gustosDe—, la quiere un poco más. La otra lo recibe
 export const regalar = primitivo('regalar', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🎁', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',
   pide: y(ve(quien, a), hay(quien, cosa).gte(n)), deja: [mueve(cosa, n, quien, a), si(le_gusta(a, cosa), quiere(a, quien).suma(1)), si(no(le_gusta(a, cosa)), entre(quien, a, 'no_le_gusto_el_regalo').deja)] }))

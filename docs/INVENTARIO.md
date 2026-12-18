@@ -11,10 +11,10 @@ escribe con lo que el lenguaje ya tiene: es contenido) o **⛔ falta** (necesita
 
 | | ✅ está | 🧩 se arma | ⛔ falta |
 |---|---|---|---|
-| Las acciones (50) | 22 | 23 | 5 |
-| Las metas (42) | 15 | 23 | 4 |
-| Los favores (10) | 4 | 4 | 2 |
-| El estado (11) | 9 | 1 | 1 |
+| Las acciones (50) | 25 | 23 | 2 |
+| Las metas (42) | 17 | 23 | 2 |
+| Los favores (10) | 6 | 4 | 0 |
+| El estado (11) | 10 | 1 | 0 |
 | Las cosas (26) | 5 | 21 (declararlas) | — |
 | Los lugares (21) | 13 | 8 (declararlos) | — |
 | Las personas (14) | 4 | 10 (declararlas) | — |
@@ -25,19 +25,18 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 
 | Pieza | Qué es | Desbloquea |
 |---|---|---|
-| **individuos** | cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas) | 8: vender (acción), guiar (acción), soltar (acción), vaca_en (meta), vaca_vendida (meta), vender_vaca (favor), encerrar_vaca (favor), cows (estado) |
 | **estaciones** | las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana) | 4: patinar (acción), trineo (acción), patinar (meta), trineo (meta) |
 
 ## El núcleo: sobre qué se construye todo
 
-El lenguaje tiene 94 verbos: 55 primitivos (los hace el motor), 29 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
+El lenguaje tiene 98 verbos: 57 primitivos (los hace el motor), 31 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
 
 | Operación | Qué hace | Primitivos que la usan |
 |---|---|---|
-| `durar` | tomar un tiempo haciendo algo (dura) | 51 |
-| `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 31 |
-| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 28 |
-| `pedir` | poder hacerse solo si se cumple algo (pide) | 27 |
+| `durar` | tomar un tiempo haciendo algo (dura) | 53 |
+| `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 30 |
+| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 30 |
+| `pedir` | poder hacerse solo si se cumple algo (pide) | 29 |
 | `usar` | necesitar una cosa a mano (usa), y cuál de una clase | 1 |
 | `ir` | ir a un lugar por el mapa (mapa: ir_a, correr_a) | 0 (y los de mapa) |
 | `decir` | decir una línea, una charla (decir, las escenas, charlar) | 11 |
@@ -55,7 +54,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `tomar` | ✅ está: `tomar` |  |
 | `recoger` | ✅ está: `tomar`, `recoger_huevos` | lo que queda para recoger, cosas en el lugar que repone un proceso (los huevos) |
 | `dar` | ✅ está: `regalar`, `prestar` | regalar: la cosa pasa de una a otra (la otra la recibe); si le gusta —gustosDe, le_gusta: las etiquetas de la cosa—, la quiere más; si no, quien regaló se da cuenta |
-| `vender` | ⛔ falta: **individuos** | vender la vaca: es una vaca en particular, y quien la compra |
+| `vender` | ✅ está: `vender` | un individuo (la Pinta) pasa a ser de otro (dueño), que se lo lleva |
 | `cambiar` | 🧩 se arma: un primitivo en la tienda, abierta (tiempo.hora), que da una cosa y recibe otra; los precios, contenido |  |
 | `comprar` | 🧩 se arma: un primitivo en la tienda, abierta, que suma la cosa y la anota en la libreta (una cosa: lo que se debe) |  |
 | `conversar` | ✅ está: `charlar` | las charlas, y al terminar se cuentan lo que saben (noticiasDe, sabe): Ana le avisa a Matthew de la vaca |
@@ -95,8 +94,8 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `pedir_permiso` | 🧩 se arma: dar_recado(ana, marilla, dar_permiso(…)): Marilla decide con su regla (aceptaDe); dar_permiso deja el permiso como un hecho |  |
 | `cortar_pelo` | 🧩 se arma: un primitivo que deja como_esta(ana, 'pelo_corto') y olvida 'pelo_teñido' |  |
 | `trepar` | 🧩 se arma: un primitivo (el tejado, el desafío) |  |
-| `guiar` | ⛔ falta: **individuos** | llevar una vaca de la cuerda |
-| `soltar` | ⛔ falta: **individuos** | dejar la vaca en el corral o el potrero |
+| `guiar` | ✅ está: `guiar`, `llevar_de_la_cuerda` | la vaca, de la cuerda: va con quien la lleva |
+| `soltar` | ✅ está: `soltar_la_cuerda` | la deja donde está: el corral |
 | `coser` | ✅ está: `coser` | que haga un vestido con un corte de tela: deja con(q).vestido +1 (contenido) |
 | `batir` | ✅ está: `batir_mantequilla` |  |
 | `preparar` | 🧩 se arma: un primitivo en la cocina que hace la canasta (una cosa) |  |
@@ -113,8 +112,8 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `intercede` | 🧩 se arma: un hecho que deja la charla de interceder |  |
 | `rel_min` | ✅ está: `quiere(a, b).gte(n)` |  |
 | `estar_en` | ✅ está: `mundo(q).lugar.es(l)`, `quedarse` |  |
-| `vaca_en` | ⛔ falta: **individuos** |  |
-| `vaca_vendida` | ⛔ falta: **individuos** |  |
+| `vaca_en` | ✅ está: `guiar` | donde(dolly) |
+| `vaca_vendida` | ✅ está: `vender` | dueño(dolly) |
 | `conoce` | ✅ está: `charlar` | sabe(q, noticia) |
 | `paseo` | ✅ está: `acompañar`, `pasear` |  |
 | `quehaceres` | ✅ está: `hizo(q, lavar_platos)` |  |
@@ -160,8 +159,8 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `quehaceres` | ✅ está: `dar_recado`, `barrer` | Marilla se lo pide a Ana; si Ana está leyendo, no quiere, y Marilla barre ella |
 | `llevar` | ✅ está: `dar_recado`, `llevar` |  |
 | `traer` | ✅ está: `dar_recado`, `recoger_huevos`, `entrar_lena` |  |
-| `vender_vaca` | ⛔ falta: **individuos** |  |
-| `encerrar_vaca` | ⛔ falta: **individuos** |  |
+| `vender_vaca` | ✅ está: `vender` |  |
+| `encerrar_vaca` | ✅ está: `llevar_de_la_cuerda` |  |
 | `interceder` | 🧩 se arma: dar_recado(q, a, lo que pide para otro): a decide con su regla (aceptaDe), que puede mirar cuánto quiere a quien pide |  |
 
 ## El estado del planificador
@@ -171,7 +170,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `t` | ✅ está: `tiempo (día, hora, semana)` |  |
 | `pos` | ✅ está: `mundo(q).lugar` | «p:quien» del planificador —afuera, donde está alguien— es mundo(otro).lugar |
 | `invs` | ✅ está: `cosas: con(q)` |  |
-| `cows` | ⛔ falta: **individuos** |  |
+| `cows` | ✅ está: `guiar` |  |
 | `rel` | ✅ está: `quiere(a, b)` |  |
 | `ofensa` | ✅ está: `ofendida_con(a, b)` | entre(a, b, que): un hecho entre dos; ofender lo deja, perdonar lo borra; motivo(…): por qué |
 | `know` | ✅ está: `charlar` |  |

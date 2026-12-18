@@ -1,6 +1,6 @@
 // GENERADO por tools/lenguaje/yarn.js desde charlas/tejas_verdes.yarn: no editar a mano.
 import { charla } from './tejas_verdes.ids'
-import { arrear_la_vaca, cosas, entrar_lena, hechos, leer, recoger_huevos } from '../vidas/tejas_verdes'
+import { arrear_la_vaca, cosas, entrar_lena, hechos, leer, noticias, recoger_huevos } from '../vidas/tejas_verdes'
 import { alguien, defCharla, deja, hizo, no, otro, quiere, rol, tiempo, tiene_recado, usando, vio, y } from '../comun/lenguaje'
 import { dar_recado } from '../comun/verbos'
 
@@ -174,14 +174,13 @@ export const charlas = {
   la_vaca: defCharla(charla.la_vaca, {
     resumen: "Ana le avisa a Matthew que una vaca se escapó a la huerta.",
     entre: ['ana', 'matthew'],
-    si: y(cosas.en('huerta').vaca_suelta.gt(0), vio('ana', 'vaca_suelta').hoy, no(vio('matthew', 'vaca_suelta').hoy)),
+    si: y(noticias.sabe('ana', 'vaca_suelta'), no(noticias.sabe('matthew', 'vaca_suelta'))),
     repetir: 'siempre',
     peso: 20,
     hablan: ['ana', 'matthew'],
     cuerpo: [
-      { q: 'ana', t: "¡Sr. Cuthbert! ¡Una vaca se escapó y está en la huerta, comiéndose todo!" },
+      { q: 'ana', t: "¡Sr. Cuthbert! ¡Dolly se escapó y está en la huerta, comiéndose todo!" },
       { q: 'matthew', t: "Bueno… bueno. Vamos a ver." },
-      { hace: deja(vio('matthew', 'vaca_suelta')) },
       { hace: deja(hechos.ana_aviso_la_vaca) },
       { hace: quiere('matthew', 'ana').suma(1) },
     ],
@@ -189,14 +188,13 @@ export const charlas = {
   la_vaca_marilla: defCharla(charla.la_vaca_marilla, {
     resumen: "Marilla le avisa a Matthew que la vaca está en la huerta.",
     entre: ['marilla', 'matthew'],
-    si: y(cosas.en('huerta').vaca_suelta.gt(0), vio('marilla', 'vaca_suelta').hoy, no(vio('matthew', 'vaca_suelta').hoy)),
+    si: y(noticias.sabe('marilla', 'vaca_suelta'), no(noticias.sabe('matthew', 'vaca_suelta'))),
     repetir: 'siempre',
     peso: 20,
     hablan: ['marilla', 'matthew'],
     cuerpo: [
-      { q: 'marilla', t: "Matthew, la vaca está en la huerta. Te lo dije: la cerca." },
+      { q: 'marilla', t: "Matthew, Dolly está otra vez en la huerta. Te lo dije: la cerca." },
       { q: 'matthew', t: "Bueno… sí. Voy." },
-      { hace: deja(vio('matthew', 'vaca_suelta')) },
     ],
   }),
   gracias_por_la_vaca: defCharla(charla.gracias_por_la_vaca, {
@@ -216,7 +214,7 @@ export const charlas = {
   la_huerta_comida: defCharla(charla.la_huerta_comida, {
     resumen: "Marilla le reprocha a Ana que vio la vaca suelta y no avisó.",
     entre: ['marilla', 'ana'],
-    si: y(hechos.la_vaca_se_comio_la_huerta.hoy, vio('ana', 'vaca_suelta').hoy, no(hechos.ana_aviso_la_vaca.hoy), no(hizo('ana', arrear_la_vaca).hoy)),
+    si: y(hechos.la_vaca_se_comio_la_huerta.hoy, vio('ana', 'dolly').hoy, no(hechos.ana_aviso_la_vaca.hoy), no(hizo('ana', arrear_la_vaca).hoy)),
     repetir: 'dia',
     peso: 20,
     hablan: ['marilla'],

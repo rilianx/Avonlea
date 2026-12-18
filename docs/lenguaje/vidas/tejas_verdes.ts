@@ -22,9 +22,9 @@
 //   y siguen juntas (Ana acompaña a Diana), si lo quedaron la tarde anterior (una charla). Si una no llega —Diana,
 //   algunas mañanas, va directo—, la otra la espera
 //   hasta casi las ocho y va sola; si Diana cambia de planes en el camino, Ana sigue sola.
-import { aceptaDe, como_esta, noticiasDe, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
+import { aceptaDe, como_esta, individuosDe, noticiasDe, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
-import { acompañar, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
+import { acompañar, llevar_de_la_cuerda, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
 import { dichas } from '../charlas/tejas_verdes.ids'
 
 // ---------------------------------------------------------------- cuándo
@@ -58,19 +58,23 @@ export const cosas = cosasDe({
   gallinas: { titulo: 'gallinas', icono: '🐔' },
   // (la vaca que se escapa: la cerca se va soltando; con tres tablas sueltas, una vaca puede salirse a la huerta)
   tablas_sueltas: { titulo: 'tablas sueltas en la cerca' },
-  vaca_suelta: { titulo: 'una vaca suelta', icono: '🐄', se_nota: true },
   lechugas: { titulo: 'lechugas' },
-  vacas: { titulo: 'vacas', icono: '🐄' },
 }, {
   cocina: { pan: 3, lena: 4, mantequilla: 2, ropa_sucia: 6, biblia: 1, periodico: 1 },
   granero: { lena: 10 },
   gallinero: { gallinas: 8 },
-  corral: { vacas: 3, tablas_sueltas: 1 },
+  corral: { tablas_sueltas: 1 },
   huerta: { lechugas: 12, flores: 3 },
   cuesta_del_huerto: { pan: 6, mantequilla: 3, cuentos: 1, ivanhoe: 1 },
   pieza: { la_dama_de_shalott: 1, ben_hur: 1 },
 })
 const { en, con } = cosas
+// (las vacas, cada una con su nombre: Dolly es la que se escapa —la cerca floja—; las tres, de Matthew)
+export const vacas = individuosDe({
+  dolly: { titulo: 'Dolly', es: 'vaca', icono: '🐄', en: 'corral', su_lugar: 'corral', de: 'matthew' },
+  la_pinta: { titulo: 'la Pinta', es: 'vaca', icono: '🐄', en: 'corral', su_lugar: 'corral', de: 'matthew' },
+  la_negra: { titulo: 'la Negra', es: 'vaca', icono: '🐄', en: 'corral', su_lugar: 'corral', de: 'matthew' },
+})
 // (los gestos: cómo se mueve el cuerpo en cada uno; los verbos los nombran en lo que se ve)
 export const gestos = gestosDe({
   toser: { mueve: 'se lleva la mano a la boca y tose, encogida bajo la frazada', vuelta: 6 },
@@ -145,7 +149,7 @@ export const ir_a_cuidar = receta('ir_a_cuidar', (q: Persona, otra: Persona) => 
 // (lo que se sabe: la vaca suelta, quien la ve; que una de las niñas está resfriada, quien la ve —o, Diana, en la escuela
 // se nota que faltó—. Y se cuenta conversando: Ana le avisa a Matthew)
 export const noticias = noticiasDe({
-  vaca_suelta: { titulo: 'una vaca se escapó a la huerta', si: en('huerta').vaca_suelta.gt(0), ver: 'vaca_suelta' },
+  vaca_suelta: { titulo: 'Dolly se escapó a la huerta', si: vacas.donde('dolly').es('huerta'), ver: 'dolly' },
   ana_resfriada: { titulo: 'Ana está resfriada, en cama', si: como_esta('ana', 'resfriada'), ver: 'ana' },
   diana_resfriada: { titulo: 'Diana está resfriada, en cama', si: como_esta('diana', 'resfriada'), ver: 'diana', en: 'escuela' },
 })
@@ -155,10 +159,10 @@ const hizo_cuidar = (q: 'ana' | 'diana') => q === 'ana' ? o(hizo('marilla', cuid
 export const pasa_solo = procesos(
   // (la vaca que se escapa —la primera misión: nadie obliga a nadie; si nadie hace nada, vuelve sola al atardecer—)
   { hora: 22, titulo: 'la cerca del corral se suelta un poco más', deja: [si(en('corral').tablas_sueltas.lt(4), en('corral').tablas_sueltas.suma(1))] },
-  { hora: 5, titulo: 'una vaca se sale del corral por la cerca floja, de madrugada', se_nota: true, si: y(en('corral').tablas_sueltas.gte(3), en('corral').vacas.gt(0), en('huerta').vaca_suelta.lt(1), no(hechos.la_vaca_se_salio.desde('<', '3d'))), probabilidad: .6,
-    deja: [en('corral').vacas.suma(-1), en('huerta').vaca_suelta.suma(1), hechos.la_vaca_se_salio.deja] },
-  { hora: 16, titulo: 'la vaca suelta se come las lechugas de la huerta', se_nota: true, si: en('huerta').vaca_suelta.gt(0), deja: [en('huerta').lechugas.suma(-6), hechos.la_vaca_se_comio_la_huerta.deja] },
-  { hora: 19.5, titulo: 'la vaca vuelve sola al corral, al atardecer', se_nota: true, si: en('huerta').vaca_suelta.gt(0), deja: [en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1)] },
+  { hora: 5, titulo: 'una vaca se sale del corral por la cerca floja, de madrugada', se_nota: true, si: y(en('corral').tablas_sueltas.gte(3), vacas.donde('dolly').es('corral'), no(hechos.la_vaca_se_salio.desde('<', '3d'))), probabilidad: .6,
+    deja: [vacas.donde('dolly').vale('huerta'), hechos.la_vaca_se_salio.deja] },
+  { hora: 16, titulo: 'la vaca suelta se come las lechugas de la huerta', se_nota: true, si: vacas.donde('dolly').es('huerta'), deja: [en('huerta').lechugas.suma(-6), hechos.la_vaca_se_comio_la_huerta.deja] },
+  { hora: 19.5, titulo: 'la vaca vuelve sola al corral, al atardecer', se_nota: true, si: vacas.donde('dolly').es('huerta'), deja: [vacas.donde('dolly').vale('corral')] },
   { hora: 6, titulo: 'florecen las flores del borde de la huerta', si: en('huerta').flores.lt(3), deja: [en('huerta').flores.suma(1)] },
   { hora: 5, titulo: 'se marchitan las flores del florero', si: en('cocina').flores.gt(0), deja: [en('cocina').flores.vale(0)] },
   // (a veces una de las niñas amanece resfriada —no más de una vez cada dos semanas—; se mejora a los dos días, o al
@@ -215,9 +219,9 @@ export const dar_de_comer = primitivo('dar_de_comer', (_q: Persona) => ({ icono:
 export const trabajar_el_campo = primitivo('trabajar_el_campo', (_q: Persona) => ({ icono: '🌾', donde: 'campo', postura: 'caminando', usa: ['horqueta'], dura: '1h' }))
 export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ molesta: 2, se_ve: { donde: 'en el granero, junto al tronco de partir', alrededor: 'troncos sin partir a un lado; la leña partida, apilada contra la pared', empieza: { postura: 'de_pie', mira: 'tronco', mano: 'hacha', gesto: 'poner_un_tronco', seg: 10 }, mientras: { gesto: 'hachazo' }, termina: { mano: null, gesto: 'apilar', seg: 20 } }, icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
   pide: en('granero').lena.lt(15), deja: [en('granero').lena.suma(5)] }))
-// (arrear la vaca suelta de vuelta al corral)
-export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ se_ve: { donde: 'en la huerta, detrás de la vaca suelta', alrededor: 'la vaca suelta, comiendo entre las plantas; a lo lejos, el corral', empieza: { postura: 'caminando', mira: 'vaca', mano: null, gesto: null, seg: 10 }, mientras: { gesto: 'arrear' }, termina: { postura: 'de_pie', mira: 'corral', gesto: null, seg: 10 } }, icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
-  pide: en('huerta').vaca_suelta.gt(0), deja: [si(en('huerta').vaca_suelta.gt(0), en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1))] }))   // (si otro ya la trajo, no hay otra que traer)
+// (traer a Dolly de vuelta al corral: le pone la cuerda donde esté, y la lleva; si otro ya la trajo, nada)
+export const arrear_la_vaca = receta('arrear_la_vaca', (q: Persona) => ({ se_ve: ['{q} va hasta Dolly, en la huerta', 'le pone la cuerda', 'la lleva al corral y la suelta'], icono: '🐄',
+  pide: vacas.donde('dolly').es('huerta'), pasos: { trae: llevar_de_la_cuerda(q, 'dolly', 'corral') } }))
 // (arreglar la cerca: las tablas sueltas, firmes otra vez)
 export const arreglar_cerca = primitivo('arreglar_cerca', (_q: Persona) => ({ se_ve: { donde: 'en el corral, junto a la cerca', alrededor: 'unas tablas sueltas, colgando de la cerca', empieza: { postura: 'de_pie', mira: 'cerca', mano: 'martillo', gesto: 'revisar_tablas', seg: 15 }, mientras: { postura: 'agachada', gesto: 'clavar' }, termina: { postura: 'de_pie', mano: null, gesto: 'empujar_la_tabla', seg: 10 } }, pide: en('corral').tablas_sueltas.gt(0), deja: [en('corral').tablas_sueltas.vale(0)], icono: '🔨', donde: 'corral', junto_a: 'cerca', postura: 'agachada', usa: ['martillo'], dura: '40m' }))
 export const fumar_pipa = primitivo('fumar_pipa', (_q: Persona) => ({ de_conversar: true, icono: '🪈', donde: 'tejas_verdes', junto_a: 'porche', postura: 'sentada', usa: ['pipa'], dura: '30m' }))

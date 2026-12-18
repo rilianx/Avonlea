@@ -9,7 +9,6 @@
 
 // LAS PIEZAS QUE FALTAN: lo general, no una acción en particular. Cada una, cuando esté, deja escribir varias cosas.
 const piezas = {
-  individuos: 'cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas)',
   estaciones: 'las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana)',
 }
 
@@ -19,7 +18,7 @@ const verbos = {
   tomar: { esta: ['tomar'] },
   recoger: { esta: ['tomar', 'recoger_huevos'], nota: 'lo que queda para recoger, cosas en el lugar que repone un proceso (los huevos)' },
   dar: { esta: ['regalar', 'prestar'], nota: 'regalar: la cosa pasa de una a otra (la otra la recibe); si le gusta —gustosDe, le_gusta: las etiquetas de la cosa—, la quiere más; si no, quien regaló se da cuenta' },
-  vender: { falta: ['individuos'], nota: 'vender la vaca: es una vaca en particular, y quien la compra' },
+  vender: { esta: ['vender'], nota: 'un individuo (la Pinta) pasa a ser de otro (dueño), que se lo lleva' },
   cambiar: { arma: 'un primitivo en la tienda, abierta (tiempo.hora), que da una cosa y recibe otra; los precios, contenido' },
   comprar: { arma: 'un primitivo en la tienda, abierta, que suma la cosa y la anota en la libreta (una cosa: lo que se debe)' },
   conversar: { esta: ['charlar'], nota: 'las charlas, y al terminar se cuentan lo que saben (noticiasDe, sabe): Ana le avisa a Matthew de la vaca' },
@@ -59,8 +58,8 @@ const verbos = {
   pedir_permiso: { arma: 'dar_recado(ana, marilla, dar_permiso(…)): Marilla decide con su regla (aceptaDe); dar_permiso deja el permiso como un hecho' },
   cortar_pelo: { arma: 'un primitivo que deja como_esta(ana, \'pelo_corto\') y olvida \'pelo_teñido\'' },
   trepar: { arma: 'un primitivo (el tejado, el desafío)' },
-  guiar: { falta: ['individuos'], nota: 'llevar una vaca de la cuerda' },
-  soltar: { falta: ['individuos'], nota: 'dejar la vaca en el corral o el potrero' },
+  guiar: { esta: ['guiar', 'llevar_de_la_cuerda'], nota: 'la vaca, de la cuerda: va con quien la lleva' },
+  soltar: { esta: ['soltar_la_cuerda'], nota: 'la deja donde está: el corral' },
   // (las que salen de las recetas de las cosas: hace)
   coser: { esta: ['coser'], nota: 'que haga un vestido con un corte de tela: deja con(q).vestido +1 (contenido)' },
   batir: { esta: ['batir_mantequilla'] },
@@ -78,8 +77,8 @@ const metas = {
   intercede: { arma: 'un hecho que deja la charla de interceder' },
   rel_min: { esta: ["quiere(a, b).gte(n)"] },
   estar_en: { esta: ['mundo(q).lugar.es(l)', 'quedarse'] },
-  vaca_en: { falta: ['individuos'] },
-  vaca_vendida: { falta: ['individuos'] },
+  vaca_en: { esta: ['guiar'], nota: 'donde(dolly)' },
+  vaca_vendida: { esta: ['vender'], nota: 'dueño(dolly)' },
   conoce: { esta: ['charlar'], nota: 'sabe(q, noticia)' },
   paseo: { esta: ['acompañar', 'pasear'] },
   quehaceres: { esta: ["hizo(q, lavar_platos)"] },
@@ -124,8 +123,8 @@ const favores = {
   quehaceres: { esta: ['dar_recado', 'barrer'], nota: 'Marilla se lo pide a Ana; si Ana está leyendo, no quiere, y Marilla barre ella' },
   llevar: { esta: ['dar_recado', 'llevar'] },
   traer: { esta: ['dar_recado', 'recoger_huevos', 'entrar_lena'] },
-  vender_vaca: { falta: ['individuos'] },
-  encerrar_vaca: { falta: ['individuos'] },
+  vender_vaca: { esta: ['vender'] },
+  encerrar_vaca: { esta: ['llevar_de_la_cuerda'] },
   interceder: { arma: 'dar_recado(q, a, lo que pide para otro): a decide con su regla (aceptaDe), que puede mirar cuánto quiere a quien pide' },
 }
 
@@ -134,7 +133,7 @@ const estado = {
   t: { esta: ['tiempo (día, hora, semana)'] },
   pos: { esta: ['mundo(q).lugar'], nota: '«p:quien» del planificador —afuera, donde está alguien— es mundo(otro).lugar' },
   invs: { esta: ['cosas: con(q)'] },
-  cows: { falta: ['individuos'] },
+  cows: { esta: ['guiar'] },
   rel: { esta: ['quiere(a, b)'] },
   ofensa: { esta: ['ofendida_con(a, b)'], nota: 'entre(a, b, que): un hecho entre dos; ofender lo deja, perdonar lo borra; motivo(…): por qué' },
   know: { esta: ['charlar'] },

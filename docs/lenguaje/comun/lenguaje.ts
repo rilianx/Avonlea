@@ -44,7 +44,7 @@ export class Campo<V extends Valor> {
   // (el valor puede ser otro lugar del estado: mundo('ana').lugar.es(medio('calesa').lugar), Ana donde está la calesa)
   es(valor: V | Campo<V>): Cond { return { c: 'cmp', camino: this.camino, op: '=', valor: valor instanceof Campo ? { ref: valor.camino } as never : valor } }
   no_es(valor: V | Campo<V>): Cond { return { c: 'cmp', camino: this.camino, op: '!=', valor: valor instanceof Campo ? { ref: valor.camino } as never : valor } }
-  vale(valor: V): Efecto { return { e: 'deja', camino: this.camino, valor } }
+  vale(valor: V | Campo<V>): Efecto { return { e: 'deja', camino: this.camino, valor: valor instanceof Campo ? { ref: valor.camino } as never : valor } }
 }
 // una escala: además, se compara en su orden (los valores fuera de la escala no se comparan)
 export class Escala<V extends string, O extends string = never> extends Campo<V | O> {
@@ -411,6 +411,13 @@ export const entre = (a: Persona, b: Persona, que: string): Hecho => {
 }
 // cómo está alguien, cuando no es un número: resfriada, castigada, con el pelo teñido. Se deja, se pregunta (hoy, desde
 // cuándo) y se olvida —se mejora—, como cualquier hecho: como_esta('ana', 'resfriada').deja
+// LOS INDIVIDUOS: cosas con nombre propio, que se siguen de una en una —la vaca Dolly—, no cantidades. Cada uno está en
+// un lugar, o con alguien (que lo lleva de la cuerda: va con ella); tiene dueño (de). Si tiene su lugar (su_lugar: el
+// corral) y está en otro, se nota (vio): una vaca suelta en la huerta
+export type DefIndividuo = { readonly titulo: string; readonly es: string; readonly icono?: string; readonly en: string; readonly su_lugar?: string; readonly de?: string }
+export const donde = (id: string) => new Campo<string>(['donde', id])
+export const dueño = (id: string) => new Campo<string>(['dueño', id])
+export const individuosDe = <const I extends { readonly [id: string]: DefIndividuo }>(i: I) => ({ _individuos: i, donde: (id: keyof I & string) => donde(id), dueño: (id: keyof I & string) => dueño(id) })
 // LO QUE SE SABE: noticias de lo que pasa ahora —una vaca suelta, que Ana está resfriada—. Cada una dice cuándo es
 // cierta (si) y cómo se entera alguien: viendo la cosa (ver: una cosa que se nota, donde está), viendo a la persona
 // (ver: una persona), o estando ahí (en: un lugar —en la escuela se sabe quién faltó—). Y corre: al terminar una
