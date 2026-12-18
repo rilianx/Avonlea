@@ -17,18 +17,20 @@ const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], 
 const QUIENES = Object.keys(D.vidas.tejas_verdes);
 
 // (cómo se dice cada cosa: una persona, un lugar —un cuadrante, con su zona—, una cosa, una hora)
-const hhmm = m => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
+const hhmm = m => { const s = Math.round((m % 1) * 60) % 60; return `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}${s ? ':' + String(s).padStart(2, '0') : ''}`; };
+const hhmm0 = m => hhmm(Math.floor(m));
 const nom = q => D.personas[q] || q;
 const zona = l => G.lugares[l]?.zona || G.lugares[l]?.vista || l;
 const lugar = l => { if (l == null) return '—'; const x = G.lugares[l]; return x?.celda ? `${W.nombre(l)} (cuadrante ${x.celda.join(',')})` : W.nombre(l); };
 const cosa = (x, n) => (D.cosas?.tipos?.[x]?.titulo || x).replace(/^(los|las|la|el|un|una) /, '');
+const verCuadro = c => [c.postura?.replace('_', ' '), c.mira ? 'mira: ' + mostrar(c.mira) : 'no mira nada en particular', c.mano ? 'en la mano: ' + cosa(c.mano) : c.gesto ? 'nada en la mano (las manos, en el gesto)' : 'las manos libres', c.gesto ? 'gesto: ' + c.gesto : 'sin gesto'].filter(Boolean).join(' · ');
 const mostrar = v => (typeof v === 'object' && v ? '(una condición)' : D.personas[v] || D.lugares[v]?.nombre || (D.cosas?.tipos?.[v]?.titulo) || String(v));
 const sePuede = (txt, ll) => { const ps = D.verbos[ll.verbo].params || []; return txt.replace(/\{(\w+)\}/g, (_, p) => { const i = ps.indexOf(p); return i >= 0 && ll.args[i] !== undefined ? mostrar(ll.args[i]) : '—'; }); };
 
 // ---------------------------------------------------------------- vivir, minuto a minuto, y anotar
 const abiertos = {}, hechos = {}, cosasAntes = JSON.stringify(W.E.cosas);
 let antesC = JSON.parse(cosasAntes), regVisto = 0;
-const estado = q => { const p = W.E.personas[q] || {}; return { pasos: p.viaje?.pasos, i: p.viaje?.i || 0, lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, que: p.ocupado?.que || null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie' }; };
+const estado = q => { const p = W.E.personas[q] || {}; return { pasos: p.viaje?.pasos, i: p.viaje?.i || 0, lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, que: p.ocupado?.que || null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie', cuadro: W.E.personas[q] ? JSON.stringify(W.cuadro(q)) : null }; };
 const antes = Object.fromEntries(QUIENES.map(q => [q, estado(q)]));
 const fin = (DESDE - 1 + DIAS) * 1440;
 // (cada 6 segundos de juego: un paso de cuadrante dura menos de un minuto, y así el orden de lo que pasa es el real)
@@ -46,7 +48,8 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
     const ev = [];
     for (const l of pasados(q, antes[q], e)) ev.push(`${nom(q)} está en ${lugar(l)}`);
     if (e.viaje && e.viaje !== antes[q].viaje) ev.push(`${nom(q)} sale hacia ${lugar(e.viaje)}`);
-    if (e.que !== antes[q].que && e.que) ev.push(`${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}`);
+    if (e.que !== antes[q].que && e.que) ev.push(`${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura && !W.E.personas[q]?.ocupado?.cuadros ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}`);
+    if (e.cuadro && e.cuadro !== antes[q].cuadro) { const c = JSON.parse(e.cuadro); ev.push(`${nom(q)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`); }
     if (e.sigue !== antes[q].sigue) ev.push(e.sigue === 'nadie' ? `${nom(q)} deja de seguir a ${nom(antes[q].sigue)}` : `${nom(q)} sigue a ${nom(e.sigue)}`);
     pila.forEach((ll, i) => {
       if (!D.verbos[ll.verbo]?.se_ve) return;
@@ -95,6 +98,27 @@ function anotar(A, m, e, ev, cambios, lineas, q){
       for (const r of lineas) if ((r.tipo === 'linea' && (r.q === q || A.otros.includes(r.q))) || (r.tipo !== 'linea' && (r.t.includes(nom(q))))) A.ev.push(`${hhmm(m)} ${r.tipo === 'linea' ? nom(r.q) + ': «' + r.t + '»' : r.t}`);
 }
 
+// (una Vista —los cuadros de lo que se ve—, dicha para el juez: cada cuadro con lo que hereda, y las cosas del final)
+function verVista(d, ll){
+  const V = d.se_ve, arg = x => (typeof x === 'string' ? sePuede(x, ll) : x), sin = ({ seg, ...c }) => c;
+  const c0 = { postura: d.postura || 'de_pie', mira: d.junto_a || null, mano: null, gesto: null, ...sin(V.empieza || {}) }, c1 = { ...c0, ...sin(V.mientras || {}) }, c2 = { ...c1, ...sin(V.termina || {}) };
+  const fmt = c => verCuadro({ ...c, mira: arg(c.mira), mano: arg(c.mano) });
+  const L = [];
+  if (V.donde) L.push(`- dónde: ${sePuede(V.donde, ll)}`);
+  if (V.alrededor) L.push(`- alrededor: ${sePuede(V.alrededor, ll)}`);
+  if (d.dura) L.push(`- dura: ${d.dura.replace(/m$/, ' min').replace(/h$/, ' h')} en total (si lo retoma, lo que le faltaba)`);
+  if (V.empieza) L.push(`- al empezar (los primeros ${V.empieza.seg || 0} s): ${fmt(c0)}`);
+  L.push(`- mientras (el resto): ${fmt(c1)}`);
+  if (V.termina) L.push(`- al terminar (los últimos ${V.termina.seg || 0} s): ${fmt(c2)}`);
+  const cs = (d.deja || []).filter(e => e.e === 'suma' && e.camino?.[0] === 'cosas').map(e => `${e.n > 0 ? '+' : ''}${e.n} ${cosa(e.camino[2])} ${typeof e.camino[1] === 'object' ? 'con ' + mostrar(ll.args[e.camino[1].param]) : 'en ' + mostrar(e.camino[1])}`);
+  if (cs.length) L.push(`- las cosas, justo al terminar: ${cs.join(', ')}`);
+  const vis = (d.deja || []).filter(e => e.e === 'suma' && e.n > 0 && typeof e.camino?.[1] === 'object' && D.cosas?.tipos?.[e.camino[2]]?.en_la_mano).map(e => cosa(e.camino[2]));
+  if (vis.length) L.push(`- después, al irse: camina con ${vis.join(' y ')} en la mano (se llevan a la vista)`);
+  const gs = [...new Set([c0.gesto, c1.gesto, c2.gesto].filter(Boolean))];
+  for (const g of gs) { const x = D.gestos?.[g]; L.push(x ? `- el gesto «${g}»: ${x.mueve} (${x.una_vez ? 'una vez, ' + x.vuelta + ' s' : 'se repite, una vuelta cada ' + x.vuelta + ' s, todo el cuadro'})` : `- el gesto «${g}»: (sin definir)`); }
+  return L;
+}
+
 // ---------------------------------------------------------------- el informe: por verbo, unos episodios
 const L = ['# Los relatos: lo que debería verse, y lo que pasó', '',
   `> Generado por \`node tools/mundo/relatos.js\` (${DIAS} días de Tejas Verdes desde el ${DESDE}, semilla ${SEMILLA}). Para cada verbo con «se_ve», hasta ${POR} episodios`,
@@ -107,7 +131,7 @@ for (const [v, d] of Object.entries(D.verbos)) {
   L.push(`## ${v}`, '');
   for (const A of elegidos) {
     L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}`, '',
-      'Debería verse:', ...d.se_ve.map((p, i) => `${i + 1}. ${sePuede(p, A.ll)}`), '',
+      'Debería verse:', ...(Array.isArray(d.se_ve) ? d.se_ve.map((p, i) => `${i + 1}. ${sePuede(p, A.ll)}`) : verVista(d, A.ll)), '',
       'Lo que pasó:', ...A.ev.slice(0, 90).map(x => '- ' + x), ...(A.ev.length > 90 ? [`- … (${A.ev.length - 90} más)`] : []), '');
   }
 }

@@ -22,6 +22,16 @@
     const inv = Object.fromEntries(Object.entries(G.alias).map(([l, w]) => [w, l]));
     const vista = q => { const l = (W.E.personas[q] || W.E.medios[q])?.lugar; return l == null ? null : D.lugares[l] ? l : D.lugares[inv[l]] ? inv[l] : G.lugares[l]?.vista ?? l; };
     const juntos = (a, b) => W.juntos(a, b, dentro);   // (afuera, en el tablero de Tejas Verdes: el mismo cuadrante)
+    // (los cuadros de una acción que dice cómo se ve —empieza, mientras, termina—: cada uno hereda lo que no dice; con su
+    // hora, desde ahora hasta que termina. '{param}' en mira o mano: el valor de ese parámetro —a quién mira—)
+    function cuadros(acc){
+      const d = D.verbos[acc.verbo], V = d?.se_ve; if (!V || Array.isArray(V) || !acc.dura) return undefined;
+      const t0 = api.ahora(), t1 = t0 + acc.dura, arg = x => (typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (_, p) => acc.args[d.params.indexOf(p)] ?? p) : x);
+      const sin = ({ seg, ...c }) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, arg(v)]));
+      let e = Math.min((V.empieza?.seg || 0) / 60, acc.dura / 3), f = Math.min((V.termina?.seg || 0) / 60, acc.dura / 3);
+      const c0 = { postura: acc.postura || 'de_pie', mira: acc.junto_a || null, mano: null, gesto: null, ...sin(V.empieza || {}) }, c1 = { ...c0, ...sin(V.mientras || {}) }, c2 = { ...c1, ...sin(V.termina || {}) };
+      return [{ cual: 'empieza', desde: t0, hasta: t0 + e, ...c0 }, { cual: 'mientras', desde: t0 + e, hasta: t1 - f, ...c1 }, { cual: 'termina', desde: t1 - f, hasta: t1, ...c2 }].filter(c => c.hasta > c.desde);
+    }
     // el mundo le dice al motor cómo está: dónde está cada uno (si se movió, llega: es un momento; si el motor no sabía
     // dónde estaba, no), en qué va, a quién sigue, si la calesa está enganchada
     function contar(){
@@ -53,19 +63,20 @@
         return i <= j ? r.slice(i + 1, j + 1) : r.slice(j, i).reverse();
       },
       funciones: { ve: y(juntos), oye: y(juntos), de_camino: y(q => !!(W.E.personas[q] || W.E.medios[q])?.viaje), sola: y(p => Object.keys(D.personas).every(q => q === p || !juntos(p, q))) },
-      empezar(acc){
+      empezar(acc){   // (los cuadros de lo que se ve —se_ve, una Vista—: con su hora, para dibujarlos y contarlos)
         iniciar(); W.avanzarHasta(api.ahora());
         if (acc.mapa) {   // (la gente del pueblo aparece: sale ahora y llega ya)
           acc.de = vista(acc.quien); acc.deW = W.persona(acc.quien).lugar; acc.aW = W.lugarId(acc.a); acc.sale = api.ahora();
           { const o = acc.hacia && (W.E.personas[acc.hacia] || W.E.medios[acc.hacia]), l = o && !o.viaje && o.lugar; if (l && G.lugares[l]?.celda && G.lugares[l].vista === acc.a) acc.aW = l; }   // (adonde está alguien, en el tablero: a su cuadrante, no al de su zona)
           acc.fin = W.ir(acc.quien, acc.aW, acc.ya || G.del_pueblo.includes(acc.quien) ? { minutos: 0 } : {});   // (lo dicho en una escena —correr al mar— es ya, como en el juego, para el motor) acc.como = W.persona(acc.quien).viaje?.como || 'pie';
+          { const v = W.persona(acc.quien).viaje, x = Object.entries(W.E.cosas[acc.quien] || {}).find(([c, n]) => n > 0 && D.cosas?.tipos?.[c]?.en_la_mano); if (v && x) v.mano = x[0]; }   // (lo que lleva a la vista: se ve en la mano mientras camina)
           MundoMinimo.viajes[acc.quien] = acc;
         } else {
           acc.fin = api.ahora() + (acc.ya ? 0 : acc.decir ? 1 : acc.dura || 0);
           // (junto a un mueble que tiene su cuadrante —la cerca del corral—: unos pasos, hasta ahí)
           { const c = acc.junto_a && acc.donde && G.tablero?.muebles[acc.donde + '.' + acc.junto_a], p = W.E.personas[acc.quien];
             if (c && p && p.lugar !== c && G.lugares[p.lugar]?.zona === G.lugares[c].zona && !acc.ya) W.poner(acc.quien, c); }
-          if (acc.verbo && acc.dura && !acc.ya && W.E.personas[acc.quien]) W.ocupar(acc.quien, (D.verbos[acc.verbo]?.deja || []).some(e => e.e === 'mueve') ? `${acc.verbo} ${acc.args[1]}` : acc.verbo, acc.dura, { junto_a: acc.junto_a, postura: acc.postura, usa: acc.usa });   // (tomar leña: qué cosa)   // (lo que hace, para mirarlo: la lupa)
+          if (acc.verbo && acc.dura && !acc.ya && W.E.personas[acc.quien]) W.ocupar(acc.quien, (D.verbos[acc.verbo]?.deja || []).some(e => e.e === 'mueve') ? `${acc.verbo} ${acc.args[1]}` : acc.verbo, acc.dura, { junto_a: acc.junto_a, postura: acc.postura, usa: acc.usa, cuadros: cuadros(acc) });   // (tomar leña: qué cosa)   // (lo que hace, para mirarlo: la lupa)
         }
         if (acc.nombrar) acc.nombre = D.nombrables[acc.nombrar].libro;
       },

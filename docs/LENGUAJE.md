@@ -323,6 +323,11 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
     Un sitio puede ser donde está alguien ahora (`hay(mundo(q).lugar, 'huevos')`): se mira al usarlo.
     Un primitivo que dura puede pedir algo **mientras** dura (`mientras: ve(q, otra)` en jugar_con): si deja de
     cumplirse, se corta (y guarda lo que faltaba, como cualquier corte).
+- **Lo que se ve, para animarlo** (`se_ve` como `Vista`, por ahora en ordeñar): una acción atómica dice dónde, qué hay
+  alrededor y tres cuadros —al empezar, mientras, al terminar— con postura, hacia dónde mira, qué tiene en la mano y el
+  gesto; lo que un cuadro no dice lo hereda. Los gestos se definen una vez (`gestosDe`: qué se mueve y cuánto dura una
+  vuelta) y los nombran los verbos. Las cosas `en_la_mano` (los baldes de leche) se ven en la mano al caminar. El mundo
+  guarda los cuadros con su hora (`cuadro`), y los relatos los cuentan al segundo: se valida solo con la traza.
 - **Aceptar un pedido**: quien recibe un pedido —un recado (`dar_recado`) o un acto con pedido— decide si lo hace,
   cada uno a su manera (`aceptaDe`, en las vidas): una condición sobre quién lo pide y cuánto le molesta lo pedido
   (`molesta`, en el verbo, de 0 a 5), que puede mirar cuánto lo quiere (`quiere`), si le manda (`mandaDe`,

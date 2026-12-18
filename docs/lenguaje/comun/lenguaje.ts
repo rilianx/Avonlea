@@ -166,7 +166,19 @@ export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efec
   readonly se_ve?: SeVe }
 // LO QUE SE VE: cómo debería verse, paso a paso y breve, lo que hace un verbo ({parámetro}: su valor). Lo revisa
 // tools/mundo/relatos.js: cuenta lo que pasó de verdad en el mundo, y un juez compara las dos cosas
-export type SeVe = readonly string[]
+export type SeVe = readonly string[] | Vista
+// LO QUE SE VE de una acción atómica, para animarla: tres cuadros —al empezar, mientras, al terminar— con la postura,
+// hacia dónde mira (un mueble del lugar, o alguien: '{otra}'), qué tiene en la mano (una cosa; null: nada) y el gesto
+// que repite mientras (un ciclo de animación: 'ordeñar', las manos arriba y abajo; null: quieta). Lo que un cuadro no
+// dice lo hereda del anterior; el primero, de la acción (su postura; mira su mueble, junto_a). «empieza» y «termina»
+// duran unos segundos (seg); «mientras», el resto. Las cosas que aparecen o se van son las del verbo (deja), al final.
+// El mundo guarda los cuadros con su hora (mundo.cuadro) y los relatos los cuentan: así se valida solo con la traza.
+export type Cuadro = { readonly postura?: Postura; readonly mira?: string | null; readonly mano?: string | null; readonly gesto?: string | null; readonly seg?: number }
+export type Vista = { readonly donde?: string; readonly alrededor?: string; readonly empieza?: Cuadro; readonly mientras: Cuadro; readonly termina?: Cuadro }
+// LOS GESTOS: cada movimiento se define una vez —qué se mueve, cómo, y cuánto dura una vuelta— y lo usan los verbos por su
+// nombre (gesto: 'ordeñar'). Uno «una_vez» se hace una sola vez (tomar algo); si no, se repite mientras dure el cuadro
+export type DefGesto = { readonly mueve: string; readonly vuelta: number; readonly una_vez?: true }   // (vuelta: segundos)
+export const gestosDe = (g: { readonly [gesto: string]: DefGesto }) => ({ _gestos: g })
 // (las operaciones del motor: lo que un primitivo hace que no es durar ni cambiar el estado —esperar algo; hacer lo
 // que está en una lista, un recado; decirse una charla entre varios—. Lo demás se escribe con efectos y recetas)
 export type Operacion = 'esperar' | 'hacer_recado' | 'charlar'
@@ -222,7 +234,7 @@ export const tiene_recado = (quien: Persona, v: { readonly verbo: string }): Con
 // LAS COSAS: cada una está en algún lado —en un lugar (la leña, en el granero) o con alguien (el libro, con Ana)—, y
 // hay tantas. Se declaran los tipos y dónde hay al empezar; se preguntan y se cambian como números, donde están:
 // en('granero').lena.gt(0), con('ana').libro.suma(-1). Nunca bajan de cero. Se mueven con tomar y poner (y llevar).
-export type DefCosa = { readonly titulo: string; readonly icono?: string; readonly es?: string; readonly se_nota?: true }   // (se_nota: quien está donde está, la ve —vio—: una vaca suelta)
+export type DefCosa = { readonly titulo: string; readonly icono?: string; readonly es?: string; readonly se_nota?: true; readonly en_la_mano?: true }   // (en_la_mano: quien la lleva, la lleva a la vista —un balde de leche—, y así se dibuja cuando camina)   // (se_nota: quien está donde está, la ve —vio—: una vaca suelta)
 // LO QUE ALGUIEN VIO (una cosa que se nota, donde estaba), o supo por otro (<<deja(vio('matthew', 'vaca_suelta'))>>):
 // vio('ana', 'vaca_suelta').hoy; vio(…).desde('<', '1h')
 export const vio = (quien: Persona, cosa: string): Hecho => {

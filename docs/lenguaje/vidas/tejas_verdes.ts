@@ -22,7 +22,7 @@
 //   y siguen juntas (Ana acompaña a Diana), si lo quedaron la tarde anterior (una charla). Si una no llega —Diana,
 //   algunas mañanas, va directo—, la otra la espera
 //   hasta casi las ocho y va sola; si Diana cambia de planes en el camino, Ana sigue sola.
-import { aceptaDe, cosasDe, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
+import { aceptaDe, cosasDe, gestosDe, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
 import { acompañar, dar_recado, esperar, hacer_recado, ir_a, ir_a_hablar_con, llevar, poner, quedarse } from '../comun/verbos'
 import { dichas } from '../charlas/tejas_verdes.ids'
@@ -39,7 +39,7 @@ const manana = tiempo.hora.entre(6, 12), tarde = tiempo.hora.entre(13, 18), atar
 export const cosas = cosasDe({
   pan: { titulo: 'hogazas de pan' },
   lena: { titulo: 'leños' },
-  leche: { titulo: 'baldes de leche' },
+  leche: { titulo: 'baldes de leche', en_la_mano: true },
   mantequilla: { titulo: 'panes de mantequilla' },
   huevos: { titulo: 'huevos' },
   platos_sucios: { titulo: 'platos sucios' },
@@ -66,6 +66,12 @@ export const cosas = cosasDe({
   ana: { la_dama_de_shalott: 1, ben_hur: 1 }, diana: { cuentos: 1 }, marilla: { biblia: 1 }, matthew: { periodico: 1 },
 })
 const { en, con } = cosas
+// (los gestos: cómo se mueve el cuerpo en cada uno; los verbos los nombran en lo que se ve)
+export const gestos = gestosDe({
+  descolgar: { mueve: 'estira un brazo hacia el clavo, toma lo que cuelga, y lo baja a la altura de la cintura', vuelta: 3, una_vez: true },
+  ordeñar: { mueve: 'agachada en un banquito junto a la vaca, las dos manos alternadas, arriba y abajo; el balde entre los pies se va llenando; cuando uno se llena, lo deja al lado y sigue con el otro', vuelta: 2 },
+  levantarse_con_carga: { mueve: 'se endereza despacio con lo que lleva, una cosa en cada mano, los brazos estirados por el peso', vuelta: 3, una_vez: true },
+})
 export const muebles = mueblesDe({
   cocina: { estufa: 1, fregadero: 1, mesa: 4, ventana: 2, mantequera: 1 },
   pieza: { cama: 1, ventana: 1 }, pieza_marilla: { cama: 1 }, pieza_matthew: { cama: 1 },
@@ -138,7 +144,11 @@ export const pasear = primitivo('pasear', (_q: Persona, l: Lugar) => ({ icono: '
 export const regar = primitivo('regar', (_q: Persona) => ({ icono: '🌱', donde: 'huerta', postura: 'caminando', usa: ['regadera'], dura: '15m' }))
 // el campo y los animales
 // (ordeñar: la leche queda con quien ordeña, en el balde, hasta que la lleva a la cocina)
-export const ordeñar = primitivo('ordeñar', (q: Persona) => ({ se_ve: ['{q} va al corral, junto a las vacas', 'se agacha a ordeñar', 'al terminar lleva leche'], icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['balde'], dura: '25m', deja: [con(q).leche.suma(2)] }))
+export const ordeñar = primitivo('ordeñar', (q: Persona) => ({ se_ve: { donde: 'en el corral, junto a las vacas',
+    alrededor: 'las vacas, quietas, comiendo del pesebre; los dos baldes vacíos cuelgan de un clavo de la cerca',
+    empieza: { postura: 'de_pie', mira: 'vacas', mano: 'dos baldes vacíos', gesto: 'descolgar', seg: 20 },
+    mientras: { postura: 'agachada', mano: null, gesto: 'ordeñar' },
+    termina: { postura: 'de_pie', mano: 'leche', gesto: 'levantarse_con_carga', seg: 20 } }, icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['balde'], dura: '25m', deja: [con(q).leche.suma(2)] }))
 export const dar_de_comer = primitivo('dar_de_comer', (_q: Persona) => ({ icono: '🌾', donde: 'corral', postura: 'caminando', usa: ['heno'], dura: '15m' }))
 export const trabajar_el_campo = primitivo('trabajar_el_campo', (_q: Persona) => ({ icono: '🌾', donde: 'campo', postura: 'caminando', usa: ['horqueta'], dura: '1h' }))
 export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ molesta: 2, se_ve: ['{q} va al granero, de pie junto al tronco', 'parte leña', 'al terminar hay más leña en el granero'], icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',

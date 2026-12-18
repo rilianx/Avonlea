@@ -36,7 +36,8 @@
     "titulo": "leños"
    },
    "leche": {
-    "titulo": "baldes de leche"
+    "titulo": "baldes de leche",
+    "en_la_mano": true
    },
    "mantequilla": {
     "titulo": "panes de mantequilla"
@@ -549,6 +550,22 @@
  "manda": {
   "tejas_verdes": {
    "marilla>ana": true
+  }
+ },
+ "gestos": {
+  "descolgar": {
+   "mueve": "estira un brazo hacia el clavo, toma lo que cuelga, y lo baja a la altura de la cintura",
+   "vuelta": 3,
+   "una_vez": true
+  },
+  "ordeñar": {
+   "mueve": "agachada en un banquito junto a la vaca, las dos manos alternadas, arriba y abajo; el balde entre los pies se va llenando; cuando uno se llena, lo deja al lado y sigue con el otro",
+   "vuelta": 2
+  },
+  "levantarse_con_carga": {
+   "mueve": "se endereza despacio con lo que lleva, una cosa en cada mano, los brazos estirados por el peso",
+   "vuelta": 3,
+   "una_vez": true
   }
  },
  "charlas": {
@@ -4076,11 +4093,28 @@
    "params": [
     "q"
    ],
-   "se_ve": [
-    "{q} va al corral, junto a las vacas",
-    "se agacha a ordeñar",
-    "al terminar lleva leche"
-   ],
+   "se_ve": {
+    "donde": "en el corral, junto a las vacas",
+    "alrededor": "las vacas, quietas, comiendo del pesebre; los dos baldes vacíos cuelgan de un clavo de la cerca",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": "vacas",
+     "mano": "dos baldes vacíos",
+     "gesto": "descolgar",
+     "seg": 20
+    },
+    "mientras": {
+     "postura": "agachada",
+     "mano": null,
+     "gesto": "ordeñar"
+    },
+    "termina": {
+     "postura": "de_pie",
+     "mano": "leche",
+     "gesto": "levantarse_con_carga",
+     "seg": 20
+    }
+   },
    "icono": "🥛",
    "donde": "corral",
    "junto_a": "vacas",
