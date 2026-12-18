@@ -154,7 +154,7 @@ export type Postura = 'de_pie' | 'sentada' | 'acostada' | 'agachada' | 'caminand
 // (las cosas: «empieza» se hace al empezar —un leño a la estufa—, «deja» al terminar, «si_se_deja» si lo cortan a medias.
 // «junto_a»: un mueble de ese lugar (mueblesDe): si ya está lleno —el fregadero es de a uno—, no se puede. «usa»: si es
 // una cosa declarada (cosasDe), tiene que haber una a mano —la lleva, o está ahí—; si no, es solo para el dibujo)
-export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efecto[]; readonly dura?: Duracion; readonly cuesta?: number; readonly opcion?: string
+export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efecto[]; readonly dura?: Duracion; readonly cuesta?: number; readonly molesta?: number; readonly opcion?: string
   readonly donde?: Lugar; readonly junto_a?: string; readonly postura?: Postura; readonly usa?: readonly string[]; readonly icono?: string
   readonly empieza?: readonly Efecto[]; readonly si_se_deja?: readonly Efecto[]; readonly opera?: Operacion
   // (callado: haciendo esto no se le habla —dormir, rezar—; de_conversar: mientras se hace, si hay otro, se conversa —comer, coser—)
@@ -178,6 +178,7 @@ export const primitivo = <A extends unknown[]>(nombre: string, def: (...a: A) =>
 // («cuesta»: lo que le suma a un plan, para el A*; si no, lo que dura)
 export type DefReceta<P extends Record<string, Paso>> = {
   readonly cuesta?: number
+  readonly molesta?: number   // (cuánto molesta hacerlo porque otro lo pide, de 0 a 5: aceptaDe)
   readonly se_ve?: SeVe
   readonly icono?: string   // (para dibujarlo mientras se hace: ⛪)
   readonly pide?: Cond
@@ -379,6 +380,21 @@ export const otro = rol('otro')
 // quiere('marilla', 'ana').suma(1), quiere('ana', 'matthew').gte(4). Lo que hay al empezar: quiereDe, en las vidas
 export const quiere = (a: Persona, b: Persona) => new Numero(['cariño', a, b])
 export const quiereDe = <const Q extends { readonly [par: string]: number }>(q: Q) => ({ _quiere: q })   // ({ 'ana>matthew': 4 })
+// ACEPTAR: quien recibe un pedido —un recado (dar_recado) o un acto con pedido— decide si lo hace. Cada uno a su manera
+// —cómo es—: una condición sobre quién lo pide y cuánto le molesta lo pedido («molesta», en el verbo: de 0 a 5), que
+// puede mirar cuánto lo quiere, si le manda y qué está haciendo:
+//   aceptaDe({ matthew: (de, molesta) => o(le_manda(de, 'matthew'), quiere('matthew', de).gte(molesta)) })
+// Quien no tiene regla, acepta (y Ana, en un acto con pedido, la decide la jugadora). Si no acepta, quien pidió se
+// entera: no_quiso('ana', 'marilla').hoy
+export const aceptaDe = (r: { readonly [quien: string]: (de: Persona, molesta: number) => Cond | true }) =>
+  ({ _acepta: Object.fromEntries(Object.entries(r).map(([k, f]) => [k, f({ param: 0 } as never, { param: 1 } as never)])) })
+// quién manda a quién —en la casa, Marilla—: mandaDe({ 'marilla>ana': true }); se pregunta con le_manda('marilla', 'ana')
+export const mandaDe = (m: { readonly [par: string]: true }) => ({ _manda: m })
+export const le_manda = (de: Persona, a: Persona): Cond => ({ c: 'cmp', camino: ['manda', de, a], op: '=', valor: 1 })
+export const no_quiso = (quien: Persona, de: Persona): Hecho => {
+  const camino = ['no_quiso', quien, de]
+  return { c: 'existe', camino, id: 'no_quiso', hoy: { c: 'existe', camino, ventana: 'hoy' }, desde: (op, valor) => ({ c: 'desde', camino: ['no_quiso_t', quien, de], op, valor, min: true }), deja: { e: 'deja', camino }, olvida: { e: 'olvida', camino } }
+}
 // una voz: el patrón de llamada («_» vale cualquiera), el paso de la receta si es la voz de un paso, y las condiciones
 // de sus variantes (true: sin condición)
 export const _ = { comodin: true } as never

@@ -323,6 +323,12 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
     Un sitio puede ser donde está alguien ahora (`hay(mundo(q).lugar, 'huevos')`): se mira al usarlo.
     Un primitivo que dura puede pedir algo **mientras** dura (`mientras: ve(q, otra)` en jugar_con): si deja de
     cumplirse, se corta (y guarda lo que faltaba, como cualquier corte).
+- **Aceptar un pedido**: quien recibe un pedido —un recado (`dar_recado`) o un acto con pedido— decide si lo hace,
+  cada uno a su manera (`aceptaDe`, en las vidas): una condición sobre quién lo pide y cuánto le molesta lo pedido
+  (`molesta`, en el verbo, de 0 a 5), que puede mirar cuánto lo quiere (`quiere`), si le manda (`mandaDe`,
+  `le_manda`) y qué está haciendo (`esta_haciendo`). En Tejas Verdes, Ana le hace caso a Marilla salvo cuando está
+  metida en un libro. Quien no tiene regla, acepta; en un acto con pedido, lo de Ana lo decide la jugadora. Si no
+  acepta, quien pidió se entera (`no_quiso('ana', 'marilla').hoy`) y puede hacer otra cosa: Marilla barre ella.
 - **Retomar lo interrumpido**: lo que se corta a medias guarda lo que le faltaba. La próxima vez que esa persona lo
   hace ese día, le falta solo eso («↩ Matthew retoma partir_lena (le faltan 25 min)»), y al elegir, prefiere retomarlo.
 - **`vida(quien, receta)`**: la vida de cada uno. El motor la corre de fondo si el escenario dice

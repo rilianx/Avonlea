@@ -11,9 +11,9 @@ escribe con lo que el lenguaje ya tiene: es contenido) o **⛔ falta** (necesita
 
 | | ✅ está | 🧩 se arma | ⛔ falta |
 |---|---|---|---|
-| Las acciones (50) | 15 | 21 | 14 |
-| Las metas (42) | 11 | 18 | 13 |
-| Los favores (10) | 0 | 0 | 10 |
+| Las acciones (50) | 16 | 22 | 12 |
+| Las metas (42) | 11 | 19 | 12 |
+| Los favores (10) | 3 | 3 | 4 |
 | El estado (11) | 6 | 1 | 4 |
 | Las cosas (26) | 5 | 21 (declararlas) | — |
 | Los lugares (21) | 13 | 8 (declararlos) | — |
@@ -25,7 +25,6 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 
 | Pieza | Qué es | Desbloquea |
 |---|---|---|
-| **aceptar** | quien recibe un pedido o un recado puede no aceptarlo —según cuánto quiere a quien pide y cómo es—, y quien lo pide se entera (hoy un recado siempre se acepta) | 13: pedir (acción), pedir_permiso (acción), te_con (meta), pasear (favor), venir (favor), prestar (favor), curar (favor), quehaceres (favor), llevar (favor), traer (favor), vender_vaca (favor), encerrar_vaca (favor), interceder (favor) |
 | **entre_dos** | estados entre dos personas además del cariño: estar ofendido con alguien (y por qué), lo que uno le prestó a otro | 8: disculparse (acción), devolver (acción), perdonar (acción), reconciliar (meta), devuelto (meta), paces (meta), prestar (favor), ofensa (estado) |
 | **individuos** | cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas) | 8: vender (acción), guiar (acción), soltar (acción), vaca_en (meta), vaca_vendida (meta), vender_vaca (favor), encerrar_vaca (favor), cows (estado) |
 | **estado_de_persona** | estados de cada persona que no son números: enfermo, castigado, con el pelo teñido, sabe la lección | 7: cuidar (acción), cortar_pelo (acción), sano (meta), teñido (meta), pelo_corto (meta), curar (favor), sick (estado) |
@@ -76,7 +75,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `felicitar` | 🧩 se arma: una charla |  |
 | `consolar` | 🧩 se arma: una charla |  |
 | `merendar` | 🧩 se arma: un primitivo de conversar, al aire libre, que gasta la canasta |  |
-| `pedir` | ⛔ falta: **aceptar** | pedir un favor: los recados (dar_recado) ya existen, pero siempre se aceptan |
+| `pedir` | ✅ está: `dar_recado` | quien recibe decide (aceptaDe: cuánto quiere a quien pide, si le manda, cuánto le molesta, qué está haciendo); si no, quien pidió se entera (no_quiso) |
 | `quehacer` | ✅ está: `lavar_platos`, `barrer` | poner la mesa: contenido |
 | `alimentar` | ✅ está: `dar_de_comer` |  |
 | `estudiar` | ✅ está: `estudiar` |  |
@@ -97,7 +96,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `regar` | ✅ está: `regar` |  |
 | `patinar` | ⛔ falta: **estaciones** | en el estanque helado, en invierno |
 | `trineo` | ⛔ falta: **estaciones** | en la colina, con nieve |
-| `pedir_permiso` | ⛔ falta: **aceptar** | Marilla decide; la respuesta de Ana a un pedido ya existe (los actos de las historias), la de los demás no |
+| `pedir_permiso` | 🧩 se arma: dar_recado(ana, marilla, dar_permiso(…)): Marilla decide con su regla (aceptaDe); dar_permiso deja el permiso como un hecho |  |
 | `cortar_pelo` | ⛔ falta: **estado_de_persona** | el pelo de Ana: teñido, corto |
 | `trepar` | 🧩 se arma: un primitivo (el tejado, el desafío) |  |
 | `guiar` | ⛔ falta: **individuos** | llevar una vaca de la cuerda |
@@ -151,23 +150,23 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `desafio` | 🧩 se arma: un hecho |  |
 | `llevar` | ✅ está: `acompañar`, `subir` |  |
 | `acompana` | ✅ está: `acompañar` |  |
-| `te_con` | ⛔ falta: **aceptar** | una invitación para más tarde: un recado con hora, que el invitado acepta o no |
+| `te_con` | 🧩 se arma: dar_recado con vence, de un verbo que pide la hora (tiempo.hora): el invitado acepta o no (aceptaDe) |  |
 | `regalar_cosa` | 🧩 se arma: un hecho que deja dar |  |
 
 ## Los favores del planificador
 
 | En el juego | En el lenguaje | Nota |
 |---|---|---|
-| `pasear` | ⛔ falta: **aceptar** | ir con quien pide: acompañar |
-| `venir` | ⛔ falta: **aceptar** | venir a una hora (el té en la casa parroquial) |
-| `prestar` | ⛔ falta: **aceptar**, **entre_dos** |  |
-| `curar` | ⛔ falta: **aceptar**, **estado_de_persona** | el médico |
-| `quehaceres` | ⛔ falta: **aceptar** | el recado ya existe (barrer); falta que pueda no aceptarse |
-| `llevar` | ⛔ falta: **aceptar** |  |
-| `traer` | ⛔ falta: **aceptar** | el recado ya existe (recoger_huevos, entrar_lena); falta que pueda no aceptarse |
-| `vender_vaca` | ⛔ falta: **aceptar**, **individuos** |  |
-| `encerrar_vaca` | ⛔ falta: **aceptar**, **individuos** |  |
-| `interceder` | ⛔ falta: **aceptar** |  |
+| `pasear` | 🧩 se arma: dar_recado(q, otra, acompañar(otra, q, …)): ir con quien pide, si acepta |  |
+| `venir` | 🧩 se arma: dar_recado de ir_a + esperar a una hora (el té en la casa parroquial), si acepta |  |
+| `prestar` | ⛔ falta: **entre_dos** | pedirlo ya se escribe (dar_recado + aceptaDe); falta recordar lo prestado |
+| `curar` | ⛔ falta: **estado_de_persona** | el médico: pedírselo ya se escribe (dar_recado + aceptaDe) |
+| `quehaceres` | ✅ está: `dar_recado`, `barrer` | Marilla se lo pide a Ana; si Ana está leyendo, no quiere, y Marilla barre ella |
+| `llevar` | ✅ está: `dar_recado`, `llevar` |  |
+| `traer` | ✅ está: `dar_recado`, `recoger_huevos`, `entrar_lena` |  |
+| `vender_vaca` | ⛔ falta: **individuos** |  |
+| `encerrar_vaca` | ⛔ falta: **individuos** |  |
+| `interceder` | 🧩 se arma: dar_recado(q, a, lo que pide para otro): a decide con su regla (aceptaDe), que puede mirar cuánto quiere a quien pide |  |
 
 ## El estado del planificador
 

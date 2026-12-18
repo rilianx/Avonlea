@@ -31,6 +31,7 @@
       if (c[0] === 'historia') return 'no_empezada';
       if (c[0] === 'cosas') return D.cosas?.inicio?.[c[1]]?.[c[2]] ?? 0;   // (cuántas hay ahí al empezar)
       if (c[0] === 'cariño') return D.quiere?.[escenario.vidas]?.[c[1] + '>' + c[2]] ?? 0;   // (cuánto se quieren al empezar: quiereDe)
+      if (c[0] === 'manda') return D.manda?.[escenario.vidas]?.[c[1] + '>' + c[2]] ? 1 : 0;   // (quién manda a quién: mandaDe)
     }
     // (un camino puede tener partes que se miran al usarlo —{ camino: ['mundo', 'ana', 'lugar'] }: donde está Ana—)
     const res = c => (c.some(x => x && typeof x === 'object') ? c.map(x => (x && typeof x === 'object' ? val(x) : x)) : c);
@@ -327,13 +328,14 @@
           if (!d.pedido) return { vale: true };
           const v = d.pedido.hace; F.fase = 1;
           if (d.pedido.a === 'ana') return { espera: { pregunta: { de: ll.args[0], acto: ll.verbo, hace: v, si: texto(D.verbos[v.verbo].opcion, v), no: D.opcion_no } } };
-          T.valor = true; return;
+          T.valor = acepta(d.pedido.a, ll.args[0], v); return;
         }
         if (F.fase === 1) {
-          const a = d.pedido.a, acepta = !!T.valor; T.valor = undefined;
-          cola.push({ tipo: 'responde', quien: a, r: acepta ? 'acepta' : 'rechaza', acto: ll.verbo, hace: d.pedido.hace.verbo });
-          nota(`${nombre(a)} ${acepta ? 'acepta' : 'rechaza'} (${ll.verbo})`, 'momento');
-          if (!acepta) { F.fase = 2; return { espera: { min: 1 } }; }   // (un respiro: lo que pasa cuando Ana dice que no)
+          const a = d.pedido.a, acepto = !!T.valor; T.valor = undefined;
+          if (!acepto) noQuiso(a, ll.args[0], d.pedido.hace, true);
+          cola.push({ tipo: 'responde', quien: a, r: acepto ? 'acepta' : 'rechaza', acto: ll.verbo, hace: d.pedido.hace.verbo });
+          nota(`${nombre(a)} ${acepto ? 'acepta' : 'rechaza'} (${ll.verbo})`, 'momento');
+          if (!acepto) { F.fase = 2; return { espera: { min: 1 } }; }   // (un respiro: lo que pasa cuando Ana dice que no)
           F.fase = 3; T.pila.push(marco(d.pedido.hace, hijo(F.inst, 'hace'))); return;
         }
         return { vale: F.fase === 2 ? false : ret };
@@ -387,9 +389,20 @@
     // pide su verbo ya no se cumple —no quedan huevos en el gallinero—)
     const recadosDe = q => S[k(['recados', q])] || [];
     const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    // (aceptar: quien recibe un pedido decide —su regla, aceptaDe: cuánto quiere a quien pide, si le manda, cuánto le
+    // molesta lo pedido, qué está haciendo—; sin regla, acepta. Si no, quien pidió se entera: no_quiso)
+    function acepta(a, de, hace){
+      const r = D.acepta?.[escenario.vidas]?.[a]; if (r == null || r === true) return true;
+      return cumple(sub(r, { params: [de, def(hace).molesta ?? 0] }));
+    }
+    function noQuiso(a, de, hace, callado){
+      set(['no_quiso', a, de], dia()); set(['no_quiso_t', a, de], t);
+      if (!callado) nota(`✋ ${nombre(a)} no quiere ${hace.verbo.replace(/_/g, ' ')} (se lo pidió ${nombre(de)})`, 'momento');
+    }
     function darRecado(de, a, hace, vence){
       const L = recadosDe(a);
       if (L.some(r => igual(r.hace, hace))) return;   // (ya se lo habían pedido)
+      if (!acepta(a, de, hace)) return noQuiso(a, de, hace);
       S[k(['recados', a])] = [...L, { de, hace, desde: t, hasta: t + aMin(vence || '3h') }];
       nota(`✉ ${nombre(de)} le pide a ${nombre(a)}: ${hace.verbo.replace(/_/g, ' ')}`, 'momento');
     }

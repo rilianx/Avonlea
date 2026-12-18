@@ -22,7 +22,7 @@
 //   y siguen juntas (Ana acompaña a Diana), si lo quedaron la tarde anterior (una charla). Si una no llega —Diana,
 //   algunas mañanas, va directo—, la otra la espera
 //   hasta casi las ocho y va sola; si Diana cambia de planes en el camino, Ana sigue sola.
-import { cosasDe, elegir, esta_haciendo, hechosDe, hizo, inicioDe, mueblesDe, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
+import { aceptaDe, cosasDe, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, vio, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
 import { acompañar, dar_recado, esperar, hacer_recado, ir_a, ir_a_hablar_con, llevar, poner, quedarse } from '../comun/verbos'
 import { dichas } from '../charlas/tejas_verdes.ids'
@@ -88,6 +88,8 @@ export const se_quieren = quiereDe({
   'matthew>ana': 4, 'ana>matthew': 4, 'marilla>ana': 1, 'ana>marilla': 1, 'ana>diana': 5, 'diana>ana': 5,
   'marilla>matthew': 3, 'matthew>marilla': 3, 'diana>marilla': 1, 'marilla>diana': 2, 'diana>matthew': 1, 'matthew>diana': 1,
 })
+// (quién manda a quién: en la casa, Marilla manda a Ana)
+export const manda = mandaDe({ 'marilla>ana': true })
 // (dónde empieza cada uno: donde duerme; la calesa, en el corral)
 export const inicio = inicioDe({ ana: 'pieza', marilla: 'pieza_marilla', matthew: 'pieza_matthew', diana: 'cuesta_del_huerto', calesa: 'corral' })
 export const pasa_solo = procesos(
@@ -117,7 +119,7 @@ export const cocinar = primitivo('cocinar', (_q: Persona) => ({ se_ve: ['{q} est
   pide: en('cocina').lena.gt(0), empieza: [en('cocina').lena.suma(-1)], deja: [si(en('cocina').huevos.gt(1), en('cocina').huevos.suma(-2))] }))
 export const lavar_platos = primitivo('lavar_platos', (_q: Persona) => ({ se_ve: ['{q} está en la cocina, de pie junto al fregadero', 'lava', 'al terminar no quedan platos sucios'], icono: '🧽', donde: 'cocina', junto_a: 'fregadero', postura: 'de_pie', usa: ['platos'], dura: '20m',
   pide: en('cocina').platos_sucios.gt(0), deja: [en('cocina').platos_sucios.vale(0)] }))
-export const barrer = primitivo('barrer', (_q: Persona) => ({ icono: '🧹', donde: 'cocina', postura: 'caminando', usa: ['escoba'], dura: '15m' }))
+export const barrer = primitivo('barrer', (_q: Persona) => ({ molesta: 2, icono: '🧹', donde: 'cocina', postura: 'caminando', usa: ['escoba'], dura: '15m' }))
 export const amasar = primitivo('amasar', (_q: Persona) => ({ icono: '🍞', donde: 'cocina', junto_a: 'mesa', postura: 'de_pie', usa: ['harina'], dura: '40m',
   pide: en('cocina').pan.lt(3), deja: [en('cocina').pan.suma(6)] }))
 export const coser = primitivo('coser', (_q: Persona) => ({ de_conversar: true, icono: '🧵', donde: 'cocina', junto_a: 'ventana', postura: 'sentada', usa: ['aguja', 'tela'], dura: '45m' }))
@@ -139,7 +141,7 @@ export const regar = primitivo('regar', (_q: Persona) => ({ icono: '🌱', donde
 export const ordeñar = primitivo('ordeñar', (q: Persona) => ({ se_ve: ['{q} va al corral, junto a las vacas', 'se agacha a ordeñar', 'al terminar lleva leche'], icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['balde'], dura: '25m', deja: [con(q).leche.suma(2)] }))
 export const dar_de_comer = primitivo('dar_de_comer', (_q: Persona) => ({ icono: '🌾', donde: 'corral', postura: 'caminando', usa: ['heno'], dura: '15m' }))
 export const trabajar_el_campo = primitivo('trabajar_el_campo', (_q: Persona) => ({ icono: '🌾', donde: 'campo', postura: 'caminando', usa: ['horqueta'], dura: '1h' }))
-export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ se_ve: ['{q} va al granero, de pie junto al tronco', 'parte leña', 'al terminar hay más leña en el granero'], icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
+export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ molesta: 2, se_ve: ['{q} va al granero, de pie junto al tronco', 'parte leña', 'al terminar hay más leña en el granero'], icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
   pide: en('granero').lena.lt(15), deja: [en('granero').lena.suma(5)] }))
 // (arrear la vaca suelta de vuelta al corral)
 export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ se_ve: ['{q} va a la huerta, donde está la vaca suelta', 'arrea la vaca: camina un rato por la huerta', 'la vaca vuelve al corral: en la huerta ya no hay vaca suelta'], icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
@@ -218,9 +220,9 @@ export const visitar_a_la_sra_lynde = receta('visitar_a_la_sra_lynde', (q: Perso
   pasos: { va: ir_a(q, 'hondonada_lynde'), conversan: conversar(q, 'hondonada_lynde'), vuelve: ir_a(q, casa) },
 }))
 // (traer los huevos del gallinero al canasto de la cocina: si hay)
-export const recoger_huevos = receta('recoger_huevos', (q: Persona) => ({ se_ve: ['{q} va al gallinero', 'toma los huevos', 'los lleva a la cocina y los deja ahí'], pide: en('gallinero').huevos.gt(0), pasos: { trae: llevar(q, 'huevos', 12, 'gallinero', 'cocina') } }))
+export const recoger_huevos = receta('recoger_huevos', (q: Persona) => ({ molesta: 1, se_ve: ['{q} va al gallinero', 'toma los huevos', 'los lleva a la cocina y los deja ahí'], pide: en('gallinero').huevos.gt(0), pasos: { trae: llevar(q, 'huevos', 12, 'gallinero', 'cocina') } }))
 // (entrar leña del granero a la estufa: cuando queda poca, si hay partida)
-export const entrar_lena = receta('entrar_lena', (q: Persona) => ({ se_ve: ['{q} va al granero', 'toma leña', 'la lleva a la cocina y la deja ahí'], pide: y(en('cocina').lena.lt(3), en('granero').lena.gt(0)), pasos: { trae: llevar(q, 'lena', 4, 'granero', 'cocina') } }))
+export const entrar_lena = receta('entrar_lena', (q: Persona) => ({ molesta: 1, se_ve: ['{q} va al granero', 'toma leña', 'la lleva a la cocina y la deja ahí'], pide: y(en('cocina').lena.lt(3), en('granero').lena.gt(0)), pasos: { trae: llevar(q, 'lena', 4, 'granero', 'cocina') } }))
 // (dejar la leche del balde en la cocina)
 export const dejar_la_leche = receta('dejar_la_leche', (q: Persona) => ({ se_ve: ['{q} va a la cocina con la leche', 'la deja ahí'], pide: con(q).leche.gt(0), pasos: { va: ir_a(q, 'cocina'), deja: poner(q, 'leche', 4) } }))
 // (volver a casa, si está afuera cuando ya es tarde)
@@ -240,6 +242,7 @@ export const dia_de_marilla = receta('dia_de_marilla', (q: Persona) => ({
       { hace: cenar(q, 'cocina'), si: y(tiempo.hora.entre(18, 19), no(hizo(q, cenar).hoy)), prioridad: 8 },
       { hace: lavar_platos(q), si: tiempo.hora.entre(6, 21.5), prioridad: 3, peso: 3 },   // (si hay platos sucios: lo pide lavar)
       { hace: barrer(q), si: y(manana, no(hizo(q, barrer).hoy), no(hizo('ana', barrer).hoy)), prioridad: 3 },
+      { hace: barrer(q), si: y(no_quiso('ana', q).hoy, no(hizo(q, barrer).hoy), no(hizo('ana', barrer).hoy), tiempo.hora.entre(7, 18)), prioridad: 4 },   // (si Ana no quiso, barre ella)
       { hace: amasar(q), si: y(manana, no(domingo)), prioridad: 3 },   // (si queda poco pan)
       { hace: lavar_ropa(q), si: y(lunes, manana), prioridad: 3, peso: 2 },
       { hace: batir_mantequilla(q), si: y(o(manana, tarde), no(domingo)), prioridad: 3 },   // (si hay leche)
@@ -345,3 +348,13 @@ export const vidas = [
   vida('matthew', dia_de_matthew('matthew')),
   vida('diana', dia_de_diana('diana')),
 ]
+
+// ---------------------------------------------------------------- aceptar
+// (cómo decide cada uno si hace lo que le piden: Ana le hace caso a Marilla, salvo cuando está metida en un libro —y a
+// los demás, si los quiere lo bastante—; Matthew, Marilla y Diana, si quieren a quien pide más de lo que les molesta)
+export const aceptan = aceptaDe({
+  ana: (de, molesta) => o(y(le_manda(de, 'ana'), no(esta_haciendo('ana', leer))), quiere('ana', de).gte(molesta)),
+  matthew: (de, molesta) => quiere('matthew', de).gte(molesta),
+  marilla: (de, molesta) => quiere('marilla', de).gte(molesta),
+  diana: (de, molesta) => quiere('diana', de).gte(molesta),
+})

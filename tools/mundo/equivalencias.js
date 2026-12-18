@@ -10,7 +10,6 @@
 // LAS PIEZAS QUE FALTAN: lo general, no una acción en particular. Cada una, cuando esté, deja escribir varias cosas.
 const piezas = {
   rasgos: 'el carácter y los gustos de cada uno (generoso, sensible, severo; le gustan las flores, lo hecho a mano) y las etiquetas de las cosas (comida, adorno, lectura): para que un regalo guste, una disculpa pese más, un pedido se acepte',
-  aceptar: 'quien recibe un pedido o un recado puede no aceptarlo —según cuánto quiere a quien pide y cómo es—, y quien lo pide se entera (hoy un recado siempre se acepta)',
   saber: 'lo que cada uno sabe —noticias: que se vendió la vaca—, y que conversar lo pase de uno a otro (hoy está «vio», para las cosas que se notan)',
   entre_dos: 'estados entre dos personas además del cariño: estar ofendido con alguien (y por qué), lo que uno le prestó a otro',
   estado_de_persona: 'estados de cada persona que no son números: enfermo, castigado, con el pelo teñido, sabe la lección',
@@ -40,7 +39,7 @@ const verbos = {
   felicitar: { arma: 'una charla' },
   consolar: { arma: 'una charla' },
   merendar: { arma: 'un primitivo de conversar, al aire libre, que gasta la canasta' },
-  pedir: { falta: ['aceptar'], nota: 'pedir un favor: los recados (dar_recado) ya existen, pero siempre se aceptan' },
+  pedir: { esta: ['dar_recado'], nota: 'quien recibe decide (aceptaDe: cuánto quiere a quien pide, si le manda, cuánto le molesta, qué está haciendo); si no, quien pidió se entera (no_quiso)' },
   quehacer: { esta: ['lavar_platos', 'barrer'], nota: 'poner la mesa: contenido' },
   alimentar: { esta: ['dar_de_comer'] },
   estudiar: { esta: ['estudiar'] },
@@ -61,7 +60,7 @@ const verbos = {
   regar: { esta: ['regar'] },
   patinar: { falta: ['estaciones'], nota: 'en el estanque helado, en invierno' },
   trineo: { falta: ['estaciones'], nota: 'en la colina, con nieve' },
-  pedir_permiso: { falta: ['aceptar'], nota: 'Marilla decide; la respuesta de Ana a un pedido ya existe (los actos de las historias), la de los demás no' },
+  pedir_permiso: { arma: 'dar_recado(ana, marilla, dar_permiso(…)): Marilla decide con su regla (aceptaDe); dar_permiso deja el permiso como un hecho' },
   cortar_pelo: { falta: ['estado_de_persona'], nota: 'el pelo de Ana: teñido, corto' },
   trepar: { arma: 'un primitivo (el tejado, el desafío)' },
   guiar: { falta: ['individuos'], nota: 'llevar una vaca de la cuerda' },
@@ -116,22 +115,22 @@ const metas = {
   desafio: { arma: 'un hecho' },
   llevar: { esta: ['acompañar', 'subir'] },
   acompana: { esta: ['acompañar'] },
-  te_con: { falta: ['aceptar'], nota: 'una invitación para más tarde: un recado con hora, que el invitado acepta o no' },
+  te_con: { arma: 'dar_recado con vence, de un verbo que pide la hora (tiempo.hora): el invitado acepta o no (aceptaDe)' },
   regalar_cosa: { arma: 'un hecho que deja dar' },
 }
 
 // LOS FAVORES (lo que se le puede pedir a otro): todos son un recado (dar_recado) que el otro acepta o no
 const favores = {
-  pasear: { falta: ['aceptar'], nota: 'ir con quien pide: acompañar' },
-  venir: { falta: ['aceptar'], nota: 'venir a una hora (el té en la casa parroquial)' },
-  prestar: { falta: ['aceptar', 'entre_dos'] },
-  curar: { falta: ['aceptar', 'estado_de_persona'], nota: 'el médico' },
-  quehaceres: { falta: ['aceptar'], nota: 'el recado ya existe (barrer); falta que pueda no aceptarse' },
-  llevar: { falta: ['aceptar'] },
-  traer: { falta: ['aceptar'], nota: 'el recado ya existe (recoger_huevos, entrar_lena); falta que pueda no aceptarse' },
-  vender_vaca: { falta: ['aceptar', 'individuos'] },
-  encerrar_vaca: { falta: ['aceptar', 'individuos'] },
-  interceder: { falta: ['aceptar'] },
+  pasear: { arma: 'dar_recado(q, otra, acompañar(otra, q, …)): ir con quien pide, si acepta' },
+  venir: { arma: 'dar_recado de ir_a + esperar a una hora (el té en la casa parroquial), si acepta' },
+  prestar: { falta: ['entre_dos'], nota: 'pedirlo ya se escribe (dar_recado + aceptaDe); falta recordar lo prestado' },
+  curar: { falta: ['estado_de_persona'], nota: 'el médico: pedírselo ya se escribe (dar_recado + aceptaDe)' },
+  quehaceres: { esta: ['dar_recado', 'barrer'], nota: 'Marilla se lo pide a Ana; si Ana está leyendo, no quiere, y Marilla barre ella' },
+  llevar: { esta: ['dar_recado', 'llevar'] },
+  traer: { esta: ['dar_recado', 'recoger_huevos', 'entrar_lena'] },
+  vender_vaca: { falta: ['individuos'] },
+  encerrar_vaca: { falta: ['individuos'] },
+  interceder: { arma: 'dar_recado(q, a, lo que pide para otro): a decide con su regla (aceptaDe), que puede mirar cuánto quiere a quien pide' },
 }
 
 // EL ESTADO del planificador (wmNow()): cada parte, dónde está en el lenguaje

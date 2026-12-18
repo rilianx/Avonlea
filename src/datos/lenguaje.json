@@ -456,6 +456,101 @@
    "matthew>diana": 1
   }
  },
+ "acepta": {
+  "tejas_verdes": {
+   "ana": {
+    "c": "o",
+    "de": [
+     {
+      "c": "y",
+      "de": [
+       {
+        "c": "cmp",
+        "camino": [
+         "manda",
+         {
+          "param": 0
+         },
+         "ana"
+        ],
+        "op": "=",
+        "valor": 1
+       },
+       {
+        "c": "no",
+        "de": {
+         "c": "haciendo",
+         "quien": "ana",
+         "verbo": "leer"
+        }
+       }
+      ]
+     },
+     {
+      "c": "cmp",
+      "camino": [
+       "cariño",
+       "ana",
+       {
+        "param": 0
+       }
+      ],
+      "op": ">=",
+      "valor": {
+       "param": 1
+      }
+     }
+    ]
+   },
+   "matthew": {
+    "c": "cmp",
+    "camino": [
+     "cariño",
+     "matthew",
+     {
+      "param": 0
+     }
+    ],
+    "op": ">=",
+    "valor": {
+     "param": 1
+    }
+   },
+   "marilla": {
+    "c": "cmp",
+    "camino": [
+     "cariño",
+     "marilla",
+     {
+      "param": 0
+     }
+    ],
+    "op": ">=",
+    "valor": {
+     "param": 1
+    }
+   },
+   "diana": {
+    "c": "cmp",
+    "camino": [
+     "cariño",
+     "diana",
+     {
+      "param": 0
+     }
+    ],
+    "op": ">=",
+    "valor": {
+     "param": 1
+    }
+   }
+  }
+ },
+ "manda": {
+  "tejas_verdes": {
+   "marilla>ana": true
+  }
+ },
  "charlas": {
   "tejas_verdes.buenos_dias": {
    "charla": "tejas_verdes.buenos_dias",
@@ -2366,7 +2461,8 @@
     "hasta"
    ],
    "se_ve": [
-    "{quien} se queda donde está hasta que se cumple lo que espera"
+    "{quien} no empieza nada nuevo hasta que se cumple lo que espera",
+    "si va siguiendo a alguien, se sigue moviendo con esa persona (quedarse quieta es «quedarse»)"
    ],
    "opera": "esperar",
    "icono": "⏳",
@@ -3721,6 +3817,7 @@
    "params": [
     "q"
    ],
+   "molesta": 2,
    "icono": "🧹",
    "donde": "cocina",
    "postura": "caminando",
@@ -4036,6 +4133,7 @@
    "params": [
     "q"
    ],
+   "molesta": 2,
    "se_ve": [
     "{q} va al granero, de pie junto al tronco",
     "parte leña",
@@ -4078,7 +4176,7 @@
    ],
    "se_ve": [
     "{q} va a la huerta, donde está la vaca suelta",
-    "camina detrás de la vaca",
+    "arrea la vaca: camina un rato por la huerta",
     "la vaca vuelve al corral: en la huerta ya no hay vaca suelta"
    ],
    "icono": "🐄",
@@ -4283,6 +4381,18 @@
    "de_conversar": true,
    "icono": "🎈",
    "pide": {
+    "c": "f",
+    "f": "ve",
+    "args": [
+     {
+      "param": 0
+     },
+     {
+      "param": 1
+     }
+    ]
+   },
+   "mientras": {
     "c": "f",
     "f": "ve",
     "args": [
@@ -4764,6 +4874,7 @@
    "params": [
     "q"
    ],
+   "molesta": 1,
    "se_ve": [
     "{q} va al gallinero",
     "toma los huevos",
@@ -4799,6 +4910,7 @@
    "params": [
     "q"
    ],
+   "molesta": 1,
    "se_ve": [
     "{q} va al granero",
     "toma leña",
@@ -5343,6 +5455,82 @@
          ]
         },
         "prioridad": 3
+       },
+       {
+        "hace": {
+         "verbo": "barrer",
+         "args": [
+          {
+           "param": 0
+          }
+         ]
+        },
+        "si": {
+         "c": "y",
+         "de": [
+          {
+           "c": "existe",
+           "camino": [
+            "no_quiso",
+            "ana",
+            {
+             "param": 0
+            }
+           ],
+           "ventana": "hoy"
+          },
+          {
+           "c": "no",
+           "de": {
+            "c": "existe",
+            "camino": [
+             "hizo",
+             {
+              "param": 0
+             },
+             "barrer"
+            ],
+            "ventana": "hoy"
+           }
+          },
+          {
+           "c": "no",
+           "de": {
+            "c": "existe",
+            "camino": [
+             "hizo",
+             "ana",
+             "barrer"
+            ],
+            "ventana": "hoy"
+           }
+          },
+          {
+           "c": "y",
+           "de": [
+            {
+             "c": "cmp",
+             "camino": [
+              "tiempo",
+              "hora"
+             ],
+             "op": ">=",
+             "valor": 7
+            },
+            {
+             "c": "cmp",
+             "camino": [
+              "tiempo",
+              "hora"
+             ],
+             "op": "<",
+             "valor": 18
+            }
+           ]
+          }
+         ]
+        },
+        "prioridad": 4
        },
        {
         "hace": {
