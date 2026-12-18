@@ -2,7 +2,7 @@
 // (fijos), por búsqueda (A* sobre el estado) y por mapa (A* sobre el mapa). El primer parámetro es siempre quien lo hace.
 // Las etiquetas de los pasos son los momentos a los que se engancha una escena: el paso «playa» del paso «camino» del
 // encargo «ida» es momento(white_sands.encargo.ida, 'camino.playa', 'cumplido').
-import { busca, hay, mapa, mueve, no, o, por_cada, por_cada_uno, primitivo, recado, receta, se_puede, y, type Campo, type Cond, type Duracion, type Llamada } from './lenguaje'
+import { busca, gestosDe, hay, mapa, mueve, no, o, por_cada, por_cada_uno, primitivo, recado, receta, se_puede, y, type Campo, type Cond, type Duracion, type Llamada } from './lenguaje'
 import { medio, mundo, tramo, ve, type Lugar, type Medio, type Persona, type Ruta } from './mundo'
 import { ordenar, pedir } from './actos'
 
@@ -29,13 +29,21 @@ export const enganchar = primitivo('enganchar', (_quien: Persona, m: Medio) => (
 
 // (un verbo de quien decide: Ana sigue a alguien porque quiere, o porque se lo pidieron y aceptó; puede dejar de
 // hacerlo cuando quiera —bajarse de la calesa, salir corriendo—)
-export const seguir = primitivo('seguir', (quien: Persona, otro: Persona) => ({ se_ve: ['{quien} queda siguiendo a {otro}'],
+// LOS GESTOS de los verbos comunes (los de cada casa, en su vida): cómo se mueve, y cuánto dura una vuelta
+export const gestos_comunes = gestosDe({
+  asentir: { mueve: 'mira a quien va a seguir y mueve la cabeza que sí, una vez', vuelta: 1, una_vez: true },
+  detenerse: { mueve: 'se para en seco y deja caer los brazos; quien seguía se aleja', vuelta: 1, una_vez: true },
+  recoger: { mueve: 'se agacha doblando las rodillas, junta lo que hay con las dos manos y se lo acerca al cuerpo', vuelta: 3 },
+  dejar: { mueve: 'se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos', vuelta: 3 },
+  hablar: { mueve: 'de frente a quien le habla, mueve la boca y acompaña con una mano abierta, a la altura del pecho', vuelta: 2 },
+})
+export const seguir = primitivo('seguir', (quien: Persona, otro: Persona) => ({ se_ve: { donde: 'donde está {otro}', alrededor: '{otro}, a unos pasos', mientras: { postura: 'de_pie', mira: '{otro}', mano: null, gesto: 'asentir' } },
   deja: [mundo(quien).sigue.vale(otro)],
   dura: '1s',
   opcion: 'Ir con {otro}',
 }))
 
-export const dejar_de_seguir = primitivo('dejar_de_seguir', (quien: Persona) => ({ se_ve: ['{quien} deja de seguir a quien seguía'],
+export const dejar_de_seguir = primitivo('dejar_de_seguir', (quien: Persona) => ({ se_ve: { donde: 'donde está', alrededor: 'quien seguía, que sigue su camino', mientras: { postura: 'de_pie', mira: null, mano: null, gesto: 'detenerse' } },
   pide: mundo(quien).sigue.no_es('nadie'),
   deja: [mundo(quien).sigue.vale('nadie')],
   dura: '1s',
@@ -58,9 +66,9 @@ export const esperar = primitivo('esperar', (_quien: Persona, hasta: Cond) => ({
 
 // (tomar cosas de donde está, y ponerlas donde está: las que haya, hasta «n» —la cosa va del lugar a quien, o de quien
 // al lugar: un efecto, mueve—)
-export const tomar = primitivo('tomar', (quien: Persona, cosa: string, n: number) => ({ se_ve: ['{quien} está donde hay {cosa}', 'se agacha', 'hasta {n} de {cosa} pasan del lugar a sus manos'], icono: '✋', postura: 'agachada', dura: '1m',
+export const tomar = primitivo('tomar', (quien: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde hay {cosa}', alrededor: '{cosa}, en el suelo o en su sitio', empieza: { postura: 'de_pie', mira: '{cosa}', mano: null, gesto: null, seg: 5 }, mientras: { postura: 'agachada', gesto: 'recoger' }, termina: { postura: 'de_pie', mano: '{cosa}', gesto: null, seg: 5 } }, icono: '✋', postura: 'agachada', dura: '1m',
   pide: hay(mundo(quien).lugar, cosa).gte(1), deja: [mueve(cosa, n, mundo(quien).lugar, quien)] }))
-export const poner = primitivo('poner', (quien: Persona, cosa: string, n: number) => ({ se_ve: ['{quien} tiene {cosa} en las manos', 'se agacha', '{cosa} pasa de sus manos al lugar donde está'], icono: '📦', postura: 'agachada', dura: '1m',
+export const poner = primitivo('poner', (quien: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde va {cosa}', alrededor: 'el sitio donde se deja {cosa}', empieza: { postura: 'de_pie', mira: null, mano: '{cosa}', gesto: null, seg: 5 }, mientras: { postura: 'agachada', gesto: 'dejar' }, termina: { postura: 'de_pie', mano: null, gesto: null, seg: 5 } }, icono: '📦', postura: 'agachada', dura: '1m',
   pide: hay(quien, cosa).gte(1), deja: [mueve(cosa, n, quien, mundo(quien).lugar)] }))
 
 // (quedarse donde está hasta que se cumpla «hasta»: si se va antes —lo corta algo más importante, la jugadora se la
@@ -71,7 +79,7 @@ export const quedarse = primitivo('quedarse', (_quien: Persona, hasta: Cond) => 
 // queda en la lista del otro, que lo hace cuando su día se lo permite (hacer_recado, una opción de su vida) o cuando la
 // jugadora quiere, si es Ana. Si vence, o ya no hace falta (alguien trajo los huevos), se borra, sin más.
 // (se lo dice en persona —tienen que verse—, y no se pide lo que no se puede hacer ahora)
-export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, hace: Llamada, vence: Duracion) => ({ se_ve: ['{quien} está en el mismo lugar que {a}', 'le habla un momento, de pie', 'queda un recado en la lista de {a}'], icono: '✉️', pide: y(ve(quien, a), se_puede(hace)), postura: 'de_pie', dura: '1m',
+export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, hace: Llamada, vence: Duracion) => ({ se_ve: { donde: 'donde está {a}', alrededor: '{a}, de frente, escuchando', mientras: { postura: 'de_pie', mira: '{a}', mano: null, gesto: 'hablar' } }, icono: '✉️', pide: y(ve(quien, a), se_puede(hace)), postura: 'de_pie', dura: '1m',
   deja: [recado(quien, a, hace, vence)] }))
 // CHARLAR: decirse una charla (docs/lenguaje/charlas/) con alguien que está ahí —o, sin «con», con quien esté—. Es una
 // acción como cualquier otra: la vida la elige con su prioridad, y la corta lo que importe más. Se puede si hay una

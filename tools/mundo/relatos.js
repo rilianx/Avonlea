@@ -43,7 +43,7 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
   const previoC = antesC; antesC = JSON.parse(JSON.stringify(ahoraC));
   const lineas = M.registro.slice(regVisto).filter(r => r.tipo === 'linea' || /^(💬|✉|✋|✔ .* recado|⚑|👀)/.test(r.t)); regVisto = M.registro.length;
   for (const q of QUIENES) {
-    const e = estado(q), pila = M.haciendoCon(q).slice(1), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
+    const e = estado(q), pila = M.haciendoVez(q).slice(1), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
     // (lo que cambió de esta persona, este minuto)
     const ev = [];
     for (const l of pasados(q, antes[q], e)) ev.push(`${nom(q)} está en ${lugar(l)}`);
@@ -51,9 +51,9 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
     if (e.que !== antes[q].que && e.que) ev.push(`${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura && !W.E.personas[q]?.ocupado?.cuadros ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}`);
     if (e.cuadro && e.cuadro !== antes[q].cuadro) { const c = JSON.parse(e.cuadro); ev.push(`${nom(q)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`); }
     if (e.sigue !== antes[q].sigue) ev.push(e.sigue === 'nadie' ? `${nom(q)} deja de seguir a ${nom(antes[q].sigue)}` : `${nom(q)} sigue a ${nom(e.sigue)}`);
-    pila.forEach((ll, i) => {
+    pila.forEach(({ ll, vez }) => {
       if (!D.verbos[ll.verbo]?.se_ve) return;
-      const clave = q + '|' + i + '|' + ll.verbo + '|' + JSON.stringify(ll.args); claves.add(clave);
+      const clave = q + '|' + vez; claves.add(clave);
       if (!abiertos[clave]) {
         const z = zona(e.lugar), hay = Object.entries(previoC[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(previoC[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
         const otros = ll.args.filter(a => typeof a === 'string' && D.personas[a] && a !== q);
@@ -117,7 +117,7 @@ function verVista(d, ll){
   if (V.empieza) L.push(`- al empezar (los primeros ${V.empieza.seg || 0} s): ${fmt(c0)}`);
   L.push(`- mientras (el resto): ${fmt(c1)}`);
   if (V.termina) L.push(`- al terminar (los últimos ${V.termina.seg || 0} s): ${fmt(c2)}`);
-  const cs = (d.deja || []).filter(e => e.e === 'suma' && e.camino?.[0] === 'cosas').map(e => `${e.n > 0 ? '+' : ''}${e.n} ${cosa(e.camino[2])} ${typeof e.camino[1] === 'object' ? 'con ' + mostrar(ll.args[e.camino[1].param]) : 'en ' + mostrar(e.camino[1])}`);
+  const cs = (d.deja || []).filter(e => e.e === 'suma' && e.camino?.[0] === 'cosas').map(e => `${e.n > 0 ? '+' : ''}${e.n} ${cosa(e.camino[2])} ${typeof e.camino[1] === 'object' ? (D.personas[ll.args[e.camino[1].param]] ? 'con ' : 'en ') + mostrar(ll.args[e.camino[1].param]) : 'en ' + mostrar(e.camino[1])}`);
   if (cs.length) L.push(`- las cosas, justo al terminar: ${cs.join(', ')}`);
   const vis = (d.deja || []).filter(e => e.e === 'suma' && e.n > 0 && typeof e.camino?.[1] === 'object' && D.cosas?.tipos?.[e.camino[2]]?.en_la_mano).map(e => cosa(e.camino[2]));
   if (vis.length) L.push(`- después, al irse: camina con ${vis.join(' y ')} en la mano (se llevan a la vista)`);

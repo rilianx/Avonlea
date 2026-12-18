@@ -555,6 +555,28 @@
   }
  },
  "gestos": {
+  "asentir": {
+   "mueve": "mira a quien va a seguir y mueve la cabeza que sí, una vez",
+   "vuelta": 1,
+   "una_vez": true
+  },
+  "detenerse": {
+   "mueve": "se para en seco y deja caer los brazos; quien seguía se aleja",
+   "vuelta": 1,
+   "una_vez": true
+  },
+  "recoger": {
+   "mueve": "se agacha doblando las rodillas, junta lo que hay con las dos manos y se lo acerca al cuerpo",
+   "vuelta": 3
+  },
+  "dejar": {
+   "mueve": "se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos",
+   "vuelta": 3
+  },
+  "hablar": {
+   "mueve": "de frente a quien le habla, mueve la boca y acompaña con una mano abierta, a la altura del pecho",
+   "vuelta": 2
+  },
   "descolgar": {
    "mueve": "estira un brazo hacia el clavo, toma lo que cuelga, y lo baja a la altura de la cintura",
    "vuelta": 3,
@@ -568,6 +590,112 @@
    "mueve": "se endereza despacio con lo que lleva, una cosa en cada mano, los brazos estirados por el peso",
    "vuelta": 3,
    "una_vez": true
+  },
+  "acomodarse": {
+   "mueve": "acostada, se da vuelta de lado y se tapa hasta el cuello",
+   "vuelta": 4,
+   "una_vez": true
+  },
+  "respirar_dormida": {
+   "mueve": "quieta, con los ojos cerrados; el pecho sube y baja despacio bajo la frazada",
+   "vuelta": 4
+  },
+  "sentarse": {
+   "mueve": "corre la silla, se sienta y la acerca a la mesa",
+   "vuelta": 3,
+   "una_vez": true
+  },
+  "comer": {
+   "mueve": "lleva lo que tiene en la mano del plato a la boca, mastica, y vuelve a bajarla",
+   "vuelta": 4
+  },
+  "apartar_el_plato": {
+   "mueve": "empuja el plato vacío un poco hacia el centro de la mesa y deja las manos sobre el mantel",
+   "vuelta": 2,
+   "una_vez": true
+  },
+  "echar_al_fuego": {
+   "mueve": "abre la puertecita de la estufa, mete el leño y la cierra",
+   "vuelta": 4,
+   "una_vez": true
+  },
+  "revolver": {
+   "mueve": "con la cuchara de palo, revuelve la olla en círculos; de vez en cuando prueba",
+   "vuelta": 3
+  },
+  "tapar_la_olla": {
+   "mueve": "deja la cuchara en el borde y le pone la tapa a la olla",
+   "vuelta": 2,
+   "una_vez": true
+  },
+  "arremangarse": {
+   "mueve": "se sube las mangas, primero una y después la otra",
+   "vuelta": 3,
+   "una_vez": true
+  },
+  "fregar": {
+   "mueve": "toma un plato de la pila, lo restriega en el agua y lo deja en el escurridor",
+   "vuelta": 6
+  },
+  "secarse_las_manos": {
+   "mueve": "se seca las manos en el delantal",
+   "vuelta": 2,
+   "una_vez": true
+  },
+  "poner_un_tronco": {
+   "mueve": "levanta un tronco y lo para derecho sobre el tronco de partir",
+   "vuelta": 4,
+   "una_vez": true
+  },
+  "hachazo": {
+   "mueve": "levanta el hacha con las dos manos sobre la cabeza y la deja caer; el tronco se parte en dos y pone otro",
+   "vuelta": 4
+  },
+  "apilar": {
+   "mueve": "deja el hacha apoyada, junta los trozos partidos en los brazos y los apila contra la pared",
+   "vuelta": 5,
+   "una_vez": true
+  },
+  "arrear": {
+   "mueve": "camina detrás de la vaca agitando los brazos; la vaca avanza unos pasos y se detiene a comer",
+   "vuelta": 4
+  },
+  "revisar_tablas": {
+   "mueve": "empuja con una mano las tablas de la cerca, una por una, buscando las sueltas",
+   "vuelta": 3,
+   "una_vez": true
+  },
+  "clavar": {
+   "mueve": "sujeta la tabla con una mano y le da martillazos al clavo con la otra",
+   "vuelta": 2
+  },
+  "empujar_la_tabla": {
+   "mueve": "empuja la tabla arreglada para ver que no se mueve, y se endereza",
+   "vuelta": 2,
+   "una_vez": true
+  },
+  "abrir_el_libro": {
+   "mueve": "se sienta, abre el libro sobre las rodillas y busca la página",
+   "vuelta": 3,
+   "una_vez": true
+  },
+  "pasar_la_pagina": {
+   "mueve": "los ojos van por las líneas; cada tanto pasa la página con una mano",
+   "vuelta": 20
+  },
+  "cerrar_el_libro": {
+   "mueve": "cierra el libro y lo deja en la falda",
+   "vuelta": 2,
+   "una_vez": true
+  },
+  "llamar": {
+   "mueve": "mira a la otra y la llama con la mano",
+   "vuelta": 2,
+   "una_vez": true
+  },
+  "corretear": {
+   "mueve": "corren y dan vueltas, una detrás de la otra, riéndose; se detienen y vuelven a empezar",
+   "vuelta": 6
   }
  },
  "charlas": {
@@ -2359,9 +2487,16 @@
     "quien",
     "otro"
    ],
-   "se_ve": [
-    "{quien} queda siguiendo a {otro}"
-   ],
+   "se_ve": {
+    "donde": "donde está {otro}",
+    "alrededor": "{otro}, a unos pasos",
+    "mientras": {
+     "postura": "de_pie",
+     "mira": "{otro}",
+     "mano": null,
+     "gesto": "asentir"
+    }
+   },
    "deja": [
     {
      "e": "deja",
@@ -2385,9 +2520,16 @@
    "params": [
     "quien"
    ],
-   "se_ve": [
-    "{quien} deja de seguir a quien seguía"
-   ],
+   "se_ve": {
+    "donde": "donde está",
+    "alrededor": "quien seguía, que sigue su camino",
+    "mientras": {
+     "postura": "de_pie",
+     "mira": null,
+     "mano": null,
+     "gesto": "detenerse"
+    }
+   },
    "pide": {
     "c": "cmp",
     "camino": [
@@ -2496,11 +2638,27 @@
     "cosa",
     "n"
    ],
-   "se_ve": [
-    "{quien} está donde hay {cosa}",
-    "se agacha",
-    "hasta {n} de {cosa} pasan del lugar a sus manos"
-   ],
+   "se_ve": {
+    "donde": "donde hay {cosa}",
+    "alrededor": "{cosa}, en el suelo o en su sitio",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": "{cosa}",
+     "mano": null,
+     "gesto": null,
+     "seg": 5
+    },
+    "mientras": {
+     "postura": "agachada",
+     "gesto": "recoger"
+    },
+    "termina": {
+     "postura": "de_pie",
+     "mano": "{cosa}",
+     "gesto": null,
+     "seg": 5
+    }
+   },
    "icono": "✋",
    "postura": "agachada",
    "dura": "1m",
@@ -2555,11 +2713,27 @@
     "cosa",
     "n"
    ],
-   "se_ve": [
-    "{quien} tiene {cosa} en las manos",
-    "se agacha",
-    "{cosa} pasa de sus manos al lugar donde está"
-   ],
+   "se_ve": {
+    "donde": "donde va {cosa}",
+    "alrededor": "el sitio donde se deja {cosa}",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": null,
+     "mano": "{cosa}",
+     "gesto": null,
+     "seg": 5
+    },
+    "mientras": {
+     "postura": "agachada",
+     "gesto": "dejar"
+    },
+    "termina": {
+     "postura": "de_pie",
+     "mano": null,
+     "gesto": null,
+     "seg": 5
+    }
+   },
    "icono": "📦",
    "postura": "agachada",
    "dura": "1m",
@@ -2626,11 +2800,16 @@
     "hace",
     "vence"
    ],
-   "se_ve": [
-    "{quien} está en el mismo lugar que {a}",
-    "le habla un momento, de pie",
-    "queda un recado en la lista de {a}"
-   ],
+   "se_ve": {
+    "donde": "donde está {a}",
+    "alrededor": "{a}, de frente, escuchando",
+    "mientras": {
+     "postura": "de_pie",
+     "mira": "{a}",
+     "mano": null,
+     "gesto": "hablar"
+    }
+   },
    "icono": "✉️",
    "pide": {
     "c": "y",
@@ -3534,11 +3713,20 @@
     "q",
     "cama"
    ],
-   "se_ve": [
-    "{q} va a {cama}",
-    "se acuesta junto a la cama",
-    "duerme"
-   ],
+   "se_ve": {
+    "donde": "en {cama}, en la cama",
+    "alrededor": "la pieza a oscuras o con poca luz; la ropa del día doblada en una silla",
+    "empieza": {
+     "postura": "acostada",
+     "mira": "cama",
+     "mano": null,
+     "gesto": "acomodarse",
+     "seg": 10
+    },
+    "mientras": {
+     "gesto": "respirar_dormida"
+    }
+   },
    "callado": true,
    "icono": "💤",
    "donde": {
@@ -3564,12 +3752,26 @@
     "q",
     "casa"
    ],
-   "se_ve": [
-    "{q} va a {casa}",
-    "se sienta a la mesa",
-    "come",
-    "queda un plato sucio más"
-   ],
+   "se_ve": {
+    "donde": "en {casa}, sentada a la mesa",
+    "alrededor": "en la mesa, un plato, una taza y el pan",
+    "empieza": {
+     "postura": "sentada",
+     "mira": "mesa",
+     "mano": null,
+     "gesto": "sentarse",
+     "seg": 10
+    },
+    "mientras": {
+     "mano": "taza",
+     "gesto": "comer"
+    },
+    "termina": {
+     "mano": null,
+     "gesto": "apartar_el_plato",
+     "seg": 10
+    }
+   },
    "de_conversar": true,
    "icono": "🍽",
    "donde": {
@@ -3657,12 +3859,26 @@
     "q",
     "casa"
    ],
-   "se_ve": [
-    "{q} va a {casa}",
-    "se sienta a la mesa",
-    "come",
-    "queda un plato sucio más"
-   ],
+   "se_ve": {
+    "donde": "en {casa}, sentada a la mesa",
+    "alrededor": "en la mesa, un plato servido",
+    "empieza": {
+     "postura": "sentada",
+     "mira": "mesa",
+     "mano": null,
+     "gesto": "sentarse",
+     "seg": 10
+    },
+    "mientras": {
+     "mano": "cuchara",
+     "gesto": "comer"
+    },
+    "termina": {
+     "mano": null,
+     "gesto": "apartar_el_plato",
+     "seg": 10
+    }
+   },
    "de_conversar": true,
    "icono": "🍽",
    "donde": {
@@ -3694,12 +3910,26 @@
     "q",
     "casa"
    ],
-   "se_ve": [
-    "{q} va a {casa}",
-    "se sienta a la mesa",
-    "come",
-    "queda un plato sucio más"
-   ],
+   "se_ve": {
+    "donde": "en {casa}, sentada a la mesa",
+    "alrededor": "en la mesa, un plato servido y una vela",
+    "empieza": {
+     "postura": "sentada",
+     "mira": "mesa",
+     "mano": null,
+     "gesto": "sentarse",
+     "seg": 10
+    },
+    "mientras": {
+     "mano": "cuchara",
+     "gesto": "comer"
+    },
+    "termina": {
+     "mano": null,
+     "gesto": "apartar_el_plato",
+     "seg": 10
+    }
+   },
    "de_conversar": true,
    "icono": "🍽",
    "donde": {
@@ -3730,11 +3960,26 @@
    "params": [
     "q"
    ],
-   "se_ve": [
-    "{q} está en la cocina, de pie junto a la estufa",
-    "echa un leño a la estufa (en la cocina queda uno menos)",
-    "cocina"
-   ],
+   "se_ve": {
+    "donde": "en la cocina, de pie junto a la estufa",
+    "alrededor": "la estufa con la olla encima; al lado, la leña apilada",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": "estufa",
+     "mano": "leño",
+     "gesto": "echar_al_fuego",
+     "seg": 15
+    },
+    "mientras": {
+     "mano": "cuchara",
+     "gesto": "revolver"
+    },
+    "termina": {
+     "mano": null,
+     "gesto": "tapar_la_olla",
+     "seg": 10
+    }
+   },
    "icono": "🍲",
    "donde": "cocina",
    "junto_a": "estufa",
@@ -3796,11 +4041,26 @@
    "params": [
     "q"
    ],
-   "se_ve": [
-    "{q} está en la cocina, de pie junto al fregadero",
-    "lava",
-    "al terminar no quedan platos sucios"
-   ],
+   "se_ve": {
+    "donde": "en la cocina, de pie junto al fregadero",
+    "alrededor": "los platos sucios apilados junto al fregadero; al lado, el escurridor",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": "fregadero",
+     "mano": null,
+     "gesto": "arremangarse",
+     "seg": 10
+    },
+    "mientras": {
+     "mano": "plato",
+     "gesto": "fregar"
+    },
+    "termina": {
+     "mano": null,
+     "gesto": "secarse_las_manos",
+     "seg": 10
+    }
+   },
    "icono": "🧽",
    "donde": "cocina",
    "junto_a": "fregadero",
@@ -4171,11 +4431,25 @@
     "q"
    ],
    "molesta": 2,
-   "se_ve": [
-    "{q} va al granero, de pie junto al tronco",
-    "parte leña",
-    "al terminar hay más leña en el granero"
-   ],
+   "se_ve": {
+    "donde": "en el granero, junto al tronco de partir",
+    "alrededor": "troncos sin partir a un lado; la leña partida, apilada contra la pared",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": "tronco",
+     "mano": "hacha",
+     "gesto": "poner_un_tronco",
+     "seg": 10
+    },
+    "mientras": {
+     "gesto": "hachazo"
+    },
+    "termina": {
+     "mano": null,
+     "gesto": "apilar",
+     "seg": 20
+    }
+   },
    "icono": "🪓",
    "donde": "granero",
    "junto_a": "tronco",
@@ -4211,11 +4485,26 @@
    "params": [
     "q"
    ],
-   "se_ve": [
-    "{q} va a la huerta, donde está la vaca suelta",
-    "arrea la vaca: camina un rato por la huerta",
-    "la vaca vuelve al corral: en la huerta ya no hay vaca suelta"
-   ],
+   "se_ve": {
+    "donde": "en la huerta, detrás de la vaca suelta",
+    "alrededor": "la vaca suelta, comiendo entre las plantas; a lo lejos, el corral",
+    "empieza": {
+     "postura": "caminando",
+     "mira": "vaca",
+     "mano": null,
+     "gesto": null,
+     "seg": 10
+    },
+    "mientras": {
+     "gesto": "arrear"
+    },
+    "termina": {
+     "postura": "de_pie",
+     "mira": "corral",
+     "gesto": null,
+     "seg": 10
+    }
+   },
    "icono": "🐄",
    "donde": "huerta",
    "postura": "caminando",
@@ -4271,11 +4560,27 @@
    "params": [
     "q"
    ],
-   "se_ve": [
-    "{q} va al corral, a la cerca",
-    "se agacha a clavar las tablas",
-    "al terminar no quedan tablas sueltas"
-   ],
+   "se_ve": {
+    "donde": "en el corral, junto a la cerca",
+    "alrededor": "unas tablas sueltas, colgando de la cerca",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": "cerca",
+     "mano": "martillo",
+     "gesto": "revisar_tablas",
+     "seg": 15
+    },
+    "mientras": {
+     "postura": "agachada",
+     "gesto": "clavar"
+    },
+    "termina": {
+     "postura": "de_pie",
+     "mano": null,
+     "gesto": "empujar_la_tabla",
+     "seg": 10
+    }
+   },
    "pide": {
     "c": "cmp",
     "camino": [
@@ -4327,11 +4632,25 @@
     "q",
     "l"
    ],
-   "se_ve": [
-    "{q} va a {l}, junto a la ventana",
-    "se sienta con un libro",
-    "lee"
-   ],
+   "se_ve": {
+    "donde": "en {l}, sentada junto a la ventana",
+    "alrededor": "la luz de la ventana sobre el libro",
+    "empieza": {
+     "postura": "sentada",
+     "mira": "ventana",
+     "mano": "libro",
+     "gesto": "abrir_el_libro",
+     "seg": 5
+    },
+    "mientras": {
+     "mira": "libro",
+     "gesto": "pasar_la_pagina"
+    },
+    "termina": {
+     "gesto": "cerrar_el_libro",
+     "seg": 5
+    }
+   },
    "icono": "📖",
    "donde": {
     "param": 1
@@ -4411,10 +4730,20 @@
     "q",
     "otra"
    ],
-   "se_ve": [
-    "{q} está en el mismo lugar que {otra}",
-    "juegan, caminando, sin separarse"
-   ],
+   "se_ve": {
+    "donde": "donde está {otra}",
+    "alrededor": "{otra}, jugando también",
+    "empieza": {
+     "postura": "caminando",
+     "mira": "{otra}",
+     "mano": null,
+     "gesto": "llamar",
+     "seg": 5
+    },
+    "mientras": {
+     "gesto": "corretear"
+    }
+   },
    "de_conversar": true,
    "icono": "🎈",
    "pide": {

@@ -45,7 +45,7 @@ function orden(e){
     // (las cosas del final: «+2 baldes de leche con Matthew» → una línea «baldes de leche: con Matthew»)
     const fc = (e.texto.match(/^- las cosas, justo al terminar: (.*)$/m) || [])[1];
     for (const x of (fc || '').split(', ').filter(Boolean)) { const m = x.match(/^[+-]?\d+ (.+) (con|en) (.+)$/); if (!m) continue;
-      const l = P.find(p => p.x.startsWith(`${m[1]}: ${m[2]} ${m[3]}`));
+      const l = P.findLast(p => p.x.startsWith(`${m[1]}: ${m[2]} ${m[3]}`));
       if (!l) { if (/ se cumplió/.test(e.titulo) && !/no se cumplió/.test(e.titulo)) mal.push(`no cambió: ${m[1]} ${m[2]} ${m[3]}`); continue; }
       if (c0 && l.t < c0.t) mal.push(`${m[1]} cambia antes de empezar`);
       else if (c2 && l.t < c2.t) mal.push(`${m[1]} cambia antes del cuadro del final`);
@@ -107,6 +107,10 @@ async function preguntar(e){
     '## La pauta', '', ...PAUTA.map(x => `- **${x.id}** (${x.nombre})${x.umbral ? ' · calibrado, marca desde ' + pc(x.umbral) : ' · sin calibrar: solo pista'}: falla si ${x.falla}`), '', NORMAL, ''];
   if (R.some(x => x.error)) L.push('## Errores', '', ...R.filter(x => x.error).map(x => `- ${x.e.titulo}: ${x.error}`), '');
   fs.writeFileSync(SALIDA, L.join('\n'));
+  // (los marcados, enteros —lo que debería verse y lo que pasó—, para que los revise un juez más fino: solo esos)
+  const P = ['# Para revisar: los episodios que marcó la auditoría', '', `> Generado por \`node tools/mundo/auditar.js\`: los ${malos.length} episodios de trazas/relatos.md que la auditoría marcó, con el criterio que los marcó. Lo que cuenta como falla está en trazas/auditoria.md (la pauta).`, '',
+    ...malos.flatMap((x, i) => [`## ${i + 1}. ${x.e.titulo}`, '', `Marcado por: ${x.marcado.map(k => k === 'orden' ? 'orden (' + x.orden.join('; ') + ')' : k + ' ' + pc(x.p[k])).join(', ')}`, '', x.e.texto, ''])];
+  fs.writeFileSync(path.join(path.dirname(SALIDA), 'para_revisar.md'), P.join('\n'));
   process.stdout.write(`→ ${path.relative(RAIZ, SALIDA)} · ${ok.length} episodios, ${malos.length} para revisar${R.some(x => x.error) ? ' · error: ' + R.find(x => x.error).error : ''}\n`);
   process.exit(0);
 })();

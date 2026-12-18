@@ -26,6 +26,7 @@ function datos(raiz){
     }
     // (las vidas: lo que cada uno hace todos los días —docs/lenguaje/vidas/—; sus verbos, con los demás)
     const vidas = {}, cosas = { tipos: {}, inicio: {} }, muebles = {}, procesos = {}, inicio = {}, quiere = {}, acepta = {}, manda = {}, gestos = {};
+    for (const v of Object.values(req('comun/verbos.js'))) if (v && v._gestos) Object.assign(gestos, v._gestos);
     for (const f of fs.existsSync(path.join(raiz, 'vidas')) ? fs.readdirSync(path.join(raiz, 'vidas')).filter(f => f.endsWith('.ts')) : []) {
       const m = req('vidas/' + f.replace(/\.ts$/, '.js')), id = f.replace(/\.ts$/, '');
       for (const v of Object.values(m)) if (typeof v === 'function' && v.def) verbos[v.verbo] = v.def;

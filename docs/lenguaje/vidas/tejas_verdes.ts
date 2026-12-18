@@ -71,6 +71,29 @@ export const gestos = gestosDe({
   descolgar: { mueve: 'estira un brazo hacia el clavo, toma lo que cuelga, y lo baja a la altura de la cintura', vuelta: 3, una_vez: true },
   ordeñar: { mueve: 'agachada en un banquito junto a la vaca, las dos manos alternadas, arriba y abajo; el balde entre los pies se va llenando; cuando uno se llena, lo deja al lado y sigue con el otro', vuelta: 2 },
   levantarse_con_carga: { mueve: 'se endereza despacio con lo que lleva, una cosa en cada mano, los brazos estirados por el peso', vuelta: 3, una_vez: true },
+  acomodarse: { mueve: 'acostada, se da vuelta de lado y se tapa hasta el cuello', vuelta: 4, una_vez: true },
+  respirar_dormida: { mueve: 'quieta, con los ojos cerrados; el pecho sube y baja despacio bajo la frazada', vuelta: 4 },
+  sentarse: { mueve: 'corre la silla, se sienta y la acerca a la mesa', vuelta: 3, una_vez: true },
+  comer: { mueve: 'lleva lo que tiene en la mano del plato a la boca, mastica, y vuelve a bajarla', vuelta: 4 },
+  apartar_el_plato: { mueve: 'empuja el plato vacío un poco hacia el centro de la mesa y deja las manos sobre el mantel', vuelta: 2, una_vez: true },
+  echar_al_fuego: { mueve: 'abre la puertecita de la estufa, mete el leño y la cierra', vuelta: 4, una_vez: true },
+  revolver: { mueve: 'con la cuchara de palo, revuelve la olla en círculos; de vez en cuando prueba', vuelta: 3 },
+  tapar_la_olla: { mueve: 'deja la cuchara en el borde y le pone la tapa a la olla', vuelta: 2, una_vez: true },
+  arremangarse: { mueve: 'se sube las mangas, primero una y después la otra', vuelta: 3, una_vez: true },
+  fregar: { mueve: 'toma un plato de la pila, lo restriega en el agua y lo deja en el escurridor', vuelta: 6 },
+  secarse_las_manos: { mueve: 'se seca las manos en el delantal', vuelta: 2, una_vez: true },
+  poner_un_tronco: { mueve: 'levanta un tronco y lo para derecho sobre el tronco de partir', vuelta: 4, una_vez: true },
+  hachazo: { mueve: 'levanta el hacha con las dos manos sobre la cabeza y la deja caer; el tronco se parte en dos y pone otro', vuelta: 4 },
+  apilar: { mueve: 'deja el hacha apoyada, junta los trozos partidos en los brazos y los apila contra la pared', vuelta: 5, una_vez: true },
+  arrear: { mueve: 'camina detrás de la vaca agitando los brazos; la vaca avanza unos pasos y se detiene a comer', vuelta: 4 },
+  revisar_tablas: { mueve: 'empuja con una mano las tablas de la cerca, una por una, buscando las sueltas', vuelta: 3, una_vez: true },
+  clavar: { mueve: 'sujeta la tabla con una mano y le da martillazos al clavo con la otra', vuelta: 2 },
+  empujar_la_tabla: { mueve: 'empuja la tabla arreglada para ver que no se mueve, y se endereza', vuelta: 2, una_vez: true },
+  abrir_el_libro: { mueve: 'se sienta, abre el libro sobre las rodillas y busca la página', vuelta: 3, una_vez: true },
+  pasar_la_pagina: { mueve: 'los ojos van por las líneas; cada tanto pasa la página con una mano', vuelta: 20 },
+  cerrar_el_libro: { mueve: 'cierra el libro y lo deja en la falda', vuelta: 2, una_vez: true },
+  llamar: { mueve: 'mira a la otra y la llama con la mano', vuelta: 2, una_vez: true },
+  corretear: { mueve: 'corren y dan vueltas, una detrás de la otra, riéndose; se detienen y vuelven a empezar', vuelta: 6 },
 })
 export const muebles = mueblesDe({
   cocina: { estufa: 1, fregadero: 1, mesa: 4, ventana: 2, mantequera: 1 },
@@ -112,18 +135,18 @@ export const pasa_solo = procesos(
 
 // ---------------------------------------------------------------- las acciones (las hace el mundo)
 
-export const dormir = primitivo('dormir', (_q: Persona, cama: Lugar) => ({ se_ve: ['{q} va a {cama}', 'se acuesta junto a la cama', 'duerme'], callado: true, icono: '💤', donde: cama, junto_a: 'cama', postura: 'acostada', dura: '1h' }))
+export const dormir = primitivo('dormir', (_q: Persona, cama: Lugar) => ({ se_ve: { donde: 'en {cama}, en la cama', alrededor: 'la pieza a oscuras o con poca luz; la ropa del día doblada en una silla', empieza: { postura: 'acostada', mira: 'cama', mano: null, gesto: 'acomodarse', seg: 10 }, mientras: { gesto: 'respirar_dormida' } }, callado: true, icono: '💤', donde: cama, junto_a: 'cama', postura: 'acostada', dura: '1h' }))
 export const descansar = primitivo('descansar', (_q: Persona) => ({ de_conversar: true, icono: '🪑', postura: 'sentada', dura: '15m' }))
 // (en la mesa, cada uno en su casa: comer ensucia un plato; el desayuno es pan con mantequilla, si hay)
-export const desayunar = primitivo('desayunar', (_q: Persona, casa: Lugar) => ({ se_ve: ['{q} va a {casa}', 'se sienta a la mesa', 'come', 'queda un plato sucio más'], de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['taza'], dura: '25m',
+export const desayunar = primitivo('desayunar', (_q: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, sentada a la mesa', alrededor: 'en la mesa, un plato, una taza y el pan', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: 'sentarse', seg: 10 }, mientras: { mano: 'taza', gesto: 'comer' }, termina: { mano: null, gesto: 'apartar_el_plato', seg: 10 } }, de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['taza'], dura: '25m',
   deja: [en(casa).platos_sucios.suma(1), si(en(casa).pan.gt(0), en(casa).pan.suma(-1)), si(en(casa).mantequilla.gt(0), en(casa).mantequilla.suma(-1))] }))
-export const comer = primitivo('comer', (_q: Persona, casa: Lugar) => ({ se_ve: ['{q} va a {casa}', 'se sienta a la mesa', 'come', 'queda un plato sucio más'], de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['plato'], dura: '30m', deja: [en(casa).platos_sucios.suma(1)] }))
-export const cenar = primitivo('cenar', (_q: Persona, casa: Lugar) => ({ se_ve: ['{q} va a {casa}', 'se sienta a la mesa', 'come', 'queda un plato sucio más'], de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['plato'], dura: '30m', deja: [en(casa).platos_sucios.suma(1)] }))
+export const comer = primitivo('comer', (_q: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, sentada a la mesa', alrededor: 'en la mesa, un plato servido', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: 'sentarse', seg: 10 }, mientras: { mano: 'cuchara', gesto: 'comer' }, termina: { mano: null, gesto: 'apartar_el_plato', seg: 10 } }, de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['plato'], dura: '30m', deja: [en(casa).platos_sucios.suma(1)] }))
+export const cenar = primitivo('cenar', (_q: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, sentada a la mesa', alrededor: 'en la mesa, un plato servido y una vela', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: 'sentarse', seg: 10 }, mientras: { mano: 'cuchara', gesto: 'comer' }, termina: { mano: null, gesto: 'apartar_el_plato', seg: 10 } }, de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['plato'], dura: '30m', deja: [en(casa).platos_sucios.suma(1)] }))
 // la casa
 // (cocinar: un leño a la estufa al empezar —sin leña junto a la estufa, no se puede—; los huevos, si hay)
-export const cocinar = primitivo('cocinar', (_q: Persona) => ({ se_ve: ['{q} está en la cocina, de pie junto a la estufa', 'echa un leño a la estufa (en la cocina queda uno menos)', 'cocina'], icono: '🍲', donde: 'cocina', junto_a: 'estufa', postura: 'de_pie', usa: ['olla'], dura: '35m',
+export const cocinar = primitivo('cocinar', (_q: Persona) => ({ se_ve: { donde: 'en la cocina, de pie junto a la estufa', alrededor: 'la estufa con la olla encima; al lado, la leña apilada', empieza: { postura: 'de_pie', mira: 'estufa', mano: 'leño', gesto: 'echar_al_fuego', seg: 15 }, mientras: { mano: 'cuchara', gesto: 'revolver' }, termina: { mano: null, gesto: 'tapar_la_olla', seg: 10 } }, icono: '🍲', donde: 'cocina', junto_a: 'estufa', postura: 'de_pie', usa: ['olla'], dura: '35m',
   pide: en('cocina').lena.gt(0), empieza: [en('cocina').lena.suma(-1)], deja: [si(en('cocina').huevos.gt(1), en('cocina').huevos.suma(-2))] }))
-export const lavar_platos = primitivo('lavar_platos', (_q: Persona) => ({ se_ve: ['{q} está en la cocina, de pie junto al fregadero', 'lava', 'al terminar no quedan platos sucios'], icono: '🧽', donde: 'cocina', junto_a: 'fregadero', postura: 'de_pie', usa: ['platos'], dura: '20m',
+export const lavar_platos = primitivo('lavar_platos', (_q: Persona) => ({ se_ve: { donde: 'en la cocina, de pie junto al fregadero', alrededor: 'los platos sucios apilados junto al fregadero; al lado, el escurridor', empieza: { postura: 'de_pie', mira: 'fregadero', mano: null, gesto: 'arremangarse', seg: 10 }, mientras: { mano: 'plato', gesto: 'fregar' }, termina: { mano: null, gesto: 'secarse_las_manos', seg: 10 } }, icono: '🧽', donde: 'cocina', junto_a: 'fregadero', postura: 'de_pie', usa: ['platos'], dura: '20m',
   pide: en('cocina').platos_sucios.gt(0), deja: [en('cocina').platos_sucios.vale(0)] }))
 export const barrer = primitivo('barrer', (_q: Persona) => ({ molesta: 2, opcion: 'Barrer la cocina', icono: '🧹', donde: 'cocina', postura: 'caminando', usa: ['escoba'], dura: '15m' }))
 export const amasar = primitivo('amasar', (_q: Persona) => ({ icono: '🍞', donde: 'cocina', junto_a: 'mesa', postura: 'de_pie', usa: ['harina'], dura: '40m',
@@ -151,23 +174,23 @@ export const ordeñar = primitivo('ordeñar', (q: Persona) => ({ se_ve: { donde:
     termina: { postura: 'de_pie', mano: 'leche', gesto: 'levantarse_con_carga', seg: 20 } }, icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['balde'], dura: '25m', deja: [con(q).leche.suma(2)] }))
 export const dar_de_comer = primitivo('dar_de_comer', (_q: Persona) => ({ icono: '🌾', donde: 'corral', postura: 'caminando', usa: ['heno'], dura: '15m' }))
 export const trabajar_el_campo = primitivo('trabajar_el_campo', (_q: Persona) => ({ icono: '🌾', donde: 'campo', postura: 'caminando', usa: ['horqueta'], dura: '1h' }))
-export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ molesta: 2, se_ve: ['{q} va al granero, de pie junto al tronco', 'parte leña', 'al terminar hay más leña en el granero'], icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
+export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ molesta: 2, se_ve: { donde: 'en el granero, junto al tronco de partir', alrededor: 'troncos sin partir a un lado; la leña partida, apilada contra la pared', empieza: { postura: 'de_pie', mira: 'tronco', mano: 'hacha', gesto: 'poner_un_tronco', seg: 10 }, mientras: { gesto: 'hachazo' }, termina: { mano: null, gesto: 'apilar', seg: 20 } }, icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
   pide: en('granero').lena.lt(15), deja: [en('granero').lena.suma(5)] }))
 // (arrear la vaca suelta de vuelta al corral)
-export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ se_ve: ['{q} va a la huerta, donde está la vaca suelta', 'arrea la vaca: camina un rato por la huerta', 'la vaca vuelve al corral: en la huerta ya no hay vaca suelta'], icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
+export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ se_ve: { donde: 'en la huerta, detrás de la vaca suelta', alrededor: 'la vaca suelta, comiendo entre las plantas; a lo lejos, el corral', empieza: { postura: 'caminando', mira: 'vaca', mano: null, gesto: null, seg: 10 }, mientras: { gesto: 'arrear' }, termina: { postura: 'de_pie', mira: 'corral', gesto: null, seg: 10 } }, icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
   pide: en('huerta').vaca_suelta.gt(0), deja: [si(en('huerta').vaca_suelta.gt(0), en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1))] }))   // (si otro ya la trajo, no hay otra que traer)
 // (arreglar la cerca: las tablas sueltas, firmes otra vez)
-export const arreglar_cerca = primitivo('arreglar_cerca', (_q: Persona) => ({ se_ve: ['{q} va al corral, a la cerca', 'se agacha a clavar las tablas', 'al terminar no quedan tablas sueltas'], pide: en('corral').tablas_sueltas.gt(0), deja: [en('corral').tablas_sueltas.vale(0)], icono: '🔨', donde: 'corral', junto_a: 'cerca', postura: 'agachada', usa: ['martillo'], dura: '40m' }))
+export const arreglar_cerca = primitivo('arreglar_cerca', (_q: Persona) => ({ se_ve: { donde: 'en el corral, junto a la cerca', alrededor: 'unas tablas sueltas, colgando de la cerca', empieza: { postura: 'de_pie', mira: 'cerca', mano: 'martillo', gesto: 'revisar_tablas', seg: 15 }, mientras: { postura: 'agachada', gesto: 'clavar' }, termina: { postura: 'de_pie', mano: null, gesto: 'empujar_la_tabla', seg: 10 } }, pide: en('corral').tablas_sueltas.gt(0), deja: [en('corral').tablas_sueltas.vale(0)], icono: '🔨', donde: 'corral', junto_a: 'cerca', postura: 'agachada', usa: ['martillo'], dura: '40m' }))
 export const fumar_pipa = primitivo('fumar_pipa', (_q: Persona) => ({ de_conversar: true, icono: '🪈', donde: 'tejas_verdes', junto_a: 'porche', postura: 'sentada', usa: ['pipa'], dura: '30m' }))
 // lo de Ana (y de Diana)
-export const leer = primitivo('leer', (_q: Persona, l: Lugar) => ({ se_ve: ['{q} va a {l}, junto a la ventana', 'se sienta con un libro', 'lee'], icono: '📖', donde: l, junto_a: 'ventana', postura: 'sentada', usa: ['libro'], dura: '30m' }))
+export const leer = primitivo('leer', (_q: Persona, l: Lugar) => ({ se_ve: { donde: 'en {l}, sentada junto a la ventana', alrededor: 'la luz de la ventana sobre el libro', empieza: { postura: 'sentada', mira: 'ventana', mano: 'libro', gesto: 'abrir_el_libro', seg: 5 }, mientras: { mira: 'libro', gesto: 'pasar_la_pagina' }, termina: { gesto: 'cerrar_el_libro', seg: 5 } }, icono: '📖', donde: l, junto_a: 'ventana', postura: 'sentada', usa: ['libro'], dura: '30m' }))
 export const jugar_en_la_huerta = primitivo('jugar_en_la_huerta', (_q: Persona) => ({ icono: '🎈', donde: 'huerta', postura: 'caminando', dura: '25m' }))
 export const sonar_despierta = primitivo('sonar_despierta', (_q: Persona) => ({ icono: '☁️', donde: 'pieza', junto_a: 'ventana', postura: 'sentada', dura: '20m' }))
 export const mirar_las_vacas = primitivo('mirar_las_vacas', (_q: Persona) => ({ icono: '🐄', donde: 'corral', junto_a: 'cerca', postura: 'de_pie', dura: '15m' }))
 export const rezar = primitivo('rezar', (_q: Persona) => ({ callado: true, icono: '🙏', donde: 'pieza', junto_a: 'cama', postura: 'agachada', dura: '5m' }))
 export const estudiar = primitivo('estudiar', (_q: Persona, l: Lugar) => ({ callado: true, icono: '✏️', donde: l, junto_a: 'mesa', postura: 'sentada', usa: ['pizarra'], dura: '30m' }))
 // (con otra: si se ven; si una se va, la otra deja)
-export const jugar_con = primitivo('jugar_con', (q: Persona, otra: Persona) => ({ se_ve: ['{q} está en el mismo lugar que {otra}', 'juegan, caminando, sin separarse'], de_conversar: true, icono: '🎈', pide: ve(q, otra), mientras: ve(q, otra), postura: 'caminando', dura: '30m' }))
+export const jugar_con = primitivo('jugar_con', (q: Persona, otra: Persona) => ({ se_ve: { donde: 'donde está {otra}', alrededor: '{otra}, jugando también', empieza: { postura: 'caminando', mira: '{otra}', mano: null, gesto: 'llamar', seg: 5 }, mientras: { gesto: 'corretear' } }, de_conversar: true, icono: '🎈', pide: ve(q, otra), mientras: ve(q, otra), postura: 'caminando', dura: '30m' }))
 
 // ---------------------------------------------------------------- las actividades (varios pasos)
 

@@ -512,6 +512,12 @@
       const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);
       return T ? T.pila.filter(F => F.k === 'verbo').map(F => F.ll) : [];
     }
+    // (lo mismo, y cuál vez es: si repite lo mismo seguido —cocinar, y otra vez cocinar—, son dos; no se guarda)
+    const idMarco = new WeakMap(); let nMarco = 0;
+    function haciendoVez(q){
+      const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);
+      return T ? T.pila.filter(F => F.k === 'verbo').map(F => { if (!idMarco.has(F)) idMarco.set(F, ++nMarco); return { ll: F.ll, vez: idMarco.get(F) }; }) : [];
+    }
 
     // ---------------------------------------------------------------- las historias, los encargos y las escenas
     function nuevaTarea(ll, extra){ tareas.push({ id: sigId++, pila: [marco(ll, extra.encargo ? { encargo: extra.encargo, ruta: '' } : {})], despierta: t, quien: ll.args[0], ...extra }); }
@@ -799,7 +805,7 @@
       controlar(q, si = true){ if (si) set(['controla', q], 1); else delete S[k(['controla', q])];
         { const T = !si && enPregunta(); if (T && T.pregunta.recado) { T.valor = acepta('ana', T.pregunta.de, T.pregunta.hace); T.pregunta = null; pregunta = null; T.despierta = t; } }   // (la suelta con un recado sin responder: decide Ana sola)
         nota(si ? `(la jugadora maneja a ${nombre(q)})` : `(la jugadora suelta a ${nombre(q)})`); return avanzar(); },
-      haciendo, haciendoCon,
+      haciendo, haciendoCon, haciendoVez,
       // la jugadora elige lo que dice Ana en una charla (la que espera: estado().charla)
       elegirCharla(i){ const C = charlas.find(x => x.ops); if (C) elegirEnCharla(C, C.ops, i); return avanzar(); },
       charlas: () => charlas.map(C => ({ id: C.id, quienes: [...C.quienes] })),
