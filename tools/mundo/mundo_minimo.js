@@ -24,9 +24,11 @@
     const juntos = (a, b) => W.juntos(a, b, dentro);   // (afuera, en el tablero de Tejas Verdes: el mismo cuadrante)
     // (los cuadros de una acción que dice cómo se ve —empieza, mientras, termina—: cada uno hereda lo que no dice; con su
     // hora, desde ahora hasta que termina. '{param}' en mira o mano: el valor de ese parámetro —a quién mira—)
+    // (dónde se guarda la cosa de una acción —poner huevos—, en el lugar donde está quien la hace: el mueble —«{guarda}»—)
+    function guardaDe(acc){ const d = D.verbos[acc.verbo], i = d?.params?.indexOf('cosa'); if (i == null || i < 0) return null; return D.cosas?.tipos?.[acc.args[i]]?.guarda?.[vista(acc.quien)] ?? null; }
     function cuadros(acc){
       const d = D.verbos[acc.verbo], V = d?.se_ve; if (!V || Array.isArray(V) || !acc.dura) return undefined;
-      const t0 = api.ahora(), t1 = t0 + acc.dura, arg = x => (typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (_, p) => acc.args[d.params.indexOf(p)] ?? p) : x);
+      const t0 = api.ahora(), t1 = t0 + acc.dura, arg = x => (typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (_, p) => p === 'guarda' ? guardaDe(acc) ?? 'su sitio' : acc.args[d.params.indexOf(p)] ?? p) : x);
       const sin = ({ seg, ...c }) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, arg(v)]));
       let e = Math.min((V.empieza?.seg || 0) / 60, acc.dura / 3), f = Math.min((V.termina?.seg || 0) / 60, acc.dura / 3);
       const c0 = { postura: acc.postura || 'de_pie', mira: acc.junto_a || null, mano: null, gesto: null, ...sin(V.empieza || {}) }, c1 = { ...c0, ...sin(V.mientras || {}) }, c2 = { ...c1, ...sin(V.termina || {}) };
@@ -77,7 +79,7 @@
           // (junto a un mueble que tiene su cuadrante —la cerca del corral—: unos pasos, hasta ahí)
           { const c = acc.junto_a && acc.donde && G.tablero?.muebles[acc.donde + '.' + acc.junto_a], p = W.E.personas[acc.quien];
             if (c && p && p.lugar !== c && G.lugares[p.lugar]?.zona === G.lugares[c].zona && !acc.ya) W.poner(acc.quien, c); }
-          if (acc.verbo && acc.dura && !acc.ya && W.E.personas[acc.quien]) W.ocupar(acc.quien, (x => (x ? `${acc.verbo} ${acc.args[x.cosa?.param ?? 1]}` : acc.verbo))((D.verbos[acc.verbo]?.deja || []).find(e => e.e === 'mueve')), acc.dura, { junto_a: acc.junto_a, postura: acc.postura, usa: acc.usa, cuadros: cuadros(acc) });   // (tomar leña: qué cosa)   // (lo que hace, para mirarlo: la lupa)
+          if (acc.verbo && acc.dura && !acc.ya && W.E.personas[acc.quien]) W.ocupar(acc.quien, (x => (x ? `${acc.verbo} ${acc.args[x.cosa?.param ?? 1]}` : acc.verbo))((D.verbos[acc.verbo]?.deja || []).find(e => e.e === 'mueve')), acc.dura, { junto_a: acc.junto_a ?? (JSON.stringify(D.verbos[acc.verbo]?.se_ve || '').includes('{guarda}') ? guardaDe(acc) : undefined), postura: acc.postura, usa: acc.usa, cuadros: cuadros(acc) });   // (tomar leña: qué cosa)   // (lo que hace, para mirarlo: la lupa)
         }
         if (acc.nombrar) acc.nombre = D.nombrables[acc.nombrar].libro;
       },

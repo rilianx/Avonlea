@@ -28,7 +28,10 @@ const lugar = l => { if (l == null) return '—'; const x = G.lugares[l]; return
 const cosa = (x, n) => (D.cosas?.tipos?.[x]?.titulo || x).replace(/^(los|las|la|el|un|una) /, '');
 const verCuadro = c => [c.postura?.replace('_', ' '), c.mira ? 'mira: ' + mostrar(c.mira) : 'no mira nada en particular', c.mano ? 'en la mano: ' + cosa(c.mano) : c.gesto ? 'nada en la mano (las manos, en el gesto)' : 'las manos libres', c.gesto ? 'gesto: ' + c.gesto : 'sin gesto'].filter(Boolean).join(' · ');
 const mostrar = v => (typeof v === 'object' && v ? '(una condición)' : D.personas[v] || D.lugares[v]?.nombre || (D.cosas?.tipos?.[v]?.titulo) || D.individuos?.tejas_verdes?.[v]?.titulo || String(v));
-const sePuede = (txt, ll) => { const ps = D.verbos[ll.verbo].params || []; return txt.replace(/\{(\w+)\}/g, (_, p) => { const i = ps.indexOf(p); return i >= 0 && ll.args[i] !== undefined ? mostrar(ll.args[i]) : '—'; }); };
+// («{guarda}»: el mueble donde se guarda la cosa —la del parámetro «cosa»—, en el lugar donde empezó)
+const guardaDe = (ll, l) => { const i = (D.verbos[ll.verbo].params || []).indexOf('cosa'); return i >= 0 && l ? D.cosas?.tipos?.[ll.args[i]]?.guarda?.[zona(l)] : undefined; };
+// (en la prosa, con artículo —junto a la alacena—; en la mirada, el mueble solo, como los otros —mira: estufa—)
+const sePuede = (txt, ll, l, prosa = true) => { const ps = D.verbos[ll.verbo].params || []; return txt.replace(/\{(\w+)\}/g, (_, p) => { if (p === 'guarda') { const g = guardaDe(ll, l); return g ? (prosa ? (/a$/.test(g) ? 'la ' : 'el ') : '') + g : 'su sitio'; } const i = ps.indexOf(p); return i >= 0 && ll.args[i] !== undefined ? mostrar(ll.args[i]) : '—'; }); };
 
 // ---------------------------------------------------------------- vivir, minuto a minuto, y anotar
 const abiertos = {}, hechos = {}, cosasAntes = JSON.stringify(W.E.cosas);
@@ -67,7 +70,7 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
       if (!abiertos[clave]) {
         const z = zona(e.lugar), hay = Object.entries(previoC[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(previoC[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
         const otros = ll.args.filter(a => typeof a === 'string' && D.personas[a] && a !== q);
-        abiertos[clave] = { q, ll, t0: m, desde: ini, otros, sitios: sitiosDe(ll.verbo), suyas: cosasDel(ll), alEmpezar: cosasAlEmpezar(ll.verbo), ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${antes[q].sigue && antes[q].sigue !== 'nadie' ? '; sigue a ' + nom(antes[q].sigue) : ''}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
+        abiertos[clave] = { q, ll, lugar0: e.lugar, t0: m, desde: ini, otros, sitios: sitiosDe(ll.verbo), suyas: cosasDel(ll), alEmpezar: cosasAlEmpezar(ll.verbo), ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${antes[q].sigue && antes[q].sigue !== 'nadie' ? '; sigue a ' + nom(antes[q].sigue) : ''}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
       }
       anotar(abiertos[clave], m, e, abiertos[clave].t0 === m ? ev.filter(x => typeof x === 'string' || x.t >= ini) : ev, cambios, lineas, q);
     });
@@ -132,13 +135,13 @@ function anotar(A, m, e, ev, cambios, lineas, q, hasta = Infinity){
 }
 
 // (una Vista —los cuadros de lo que se ve—, dicha para el juez: cada cuadro con lo que hereda, y las cosas del final)
-function verVista(d, ll){
-  const V = d.se_ve, arg = x => (typeof x === 'string' ? sePuede(x, ll) : x), sin = ({ seg, ...c }) => c;
+function verVista(d, ll, l){
+  const V = d.se_ve, arg = x => (typeof x === 'string' ? sePuede(x, ll, l, false) : x), sin = ({ seg, ...c }) => c;
   const c0 = { postura: d.postura || 'de_pie', mira: d.junto_a || null, mano: null, gesto: null, ...sin(V.empieza || {}) }, c1 = { ...c0, ...sin(V.mientras || {}) }, c2 = { ...c1, ...sin(V.termina || {}) };
   const fmt = c => verCuadro({ ...c, mira: arg(c.mira), mano: arg(c.mano) });
   const L = [];
-  if (V.donde) L.push(`- dónde: ${sePuede(V.donde, ll)}`);
-  if (V.alrededor) L.push(`- alrededor: ${sePuede(V.alrededor, ll)}`);
+  if (V.donde) L.push(`- dónde: ${sePuede(V.donde, ll, l)}`);
+  if (V.alrededor) L.push(`- alrededor: ${sePuede(V.alrededor, ll, l)}`);
   if (d.dura) L.push(`- dura: ${d.dura.replace(/m$/, ' min').replace(/h$/, ' h')} en total (si lo retoma, lo que le faltaba)`);
   if (V.empieza) L.push(`- al empezar (los primeros ${V.empieza.seg || 0} s): ${fmt(c0)}`);
   L.push(`- mientras (el resto): ${fmt(c1)}`);
@@ -164,7 +167,7 @@ for (const [v, d] of Object.entries(D.verbos)) {
   L.push(`## ${v}`, '');
   for (const A of elegidos) {
     L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.desde ?? A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}`, '',
-      'Debería verse:', ...(Array.isArray(d.se_ve) ? d.se_ve.map((p, i) => `${i + 1}. ${sePuede(p, A.ll)}`) : verVista(d, A.ll)), '',
+      'Debería verse:', ...(Array.isArray(d.se_ve) ? d.se_ve.map((p, i) => `${i + 1}. ${sePuede(p, A.ll)}`) : verVista(d, A.ll, A.lugar0)), '',
       'Lo que pasó:', ...A.ev.slice(0, 90).map(x => '- ' + x), ...(A.ev.length > 90 ? [`- … (${A.ev.length - 90} más)`] : []), '');
   }
 }

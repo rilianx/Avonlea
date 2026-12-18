@@ -337,6 +337,10 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   gesto; lo que un cuadro no dice lo hereda. Los gestos se definen una vez (`gestosDe`: qué se mueve y cuánto dura una
   vuelta) y los nombran los verbos. Las cosas `en_la_mano` (los baldes de leche) se ven en la mano al caminar. El mundo
   guarda los cuadros con su hora (`cuadro`), y los relatos los cuentan al segundo: se valida solo con la traza.
+- **Dónde se guarda cada cosa: `guarda`.** En cada lugar, junto a qué mueble va (`huevos: { guarda: { cocina:
+  'alacena' } }`; la leña, en la leñera de la cocina o en la pila del granero; los libros, en el estante). Quien la pone
+  ahí (`poner`, y `guardar`, que la usa) va junto a ese mueble y lo mira: en `se_ve`, `{guarda}` es ese mueble.
+  `verificar_vidas.js` revisa que el mueble exista en ese lugar.
 - **Las manos: dos.** Lo `en_la_mano` ocupa una (un libro, la canasta de huevos) o `manos: 2` (una brazada de leña,
   los baldes); varias de la misma cosa van juntas. Si una acción le pone algo en las manos a alguien —`tomar`, o lo
   que otra le pasa: `prestar`— y no le cabe con lo que ya lleva, no se puede: primero deja algo. Por eso lo de cada

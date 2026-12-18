@@ -40,24 +40,25 @@ const crece = o(verano, tiempo.estacion.es('primavera'))
 // ---------------------------------------------------------------- las cosas, los muebles, lo que pasa solo
 
 export const cosas = cosasDe({
-  pan: { titulo: 'hogazas de pan' },
-  lena: { titulo: 'leños', en_la_mano: true, manos: 2 },   // (una brazada: las dos manos)
-  leche: { titulo: 'baldes de leche', en_la_mano: true, manos: 2 },   // (un balde en cada mano)
-  mantequilla: { titulo: 'panes de mantequilla' },
-  huevos: { titulo: 'huevos', en_la_mano: true },
-  platos_sucios: { titulo: 'platos sucios' },
-  ropa_sucia: { titulo: 'prendas de ropa sucia' },
+  // (guarda: dónde se guarda cada cosa en cada lugar —el mueble—: quien la deja ahí, va junto a él y lo mira)
+  pan: { titulo: 'hogazas de pan', guarda: { cocina: 'alacena', cuesta_del_huerto: 'alacena' } },
+  lena: { titulo: 'leños', en_la_mano: true, manos: 2, guarda: { cocina: 'leñera', granero: 'pila' } },   // (una brazada: las dos manos)   // (en la cocina, el cajón de la leña junto a la estufa)
+  leche: { titulo: 'baldes de leche', en_la_mano: true, manos: 2, guarda: { cocina: 'alacena' } },   // (un balde en cada mano)
+  mantequilla: { titulo: 'panes de mantequilla', guarda: { cocina: 'alacena', cuesta_del_huerto: 'alacena' } },
+  huevos: { titulo: 'huevos', en_la_mano: true, guarda: { cocina: 'alacena' } },
+  platos_sucios: { titulo: 'platos sucios', guarda: { cocina: 'fregadero', cuesta_del_huerto: 'fregadero' } },
+  ropa_sucia: { titulo: 'prendas de ropa sucia', guarda: { cocina: 'canasto' } },
   // (los libros: cada uno, el suyo —«usa: ['libro']» es cualquiera de ellos; el que venía leyendo—)
   // (los libros de Ana y Diana se guardan en su pieza y su casa; si los sacan, van en la mano —una—. La Biblia y el
   // periódico se guardan en la cocina, donde se leen; cada uno lee el suyo —de—)
-  la_dama_de_shalott: { titulo: '«La dama de Shalott»', es: 'libro', en_la_mano: true },
-  ben_hur: { titulo: '«Ben-Hur»', es: 'libro', en_la_mano: true },
-  biblia: { titulo: 'la Biblia', es: 'libro', de: 'marilla' },
-  periodico: { titulo: 'el periódico de Charlottetown', es: 'libro', de: 'matthew' },
-  cuentos: { titulo: 'un libro de cuentos', es: 'libro', en_la_mano: true },
-  ivanhoe: { titulo: '«Ivanhoe»', es: 'libro', en_la_mano: true },
+  la_dama_de_shalott: { titulo: '«La dama de Shalott»', es: 'libro', en_la_mano: true, guarda: { pieza: 'estante' } },
+  ben_hur: { titulo: '«Ben-Hur»', es: 'libro', en_la_mano: true, guarda: { pieza: 'estante' } },
+  biblia: { titulo: 'la Biblia', es: 'libro', de: 'marilla', guarda: { cocina: 'repisa' } },
+  periodico: { titulo: 'el periódico de Charlottetown', es: 'libro', de: 'matthew', guarda: { cocina: 'repisa' } },
+  cuentos: { titulo: 'un libro de cuentos', es: 'libro', en_la_mano: true, guarda: { pieza: 'estante', cuesta_del_huerto: 'estante' } },
+  ivanhoe: { titulo: '«Ivanhoe»', es: 'libro', en_la_mano: true, guarda: { cuesta_del_huerto: 'estante' } },
   // (las flores del borde de la huerta: Ana las junta y las regala; en un florero de la cocina, duran un día)
-  flores: { titulo: 'un ramo de flores', en_la_mano: true, etiquetas: ['flores', 'adorno'] },
+  flores: { titulo: 'un ramo de flores', en_la_mano: true, etiquetas: ['flores', 'adorno'], guarda: { cocina: 'mesa' } },   // (en el florero, sobre la mesa)
   gallinas: { titulo: 'gallinas', icono: '🐔' },
   // (la vaca que se escapa: la cerca se va soltando; con tres tablas sueltas, una vaca puede salirse a la huerta)
   tablas_sueltas: { titulo: 'tablas sueltas en la cerca' },
@@ -119,10 +120,10 @@ export const gestos = gestosDe({
   corretear: { mueve: 'corren y dan vueltas, una detrás de la otra, riéndose; se detienen y vuelven a empezar', vuelta: 6 },
 })
 export const muebles = mueblesDe({
-  cocina: { estufa: 1, fregadero: 1, mesa: 4, ventana: 2, mantequera: 1 },
-  pieza: { cama: 1, ventana: 1 }, pieza_marilla: { cama: 1 }, pieza_matthew: { cama: 1 },
-  granero: { tronco: 1 }, corral: { vacas: 1, cerca: { caben: 3, en: [0, 1] } }, tejas_verdes: { porche: 3, tina: { caben: 1, en: [1, 0] } },   // (la cerca, un cuadrante más abajo que las vacas; la tina, al lado del patio)
-  cuesta_del_huerto: { cama: 1, mesa: 6, ventana: 2 },
+  cocina: { estufa: 1, fregadero: 1, mesa: 4, ventana: 2, mantequera: 1, alacena: 1, leñera: 1, canasto: 1, repisa: 1 },
+  pieza: { cama: 1, ventana: 1, estante: 1 }, pieza_marilla: { cama: 1 }, pieza_matthew: { cama: 1 },
+  granero: { tronco: 1, pila: 1 }, corral: { vacas: 1, cerca: { caben: 3, en: [0, 1] } }, tejas_verdes: { porche: 3, tina: { caben: 1, en: [1, 0] } },   // (la cerca, un cuadrante más abajo que las vacas; la tina, al lado del patio)
+  cuesta_del_huerto: { cama: 1, mesa: 6, ventana: 2, alacena: 1, fregadero: 1, estante: 1 },
 })
 // (lo que pasó, de los de Tejas Verdes: lo dejan las charlas —docs/lenguaje/charlas/tejas_verdes.yarn—)
 export const hechos = hechosDe('tejas_verdes', {

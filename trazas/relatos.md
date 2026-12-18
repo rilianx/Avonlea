@@ -86,21 +86,21 @@ Lo que pasó:
 **Matthew · poner(Matthew, baldes de leche, 4)**, día 5, 06:32–06:33:06 · se cumplió
 
 Debería verse:
-- dónde: donde va baldes de leche
-- alrededor: el sitio donde se deja baldes de leche
+- dónde: en su sitio, junto a la alacena
+- alrededor: la alacena, con lo que ya hay guardado ahí
 - dura: 1 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 5 s): de pie · mira: baldes de leche · en la mano: baldes de leche · sin gesto
-- mientras (el resto): agachada · mira: baldes de leche · en la mano: baldes de leche · gesto: dejar
-- al terminar (los últimos 5 s): de pie · mira: baldes de leche · las manos libres · sin gesto
+- al empezar (los primeros 5 s): de pie · mira: alacena · en la mano: baldes de leche · sin gesto
+- mientras (el resto): agachada · mira: alacena · en la mano: baldes de leche · gesto: dejar
+- al terminar (los últimos 5 s): de pie · mira: alacena · las manos libres · sin gesto
 - el gesto «dejar»: se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos (se repite, una vuelta cada 3 s, todo el cuadro)
 
 Lo que pasó:
 - al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1; lleva: baldes de leche 2
 - 06:32 Matthew está en la cocina de Tejas Verdes
-- 06:32 Matthew: poner leche
-- 06:32 Matthew se ve (al empezar): de pie · mira: baldes de leche · en la mano: baldes de leche · sin gesto
-- 06:32:05 Matthew se ve (mientras): agachada · mira: baldes de leche · en la mano: baldes de leche · gesto: dejar
-- 06:32:55 Matthew se ve (al terminar): de pie · mira: baldes de leche · las manos libres · sin gesto
+- 06:32 Matthew: poner leche, junto a alacena
+- 06:32 Matthew se ve (al empezar): de pie · mira: alacena · en la mano: baldes de leche · sin gesto
+- 06:32:05 Matthew se ve (mientras): agachada · mira: alacena · en la mano: baldes de leche · gesto: dejar
+- 06:32:55 Matthew se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
 - 06:33 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 06:33 baldes de leche: con Matthew 2 → 0
 - 06:33:06 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
@@ -108,21 +108,21 @@ Lo que pasó:
 **Marilla · poner(Marilla, huevos, 12)**, día 5, 06:43:02–06:44:06 · se cumplió
 
 Debería verse:
-- dónde: donde va huevos
-- alrededor: el sitio donde se deja huevos
+- dónde: en su sitio, junto a la alacena
+- alrededor: la alacena, con lo que ya hay guardado ahí
 - dura: 1 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 5 s): de pie · mira: huevos · en la mano: huevos · sin gesto
-- mientras (el resto): agachada · mira: huevos · en la mano: huevos · gesto: dejar
-- al terminar (los últimos 5 s): de pie · mira: huevos · las manos libres · sin gesto
+- al empezar (los primeros 5 s): de pie · mira: alacena · en la mano: huevos · sin gesto
+- mientras (el resto): agachada · mira: alacena · en la mano: huevos · gesto: dejar
+- al terminar (los últimos 5 s): de pie · mira: alacena · las manos libres · sin gesto
 - el gesto «dejar»: se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos (se repite, una vuelta cada 3 s, todo el cuadro)
 
 Lo que pasó:
 - al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, baldes de leche 2; lleva: huevos 6
 - 06:43:02 Marilla está en la cocina de Tejas Verdes
-- 06:43:02 Marilla: poner huevos
-- 06:43:02 Marilla se ve (al empezar): de pie · mira: huevos · en la mano: huevos · sin gesto
-- 06:43:07 Marilla se ve (mientras): agachada · mira: huevos · en la mano: huevos · gesto: dejar
-- 06:43:57 Marilla se ve (al terminar): de pie · mira: huevos · las manos libres · sin gesto
+- 06:43:02 Marilla: poner huevos, junto a alacena
+- 06:43:02 Marilla se ve (al empezar): de pie · mira: alacena · en la mano: huevos · sin gesto
+- 06:43:07 Marilla se ve (mientras): agachada · mira: alacena · en la mano: huevos · gesto: dejar
+- 06:43:57 Marilla se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
 - 06:44:02 huevos: en la cocina de Tejas Verdes 0 → 6
 - 06:44:02 huevos: con Marilla 6 → 0
 
@@ -1730,10 +1730,10 @@ Lo que pasó:
 - 06:42:05 Marilla está en Tejas Verdes (cuadrante 3,2)
 - 06:42:43 Marilla está en Tejas Verdes (cuadrante 4,2)
 - 06:43:02 Marilla está en la cocina de Tejas Verdes
-- 06:43:02 Marilla: poner huevos
-- 06:43:02 Marilla se ve (al empezar): de pie · mira: huevos · en la mano: huevos · sin gesto
-- 06:43:07 Marilla se ve (mientras): agachada · mira: huevos · en la mano: huevos · gesto: dejar
-- 06:43:57 Marilla se ve (al terminar): de pie · mira: huevos · las manos libres · sin gesto
+- 06:43:02 Marilla: poner huevos, junto a alacena
+- 06:43:02 Marilla se ve (al empezar): de pie · mira: alacena · en la mano: huevos · sin gesto
+- 06:43:07 Marilla se ve (mientras): agachada · mira: alacena · en la mano: huevos · gesto: dejar
+- 06:43:57 Marilla se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
 - 06:44:02 huevos: en la cocina de Tejas Verdes 0 → 6
 - 06:44:02 huevos: con Marilla 6 → 0
 
@@ -1767,10 +1767,10 @@ Lo que pasó:
 - 17:57:25 Ana está en Tejas Verdes (cuadrante 3,2)
 - 17:57:49 Ana está en Tejas Verdes (cuadrante 4,2)
 - 17:58:01 Ana está en la cocina de Tejas Verdes
-- 17:58:01 Ana: poner huevos
-- 17:58:01 Ana se ve (al empezar): de pie · mira: huevos · en la mano: huevos · sin gesto
-- 17:58:06 Ana se ve (mientras): agachada · mira: huevos · en la mano: huevos · gesto: dejar
-- 17:58:56 Ana se ve (al terminar): de pie · mira: huevos · las manos libres · sin gesto
+- 17:58:01 Ana: poner huevos, junto a alacena
+- 17:58:01 Ana se ve (al empezar): de pie · mira: alacena · en la mano: huevos · sin gesto
+- 17:58:06 Ana se ve (mientras): agachada · mira: alacena · en la mano: huevos · gesto: dejar
+- 17:58:56 Ana se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
 - 17:59:01 huevos: en la cocina de Tejas Verdes 0 → 6
 - 17:59:01 huevos: con Ana 6 → 0
 - 17:59:06 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
@@ -1837,9 +1837,9 @@ Lo que pasó:
 - 11:31:57 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 11:32:35 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 11:32:54 Matthew está en la cocina de Tejas Verdes
-- 11:32:54 Matthew: poner lena
-- 11:32:54 Matthew se ve (al empezar): de pie · mira: leños · en la mano: leños · sin gesto
-- 11:32:59 Matthew se ve (mientras): agachada · mira: leños · en la mano: leños · gesto: dejar
+- 11:32:54 Matthew: poner lena, junto a leñera
+- 11:32:54 Matthew se ve (al empezar): de pie · mira: leñera · en la mano: leños · sin gesto
+- 11:32:59 Matthew se ve (mientras): agachada · mira: leñera · en la mano: leños · gesto: dejar
 - 11:33:54 leños: en la cocina de Tejas Verdes 2 → 6
 - 11:33:54 leños: con Matthew 4 → 0
 - 11:33:54 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
@@ -1872,9 +1872,9 @@ Lo que pasó:
 - 17:47:57 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 17:48:35 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 17:48:54 Matthew está en la cocina de Tejas Verdes
-- 17:48:54 Matthew: poner lena
-- 17:48:54 Matthew se ve (al empezar): de pie · mira: leños · en la mano: leños · sin gesto
-- 17:48:59 Matthew se ve (mientras): agachada · mira: leños · en la mano: leños · gesto: dejar
+- 17:48:54 Matthew: poner lena, junto a leñera
+- 17:48:54 Matthew se ve (al empezar): de pie · mira: leñera · en la mano: leños · sin gesto
+- 17:48:59 Matthew se ve (mientras): agachada · mira: leñera · en la mano: leños · gesto: dejar
 - 17:49:54 leños: en la cocina de Tejas Verdes 2 → 6
 - 17:49:54 leños: con Matthew 4 → 0
 - 17:49:54 Matthew sale hacia el granero (cuadrante 0,1)
@@ -1929,10 +1929,10 @@ Lo que pasó:
 - 06:31:03 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 06:31:41 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 06:32 Matthew está en la cocina de Tejas Verdes
-- 06:32 Matthew: poner leche
-- 06:32 Matthew se ve (al empezar): de pie · mira: baldes de leche · en la mano: baldes de leche · sin gesto
-- 06:32:05 Matthew se ve (mientras): agachada · mira: baldes de leche · en la mano: baldes de leche · gesto: dejar
-- 06:32:55 Matthew se ve (al terminar): de pie · mira: baldes de leche · las manos libres · sin gesto
+- 06:32 Matthew: poner leche, junto a alacena
+- 06:32 Matthew se ve (al empezar): de pie · mira: alacena · en la mano: baldes de leche · sin gesto
+- 06:32:05 Matthew se ve (mientras): agachada · mira: alacena · en la mano: baldes de leche · gesto: dejar
+- 06:32:55 Matthew se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
 - 06:33 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 06:33 baldes de leche: con Matthew 2 → 0
 - 06:33:06 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
@@ -1951,9 +1951,9 @@ Lo que pasó:
 - 17:39:45 Matthew está en Tejas Verdes (cuadrante 3,2)
 - 17:40:23 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 17:40:42 Matthew está en la cocina de Tejas Verdes
-- 17:40:42 Matthew: poner leche
-- 17:40:42 Matthew se ve (al empezar): de pie · mira: baldes de leche · en la mano: baldes de leche · sin gesto
-- 17:40:47 Matthew se ve (mientras): agachada · mira: baldes de leche · en la mano: baldes de leche · gesto: dejar
+- 17:40:42 Matthew: poner leche, junto a alacena
+- 17:40:42 Matthew se ve (al empezar): de pie · mira: alacena · en la mano: baldes de leche · sin gesto
+- 17:40:47 Matthew se ve (mientras): agachada · mira: alacena · en la mano: baldes de leche · gesto: dejar
 - 17:41:42 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 17:41:42 baldes de leche: con Matthew 2 → 0
 - 17:41:42 Matthew sale hacia el granero (cuadrante 0,1)

@@ -73,7 +73,7 @@ export const esperar = primitivo('esperar', (_quien: Persona, hasta: Cond) => ({
 // al lugar: un efecto, mueve—)
 export const tomar = primitivo('tomar', (quien: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde hay {cosa}', alrededor: '{cosa}, en el suelo o en su sitio', empieza: { postura: 'de_pie', mira: '{cosa}', mano: null, gesto: null, seg: 5 }, mientras: { postura: 'agachada', gesto: 'recoger' }, termina: { postura: 'de_pie', mano: '{cosa}', gesto: null, seg: 5 } }, icono: '✋', postura: 'agachada', dura: '1m',
   pide: hay(mundo(quien).lugar, cosa).gte(1), deja: [mueve(cosa, n, mundo(quien).lugar, quien)] }))
-export const poner = primitivo('poner', (quien: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde va {cosa}', alrededor: 'el sitio donde se deja {cosa}', empieza: { postura: 'de_pie', mira: '{cosa}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { postura: 'agachada', gesto: 'dejar' }, termina: { postura: 'de_pie', mano: null, gesto: null, seg: 5 } }, icono: '📦', postura: 'agachada', dura: '1m',
+export const poner = primitivo('poner', (quien: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'en su sitio, junto a {guarda}', alrededor: '{guarda}, con lo que ya hay guardado ahí', empieza: { postura: 'de_pie', mira: '{guarda}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { postura: 'agachada', gesto: 'dejar' }, termina: { postura: 'de_pie', mano: null, gesto: null, seg: 5 } }, icono: '📦', postura: 'agachada', dura: '1m',
   pide: hay(quien, cosa).gte(1), deja: [mueve(cosa, n, quien, mundo(quien).lugar)] }))
 
 // (quedarse donde está hasta que se cumpla «hasta»: si se va antes —lo corta algo más importante, la jugadora se la

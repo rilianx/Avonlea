@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Revisa las cosas y los muebles de las vidas (docs/lenguaje/vidas/), sin vivirlas: lo que el compilador de tipos no ve.
 //   muebles   cada «junto_a» existe en los muebles del lugar donde se hace (junto a la estufa: la cocina tiene estufa)
+//   guarda    donde se guarda cada cosa, un mueble que hay en ese lugar (los huevos, en la despensa de la cocina)
 //   cosas     toda cosa que se nombra (en lo que pide, lo que deja, lo que se lleva o se usa) está declarada en cosasDe,
 //             o es un objeto de la escena (usa: la olla, las agujas) que no se cuenta
 //   ciclo     lo que se gasta, algo lo hace (si no, se acaba para siempre); y lo que se hace, algo lo gasta (si no, se
@@ -49,6 +50,10 @@ function verificar(D){
   }
   const existe = d => D.lugares?.[d] || D.personas?.[d];
   for (const d of Object.keys(D.cosas?.inicio || {})) if (!existe(d)) fallas.push(`lugares: hay cosas en «${d}», que no es un lugar ni una persona`);
+  // (dónde se guarda cada cosa: en un lugar que existe, junto a un mueble que ahí está)
+  for (const [x, t] of Object.entries(tipos)) for (const [l, m] of Object.entries(t.guarda || {})) {
+    if (!D.lugares?.[l]) fallas.push(`guarda: ${x} se guarda en «${l}», que no es un lugar`);
+    else if (!muebles[l]?.[m]) fallas.push(`guarda: ${x} se guarda en ${l} junto a «${m}», y ahí no hay (${Object.keys(muebles[l] || {}).join(', ') || 'ningún mueble'})`); }
   for (const l of Object.keys(muebles)) if (!D.lugares?.[l]) fallas.push(`lugares: hay muebles en «${l}», que no es un lugar`);
   return { fallas, hace, gasta };
 }
