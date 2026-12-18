@@ -106,7 +106,6 @@ Lo que pasó:
 - 06:58:06 Marilla está en la cocina de Tejas Verdes
 - 06:58:06 Marilla: poner huevos, agachada
 - 06:58:06 Marilla se ve: agachada · no mira nada en particular · las manos libres · sin gesto
-- 06:59:06 baldes de leche: en la cocina de Tejas Verdes 2 → 0
 - 06:59:06 huevos: en la cocina de Tejas Verdes 0 → 6
 - 06:59:06 huevos: con Marilla 6 → 0
 - 06:59:06 Marilla: batir mantequilla, sentada, junto a mantequera
@@ -210,7 +209,6 @@ Lo que pasó:
 - 06:00 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 06:00:42 Marilla está en el pasillo de arriba
 - 06:01:30 Marilla está en la escalera
-- 06:02:06 leños: en la cocina de Tejas Verdes 4 → 3
 - 06:02:06 Marilla está en la cocina de Tejas Verdes
 - 06:02:06 Marilla: cocinar, de pie, junto a estufa
 - 06:02:06 Marilla se ve: de pie · mira: estufa · las manos libres · sin gesto
@@ -228,7 +226,6 @@ Lo que pasó:
 - 06:00 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 06:00:42 Matthew está en el pasillo de arriba
 - 06:01:30 Matthew está en la escalera
-- 06:02:06 leños: en la cocina de Tejas Verdes 4 → 3
 - 06:02:06 Matthew está en la cocina de Tejas Verdes
 - 06:02:24 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 06:03:06 Matthew está en Tejas Verdes (cuadrante 3,2)
@@ -499,7 +496,6 @@ Lo que pasó:
 - 06:02:06 Marilla está en la cocina de Tejas Verdes
 - 06:02:06 Marilla: cocinar, de pie, junto a estufa
 - 06:02:06 Marilla se ve: de pie · mira: estufa · las manos libres · sin gesto
-- 06:33:06 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 06:37:06 Marilla: barrer, caminando
 - 06:37:06 Marilla se ve: caminando · no mira nada en particular · las manos libres · sin gesto
 
@@ -536,7 +532,6 @@ Lo que pasó:
 - 06:35 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 06:35:42 Marilla está en el pasillo de arriba
 - 06:36:24 Marilla está en la escalera
-- 06:36:48 baldes de leche: en la cocina de Tejas Verdes 2 → 4
 - 06:37:06 leños: en la cocina de Tejas Verdes 8 → 7
 - 06:37:06 Marilla está en la cocina de Tejas Verdes
 - 06:37:06 Marilla: cocinar, de pie, junto a estufa
@@ -560,7 +555,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 1, leños 3, prendas de ropa sucia 6, huevos 6, platos sucios 2; lleva: Biblia 1
-- 07:29:06 hogazas de pan: en la cocina de Tejas Verdes 1 → 0
 - 07:29:06 platos sucios: en la cocina de Tejas Verdes 2 → 3
 - 07:29:06 Marilla: lavar platos, de pie, junto a fregadero
 - 07:29:06 Marilla se ve: de pie · mira: fregadero · las manos libres · sin gesto
@@ -607,7 +601,6 @@ Lo que pasó:
 - 06:00 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 06:00:42 Matthew está en el pasillo de arriba
 - 06:01:30 Matthew está en la escalera
-- 06:02:06 leños: en la cocina de Tejas Verdes 4 → 3
 - 06:02:06 Matthew está en la cocina de Tejas Verdes
 - 06:02:24 Matthew está en Tejas Verdes (cuadrante 4,2)
 - 06:03:06 Matthew está en Tejas Verdes (cuadrante 3,2)
@@ -775,9 +768,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 2, panes de mantequilla 2, prendas de ropa sucia 12, baldes de leche 4, huevos 6; lleva: periódico de Charlottetown 1
-- 07:27:36 hogazas de pan: en la cocina de Tejas Verdes 3 → 2
-- 07:27:36 panes de mantequilla: en la cocina de Tejas Verdes 2 → 1
-- 07:27:36 platos sucios: en la cocina de Tejas Verdes 0 → 1
 - 07:27:36 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 07:27:36 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:27:54 Matthew está en Tejas Verdes (cuadrante 4,2)
@@ -798,7 +788,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: leños 2, prendas de ropa sucia 15, baldes de leche 8, huevos 8, platos sucios 2; lleva: periódico de Charlottetown 1
-- 07:31:24 platos sucios: en la cocina de Tejas Verdes 2 → 3
 - 07:31:24 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 07:31:24 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:31:42 Matthew está en Tejas Verdes (cuadrante 4,2)
@@ -819,7 +808,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 2, panes de mantequilla 2, prendas de ropa sucia 12, baldes de leche 2, huevos 6; lleva: periódico de Charlottetown 1, baldes de leche 2
-- 06:38:18 baldes de leche: en la cocina de Tejas Verdes 2 → 4
 - 06:38:18 baldes de leche: con Matthew 2 → 0
 - 06:38:18 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 06:38:18 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
@@ -987,9 +975,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 6, panes de mantequilla 3; lleva: libro de cuentos 1
-- 07:25 hogazas de pan: en La Cuesta del Huerto, la casa de los Barry 6 → 5
-- 07:25 panes de mantequilla: en La Cuesta del Huerto, la casa de los Barry 3 → 2
-- 07:25 platos sucios: en La Cuesta del Huerto, la casa de los Barry 0 → 1
 - 07:25 Diana sale hacia la escuela
 - 07:25 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:54:36 Diana está en la escuela
@@ -1065,9 +1050,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, platos sucios 2; lleva: libro de cuentos 1; Ana en la pieza de Ana, arriba en Tejas Verdes
-- 07:29:48 hogazas de pan: en La Cuesta del Huerto, la casa de los Barry 5 → 4
-- 07:29:48 panes de mantequilla: en La Cuesta del Huerto, la casa de los Barry 2 → 1
-- 07:29:48 platos sucios: en La Cuesta del Huerto, la casa de los Barry 2 → 3
 - 07:29:48 Diana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:29:48 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:38:36 Ana está en el pasillo de arriba
@@ -1314,7 +1296,6 @@ Lo que pasó:
 - 06:58:06 Marilla está en la cocina de Tejas Verdes
 - 06:58:06 Marilla: poner huevos, agachada
 - 06:58:06 Marilla se ve: agachada · no mira nada en particular · las manos libres · sin gesto
-- 06:59:06 baldes de leche: en la cocina de Tejas Verdes 2 → 0
 - 06:59:06 huevos: en la cocina de Tejas Verdes 0 → 6
 - 06:59:06 huevos: con Marilla 6 → 0
 - 06:59:06 Marilla: batir mantequilla, sentada, junto a mantequera
@@ -1329,7 +1310,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 9, baldes de leche 2, platos sucios 2; lleva: «La dama de Shalott» 1, «Ben-Hur» 1
-- 18:35:18 platos sucios: en la cocina de Tejas Verdes 2 → 3
 - 18:35:18 Ana sale hacia el gallinero (cuadrante 1,1)
 - 18:35:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 18:35:30 Ana está en Tejas Verdes (cuadrante 4,2)

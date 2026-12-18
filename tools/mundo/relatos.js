@@ -57,7 +57,7 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
       if (!abiertos[clave]) {
         const z = zona(e.lugar), hay = Object.entries(previoC[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(previoC[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
         const otros = ll.args.filter(a => typeof a === 'string' && D.personas[a] && a !== q);
-        abiertos[clave] = { q, ll, t0: m, otros, sitios: sitiosDe(ll.verbo), ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${antes[q].sigue && antes[q].sigue !== 'nadie' ? '; sigue a ' + nom(antes[q].sigue) : ''}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
+        abiertos[clave] = { q, ll, t0: m, otros, sitios: sitiosDe(ll.verbo), suyas: cosasDel(ll), ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${antes[q].sigue && antes[q].sigue !== 'nadie' ? '; sigue a ' + nom(antes[q].sigue) : ''}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
       }
       anotar(abiertos[clave], m, e, ev, cambios, lineas, q);
     });
@@ -71,6 +71,12 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
     antes[q] = e;
   }
 }
+// (las cosas que toca una acción: las que nombra su definición —y las de los verbos que usa, hasta tres niveles— y las
+// que recibe como argumento: tomar huevos, los huevos)
+function cosasDel(ll){ const S = new Set(), T = D.cosas?.tipos || {}, vistos = new Set();
+  const ver = (x, n) => { if (typeof x === 'string') { if (T[x]) S.add(x); else if (n < 3 && D.verbos[x] && !vistos.has(x)) { vistos.add(x); ver(D.verbos[x], n + 1); } return; }
+    if (Array.isArray(x)) return x.forEach(y => ver(y, n)); if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'se_ve') continue; if (k === 'verbo' && D.verbos[v] && n < 3 && !vistos.has(v)) { vistos.add(v); ver(D.verbos[v], n + 1); } else ver(v, n); } };
+  ver(D.verbos[ll.verbo], 0); ver(ll.args, 0); return S; }
 // (los sitios que nombran los efectos del verbo —arrear la vaca: la huerta y el corral—: lo que cambia ahí, es suyo)
 function sitiosDe(v){ const S = new Set(), ver = x => { if (Array.isArray(x)) return x.forEach(ver); if (!x || typeof x !== 'object') return; if (Array.isArray(x.camino) && x.camino[0] === 'cosas' && typeof x.camino[1] === 'string') S.add(x.camino[1]); Object.values(x).forEach(ver); };
   const d = D.verbos[v]; ver([d.deja, d.empieza]); return [...S]; }
@@ -90,7 +96,8 @@ function pasados(q, a, e){
 // nombra, lo que se dice)
 function anotar(A, m, e, ev, cambios, lineas, q){
       // (las cosas que cambian cerca: de quien lo hace, o del lugar donde está —o donde estaba—)
-      for (const c of cambios) if (c.sitio === q || c.sitio === zona(e.lugar) || c.sitio === zona(A.lugarAntes ?? e.lugar) || A.otros.includes(c.sitio) || A.sitios.includes(c.sitio)) A.ev.push(`${hhmm(m)} ${cosa(c.x)}: ${c.sitio === q || A.otros.includes(c.sitio) ? 'con ' + nom(c.sitio) : 'en ' + (D.lugares[c.sitio]?.nombre || W.nombre(c.sitio))} ${c.a} → ${c.b}`);
+      // (en el lugar: solo las cosas que su acción toca —lo que cambia otro ahí, no es suyo—)
+      for (const c of cambios) if (c.sitio === q || A.otros.includes(c.sitio) || ((c.sitio === zona(e.lugar) || c.sitio === zona(A.lugarAntes ?? e.lugar) || A.sitios.includes(c.sitio)) && A.suyas.has(c.x))) A.ev.push(`${hhmm(m)} ${cosa(c.x)}: ${c.sitio === q || A.otros.includes(c.sitio) ? 'con ' + nom(c.sitio) : 'en ' + (D.lugares[c.sitio]?.nombre || W.nombre(c.sitio))} ${c.a} → ${c.b}`);
       for (const x of ev) A.ev.push(`${hhmm(m)} ${x}`);   // (después de las cosas: lo que se deja, se deja antes de irse)
       // (los otros que nombra: dónde van; y lo que se dice)
       A.lugarAntes = e.lugar;

@@ -4,11 +4,11 @@
 // es lo que no calza, y si lo que se especifica alcanza para animarlo. Escribe trazas/auditoria.md, de peor a mejor:
 // los de abajo del umbral son los que mira después un juez más fino (un agente) o una persona.
 // La clave: la pone el proxy del entorno (un secreto de red para api.typesafe.ai); aquí no se lee ni se guarda.
-// Uso: node tools/mundo/auditar.js [--verbo ordeñar] [--max 40] [--umbral 2.5]
+// Uso: node tools/mundo/auditar.js [--verbo ordeñar] [--max 40] [--umbral 0.5]
 const path = require('path'), fs = require('fs');
 const RAIZ = path.resolve(__dirname, '..', '..'), ENTRADA = path.join(RAIZ, 'trazas', 'relatos.md'), SALIDA = path.join(RAIZ, 'trazas', 'auditoria.md');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const VERBO = arg('verbo', null), MAX = +arg('max', 40), UMBRAL = +arg('umbral', 2.5);
+const VERBO = arg('verbo', null), MAX = +arg('max', 40), UMBRAL = +arg('umbral', 0.6);
 const URL = 'https://api.typesafe.ai/v1/systemone';
 
 // (los episodios: cada uno empieza con «**Quién · verbo(…)**»; el verbo, del título de su sección)
@@ -22,21 +22,32 @@ function episodios(md){
   return E.map(e => ({ ...e, texto: e.texto.join('\n').trim() }));
 }
 
-// (las preguntas: las mismas para todos los episodios; la clave de cada una es su nombre en la respuesta)
+// LA PAUTA: una pregunta por tipo de error —sí o no, con su probabilidad—, cada una con lo que cuenta como falla y lo
+// que es normal (para que no lo marque). El riesgo de un episodio es su peor probabilidad; se ordena por él
+const NORMAL = 'Es normal, y no es falla: que se corte porque la persona pasa a hacer otra cosa (se juzga hasta el corte); caminar hasta el lugar antes de empezar (la hora de fin incluye esa caminata); unos segundos de diferencia en las horas; que otras personas cambien cosas; que algo que el episodio no muestra no esté.'
+const PAUTA = [
+  { id: 'lugar', calibrado: true, nombre: 'lugar', falla: 'la persona no está donde debería estar, o salta entre lugares que no son vecinos, o se mueve cuando debería quedarse quieta' },
+  { id: 'cuerpo', calibrado: true, nombre: 'postura y gesto', falla: 'la postura, la mirada o el gesto registrados contradicen lo que debería verse' },
+  { id: 'mano', nombre: 'lo que tiene en la mano', falla: 'tiene en la mano otra cosa que la que debería, o lleva algo sin que se vea' },
+  { id: 'cosas', nombre: 'las cosas', falla: 'las cosas que aparecen, se van o se mueven no son las que debería, o en otra cantidad que la que había disponible' },
+  { id: 'tiempo', nombre: 'el orden y el tiempo', falla: 'los pasos pasan en otro orden, o una duración está muy lejos de la indicada (minutos, no segundos)' },
+  { id: 'otra', nombre: 'la otra persona', falla: 'si la acción es con otra persona: no están juntas cuando deberían, o la otra hace algo que contradice la acción' },
+  { id: 'corte', nombre: 'el corte', falla: 'sigue cuando ya no debería (lo que pedía dejó de cumplirse), o termina sin motivo antes de lo debido' },
+];
 const PREGUNTAS = {
-  calza: { type: 'score', instructions: 'Compara «Debería verse» con «Lo que pasó» (lo que el mundo registró, con hora). ¿Cuánto calza lo que pasó con lo que debería verse? Ignora cosas que cambian por otras personas. Si se cortó, juzga solo hasta el corte.',
-    criteria: ['No calza: lo que pasó contradice lo que debería verse', 'Calza poco: falta o se contradice un paso importante', 'Calza a medias: un paso dudoso o sin registrar', 'Calza casi todo: detalles menores', 'Calza en todo'] },
-  falla: { type: 'choice', instructions: 'Si algo no calza, ¿qué es lo principal?',
-    criteria: { ninguna: 'todo calza', lugar: 'dónde está, o un salto de lugar', postura: 'la postura o el gesto', mano: 'lo que tiene en la mano', cosas: 'las cosas que aparecen o se van', tiempo: 'el orden o la duración', otra_persona: 'con quién está, o lo que hace la otra persona', corte: 'se corta cuando no debería, o sigue cuando debería cortarse' } },
+  ...Object.fromEntries(PAUTA.map(p => [p.id, { type: 'noul', instructions: `Compara «Debería verse» con «Lo que pasó» (lo que el mundo registró, con hora). ¿Hay una falla de ${p.nombre}? ${NORMAL}`,
+    criteria: { true: 'Sí: ' + p.falla, false: 'No: en ' + p.nombre + ' lo que pasó calza con lo que debería verse, o no aplica' } }])),
   animable: { type: 'score', instructions: '¿Lo que dice «Debería verse» alcanza para animar la acción sin inventar nada (dónde, postura, mirada, mano, gesto, cosas)?',
     criteria: ['No: es una frase general', 'Poco: dice qué hace, no cómo se ve', 'A medias: falta mano, mirada o gesto', 'Casi: faltan detalles menores', 'Sí: alcanza para animarla'] },
 };
 
+// (con curl: respeta el proxy del entorno —que pone la clave—; el fetch de node no lo usa)
+const { execFileSync } = require('child_process');
 async function preguntar(e){
-  const r = await fetch(URL, { method: 'POST', headers: { Authorization: 'Bearer la-pone-el-proxy', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'jev-latest', state: e.texto, questions: PREGUNTAS }) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`HTTP ${r.status}: ${JSON.stringify(j).slice(0, 300)}`);
+  const body = JSON.stringify({ model: 'jev-latest', state: e.texto, questions: PREGUNTAS });
+  const out = execFileSync('curl', ['-sS', '-w', '\n%{http_code}', URL, '-H', 'Authorization: Bearer la-pone-el-proxy', '-H', 'Content-Type: application/json', '--data-binary', '@-'], { input: body, encoding: 'utf8', maxBuffer: 1 << 24 });
+  const i = out.lastIndexOf('\n'), status = +out.slice(i + 1); let j = {}; try { j = JSON.parse(out.slice(0, i)); } catch {}
+  if (status !== 200) throw new Error(`HTTP ${status}: ${out.slice(0, i).slice(0, 300)}`);
   return j;
 }
 
@@ -47,18 +58,20 @@ async function preguntar(e){
   const R = [], uso = { input_tokens: 0 };
   for (const e of E) {
     try { const j = await preguntar(e), a = j.answers; uso.input_tokens += j.usage?.input_tokens || 0;
-      R.push({ e, calza: a.calza.score, conf: a.calza.confidence, falla: a.falla.choice, pf: a.falla.confidence, animable: a.animable.score }); }
+      const p = Object.fromEntries(PAUTA.map(x => [x.id, a[x.id].noul])), peor = PAUTA.filter(x => x.calibrado).map(x => x.id).sort((i, j) => p[j] - p[i])[0];
+      R.push({ e, p, riesgo: p[peor], peor, animable: a.animable.score }); }
     catch (err) { R.push({ e, error: err.message }); if (/HTTP 40[13]/.test(err.message)) break; }   // (sin clave: no sigue)
   }
-  const ok = R.filter(x => !x.error).sort((a, b) => a.calza - b.calza), malos = ok.filter(x => x.calza < UMBRAL);
-  const f = n => n.toFixed(1);
+  const ok = R.filter(x => !x.error).sort((a, b) => b.riesgo - a.riesgo), malos = ok.filter(x => x.riesgo >= UMBRAL);
+  const f = n => n.toFixed(1), pc = n => Math.round(n * 100) + '%';
   const L = ['# La auditoría: el primer filtro de los relatos', '',
-    `> Generado por \`node tools/mundo/auditar.js\` con Jev (TypeSafe), sobre trazas/relatos.md. Puntaje de 0 (no calza) a 4 (calza en todo); «animable», de 0 a 4. Bajo ${UMBRAL}: para revisar.`, '',
-    `${ok.length} episodios · ${malos.length} bajo el umbral · ${uso.input_tokens} tokens de entrada${R.some(x => x.error) ? ` · ${R.filter(x => x.error).length} con error` : ''}`, '',
-    '| calza | falla | animable | episodio |', '|---|---|---|---|',
-    ...ok.map(x => `| ${f(x.calza)}${x.calza < UMBRAL ? ' ⚠' : ''} | ${x.falla} (${Math.round(x.pf * 100)}%) | ${f(x.animable)} | ${x.e.titulo} |`), ''];
+    `> Generado por \`node tools/mundo/auditar.js\` con Jev (TypeSafe), sobre trazas/relatos.md. Por cada tipo de error de la pauta, la probabilidad de que haya una falla. El riesgo es la mayor entre los criterios calibrados (lugar, cuerpo: se probó que suben cuando se mete ese error a propósito); los demás son una pista, todavía sin calibrar. Desde ${Math.round(UMBRAL * 100)}%: para revisar. «animable», de 0 a 4.`, '',
+    `${ok.length} episodios · ${malos.length} para revisar · ${uso.input_tokens} tokens de entrada${R.some(x => x.error) ? ` · ${R.filter(x => x.error).length} con error` : ''}`, '',
+    `| riesgo | ${PAUTA.map(x => x.id).join(' | ')} | animable | episodio |`, `|---|${PAUTA.map(() => '---|').join('')}---|---|`,
+    ...ok.map(x => `| ${pc(x.riesgo)}${x.riesgo >= UMBRAL ? ' ⚠' : ''} | ${PAUTA.map(y => (y.id === x.peor ? '**' + pc(x.p[y.id]) + '**' : pc(x.p[y.id]))).join(' | ')} | ${f(x.animable)} | ${x.e.titulo} |`), '',
+    '## La pauta', '', ...PAUTA.map(x => `- **${x.id}** (${x.nombre})${x.calibrado ? ' · calibrado' : ''}: falla si ${x.falla}`), '', NORMAL, ''];
   if (R.some(x => x.error)) L.push('## Errores', '', ...R.filter(x => x.error).map(x => `- ${x.e.titulo}: ${x.error}`), '');
   fs.writeFileSync(SALIDA, L.join('\n'));
-  process.stdout.write(`→ ${path.relative(RAIZ, SALIDA)} · ${ok.length} episodios, ${malos.length} bajo ${UMBRAL}${R.some(x => x.error) ? ' · error: ' + R.find(x => x.error).error : ''}\n`);
+  process.stdout.write(`→ ${path.relative(RAIZ, SALIDA)} · ${ok.length} episodios, ${malos.length} para revisar${R.some(x => x.error) ? ' · error: ' + R.find(x => x.error).error : ''}\n`);
   process.exit(0);
 })();

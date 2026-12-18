@@ -27,6 +27,9 @@ otro.
   rápido. A cada episodio le pregunta a Jev (TypeSafe, un modelo de decisiones con tipo) cuánto calza de 0 a 4, qué es
   lo principal que no calza y si lo especificado alcanza para animarlo; ordena de peor a mejor, y los de bajo el umbral
   van al juez fino. Necesita la clave como secreto de red del entorno para `api.typesafe.ai` (no se guarda en el repo).
+  La pauta tiene un criterio por tipo de error; solo marcan los **calibrados** (`node tools/mundo/calibrar_auditoria.js`:
+  episodios coherentes con un error metido a propósito; un criterio está calibrado si su probabilidad sube con su error).
+  Hoy: lugar y cuerpo (postura y gesto); cosas, casi (5 de 6); mano, tiempo, la otra persona y el corte, todavía no.
 - **El inventario** (`node tools/mundo/inventario.js` → `docs/INVENTARIO.md`): todo lo que sabe hacer el planificador del
   juego —sus acciones, metas, favores y estado, sacados del juego mismo—, clasificado en `tools/mundo/equivalencias.js`:
   está en el lenguaje, se arma con lo que hay, o falta una pieza general (y cuáles faltan, por lo que desbloquean). Y el
