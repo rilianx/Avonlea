@@ -160,7 +160,11 @@ export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efec
   // (callado: haciendo esto no se le habla —dormir, rezar—; de_conversar: mientras se hace, si hay otro, se conversa —comer, coser—)
   readonly callado?: true; readonly de_conversar?: true
   // (quieto: esperando sin irse —quedarse en clase—; si se va antes, no se cumplió)
-  readonly quieto?: true }
+  readonly quieto?: true
+  readonly se_ve?: SeVe }
+// LO QUE SE VE: cómo debería verse, paso a paso y breve, lo que hace un verbo ({parámetro}: su valor). Lo revisa
+// tools/mundo/relatos.js: cuenta lo que pasó de verdad en el mundo, y un juez compara las dos cosas
+export type SeVe = readonly string[]
 // (las operaciones del motor: lo que un primitivo hace que no es durar ni cambiar el estado —esperar algo; hacer lo
 // que está en una lista, un recado; decirse una charla entre varios—. Lo demás se escribe con efectos y recetas)
 export type Operacion = 'esperar' | 'hacer_recado' | 'charlar'
@@ -172,6 +176,7 @@ export const primitivo = <A extends unknown[]>(nombre: string, def: (...a: A) =>
 // («cuesta»: lo que le suma a un plan, para el A*; si no, lo que dura)
 export type DefReceta<P extends Record<string, Paso>> = {
   readonly cuesta?: number
+  readonly se_ve?: SeVe
   readonly icono?: string   // (para dibujarlo mientras se hace: ⛪)
   readonly pide?: Cond
   readonly pasos: P
@@ -191,7 +196,7 @@ export const busca = <A extends unknown[]>(nombre: string, def: (...a: A) => Def
 
 // un destino: el A* sobre el mapa busca el camino
 // («a_pie»: quien va así se baja de su medio primero —correr—)
-export const mapa = <A extends unknown[]>(nombre: string, def: (...a: A) => { readonly paso?: 'lento' | 'normal' | 'rapido'; readonly opcion?: string; readonly a_pie?: true }) => verbo<A, never>('mapa', nombre, def)
+export const mapa = <A extends unknown[]>(nombre: string, def: (...a: A) => { readonly paso?: 'lento' | 'normal' | 'rapido'; readonly opcion?: string; readonly a_pie?: true; readonly se_ve?: SeVe }) => verbo<A, never>('mapa', nombre, def)
 
 export const elegir = (...opciones: Opcion[]): Elegir => ({ elige: opciones })
 export const repetir = (paso: Paso, mientras?: Cond): Repetir => (mientras ? { repite: paso, mientras } : { repite: paso })

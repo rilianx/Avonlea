@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+// LOS RELATOS: para validar que lo que hace cada verbo se ve como debería. Cada verbo dice, en su «se_ve», cómo debería
+// verse paso a paso (docs/lenguaje). Esto vive unos días de Tejas Verdes en el mundo, minuto a minuto, y por cada vez que
+// alguien hace un verbo con «se_ve» cuenta lo que pasó de verdad: dónde estaba y qué había ahí al empezar; cada lugar o
+// cuadrante que pisa, su postura y junto a qué, las cosas que cambian de sitio cerca, a quién sigue, dónde están los
+// otros que nombra, lo que se dicen; y si se cumplió o se cortó. Lo escribe en trazas/relatos.md: lo que debería verse
+// junto a lo que pasó, para que un juez (una persona, o un agente) diga si es coherente y, si no, en qué paso.
+// Uso: node tools/mundo/relatos.js [--dias 5] [--desde 5] [--semilla 1] [--por 2]   (por: episodios por verbo)
+const path = require('path'), fs = require('fs');
+const RAIZ = path.resolve(__dirname, '..', '..'), SALIDA = path.join(RAIZ, 'trazas', 'relatos.md');
+const { datos } = require('../lenguaje/construir.js'), { Motor } = require('../lenguaje/motor.js'), { MundoMinimo } = require('./mundo_minimo.js'), { Mundo } = require('./mundo.js');
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? +process.argv[i + 1] : d; };
+const DIAS = arg('dias', 5), DESDE = arg('desde', 5), SEMILLA = arg('semilla', 1), POR = arg('por', 2);
+const D = datos(path.join(RAIZ, 'docs', 'lenguaje')), G = Mundo.geografia();
+const W = Mundo(G); MundoMinimo.mundo = W; MundoMinimo.viajes = {}; W.E.t = (DESDE - 1) * 1440;
+const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], semilla: SEMILLA }, MundoMinimo);
+const QUIENES = Object.keys(D.vidas.tejas_verdes);
+
+// (cómo se dice cada cosa: una persona, un lugar —un cuadrante, con su zona—, una cosa, una hora)
+const hhmm = m => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
+const nom = q => D.personas[q] || q;
+const zona = l => G.lugares[l]?.zona || G.lugares[l]?.vista || l;
+const lugar = l => { if (l == null) return '—'; const x = G.lugares[l]; return x?.celda ? `${W.nombre(l)} (cuadrante ${x.celda.join(',')})` : W.nombre(l); };
+const cosa = (x, n) => (D.cosas?.tipos?.[x]?.titulo || x).replace(/^(los|las|la|el|un|una) /, '');
+const mostrar = v => (typeof v === 'object' && v ? '(una condición)' : D.personas[v] || D.lugares[v]?.nombre || (D.cosas?.tipos?.[v]?.titulo) || String(v));
+const sePuede = (txt, ll) => { const ps = D.verbos[ll.verbo].params || []; return txt.replace(/\{(\w+)\}/g, (_, p) => { const i = ps.indexOf(p); return i >= 0 && ll.args[i] !== undefined ? mostrar(ll.args[i]) : '—'; }); };
+
+// ---------------------------------------------------------------- vivir, minuto a minuto, y anotar
+const abiertos = {}, hechos = {}, cosasAntes = JSON.stringify(W.E.cosas);
+let antesC = JSON.parse(cosasAntes), regVisto = 0;
+const estado = q => { const p = W.E.personas[q] || {}; return { lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, que: p.ocupado?.que || null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie' }; };
+const antes = Object.fromEntries(QUIENES.map(q => [q, estado(q)]));
+const fin = (DESDE - 1 + DIAS) * 1440;
+for (let m = (DESDE - 1) * 1440; m <= fin; m++) {
+  M.alTiempo(m); W.avanzarHasta(m);
+  // (las cosas que cambiaron de sitio este minuto)
+  const ahoraC = W.E.cosas, cambios = [];
+  for (const sitio of new Set([...Object.keys(antesC), ...Object.keys(ahoraC)])) for (const x of new Set([...Object.keys(antesC[sitio] || {}), ...Object.keys(ahoraC[sitio] || {})])) {
+    const a = antesC[sitio]?.[x] || 0, b = ahoraC[sitio]?.[x] || 0; if (a !== b) cambios.push({ sitio, x, a, b }); }
+  antesC = JSON.parse(JSON.stringify(ahoraC));
+  const lineas = M.registro.slice(regVisto).filter(r => r.tipo === 'linea' || /^(💬|✉|✔ .* recado|⚑|👀)/.test(r.t)); regVisto = M.registro.length;
+  for (const q of QUIENES) {
+    const e = estado(q), pila = M.haciendoCon(q).slice(1), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
+    // (lo que cambió de esta persona, este minuto)
+    const ev = [];
+    if (e.lugar !== antes[q].lugar) ev.push(`${nom(q)} está en ${lugar(e.lugar)}`);
+    if (e.viaje && e.viaje !== antes[q].viaje) ev.push(`${nom(q)} sale hacia ${lugar(e.viaje)}`);
+    if (e.que !== antes[q].que && e.que) ev.push(`${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}`);
+    if (e.sigue !== antes[q].sigue) ev.push(e.sigue === 'nadie' ? `${nom(q)} deja de seguir a ${nom(antes[q].sigue)}` : `${nom(q)} sigue a ${nom(e.sigue)}`);
+    pila.forEach((ll, i) => {
+      if (!D.verbos[ll.verbo]?.se_ve) return;
+      const clave = q + '|' + i + '|' + ll.verbo + '|' + JSON.stringify(ll.args); claves.add(clave);
+      if (!abiertos[clave]) {
+        const z = zona(e.lugar), hay = Object.entries(W.E.cosas[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(W.E.cosas[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
+        const otros = ll.args.filter(a => typeof a === 'string' && D.personas[a] && a !== q);
+        abiertos[clave] = { q, ll, t0: m, otros, ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
+      }
+      anotar(abiertos[clave], m, e, ev, cambios, lineas, q);
+    });
+    // (lo que terminó: se cumplió si lo anotó como hecho después de empezar; lo de este minuto, también es suyo)
+    for (const [clave, A] of Object.entries(abiertos)) if (A.q === q && !claves.has(clave)) {
+      anotar(A, m, e, ev, cambios, lineas, q);
+      const t = M.get(['hizo_t', q, A.ll.verbo]); A.t1 = m; A.ok = t != null && t >= A.t0;
+      ((hechos[A.ll.verbo] ||= [])).push(A); delete abiertos[clave];
+    }
+    antes[q] = e;
+  }
+}
+// (lo que pasó este minuto, en el relato de un episodio: lo de quien lo hace, las cosas que cambian cerca, los otros que
+// nombra, lo que se dice)
+function anotar(A, m, e, ev, cambios, lineas, q){
+      for (const x of ev) A.ev.push(`${hhmm(m)} ${x}`);
+      // (las cosas que cambian cerca: de quien lo hace, o del lugar donde está —o donde estaba—)
+      for (const c of cambios) if (c.sitio === q || c.sitio === zona(e.lugar) || c.sitio === zona(A.lugarAntes ?? e.lugar) || A.otros.includes(c.sitio)) A.ev.push(`${hhmm(m)} ${cosa(c.x)}: ${c.sitio === q || A.otros.includes(c.sitio) ? 'con ' + nom(c.sitio) : 'en ' + (D.lugares[c.sitio]?.nombre || W.nombre(c.sitio))} ${c.a} → ${c.b}`);
+      // (los otros que nombra: dónde van; y lo que se dice)
+      A.lugarAntes = e.lugar;
+      for (const o of A.otros) { const eo = W.E.personas[o]; if (eo && eo.lugar !== A['l_' + o]) { if (A['l_' + o] !== undefined) A.ev.push(`${hhmm(m)} ${nom(o)} está en ${lugar(eo.lugar)}`); A['l_' + o] = eo.lugar; } }
+      for (const r of lineas) if ((r.tipo === 'linea' && (r.q === q || A.otros.includes(r.q))) || (r.tipo !== 'linea' && (r.t.includes(nom(q))))) A.ev.push(`${hhmm(m)} ${r.tipo === 'linea' ? nom(r.q) + ': «' + r.t + '»' : r.t}`);
+}
+
+// ---------------------------------------------------------------- el informe: por verbo, unos episodios
+const L = ['# Los relatos: lo que debería verse, y lo que pasó', '',
+  `> Generado por \`node tools/mundo/relatos.js\` (${DIAS} días de Tejas Verdes desde el ${DESDE}, semilla ${SEMILLA}). Para cada verbo con «se_ve», hasta ${POR} episodios`,
+  '> que se cumplieron y uno que no: lo que el verbo dice que debería verse, y lo que el mundo registró de verdad, minuto a minuto.', ''];
+const sinEp = [];
+for (const [v, d] of Object.entries(D.verbos)) {
+  if (!d.se_ve) continue; const E = hechos[v] || [];
+  if (!E.length) { sinEp.push(v); continue; }
+  const elegidos = [...E.filter(x => x.ok).slice(0, POR), ...E.filter(x => !x.ok).slice(0, 1)];
+  L.push(`## ${v}`, '');
+  for (const A of elegidos) {
+    L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}`, '',
+      'Debería verse:', ...d.se_ve.map((p, i) => `${i + 1}. ${sePuede(p, A.ll)}`), '',
+      'Lo que pasó:', ...A.ev.slice(0, 40).map(x => '- ' + x), ...(A.ev.length > 40 ? [`- … (${A.ev.length - 40} más)`] : []), '');
+  }
+}
+if (sinEp.length) L.push('## Sin episodios en estos días', '', sinEp.map(v => '`' + v + '`').join(', '), '');
+fs.writeFileSync(SALIDA, L.join('\n'));
+const n = Object.values(hechos).reduce((a, E) => a + E.length, 0);
+process.stdout.write(`→ ${path.relative(RAIZ, SALIDA)} · ${n} episodios de ${Object.keys(hechos).length} verbos con «se_ve»${sinEp.length ? ` · sin episodios: ${sinEp.join(', ')}` : ''}\n`);

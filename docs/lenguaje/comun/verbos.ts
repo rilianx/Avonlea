@@ -29,13 +29,13 @@ export const enganchar = primitivo('enganchar', (_quien: Persona, m: Medio) => (
 
 // (un verbo de quien decide: Ana sigue a alguien porque quiere, o porque se lo pidieron y aceptó; puede dejar de
 // hacerlo cuando quiera —bajarse de la calesa, salir corriendo—)
-export const seguir = primitivo('seguir', (quien: Persona, otro: Persona) => ({
+export const seguir = primitivo('seguir', (quien: Persona, otro: Persona) => ({ se_ve: ['{quien} queda siguiendo a {otro}'],
   deja: [mundo(quien).sigue.vale(otro)],
   dura: '1s',
   opcion: 'Ir con {otro}',
 }))
 
-export const dejar_de_seguir = primitivo('dejar_de_seguir', (quien: Persona) => ({
+export const dejar_de_seguir = primitivo('dejar_de_seguir', (quien: Persona) => ({ se_ve: ['{quien} deja de seguir a quien seguía'],
   pide: mundo(quien).sigue.no_es('nadie'),
   deja: [mundo(quien).sigue.vale('nadie')],
   dura: '1s',
@@ -54,30 +54,30 @@ export const soltar = primitivo('soltar', (quien: Persona, otro: Persona) => ({
 }))
 
 // (no deja nada: se cumple cuando se cumple «hasta»)
-export const esperar = primitivo('esperar', (_quien: Persona, hasta: Cond) => ({ opera: 'esperar', icono: '⏳', pide: hasta }))
+export const esperar = primitivo('esperar', (_quien: Persona, hasta: Cond) => ({ se_ve: ['{quien} se queda donde está hasta que se cumple lo que espera'], opera: 'esperar', icono: '⏳', pide: hasta }))
 
 // (tomar cosas de donde está, y ponerlas donde está: las que haya, hasta «n» —la cosa va del lugar a quien, o de quien
 // al lugar: un efecto, mueve—)
-export const tomar = primitivo('tomar', (quien: Persona, cosa: string, n: number) => ({ icono: '✋', postura: 'agachada', dura: '1m',
+export const tomar = primitivo('tomar', (quien: Persona, cosa: string, n: number) => ({ se_ve: ['{quien} está donde hay {cosa}', 'se agacha', 'hasta {n} de {cosa} pasan del lugar a sus manos'], icono: '✋', postura: 'agachada', dura: '1m',
   pide: hay(mundo(quien).lugar, cosa).gte(1), deja: [mueve(cosa, n, mundo(quien).lugar, quien)] }))
-export const poner = primitivo('poner', (quien: Persona, cosa: string, n: number) => ({ icono: '📦', postura: 'agachada', dura: '1m',
+export const poner = primitivo('poner', (quien: Persona, cosa: string, n: number) => ({ se_ve: ['{quien} tiene {cosa} en las manos', 'se agacha', '{cosa} pasa de sus manos al lugar donde está'], icono: '📦', postura: 'agachada', dura: '1m',
   pide: hay(quien, cosa).gte(1), deja: [mueve(cosa, n, quien, mundo(quien).lugar)] }))
 
 // (quedarse donde está hasta que se cumpla «hasta»: si se va antes —lo corta algo más importante, la jugadora se la
 // lleva—, no se cumple: la clase hasta las tres y media)
-export const quedarse = primitivo('quedarse', (_quien: Persona, hasta: Cond) => ({ opera: 'esperar', quieto: true, icono: '⏳', pide: hasta }))
+export const quedarse = primitivo('quedarse', (_quien: Persona, hasta: Cond) => ({ se_ve: ['{quien} se queda en el mismo lugar', 'no se mueve de ahí hasta que se cumple lo que espera'], opera: 'esperar', quieto: true, icono: '⏳', pide: hasta }))
 
 // LOS RECADOS: alguien le pide a otro que haga algo, cuando pueda, hasta una hora («vence»). No espera la respuesta:
 // queda en la lista del otro, que lo hace cuando su día se lo permite (hacer_recado, una opción de su vida) o cuando la
 // jugadora quiere, si es Ana. Si vence, o ya no hace falta (alguien trajo los huevos), se borra, sin más.
 // (se lo dice en persona —tienen que verse—, y no se pide lo que no se puede hacer ahora)
-export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, hace: Llamada, vence: Duracion) => ({ icono: '✉️', pide: y(ve(quien, a), se_puede(hace)), postura: 'de_pie', dura: '1m',
+export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, hace: Llamada, vence: Duracion) => ({ se_ve: ['{quien} está en el mismo lugar que {a}', 'le habla un momento, de pie', 'queda un recado en la lista de {a}'], icono: '✉️', pide: y(ve(quien, a), se_puede(hace)), postura: 'de_pie', dura: '1m',
   deja: [recado(quien, a, hace, vence)] }))
 // CHARLAR: decirse una charla (docs/lenguaje/charlas/) con alguien que está ahí —o, sin «con», con quien esté—. Es una
 // acción como cualquier otra: la vida la elige con su prioridad, y la corta lo que importe más. Se puede si hay una
 // charla para ellos que se pueda ahora, y los otros están disponibles (no en algo que importe más: no se le habla a
 // quien duerme). Lo que se dicen, lo elige el motor entre las charlas que corresponden
-export const charlar = primitivo('charlar', (_quien: Persona, _con?: Persona) => ({ opera: 'charlar', icono: '💬', postura: 'de_pie' }))
+export const charlar = primitivo('charlar', (_quien: Persona, _con?: Persona) => ({ se_ve: ['{quien} está en el mismo lugar que con quien habla', 'se dicen las líneas de una charla, por turnos', 'mientras hablan, ninguno se va'], opera: 'charlar', icono: '💬', postura: 'de_pie' }))
 // (hacer el primero de sus recados que se pueda ahora: si no hay ninguno, no se puede)
 export const hacer_recado = primitivo('hacer_recado', (_quien: Persona) => ({ opera: 'hacer_recado' }))
 
@@ -87,7 +87,7 @@ export const hacer_recado = primitivo('hacer_recado', (_quien: Persona) => ({ op
 type Destino = Lugar | Campo<Lugar>
 
 // (si quien va en un medio, el medio va con él y con todos los que lleva; quien lo sigue, también)
-export const ir_a = mapa('ir_a', (_quien: Persona, _a: Destino) => ({ opcion: 'Ir hasta {a}' }))
+export const ir_a = mapa('ir_a', (_quien: Persona, _a: Destino) => ({ se_ve: ['{quien} camina desde donde está hasta {a}', 'si va por el tablero de Tejas Verdes, pasa de cuadrante en cuadrante, sin saltarse ninguno', 'al final está en {a}'], opcion: 'Ir hasta {a}' }))
 
 // (deja el medio en que iba: si va en la calesa, primero salta)
 export const correr_a = mapa('correr_a', (_quien: Persona, _a: Destino) => ({ paso: 'rapido', a_pie: true }))
@@ -176,13 +176,13 @@ export const llevar_a = receta('llevar_a', (quien: Persona, otro: Persona, a: Lu
 }))
 
 // (ir a contarle algo a alguien: ir adonde está, y charlar con él)
-export const ir_a_hablar_con = receta('ir_a_hablar_con', (quien: Persona, otro: Persona) => ({ icono: '💬', pasos: { va: ir_a(quien, mundo(otro).lugar), habla: charlar(quien, otro) } }))
+export const ir_a_hablar_con = receta('ir_a_hablar_con', (quien: Persona, otro: Persona) => ({ se_ve: ['{quien} va hasta donde está {otro}', 'llega a su mismo lugar', 'conversan'], icono: '💬', pasos: { va: ir_a(quien, mundo(otro).lugar), habla: charlar(quien, otro) } }))
 
 // ACOMPAÑAR: ir con otra, adonde vaya —la sigue: el mundo la lleva con ella—, mientras ella siga en lo suyo («mientras»:
 // esta_haciendo('diana', ir_a_clases_por)), hasta que se cumpla «hasta» (llegaron a la escuela: se cumplió). Termina
 // también si se separan o quien acompaña se suelta; y, como cualquier cosa, si le aparece algo más importante (la cena):
 // entonces se suelta (si_se_deja). Una receta: seguir, esperar, dejar de seguir
-export const acompañar = receta('acompañar', (quien: Persona, otra: Persona, hasta: Cond, mientras: Cond) => ({
+export const acompañar = receta('acompañar', (quien: Persona, otra: Persona, hasta: Cond, mientras: Cond) => ({ se_ve: ['{quien} está en el mismo lugar que {otra}', '{quien} se pone a seguir a {otra}', 'van juntas: cada vez que {otra} cambia de lugar, {quien} también, al mismo', 'al final, {quien} deja de seguirla'],
   icono: '👣',
   pide: ve(quien, otra),
   pasos: {

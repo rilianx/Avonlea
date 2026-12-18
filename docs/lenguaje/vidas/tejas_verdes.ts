@@ -104,18 +104,18 @@ export const pasa_solo = procesos(
 
 // ---------------------------------------------------------------- las acciones (las hace el mundo)
 
-export const dormir = primitivo('dormir', (_q: Persona, cama: Lugar) => ({ callado: true, icono: '💤', donde: cama, junto_a: 'cama', postura: 'acostada', dura: '1h' }))
+export const dormir = primitivo('dormir', (_q: Persona, cama: Lugar) => ({ se_ve: ['{q} va a {cama}', 'se acuesta junto a la cama', 'duerme'], callado: true, icono: '💤', donde: cama, junto_a: 'cama', postura: 'acostada', dura: '1h' }))
 export const descansar = primitivo('descansar', (_q: Persona) => ({ de_conversar: true, icono: '🪑', postura: 'sentada', dura: '15m' }))
 // (en la mesa, cada uno en su casa: comer ensucia un plato; el desayuno es pan con mantequilla, si hay)
-export const desayunar = primitivo('desayunar', (_q: Persona, casa: Lugar) => ({ de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['taza'], dura: '25m',
+export const desayunar = primitivo('desayunar', (_q: Persona, casa: Lugar) => ({ se_ve: ['{q} va a {casa}', 'se sienta a la mesa', 'come', 'queda un plato sucio más'], de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['taza'], dura: '25m',
   deja: [en(casa).platos_sucios.suma(1), si(en(casa).pan.gt(0), en(casa).pan.suma(-1)), si(en(casa).mantequilla.gt(0), en(casa).mantequilla.suma(-1))] }))
-export const comer = primitivo('comer', (_q: Persona, casa: Lugar) => ({ de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['plato'], dura: '30m', deja: [en(casa).platos_sucios.suma(1)] }))
-export const cenar = primitivo('cenar', (_q: Persona, casa: Lugar) => ({ de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['plato'], dura: '30m', deja: [en(casa).platos_sucios.suma(1)] }))
+export const comer = primitivo('comer', (_q: Persona, casa: Lugar) => ({ se_ve: ['{q} va a {casa}', 'se sienta a la mesa', 'come', 'queda un plato sucio más'], de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['plato'], dura: '30m', deja: [en(casa).platos_sucios.suma(1)] }))
+export const cenar = primitivo('cenar', (_q: Persona, casa: Lugar) => ({ se_ve: ['{q} va a {casa}', 'se sienta a la mesa', 'come', 'queda un plato sucio más'], de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['plato'], dura: '30m', deja: [en(casa).platos_sucios.suma(1)] }))
 // la casa
 // (cocinar: un leño a la estufa al empezar —sin leña junto a la estufa, no se puede—; los huevos, si hay)
-export const cocinar = primitivo('cocinar', (_q: Persona) => ({ icono: '🍲', donde: 'cocina', junto_a: 'estufa', postura: 'de_pie', usa: ['olla'], dura: '35m',
+export const cocinar = primitivo('cocinar', (_q: Persona) => ({ se_ve: ['{q} está en la cocina, de pie junto a la estufa', 'echa un leño a la estufa (en la cocina queda uno menos)', 'cocina'], icono: '🍲', donde: 'cocina', junto_a: 'estufa', postura: 'de_pie', usa: ['olla'], dura: '35m',
   pide: en('cocina').lena.gt(0), empieza: [en('cocina').lena.suma(-1)], deja: [si(en('cocina').huevos.gt(1), en('cocina').huevos.suma(-2))] }))
-export const lavar_platos = primitivo('lavar_platos', (_q: Persona) => ({ icono: '🧽', donde: 'cocina', junto_a: 'fregadero', postura: 'de_pie', usa: ['platos'], dura: '20m',
+export const lavar_platos = primitivo('lavar_platos', (_q: Persona) => ({ se_ve: ['{q} está en la cocina, de pie junto al fregadero', 'lava', 'al terminar no quedan platos sucios'], icono: '🧽', donde: 'cocina', junto_a: 'fregadero', postura: 'de_pie', usa: ['platos'], dura: '20m',
   pide: en('cocina').platos_sucios.gt(0), deja: [en('cocina').platos_sucios.vale(0)] }))
 export const barrer = primitivo('barrer', (_q: Persona) => ({ icono: '🧹', donde: 'cocina', postura: 'caminando', usa: ['escoba'], dura: '15m' }))
 export const amasar = primitivo('amasar', (_q: Persona) => ({ icono: '🍞', donde: 'cocina', junto_a: 'mesa', postura: 'de_pie', usa: ['harina'], dura: '40m',
@@ -136,32 +136,32 @@ export const pasear = primitivo('pasear', (_q: Persona, l: Lugar) => ({ icono: '
 export const regar = primitivo('regar', (_q: Persona) => ({ icono: '🌱', donde: 'huerta', postura: 'caminando', usa: ['regadera'], dura: '15m' }))
 // el campo y los animales
 // (ordeñar: la leche queda con quien ordeña, en el balde, hasta que la lleva a la cocina)
-export const ordeñar = primitivo('ordeñar', (q: Persona) => ({ icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['balde'], dura: '25m', deja: [con(q).leche.suma(2)] }))
+export const ordeñar = primitivo('ordeñar', (q: Persona) => ({ se_ve: ['{q} va al corral, junto a las vacas', 'se agacha a ordeñar', 'al terminar lleva leche'], icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['balde'], dura: '25m', deja: [con(q).leche.suma(2)] }))
 export const dar_de_comer = primitivo('dar_de_comer', (_q: Persona) => ({ icono: '🌾', donde: 'corral', postura: 'caminando', usa: ['heno'], dura: '15m' }))
 export const trabajar_el_campo = primitivo('trabajar_el_campo', (_q: Persona) => ({ icono: '🌾', donde: 'campo', postura: 'caminando', usa: ['horqueta'], dura: '1h' }))
-export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
+export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ se_ve: ['{q} va al granero, de pie junto al tronco', 'parte leña', 'al terminar hay más leña en el granero'], icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
   pide: en('granero').lena.lt(15), deja: [en('granero').lena.suma(5)] }))
 // (arrear la vaca suelta de vuelta al corral)
-export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
+export const arrear_la_vaca = primitivo('arrear_la_vaca', (_q: Persona) => ({ se_ve: ['{q} va a la huerta, donde está la vaca suelta', 'camina detrás de la vaca', 'la vaca vuelve al corral: en la huerta ya no hay vaca suelta'], icono: '🐄', donde: 'huerta', postura: 'caminando', dura: '15m',
   pide: en('huerta').vaca_suelta.gt(0), deja: [en('huerta').vaca_suelta.suma(-1), en('corral').vacas.suma(1)] }))
 // (arreglar la cerca: las tablas sueltas, firmes otra vez)
-export const arreglar_cerca = primitivo('arreglar_cerca', (_q: Persona) => ({ pide: en('corral').tablas_sueltas.gt(0), deja: [en('corral').tablas_sueltas.vale(0)], icono: '🔨', donde: 'corral', junto_a: 'cerca', postura: 'agachada', usa: ['martillo'], dura: '40m' }))
+export const arreglar_cerca = primitivo('arreglar_cerca', (_q: Persona) => ({ se_ve: ['{q} va al corral, a la cerca', 'se agacha a clavar las tablas', 'al terminar no quedan tablas sueltas'], pide: en('corral').tablas_sueltas.gt(0), deja: [en('corral').tablas_sueltas.vale(0)], icono: '🔨', donde: 'corral', junto_a: 'cerca', postura: 'agachada', usa: ['martillo'], dura: '40m' }))
 export const fumar_pipa = primitivo('fumar_pipa', (_q: Persona) => ({ de_conversar: true, icono: '🪈', donde: 'tejas_verdes', junto_a: 'porche', postura: 'sentada', usa: ['pipa'], dura: '30m' }))
 // lo de Ana (y de Diana)
-export const leer = primitivo('leer', (_q: Persona, l: Lugar) => ({ icono: '📖', donde: l, junto_a: 'ventana', postura: 'sentada', usa: ['libro'], dura: '30m' }))
+export const leer = primitivo('leer', (_q: Persona, l: Lugar) => ({ se_ve: ['{q} va a {l}, junto a la ventana', 'se sienta con un libro', 'lee'], icono: '📖', donde: l, junto_a: 'ventana', postura: 'sentada', usa: ['libro'], dura: '30m' }))
 export const jugar_en_la_huerta = primitivo('jugar_en_la_huerta', (_q: Persona) => ({ icono: '🎈', donde: 'huerta', postura: 'caminando', dura: '25m' }))
 export const sonar_despierta = primitivo('sonar_despierta', (_q: Persona) => ({ icono: '☁️', donde: 'pieza', junto_a: 'ventana', postura: 'sentada', dura: '20m' }))
 export const mirar_las_vacas = primitivo('mirar_las_vacas', (_q: Persona) => ({ icono: '🐄', donde: 'corral', junto_a: 'cerca', postura: 'de_pie', dura: '15m' }))
 export const rezar = primitivo('rezar', (_q: Persona) => ({ callado: true, icono: '🙏', donde: 'pieza', junto_a: 'cama', postura: 'agachada', dura: '5m' }))
 export const estudiar = primitivo('estudiar', (_q: Persona, l: Lugar) => ({ callado: true, icono: '✏️', donde: l, junto_a: 'mesa', postura: 'sentada', usa: ['pizarra'], dura: '30m' }))
 // (con otra: si se ven; si una se va, la otra deja)
-export const jugar_con = primitivo('jugar_con', (q: Persona, otra: Persona) => ({ de_conversar: true, icono: '🎈', pide: ve(q, otra), postura: 'caminando', dura: '30m' }))
+export const jugar_con = primitivo('jugar_con', (q: Persona, otra: Persona) => ({ se_ve: ['{q} está en el mismo lugar que {otra}', 'juegan, caminando, sin separarse'], de_conversar: true, icono: '🎈', pide: ve(q, otra), postura: 'caminando', dura: '30m' }))
 
 // ---------------------------------------------------------------- las actividades (varios pasos)
 
 // (ir a clases: ir, quedarse hasta las tres y media, y volver; si se va antes —se escapa, la jugadora se la lleva—,
 // la deja: nada más)
-export const ir_a_clases = receta('ir_a_clases', (q: Persona, casa: Lugar) => ({ icono: '🏫',
+export const ir_a_clases = receta('ir_a_clases', (q: Persona, casa: Lugar) => ({ se_ve: ['{q} camina a la escuela', 'se queda ahí hasta las tres y media', 'vuelve a {casa}'], icono: '🏫',
   pasos: {
     va: ir_a(q, 'escuela'),
     clase: quedarse(q, tiempo.hora.desde(15.5)),
@@ -170,7 +170,7 @@ export const ir_a_clases = receta('ir_a_clases', (q: Persona, casa: Lugar) => ({
 }))
 // QUEDAR DE ENCONTRARSE, como en el libro: cada mañana de clases, Ana y Diana se juntan en el Sendero de los Abedules
 // y siguen juntas. Cada una va, y espera a la otra hasta una hora; si la otra no llega, no se encontraron (y va sola).
-export const encontrarse_en = receta('encontrarse_en', (q: Persona, otra: Persona, l: Lugar, hasta: number) => ({ icono: '⏳',
+export const encontrarse_en = receta('encontrarse_en', (q: Persona, otra: Persona, l: Lugar, hasta: number) => ({ se_ve: ['{q} va a {l}', 'espera ahí hasta que llega {otra} (o hasta la hora)', 'si llega, las dos están en el mismo lugar'], icono: '⏳',
   pasos: {
     va: ir_a(q, l),
     espera: esperar(q, o(ve(q, otra), tiempo.hora.desde(hasta))),
@@ -178,7 +178,7 @@ export const encontrarse_en = receta('encontrarse_en', (q: Persona, otra: Person
   cumplido: ve(q, otra),
 }))
 // (Diana: se encuentran, espera a que Ana vaya con ella —que la siga—, y van. Si Ana no llegó, va sola igual)
-export const ir_a_clases_por = receta('ir_a_clases_por', (q: Persona, otra: Persona, l: Lugar, casa: Lugar) => ({ icono: '🏫',
+export const ir_a_clases_por = receta('ir_a_clases_por', (q: Persona, otra: Persona, l: Lugar, casa: Lugar) => ({ se_ve: ['{q} va a {l}', 'espera a que {otra} la siga (o hasta casi las ocho)', 'camina a la escuela, con {otra} detrás si vino', 'se queda en la escuela hasta las tres y media', 'vuelve a {casa}'], icono: '🏫',
   pasos: {
     va: ir_a(q, l),
     espera: esperar(q, o(mundo(otra).sigue.es(q), tiempo.hora.desde(7.95))),
@@ -189,7 +189,7 @@ export const ir_a_clases_por = receta('ir_a_clases_por', (q: Persona, otra: Pers
 }))
 // (Ana: se encuentran, y la acompaña hasta la escuela. Si Diana no llega, o cambia de planes en el camino, esto no se
 // cumplió: su día elige otra vez, e irá sola)
-export const ir_a_clases_con = receta('ir_a_clases_con', (q: Persona, otra: Persona, l: Lugar, casa: Lugar) => ({ icono: '🏫',
+export const ir_a_clases_con = receta('ir_a_clases_con', (q: Persona, otra: Persona, l: Lugar, casa: Lugar) => ({ se_ve: ['{q} va a {l} y espera a {otra}', 'cuando se ven, camina con {otra} hasta la escuela, por los mismos lugares', 'se queda en la escuela hasta las tres y media', 'vuelve a {casa}'], icono: '🏫',
   pasos: {
     encuentro: encontrarse_en(q, otra, l, 7.95),
     van: acompañar(q, otra, mundo(q).lugar.es('escuela'), esta_haciendo(otra, ir_a_clases_por)),   // (mientras Diana vaya a la escuela por el sendero)
@@ -198,7 +198,7 @@ export const ir_a_clases_con = receta('ir_a_clases_con', (q: Persona, otra: Pers
   },
 }))
 // (ir a ver a Ana: donde esté ella; jugar, si la encuentra; y volver a casa)
-export const visitar = receta('visitar', (q: Persona, otra: Persona, casa: Lugar) => ({
+export const visitar = receta('visitar', (q: Persona, otra: Persona, casa: Lugar) => ({ se_ve: ['{q} va adonde está {otra}', 'juegan juntas', 'vuelve a {casa}'],
   pasos: {
     va: ir_a(q, mundo(otra).lugar),
     juegan: jugar_con(q, otra),
@@ -218,11 +218,11 @@ export const visitar_a_la_sra_lynde = receta('visitar_a_la_sra_lynde', (q: Perso
   pasos: { va: ir_a(q, 'hondonada_lynde'), conversan: conversar(q, 'hondonada_lynde'), vuelve: ir_a(q, casa) },
 }))
 // (traer los huevos del gallinero al canasto de la cocina: si hay)
-export const recoger_huevos = receta('recoger_huevos', (q: Persona) => ({ pide: en('gallinero').huevos.gt(0), pasos: { trae: llevar(q, 'huevos', 12, 'gallinero', 'cocina') } }))
+export const recoger_huevos = receta('recoger_huevos', (q: Persona) => ({ se_ve: ['{q} va al gallinero', 'toma los huevos', 'los lleva a la cocina y los deja ahí'], pide: en('gallinero').huevos.gt(0), pasos: { trae: llevar(q, 'huevos', 12, 'gallinero', 'cocina') } }))
 // (entrar leña del granero a la estufa: cuando queda poca, si hay partida)
-export const entrar_lena = receta('entrar_lena', (q: Persona) => ({ pide: y(en('cocina').lena.lt(3), en('granero').lena.gt(0)), pasos: { trae: llevar(q, 'lena', 4, 'granero', 'cocina') } }))
+export const entrar_lena = receta('entrar_lena', (q: Persona) => ({ se_ve: ['{q} va al granero', 'toma leña', 'la lleva a la cocina y la deja ahí'], pide: y(en('cocina').lena.lt(3), en('granero').lena.gt(0)), pasos: { trae: llevar(q, 'lena', 4, 'granero', 'cocina') } }))
 // (dejar la leche del balde en la cocina)
-export const dejar_la_leche = receta('dejar_la_leche', (q: Persona) => ({ pide: con(q).leche.gt(0), pasos: { va: ir_a(q, 'cocina'), deja: poner(q, 'leche', 4) } }))
+export const dejar_la_leche = receta('dejar_la_leche', (q: Persona) => ({ se_ve: ['{q} va a la cocina con la leche', 'la deja ahí'], pide: con(q).leche.gt(0), pasos: { va: ir_a(q, 'cocina'), deja: poner(q, 'leche', 4) } }))
 // (volver a casa, si está afuera cuando ya es tarde)
 export const volver_a_casa = receta('volver_a_casa', (q: Persona, casa: Lugar) => ({ pasos: { vuelve: ir_a(q, casa) } }))
 

@@ -20117,9 +20117,11 @@ comBoton();
       }
     }
     // (lo que está haciendo alguien: los verbos de su tarea, de afuera hacia adentro —dia_de_ana › ir_a_clases › quedarse—)
-    function haciendo(q){
+    function haciendo(q){ return haciendoCon(q).map(ll => ll.verbo); }
+    // (lo mismo, con sus argumentos: [{ verbo, args }], para contar lo que pasó —tools/mundo/relatos.js—)
+    function haciendoCon(q){
       const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);
-      return T ? T.pila.filter(F => F.k === 'verbo').map(F => F.ll.verbo) : [];
+      return T ? T.pila.filter(F => F.k === 'verbo').map(F => F.ll) : [];
     }
 
     // ---------------------------------------------------------------- las historias, los encargos y las escenas
@@ -20406,7 +20408,7 @@ comBoton();
       },
       // la jugadora maneja a alguien (Ana): su vida se suspende; al soltarla, vuelve a la suya
       controlar(q, si = true){ if (si) set(['controla', q], 1); else delete S[k(['controla', q])]; nota(si ? `(la jugadora maneja a ${nombre(q)})` : `(la jugadora suelta a ${nombre(q)})`); return avanzar(); },
-      haciendo,
+      haciendo, haciendoCon,
       // la jugadora elige lo que dice Ana en una charla (la que espera: estado().charla)
       elegirCharla(i){ const C = charlas.find(x => x.ops); if (C) elegirEnCharla(C, C.ops, i); return avanzar(); },
       charlas: () => charlas.map(C => ({ id: C.id, quienes: [...C.quienes] })),
@@ -22694,6 +22696,9 @@ const LENGUAJE = {
     "quien",
     "otro"
    ],
+   "se_ve": [
+    "{quien} queda siguiendo a {otro}"
+   ],
    "deja": [
     {
      "e": "deja",
@@ -22716,6 +22721,9 @@ const LENGUAJE = {
    "tipo": "primitivo",
    "params": [
     "quien"
+   ],
+   "se_ve": [
+    "{quien} deja de seguir a quien seguía"
    ],
    "pide": {
     "c": "cmp",
@@ -22808,6 +22816,9 @@ const LENGUAJE = {
     "quien",
     "hasta"
    ],
+   "se_ve": [
+    "{quien} se queda donde está hasta que se cumple lo que espera"
+   ],
    "opera": "esperar",
    "icono": "⏳",
    "pide": {
@@ -22820,6 +22831,11 @@ const LENGUAJE = {
     "quien",
     "cosa",
     "n"
+   ],
+   "se_ve": [
+    "{quien} está donde hay {cosa}",
+    "se agacha",
+    "hasta {n} de {cosa} pasan del lugar a sus manos"
    ],
    "icono": "✋",
    "postura": "agachada",
@@ -22875,6 +22891,11 @@ const LENGUAJE = {
     "cosa",
     "n"
    ],
+   "se_ve": [
+    "{quien} tiene {cosa} en las manos",
+    "se agacha",
+    "{cosa} pasa de sus manos al lugar donde está"
+   ],
    "icono": "📦",
    "postura": "agachada",
    "dura": "1m",
@@ -22922,6 +22943,10 @@ const LENGUAJE = {
     "quien",
     "hasta"
    ],
+   "se_ve": [
+    "{quien} se queda en el mismo lugar",
+    "no se mueve de ahí hasta que se cumple lo que espera"
+   ],
    "opera": "esperar",
    "quieto": true,
    "icono": "⏳",
@@ -22936,6 +22961,11 @@ const LENGUAJE = {
     "a",
     "hace",
     "vence"
+   ],
+   "se_ve": [
+    "{quien} está en el mismo lugar que {a}",
+    "le habla un momento, de pie",
+    "queda un recado en la lista de {a}"
    ],
    "icono": "✉️",
    "pide": {
@@ -22987,6 +23017,11 @@ const LENGUAJE = {
     "quien",
     "con"
    ],
+   "se_ve": [
+    "{quien} está en el mismo lugar que con quien habla",
+    "se dicen las líneas de una charla, por turnos",
+    "mientras hablan, ninguno se va"
+   ],
    "opera": "charlar",
    "icono": "💬",
    "postura": "de_pie"
@@ -23003,6 +23038,11 @@ const LENGUAJE = {
    "params": [
     "quien",
     "a"
+   ],
+   "se_ve": [
+    "{quien} camina desde donde está hasta {a}",
+    "si va por el tablero de Tejas Verdes, pasa de cuadrante en cuadrante, sin saltarse ninguno",
+    "al final está en {a}"
    ],
    "opcion": "Ir hasta {a}"
   },
@@ -23524,6 +23564,11 @@ const LENGUAJE = {
     "quien",
     "otro"
    ],
+   "se_ve": [
+    "{quien} va hasta donde está {otro}",
+    "llega a su mismo lugar",
+    "conversan"
+   ],
    "icono": "💬",
    "pasos": {
     "va": {
@@ -23563,6 +23608,12 @@ const LENGUAJE = {
     "otra",
     "hasta",
     "mientras"
+   ],
+   "se_ve": [
+    "{quien} está en el mismo lugar que {otra}",
+    "{quien} se pone a seguir a {otra}",
+    "van juntas: cada vez que {otra} cambia de lugar, {quien} también, al mismo",
+    "al final, {quien} deja de seguirla"
    ],
    "icono": "👣",
    "pide": {
@@ -23819,6 +23870,11 @@ const LENGUAJE = {
     "q",
     "cama"
    ],
+   "se_ve": [
+    "{q} va a {cama}",
+    "se acuesta junto a la cama",
+    "duerme"
+   ],
    "callado": true,
    "icono": "💤",
    "donde": {
@@ -23843,6 +23899,12 @@ const LENGUAJE = {
    "params": [
     "q",
     "casa"
+   ],
+   "se_ve": [
+    "{q} va a {casa}",
+    "se sienta a la mesa",
+    "come",
+    "queda un plato sucio más"
    ],
    "de_conversar": true,
    "icono": "🍽",
@@ -23931,6 +23993,12 @@ const LENGUAJE = {
     "q",
     "casa"
    ],
+   "se_ve": [
+    "{q} va a {casa}",
+    "se sienta a la mesa",
+    "come",
+    "queda un plato sucio más"
+   ],
    "de_conversar": true,
    "icono": "🍽",
    "donde": {
@@ -23962,6 +24030,12 @@ const LENGUAJE = {
     "q",
     "casa"
    ],
+   "se_ve": [
+    "{q} va a {casa}",
+    "se sienta a la mesa",
+    "come",
+    "queda un plato sucio más"
+   ],
    "de_conversar": true,
    "icono": "🍽",
    "donde": {
@@ -23991,6 +24065,11 @@ const LENGUAJE = {
    "tipo": "primitivo",
    "params": [
     "q"
+   ],
+   "se_ve": [
+    "{q} está en la cocina, de pie junto a la estufa",
+    "echa un leño a la estufa (en la cocina queda uno menos)",
+    "cocina"
    ],
    "icono": "🍲",
    "donde": "cocina",
@@ -24052,6 +24131,11 @@ const LENGUAJE = {
    "tipo": "primitivo",
    "params": [
     "q"
+   ],
+   "se_ve": [
+    "{q} está en la cocina, de pie junto al fregadero",
+    "lava",
+    "al terminar no quedan platos sucios"
    ],
    "icono": "🧽",
    "donde": "cocina",
@@ -24345,6 +24429,11 @@ const LENGUAJE = {
    "params": [
     "q"
    ],
+   "se_ve": [
+    "{q} va al corral, junto a las vacas",
+    "se agacha a ordeñar",
+    "al terminar lleva leche"
+   ],
    "icono": "🥛",
    "donde": "corral",
    "junto_a": "vacas",
@@ -24398,6 +24487,11 @@ const LENGUAJE = {
    "params": [
     "q"
    ],
+   "se_ve": [
+    "{q} va al granero, de pie junto al tronco",
+    "parte leña",
+    "al terminar hay más leña en el granero"
+   ],
    "icono": "🪓",
    "donde": "granero",
    "junto_a": "tronco",
@@ -24432,6 +24526,11 @@ const LENGUAJE = {
    "tipo": "primitivo",
    "params": [
     "q"
+   ],
+   "se_ve": [
+    "{q} va a la huerta, donde está la vaca suelta",
+    "camina detrás de la vaca",
+    "la vaca vuelve al corral: en la huerta ya no hay vaca suelta"
    ],
    "icono": "🐄",
    "donde": "huerta",
@@ -24472,6 +24571,11 @@ const LENGUAJE = {
    "tipo": "primitivo",
    "params": [
     "q"
+   ],
+   "se_ve": [
+    "{q} va al corral, a la cerca",
+    "se agacha a clavar las tablas",
+    "al terminar no quedan tablas sueltas"
    ],
    "pide": {
     "c": "cmp",
@@ -24523,6 +24627,11 @@ const LENGUAJE = {
    "params": [
     "q",
     "l"
+   ],
+   "se_ve": [
+    "{q} va a {l}, junto a la ventana",
+    "se sienta con un libro",
+    "lee"
    ],
    "icono": "📖",
    "donde": {
@@ -24603,6 +24712,10 @@ const LENGUAJE = {
     "q",
     "otra"
    ],
+   "se_ve": [
+    "{q} está en el mismo lugar que {otra}",
+    "juegan, caminando, sin separarse"
+   ],
    "de_conversar": true,
    "icono": "🎈",
    "pide": {
@@ -24625,6 +24738,11 @@ const LENGUAJE = {
    "params": [
     "q",
     "casa"
+   ],
+   "se_ve": [
+    "{q} camina a la escuela",
+    "se queda ahí hasta las tres y media",
+    "vuelve a {casa}"
    ],
    "icono": "🏫",
    "pasos": {
@@ -24674,6 +24792,11 @@ const LENGUAJE = {
     "otra",
     "l",
     "hasta"
+   ],
+   "se_ve": [
+    "{q} va a {l}",
+    "espera ahí hasta que llega {otra} (o hasta la hora)",
+    "si llega, las dos están en el mismo lugar"
    ],
    "icono": "⏳",
    "pasos": {
@@ -24745,6 +24868,13 @@ const LENGUAJE = {
     "otra",
     "l",
     "casa"
+   ],
+   "se_ve": [
+    "{q} va a {l}",
+    "espera a que {otra} la siga (o hasta casi las ocho)",
+    "camina a la escuela, con {otra} detrás si vino",
+    "se queda en la escuela hasta las tres y media",
+    "vuelve a {casa}"
    ],
    "icono": "🏫",
    "pasos": {
@@ -24842,6 +24972,12 @@ const LENGUAJE = {
     "l",
     "casa"
    ],
+   "se_ve": [
+    "{q} va a {l} y espera a {otra}",
+    "cuando se ven, camina con {otra} hasta la escuela, por los mismos lugares",
+    "se queda en la escuela hasta las tres y media",
+    "vuelve a {casa}"
+   ],
    "icono": "🏫",
    "pasos": {
     "encuentro": {
@@ -24925,6 +25061,11 @@ const LENGUAJE = {
     "q",
     "otra",
     "casa"
+   ],
+   "se_ve": [
+    "{q} va adonde está {otra}",
+    "juegan juntas",
+    "vuelve a {casa}"
    ],
    "pasos": {
     "va": {
@@ -25059,6 +25200,11 @@ const LENGUAJE = {
    "params": [
     "q"
    ],
+   "se_ve": [
+    "{q} va al gallinero",
+    "toma los huevos",
+    "los lleva a la cocina y los deja ahí"
+   ],
    "pide": {
     "c": "cmp",
     "camino": [
@@ -25088,6 +25234,11 @@ const LENGUAJE = {
    "tipo": "receta",
    "params": [
     "q"
+   ],
+   "se_ve": [
+    "{q} va al granero",
+    "toma leña",
+    "la lleva a la cocina y la deja ahí"
    ],
    "pide": {
     "c": "y",
@@ -25133,6 +25284,10 @@ const LENGUAJE = {
    "tipo": "receta",
    "params": [
     "q"
+   ],
+   "se_ve": [
+    "{q} va a la cocina con la leche",
+    "la deja ahí"
    ],
    "pide": {
     "c": "cmp",

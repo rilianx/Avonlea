@@ -19,6 +19,10 @@ otro.
   dentro, aparte (la cocina, las piezas); y lo lejos, a un lado (el campo, la escuela, la iglesia, la casa de Diana).
   Las fichas son las personas, con un ícono de lo que hacen, y se deslizan de casilla en casilla cuando van de un lugar
   a otro.
+- **Los relatos** (`node tools/mundo/relatos.js` → `trazas/relatos.md`): para validar que lo que hace cada verbo se ve como
+  debería. Cada verbo dice en su `se_ve` cómo debería verse, paso a paso; esto vive unos días y, por cada vez que alguien
+  hace un verbo, cuenta lo que pasó de verdad en el mundo (dónde, qué cuadrantes pisa, postura y mueble, las cosas que
+  cambian de sitio, a quién sigue, dónde están los otros, lo que se dicen). Un juez —un agente— compara las dos cosas.
 - **El inventario** (`node tools/mundo/inventario.js` → `docs/INVENTARIO.md`): todo lo que sabe hacer el planificador del
   juego —sus acciones, metas, favores y estado, sacados del juego mismo—, clasificado en `tools/mundo/equivalencias.js`:
   está en el lenguaje, se arma con lo que hay, o falta una pieza general (y cuáles faltan, por lo que desbloquean). Y el

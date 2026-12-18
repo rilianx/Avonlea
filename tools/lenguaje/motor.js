@@ -476,9 +476,11 @@
       }
     }
     // (lo que está haciendo alguien: los verbos de su tarea, de afuera hacia adentro —dia_de_ana › ir_a_clases › quedarse—)
-    function haciendo(q){
+    function haciendo(q){ return haciendoCon(q).map(ll => ll.verbo); }
+    // (lo mismo, con sus argumentos: [{ verbo, args }], para contar lo que pasó —tools/mundo/relatos.js—)
+    function haciendoCon(q){
       const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);
-      return T ? T.pila.filter(F => F.k === 'verbo').map(F => F.ll.verbo) : [];
+      return T ? T.pila.filter(F => F.k === 'verbo').map(F => F.ll) : [];
     }
 
     // ---------------------------------------------------------------- las historias, los encargos y las escenas
@@ -765,7 +767,7 @@
       },
       // la jugadora maneja a alguien (Ana): su vida se suspende; al soltarla, vuelve a la suya
       controlar(q, si = true){ if (si) set(['controla', q], 1); else delete S[k(['controla', q])]; nota(si ? `(la jugadora maneja a ${nombre(q)})` : `(la jugadora suelta a ${nombre(q)})`); return avanzar(); },
-      haciendo,
+      haciendo, haciendoCon,
       // la jugadora elige lo que dice Ana en una charla (la que espera: estado().charla)
       elegirCharla(i){ const C = charlas.find(x => x.ops); if (C) elegirEnCharla(C, C.ops, i); return avanzar(); },
       charlas: () => charlas.map(C => ({ id: C.id, quienes: [...C.quienes] })),
