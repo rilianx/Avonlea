@@ -1,0 +1,155 @@
+{
+  "_": [
+    "LAS SITUACIONES: mini mundos armados para los verbos que en una semana pasan poco (un resfriado, un reto) o que ninguna",
+    "vida elige (vender). Cada una: solo los personajes que hacen falta (quienes: con su vida; los demás no están, salvo los",
+    "que se ponen en «lugares»), el día y la hora, lo que ya pasó (hechos: camino -> hace cuánto; pone el día y el minuto,",
+    "como si hubiera pasado) y lo que se le pide a alguien (hace: [verbo, ...args]). Se vive unas horas (horas), mirando cada",
+    "6 segundos (o cada «paso»: 1s, para lo que dura un instante), y se cuentan los episodios de sus verbos (verbos).",
+    "Las usa tools/mundo/relatos.js; sirven también para probar las animaciones: cada una deja a la vista sus verbos en minutos."
+  ],
+  "situaciones": [
+    {
+      "id": "diana_resfriada",
+      "titulo": "Diana amaneció resfriada; Ana lo sabe y la va a ver en la tarde",
+      "verbos": [
+        "guardar_cama",
+        "cuidar"
+      ],
+      "quienes": [
+        "ana",
+        "diana"
+      ],
+      "lugares": {
+        "ana": "cocina",
+        "diana": "cuesta_del_huerto"
+      },
+      "dia": 9,
+      "hora": 14,
+      "hechos": {
+        "como_esta.diana.resfriada": "8h",
+        "sabe.ana.diana_resfriada": "6h"
+      },
+      "horas": 4
+    },
+    {
+      "id": "el_reto",
+      "titulo": "Ana no hizo el recado de Marilla; Marilla la reta, Ana se ofende y le pide perdón",
+      "verbos": [
+        "retar",
+        "escuchar_reto",
+        "pedir_perdon",
+        "perdonar"
+      ],
+      "quienes": [
+        "marilla",
+        "ana"
+      ],
+      "lugares": {
+        "marilla": "cocina",
+        "ana": "cocina"
+      },
+      "dia": 9,
+      "hora": 10,
+      "hechos": {
+        "recado_vencio.ana.marilla": "10m"
+      },
+      "horas": 3
+    },
+    {
+      "id": "sabado_de_recados",
+      "titulo": "Un sábado en la mañana, Marilla le pide a Ana que barra",
+      "verbos": [
+        "dar_recado"
+      ],
+      "quienes": [
+        "marilla",
+        "ana"
+      ],
+      "lugares": {
+        "marilla": "cocina",
+        "ana": "cocina"
+      },
+      "dia": 13,
+      "hora": 8.5,
+      "horas": 2
+    },
+    {
+      "id": "a_la_escuela",
+      "titulo": "Diana pasa a buscar a Ana para ir a la escuela; Ana la sigue y, al llegar, deja de seguirla",
+      "verbos": [
+        "seguir",
+        "dejar_de_seguir"
+      ],
+      "quienes": [
+        "ana",
+        "diana"
+      ],
+      "lugares": {
+        "ana": "cocina",
+        "diana": "cuesta_del_huerto"
+      },
+      "dia": 9,
+      "hora": 7.55,
+      "hechos": {
+        "tejas_verdes.hechos.quedamos_en_el_sendero": "16h",
+        "hizo.ana.desayunar": "10m",
+        "hizo.diana.desayunar": "10m"
+      },
+      "hace": [
+        [
+          "ir_a_clases_por",
+          "diana",
+          "ana",
+          "arbustos",
+          "cuesta_del_huerto"
+        ]
+      ],
+      "horas": 1,
+      "paso": "1s"
+    },
+    {
+      "id": "tarde_de_invierno",
+      "titulo": "Una tarde de invierno, Ana y Diana en la nieve",
+      "verbos": [
+        "patinar",
+        "andar_en_trineo"
+      ],
+      "quienes": [
+        "ana",
+        "diana"
+      ],
+      "lugares": {
+        "ana": "cocina",
+        "diana": "cuesta_del_huerto"
+      },
+      "dia": 202,
+      "hora": 14,
+      "horas": 5
+    },
+    {
+      "id": "la_venta",
+      "titulo": "Matthew le vende a Dolly a la Sra. Blewett, en el corral",
+      "verbos": [
+        "vender"
+      ],
+      "quienes": [
+        "matthew"
+      ],
+      "lugares": {
+        "matthew": "corral",
+        "blewett": "corral"
+      },
+      "dia": 9,
+      "hora": 10,
+      "hace": [
+        [
+          "vender",
+          "matthew",
+          "dolly",
+          "blewett"
+        ]
+      ],
+      "horas": 1
+    }
+  ]
+}

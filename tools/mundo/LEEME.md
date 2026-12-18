@@ -27,7 +27,12 @@ otro.
   hace un verbo, cuenta lo que pasó de verdad en el mundo (dónde, qué cuadrantes pisa, postura y mueble, las cosas que
   cambian de sitio, a quién sigue, dónde están y cómo se ven los otros, lo que se dicen), con la hora exacta de cada
   cosa —los cuadros y los cambios de cosas los anota el mundo al segundo, aunque se mire cada 6—. Por defecto, 7 días
-  desde el 5 con la semilla 1: así salen casi todos los verbos. Un juez —un agente— compara las dos cosas.
+  desde el 5 con la semilla 1. Un juez —un agente— compara las dos cosas.
+- **Las situaciones** (`tools/mundo/situaciones.json`): lo que en una semana pasa poco (un resfriado, un reto) o que
+  ninguna vida elige (vender) no se espera: se arma. Cada situación es un mini mundo con solo los personajes que hacen
+  falta y un estado bien definido —Diana resfriada desde la mañana y Ana lo sabe; Ana no hizo el recado de Marilla—, que
+  se vive unas horas. Los relatos las corren después de los días (`--sin-situaciones` para no), y cuentan solo sus verbos:
+  con ellas salen todos. Son datos, para usarlas también al probar las animaciones de cada verbo.
 - **La auditoría** (`node tools/mundo/auditar.js` → `trazas/auditoria.md`; `--relatos relatos_invierno.md`, `--sin-jev`):
   el primer filtro de los relatos. Dos partes, lo esencial:
   - **lo exacto, con código** (gratis, en todos los episodios): «Lo que pasó» lo escribe el mundo, así que compararlo con

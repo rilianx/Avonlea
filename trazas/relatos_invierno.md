@@ -1,6 +1,6 @@
 # Los relatos: lo que debería verse, y lo que pasó
 
-> Generado por `node tools/mundo/relatos.js` (7 días de Tejas Verdes desde el 200, semilla 1). Para cada verbo con «se_ve», hasta 2 episodios
+> Generado por `node tools/mundo/relatos.js` (7 días de Tejas Verdes desde el 200, semilla 1}). Para cada verbo con «se_ve», hasta 2 episodios
 > que se cumplieron y uno que no: lo que el verbo dice que debería verse, y lo que el mundo registró de verdad, minuto a minuto.
 
 ## dejar_de_seguir
