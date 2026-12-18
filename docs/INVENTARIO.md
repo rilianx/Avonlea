@@ -11,7 +11,7 @@ escribe con lo que el lenguaje ya tiene: es contenido) o **⛔ falta** (necesita
 
 | | ✅ está | 🧩 se arma | ⛔ falta |
 |---|---|---|---|
-| Las acciones (50) | 18 | 22 | 10 |
+| Las acciones (50) | 19 | 22 | 9 |
 | Las metas (42) | 12 | 21 | 9 |
 | Los favores (10) | 4 | 3 | 3 |
 | El estado (11) | 7 | 1 | 3 |
@@ -28,19 +28,19 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 | **individuos** | cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas) | 8: vender (acción), guiar (acción), soltar (acción), vaca_en (meta), vaca_vendida (meta), vender_vaca (favor), encerrar_vaca (favor), cows (estado) |
 | **estado_de_persona** | estados de cada persona que no son números: enfermo, castigado, con el pelo teñido, sabe la lección | 7: cuidar (acción), cortar_pelo (acción), sano (meta), teñido (meta), pelo_corto (meta), curar (favor), sick (estado) |
 | **estaciones** | las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana) | 4: patinar (acción), trineo (acción), patinar (meta), trineo (meta) |
-| **rasgos** | el carácter y los gustos de cada uno (generoso, sensible, severo; le gustan las flores, lo hecho a mano) y las etiquetas de las cosas (comida, adorno, lectura): para que un regalo guste, una disculpa pese más, un pedido se acepte | 3: dar (acción), disculparse (acción), regalo_gusto (meta) |
 | **saber** | lo que cada uno sabe —noticias: que se vendió la vaca—, y que conversar lo pase de uno a otro (hoy está «vio», para las cosas que se notan) | 3: conversar (acción), conoce (meta), know (estado) |
+| **gustos** | los gustos de cada uno (le gustan las flores, lo hecho a mano) y las etiquetas de las cosas (comida, adorno, lectura): para que un regalo guste —el carácter ya está: rasgosDe, es(q, rasgo)— | 2: dar (acción), regalo_gusto (meta) |
 
 ## El núcleo: sobre qué se construye todo
 
-El lenguaje tiene 86 verbos: 50 primitivos (los hace el motor), 26 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
+El lenguaje tiene 89 verbos: 52 primitivos (los hace el motor), 27 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
 
 | Operación | Qué hace | Primitivos que la usan |
 |---|---|---|
-| `durar` | tomar un tiempo haciendo algo (dura) | 46 |
+| `durar` | tomar un tiempo haciendo algo (dura) | 48 |
 | `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 30 |
-| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 26 |
-| `pedir` | poder hacerse solo si se cumple algo (pide) | 23 |
+| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 27 |
+| `pedir` | poder hacerse solo si se cumple algo (pide) | 25 |
 | `usar` | necesitar una cosa a mano (usa), y cuál de una clase | 1 |
 | `ir` | ir a un lugar por el mapa (mapa: ir_a, correr_a) | 0 (y los de mapa) |
 | `decir` | decir una línea, una charla (decir, las escenas, charlar) | 11 |
@@ -57,12 +57,12 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `ir` | ✅ está: `ir_a` |  |
 | `tomar` | ✅ está: `tomar` |  |
 | `recoger` | ✅ está: `tomar`, `recoger_huevos` | lo que queda para recoger, cosas en el lugar que repone un proceso (los huevos) |
-| `dar` | ⛔ falta: **rasgos** | pasar una cosa de uno a otro ya se escribe (con(q).x.suma(-1), con(otro).x.suma(1)); que el regalo guste —y suba el cariño— necesita los gustos |
+| `dar` | ⛔ falta: **gustos** | pasar una cosa de uno a otro ya se escribe (con(q).x.suma(-1), con(otro).x.suma(1)); que el regalo guste —y suba el cariño— necesita los gustos |
 | `vender` | ⛔ falta: **individuos** | vender la vaca: es una vaca en particular, y quien la compra |
 | `cambiar` | 🧩 se arma: un primitivo en la tienda, abierta (tiempo.hora), que da una cosa y recibe otra; los precios, contenido |  |
 | `comprar` | 🧩 se arma: un primitivo en la tienda, abierta, que suma la cosa y la anota en la libreta (una cosa: lo que se debe) |  |
 | `conversar` | ⛔ falta: **saber** | las charlas ya existen; lo que falta es que pasen noticias de uno a otro |
-| `disculparse` | ⛔ falta: **rasgos** | pedir_perdon ya está (pedir + perdonar: la otra decide); falta que pese más si el otro es sensible o generoso |
+| `disculparse` | ✅ está: `pedir_perdon`, `perdonar` | pedir + perdonar: la otra decide, según cuánto la quiere y cómo es (molesta_segun: a quien es generoso le cuesta menos perdonar) |
 | `interceder` | 🧩 se arma: una charla con alguien que sube cuánto quiere a un tercero (quiere(otro, por).suma(1)) |  |
 | `visitar` | ✅ está: `visitar`, `visitar_a_la_sra_lynde` |  |
 | `devolver` | ✅ está: `devolver` | devuelve lo prestado: baja prestado(de, a, cosa) |
@@ -111,7 +111,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 |---|---|---|
 | `tener` | 🧩 se arma: con(q).x.gte(n) |  |
 | `dinero` | 🧩 se arma: con(q).dolares.gte(n) (el dinero, una cosa) |  |
-| `regalo_gusto` | ⛔ falta: **rasgos** |  |
+| `regalo_gusto` | ⛔ falta: **gustos** |  |
 | `reconciliar` | 🧩 se arma: y(no(ofendida_con(a, b)), no(ofendida_con(b, a))) |  |
 | `intercede` | 🧩 se arma: un hecho que deja la charla de interceder |  |
 | `rel_min` | ✅ está: `quiere(a, b).gte(n)` |  |

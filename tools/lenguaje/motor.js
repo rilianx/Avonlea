@@ -32,6 +32,7 @@
       if (c[0] === 'cosas') return D.cosas?.inicio?.[c[1]]?.[c[2]] ?? 0;   // (cuántas hay ahí al empezar)
       if (c[0] === 'cariño') return D.quiere?.[escenario.vidas]?.[c[1] + '>' + c[2]] ?? 0;   // (cuánto se quieren al empezar: quiereDe)
       if (c[0] === 'prestado') return 0;   // (nadie le debe nada a nadie, al empezar)
+      if (c[0] === 'rasgo') return D.rasgos?.[escenario.vidas]?.[c[1]]?.includes(c[2]) ? 1 : 0;   // (cómo es cada uno: rasgosDe)
       if (c[0] === 'manda') return D.manda?.[escenario.vidas]?.[c[1] + '>' + c[2]] ? 1 : 0;   // (quién manda a quién: mandaDe)
     }
     // (un camino puede tener partes que se miran al usarlo —{ camino: ['mundo', 'ana', 'lugar'] }: donde está Ana—)
@@ -428,8 +429,15 @@
     }
     // (no se suma quien está en algo que no se deja: durmiendo o en clase; y a algo largo —jugar—, tampoco quien reza o
     // estudia. Algo de un momento —recibir un libro—, sí)
+    // Pero si en su vida eso le importa más que lo que hace —jugar con Diana, más que estudiar—, lo deja y se suma: lo
+    // mismo que haría sola unos minutos después; no dice que no para invitarla ella al rato)
     const ocupadaEnSerio = (o, v) => { const corto = aMin(D.verbos[v]?.dura || '0m') <= 1;
-      return haciendo(o).some(x => { const d = D.verbos[x]; return d?.quieto || d?.postura === 'acostada' || (!corto && d?.callado); }); };
+      return haciendo(o).some(x => { const d = D.verbos[x]; return d?.quieto || d?.postura === 'acostada' || (!corto && d?.callado && !leImportaMas(o, v)); }); };
+    function leImportaMas(o, v){
+      const T = tareas.find(U => !U.fin && U.quien === o && U.vida), E = T?.pila.find(F => F.k === 'elegir' && F.fase === 1); if (!E) return false;
+      const op = E.p.elige.find(x => x.hace?.verbo === v || D.verbos[x.hace?.verbo]?.la_otra === v);
+      return !!op && (op.prioridad || 0) > (E.prio || 0);
+    }
     // (sigue de a dos mientras se vean y la otra siga en lo mismo: si una se va o deja, la otra también)
     // (la otra está en lo mismo con ella: el mismo verbo —jugar con—, o su otra mitad —devolver y recibir—)
     function pareja(o, q, v){ const lv = D.verbos[v].la_otra;
@@ -441,7 +449,9 @@
     // molesta lo pedido, qué está haciendo—; sin regla, acepta. Si no, quien pidió se entera: no_quiso)
     function acepta(a, de, hace){
       const r = D.acepta?.[escenario.vidas]?.[a]; if (r == null || r === true) return true;
-      return cumple(sub(r, { params: [de, def(hace).molesta ?? 0] }));
+      // (lo que molesta, según cómo es: perdonar le cuesta menos a una persona generosa —molesta_segun—)
+      const d = def(hace), m = (d.molesta ?? 0) + Object.entries(d.molesta_segun || {}).reduce((n, [r, x]) => n + (get(['rasgo', a, r]) ? x : 0), 0);
+      return cumple(sub(r, { params: [de, m] }));
     }
     function noQuiso(a, de, hace, callado){
       set(['no_quiso', a, de], dia()); set(['no_quiso_t', a, de], t);
@@ -458,7 +468,7 @@
     function revisarRecados(q){
       const L = recadosDe(q); if (!L.length) return L;
       const quedan = L.filter(r => {
-        if (t > r.hasta) { nota(`· ${nombre(q)} no hizo el recado de ${nombre(r.de)} (${r.hace.verbo.replace(/_/g, ' ')}): venció`, 'momento'); return false; }
+        if (t > r.hasta) { set(['recado_vencio', q, r.de], dia()); set(['recado_vencio_t', q, r.de], t); nota(`· ${nombre(q)} no hizo el recado de ${nombre(r.de)} (${r.hace.verbo.replace(/_/g, ' ')}): venció`, 'momento'); return false; }
         const p = def(r.hace).pide; if (p && !cumple(p)) { nota(`· el recado de ${nombre(r.de)} a ${nombre(q)} (${r.hace.verbo.replace(/_/g, ' ')}) ya no hace falta`, 'momento'); return false; }
         return true;
       });

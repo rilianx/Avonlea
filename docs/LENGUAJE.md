@@ -334,6 +334,10 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   que otra le pasa: `prestar`— y no le cabe con lo que ya lleva, no se puede: primero deja algo. Por eso lo de cada
   uno se guarda en su lugar (los libros de Ana, en su pieza; la Biblia y el periódico, en la cocina, donde se leen) y
   se saca para algo: `ir_por` y `guardar`. Una cosa con dueño (`de: 'marilla'`) solo la usa su dueño.
+- **Cómo es cada uno** (`rasgosDe`, en las vidas; se pregunta con `es('marilla', 'severo')`): el carácter —sensible,
+  generoso, severo, rencoroso, orgulloso, tímido, imaginativo, leal—. Pesa en lo que elige cada vida (Marilla, severa,
+  reta a Ana si no hizo el recado —`no_cumplio`—; Ana, sensible, pide perdón enseguida) y en lo que le molesta un pedido
+  (`molesta_segun`, en el verbo: perdonar le cuesta menos a quien es generoso, y mucho más a quien es rencoroso).
 - **Aceptar un pedido**: quien recibe un pedido —un recado (`dar_recado`) o un acto con pedido— decide si lo hace,
   cada uno a su manera (`aceptaDe`, en las vidas): una condición sobre quién lo pide y cuánto le molesta lo pedido
   (`molesta`, en el verbo, de 0 a 5), que puede mirar cuánto lo quiere (`quiere`), si le manda (`mandaDe`,

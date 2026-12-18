@@ -156,7 +156,7 @@ export type Postura = 'de_pie' | 'sentada' | 'acostada' | 'agachada' | 'caminand
 // (las cosas: «empieza» se hace al empezar —un leño a la estufa—, «deja» al terminar, «si_se_deja» si lo cortan a medias.
 // «junto_a»: un mueble de ese lugar (mueblesDe): si ya está lleno —el fregadero es de a uno—, no se puede. «usa»: si es
 // una cosa declarada (cosasDe), tiene que haber una a mano —la lleva, o está ahí—; si no, es solo para el dibujo)
-export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efecto[]; readonly dura?: Duracion; readonly cuesta?: number; readonly molesta?: number; readonly opcion?: string
+export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efecto[]; readonly dura?: Duracion; readonly cuesta?: number; readonly molesta?: number; readonly molesta_segun?: { readonly [r in Rasgo]?: number }; readonly opcion?: string
   readonly donde?: Lugar; readonly junto_a?: string; readonly postura?: Postura; readonly usa?: readonly string[]; readonly icono?: string
   readonly empieza?: readonly Efecto[]; readonly si_se_deja?: readonly Efecto[]; readonly opera?: Operacion
   // (callado: haciendo esto no se le habla —dormir, rezar—; de_conversar: mientras se hace, si hay otro, se conversa —comer, coser—)
@@ -199,6 +199,7 @@ export const primitivo = <A extends unknown[]>(nombre: string, def: (...a: A) =>
 export type DefReceta<P extends Record<string, Paso>> = {
   readonly cuesta?: number
   readonly molesta?: number   // (cuánto molesta hacerlo porque otro lo pide, de 0 a 5: aceptaDe)
+  readonly molesta_segun?: { readonly [r in Rasgo]?: number }   // (más o menos, según cómo es quien lo hace: rasgosDe)
   readonly opcion?: string   // (cómo se le ofrece a la jugadora, si se lo piden a Ana: «Ir por los huevos»)
   readonly se_ve?: SeVe
   readonly icono?: string   // (para dibujarlo mientras se hace: ⛪)
@@ -423,6 +424,17 @@ export const aceptaDe = (r: { readonly [quien: string]: (de: Persona, molesta: n
 // quién manda a quién —en la casa, Marilla—: mandaDe({ 'marilla>ana': true }); se pregunta con le_manda('marilla', 'ana')
 export const mandaDe = (m: { readonly [par: string]: true }) => ({ _manda: m })
 export const le_manda = (de: Persona, a: Persona): Cond => ({ c: 'cmp', camino: ['manda', de, a], op: '=', valor: 1 })
+// cómo es cada uno —el carácter—: rasgosDe({ ana: ['sensible'] }); se pregunta con es('ana', 'sensible'). Pesa en lo
+// que hace cada vida, y en lo que le molesta un pedido (molesta_segun: perdonar le cuesta menos a quien es generoso)
+export const RASGOS = ['sensible', 'generoso', 'severo', 'rencoroso', 'orgulloso', 'timido', 'imaginativo', 'leal'] as const
+export type Rasgo = typeof RASGOS[number]
+export const rasgosDe = (r: { readonly [quien: string]: readonly Rasgo[] }) => ({ _rasgos: r })
+export const es = (quien: Persona, r: Rasgo): Cond => ({ c: 'cmp', camino: ['rasgo', quien, r], op: '=', valor: 1 })
+// no hizo un recado a tiempo: se le venció (no_cumplio('ana', 'marilla').hoy)
+export const no_cumplio = (quien: Persona, de: Persona): Hecho => {
+  const camino = ['recado_vencio', quien, de]
+  return { c: 'existe', camino, id: 'no_cumplio', hoy: { c: 'existe', camino, ventana: 'hoy' }, desde: (op, valor) => ({ c: 'desde', camino: ['recado_vencio_t', quien, de], op, valor, min: true }), deja: { e: 'deja', camino }, olvida: { e: 'olvida', camino } }
+}
 export const no_quiso = (quien: Persona, de: Persona): Hecho => {
   const camino = ['no_quiso', quien, de]
   return { c: 'existe', camino, id: 'no_quiso', hoy: { c: 'existe', camino, ventana: 'hoy' }, desde: (op, valor) => ({ c: 'desde', camino: ['no_quiso_t', quien, de], op, valor, min: true }), deja: { e: 'deja', camino }, olvida: { e: 'olvida', camino } }
