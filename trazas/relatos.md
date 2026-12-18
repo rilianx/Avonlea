@@ -378,8 +378,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes
-- 00:00 «La dama de Shalott»: con Ana 0 → 1
-- 00:00 «Ben-Hur»: con Ana 0 → 1
 - 00:00 Ana está en la pieza de Ana, arriba en Tejas Verdes
 - 00:00 Ana: dormir, junto a cama
 - 00:00 Ana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
@@ -399,7 +397,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Marilla en la pieza de Marilla
-- 00:00 Biblia: con Marilla 0 → 1
 - 00:00 Marilla está en la pieza de Marilla
 - 00:00 Marilla: dormir, junto a cama
 - 00:00 Marilla se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
@@ -657,7 +654,6 @@ Debería verse:
 Lo que pasó:
 - al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 6, prendas de ropa sucia 6, huevos 6; lleva: Biblia 1
 - 11:54:06 leños: en la cocina de Tejas Verdes 6 → 5
-- 11:54:06 huevos: en la cocina de Tejas Verdes 6 → 4
 - 11:54:06 Marilla se ve (al empezar): de pie · mira: estufa · en la mano: leño · gesto: echar_al_fuego
 - 11:54:18 Marilla se ve (mientras): de pie · mira: estufa · en la mano: cuchara · gesto: revolver
 - 12:03:18 💬 el_dia: Dos que se cruzan comentan el día. (Matthew, Marilla)
@@ -683,7 +679,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 1, leños 3, prendas de ropa sucia 6, huevos 6, platos sucios 2; lleva: Biblia 1
-- 07:29:06 platos sucios: en la cocina de Tejas Verdes 2 → 3
 - 07:29:06 Marilla: lavar platos, junto a fregadero
 - 07:29:06 Marilla se ve (al empezar): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: arremangarse
 - 07:29:12 Marilla se ve (mientras): de pie · mira: fregadero · en la mano: plato · gesto: fregar
@@ -707,7 +702,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 5, prendas de ropa sucia 6, huevos 4, platos sucios 1; lleva: Biblia 1
-- 12:35:18 platos sucios: en la cocina de Tejas Verdes 1 → 2
 - 12:35:18 Marilla: lavar platos, junto a fregadero
 - 12:35:18 Marilla se ve (al empezar): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: arremangarse
 - 12:35:24 Marilla se ve (mientras): de pie · mira: fregadero · en la mano: plato · gesto: fregar
@@ -827,7 +821,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en el granero (cuadrante 0,1); lleva: periódico de Charlottetown 1
-- 07:57 leños: en el granero 0 → 5
 - 07:57 Matthew se ve (al empezar): de pie · mira: tronco · en la mano: hacha · gesto: poner_un_tronco
 - 07:57:06 Matthew se ve (mientras): de pie · mira: tronco · en la mano: hacha · gesto: hachazo
 - 08:26:36 Matthew se ve (al terminar): de pie · mira: tronco · nada en la mano (las manos, en el gesto) · gesto: apilar
@@ -851,8 +844,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 6, prendas de ropa sucia 6, baldes de leche 2, huevos 2; lleva: periódico de Charlottetown 1, leños 2
-- 17:54:12 leños: en la cocina de Tejas Verdes 6 → 8
-- 17:54:12 leños: con Matthew 2 → 0
 - 17:54:12 Matthew sale hacia el granero (cuadrante 0,1)
 - 17:54:12 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 17:54:30 Matthew está en Tejas Verdes (cuadrante 4,2)
@@ -994,7 +985,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 2, panes de mantequilla 2, prendas de ropa sucia 12, baldes de leche 2, huevos 6; lleva: periódico de Charlottetown 1, baldes de leche 2
-- 06:38:18 baldes de leche: con Matthew 2 → 0
 - 06:38:18 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 - 06:38:18 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 06:38:36 Matthew está en Tejas Verdes (cuadrante 4,2)
@@ -1656,7 +1646,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,0); ahí hay: vacas 3, tablas sueltas en la cerca 1; lleva: periódico de Charlottetown 1
-- 06:29:36 baldes de leche: con Matthew 0 → 2
 - 06:29:36 Matthew sale hacia la cocina de Tejas Verdes
 - 06:29:36 Matthew se ve: caminando · mira: adelante · en la mano: baldes de leche · sin gesto
 - 06:30:12 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
@@ -1679,7 +1668,6 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,0); ahí hay: vacas 3, tablas sueltas en la cerca 1; lleva: periódico de Charlottetown 1
-- 17:31:54 baldes de leche: con Matthew 0 → 2
 - 17:31:54 Matthew sale hacia la cocina de Tejas Verdes
 - 17:31:54 Matthew se ve: caminando · mira: adelante · en la mano: baldes de leche · sin gesto
 - 17:32:30 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
