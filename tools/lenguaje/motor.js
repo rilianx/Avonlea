@@ -512,7 +512,22 @@
     const PROCESOS = () => (escenario.vidas && D.procesos?.[escenario.vidas]) || [];
     function procesar(){ PROCESOS().forEach((p, i) => { const c = 'proceso.' + i; if (hora() >= p.hora && S[c] !== dia()) { S[c] = dia(); if ((p.si == null || cumple(p.si)) && (p.probabilidad == null || azar() < p.probabilidad)) { if (p.se_nota) nota(`⚑ ${p.titulo}`, 'momento'); for (const e of p.deja) aplicar(e); } } }); }   // (si se cumple, y si toca)
     // (lo que se nota —una vaca suelta—: quien está donde está, la ve; queda sabiéndolo: vio)
+    // (lo que se sabe: quien ve lo que dice una noticia —o está donde se sabe— se entera; cuando deja de ser cierta,
+    // nadie la sabe ya: era de lo que pasaba. Al terminar una charla, se la cuentan: enterarse)
+    const NOTICIAS = () => (escenario.vidas && D.noticias?.[escenario.vidas]) || {};
+    function enterarse(q, n, de, callado){ if (get(['sabe', q, n]) != null) return; set(['sabe', q, n], dia()); set(['sabe_t', q, n], t); if (de) set(['sabe_por', q, n], de);
+      if (!callado) nota(`📰 ${nombre(q)} ${de ? 'se entera por ' + nombre(de) : 'se entera'}: ${NOTICIAS()[n].titulo}`, 'momento'); }
+    function saber(){
+      for (const [n, N] of Object.entries(NOTICIAS())) {
+        if (!cumple(N.si)) { for (const q of Object.keys(D.personas)) { delete S[k(['sabe', q, n])]; delete S[k(['sabe_t', q, n])]; } continue; }
+        for (const q of Object.keys(D.personas)) { if (get(['sabe', q, n]) != null) continue; const l = lugarDe(q); if (l == null) continue;
+          const ve_ = N.ver && (D.personas[N.ver] ? N.ver !== q && cumple({ c: 'f', f: 've', args: [q, N.ver] }) : get(['cosas', l, N.ver]) > 0), esta = N.en && l === N.en;
+          if (ve_ || esta || N.ver === q) enterarse(q, n, null, N.ver === q); }   // (lo suyo —que está resfriada—, lo sabe sin enterarse)
+      }
+    }
+    function contarse(C){ const ns = Object.keys(NOTICIAS()); for (const a of C.quienes) for (const b of C.quienes) if (a !== b) for (const n of ns) if (get(['sabe', a, n]) != null && get(['sabe_por', a, n]) !== b) enterarse(b, n, a); }
     function notar(){
+      saber();
       const notables = Object.entries(D.cosas?.tipos || {}).filter(([, t]) => t.se_nota).map(([k]) => k); if (!notables.length) return;
       for (const q of Object.keys(D.personas)) { const l = lugarDe(q); if (l == null) continue;
         for (const x of notables) if (get(['cosas', l, x]) > 0 && get(['vio', q, x]) !== dia()) { set(['vio', q, x], dia()); set(['vio_t', q, x], t); nota(`👀 ${nombre(q)} ve ${D.cosas.tipos[x].titulo} (${nombre(l)})`, 'momento'); } }
@@ -756,6 +771,7 @@
     function terminarCharla(C, cortada){
       for (const a of C.ocupa || []) mundo.cancelar?.(a);
       if (C.acc) mundo.cancelar?.(C.acc);
+      if (!cortada) contarse(C);
       set(['charla_fin', C.n], cortada ? 'cortada' : 'dicha'); charlas.splice(charlas.indexOf(C), 1);
     }
     // (cada charla, lo que sigue: hasta una elección de la jugadora, o hasta que la línea que se dice termine; devuelve si

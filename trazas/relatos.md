@@ -995,6 +995,7 @@ Lo que pasó:
 - 07:31:30 Ana: arrear la vaca
 - 07:31:30 Ana se ve (al empezar): caminando · mira: vaca · las manos libres · sin gesto
 - 07:31:30 Ana está en la huerta (cuadrante 6,2)
+- 07:31:30 📰 Ana se entera: una vaca se escapó a la huerta
 - 07:31:30 👀 Ana ve una vaca suelta (la huerta)
 - 07:31:40 Ana se ve (mientras): caminando · mira: vaca · nada en la mano (las manos, en el gesto) · gesto: arrear
 - 07:46:20 Ana se ve (al terminar): de pie · mira: el corral de Tejas Verdes · las manos libres · sin gesto

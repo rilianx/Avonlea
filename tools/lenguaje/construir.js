@@ -25,7 +25,7 @@ function datos(raiz){
       voces.push(...E.voces.map(v => ({ ...v, de: h })));
     }
     // (las vidas: lo que cada uno hace todos los días —docs/lenguaje/vidas/—; sus verbos, con los demás)
-    const vidas = {}, cosas = { tipos: {}, inicio: {} }, muebles = {}, procesos = {}, inicio = {}, quiere = {}, acepta = {}, manda = {}, rasgos = {}, gustos = {}, gestos = {};
+    const vidas = {}, cosas = { tipos: {}, inicio: {} }, muebles = {}, procesos = {}, inicio = {}, quiere = {}, acepta = {}, manda = {}, rasgos = {}, gustos = {}, noticias = {}, gestos = {};
     for (const v of Object.values(req('comun/verbos.js'))) if (v && v._gestos) Object.assign(gestos, v._gestos);
     for (const f of fs.existsSync(path.join(raiz, 'vidas')) ? fs.readdirSync(path.join(raiz, 'vidas')).filter(f => f.endsWith('.ts')) : []) {
       const m = req('vidas/' + f.replace(/\.ts$/, '.js')), id = f.replace(/\.ts$/, '');
@@ -41,6 +41,7 @@ function datos(raiz){
         if (v && v._manda) manda[id] = { ...manda[id], ...v._manda };
         if (v && v._rasgos) rasgos[id] = { ...rasgos[id], ...v._rasgos };
         if (v && v._gustos) gustos[id] = { ...gustos[id], ...v._gustos };
+        if (v && v._noticias) noticias[id] = { ...noticias[id], ...v._noticias };
         if (v && v._gestos) Object.assign(gestos, v._gestos);   // (los gestos: cómo se mueve cada uno, para animarlo)
       }
     }
@@ -48,7 +49,7 @@ function datos(raiz){
     const charlas = {};
     for (const f of fs.existsSync(path.join(raiz, 'charlas')) ? fs.readdirSync(path.join(raiz, 'charlas')).filter(f => f.endsWith('.datos.ts')) : [])
       for (const c of Object.values(req('charlas/' + f.replace(/\.ts$/, '.js')).charlas)) charlas[c.charla] = c;
-    const D = { vidas, cosas, muebles, procesos, inicio, quiere, acepta, manda, rasgos, gustos, gestos, charlas, personas: mundo.personas, aspecto: mundo.aspecto, tableros: mundo.tableros, planos: mundo.planos, lugares: mundo.lugares, rutas: mundo.rutas, medios: mundo.medios, nombrables: mundo.nombrables, estados: estado.estados,
+    const D = { vidas, cosas, muebles, procesos, inicio, quiere, acepta, manda, rasgos, gustos, noticias, gestos, charlas, personas: mundo.personas, aspecto: mundo.aspecto, tableros: mundo.tableros, planos: mundo.planos, lugares: mundo.lugares, rutas: mundo.rutas, medios: mundo.medios, nombrables: mundo.nombrables, estados: estado.estados,
       cualidades: estado.cualidades, verbos, ana_sola: ana.ana_sola, opcion_no: ana.opcion_no, historias, escenas, voces };
     // (las funciones —un verbo nombrado en «con»— van como su nombre)
     return JSON.parse(JSON.stringify(D, (k, v) => typeof v === 'function' ? v.verbo : v));

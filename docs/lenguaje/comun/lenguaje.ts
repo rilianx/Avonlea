@@ -411,6 +411,16 @@ export const entre = (a: Persona, b: Persona, que: string): Hecho => {
 }
 // cómo está alguien, cuando no es un número: resfriada, castigada, con el pelo teñido. Se deja, se pregunta (hoy, desde
 // cuándo) y se olvida —se mejora—, como cualquier hecho: como_esta('ana', 'resfriada').deja
+// LO QUE SE SABE: noticias de lo que pasa ahora —una vaca suelta, que Ana está resfriada—. Cada una dice cuándo es
+// cierta (si) y cómo se entera alguien: viendo la cosa (ver: una cosa que se nota, donde está), viendo a la persona
+// (ver: una persona), o estando ahí (en: un lugar —en la escuela se sabe quién faltó—). Y corre: al terminar una
+// charla, cada una le cuenta a la otra lo que sabe y la otra no. Cuando deja de ser cierta, ya no es noticia.
+export type DefNoticia = { readonly titulo: string; readonly si: Cond; readonly ver?: string; readonly en?: string }
+export const noticiasDe = <const N extends { readonly [id: string]: DefNoticia }>(n: N) => ({ _noticias: n, sabe: (q: Persona, id: keyof N & string) => sabe(q, id) })
+export const sabe = (q: Persona, id: string): Hecho => {
+  const camino = ['sabe', q, id]
+  return { c: 'existe', camino, id, hoy: { c: 'existe', camino, ventana: 'hoy' }, desde: (op, valor) => ({ c: 'desde', camino: ['sabe_t', q, id], op, valor, min: true }), deja: { e: 'deja', camino }, olvida: { e: 'olvida', camino } }
+}
 export const como_esta = (q: Persona, que: string): Hecho => {
   const camino = ['como_esta', q, que]
   return { c: 'existe', camino, id: que, hoy: { c: 'existe', camino, ventana: 'hoy' }, desde: (op, valor) => ({ c: 'desde', camino: ['como_esta_t', q, que], op, valor, min: true }), deja: { e: 'deja', camino }, olvida: { e: 'olvida', camino } }

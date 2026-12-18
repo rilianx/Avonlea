@@ -5,7 +5,8 @@
 // cuadrante que pisa, su postura y junto a qué, las cosas que cambian de sitio cerca, a quién sigue, dónde están los
 // otros que nombra, lo que se dicen; y si se cumplió o se cortó. Lo escribe en trazas/relatos.md: lo que debería verse
 // junto a lo que pasó, para que un juez (una persona, o un agente) diga si es coherente y, si no, en qué paso.
-// Uso: node tools/mundo/relatos.js [--dias 7] [--desde 5] [--semilla 1] [--por 2]   (por: episodios por verbo)
+// Uso: node tools/mundo/relatos.js [--dias 7] [--desde 5] [--semilla 1] [--por 2] [--foco ana,diana]
+//   (por: episodios por verbo; foco: a quiénes se evalúa —sus episodios—; las demás salen solo si se cruzan con ellas)
 const path = require('path'), fs = require('fs');
 const RAIZ = path.resolve(__dirname, '..', '..'), SALIDA = path.join(RAIZ, 'trazas', 'relatos.md');
 const { datos } = require('../lenguaje/construir.js'), { Motor } = require('../lenguaje/motor.js'), { MundoMinimo } = require('./mundo_minimo.js'), { Mundo } = require('./mundo.js');
@@ -14,7 +15,8 @@ const PASO = arg('paso', .1), DIAS = arg('dias', 7), DESDE = arg('desde', 5), SE
 const D = datos(path.join(RAIZ, 'docs', 'lenguaje')), G = Mundo.geografia();
 const W = Mundo(G); MundoMinimo.mundo = W; MundoMinimo.viajes = {}; W.E.t = (DESDE - 1) * 1440;
 const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], semilla: SEMILLA }, MundoMinimo);
-const QUIENES = Object.keys(D.vidas.tejas_verdes);
+const FOCO = (process.argv.includes('--foco') ? process.argv[process.argv.indexOf('--foco') + 1].split(',') : null);
+const QUIENES = Object.keys(D.vidas.tejas_verdes).filter(q => !FOCO || FOCO.includes(q));
 
 // (cómo se dice cada cosa: una persona, un lugar —un cuadrante, con su zona—, una cosa, una hora)
 const hhmm = m0 => { const m = Math.round(m0 * 60) / 60, s = Math.round((m % 1) * 60) % 60; return `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}${s ? ':' + String(s).padStart(2, '0') : ''}`; };
@@ -41,7 +43,7 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
   for (const sitio of new Set([...Object.keys(antesC), ...Object.keys(ahoraC)])) for (const x of new Set([...Object.keys(antesC[sitio] || {}), ...Object.keys(ahoraC[sitio] || {})])) {
     const a = antesC[sitio]?.[x] || 0, b = ahoraC[sitio]?.[x] || 0; if (a !== b) cambios.push({ sitio, x, a, b }); }
   const previoC = antesC; antesC = JSON.parse(JSON.stringify(ahoraC));
-  const lineas = M.registro.slice(regVisto).filter(r => r.tipo === 'linea' || /^(💬|✉|✋|🤝|⚖|🤲|🩺|✔ .* recado|⚑|👀)/.test(r.t)); regVisto = M.registro.length;
+  const lineas = M.registro.slice(regVisto).filter(r => r.tipo === 'linea' || /^(💬|✉|✋|🤝|⚖|🤲|🩺|📰|✔ .* recado|⚑|👀)/.test(r.t)); regVisto = M.registro.length;
   for (const q of QUIENES) {
     const e = estado(q), pila = M.haciendoVez(q), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
     // (lo que cambió de esta persona, este minuto)

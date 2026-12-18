@@ -11,10 +11,10 @@ escribe con lo que el lenguaje ya tiene: es contenido) o **⛔ falta** (necesita
 
 | | ✅ está | 🧩 se arma | ⛔ falta |
 |---|---|---|---|
-| Las acciones (50) | 21 | 23 | 6 |
-| Las metas (42) | 14 | 23 | 5 |
+| Las acciones (50) | 22 | 23 | 5 |
+| Las metas (42) | 15 | 23 | 4 |
 | Los favores (10) | 4 | 4 | 2 |
-| El estado (11) | 8 | 1 | 2 |
+| El estado (11) | 9 | 1 | 1 |
 | Las cosas (26) | 5 | 21 (declararlas) | — |
 | Los lugares (21) | 13 | 8 (declararlos) | — |
 | Las personas (14) | 4 | 10 (declararlas) | — |
@@ -27,7 +27,6 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 |---|---|---|
 | **individuos** | cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas) | 8: vender (acción), guiar (acción), soltar (acción), vaca_en (meta), vaca_vendida (meta), vender_vaca (favor), encerrar_vaca (favor), cows (estado) |
 | **estaciones** | las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana) | 4: patinar (acción), trineo (acción), patinar (meta), trineo (meta) |
-| **saber** | lo que cada uno sabe —noticias: que se vendió la vaca—, y que conversar lo pase de uno a otro (hoy está «vio», para las cosas que se notan) | 3: conversar (acción), conoce (meta), know (estado) |
 
 ## El núcleo: sobre qué se construye todo
 
@@ -59,7 +58,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `vender` | ⛔ falta: **individuos** | vender la vaca: es una vaca en particular, y quien la compra |
 | `cambiar` | 🧩 se arma: un primitivo en la tienda, abierta (tiempo.hora), que da una cosa y recibe otra; los precios, contenido |  |
 | `comprar` | 🧩 se arma: un primitivo en la tienda, abierta, que suma la cosa y la anota en la libreta (una cosa: lo que se debe) |  |
-| `conversar` | ⛔ falta: **saber** | las charlas ya existen; lo que falta es que pasen noticias de uno a otro |
+| `conversar` | ✅ está: `charlar` | las charlas, y al terminar se cuentan lo que saben (noticiasDe, sabe): Ana le avisa a Matthew de la vaca |
 | `disculparse` | ✅ está: `pedir_perdon`, `perdonar` | pedir + perdonar: la otra decide, según cuánto la quiere y cómo es (molesta_segun: a quien es generoso le cuesta menos perdonar) |
 | `interceder` | 🧩 se arma: una charla con alguien que sube cuánto quiere a un tercero (quiere(otro, por).suma(1)) |  |
 | `visitar` | ✅ está: `visitar`, `visitar_a_la_sra_lynde` |  |
@@ -116,7 +115,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `estar_en` | ✅ está: `mundo(q).lugar.es(l)`, `quedarse` |  |
 | `vaca_en` | ⛔ falta: **individuos** |  |
 | `vaca_vendida` | ⛔ falta: **individuos** |  |
-| `conoce` | ⛔ falta: **saber** |  |
+| `conoce` | ✅ está: `charlar` | sabe(q, noticia) |
 | `paseo` | ✅ está: `acompañar`, `pasear` |  |
 | `quehaceres` | ✅ está: `hizo(q, lavar_platos)` |  |
 | `alimentados` | ✅ está: `hizo(q, dar_de_comer)` |  |
@@ -175,7 +174,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `cows` | ⛔ falta: **individuos** |  |
 | `rel` | ✅ está: `quiere(a, b)` |  |
 | `ofensa` | ✅ está: `ofendida_con(a, b)` | entre(a, b, que): un hecho entre dos; ofender lo deja, perdonar lo borra; motivo(…): por qué |
-| `know` | ⛔ falta: **saber** |  |
+| `know` | ✅ está: `charlar` |  |
 | `follow` | ✅ está: `mundo(q).sigue` |  |
 | `facts` | ✅ está: `hechos`, `hizo`, `dichas` |  |
 | `stock` | 🧩 se arma: cosas en el lugar, que repone un proceso |  |

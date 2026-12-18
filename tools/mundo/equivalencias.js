@@ -9,7 +9,6 @@
 
 // LAS PIEZAS QUE FALTAN: lo general, no una acción en particular. Cada una, cuando esté, deja escribir varias cosas.
 const piezas = {
-  saber: 'lo que cada uno sabe —noticias: que se vendió la vaca—, y que conversar lo pase de uno a otro (hoy está «vio», para las cosas que se notan)',
   individuos: 'cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas)',
   estaciones: 'las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana)',
 }
@@ -23,7 +22,7 @@ const verbos = {
   vender: { falta: ['individuos'], nota: 'vender la vaca: es una vaca en particular, y quien la compra' },
   cambiar: { arma: 'un primitivo en la tienda, abierta (tiempo.hora), que da una cosa y recibe otra; los precios, contenido' },
   comprar: { arma: 'un primitivo en la tienda, abierta, que suma la cosa y la anota en la libreta (una cosa: lo que se debe)' },
-  conversar: { falta: ['saber'], nota: 'las charlas ya existen; lo que falta es que pasen noticias de uno a otro' },
+  conversar: { esta: ['charlar'], nota: 'las charlas, y al terminar se cuentan lo que saben (noticiasDe, sabe): Ana le avisa a Matthew de la vaca' },
   disculparse: { esta: ['pedir_perdon', 'perdonar'], nota: 'pedir + perdonar: la otra decide, según cuánto la quiere y cómo es (molesta_segun: a quien es generoso le cuesta menos perdonar)' },
   interceder: { arma: 'una charla con alguien que sube cuánto quiere a un tercero (quiere(otro, por).suma(1))' },
   visitar: { esta: ['visitar', 'visitar_a_la_sra_lynde'] },
@@ -81,7 +80,7 @@ const metas = {
   estar_en: { esta: ['mundo(q).lugar.es(l)', 'quedarse'] },
   vaca_en: { falta: ['individuos'] },
   vaca_vendida: { falta: ['individuos'] },
-  conoce: { falta: ['saber'] },
+  conoce: { esta: ['charlar'], nota: 'sabe(q, noticia)' },
   paseo: { esta: ['acompañar', 'pasear'] },
   quehaceres: { esta: ["hizo(q, lavar_platos)"] },
   alimentados: { esta: ["hizo(q, dar_de_comer)"] },
@@ -138,7 +137,7 @@ const estado = {
   cows: { falta: ['individuos'] },
   rel: { esta: ['quiere(a, b)'] },
   ofensa: { esta: ['ofendida_con(a, b)'], nota: 'entre(a, b, que): un hecho entre dos; ofender lo deja, perdonar lo borra; motivo(…): por qué' },
-  know: { falta: ['saber'] },
+  know: { esta: ['charlar'] },
   follow: { esta: ['mundo(q).sigue'] },
   facts: { esta: ['hechos', 'hizo', 'dichas'] },
   stock: { arma: 'cosas en el lugar, que repone un proceso' },

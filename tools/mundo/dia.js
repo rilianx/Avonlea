@@ -12,7 +12,8 @@
 //   dos_manos    nadie lleva más de lo que le cabe en dos manos (un libro, una; una brazada de leña, las dos)
 //   sin_trabas   nadie se queda trabado: algo que no se puede hacer («✘» del motor) pasa a veces —Diana llega y Ana ya
 //                se fue—, pero más de 6 veces en un día es que algo no tiene salida
-// Uso: node tools/mundo/dia.js [--dias 3] [--desde 5] [--semilla 1] [--ver ana] [--diario archivo.txt] [--diarios carpeta] [--recados] [--charlas]
+// Uso: node tools/mundo/dia.js [--dias 3] [--desde 5] [--semilla 1] [--foco ana,diana] [--ver ana] [--diario archivo.txt] [--diarios carpeta] [--recados] [--charlas]
+//   --foco ana,diana a quiénes se evalúa: sus reglas y sus diarios (las demás viven igual, sin revisarlas)
 //   --recados        cada recado: quién lo pidió, a quién, y qué pasó con él
 //   --charlas        cada charla, con lo que se dijeron
 //   --ver ana        el diario de Ana, en la pantalla
@@ -23,7 +24,7 @@ const { datos } = require('../lenguaje/construir.js'), { Motor } = require('../l
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const DIAS = +arg('dias', 3), DESDE = +arg('desde', 5), SEMILLA = +arg('semilla', 1), VER = arg('ver', null), DIARIO = arg('diario', null), DIARIOS = arg('diarios', null);
 const D = datos(path.resolve(__dirname, '..', '..', 'docs', 'lenguaje')), G = Mundo.geografia();
-const QUIENES = Object.keys(D.vidas.tejas_verdes);
+const QUIENES = Object.keys(D.vidas.tejas_verdes), FOCO = arg('foco', null)?.split(',') || QUIENES;
 // (antes de vivirlas: las cosas y los muebles tienen sentido —tools/mundo/verificar_vidas.js—)
 { const { fallas } = require('./verificar_vidas.js').verificar(D); if (fallas.length) { for (const f of fallas) console.log('✘ ' + f); process.exit(1); } }
 const hhmm = m => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
@@ -59,9 +60,9 @@ function diario(q){
 const fallas = [], dia = m => Math.floor(m / 1440) + 1;
 const regla = (id, ok, txt) => { if (!ok) fallas.push(`${id}: ${txt}`); };
 { const p = casa.find(c => c.platos_sucios > 6); if (p) regla('la_casa', false, `${p.platos_sucios} platos sucios a las ${hhmm(p.m)} del día ${dia(p.m)}`); }
-for (const q of QUIENES) { const f = foto[q].find(f => f.manos > 2); if (f) regla('dos_manos', false, `${q} lleva más de lo que cabe en dos manos (${f.lleva}) a las ${hhmm(f.m)} del día ${dia(f.m)}`); }
+for (const q of FOCO) { const f = foto[q].find(f => f.manos > 2); if (f) regla('dos_manos', false, `${q} lleva más de lo que cabe en dos manos (${f.lleva}) a las ${hhmm(f.m)} del día ${dia(f.m)}`); }
 for (const r of M.registro) if (/^✘ cocinar: no se puede/.test(r.t)) { regla('la_casa', false, `${r.hora}: no hay leña para cocinar`); break; }
-for (const q of QUIENES) {
+for (const q of FOCO) {
   const F = foto[q], en = (d, h) => F.find(f => f.m === (d - 1) * 1440 + h * 60);
   for (let d = DESDE; d < DESDE + DIAS; d++) {
     const n3 = en(d, 3), n10 = en(d, 10), n12 = en(d, 12);
@@ -100,7 +101,7 @@ const charlasDichas = M.registro.filter(r => /^💬 /.test(r.t)).map(r => r.t.sl
 // (lo que pasó solo y se notó: los procesos con condición —una vaca que se sale—, y quién lo vio)
 const paso = M.registro.filter(r => /^(⚑|👀)/.test(r.t));
 const recados = { dados: M.registro.filter(r => /^✉/.test(r.t)), hechos: M.registro.filter(r => /^✔ .* hizo el recado/.test(r.t)), vencidos: M.registro.filter(r => /^· .*venció$/.test(r.t)), sobran: M.registro.filter(r => /^· .*ya no hace falta$/.test(r.t)), no: M.registro.filter(r => /^✋/.test(r.t)) };
-if (DIARIO) fs.writeFileSync(DIARIO, QUIENES.map(diarioDe).join('\n'));
+if (DIARIO) fs.writeFileSync(DIARIO, FOCO.map(diarioDe).join('\n'));
 if (DIARIOS) { fs.mkdirSync(DIARIOS, { recursive: true }); for (const q of QUIENES) fs.writeFileSync(path.join(DIARIOS, q + '.txt'), diarioDe(q)); console.log(`→ ${QUIENES.map(q => path.join(DIARIOS, q + '.txt')).join(', ')}`); }
 if (VER) console.log('\n' + diarioDe(VER));
 console.log(`\n${DIAS} días de Tejas Verdes (desde el ${DESDE}, semilla ${SEMILLA}) en ${ms} ms · ${interrupciones} interrupciones, ${retomas} retomadas`);
@@ -115,6 +116,6 @@ if (paso.length) console.log(`  pasó: ${paso.map(r => r.hora.replace(/^día /, 
 console.log(`  recados: ${recados.dados.length} pedidos, ${recados.hechos.length} hechos, ${recados.vencidos.length} vencidos, ${recados.sobran.length} que ya no hacían falta, ${recados.no.length} que no quisieron hacer`);
 if (process.argv.includes('--recados')) for (const r of M.registro) if (/^(✉|✋|✔ .* hizo el recado|· .*(venció|hace falta)$)/.test(r.t)) console.log(`    ${r.hora}  ${r.t}`);
 { const u = casa[casa.length - 1], max = x => Math.max(...casa.map(c => c[x])), min = x => Math.min(...casa.map(c => c[x])); console.log(`  la casa: pan ${min('pan')}–${max('pan')} · leña ${min('lena')}–${max('lena')} · leche hasta ${max('leche')} · mantequilla ${u.mantequilla} al final · platos sucios hasta ${max('platos_sucios')} · huevos hasta ${max('huevos')} · leña del granero ${min('lena_granero')}–${max('lena_granero')}`); }
-for (const q of QUIENES) { const cuenta = {}; for (const x of diario(q)) if (!x.que.startsWith('→') && x.que !== '·') cuenta[x.que] = (cuenta[x.que] || 0) + 1; console.log(`  ${M.nombre(q).padEnd(8)} ${Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k.replace(/_/g, ' ')} ${n}`).join(' · ')}`); }
+for (const q of FOCO) { const cuenta = {}; for (const x of diario(q)) if (!x.que.startsWith('→') && x.que !== '·') cuenta[x.que] = (cuenta[x.que] || 0) + 1; console.log(`  ${M.nombre(q).padEnd(8)} ${Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k.replace(/_/g, ' ')} ${n}`).join(' · ')}`); }
 console.log(fallas.length ? `\n✘ ${fallas.length} reglas no se cumplen:\n  ` + fallas.slice(0, 30).join('\n  ') : '\n✔ todas las reglas de lo natural');
 process.exit(fallas.length ? 1 : 0);

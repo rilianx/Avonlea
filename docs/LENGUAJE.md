@@ -342,6 +342,11 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   teñido. Es un hecho: se deja, se pregunta (`hoy`, `desde`) y se olvida. En Tejas Verdes, a veces una de las niñas
   amanece resfriada (un proceso): guarda cama, no va a la escuela, Marilla le lleva té y Diana la visita; se mejora a
   los dos días, o al otro si la cuidaron.
+- **Lo que se sabe** (`noticiasDe`, en las vidas; `sabe('matthew', 'vaca_suelta')`): noticias de lo que pasa ahora.
+  Cada una dice cuándo es cierta (`si`) y cómo se entera alguien: viéndola (`ver`: una cosa que se nota, o una
+  persona) o estando donde se sabe (`en`: en la escuela se nota quién faltó). Al terminar una charla, cada una le
+  cuenta a la otra lo que sabe (📰 Matthew se entera por Ana). Cuando deja de ser cierta, ya no es noticia. Matthew va
+  por la vaca cuando lo sabe —la vio, o se lo dijeron—; Diana visita a Ana enferma cuando lo sabe.
 - **Lo que le gusta a cada uno** (`gustosDe`, en las vidas; `le_gusta('matthew', 'flores')`): etiquetas de las cosas
   (`etiquetas`, o su clase: `es: 'libro'`). `regalar` pasa la cosa a la otra —que la recibe, de a dos— y, si le gusta,
   sube el cariño; si no, quien regaló se da cuenta (`entre(quien, a, 'no_le_gusto_el_regalo')`). En Tejas Verdes, Ana

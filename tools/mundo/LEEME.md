@@ -19,6 +19,9 @@ otro.
   dentro, aparte (la cocina, las piezas); y lo lejos, a un lado (el campo, la escuela, la iglesia, la casa de Diana).
   Las fichas son las personas, con un ícono de lo que hacen, y se deslizan de casilla en casilla cuando van de un lugar
   a otro.
+- **El foco**: se evalúa a quienes se está mirando. `--foco ana,diana` en `relatos.js` y `dia.js`: sus episodios,
+  sus reglas y sus diarios; las demás viven igual y salen solo cuando se cruzan con ellas (como en los juegos: el
+  detalle, donde se mira).
 - **Los relatos** (`node tools/mundo/relatos.js` → `trazas/relatos.md`): para validar que lo que hace cada verbo se ve como
   debería. Cada verbo dice en su `se_ve` cómo debería verse, paso a paso; esto vive unos días y, por cada vez que alguien
   hace un verbo, cuenta lo que pasó de verdad en el mundo (dónde, qué cuadrantes pisa, postura y mueble, las cosas que
