@@ -332,7 +332,8 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
 - **Las manos: dos.** Lo `en_la_mano` ocupa una (un libro, la canasta de huevos) o `manos: 2` (una brazada de leña,
   los baldes); varias de la misma cosa van juntas. Si una acción le pone algo en las manos a alguien —`tomar`, o lo
   que otra le pasa: `prestar`— y no le cabe con lo que ya lleva, no se puede: primero deja algo. Por eso lo de cada
-  uno se guarda en su lugar (los libros de Ana, en su pieza) y se saca para algo: `ir_por` y `guardar`.
+  uno se guarda en su lugar (los libros de Ana, en su pieza; la Biblia y el periódico, en la cocina, donde se leen) y
+  se saca para algo: `ir_por` y `guardar`. Una cosa con dueño (`de: 'marilla'`) solo la usa su dueño.
 - **Aceptar un pedido**: quien recibe un pedido —un recado (`dar_recado`) o un acto con pedido— decide si lo hace,
   cada uno a su manera (`aceptaDe`, en las vidas): una condición sobre quién lo pide y cuánto le molesta lo pedido
   (`molesta`, en el verbo, de 0 a 5), que puede mirar cuánto lo quiere (`quiere`), si le manda (`mandaDe`,

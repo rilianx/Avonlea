@@ -221,7 +221,7 @@
           { const x = noLeCaben(d); if (x) { nota(`✘ ${ll.verbo}: ${nombre(x.quien)} no tiene las manos libres para ${D.cosas.tipos[x.cosa].titulo}`); return { vale: false }; } }
           for (const e of d.empieza || []) aplicar(e);
           // (lo que usa de una clase —un libro—: el que venía usando, si lo tiene a mano; si no, otro de los suyos)
-          for (const x of d.usa || []) { if (D.cosas?.tipos?.[x]) continue; const aqui = d.donde || lugarDe(q), tiene = deClase(x).filter(k => get(['cosas', q, k]) + get(['cosas', aqui, k]) > 0); if (!tiene.length) continue;
+          for (const x of d.usa || []) { if (D.cosas?.tipos?.[x]) continue; const aqui = d.donde || lugarDe(q), tiene = deClase(x).filter(k => (!D.cosas.tipos[k].de || D.cosas.tipos[k].de === q) && get(['cosas', q, k]) + get(['cosas', aqui, k]) > 0);   // (de otro —la Biblia de Marilla—, no) if (!tiene.length) continue;
             const antes = get(['usa', q, x]); set(['usa', q, x], tiene.includes(antes) ? antes : tiene[Math.floor(azar() * tiene.length)]); }
           decir(ll);
           if (d.de_conversar && !T.ya) { const c = charlaPara(q, null, 0); if (c) empezarCharla(c, null, true); }   // (comer, coser…: si hay otro y algo que decirse, conversan mientras)
@@ -491,7 +491,7 @@
       return null;
     }
     function faltaCosa(q, d, ll){
-      const aqui = d.donde || lugarDe(q), hay = x => deClase(x).reduce((n, k) => n + get(['cosas', q, k]) + get(['cosas', aqui, k]), 0);
+      const aqui = d.donde || lugarDe(q), hay = x => deClase(x).filter(k => !D.cosas.tipos[k].de || D.cosas.tipos[k].de === q).reduce((n, k) => n + get(['cosas', q, k]) + get(['cosas', aqui, k]), 0);
       for (const x of d.usa || []) if (deClase(x).length && hay(x) < 1) return x;
       return null;
     }

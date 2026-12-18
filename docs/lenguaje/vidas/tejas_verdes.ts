@@ -46,11 +46,11 @@ export const cosas = cosasDe({
   ropa_sucia: { titulo: 'prendas de ropa sucia' },
   // (los libros: cada uno, el suyo —«usa: ['libro']» es cualquiera de ellos; el que venía leyendo—)
   // (los libros de Ana y Diana se guardan en su pieza y su casa; si los sacan, van en la mano —una—. La Biblia y el
-  // periódico no salen de la cocina: con Marilla y Matthew)
+  // periódico se guardan en la cocina, donde se leen; cada uno lee el suyo —de—)
   la_dama_de_shalott: { titulo: '«La dama de Shalott»', es: 'libro', en_la_mano: true },
   ben_hur: { titulo: '«Ben-Hur»', es: 'libro', en_la_mano: true },
-  biblia: { titulo: 'la Biblia', es: 'libro' },
-  periodico: { titulo: 'el periódico de Charlottetown', es: 'libro' },
+  biblia: { titulo: 'la Biblia', es: 'libro', de: 'marilla' },
+  periodico: { titulo: 'el periódico de Charlottetown', es: 'libro', de: 'matthew' },
   cuentos: { titulo: 'un libro de cuentos', es: 'libro', en_la_mano: true },
   ivanhoe: { titulo: '«Ivanhoe»', es: 'libro', en_la_mano: true },
   gallinas: { titulo: 'gallinas', icono: '🐔' },
@@ -60,13 +60,13 @@ export const cosas = cosasDe({
   lechugas: { titulo: 'lechugas' },
   vacas: { titulo: 'vacas', icono: '🐄' },
 }, {
-  cocina: { pan: 3, lena: 4, mantequilla: 2, ropa_sucia: 6 },
+  cocina: { pan: 3, lena: 4, mantequilla: 2, ropa_sucia: 6, biblia: 1, periodico: 1 },
   granero: { lena: 10 },
   gallinero: { gallinas: 8 },
   corral: { vacas: 3, tablas_sueltas: 1 },
   huerta: { lechugas: 12 },
   cuesta_del_huerto: { pan: 6, mantequilla: 3, cuentos: 1, ivanhoe: 1 },
-  pieza: { la_dama_de_shalott: 1, ben_hur: 1 }, marilla: { biblia: 1 }, matthew: { periodico: 1 },
+  pieza: { la_dama_de_shalott: 1, ben_hur: 1 },
 })
 const { en, con } = cosas
 // (los gestos: cómo se mueve el cuerpo en cada uno; los verbos los nombran en lo que se ve)
