@@ -212,6 +212,14 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   `hizo('marilla', lavar_platos).desde('<', '1h')`.
 - **`tiempo.semana`**: el día de la semana (el día 7 es domingo, como en el juego). `tiempo.hora.entre(21, 6)` cruza la
   medianoche, y `tiempo.hora.desde(15.5)` es desde las tres y media.
+- **`tiempo.mes`** y **`tiempo.estacion`**: el calendario. El día 1 es el 1 de junio (cuando Ana llega a Tejas Verdes),
+  con los meses de verdad; el año da la vuelta a los 365 días. Las estaciones, las de la isla: verano de junio a agosto,
+  otoño de septiembre a noviembre, invierno de diciembre a febrero (desde el día 184), primavera de marzo a mayo.
+  Con eso se escribe lo de cada estación, como en los juegos de granja: en Tejas Verdes, las flores y las lechugas
+  crecen sólo en primavera y verano, la helada quema la huerta en invierno, Marilla no riega ni Matthew trabaja el
+  campo helado, y la vaca no se escapa (está en el establo); Ana y Diana patinan en el estanque de los Barry y andan
+  en trineo por la cuesta (`tiempo.estacion.es('invierno')`), y los sábados de verano hacen un picnic en el Sendero.
+  Lo de a dos en un lugar (el picnic): la que llega primero espera a la otra, hasta diez minutos.
 - **Las cosas existen, en un lugar o con alguien** (`cosasDe`): se declaran sus tipos (`pan`, `lena`, `leche`, `huevos`,
   `libro`…) y dónde hay al empezar: `{ cocina: { pan: 3 }, granero: { lena: 10 }, ana: { libro: 1 } }`. Un lugar y una
   persona son lo mismo para esto: un sitio donde hay cosas. `en('granero').lena` es la leña del granero, `con(q).leche`

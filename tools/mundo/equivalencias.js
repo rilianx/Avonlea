@@ -9,7 +9,6 @@
 
 // LAS PIEZAS QUE FALTAN: lo general, no una acción en particular. Cada una, cuando esté, deja escribir varias cosas.
 const piezas = {
-  estaciones: 'las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana)',
 }
 
 // LAS ACCIONES del planificador (verbs())
@@ -53,8 +52,8 @@ const verbos = {
   hacer_heno: { arma: 'un primitivo en el campo de heno, que hace heno (una cosa)' },
   sembrar: { arma: 'un primitivo en la huerta (las lechugas: ya crecen con un proceso)' },
   regar: { esta: ['regar'] },
-  patinar: { falta: ['estaciones'], nota: 'en el estanque helado, en invierno' },
-  trineo: { falta: ['estaciones'], nota: 'en la colina, con nieve' },
+  patinar: { esta: ['patinar'], nota: 'en el estanque helado de los Barry, en invierno (tiempo.estacion)' },
+  trineo: { esta: ['andar_en_trineo'], nota: 'en la cuesta nevada, en invierno' },
   pedir_permiso: { arma: 'dar_recado(ana, marilla, dar_permiso(…)): Marilla decide con su regla (aceptaDe); dar_permiso deja el permiso como un hecho' },
   cortar_pelo: { arma: 'un primitivo que deja como_esta(ana, \'pelo_corto\') y olvida \'pelo_teñido\'' },
   trepar: { arma: 'un primitivo (el tejado, el desafío)' },
@@ -102,9 +101,9 @@ const metas = {
   felicitar: { arma: 'dichas.<charla>' },
   consolado: { arma: 'dichas.<charla>' },
   huerta: { arma: 'cosas en la huerta (lo sembrado)' },
-  patinar: { falta: ['estaciones'] },
-  trineo: { falta: ['estaciones'] },
-  picnic: { arma: 'un hecho (la merienda)' },
+  patinar: { esta: ['patinar'] },
+  trineo: { esta: ['andar_en_trineo'] },
+  picnic: { esta: ['hacer_un_picnic'], nota: 'el de la escuela dominical es un hecho; el de los sábados de verano, de a dos' },
   teñido: { arma: 'como_esta(ana, \'pelo_teñido\')' },
   pelo_corto: { arma: 'como_esta(ana, \'pelo_corto\')' },
   desafio: { arma: 'un hecho' },

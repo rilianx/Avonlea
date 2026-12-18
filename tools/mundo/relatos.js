@@ -5,10 +5,11 @@
 // cuadrante que pisa, su postura y junto a qué, las cosas que cambian de sitio cerca, a quién sigue, dónde están los
 // otros que nombra, lo que se dicen; y si se cumplió o se cortó. Lo escribe en trazas/relatos.md: lo que debería verse
 // junto a lo que pasó, para que un juez (una persona, o un agente) diga si es coherente y, si no, en qué paso.
-// Uso: node tools/mundo/relatos.js [--dias 7] [--desde 5] [--semilla 1] [--por 2] [--foco ana,diana]
+// Uso: node tools/mundo/relatos.js [--dias 7] [--desde 5] [--semilla 1] [--por 2] [--foco ana,diana] [--salida relatos.md]
+//   (el invierno: --desde 200 --salida relatos_invierno.md)
 //   (por: episodios por verbo; foco: a quiénes se evalúa —sus episodios—; las demás salen solo si se cruzan con ellas)
 const path = require('path'), fs = require('fs');
-const RAIZ = path.resolve(__dirname, '..', '..'), SALIDA = path.join(RAIZ, 'trazas', 'relatos.md');
+const RAIZ = path.resolve(__dirname, '..', '..'), SALIDA = path.join(RAIZ, 'trazas', process.argv.includes('--salida') ? process.argv[process.argv.indexOf('--salida') + 1] : 'relatos.md');
 const { datos } = require('../lenguaje/construir.js'), { Motor } = require('../lenguaje/motor.js'), { MundoMinimo } = require('./mundo_minimo.js'), { Mundo } = require('./mundo.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? +process.argv[i + 1] : d; };
 const PASO = arg('paso', .1), DIAS = arg('dias', 7), DESDE = arg('desde', 5), SEMILLA = arg('semilla', 1), POR = arg('por', 2);

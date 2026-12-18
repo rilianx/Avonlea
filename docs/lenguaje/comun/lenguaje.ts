@@ -109,6 +109,10 @@ export function escenasDe<const E extends readonly string[]>(historia: string, i
 // el tiempo
 // (la hora, en horas con decimales: 7.5 son las 7:30; entre(21, 6) cruza la medianoche)
 export type DiaSemana = 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado' | 'domingo'
+// (el calendario: el día 1 es el 1 de junio —Ana llega a Tejas Verdes—; las estaciones, las de la isla del Príncipe
+// Eduardo: verano de junio a agosto, otoño, invierno de diciembre a febrero, primavera)
+export type Mes = 'enero' | 'febrero' | 'marzo' | 'abril' | 'mayo' | 'junio' | 'julio' | 'agosto' | 'septiembre' | 'octubre' | 'noviembre' | 'diciembre'
+export type Estacion = 'verano' | 'otoño' | 'invierno' | 'primavera'
 export const tiempo = {
   hora: {
     entre: (desde: number, hasta: number): Cond => desde <= hasta
@@ -118,6 +122,8 @@ export const tiempo = {
   },
   dia: new Numero(['tiempo', 'dia']),
   semana: new Campo<DiaSemana>(['tiempo', 'semana']),   // (el día 7 es domingo, como en el juego)
+  mes: new Campo<Mes>(['tiempo', 'mes']),
+  estacion: new Campo<Estacion>(['tiempo', 'estacion']),
 }
 // dentro de una búsqueda: cuántas veces se intentó el paso de ahora
 export const intentos = new Numero(['intentos'])

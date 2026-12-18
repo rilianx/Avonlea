@@ -11,8 +11,8 @@ escribe con lo que el lenguaje ya tiene: es contenido) o **⛔ falta** (necesita
 
 | | ✅ está | 🧩 se arma | ⛔ falta |
 |---|---|---|---|
-| Las acciones (50) | 25 | 23 | 2 |
-| Las metas (42) | 17 | 23 | 2 |
+| Las acciones (50) | 27 | 23 | 0 |
+| Las metas (42) | 20 | 22 | 0 |
 | Los favores (10) | 6 | 4 | 0 |
 | El estado (11) | 10 | 1 | 0 |
 | Las cosas (26) | 5 | 21 (declararlas) | — |
@@ -25,21 +25,20 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 
 | Pieza | Qué es | Desbloquea |
 |---|---|---|
-| **estaciones** | las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana) | 4: patinar (acción), trineo (acción), patinar (meta), trineo (meta) |
 
 ## El núcleo: sobre qué se construye todo
 
-El lenguaje tiene 98 verbos: 57 primitivos (los hace el motor), 31 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
+El lenguaje tiene 101 verbos: 60 primitivos (los hace el motor), 31 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
 
 | Operación | Qué hace | Primitivos que la usan |
 |---|---|---|
-| `durar` | tomar un tiempo haciendo algo (dura) | 53 |
-| `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 30 |
+| `durar` | tomar un tiempo haciendo algo (dura) | 56 |
+| `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 33 |
 | `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 30 |
-| `pedir` | poder hacerse solo si se cumple algo (pide) | 29 |
+| `pedir` | poder hacerse solo si se cumple algo (pide) | 30 |
 | `usar` | necesitar una cosa a mano (usa), y cuál de una clase | 1 |
 | `ir` | ir a un lugar por el mapa (mapa: ir_a, correr_a) | 0 (y los de mapa) |
-| `decir` | decir una línea, una charla (decir, las escenas, charlar) | 11 |
+| `decir` | decir una línea, una charla (decir, las escenas, charlar) | 12 |
 | `esperar` | esperar a que se cumpla algo; quieto: sin irse —quedarse— (opera: esperar) | 2 |
 | `hacer_recado` | hacer lo que está en una lista del estado: un recado (opera: hacer_recado) | 1 |
 | `charlar` | decirse una charla entre varios, con su guion (opera: charlar) | 1 |
@@ -89,8 +88,8 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `hacer_heno` | 🧩 se arma: un primitivo en el campo de heno, que hace heno (una cosa) |  |
 | `sembrar` | 🧩 se arma: un primitivo en la huerta (las lechugas: ya crecen con un proceso) |  |
 | `regar` | ✅ está: `regar` |  |
-| `patinar` | ⛔ falta: **estaciones** | en el estanque helado, en invierno |
-| `trineo` | ⛔ falta: **estaciones** | en la colina, con nieve |
+| `patinar` | ✅ está: `patinar` | en el estanque helado de los Barry, en invierno (tiempo.estacion) |
+| `trineo` | ✅ está: `andar_en_trineo` | en la cuesta nevada, en invierno |
 | `pedir_permiso` | 🧩 se arma: dar_recado(ana, marilla, dar_permiso(…)): Marilla decide con su regla (aceptaDe); dar_permiso deja el permiso como un hecho |  |
 | `cortar_pelo` | 🧩 se arma: un primitivo que deja como_esta(ana, 'pelo_corto') y olvida 'pelo_teñido' |  |
 | `trepar` | 🧩 se arma: un primitivo (el tejado, el desafío) |  |
@@ -137,9 +136,9 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `felicitar` | 🧩 se arma: dichas.<charla> |  |
 | `consolado` | 🧩 se arma: dichas.<charla> |  |
 | `huerta` | 🧩 se arma: cosas en la huerta (lo sembrado) |  |
-| `patinar` | ⛔ falta: **estaciones** |  |
-| `trineo` | ⛔ falta: **estaciones** |  |
-| `picnic` | 🧩 se arma: un hecho (la merienda) |  |
+| `patinar` | ✅ está: `patinar` |  |
+| `trineo` | ✅ está: `andar_en_trineo` |  |
+| `picnic` | ✅ está: `hacer_un_picnic` | el de la escuela dominical es un hecho; el de los sábados de verano, de a dos |
 | `teñido` | 🧩 se arma: como_esta(ana, 'pelo_teñido') |  |
 | `pelo_corto` | 🧩 se arma: como_esta(ana, 'pelo_corto') |  |
 | `desafio` | 🧩 se arma: un hecho |  |

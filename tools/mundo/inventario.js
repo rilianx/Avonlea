@@ -114,7 +114,7 @@ fs.writeFileSync(SALIDA, L.join('\n'));
 const linea = s => `${cuenta[s].esta} están, ${cuenta[s].arma} se arman, ${cuenta[s].falta} faltan`;
 process.stdout.write(`→ ${path.relative(RAIZ, SALIDA)}\n` + SECCIONES.map(([s, t]) => `  ${t.padEnd(13)} ${String(juego[s].length).padStart(2)}: ${linea(s)}\n`).join('')
   + `  cosas ${cosas.filter(c => c.hay).length}/${cosas.length}, lugares ${lugares.filter(c => c.hay).length}/${lugares.length}, personas ${personas.filter(c => c.hay).length}/${personas.length}\n`
-  + `  piezas que faltan: ${Object.keys(EQ.piezas).sort((a, b) => (desbloquea[b] || []).length - (desbloquea[a] || []).length).map(p => `${p} (${(desbloquea[p] || []).length})`).join(', ')}\n`
+  + `  piezas que faltan: ${Object.keys(EQ.piezas).length ? '' : 'ninguna'}${Object.keys(EQ.piezas).sort((a, b) => (desbloquea[b] || []).length - (desbloquea[a] || []).length).map(p => `${p} (${(desbloquea[p] || []).length})`).join(', ')}\n`
   + `  núcleo: ${Object.keys(NUCLEO).length} operaciones; ${(porTipo.primitivo || []).length} primitivos, ${Object.keys(D.verbos).length - (porTipo.primitivo || []).length} verbos armados con ellos\n`
   + (fallas.length ? fallas.map(f => '✘ ' + f).join('\n') + '\n' : '✔ todo lo del juego está clasificado\n'));
 process.exit(fallas.length ? 1 : 0);

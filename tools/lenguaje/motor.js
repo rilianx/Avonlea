@@ -21,11 +21,15 @@
     const k = c => c.join('.');
     const dia = () => Math.floor(t / 1440) + 1, hora = () => (t % 1440) / 60;
     const SEMANA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+    // (el calendario: el día 1 es el 1 de junio; de ahí, el mes, el día del mes y la estación)
+    const MESES = [['junio', 30], ['julio', 31], ['agosto', 31], ['septiembre', 30], ['octubre', 31], ['noviembre', 30], ['diciembre', 31], ['enero', 31], ['febrero', 28], ['marzo', 31], ['abril', 30], ['mayo', 31]];
+    const ESTACION = { junio: 'verano', julio: 'verano', agosto: 'verano', septiembre: 'otoño', octubre: 'otoño', noviembre: 'otoño', diciembre: 'invierno', enero: 'invierno', febrero: 'invierno', marzo: 'primavera', abril: 'primavera', mayo: 'primavera' };
+    function fecha(d){ let n = (d - 1) % 365; for (const [mes, largo] of MESES) { if (n < largo) return { mes, dia: n + 1, estacion: ESTACION[mes] }; n -= largo; } }
     function defecto(c){
       if (c[0] === 'estado') return D.estados[c[1]]?.inicial;
       if (c[0] === 'cualidad') return D.cualidades[c[2]]?.inicial ?? 0;
       if (c[0] === 'mundo') return c[2] === 'en' ? 'nada' : c[2] === 'sigue' ? 'nadie' : c[2] === 'listo' ? 'no' : undefined;
-      if (c[0] === 'tiempo') return c[1] === 'hora' ? hora() : c[1] === 'semana' ? SEMANA[dia() % 7] : dia();
+      if (c[0] === 'tiempo') return c[1] === 'hora' ? hora() : c[1] === 'semana' ? SEMANA[dia() % 7] : c[1] === 'mes' ? fecha(dia()).mes : c[1] === 'estacion' ? fecha(dia()).estacion : dia();
       if (c[0] === 'intentos') return 0;
       if (c[0] === 'encargo') return 'pendiente';
       if (c[0] === 'historia') return 'no_empezada';
@@ -219,6 +223,8 @@
           if (opDe(ll) === 'esperar' && d.quieto) { F.fase = 5; F.lugar = lugarDe(q); return; }   // (quedarse: esperar sin irse)
           if (opDe(ll) === 'esperar') { F.fase = 2; return cumple(d.pide) ? undefined : { espera: { hasta: d.pide } }; }
           if (d.deja && d.deja.length && d.deja.every(yaEs)) return { vale: true };   // (lo que deja ya es cierto: se salta)
+          // (de a dos en un lugar —el picnic—: la que llega primero espera a la otra, hasta diez minutos)
+          if (d.pide && !cumple(d.pide) && d.juntos && F.junto && d.donde && (F.esperaOtra = (F.esperaOtra || 0) + 1) <= 20) return { espera: { min: 0.5 } };
           if (d.pide && !cumple(d.pide)) { nota(`✘ ${ll.verbo}: no se puede (${nombre(ll.args[0])})`); return { vale: false }; }
           if (lleno(q, d)) { nota(`✘ ${ll.verbo}: ${d.junto_a} está ocupado (${nombre(q)})`); return { vale: false }; }
           { const x = faltaCosa(q, d, ll); if (x) { nota(`✘ ${ll.verbo}: no hay ${x} a mano (${nombre(q)})`); return { vale: false }; } }
