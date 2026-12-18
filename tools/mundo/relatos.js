@@ -10,7 +10,7 @@ const path = require('path'), fs = require('fs');
 const RAIZ = path.resolve(__dirname, '..', '..'), SALIDA = path.join(RAIZ, 'trazas', 'relatos.md');
 const { datos } = require('../lenguaje/construir.js'), { Motor } = require('../lenguaje/motor.js'), { MundoMinimo } = require('./mundo_minimo.js'), { Mundo } = require('./mundo.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? +process.argv[i + 1] : d; };
-const DIAS = arg('dias', 5), DESDE = arg('desde', 5), SEMILLA = arg('semilla', 1), POR = arg('por', 2);
+const PASO = arg('paso', .1), DIAS = arg('dias', 5), DESDE = arg('desde', 5), SEMILLA = arg('semilla', 1), POR = arg('por', 2);
 const D = datos(path.join(RAIZ, 'docs', 'lenguaje')), G = Mundo.geografia();
 const W = Mundo(G); MundoMinimo.mundo = W; MundoMinimo.viajes = {}; W.E.t = (DESDE - 1) * 1440;
 const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], semilla: SEMILLA }, MundoMinimo);
@@ -31,7 +31,8 @@ let antesC = JSON.parse(cosasAntes), regVisto = 0;
 const estado = q => { const p = W.E.personas[q] || {}; return { pasos: p.viaje?.pasos, i: p.viaje?.i || 0, lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, que: p.ocupado?.que || null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie' }; };
 const antes = Object.fromEntries(QUIENES.map(q => [q, estado(q)]));
 const fin = (DESDE - 1 + DIAS) * 1440;
-for (let m = (DESDE - 1) * 1440; m <= fin; m++) {
+// (cada 6 segundos de juego: un paso de cuadrante dura menos de un minuto, y así el orden de lo que pasa es el real)
+for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10) {
   M.alTiempo(m); W.avanzarHasta(m);
   // (las cosas que cambiaron de sitio este minuto)
   const ahoraC = W.E.cosas, cambios = [];
@@ -75,7 +76,10 @@ function sitiosDe(v){ const S = new Set(), ver = x => { if (Array.isArray(x)) re
 function pasados(q, a, e){
   const L = [];
   if (e.pasos && e.pasos === a.pasos) for (let k = a.i; k < e.i; k++) L.push(e.pasos[k].l);
-  else if (e.pasos) for (let k = 0; k < e.i; k++) L.push(e.pasos[k].l);
+  else {   // (el viaje de antes terminó: lo que le quedaba por pisar, y el nuevo desde el principio)
+    if (a.pasos && e.lugar === a.viaje) for (let k = a.i; k < a.pasos.length; k++) L.push(a.pasos[k].l);   // (solo si llegó: un viaje que se detuvo, no pisó lo que le faltaba)
+    if (e.pasos) for (let k = 0; k < e.i; k++) L.push(e.pasos[k].l);
+  }
   if (e.lugar !== a.lugar && L.at(-1) !== e.lugar) L.push(e.lugar);
   return L.filter((l, k) => l !== (k ? L[k - 1] : a.lugar));
 }
