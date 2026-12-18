@@ -577,6 +577,16 @@
    "mueve": "de frente a quien le habla, mueve la boca y acompaña con una mano abierta, a la altura del pecho",
    "vuelta": 2
   },
+  "entregar": {
+   "mueve": "estira los brazos con lo que lleva y lo pone en las manos de la otra, que lo recibe",
+   "vuelta": 3,
+   "una_vez": true
+  },
+  "perdonar": {
+   "mueve": "baja la mirada un momento, después la mira, sonríe y le toma las manos",
+   "vuelta": 4,
+   "una_vez": true
+  },
   "descolgar": {
    "mueve": "estira un brazo hacia el clavo, toma lo que cuelga, y lo baja a la altura de la cintura",
    "vuelta": 3,
@@ -1189,7 +1199,7 @@
       },
       {
        "q": "diana",
-       "t": "¡Hasta mañana, Ana!"
+       "t": "¡Trato hecho! Mañana, junto a los abedules."
       }
      ]
     },
@@ -3560,6 +3570,423 @@
     }
    ]
   },
+  "prestar": {
+   "tipo": "primitivo",
+   "params": [
+    "quien",
+    "a",
+    "cosa",
+    "n"
+   ],
+   "se_ve": {
+    "donde": "donde están las dos",
+    "alrededor": "{a}, de frente",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": "{a}",
+     "mano": "{cosa}",
+     "gesto": null,
+     "seg": 5
+    },
+    "mientras": {
+     "gesto": "entregar"
+    },
+    "termina": {
+     "mano": null,
+     "gesto": "hablar",
+     "seg": 10
+    }
+   },
+   "icono": "🤲",
+   "postura": "de_pie",
+   "dura": "1m",
+   "pide": {
+    "c": "y",
+    "de": [
+     {
+      "c": "f",
+      "f": "ve",
+      "args": [
+       {
+        "param": 0
+       },
+       {
+        "param": 1
+       }
+      ]
+     },
+     {
+      "c": "cmp",
+      "camino": [
+       "cosas",
+       {
+        "param": 0
+       },
+       {
+        "param": 2
+       }
+      ],
+      "op": ">=",
+      "valor": {
+       "param": 3
+      }
+     }
+    ]
+   },
+   "deja": [
+    {
+     "e": "mueve",
+     "cosa": {
+      "param": 2
+     },
+     "n": {
+      "param": 3
+     },
+     "de": {
+      "param": 0
+     },
+     "a": {
+      "param": 1
+     }
+    },
+    {
+     "e": "suma",
+     "camino": [
+      "prestado",
+      {
+       "param": 0
+      },
+      {
+       "param": 1
+      },
+      {
+       "param": 2
+      }
+     ],
+     "n": {
+      "param": 3
+     }
+    }
+   ]
+  },
+  "devolver": {
+   "tipo": "primitivo",
+   "params": [
+    "quien",
+    "a",
+    "cosa",
+    "n"
+   ],
+   "se_ve": {
+    "donde": "donde están las dos",
+    "alrededor": "{a}, de frente",
+    "empieza": {
+     "postura": "de_pie",
+     "mira": "{a}",
+     "mano": "{cosa}",
+     "gesto": null,
+     "seg": 5
+    },
+    "mientras": {
+     "gesto": "entregar"
+    },
+    "termina": {
+     "mano": null,
+     "gesto": "hablar",
+     "seg": 10
+    }
+   },
+   "icono": "🤲",
+   "postura": "de_pie",
+   "dura": "1m",
+   "pide": {
+    "c": "y",
+    "de": [
+     {
+      "c": "f",
+      "f": "ve",
+      "args": [
+       {
+        "param": 0
+       },
+       {
+        "param": 1
+       }
+      ]
+     },
+     {
+      "c": "cmp",
+      "camino": [
+       "prestado",
+       {
+        "param": 1
+       },
+       {
+        "param": 0
+       },
+       {
+        "param": 2
+       }
+      ],
+      "op": ">=",
+      "valor": {
+       "param": 3
+      }
+     },
+     {
+      "c": "cmp",
+      "camino": [
+       "cosas",
+       {
+        "param": 0
+       },
+       {
+        "param": 2
+       }
+      ],
+      "op": ">=",
+      "valor": {
+       "param": 3
+      }
+     }
+    ]
+   },
+   "deja": [
+    {
+     "e": "mueve",
+     "cosa": {
+      "param": 2
+     },
+     "n": {
+      "param": 3
+     },
+     "de": {
+      "param": 0
+     },
+     "a": {
+      "param": 1
+     }
+    },
+    {
+     "e": "suma",
+     "camino": [
+      "prestado",
+      {
+       "param": 1
+      },
+      {
+       "param": 0
+      },
+      {
+       "param": 2
+      }
+     ],
+     "n": {
+      "param": 3
+     },
+     "menos": true
+    }
+   ]
+  },
+  "perdonar": {
+   "tipo": "primitivo",
+   "params": [
+    "quien",
+    "otra"
+   ],
+   "se_ve": {
+    "donde": "donde están las dos",
+    "alrededor": "{otra}, de frente, esperando",
+    "mientras": {
+     "postura": "de_pie",
+     "mira": "{otra}",
+     "mano": null,
+     "gesto": "perdonar"
+    }
+   },
+   "icono": "🕊",
+   "molesta": 2,
+   "opcion": "Perdonar a {otra}",
+   "postura": "de_pie",
+   "dura": "1m",
+   "pide": {
+    "c": "y",
+    "de": [
+     {
+      "c": "f",
+      "f": "ve",
+      "args": [
+       {
+        "param": 0
+       },
+       {
+        "param": 1
+       }
+      ]
+     },
+     {
+      "c": "existe",
+      "camino": [
+       "entre",
+       {
+        "param": 0
+       },
+       {
+        "param": 1
+       },
+       "ofendida"
+      ],
+      "id": "ofendida",
+      "hoy": {
+       "c": "existe",
+       "camino": [
+        "entre",
+        {
+         "param": 0
+        },
+        {
+         "param": 1
+        },
+        "ofendida"
+       ],
+       "ventana": "hoy"
+      },
+      "deja": {
+       "e": "deja",
+       "camino": [
+        "entre",
+        {
+         "param": 0
+        },
+        {
+         "param": 1
+        },
+        "ofendida"
+       ]
+      },
+      "olvida": {
+       "e": "olvida",
+       "camino": [
+        "entre",
+        {
+         "param": 0
+        },
+        {
+         "param": 1
+        },
+        "ofendida"
+       ]
+      }
+     }
+    ]
+   },
+   "deja": [
+    {
+     "e": "olvida",
+     "camino": [
+      "entre",
+      {
+       "param": 0
+      },
+      {
+       "param": 1
+      },
+      "ofendida"
+     ]
+    }
+   ]
+  },
+  "pedir_perdon": {
+   "tipo": "receta",
+   "params": [
+    "quien",
+    "otra"
+   ],
+   "se_ve": [
+    "{quien} está donde está {otra}",
+    "le pide perdón",
+    "si {otra} acepta, la perdona: ya no está ofendida"
+   ],
+   "icono": "🙇",
+   "pide": {
+    "c": "existe",
+    "camino": [
+     "entre",
+     {
+      "param": 1
+     },
+     {
+      "param": 0
+     },
+     "ofendida"
+    ],
+    "id": "ofendida",
+    "hoy": {
+     "c": "existe",
+     "camino": [
+      "entre",
+      {
+       "param": 1
+      },
+      {
+       "param": 0
+      },
+      "ofendida"
+     ],
+     "ventana": "hoy"
+    },
+    "deja": {
+     "e": "deja",
+     "camino": [
+      "entre",
+      {
+       "param": 1
+      },
+      {
+       "param": 0
+      },
+      "ofendida"
+     ]
+    },
+    "olvida": {
+     "e": "olvida",
+     "camino": [
+      "entre",
+      {
+       "param": 1
+      },
+      {
+       "param": 0
+      },
+      "ofendida"
+     ]
+    }
+   },
+   "pasos": {
+    "pide": {
+     "verbo": "pedir",
+     "args": [
+      {
+       "param": 0
+      },
+      {
+       "param": 1
+      },
+      {
+       "verbo": "perdonar",
+       "args": [
+        {
+         "param": 1
+        },
+        {
+         "param": 0
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
   "pedir": {
    "tipo": "acto",
    "params": [
@@ -3675,6 +4102,19 @@
       }
      ],
      "n": -1
+    },
+    {
+     "e": "deja",
+     "camino": [
+      "entre",
+      {
+       "param": 1
+      },
+      {
+       "param": 0
+      },
+      "ofendida"
+     ]
     }
    ]
   },
@@ -4758,18 +5198,10 @@
      }
     ]
    },
-   "mientras": {
-    "c": "f",
-    "f": "ve",
-    "args": [
-     {
-      "param": 0
-     },
-     {
-      "param": 1
-     }
-    ]
+   "juntos": {
+    "param": 1
    },
+   "opcion": "Jugar con {otra}",
    "postura": "caminando",
    "dura": "30m"
   },
@@ -10083,6 +10515,20 @@
               "param": 0
              },
              "visitar"
+            ],
+            "ventana": "hoy"
+           }
+          },
+          {
+           "c": "no",
+           "de": {
+            "c": "existe",
+            "camino": [
+             "hizo",
+             {
+              "param": 0
+             },
+             "jugar_con"
             ],
             "ventana": "hoy"
            }

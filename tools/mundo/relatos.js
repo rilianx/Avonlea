@@ -41,7 +41,7 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
   for (const sitio of new Set([...Object.keys(antesC), ...Object.keys(ahoraC)])) for (const x of new Set([...Object.keys(antesC[sitio] || {}), ...Object.keys(ahoraC[sitio] || {})])) {
     const a = antesC[sitio]?.[x] || 0, b = ahoraC[sitio]?.[x] || 0; if (a !== b) cambios.push({ sitio, x, a, b }); }
   const previoC = antesC; antesC = JSON.parse(JSON.stringify(ahoraC));
-  const lineas = M.registro.slice(regVisto).filter(r => r.tipo === 'linea' || /^(💬|✉|✋|✔ .* recado|⚑|👀)/.test(r.t)); regVisto = M.registro.length;
+  const lineas = M.registro.slice(regVisto).filter(r => r.tipo === 'linea' || /^(💬|✉|✋|🤝|⚖|🤲|✔ .* recado|⚑|👀)/.test(r.t)); regVisto = M.registro.length;
   for (const q of QUIENES) {
     const e = estado(q), pila = M.haciendoVez(q).slice(1), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
     // (lo que cambió de esta persona, este minuto)
@@ -107,6 +107,8 @@ function anotar(A, m, e, ev, cambios, lineas, q){
       for (const x of ev) A.ev.push(`${hhmm(m)} ${x}`);   // (después de las cosas: lo que se deja, se deja antes de irse)
       // (los otros que nombra: dónde van; y lo que se dice)
       A.lugarAntes = e.lugar;
+      // (los otros que nombra: cómo se ven —jugar con otra: que la otra juegue también—)
+      for (const o of A.otros) { const cu = W.E.personas[o] ? JSON.stringify(W.cuadro(o)) : null; if (cu && cu !== A['c_' + o]) { const c = JSON.parse(cu); A.ev.push(`${hhmm(m)} ${nom(o)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`); A['c_' + o] = cu; } }
       for (const o of A.otros) { const eo = W.E.personas[o]; if (eo && eo.lugar !== A['l_' + o]) { if (A['l_' + o] !== undefined) A.ev.push(`${hhmm(m)} ${nom(o)} está en ${lugar(eo.lugar)}`); A['l_' + o] = eo.lugar; } }
       for (const r of lineas) if ((r.tipo === 'linea' && (r.q === q || A.otros.includes(r.q))) || (r.tipo !== 'linea' && (r.t.includes(nom(q))))) A.ev.push(`${hhmm(m)} ${r.tipo === 'linea' ? nom(r.q) + ': «' + r.t + '»' : r.t}`);
 }

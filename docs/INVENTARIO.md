@@ -11,10 +11,10 @@ escribe con lo que el lenguaje ya tiene: es contenido) o **⛔ falta** (necesita
 
 | | ✅ está | 🧩 se arma | ⛔ falta |
 |---|---|---|---|
-| Las acciones (50) | 16 | 22 | 12 |
-| Las metas (42) | 11 | 19 | 12 |
-| Los favores (10) | 3 | 3 | 4 |
-| El estado (11) | 6 | 1 | 4 |
+| Las acciones (50) | 18 | 22 | 10 |
+| Las metas (42) | 12 | 21 | 9 |
+| Los favores (10) | 4 | 3 | 3 |
+| El estado (11) | 7 | 1 | 3 |
 | Las cosas (26) | 5 | 21 (declararlas) | — |
 | Los lugares (21) | 13 | 8 (declararlos) | — |
 | Las personas (14) | 4 | 10 (declararlas) | — |
@@ -25,7 +25,6 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 
 | Pieza | Qué es | Desbloquea |
 |---|---|---|
-| **entre_dos** | estados entre dos personas además del cariño: estar ofendido con alguien (y por qué), lo que uno le prestó a otro | 8: disculparse (acción), devolver (acción), perdonar (acción), reconciliar (meta), devuelto (meta), paces (meta), prestar (favor), ofensa (estado) |
 | **individuos** | cosas con nombre propio, que se siguen de una en una: la vaca Dolly, que alguien lleva de la cuerda, que se vende a alguien (hoy las cosas son cantidades: tres vacas) | 8: vender (acción), guiar (acción), soltar (acción), vaca_en (meta), vaca_vendida (meta), vender_vaca (favor), encerrar_vaca (favor), cows (estado) |
 | **estado_de_persona** | estados de cada persona que no son números: enfermo, castigado, con el pelo teñido, sabe la lección | 7: cuidar (acción), cortar_pelo (acción), sano (meta), teñido (meta), pelo_corto (meta), curar (favor), sick (estado) |
 | **estaciones** | las estaciones del año: patinar en invierno, el picnic en verano (hoy el tiempo es el día, la hora y el día de la semana) | 4: patinar (acción), trineo (acción), patinar (meta), trineo (meta) |
@@ -34,14 +33,14 @@ Lo general: cada pieza, cuando esté, deja escribir varias cosas del juego. En o
 
 ## El núcleo: sobre qué se construye todo
 
-El lenguaje tiene 79 verbos: 46 primitivos (los hace el motor), 23 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
+El lenguaje tiene 83 verbos: 49 primitivos (los hace el motor), 24 recetas (pasos de otros verbos), 2 búsquedas (un plan), 2 de mapa (un camino) y 6 actos de habla. Las recetas, las búsquedas y las vidas se arman con los demás; los primitivos usan estas operaciones del motor (y cuántos usan cada una):
 
 | Operación | Qué hace | Primitivos que la usan |
 |---|---|---|
-| `durar` | tomar un tiempo haciendo algo (dura) | 42 |
+| `durar` | tomar un tiempo haciendo algo (dura) | 45 |
 | `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 30 |
-| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 23 |
-| `pedir` | poder hacerse solo si se cumple algo (pide) | 19 |
+| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 26 |
+| `pedir` | poder hacerse solo si se cumple algo (pide) | 22 |
 | `usar` | necesitar una cosa a mano (usa), y cuál de una clase | 1 |
 | `ir` | ir a un lugar por el mapa (mapa: ir_a, correr_a) | 0 (y los de mapa) |
 | `decir` | decir una línea, una charla (decir, las escenas, charlar) | 11 |
@@ -63,12 +62,12 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `cambiar` | 🧩 se arma: un primitivo en la tienda, abierta (tiempo.hora), que da una cosa y recibe otra; los precios, contenido |  |
 | `comprar` | 🧩 se arma: un primitivo en la tienda, abierta, que suma la cosa y la anota en la libreta (una cosa: lo que se debe) |  |
 | `conversar` | ⛔ falta: **saber** | las charlas ya existen; lo que falta es que pasen noticias de uno a otro |
-| `disculparse` | ⛔ falta: **entre_dos**, **rasgos** | una charla; borra la ofensa, y pesa más si el otro es sensible o generoso |
+| `disculparse` | ⛔ falta: **rasgos** | pedir_perdon ya está (pedir + perdonar: la otra decide); falta que pese más si el otro es sensible o generoso |
 | `interceder` | 🧩 se arma: una charla con alguien que sube cuánto quiere a un tercero (quiere(otro, por).suma(1)) |  |
 | `visitar` | ✅ está: `visitar`, `visitar_a_la_sra_lynde` |  |
-| `devolver` | ⛔ falta: **entre_dos** | devolver lo prestado: quién le prestó qué a quién |
+| `devolver` | ✅ está: `devolver` | devuelve lo prestado: baja prestado(de, a, cosa) |
 | `jurar` | 🧩 se arma: una charla entre Ana y Diana, con cariño alto, que deja un hecho para siempre y el cariño en 5 |  |
-| `perdonar` | ⛔ falta: **entre_dos** | borrar una ofensa |
+| `perdonar` | ✅ está: `perdonar`, `pedir_perdon` | borra la ofensa (ofendida_con); pedir_perdon se lo pide, y la otra decide |
 | `cuidar` | ⛔ falta: **estado_de_persona** | cuidar a un enfermo: estar enfermo, y mejorarse |
 | `subir_calesa` | ✅ está: `subir` |  |
 | `leer_cuento` | 🧩 se arma: una charla (o un primitivo de conversar) de Ana y Diana: el club de cuentos |  |
@@ -113,7 +112,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `tener` | 🧩 se arma: con(q).x.gte(n) |  |
 | `dinero` | 🧩 se arma: con(q).dolares.gte(n) (el dinero, una cosa) |  |
 | `regalo_gusto` | ⛔ falta: **rasgos** |  |
-| `reconciliar` | ⛔ falta: **entre_dos** |  |
+| `reconciliar` | 🧩 se arma: y(no(ofendida_con(a, b)), no(ofendida_con(b, a))) |  |
 | `intercede` | 🧩 se arma: un hecho que deja la charla de interceder |  |
 | `rel_min` | ✅ está: `quiere(a, b).gte(n)` |  |
 | `estar_en` | ✅ está: `mundo(q).lugar.es(l)`, `quedarse` |  |
@@ -124,9 +123,9 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `quehaceres` | ✅ está: `hizo(q, lavar_platos)` |  |
 | `alimentados` | ✅ está: `hizo(q, dar_de_comer)` |  |
 | `visitar` | ✅ está: `hizo(q, visitar)` |  |
-| `devuelto` | ⛔ falta: **entre_dos** |  |
+| `devuelto` | ✅ está: `prestado(de, a, cosa).lte(0)` |  |
 | `amigas` | 🧩 se arma: un hecho para siempre (lo deja la charla de jurar) |  |
-| `paces` | ⛔ falta: **entre_dos** |  |
+| `paces` | 🧩 se arma: y(no(ofendida_con(a, b)), no(ofendida_con(b, a))) |  |
 | `sano` | ⛔ falta: **estado_de_persona** |  |
 | `recito` | 🧩 se arma: hizo(q, recitar) |  |
 | `rezo` | ✅ está: `hizo(q, rezar)` |  |
@@ -159,7 +158,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 |---|---|---|
 | `pasear` | 🧩 se arma: dar_recado(q, otra, acompañar(otra, q, …)): ir con quien pide, si acepta |  |
 | `venir` | 🧩 se arma: dar_recado de ir_a + esperar a una hora (el té en la casa parroquial), si acepta |  |
-| `prestar` | ⛔ falta: **entre_dos** | pedirlo ya se escribe (dar_recado + aceptaDe); falta recordar lo prestado |
+| `prestar` | ✅ está: `prestar` | la cosa pasa a la otra y queda anotado: prestado(de, a, cosa); pedirlo: dar_recado + aceptaDe |
 | `curar` | ⛔ falta: **estado_de_persona** | el médico: pedírselo ya se escribe (dar_recado + aceptaDe) |
 | `quehaceres` | ✅ está: `dar_recado`, `barrer` | Marilla se lo pide a Ana; si Ana está leyendo, no quiere, y Marilla barre ella |
 | `llevar` | ✅ está: `dar_recado`, `llevar` |  |
@@ -177,7 +176,7 @@ Una acción nueva del juego que «se arma» es un primitivo con estas operacione
 | `invs` | ✅ está: `cosas: con(q)` |  |
 | `cows` | ⛔ falta: **individuos** |  |
 | `rel` | ✅ está: `quiere(a, b)` |  |
-| `ofensa` | ⛔ falta: **entre_dos** |  |
+| `ofensa` | ✅ está: `ofendida_con(a, b)` | entre(a, b, que): un hecho entre dos; ofender lo deja, perdonar lo borra; motivo(…): por qué |
 | `know` | ⛔ falta: **saber** |  |
 | `follow` | ✅ está: `mundo(q).sigue` |  |
 | `facts` | ✅ está: `hechos`, `hizo`, `dichas` |  |

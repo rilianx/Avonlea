@@ -33,6 +33,14 @@ function orden(e){
   for (const l of L) { const m = l.match(/^- (\d\d:\d\d(?::\d\d)?) (.*)$/); if (m) P.push({ t: seg(m[1]), h: m[1], x: m[2] }); }
   for (let i = 1; i < P.length; i++) if (P[i].t < P[i - 1].t && P[i - 1].t - P[i].t < 12 * 3600) { mal.push(`la hora retrocede: ${P[i - 1].h} → ${P[i].h}`); break; }
   const fin = (e.titulo.match(/–(\d\d:\d\d(?::\d\d)?)/) || [])[1], tFin = fin && seg(fin);
+  // (los cuadrantes: quien camina por un tablero pasa de uno al de al lado —también en diagonal—, sin saltarse ninguno;
+  // entrar a una pieza corta la cuenta. Cada persona por separado: las que nombra el episodio también caminan)
+  const ult = {};
+  for (const p of P) { const m = p.x.match(/^(.+?) está en (.+)$/); if (!m) continue; const q = m[1], k = m[2].match(/\(cuadrante (\d+),(\d+)\)$/);
+    if (!k) { delete ult[q]; continue; }
+    const x = +k[1], y = +k[2], a = ult[q];
+    if (a && Math.max(Math.abs(x - a.x), Math.abs(y - a.y)) > 1) mal.push(`${q} salta de ${a.x},${a.y} a ${x},${y} (${a.h} → ${p.h})`);
+    ult[q] = { x, y, h: p.h }; }
   const vista = /^- al empezar \(los primeros (\d+) s\)/m.exec(e.texto), vistaF = /^- al terminar \(los últimos (\d+) s\)/m.exec(e.texto);
   const c = k => P.find(p => p.x.includes(`se ve (${k})`));
   const c0 = c('al empezar'), c1 = c('mientras'), c2 = c('al terminar');

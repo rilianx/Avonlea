@@ -83,6 +83,8 @@
       // (un viaje: cuando el mundo dice que llegó; si el mundo no lo tiene en camino —una partida cargada—, se le vuelve a dar)
       listo(acc){
         iniciar(); if (!acc.mapa) return api.ahora() >= acc.fin;
+        { const o = acc.hacia && W.E.personas[acc.hacia]; if (o && !o.viaje && W.persona(acc.quien).viaje && juntos(acc.quien, acc.hacia)) { W.parar(acc.quien); acc.encontro = true; } }
+        if (acc.encontro) return true;   // (iba adonde está alguien y se la encontró antes: ahí llegó)
         const p = W.persona(acc.quien); if (!p.viaje && p.lugar !== acc.aW && api.ahora() < acc.fin) W.ir(acc.quien, acc.aW, { minutos: acc.fin - api.ahora() });
         W.avanzarHasta(api.ahora()); return !W.persona(acc.quien).viaje;
       },

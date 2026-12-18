@@ -1,7 +1,7 @@
 // Los actos de habla (docs/LENGUAJE.md §7). Decir algo es un verbo: quien lo dice (el primer parámetro), a quién, y sus
 // efectos. Precondición común: que el otro oiga. El texto es su voz (voces.yarn) o la línea de la escena que lo lleva
 // («srapye: Flaca como un palo… #ofender:ana»). Una línea sin acto es «comentar»: solo voz, sin efectos.
-import { acto, intentos, y, type Llamada } from './lenguaje'
+import { acto, intentos, ofendida_con, y, type Llamada } from './lenguaje'
 import { oye, type Persona } from './mundo'
 import { cualidad, type Noticia } from './estado'
 
@@ -25,8 +25,9 @@ export const informar = acto('informar', (_quien: Persona, a: Persona, n: Notici
   deja: [{ e: 'deja', camino: ['sabe', a, n] }],
 }))
 
+// (y queda ofendida con quien la ofendió —entre dos—, hasta que lo perdone)
 export const ofender = acto('ofender', (quien: Persona, a: Persona) => ({
-  deja: [cualidad(a, 'afecto', quien).suma(-1)],
+  deja: [cualidad(a, 'afecto', quien).suma(-1), ofendida_con(a, quien).deja],
 }))
 
 export const disculparse = acto('disculparse', (quien: Persona, a: Persona) => ({

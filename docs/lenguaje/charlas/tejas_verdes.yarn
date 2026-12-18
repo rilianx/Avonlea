@@ -85,7 +85,7 @@ peso: 4
 diana: ¿Mañana nos juntamos en el sendero, como siempre?
 -> ¡Claro! Te espero junto a los abedules. #propia
     <<deja(hechos.quedamos_en_el_sendero)>>
-    diana: ¡Hasta mañana, Ana!
+    diana: ¡Trato hecho! Mañana, junto a los abedules.
 -> Mañana no puedo: Marilla quiere que vaya temprano.
     diana: Bueno. Entonces nos vemos allá.
 ===

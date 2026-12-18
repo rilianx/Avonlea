@@ -321,9 +321,10 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
     encima: tomar y poner son el efecto `mueve(cosa, n, de, a)` —una cosa de un sitio a otro: las que haya—; dar un
     recado es el efecto `recado(…)`, con `se_puede(acción)` para no pedir lo que no se puede; acompañar es una receta.
     Un sitio puede ser donde está alguien ahora (`hay(mundo(q).lugar, 'huevos')`): se mira al usarlo.
-    Un primitivo que dura puede pedir algo **mientras** dura (`mientras: ve(q, otra)` en jugar_con): si deja de
-    cumplirse, se corta (y guarda lo que faltaba, como cualquier corte).
-- **Lo que se ve, para animarlo** (`se_ve` como `Vista`, por ahora en ordeñar): una acción atómica dice dónde, qué hay
+    Un primitivo que dura puede pedir algo **mientras** dura (`mientras: …`): si deja de cumplirse, se corta (y
+    guarda lo que faltaba, como cualquier corte).
+- **Lo que se ve, para animarlo** (`se_ve` como `Vista`: las acciones atómicas que duran —ordeñar, comer, cocinar,
+  tomar, poner, leer, jugar…—; esperar, quedarse y charlar, que no tienen duración fija, todavía en texto): una acción atómica dice dónde, qué hay
   alrededor y tres cuadros —al empezar, mientras, al terminar— con postura, hacia dónde mira, qué tiene en la mano y el
   gesto; lo que un cuadro no dice lo hereda. Los gestos se definen una vez (`gestosDe`: qué se mueve y cuánto dura una
   vuelta) y los nombran los verbos. Las cosas `en_la_mano` (los baldes de leche) se ven en la mano al caminar. El mundo
@@ -336,6 +337,18 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   pedido, o un recado (se le ofrece con la `opcion` del verbo —«Ir por los huevos»— y `opcion_no`; si la suelta sin
   responder, decide la regla de Ana; lo que ya aceptó conversando no se le vuelve a preguntar). Si no
   acepta, quien pidió se entera (`no_quiso('ana', 'marilla').hoy`) y puede hacer otra cosa: Marilla barre ella.
+- **De a dos** (`juntos: otra`, en el primitivo: jugar con otra): quien empieza la invita y la otra decide, como un
+  pedido (su regla, `aceptaDe`; Ana, la jugadora: «Jugar con Diana» / «Todavía no»). Si acepta, deja lo suyo un
+  rato y lo hace también, con ella («🤝 Diana se suma»); si ya lo estaba haciendo con ella, se suma sin preguntar.
+  Dura mientras se vean y las dos sigan: si una deja, la otra también; si una termina, terminan juntas. Quien
+  duerme, reza, estudia o está en clase no se suma; y a quien dijo que no, no se le vuelve a pedir en media hora.
+  Ir adonde está alguien (`ir_a(q, mundo(otra).lugar)`) termina al encontrarla, aunque ella se haya movido.
+- **Entre dos**: lo que hay entre dos personas además del cariño. Un hecho de una a otra, con nombre:
+  `entre('ana', 'lynde', 'ofendida')` —o `ofendida_con('ana', 'lynde')`—, y por qué (`motivo(…)`); se deja, se
+  pregunta (hoy, desde cuándo) y se olvida como cualquier hecho («⚖ Ana: ofendida con la Sra. Lynde»). El acto
+  `ofender` lo deja; `perdonar` lo borra; `pedir_perdon` se lo pide a la ofendida, que decide (le cuesta: molesta 2).
+  Y lo prestado, un número: `prestado('diana', 'ana', 'cuentos')`, que sube con `prestar` y baja con `devolver` (la
+  cosa va y vuelve). Para restar un parámetro, `resta(n)`.
 - **Retomar lo interrumpido**: lo que se corta a medias guarda lo que le faltaba. La próxima vez que esa persona lo
   hace ese día, le falta solo eso («↩ Matthew retoma partir_lena (le faltan 25 min)»), y al elegir, prefiere retomarlo.
 - **`vida(quien, receta)`**: la vida de cada uno. El motor la corre de fondo si el escenario dice

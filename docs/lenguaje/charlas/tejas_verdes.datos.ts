@@ -79,7 +79,7 @@ export const charlas = {
     hablan: ['diana'],
     cuerpo: [
       { q: 'diana', t: "¿Mañana nos juntamos en el sendero, como siempre?" },
-      { op: "¡Claro! Te espero junto a los abedules.", propia: true, cuerpo: [{ hace: deja(hechos.quedamos_en_el_sendero) }, { q: 'diana', t: "¡Hasta mañana, Ana!" }] },
+      { op: "¡Claro! Te espero junto a los abedules.", propia: true, cuerpo: [{ hace: deja(hechos.quedamos_en_el_sendero) }, { q: 'diana', t: "¡Trato hecho! Mañana, junto a los abedules." }] },
       { op: "Mañana no puedo: Marilla quiere que vaya temprano.", cuerpo: [{ q: 'diana', t: "Bueno. Entonces nos vemos allá." }] },
     ],
   }),

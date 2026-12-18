@@ -59,6 +59,8 @@ export class Numero extends Campo<number> {
   gt(n: number): Cond { return { c: 'cmp', camino: this.camino, op: '>', valor: n } }
   gte(n: number): Cond { return { c: 'cmp', camino: this.camino, op: '>=', valor: n } }
   suma(n: number): Efecto { return { e: 'suma', camino: this.camino, n } }
+  // (restar: lo mismo que sumar lo negativo, pero sirve con un parámetro —devolver las «n» que le prestaron—)
+  resta(n: number): Efecto { return { e: 'suma', camino: this.camino, n, menos: true } as Efecto }
 }
 
 // ---------------------------------------------------------------- el estado: declaraciones y acceso
@@ -163,6 +165,10 @@ export type DefPrimitivo = { readonly pide?: Cond; readonly deja?: readonly Efec
   readonly quieto?: true
   // (mientras: lo que tiene que seguir siendo cierto mientras dura —jugar con alguien: que siga ahí—; si deja de serlo, se corta)
   readonly mientras?: Cond
+  // (juntos: de a dos —jugar con otra—. Quien empieza la invita: la otra decide (su regla, aceptaDe; Ana, la jugadora) y,
+  // si acepta, deja lo suyo y lo hace también, con ella. Si la otra ya lo estaba haciendo con ella, se suma sin más.
+  // Dura mientras se vean y las dos sigan: si una deja, la otra también. Quien duerme, reza o está en clase no se suma)
+  readonly juntos?: Persona
   readonly se_ve?: SeVe }
 // LO QUE SE VE: cómo debería verse, paso a paso y breve, lo que hace un verbo ({parámetro}: su valor). Lo revisa
 // tools/mundo/relatos.js: cuenta lo que pasó de verdad en el mundo, y un juez compara las dos cosas
@@ -392,6 +398,17 @@ export const otro = rol('otro')
 // CUÁNTO QUIERE alguien a alguien (de −2 a 5, como en el juego): un número; las charlas lo cambian y lo preguntan:
 // quiere('marilla', 'ana').suma(1), quiere('ana', 'matthew').gte(4). Lo que hay al empezar: quiereDe, en las vidas
 export const quiere = (a: Persona, b: Persona) => new Numero(['cariño', a, b])
+// ENTRE DOS: lo que hay entre dos personas además del cariño —un hecho de a a b, con nombre—: Ana ofendida con la Sra.
+// Lynde (entre('ana', 'lynde', 'ofendida')), y por qué (motivo(…).vale('el_pelo')); se deja, se pregunta (hoy, desde
+// cuándo) y se olvida —perdonar—, como cualquier hecho. Lo prestado es un número: cuántas de una cosa le prestó a a b
+// (prestado('diana', 'ana', 'libro')): sube al prestar, baja al devolver
+export const entre = (a: Persona, b: Persona, que: string): Hecho => {
+  const camino = ['entre', a, b, que]
+  return { c: 'existe', camino, id: que, hoy: { c: 'existe', camino, ventana: 'hoy' }, desde: (op, valor) => ({ c: 'desde', camino: ['entre_t', a, b, que], op, valor, min: true }), deja: { e: 'deja', camino }, olvida: { e: 'olvida', camino } }
+}
+export const motivo = (a: Persona, b: Persona, que: string) => new Campo<string>(['entre_por', a, b, que])
+export const ofendida_con = (a: Persona, b: Persona) => entre(a, b, 'ofendida')
+export const prestado = (de: Persona, a: Persona, cosa: string) => new Numero(['prestado', de, a, cosa])
 export const quiereDe = <const Q extends { readonly [par: string]: number }>(q: Q) => ({ _quiere: q })   // ({ 'ana>matthew': 4 })
 // ACEPTAR: quien recibe un pedido —un recado (dar_recado) o un acto con pedido— decide si lo hace. Cada uno a su manera
 // —cómo es—: una condición sobre quién lo pide y cuánto le molesta lo pedido («molesta», en el verbo: de 0 a 5), que

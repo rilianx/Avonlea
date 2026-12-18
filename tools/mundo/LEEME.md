@@ -31,8 +31,9 @@ otro.
   (`node tools/mundo/calibrar_auditoria.js` → `trazas/calibracion.md`: episodios coherentes con un error metido a
   propósito; calibrado si separa al menos el 80%). Hoy: lugar, cuerpo, mano, cosas, la otra persona y el corte; el
   orden y el tiempo, no (Jev no sigue bien el orden de las líneas): eso lo revisa el código —columna «orden»: que las
-  horas no retrocedan, que los cuadros vayan empieza → mientras → termina y duren lo que dicen, y que las cosas del
-  final cambien justo al final—. Los marcados, enteros, quedan en `trazas/para_revisar.md`: solo esos van al juez fino.
+  horas no retrocedan, que los cuadros vayan empieza → mientras → termina y duren lo que dicen, que las cosas del
+  final cambien justo al final, y que quien camina por un tablero pase de un cuadrante al de al lado, sin saltarse
+  ninguno (cada persona por separado; entrar a una pieza corta la cuenta)—. Los marcados, enteros, quedan en `trazas/para_revisar.md`: solo esos van al juez fino.
 - **El inventario** (`node tools/mundo/inventario.js` → `docs/INVENTARIO.md`): todo lo que sabe hacer el planificador del
   juego —sus acciones, metas, favores y estado, sacados del juego mismo—, clasificado en `tools/mundo/equivalencias.js`:
   está en el lenguaje, se arma con lo que hay, o falta una pieza general (y cuáles faltan, por lo que desbloquean). Y el

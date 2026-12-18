@@ -31,7 +31,8 @@ for (const [s, t] of SECCIONES) {
   for (const k of Object.keys(EQ[s])) if (!juego[s].includes(k)) fallas.push(`${t}: «${k}» está en equivalencias.js y ya no en el juego`);
   for (const [k, e] of Object.entries(EQ[s])) {
     const tipos = ['esta', 'arma', 'falta'].filter(x => e[x]); if (tipos.length !== 1) fallas.push(`${t}: «${k}» tiene que ser una de esta, arma o falta`);
-    for (const v of s === 'estado' ? [] : e.esta || []) if (/^[a-zñ_]+$/.test(v) && !D.verbos[v])   // (en el estado son partes del estado, no verbos) fallas.push(`${t}: «${k}» dice que lo hace «${v}», que no es un verbo del lenguaje`);
+    for (const v of s === 'estado' ? [] : e.esta || []) if (/^[a-zñ_]+$/.test(v) && !D.verbos[v])   // (en el estado son partes del estado, no verbos)
+      fallas.push(`${t}: «${k}» dice que lo hace «${v}», que no es un verbo del lenguaje`);
     for (const p of e.falta || []) if (!EQ.piezas[p]) fallas.push(`${t}: «${k}» necesita la pieza «${p}», que no está declarada`);
   }
 }
