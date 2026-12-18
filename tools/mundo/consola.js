@@ -161,7 +161,8 @@ function comando(linea){
     case 'elegir': historias(); if (!M.estado().escena?.ops) return out('  no hay nada que elegir'); return mostrar(M.elegir(+a[0] - 1));
     case 'sola': historias(); return mostrar(M.decideSola());
     case 'vale': historias(); return M.vale(a[0].split('.'), valor(a[1]));
-    case 'minutos': { const x = W.lugarId(a[0]), y = W.lugarId(a[1]), m = G.minutos[x]?.[y]; return out(m ? `  de ${W.nombre(x)} a ${W.nombre(y)}: a pie ${m.pie} min, Ana ${m.ana} min, en calesa ${m.calesa} min` : '  no conozco esos lugares (lugares)'); }
+    case 'minutos': { const x = W.lugarId(a[0]), y = W.lugarId(a[1]); if (!G.lugares[x] || !G.lugares[y]) return out('  no conozco esos lugares (lugares)');   // (el camino más corto, en el grafo)
+      return out(`  de ${W.nombre(x)} ${W.al(y)}: a pie ${W.minutos(x, y, 'pie')} min, Ana ${W.minutos(x, y, 'ana')} min, en calesa ${W.minutos(x, y, 'calesa')} min`); }
     case 'lugares': return out('  ' + Object.entries(G.lugares).map(([k, l]) => `${k} (${l.nombre})`).join(' · '));
     case 'quienes': return out('  ' + Object.keys(W.E.personas).map(k => `${k} (${nom(k)})`).join(', '));
     case 'registro': for (const r of W.E.registro.slice(-(+a[0] || 20))) out(`  ${hhmm(r.t)}  ${r.txt}`); return;

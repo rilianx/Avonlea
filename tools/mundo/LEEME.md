@@ -82,8 +82,13 @@ otro.
   Avenida, la orilla, el camino de la costa…).
 - Para cada lugar: su nombre, cómo lo llaman las historias (`vista`: el granero queda en «Tejas Verdes» o en
   «Avonlea», según el juego) y cómo lo llama el planificador (`plan`).
-- Los **minutos entre cada par de lugares**, a pie, Ana (que va más rápido) y en calesa, medidos sobre la red de caminos
-  de Avonlea y las millas de los caminos largos.
+- **El grafo** (no una tabla de todos contra todos: crece con los lugares, no con su cuadrado). Sus nodos: la red de
+  caminos del juego (sus puntos y cruces), los lugares y los puntos de los caminos largos. Sus aristas: los tramos de la
+  red, con su largo; cada lugar enganchado al camino más cerca (y lo que cuesta entrar, si es adentro); los cuadrantes del
+  tablero con los tramos que los cruzan (se entra al tablero por donde llega el camino); y los caminos largos, en cadena,
+  con sus minutos a pie y en calesa. El mundo agrega los cuadrantes y las piezas de la casa, y busca el camino más corto
+  cuando lo necesita (A*, con caché): de ahí salen los minutos de un viaje y los lugares que pisa. Un lugar se empieza o
+  se termina, no se cruza (uno con dos puntos, como la orilla, no es un atajo); los cuadrantes y las piezas sí.
 - Los caminos largos con sus tramos, quiénes son gente del pueblo, y lo necesario para dibujarlo.
 
 **El mundo** (`mundo.js`) es un solo estado, que se guarda y se carga entero:

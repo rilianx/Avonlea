@@ -17,6 +17,47 @@
   const enNode = typeof module !== 'undefined' && !!module.exports;
   // cómo va alguien: en calesa (si va en un medio), a su paso (si la geografía tiene el suyo: Ana, más ligera), o a pie
 
+  // (el grafo, una vez por geografía: las aristas de la geografía, y las del tablero y el plano. Cada arista: px —se
+  // camina a la velocidad de cada uno—, minutos por modo —un camino largo—, y minutos fijos —entrar a una casa—)
+  function armarGrafo(G){
+    if (G._grafo) return G._grafo;
+    const adj = new Map(), coord = new Map(Object.entries(G.grafo?.nodos || {}));
+    const une = (u, v, c) => { for (const [x, y] of [[u, v], [v, u]]) { if (!adj.has(x)) adj.set(x, []); adj.get(x).push([y, c]); } };
+    for (const [u, v, c, extra] of G.grafo?.aristas || []) une(u, v, typeof c === 'number' ? { px: c, m: extra?.m || 0 } : c && Object.keys(c).length === 1 && 'm' in c ? { m: c.m } : { min: c });
+    const TB = G.tablero, cen = l => G.puntos[l]?.[0]?.mapa;
+    if (TB) {
+      for (const [l, x] of Object.entries(G.lugares)) if (x.celda) { coord.set(l, cen(l)); const [i, j] = x.celda;
+        for (const [di, dj] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const v = 'c:' + (i + di) + ',' + (j + dj); if (G.lugares[v]?.celda) une(l, v, { px: Math.hypot(di, dj) * TB.c }); } }
+      const PL = TB.plano;
+      if (PL) {
+        const mitad = l => { const x = PL.piezas[l]; return [x.x + x.w / 2, x.y + x.h / 2]; };
+        for (const [a, b] of PL.puertas) une(a, b, { px: PL.piezas[a].piso !== PL.piezas[b].piso ? 140 : Math.hypot(mitad(a)[0] - mitad(b)[0], mitad(a)[1] - mitad(b)[1]) });
+        for (const [k, o] of Object.entries(PL.afuera)) { une(k, o.celda, { px: 60 }); for (const l of Object.keys(PL.piezas)) coord.set(l, cen(o.celda)); }
+      }
+    }
+    // (un lugar se empieza o se termina, no se cruza —uno con dos puntos, la orilla, no es un atajo entre ellos—; los
+    // cuadrantes y las piezas sí: se pasa por ellos)
+    const terminal = l => !!G.lugares[l] && !G.lugares[l].celda && !G.tablero?.plano?.piezas[l];
+    return (G._grafo = { adj, coord, edificio: l => !!G.lugares[l]?.edificio, terminal });
+  }
+  // (el camino más corto de a a b: A* —la distancia en línea recta, a la velocidad más rápida, como guía—; no se pasa
+  // por debajo de un edificio, salvo que sea adonde va, ni a través de un lugar. Devuelve lo que cuesta y los nodos del camino, con su minuto)
+  function buscar(R, a, b, costo, vmax){
+    if (!R.adj.has(a) || !R.adj.has(b)) return null;
+    const cb = R.coord.get(b), h = n => { const c = R.coord.get(n); return c && cb ? Math.hypot(c[0] - cb[0], c[1] - cb[1]) / vmax : 0; };
+    const g = new Map([[a, 0]]), prev = new Map(), abiertos = [[h(a), a]], cerrado = new Set();
+    const sacar = () => { let k = 0; for (let i = 1; i < abiertos.length; i++) if (abiertos[i][0] < abiertos[k][0]) k = i; return abiertos.splice(k, 1)[0][1]; };
+    while (abiertos.length) {
+      const u = sacar(); if (cerrado.has(u)) continue; cerrado.add(u); if (u === b) break;
+      if (u !== a && R.terminal(u)) continue;   // (un lugar no se cruza)
+      for (const [v, c] of R.adj.get(u) || []) { if (cerrado.has(v) || (R.edificio(v) && v !== b)) continue;
+        const n = g.get(u) + costo(c); if (n < (g.get(v) ?? Infinity)) { g.set(v, n); prev.set(v, u); abiertos.push([n + h(v), v]); } }
+    }
+    if (!g.has(b) || !cerrado.has(b)) return null;
+    const camino = []; for (let x = b; x != null; x = prev.get(x)) camino.unshift({ n: x, t: g.get(x) });
+    return { costo: g.get(b), camino };
+  }
+
   function Mundo(G, E = null){
     const modo = (q, en) => (en && en !== 'nada' ? 'calesa' : G.velocidades[q] ? q : 'pie');
     E = E || { t: 0, personas: {}, medios: { calesa: { lugar: null, listo: 'no' } }, cosas: {}, cariño: {}, ofensas: {}, hechos: {}, vacas: {}, existencias: {}, enfermos: [], estados: {}, cualidades: {}, registro: [] };
@@ -27,52 +68,34 @@
     const persona = k => (E.personas[k] ||= { lugar: null, en: 'nada', sigue: 'nadie', sabe: [], viaje: null });
     // (las cosas de un lugar o de alguien: cuántas hay)
     const cosasDe = d => (E.cosas[d] ||= {});
-    // (los minutos entre dos lugares, como se va: los medidos sobre el mapa; uno que no está: 10, y se avisa)
+    // EL CAMINO, PASO A PASO: el grafo de la geografía (geografia.json «grafo»: la red de caminos del juego, los lugares
+    // enganchados a ella, los caminos largos), y encima el tablero —los cuadrantes— y el plano de la casa —sus piezas y
+    // sus puertas—. Un solo camino más corto (A*, con caché) da los minutos de un viaje y los lugares que pisa: quien va
+    // de un cuadrante a otro pasa por los de en medio, y mientras pasa está ahí (ve y lo ven); de la casa se sale por la
+    // puerta; al tablero se entra por donde llega el camino
+    const R = armarGrafo(G), cache = new Map();
+    const vel = como => (G.velocidades[como] || G.velocidades.pie) * G.minuto_de_juego_s;   // (px por minuto de juego)
+    const costo = (c, como) => (c.min ? c.min[como] ?? c.min.pie : (c.px || 0) / vel(como)) + (c.m || 0);
+    function ruta(a, b, como){
+      const clave = a + '|' + b + '|' + como; if (cache.has(clave)) return cache.get(clave);
+      const r = buscar(R, a, b, c => costo(c, como), Math.max(...Object.values(G.velocidades)) * G.minuto_de_juego_s);
+      cache.set(clave, r); return r;
+    }
+    // (los minutos entre dos lugares, como se va; uno al que no se llega: 10, y se avisa)
     function minutos(a, b, como = 'pie'){
       a = lugarId(a); b = lugarId(b); if (a === b || a == null || b == null) return 0;
-      const m = G.minutos[a]?.[b]; if (m) return Math.max(1, m[como]);
-      if (!minutos.avisado?.[a + '>' + b]) { (minutos.avisado ||= {})[a + '>' + b] = 1; console.warn(`[mundo] no sé cuánto hay de «${a}» a «${b}»: 10 min`); }
+      const r = ruta(a, b, como); if (r) return Math.max(1, Math.round(r.costo));
+      if (!minutos.avisado?.[a + '>' + b]) { (minutos.avisado ||= {})[a + '>' + b] = 1; console.warn(`[mundo] no sé cómo ir de «${a}» a «${b}»: 10 min`); }
       return 10;
     }
-    // EL CAMINO, PASO A PASO (geografia.json «tablero»): afuera, los cuadrantes de Tejas Verdes; adentro, las piezas de la
-    // casa (su plano) y sus puertas; la puerta de la cocina da al patio. Quien va de un lugar a otro de todo eso pasa
-    // por los de en medio, uno por uno —y mientras pasa, está ahí: ve y lo ven—. A un lugar lejos, sale por el borde del
-    // tablero que queda hacia allá (y de vuelta, entra por ahí)
-    const TB = G.tablero, PL = TB?.plano, celda = l => G.lugares[l]?.celda, pieza = l => PL?.piezas[l], centro = l => G.puntos[l]?.[0]?.mapa;
-    const enGrafo = l => !!(celda(l) || pieza(l));
-    const CELDAS = TB ? Object.keys(G.lugares).filter(l => celda(l) && !G.lugares[l].edificio) : [];
-    function entrada(l){   // (por qué cuadrante del borde entra al tablero, o sale, quien viene de ese lugar o va a él)
-      const p = centro(l) || G.dibujo?.puertas?.[G.puntos[l]?.[0]?.camino]; if (!p) return null;
-      let m = null, d0 = Infinity; for (const c of CELDAS) { const q = centro(c), d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < d0) { d0 = d; m = c; } } return m;
-    }
-    // (los vecinos de un lugar del grafo, y cuántos px hay hasta cada uno —la escalera, un poco más—)
-    const mitad = l => { const x = pieza(l); return [x.x + x.w / 2, x.y + x.h / 2]; };
-    function vecinos(u){
-      const L = [];
-      if (celda(u)) { const [i, j] = celda(u); for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { const v = 'c:' + (i + di) + ',' + (j + dj); if ((di || dj) && G.lugares[v]) L.push([v, Math.hypot(di, dj) * TB.c]); }
-        for (const [k, o] of Object.entries(PL?.afuera || {})) if (o.celda === u) L.push([k, 60]); }
-      else if (pieza(u)) { for (const [a, b] of PL.puertas) if (a === u || b === u) { const v = a === u ? b : a, [x0, y0] = mitad(u), [x1, y1] = mitad(v); L.push([v, pieza(u).piso !== pieza(v).piso ? 140 : Math.hypot(x1 - x0, y1 - y0)]); }
-        if (PL.afuera[u]) L.push([PL.afuera[u].celda, 60]); }
-      return L;
-    }
-    function ruta(a, b){   // (el camino más corto entre dos lugares del grafo: rodea la casa y el granero por afuera)
-      if (a === b) return [];
-      const dist = { [a]: 0 }, prev = {}, abiertos = [a];
-      while (abiertos.length) {
-        abiertos.sort((x, y) => dist[x] - dist[y]); const u = abiertos.shift(); if (u === b) break;
-        for (const [v, d] of vecinos(u)) { if (G.lugares[v]?.edificio && v !== b) continue; const n = dist[u] + d; if (n < (dist[v] ?? Infinity)) { dist[v] = n; prev[v] = u; abiertos.push(v); } }
-      }
-      const L = []; for (let x = b; x !== a; x = prev[x]) { if (x == null) return []; L.unshift([x, dist[x]]); } return L;
-    }
-    // (los pasos de un viaje: cada lugar del grafo, a qué minuto del viaje; y lo que dura todo)
-    function pasosDe(de, a, como, total){
-      if (!TB || de == null || a == null) return null;
-      const da = enGrafo(de), dd = enGrafo(a); if (!da && !dd) return null;
-      const desde = da ? de : entrada(de), hasta = dd ? a : entrada(a); if (!desde || !hasta) return null;
-      const v = G.velocidades[como] * G.minuto_de_juego_s, pasos = ruta(desde, hasta).map(([l, d]) => ({ l, t: d / v })), t = pasos.length ? pasos[pasos.length - 1].t : 0;
-      if (da && dd) return { pasos, total: Math.max(t, .3) };
-      if (!da) { const fuera = Math.max(total - t, .5); return { pasos: [{ l: desde, t: fuera }, ...pasos.map(p => ({ l: p.l, t: fuera + p.t }))], total: fuera + t }; }   // (llega al tablero, y lo cruza)
-      return { pasos, total: Math.max(total, t + .5) };   // (cruza el tablero, y sigue)
+    // (los pasos de un viaje: los cuadrantes y las piezas que pisa, a qué minuto del viaje; y lo que dura todo. Lo que
+    // queda fuera del tablero —el camino a la escuela— no es un lugar: ahí sigue en el último que pisó)
+    const pisable = l => !!(G.lugares[l]?.celda || G.tablero?.plano?.piezas[l]);
+    function pasosDe(de, a, como){
+      if (de == null || a == null || de === a) return null;
+      const r = ruta(de, a, como); if (!r) return null;
+      const pasos = r.camino.slice(1).filter(x => pisable(x.n) && x.n !== a).map(x => ({ l: x.n, t: x.t }));
+      return { pasos, total: Math.max(r.costo, .3) };
     }
     // quiénes van con alguien: los que van en su medio (y el medio), y los que lo siguen a pie
     const conEl = k => { const p = persona(k), L = []; if (p.en !== 'nada') { L.push(p.en); for (const [q, o] of Object.entries(E.personas)) if (q !== k && o.en === p.en) L.push(q); }
@@ -82,8 +105,8 @@
     // quedaba a un viaje detenido)
     function ir(k, a, o = {}){
       const p = persona(k), de = p.lugar, de_ = l => (l == null ? '' : ('de ' + nombre(l)).replace(/^de el /, 'del ')), a_ = l => ('a ' + nombre(l)).replace(/^a el /, 'al '); a = lugarId(a);
-      const como = modo(k, p.en), P = o.minutos === 0 ? null : pasosDe(de, a, como, o.minutos ?? minutos(de, a, como));   // (por el tablero: de cuadrante en cuadrante)
-      const m = P ? P.total : o.minutos ?? minutos(de, a, como), v = { de, a, sale: E.t, llega: E.t + m, como, ...(P ? { pasos: P.pasos.map(x => ({ l: x.l, t: E.t + x.t })), i: 0 } : {}) };
+      const como = modo(k, p.en), P = o.minutos === 0 ? null : pasosDe(de, a, como);   // (el camino: los minutos, y los lugares que pisa)
+      const m = o.minutos === 0 ? 0 : P ? P.total : minutos(de, a, como), v = { de, a, sale: E.t, llega: E.t + m, como, ...(P && P.pasos.length ? { pasos: P.pasos.map(x => ({ l: x.l, t: E.t + x.t })), i: 0 } : {}) };
       for (const q of [k, ...conEl(k)]) { const x = quien(q); x.viaje = { ...v }; }
       if (m > 0) nota(`${k} va ${de_(de)} ${a_(a)} (${como}, ${Math.round(m)} min)`);
       else avanzarHasta(E.t);

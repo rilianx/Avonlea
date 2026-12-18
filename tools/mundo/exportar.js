@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// La geografía del juego, como datos: abre el juego una vez (index.html, en un navegador sin ventana) y mide, sobre el
-// mapa real y los caminos largos, cuántos minutos hay entre los lugares del lenguaje (docs/lenguaje/comun/mundo.ts), a
-// pie y en calesa. El mundo mínimo (tools/mundo/mundo_minimo.js) la usa para mover a la gente sin dibujar nada.
+// La geografía del juego, como datos: abre el juego una vez (index.html, en un navegador sin ventana) y saca del mapa
+// real el grafo por donde se va —la red de caminos, los lugares del lenguaje (docs/lenguaje/comun/mundo.ts) enganchados a
+// ella, los caminos largos con sus minutos—, el tablero y el plano de la casa. No una tabla de todos contra todos: el
+// mundo busca el camino cuando lo necesita. El mundo mínimo (tools/mundo/mundo_minimo.js) la usa para mover a la gente sin dibujar nada.
 // Si cambia el mapa o un camino, se vuelve a exportar (el mundo mínimo avisa si el juego es más nuevo que la geografía).
 // Uso: node tools/mundo/exportar.js   → tools/mundo/geografia.json
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
@@ -94,11 +95,50 @@ const MEDIR = `(() => {
     else { const ida = x => x.mapa ? [x.mapa, 0] : [salida(x.camino), porCamino(x.camino, x.s, 1, v)]; const [a, ma] = ida(p), [b, mb] = ida(q); m = ma + mb + enMapa(a, b); }
     return m + (p === q ? 0 : (p.adentro || 0) + (q.adentro || 0));
   }
-  const ids = Object.keys(P), M = {};
-  for (const a of ids) { M[a] = {}; for (const b of ids) if (a !== b) {
-    const mejor = v => Math.min(...P[a].flatMap(p => P[b].map(q => minutos(p, q, v))));
-    M[a][b] = Object.fromEntries(Object.keys(V).map(k => [k, Math.round(mejor(k === 'calesa' ? null : V[k]))]));   // (a pie, al paso de cada uno que tiene el suyo, y en calesa)
-  } }
+  // EL GRAFO (no una tabla de todos contra todos: crece con los lugares, no con su cuadrado). Los nodos: los de la red de
+  // caminos del juego (NET: sus puntos y cruces), los lugares, y los puntos de los caminos largos. Las aristas: los
+  // tramos de la red (su largo en px); cada lugar con el camino más cerca —los dos extremos del tramo al que se
+  // proyecta, como netRoute—, con lo que cuesta entrar si es adentro (minutos fijos); los cuadrantes del tablero con los
+  // caminos que los cruzan; y los caminos largos, en cadena, con sus minutos a pie y en calesa. El mundo busca en él el
+  // camino más corto cuando lo necesita (A*); los cuadrantes y las piezas de la casa los agrega él, del tablero y el plano
+  const nodos = {}, aristas = [], red = i => 'r' + i;
+  const usados = new Set(NET.E.flat()); for (const i of usados) nodos[red(i)] = NET.P[i].map(Math.round);
+  // (un tramo que cruza el tablero no se toma entero: se entra al tablero en el cuadrante donde el tramo entra, se sale
+  // por el que sale, y adentro se camina de cuadrante en cuadrante)
+  const celdaEn = (x, y) => { if (!tablero) return null; const c = 'c:' + Math.floor((x - tablero.x0) / tablero.c) + ',' + Math.floor((y - tablero.y0) / tablero.c); return INFO[c]?.celda && !INFO[c].edificio ? c : null; };
+  for (const [a, b] of NET.E) {
+    const A = NET.P[a], B = NET.P[b], L = dist(...A, ...B), cruza = [];
+    for (let t = 0; t <= 1.0001; t += Math.min(1, 20 / Math.max(L, 1))) { const x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t, c = celdaEn(x, y); if (c && cruza.at(-1)?.c !== c) cruza.push({ c, x, y, t }); }
+    if (!cruza.length) { aristas.push([red(a), red(b), Math.round(L)]); continue; }
+    const pri = cruza[0], ult = cruza.at(-1);
+    if (!celdaEn(...A)) aristas.push([red(a), pri.c, Math.round(pri.t * L)]);
+    if (!celdaEn(...B)) aristas.push([ult.c, red(b), Math.round((1 - ult.t) * L)]);
+  }
+  const cerca = (x, y) => { let best = null; for (const [a, b] of NET.E) { const pr = proj([x, y], NET.P[a], NET.P[b]); if (!best || pr.d < best.d) best = { ...pr, a, b }; } return best; };
+  const enganchar = (id, [x, y], extra = 0) => { const c = cerca(x, y); if (!c) return; for (const k of [c.a, c.b]) aristas.push([id, red(k), Math.round(c.d + dist(c.x, c.y, ...NET.P[k])), ...(extra ? [{ m: extra }] : [])]); };
+  const enPlano = new Set(Object.keys(tablero?.plano?.piezas || {}));
+  // (los lugares: los del mapa, enganchados al camino; los de adentro, con lo que cuesta entrar. Los cuadrantes y las
+  // piezas del plano no: esos los une el mundo, del tablero)
+  for (const [id, pts] of Object.entries(P)) {
+    const m = pts.find(p => p.mapa); if (m) nodos[id] = m.mapa;
+    if (INFO[id]?.celda || enPlano.has(id)) continue;
+    for (const p of pts) if (p.mapa) enganchar(id, p.mapa, p.adentro || 0);
+  }
+  // (los cuadrantes del tablero: con los puntos de la red que caen en ellos —por ahí se entra y se sale del tablero—)
+  if (tablero) for (const i of usados) { const [x, y] = NET.P[i], ci = Math.floor((x - tablero.x0) / tablero.c), cj = Math.floor((y - tablero.y0) / tablero.c), c = 'c:' + ci + ',' + cj;
+    if (INFO[c] && !INFO[c].edificio) aristas.push([c, red(i), Math.round(dist(x, y, ...P[c][0].mapa))]); }
+  // (los caminos largos: de la puerta —donde sale de Avonlea, enganchada a la red— a cada punto de un lugar, en orden;
+  // cada tramo con sus minutos, a pie a cada paso y en calesa al ritmo del camino; el lugar, a su punto, con lo que
+  // cuesta entrar)
+  const porModo = (c, s0, s1) => Object.fromEntries(Object.keys(V).map(k => [k, +porCamino(c, s0, s1, k === 'calesa' ? null : V[k]).toFixed(2)]));
+  for (const c of Object.keys(CAMINOS)) {
+    const pu = 'puerta:' + c, en = []; nodos[pu] = caminoPuerta(c).map(Math.round); enganchar(pu, nodos[pu]);
+    for (const [id, pts] of Object.entries(P)) for (const p of pts) if (p.camino === c) en.push({ id, s: p.s, adentro: p.adentro || 0 });
+    en.sort((a, b) => b.s - a.s);   // (desde la puerta, s = 1, hacia el fondo del camino)
+    let ant = pu, sAnt = 1;
+    en.forEach((x, k) => { const nk = 'k:' + c + ':' + k; nodos[nk] = nodos[pu]; aristas.push([ant, nk, porModo(c, x.s, sAnt)]); aristas.push([x.id, nk, x.adentro ? { m: x.adentro } : 0]); if (!nodos[x.id]) nodos[x.id] = nodos[pu]; ant = nk; sAnt = x.s; });
+  }
+  const grafo = { nodos, aristas };
   // (los caminos largos: cuánto duran, y sus tramos —lo que es un lugar del lenguaje—)
   const caminos = Object.fromEntries(Object.entries(CAMINOS).map(([c, C]) => [c, { nombre: C.nombre, fin: C.fin_nombre, minutos: C.min, millas: C.miles + 1, tramos: C.tramos.map(t => ({ s: t.s, nombre: t.name, ...(t.lugar ? { lugar: t.lugar } : {}) })) }]));
   // (la gente del pueblo —no la de Tejas Verdes—: el juego no la hace caminar a donde la pone una historia, aparece ahí)
@@ -106,7 +146,7 @@ const MEDIR = `(() => {
   // (para dibujarlo —trazas/lenguaje.html, el mundo mínimo—: el tamaño del mapa, la costa, los caminos, y dónde sale cada camino largo)
   const fino = (L, n) => L.filter((p, i) => i % n === 0 || i === L.length - 1).map(([x, y]) => [Math.round(x), Math.round(y)]);
   const dibujo = { w: WW, h: WH, costa: fino(COAST, 1), caminos: Object.values(ROADS).map(r => fino(r, 2)), puertas: Object.fromEntries(Object.keys(CAMINOS).map(c => [c, caminoPuerta(c).map(Math.round)])) };
-  return JSON.stringify({ velocidades: V, minuto_de_juego_s: MIN_S, del_pueblo, lugares: INFO, alias, puntos: P, minutos: M, caminos, dibujo, tablero });
+  return JSON.stringify({ velocidades: V, minuto_de_juego_s: MIN_S, del_pueblo, lugares: INFO, alias, puntos: P, grafo, caminos, dibujo, tablero });
 })()`;
 
 (async () => {
@@ -120,7 +160,7 @@ const MEDIR = `(() => {
   // (la huella de las fuentes de la geografía: si cambian, el mundo mínimo avisa que hay que exportar de nuevo)
   G.huella = huella();
   fs.writeFileSync(SALIDA, JSON.stringify(G, null, 1) + '\n');
-  const n = Object.keys(G.minutos).length;
-  console.log(`→ ${path.relative(RAIZ, SALIDA)} · ${n} lugares, ${n * (n - 1)} distancias · huella ${G.huella}`);
-  console.log(`  ${Object.keys(G.lugares).length} lugares · ${G.tablero ? `el tablero de ${G.tablero.casa}: ${G.tablero.cols}×${G.tablero.filas} cuadrantes, ${G.tablero.plano ? Object.keys(G.tablero.plano.piezas).length + ' piezas por dentro' : 'sin plano'}` : 'sin tablero'} · a la escuela, a pie desde ${G.alias.tejas_verdes}: ${G.minutos[G.alias.tejas_verdes]?.escuela?.pie} min`);
+  const nn = Object.keys(G.grafo.nodos).length, na = G.grafo.aristas.length;
+  console.log(`→ ${path.relative(RAIZ, SALIDA)} · ${Object.keys(G.lugares).length} lugares · el grafo: ${nn} nodos, ${na} aristas (${(na / nn).toFixed(1)} por nodo) · huella ${G.huella}`);
+  console.log(`  ${G.tablero ? `el tablero de ${G.tablero.casa}: ${G.tablero.cols}×${G.tablero.filas} cuadrantes, ${G.tablero.plano ? Object.keys(G.tablero.plano.piezas).length + ' piezas por dentro' : 'sin plano'}` : 'sin tablero'} · ${(JSON.stringify(G).length / 1024).toFixed(0)} KB`);
 })();
