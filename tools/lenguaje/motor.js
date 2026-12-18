@@ -27,6 +27,7 @@
     function fecha(d){ let n = (d - 1) % 365; for (const [mes, largo] of MESES) { if (n < largo) return { mes, dia: n + 1, estacion: ESTACION[mes] }; n -= largo; } }
     function defecto(c){
       if (c[0] === 'estado') return D.estados[c[1]]?.inicial;
+      if (c[0] === 'manos_libres') return 2 - llevaEnLasManos(c[1]).reduce((n, x) => n + manosDe(x), 0);
       if (c[0] === 'cualidad') return D.cualidades[c[2]]?.inicial ?? 0;
       if (c[0] === 'mundo') return c[2] === 'en' ? 'nada' : c[2] === 'sigue' ? 'nadie' : c[2] === 'listo' ? 'no' : undefined;
       if (c[0] === 'tiempo') return c[1] === 'hora' ? hora() : c[1] === 'semana' ? SEMANA[dia() % 7] : c[1] === 'mes' ? fecha(dia()).mes : c[1] === 'estacion' ? fecha(dia()).estacion : dia();

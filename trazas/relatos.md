@@ -1,25 +1,27 @@
 # Los relatos: lo que debería verse, y lo que pasó
 
-> Generado por `node tools/mundo/relatos.js` (7 días de Tejas Verdes desde el 5, semilla 1; y hasta 60 días más, solo por los verbos que faltaban: dar_recado, escuchar_reto, retar, pedir_perdon, perdonar, cuidar, guardar_cama, dejar_de_seguir). Para cada verbo con «se_ve», hasta 2 episodios
+> Generado por `node tools/mundo/relatos.js` (7 días de Tejas Verdes desde el 5, semilla 1; y hasta 90 días más, solo por los verbos que faltaban: dar_recado, dejar_de_seguir, escuchar_reto, retar, pedir_perdon, perdonar, guardar_cama, cuidar). Para cada verbo con «se_ve», hasta 2 episodios
 > que se cumplieron y uno que no: lo que el verbo dice que debería verse, y lo que el mundo registró de verdad, minuto a minuto.
 
 ## dejar_de_seguir
 
-**Ana · dejar_de_seguir(Ana)**, día 36, 08:07:47–08:07:54 · se cumplió · (de los días de más)
+**Ana · dejar_de_seguir(Ana)**, día 18, 08:06:47–08:06:54 · se cumplió · (de los días de más)
 
 Debería verse:
 - dónde: donde está
 - alrededor: quien seguía, que sigue su camino
-- dura: 1s en total (si lo retoma, lo que le faltaba)
-- mientras (el resto): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- dura: 3s en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 1 s): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- mientras (el resto): de pie · mira: adelante · las manos libres · sin gesto
 - el gesto «detenerse»: se para en seco y deja caer los brazos; quien seguía se aleja (una vez, 1 s)
 
 Lo que pasó:
 - al empezar: Ana en la escuela; sigue a Diana
-- 08:07:47 Ana está en la escuela
-- 08:07:47 Ana: dejar de seguir
-- 08:07:47 Ana se ve (mientras): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: detenerse
-- 08:07:54 Ana deja de seguir a Diana
+- 08:06:47 Ana está en la escuela
+- 08:06:47 Ana: dejar de seguir
+- 08:06:47 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:06:48 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
+- 08:06:50 Ana deja de seguir a Diana
 
 ## esperar
 
@@ -33,7 +35,6 @@ Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:42 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 07:47:54 Ana sale hacia la escuela
-- 07:47:54 Ana sigue a Diana
 
 **Ana · esperar(Ana, (una condición))**, día 11, 07:47:54–08:09:06 · se cumplió
 
@@ -44,15 +45,14 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:47:54 Ana sale hacia la escuela
-- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:47:54 Ana sigue a Diana
+- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:48:43 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:49:21 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:49:59 Ana está en Tejas Verdes (cuadrante 5,2)
 - 07:50:53 Ana está en la huerta (cuadrante 6,1)
 - 07:51:31 Ana está en la huerta (cuadrante 6,0)
 - 08:09:02 Ana está en la escuela
-- 08:09:06 Ana deja de seguir a Diana
 
 ## tomar
 
@@ -95,6 +95,7 @@ Lo que pasó:
 - 11:28:48 Matthew: tomar lena
 - 11:28:48 Matthew se ve (al empezar): de pie · mira: leños · las manos libres · sin gesto
 - 11:28:53 Matthew se ve (mientras): agachada · mira: leños · nada en la mano (las manos, en el gesto) · gesto: recoger
+- 11:29:43 Matthew se ve (al terminar): de pie · mira: leños · en la mano: leños · sin gesto
 - 11:29:48 leños: en el granero 10 → 6
 - 11:29:48 leños: con Matthew 0 → 4
 - 11:29:48 Matthew sale hacia la cocina de Tejas Verdes
@@ -182,25 +183,26 @@ Lo que pasó:
 
 ## dar_recado
 
-**Marilla · dar_recado(Marilla, Matthew, (una condición), 4h)**, día 14, 07:29:04–07:30:06 · se cumplió · (de los días de más)
+**Marilla · dar_recado(Marilla, Matthew, (una condición), 4h)**, día 14, 07:29:13–07:30:13 · se cumplió · (de los días de más)
 
 Debería verse:
 - dónde: donde está Matthew
 - alrededor: Matthew, de frente, escuchando
 - dura: 1 min en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 3 s): de pie · mira: Matthew · las manos libres · sin gesto
 - mientras (el resto): de pie · mira: Matthew · nada en la mano (las manos, en el gesto) · gesto: hablar
+- al terminar (los últimos 3 s): de pie · mira: Matthew · las manos libres · sin gesto
 - el gesto «hablar»: de frente a quien le habla, mueve la boca y acompaña con una mano abierta, a la altura del pecho (se repite, una vuelta cada 2 s, todo el cuadro)
 
 Lo que pasó:
 - al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 2, panes de mantequilla 2, prendas de ropa sucia 18, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 16; Matthew en la cocina de Tejas Verdes
-- 07:29:04 Marilla: dar recado
-- 07:29:04 Marilla se ve (mientras): de pie · mira: Matthew · nada en la mano (las manos, en el gesto) · gesto: hablar
-- 07:29:06 Matthew se ve (mientras): sentada · mira: mesa · en la mano: taza · gesto: comer
-- 07:29:08 Matthew se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
+- 07:29:13 Marilla: dar recado
+- 07:29:13 Marilla se ve (al empezar): de pie · mira: Matthew · las manos libres · sin gesto
+- 07:29:16 Marilla se ve (mientras): de pie · mira: Matthew · nada en la mano (las manos, en el gesto) · gesto: hablar
 - 07:29:24 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:29:42 Matthew se ve: sentada · mira: porche · las manos libres · sin gesto
 - 07:29:42 Matthew está en Tejas Verdes (cuadrante 4,2)
-- 07:30:06 ✉ Marilla le pide a Matthew: partir lena
+- 07:30:10 Marilla se ve (al terminar): de pie · mira: Matthew · las manos libres · sin gesto
+- 07:30:18 Matthew está en Tejas Verdes (cuadrante 3,2)
 
 ## charlar
 
@@ -368,8 +370,8 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3); Diana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:47:54 Ana sale hacia la escuela
-- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:47:54 Ana sigue a Diana
+- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:47:54 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:48:43 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:48:48 Diana está en Tejas Verdes (cuadrante 3,2)
@@ -382,7 +384,6 @@ Lo que pasó:
 - 07:51:31 Ana está en la huerta (cuadrante 6,0)
 - 07:51:36 Diana está en la huerta (cuadrante 6,0)
 - 08:09:02 Ana está en la escuela
-- 08:09:06 Ana deja de seguir a Diana
 - 08:09:06 Diana está en la escuela
 
 ## prestar
@@ -615,26 +616,27 @@ Lo que pasó:
 
 ## perdonar
 
-**Marilla · perdonar(Marilla, Ana)**, día 21, 07:30:33–07:31:33 · se cumplió · (de los días de más)
+**Marilla · perdonar(Marilla, Ana)**, día 28, 07:31:12–07:32:12 · se cumplió · (de los días de más)
 
 Debería verse:
 - dónde: donde están las dos
 - alrededor: Ana, de frente, esperando
 - dura: 1 min en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 20 s): de pie · mira: Ana · las manos libres · sin gesto
 - mientras (el resto): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: perdonar
 - el gesto «perdonar»: baja la mirada un momento, después la mira, sonríe y le toma las manos (una vez, 4 s)
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 2, leños 2, panes de mantequilla 1, prendas de ropa sucia 18, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 26, platos sucios 1; Ana en la cocina de Tejas Verdes
-- 07:30:33 Marilla: perdonar
-- 07:30:33 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: perdonar
-- 07:30:33 Ana se ve (al empezar): de pie · mira: Marilla · las manos libres · sin gesto
-- 07:30:36 🤝 Marilla se suma: perdonar con Ana
-- 07:30:38 Ana se ve (mientras): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: pedir_perdon
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 1, leños 5, prendas de ropa sucia 18, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 32, platos sucios 2; Ana en la cocina de Tejas Verdes
+- 07:31:12 Marilla: perdonar
+- 07:31:12 Marilla se ve (al empezar): de pie · mira: Ana · las manos libres · sin gesto
+- 07:31:17 Ana se ve (mientras): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: pedir_perdon
+- 07:31:32 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: perdonar
+- 07:31:36 🤝 Marilla se suma: perdonar con Ana
 
 ## pedir_perdon
 
-**Ana · pedir_perdon(Ana, Marilla)**, día 21, 07:30:33–07:31:36 · se cumplió · (de los días de más)
+**Ana · pedir_perdon(Ana, Marilla)**, día 28, 07:31:12–07:32:12 · se cumplió · (de los días de más)
 
 Debería verse:
 - dónde: donde están las dos
@@ -645,22 +647,22 @@ Debería verse:
 - el gesto «pedir_perdon»: las manos juntas por delante, la cabeza un poco gacha; habla bajito y levanta la vista para mirarla (se repite, una vuelta cada 4 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 2, leños 2, panes de mantequilla 1, prendas de ropa sucia 18, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 26, platos sucios 1; Marilla en la cocina de Tejas Verdes
-- 07:30:33 Ana: pedir perdon
-- 07:30:33 Ana se ve (al empezar): de pie · mira: Marilla · las manos libres · sin gesto
-- 07:30:33 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: perdonar
-- 07:30:36 🤝 Marilla se suma: perdonar con Ana
-- 07:30:38 Ana se ve (mientras): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: pedir_perdon
-- 07:31:33 Marilla se ve (al empezar): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: arremangarse
-- 07:31:36 Ana sale hacia el corral de Tejas Verdes (cuadrante 2,0)
-- 07:31:36 ⚖ Marilla: ya no ofendida con Ana
+- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 1, leños 5, prendas de ropa sucia 18, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 32, platos sucios 2; Marilla en la cocina de Tejas Verdes
+- 07:31:12 Ana: pedir perdon
+- 07:31:12 Ana se ve (al empezar): de pie · mira: Marilla · las manos libres · sin gesto
+- 07:31:17 Ana se ve (mientras): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: pedir_perdon
+- 07:31:32 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: perdonar
+- 07:31:36 🤝 Marilla se suma: perdonar con Ana
+- 07:32:12 Marilla se ve (al empezar): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: arremangarse
+- 07:32:12 Ana sale hacia el gallinero (cuadrante 1,1)
+- 07:32:12 ⚖ Marilla: ya no ofendida con Ana
 
 ## guardar_cama
 
-**Ana · guardar_cama(Ana, la pieza de Ana, arriba)**, día 31, 07:29:30–08:30:48 · se cumplió · (de los días de más)
+**Diana · guardar_cama(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 40, 07:27:13–07:57:13 · se cumplió · (de los días de más)
 
 Debería verse:
-- dónde: en la pieza de Ana, arriba, en la cama
+- dónde: en La Cuesta del Huerto, la casa de los Barry, en la cama
 - alrededor: la pieza en penumbra; en el velador, una taza
 - dura: 1 h en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
@@ -669,20 +671,15 @@ Debería verse:
 - el gesto «toser»: se lleva la mano a la boca y tose, encogida bajo la frazada (se repite, una vuelta cada 6 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 2, leños 3, panes de mantequilla 1, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 54, platos sucios 1
-- 07:29:30 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
-- 07:29:30 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:29:54 Ana está en la escalera
-- 07:30:22 Ana está en el pasillo de arriba
-- 07:30:48 Ana está en la pieza de Ana, arriba en Tejas Verdes
-- 07:30:48 Ana: guardar cama, junto a cama
-- 07:30:48 Ana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
-- 07:30:58 Ana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: libro de cuentos 1, «Ivanhoe» 1, platos sucios 75
+- 07:27:13 Diana: guardar cama, junto a cama
+- 07:27:13 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 07:27:23 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
 
-**Ana · guardar_cama(Ana, la pieza de Ana, arriba)**, día 31, 08:30:48–09:30:48 · se cumplió
+**Diana · guardar_cama(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 40, 07:57:13–08:57:13 · se cumplió
 
 Debería verse:
-- dónde: en la pieza de Ana, arriba, en la cama
+- dónde: en La Cuesta del Huerto, la casa de los Barry, en la cama
 - alrededor: la pieza en penumbra; en el velador, una taza
 - dura: 1 h en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
@@ -691,33 +688,54 @@ Debería verse:
 - el gesto «toser»: se lleva la mano a la boca y tose, encogida bajo la frazada (se repite, una vuelta cada 6 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1
-- 08:30:48 Ana: guardar cama, junto a cama
-- 08:30:48 Ana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
-- 08:30:58 Ana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: libro de cuentos 1, «Ivanhoe» 1, platos sucios 76
+- 07:57:13 Diana: guardar cama, junto a cama
+- 07:57:13 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 07:57:23 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- 08:10:30 📰 Ana se entera: Diana está resfriada, en cama
+
+**Diana · guardar_cama(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 40, 06:32:13–07:02:13 · no se cumplió (se cortó o falló)
+
+Debería verse:
+- dónde: en La Cuesta del Huerto, la casa de los Barry, en la cama
+- alrededor: la pieza en penumbra; en el velador, una taza
+- dura: 1 h en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 10 s): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- mientras (el resto): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- el gesto «acomodarse»: acostada, se da vuelta de lado y se tapa hasta el cuello (una vez, 4 s)
+- el gesto «toser»: se lleva la mano a la boca y tose, encogida bajo la frazada (se repite, una vuelta cada 6 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: libro de cuentos 1, «Ivanhoe» 1, platos sucios 75
+- 06:32:13 Diana: guardar cama, junto a cama
+- 06:32:13 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 06:32:23 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- 07:02:18 (se corta: ahora Diana hace desayunar)
 
 ## cuidar
 
-**Marilla · cuidar(Marilla, Ana)**, día 31, 07:32:06–07:42:06 · se cumplió · (de los días de más)
+**Ana · cuidar(Ana, Diana)**, día 40, 15:56:46–16:06:48 · se cumplió · (de los días de más)
 
 Debería verse:
-- dónde: donde está Ana, junto a la cama
-- alrededor: Ana, acostada y tapada
+- dónde: donde está Diana, junto a la cama
+- alrededor: Diana, acostada y tapada
 - dura: 10 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 5 s): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
-- mientras (el resto): sentada · mira: Ana · en la mano: taza · gesto: dar_el_te
-- al terminar (los últimos 5 s): de pie · mira: Ana · las manos libres · sin gesto
+- al empezar (los primeros 5 s): de pie · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
+- mientras (el resto): sentada · mira: Diana · en la mano: taza · gesto: dar_el_te
+- al terminar (los últimos 5 s): de pie · mira: Diana · las manos libres · sin gesto
 - el gesto «tocar_la_frente»: se inclina sobre la cama, le pone la palma en la frente y le arregla la frazada (una vez, 5 s)
 - el gesto «dar_el_te»: le acerca una taza humeante, la ayuda a sentarse y espera a que tome (se repite, una vuelta cada 6 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Marilla en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1; Ana en la pieza de Ana, arriba en Tejas Verdes
-- 07:32:06 Marilla está en la pieza de Ana, arriba en Tejas Verdes
-- 07:32:06 Marilla: cuidar
-- 07:32:06 Marilla se ve (al empezar): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
-- 07:32:06 Ana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
-- 07:32:11 Marilla se ve (mientras): sentada · mira: Ana · en la mano: taza · gesto: dar_el_te
-- 07:42:06 Marilla sale hacia la cocina de Tejas Verdes
+- al empezar: Ana en La Cuesta del Huerto; ahí hay: libro de cuentos 1, «Ivanhoe» 1, platos sucios 76; Diana en La Cuesta del Huerto
+- 15:56:46 Ana está en La Cuesta del Huerto
+- 15:56:46 Ana: cuidar
+- 15:56:46 Ana se ve (al empezar): de pie · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
+- 15:56:51 Ana se ve (mientras): sentada · mira: Diana · en la mano: taza · gesto: dar_el_te
+- 15:57:13 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 15:57:23 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- 16:06:41 Ana se ve (al terminar): de pie · mira: Diana · las manos libres · sin gesto
+- 16:06:48 Ana sale hacia la cocina de Tejas Verdes
 
 ## dormir
 
@@ -1540,7 +1558,7 @@ Lo que pasó:
 
 ## retar
 
-**Marilla · retar(Marilla, Ana)**, día 20, 19:32:52–19:34:54 · se cumplió · (de los días de más)
+**Marilla · retar(Marilla, Ana)**, día 27, 19:12:33–19:14:36 · se cumplió · (de los días de más)
 
 Debería verse:
 - dónde: donde está Ana
@@ -1552,40 +1570,42 @@ Debería verse:
 - el gesto «retar»: los brazos cruzados, la cabeza un poco hacia adelante; al final, un dedo que apunta (se repite, una vuelta cada 4 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Marilla en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1; Ana en la pieza de Ana, arriba en Tejas Verdes
-- 19:32:52 Marilla está en la pieza de Ana, arriba en Tejas Verdes
-- 19:32:52 Marilla: retar
-- 19:32:52 Marilla se ve (al empezar): de pie · mira: Ana · las manos libres · sin gesto
-- 19:32:52 Ana se ve (al empezar): de pie · mira: Marilla · las manos libres · sin gesto
-- 19:32:54 🤝 Ana se suma: escuchar reto con Marilla
-- 19:32:57 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: retar
-- 19:32:57 Ana se ve (mientras): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: bajar_la_cabeza
-- 19:34:47 Marilla se ve (al terminar): de pie · mira: Ana · las manos libres · sin gesto
-- 19:34:52 Ana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
-- 19:34:54 Marilla sale hacia la cocina de Tejas Verdes
-- 19:34:54 ⚖ Marilla: ofendida con Ana
+- al empezar: Marilla en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Ana en la pieza de Ana, arriba en Tejas Verdes
+- 19:12:33 Marilla está en la pieza de Ana, arriba en Tejas Verdes
+- 19:12:33 Marilla: retar
+- 19:12:33 Marilla se ve (al empezar): de pie · mira: Ana · las manos libres · sin gesto
+- 19:12:38 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: retar
+- 19:12:38 Ana se ve (mientras): de pie · mira: suelo · nada en la mano (las manos, en el gesto) · gesto: bajar_la_cabeza
+- 19:12:54 🤝 Ana se suma: escuchar reto con Marilla
+- 19:14:28 Marilla se ve (al terminar): de pie · mira: Ana · las manos libres · sin gesto
+- 19:14:28 Ana se ve (al terminar): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: asentir_callada
+- 19:14:36 Marilla sale hacia la cocina de Tejas Verdes
+- 19:14:36 ⚖ Marilla: ofendida con Ana
 
 ## escuchar_reto
 
-**Ana · escuchar_reto(Ana, Marilla)**, día 20, 19:32:52–19:34:52 · se cumplió · (de los días de más)
+**Ana · escuchar_reto(Ana, Marilla)**, día 27, 19:12:33–19:14:36 · se cumplió · (de los días de más)
 
 Debería verse:
 - dónde: donde está Marilla
 - alrededor: Marilla, de frente, retándola
 - dura: 2 min en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 5 s): de pie · mira: Marilla · las manos libres · sin gesto
-- mientras (el resto): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: bajar_la_cabeza
+- mientras (el resto): de pie · mira: suelo · nada en la mano (las manos, en el gesto) · gesto: bajar_la_cabeza
+- al terminar (los últimos 5 s): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: asentir_callada
 - el gesto «bajar_la_cabeza»: baja la cabeza, las manos juntas por delante, y mira el suelo (una vez, 3 s)
+- el gesto «asentir_callada»: levanta la vista un momento y asiente, sin decir nada (una vez, 2 s)
 
 Lo que pasó:
-- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1; Marilla en la pieza de Ana, arriba en Tejas Verdes
-- 19:32:52 Ana: escuchar reto
-- 19:32:52 Ana se ve (al empezar): de pie · mira: Marilla · las manos libres · sin gesto
-- 19:32:52 Marilla se ve (al empezar): de pie · mira: Ana · las manos libres · sin gesto
-- 19:32:54 🤝 Ana se suma: escuchar reto con Marilla
-- 19:32:57 Ana se ve (mientras): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: bajar_la_cabeza
-- 19:32:57 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: retar
-- 19:34:47 Marilla se ve (al terminar): de pie · mira: Ana · las manos libres · sin gesto
+- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Marilla en la pieza de Ana, arriba en Tejas Verdes
+- 19:12:33 Ana: escuchar reto
+- 19:12:33 Ana se ve (al empezar): de pie · mira: Marilla · las manos libres · sin gesto
+- 19:12:38 Ana se ve (mientras): de pie · mira: suelo · nada en la mano (las manos, en el gesto) · gesto: bajar_la_cabeza
+- 19:12:38 Marilla se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: retar
+- 19:12:54 🤝 Ana se suma: escuchar reto con Marilla
+- 19:14:28 Ana se ve (al terminar): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: asentir_callada
+- 19:14:28 Marilla se ve (al terminar): de pie · mira: Ana · las manos libres · sin gesto
+- 19:14:36 ⚖ Marilla: ofendida con Ana
 
 ## ir_a_clases
 
@@ -1657,7 +1677,6 @@ Lo que pasó:
 - 07:46:18 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:47 Diana está en Tejas Verdes (cuadrante 3,2)
 - 07:47:54 Ana sale hacia la escuela
-- 07:47:54 Ana sigue a Diana
 - 07:47:54 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 
 ## ir_a_clases_por
@@ -1766,8 +1785,8 @@ Lo que pasó:
 - 07:46:18 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:47 Diana está en Tejas Verdes (cuadrante 3,2)
 - 07:47:54 Ana sale hacia la escuela
-- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:47:54 Ana sigue a Diana
+- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:47:54 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:48:43 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:48:48 Diana está en Tejas Verdes (cuadrante 3,2)
@@ -1780,8 +1799,8 @@ Lo que pasó:
 - 07:51:31 Ana está en la huerta (cuadrante 6,0)
 - 07:51:36 Diana está en la huerta (cuadrante 6,0)
 - 08:09:02 Ana está en la escuela
-- 08:09:06 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:09:06 Ana deja de seguir a Diana
+- 08:09:06 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:09:06 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:09:06 Diana está en la escuela
 - 15:30:06 Ana sale hacia Tejas Verdes (cuadrante 4,2)
@@ -1990,6 +2009,7 @@ Lo que pasó:
 - 15:58:30 Ana: tomar huevos
 - 15:58:30 Ana se ve (al empezar): de pie · mira: huevos · las manos libres · sin gesto
 - 15:58:35 Ana se ve (mientras): agachada · mira: huevos · nada en la mano (las manos, en el gesto) · gesto: recoger
+- 15:59:25 Ana se ve (al terminar): de pie · mira: huevos · en la mano: huevos · sin gesto
 - 15:59:30 huevos: en el gallinero 6 → 0
 - 15:59:30 huevos: con Ana 0 → 6
 - 15:59:30 Ana sale hacia la cocina de Tejas Verdes
@@ -2021,6 +2041,7 @@ Lo que pasó:
 - 11:28:48 Matthew: tomar lena
 - 11:28:48 Matthew se ve (al empezar): de pie · mira: leños · las manos libres · sin gesto
 - 11:28:53 Matthew se ve (mientras): agachada · mira: leños · nada en la mano (las manos, en el gesto) · gesto: recoger
+- 11:29:43 Matthew se ve (al terminar): de pie · mira: leños · en la mano: leños · sin gesto
 - 11:29:48 leños: en el granero 10 → 6
 - 11:29:48 leños: con Matthew 0 → 4
 - 11:29:48 Matthew sale hacia la cocina de Tejas Verdes
@@ -2033,6 +2054,7 @@ Lo que pasó:
 - 11:32:54 Matthew: poner lena, junto a leñera
 - 11:32:54 Matthew se ve (al empezar): de pie · mira: leñera · en la mano: leños · sin gesto
 - 11:32:59 Matthew se ve (mientras): agachada · mira: leñera · en la mano: leños · gesto: dejar
+- 11:33:49 Matthew se ve (al terminar): de pie · mira: leñera · las manos libres · sin gesto
 - 11:33:54 leños: en la cocina de Tejas Verdes 2 → 6
 - 11:33:54 leños: con Matthew 4 → 0
 - 11:33:54 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
@@ -2056,6 +2078,7 @@ Lo que pasó:
 - 17:44:48 Matthew: tomar lena
 - 17:44:48 Matthew se ve (al empezar): de pie · mira: leños · las manos libres · sin gesto
 - 17:44:53 Matthew se ve (mientras): agachada · mira: leños · nada en la mano (las manos, en el gesto) · gesto: recoger
+- 17:45:43 Matthew se ve (al terminar): de pie · mira: leños · en la mano: leños · sin gesto
 - 17:45:48 leños: en el granero 6 → 2
 - 17:45:48 leños: con Matthew 0 → 4
 - 17:45:48 Matthew sale hacia la cocina de Tejas Verdes
@@ -2068,6 +2091,7 @@ Lo que pasó:
 - 17:48:54 Matthew: poner lena, junto a leñera
 - 17:48:54 Matthew se ve (al empezar): de pie · mira: leñera · en la mano: leños · sin gesto
 - 17:48:59 Matthew se ve (mientras): agachada · mira: leñera · en la mano: leños · gesto: dejar
+- 17:49:49 Matthew se ve (al terminar): de pie · mira: leñera · las manos libres · sin gesto
 - 17:49:54 leños: en la cocina de Tejas Verdes 2 → 6
 - 17:49:54 leños: con Matthew 4 → 0
 - 17:49:54 Matthew sale hacia el granero (cuadrante 0,1)
@@ -2147,6 +2171,7 @@ Lo que pasó:
 - 17:40:42 Matthew: poner leche, junto a alacena
 - 17:40:42 Matthew se ve (al empezar): de pie · mira: alacena · en la mano: baldes de leche · sin gesto
 - 17:40:47 Matthew se ve (mientras): agachada · mira: alacena · en la mano: baldes de leche · gesto: dejar
+- 17:41:37 Matthew se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
 - 17:41:42 baldes de leche: en la cocina de Tejas Verdes 0 → 2
 - 17:41:42 baldes de leche: con Matthew 2 → 0
 - 17:41:42 Matthew sale hacia el granero (cuadrante 0,1)

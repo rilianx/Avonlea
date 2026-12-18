@@ -458,6 +458,9 @@ export const le_manda = (de: Persona, a: Persona): Cond => ({ c: 'cmp', camino: 
 export const RASGOS = ['sensible', 'generoso', 'severo', 'rencoroso', 'orgulloso', 'timido', 'imaginativo', 'leal'] as const
 export type Rasgo = typeof RASGOS[number]
 export const rasgosDe = (r: { readonly [quien: string]: readonly Rasgo[] }) => ({ _rasgos: r })
+// LAS MANOS LIBRES de alguien: dos, menos lo que lleva en la mano (un libro, una; un balde de leche, dos). Para lo que
+// necesita las dos —entrar la leña—: manos_libres('ana').gte(2); si no, primero deja lo que lleva, u otro lo hace
+export const manos_libres = (quien: Persona) => new Numero(['manos_libres', quien])
 export const es = (quien: Persona, r: Rasgo): Cond => ({ c: 'cmp', camino: ['rasgo', quien, r], op: '=', valor: 1 })
 // lo que le gusta a cada uno: etiquetas de las cosas —o su clase, «libro»—: gustosDe({ matthew: ['flores'] }); se
 // pregunta con le_gusta('matthew', 'flores'), la cosa o su parámetro. Un regalo que le gusta sube el cariño

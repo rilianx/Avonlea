@@ -110,7 +110,7 @@ function animable(e){
 // mire los patines mientras patina, un leño en la mano mientras revuelve—. Una pregunta, sí o no, con su probabilidad.
 const NORMAL = 'Lee solo «Debería verse» y el título. Es normal, y no es falla: que no diga todo (lo que no dice, no se anima); que las manos estén en el gesto; que una receta diga sus pasos en frases.'
 const PAUTA = [
-  { id: 'sentido', umbral: 0.55, nombre: 'sentido',   // (el umbral: sin falsas alarmas en la calibración —trazas/calibracion.md—)
+  { id: 'sentido', umbral: 0.6, nombre: 'sentido',   // (el umbral: sin falsas alarmas en la calibración —trazas/calibracion.md—, más un margen: Jev varía unos 10 puntos de una vez a otra)
     falla: 'algo de lo que debería verse no tiene sentido para esa acción: la postura, hacia dónde mira, lo que tiene en la mano o el gesto no es lo que haría una persona haciendo eso, en ese cuadro; o el lugar o el alrededor no calzan con la acción' },
 ];
 const U = Object.fromEntries(PAUTA.map(x => [x.id, x.umbral]));

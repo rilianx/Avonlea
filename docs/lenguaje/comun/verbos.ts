@@ -49,10 +49,10 @@ export const seguir = primitivo('seguir', (quien: Persona, otro: Persona) => ({ 
   opcion: 'Ir con {otro}',
 }))
 
-export const dejar_de_seguir = primitivo('dejar_de_seguir', (quien: Persona) => ({ se_ve: { donde: 'donde está', alrededor: 'quien seguía, que sigue su camino', mientras: { postura: 'de_pie', mira: null, mano: null, gesto: 'detenerse' } },
+export const dejar_de_seguir = primitivo('dejar_de_seguir', (quien: Persona) => ({ se_ve: { donde: 'donde está', alrededor: 'quien seguía, que sigue su camino', empieza: { postura: 'caminando', mira: 'adelante', mano: null, gesto: 'detenerse', seg: 1 }, mientras: { postura: 'de_pie', gesto: null } },
   pide: mundo(quien).sigue.no_es('nadie'),
   deja: [mundo(quien).sigue.vale('nadie')],
-  dura: '1s',
+  dura: '3s',
 }))
 
 // (llevarla de la mano: también la sigue; ella puede soltarse —dejar_de_seguir—)
@@ -85,7 +85,7 @@ export const quedarse = primitivo('quedarse', (_quien: Persona, hasta: Cond) => 
 // queda en la lista del otro, que lo hace cuando su día se lo permite (hacer_recado, una opción de su vida) o cuando la
 // jugadora quiere, si es Ana. Si vence, o ya no hace falta (alguien trajo los huevos), se borra, sin más.
 // (se lo dice en persona —tienen que verse—, y no se pide lo que no se puede hacer ahora)
-export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, hace: Llamada, vence: Duracion) => ({ se_ve: { donde: 'donde está {a}', alrededor: '{a}, de frente, escuchando', mientras: { postura: 'de_pie', mira: '{a}', mano: null, gesto: 'hablar' } }, icono: '✉️', pide: y(ve(quien, a), se_puede(hace)), postura: 'de_pie', dura: '1m',
+export const dar_recado = primitivo('dar_recado', (quien: Persona, a: Persona, hace: Llamada, vence: Duracion) => ({ se_ve: { donde: 'donde está {a}', alrededor: '{a}, de frente, escuchando', empieza: { postura: 'de_pie', mira: '{a}', mano: null, gesto: null, seg: 3 }, mientras: { gesto: 'hablar' }, termina: { gesto: null, seg: 3 } }, icono: '✉️', pide: y(ve(quien, a), se_puede(hace)), postura: 'de_pie', dura: '1m',
   deja: [recado(quien, a, hace, vence)] }))
 // CHARLAR: decirse una charla (docs/lenguaje/charlas/) con alguien que está ahí —o, sin «con», con quien esté—. Es una
 // acción como cualquier otra: la vida la elige con su prioridad, y la corta lo que importe más. Se puede si hay una
@@ -253,7 +253,7 @@ export const recibir = primitivo('recibir', (quien: Persona, de: Persona, _cosa:
   pide: ve(quien, de) }))
 // PERDONAR: quien estaba ofendida con otra, ya no (molesta: cuesta; quien se lo pide, lo pide —pedir_perdon—). Es la otra
 // mitad de pedir perdón: las dos, de frente, a la vez (juntos)
-export const perdonar = primitivo('perdonar', (quien: Persona, otra: Persona) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{otra}, de frente, esperando', mientras: { postura: 'de_pie', mira: '{otra}', mano: null, gesto: 'perdonar' } }, icono: '🕊', molesta: 1, molesta_segun: { generoso: -1, rencoroso: 3, orgulloso: 1 }, opcion: 'Perdonar a {otra}', postura: 'de_pie', dura: '1m',
+export const perdonar = primitivo('perdonar', (quien: Persona, otra: Persona) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{otra}, de frente, esperando', empieza: { postura: 'de_pie', mira: '{otra}', mano: null, gesto: null, seg: 20 }, mientras: { gesto: 'perdonar' } }, icono: '🕊', molesta: 1, molesta_segun: { generoso: -1, rencoroso: 3, orgulloso: 1 }, opcion: 'Perdonar a {otra}', postura: 'de_pie', dura: '1m',
   juntos: otra, pide: y(ve(quien, otra), ofendida_con(quien, otra)), deja: [ofendida_con(quien, otra).olvida] }))
 // PEDIR PERDÓN: pedirle perdón a quien está ofendida con ella, de frente; la otra decide si la perdona —su mitad,
 // perdonar: su regla, cuánto la quiere y cuánto le cuesta perdonar; Ana, la jugadora—. Si no, queda sabiendo que no quiso

@@ -38,15 +38,19 @@ const abiertos = {}, hechos = {}, cosasAntes = JSON.stringify(W.E.cosas);
 let antesC = JSON.parse(cosasAntes), regVisto = 0;
 const estado = q => { const p = W.E.personas[q] || {}; return { pasos: p.viaje?.pasos, i: p.viaje?.i || 0, lugar: p.lugar, viaje: p.viaje ? p.viaje.a : null, llega: p.viaje?.llega, que: p.ocupado?.que || null, desde: p.ocupado?.desde ?? null, postura: p.ocupado?.postura || null, junto_a: p.ocupado?.junto_a || null, sigue: p.sigue || 'nadie', cuadro: W.E.personas[q] ? JSON.stringify(W.cuadro(q)) : null }; };
 const antes = Object.fromEntries(QUIENES.map(q => [q, estado(q)]));
+const ocAntes = {};   // (lo que hacía cada uno en la mirada anterior: sus cuadros, por si termina entre dos)
 const fin = (DESDE - 1 + DIAS) * 1440;
 // (--cubrir N: después de los días pedidos, sigue viviendo —hasta N días más— solo por los verbos que todavía no tienen
-// episodio —lo que pasa poco: un resfriado, un reto—; para cuando los tiene todos, o cuando pasan diez días sin uno nuevo)
+// episodio —lo que pasa poco: un resfriado, un reto—; para cuando los tiene todos, o cuando pasan quince días sin uno nuevo)
 const conVista = Object.keys(D.verbos).filter(v => D.verbos[v].se_ve), extra = [];
 let ultimoNuevo = fin;
 const falta = v => !(hechos[v] || []).some(A => A.ok) && !extra.includes(v);
 // (cada 6 segundos de juego: un paso de cuadrante dura menos de un minuto, y así el orden de lo que pasa es el real)
-for (let m = (DESDE - 1) * 1440; m <= fin + CUBRIR * 1440; m = Math.round((m + PASO) * 10) / 10) {
-  if (m > fin && (!conVista.some(falta) || m - ultimoNuevo > 10 * 1440) && !Object.keys(abiertos).length) break;
+// (los días de más, mientras no hay ningún episodio abierto, se mira cada minuto —no hay nada que anotar al segundo—: así
+// cubrir cuesta poco; «paso» es lo que pasó desde la mirada anterior)
+let paso = PASO, sig = PASO;
+for (let m = (DESDE - 1) * 1440; m <= fin + CUBRIR * 1440; paso = sig, m = Math.round((m + sig) * 10) / 10) {
+  if (m > fin && (!conVista.some(falta) || m - ultimoNuevo > 15 * 1440) && !Object.keys(abiertos).length) break;
   M.alTiempo(m); W.avanzarHasta(m);
   // (las cosas que cambiaron de sitio este minuto)
   const ahoraC = W.E.cosas, cambios = [];
@@ -59,17 +63,21 @@ for (let m = (DESDE - 1) * 1440; m <= fin + CUBRIR * 1440; m = Math.round((m + P
     // (lo que cambió de esta persona, este minuto)
     const ev = [];
     // (cuándo empezó lo de ahora, al segundo: su primer cuadro; lo de antes terminó ahí)
-    const ocq = W.E.personas[q]?.ocupado, ini = e.que !== antes[q].que || e.desde !== antes[q].desde ? Math.min(m, ...(ocq?.cuadros || []).map(c => c.desde).filter(t => t > m - PASO - 1e-6)) : m;
+    const ocq = W.E.personas[q]?.ocupado, ini = e.que !== antes[q].que || e.desde !== antes[q].desde ? Math.min(m, ...(ocq?.cuadros || []).map(c => c.desde).filter(t => t > m - paso - 1e-6)) : m;
     // (los lugares que pisó, a la hora en que los pisó —la del mundo—: nunca después de empezar lo de ahora)
-    for (const x of pasados(q, antes[q], e)) ev.push({ t: Math.max(m - PASO, Math.min(x.t ?? m, ini, m)), x: `${nom(q)} está en ${lugar(x.l)}` });
+    for (const x of pasados(q, antes[q], e)) ev.push({ t: Math.max(m - paso, Math.min(x.t ?? m, ini, m)), x: `${nom(q)} está en ${lugar(x.l)}` });
     if (e.viaje && e.viaje !== antes[q].viaje) ev.push(`${nom(q)} sale hacia ${lugar(e.viaje)}`);
     if ((e.que !== antes[q].que || e.desde !== antes[q].desde) && e.que) ev.push({ t: ini, x: `${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura && !W.E.personas[q]?.ocupado?.cuadros ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}` });
     // (los cuadros, con su hora exacta —la del mundo—: también los que empiezan y terminan entre dos miradas, de unos
     // segundos —al empezar, 5 s—, que mirando cada 6 se perderían)
-    { const oc = W.E.personas[q]?.ocupado, prev = m - PASO, ahora = e.cuadro && JSON.parse(e.cuadro), dc = c => `${nom(q)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`;
+    if (e.sigue !== antes[q].sigue) ev.push({ t: Math.max(m - paso, Math.min(ini, m, ...(ocAntes[q] && ocAntes[q] !== W.E.personas[q]?.ocupado && ocAntes[q].hasta > m - paso ? [ocAntes[q].hasta] : []))), x: e.sigue === 'nadie' ? `${nom(q)} deja de seguir a ${nom(antes[q].sigue)}` : `${nom(q)} sigue a ${nom(e.sigue)}` });   // (a la hora en que terminó lo que lo cambió —dejar de seguir—, no a la de la mirada)
+    { const oc = W.E.personas[q]?.ocupado, prev = m - paso, ahora = e.cuadro && JSON.parse(e.cuadro), dc = c => `${nom(q)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`;
+      // (lo que terminó entre dos miradas: sus cuadros que quedaban —dejar de seguir dura tres segundos—, a su hora)
+      const viejo = ocAntes[q]; if (viejo && viejo !== oc) { const ya = antes[q].cuadro && JSON.parse(antes[q].cuadro).cual;
+        for (const c of viejo.cuadros || []) if (c.desde > prev - 1e-6 && c.desde <= m + 1e-6 && c.hasta > c.desde && c.cual !== ya && c.desde < (oc?.desde ?? Infinity)) ev.push({ t: c.desde, x: dc(c) }); }
+      ocAntes[q] = oc;
       for (const c of oc?.cuadros || []) if (c.desde > prev - 1e-6 && c.hasta <= m + 1e-6 && c.hasta > c.desde && c.cual !== ahora?.cual && !(antes[q].que === e.que && antes[q].desde === e.desde && antes[q].cuadro && JSON.parse(antes[q].cuadro).cual === c.cual)) ev.push({ t: c.desde, x: dc(c) });
       if (e.cuadro && e.cuadro !== antes[q].cuadro) { const k = oc?.cuadros?.find(x => x.cual === ahora.cual); ev.push({ t: k && k.desde > prev - 1e-6 && k.desde <= m ? k.desde : m, x: dc(ahora) }); } }
-    if (e.sigue !== antes[q].sigue) ev.push(e.sigue === 'nadie' ? `${nom(q)} deja de seguir a ${nom(antes[q].sigue)}` : `${nom(q)} sigue a ${nom(e.sigue)}`);
     pila.forEach(({ ll, vez }) => {
       if (!D.verbos[ll.verbo]?.se_ve) return;
       const clave = q + '|' + vez; claves.add(clave);
@@ -91,6 +99,7 @@ for (let m = (DESDE - 1) * 1440; m <= fin + CUBRIR * 1440; m = Math.round((m + P
     }
     antes[q] = e;
   }
+  sig = m >= fin && !Object.keys(abiertos).length && !(falta('dejar_de_seguir') && QUIENES.some(q => (W.E.personas[q]?.sigue || 'nadie') !== 'nadie')) ? 1 : PASO;   // (mientras alguien sigue a otro y falta dejar de seguir, al segundo: dura un instante)
 }
 // (las cosas que toca una acción: las que nombra su definición —y las de los verbos que usa, hasta tres niveles— y las
 // que recibe como argumento: tomar huevos, los huevos)
@@ -122,7 +131,7 @@ function pasados(q, a, e){
 // (lo que pasó este minuto, en el relato de un episodio: lo de quien lo hace, las cosas que cambian cerca, los otros que
 // nombra, lo que se dice)
 // (cuándo cambió una cosa, al segundo —lo anota el mundo—; si no lo sabe, la hora de esta mirada)
-function tCosa(c, m){ const t = MundoMinimo.cosas_t?.[c.sitio + '.' + c.x]; return t != null && t > m - PASO - 1e-6 && t <= m + 1e-6 ? t : m; }
+function tCosa(c, m){ const t = MundoMinimo.cosas_t?.[c.sitio + '.' + c.x]; return t != null && t > m - paso - 1e-6 && t <= m + 1e-6 ? t : m; }
 function anotar(A, m, e, ev, cambios, lineas, q, hasta = Infinity){
       // (las cosas que cambian cerca: de quien lo hace, o del lugar donde está —o donde estaba—)
       // (en el lugar: solo las cosas que su acción toca —lo que cambia otro ahí, no es suyo—)
@@ -132,7 +141,7 @@ function anotar(A, m, e, ev, cambios, lineas, q, hasta = Infinity){
       for (const x of ev) lote.push(typeof x === 'string' ? { t: m, x } : x);
       // (los otros que nombra: cómo se ven —jugar con otra: que la otra juegue también—, a su hora exacta)
       for (const o of A.otros) { const cu = W.E.personas[o] ? JSON.stringify(W.cuadro(o)) : null; if (cu && cu !== A['c_' + o]) { const c = JSON.parse(cu), k = W.E.personas[o].ocupado?.cuadros?.find(x => x.cual && x.cual === c.cual);
-        const t = k && k.desde > m - PASO - 1e-6 && k.desde <= m ? k.desde : m; if (t >= hasta) continue;
+        const t = k && k.desde > m - paso - 1e-6 && k.desde <= m ? k.desde : m; if (t >= hasta) continue;
         lote.push({ t, x: `${nom(o)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}` }); A['c_' + o] = cu; } }
       for (const x of lote.sort((p, r) => p.t - r.t)) A.ev.push(`${hhmm(x.t)} ${x.x}`);   // (en el orden en que pasó: sort es estable, y a la misma hora las cosas van primero)
       // (los otros que nombra: dónde van; y lo que se dice)

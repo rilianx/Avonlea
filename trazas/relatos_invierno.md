@@ -5,21 +5,41 @@
 
 ## dejar_de_seguir
 
+**Ana · dejar_de_seguir(Ana)**, día 201, 08:09:28–08:09:36 · se cumplió
+
+Debería verse:
+- dónde: donde está
+- alrededor: quien seguía, que sigue su camino
+- dura: 3s en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 1 s): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- mientras (el resto): de pie · mira: adelante · las manos libres · sin gesto
+- el gesto «detenerse»: se para en seco y deja caer los brazos; quien seguía se aleja (una vez, 1 s)
+
+Lo que pasó:
+- al empezar: Ana en la escuela; sigue a Diana
+- 08:09:28 Ana está en la escuela
+- 08:09:28 Ana: dejar de seguir
+- 08:09:28 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:09:29 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
+- 08:09:31 Ana deja de seguir a Diana
+
 **Ana · dejar_de_seguir(Ana)**, día 202, 08:06:29–08:06:36 · se cumplió
 
 Debería verse:
 - dónde: donde está
 - alrededor: quien seguía, que sigue su camino
-- dura: 1s en total (si lo retoma, lo que le faltaba)
-- mientras (el resto): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- dura: 3s en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 1 s): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- mientras (el resto): de pie · mira: adelante · las manos libres · sin gesto
 - el gesto «detenerse»: se para en seco y deja caer los brazos; quien seguía se aleja (una vez, 1 s)
 
 Lo que pasó:
 - al empezar: Ana en la escuela; sigue a Diana
 - 08:06:29 Ana está en la escuela
 - 08:06:29 Ana: dejar de seguir
-- 08:06:29 Ana se ve (mientras): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: detenerse
-- 08:06:36 Ana deja de seguir a Diana
+- 08:06:29 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:06:30 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
+- 08:06:32 Ana deja de seguir a Diana
 
 ## esperar
 
@@ -33,9 +53,8 @@ Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:42:12 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 07:48:18 Ana sale hacia la escuela
-- 07:48:18 Ana sigue a Diana
 
-**Ana · esperar(Ana, (una condición))**, día 201, 07:48:18–08:09:30 · se cumplió
+**Ana · esperar(Ana, (una condición))**, día 201, 07:48:18–08:09:28 · se cumplió
 
 Debería verse:
 1. Ana no empieza nada nuevo hasta que se cumple lo que espera
@@ -44,15 +63,13 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:48:18 Ana sale hacia la escuela
-- 07:48:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:48:18 Ana sigue a Diana
+- 07:48:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:49:09 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:49:47 Ana está en Tejas Verdes (cuadrante 4,2)
 - 07:50:25 Ana está en Tejas Verdes (cuadrante 5,2)
 - 07:51:18 Ana está en la huerta (cuadrante 6,1)
 - 07:51:56 Ana está en la huerta (cuadrante 6,0)
-- 08:09:28 Ana está en la escuela
-- 08:09:30 Ana deja de seguir a Diana
 
 ## tomar
 
@@ -344,7 +361,7 @@ Lo que pasó:
 
 ## acompañar
 
-**Ana · acompañar(Ana, Diana, (una condición), (una condición))**, día 201, 07:48:18–08:09:30 · se cumplió
+**Ana · acompañar(Ana, Diana, (una condición), (una condición))**, día 201, 07:48:18–08:09:36 · se cumplió
 
 Debería verse:
 1. Ana está en el mismo lugar que Diana
@@ -355,8 +372,8 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3); Diana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:48:18 Ana sale hacia la escuela
-- 07:48:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:48:18 Ana sigue a Diana
+- 07:48:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:48:18 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:49:09 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:49:12 Diana está en Tejas Verdes (cuadrante 3,2)
@@ -369,8 +386,12 @@ Lo que pasó:
 - 07:51:56 Ana está en la huerta (cuadrante 6,0)
 - 07:52 Diana está en la huerta (cuadrante 6,0)
 - 08:09:28 Ana está en la escuela
-- 08:09:30 Ana deja de seguir a Diana
+- 08:09:28 Ana: dejar de seguir
+- 08:09:28 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:09:29 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
+- 08:09:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:09:30 Diana está en la escuela
+- 08:09:31 Ana deja de seguir a Diana
 
 **Ana · acompañar(Ana, Diana, (una condición), (una condición))**, día 202, 07:45:18–08:06:36 · se cumplió
 
@@ -383,8 +404,8 @@ Debería verse:
 Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3); Diana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:45:18 Ana sale hacia la escuela
-- 07:45:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:45:18 Ana sigue a Diana
+- 07:45:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:45:18 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:46:10 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:46:12 Diana está en Tejas Verdes (cuadrante 3,2)
@@ -398,10 +419,11 @@ Lo que pasó:
 - 07:49 Diana está en la huerta (cuadrante 6,0)
 - 08:06:29 Ana está en la escuela
 - 08:06:29 Ana: dejar de seguir
-- 08:06:29 Ana se ve (mientras): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:06:29 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
 - 08:06:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:06:30 Diana está en la escuela
-- 08:06:36 Ana deja de seguir a Diana
+- 08:06:30 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
+- 08:06:32 Ana deja de seguir a Diana
 
 ## prestar
 
@@ -517,6 +539,7 @@ Lo que pasó:
 - 15:31:49 libro de cuentos: con Diana 0 → 1
 - 15:31:49 libro de cuentos: con Ana 1 → 0
 - 15:31:49 Ana se ve (al empezar): caminando · mira: cuesta · en la mano: cuerda · gesto: subir_el_trineo
+- 15:31:49 Diana se ve (al terminar): de pie · mira: Ana · en la mano: libro de cuentos · sin gesto
 
 ## dormir
 
@@ -1407,7 +1430,6 @@ Lo que pasó:
 - 07:46:48 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:47:24 Diana está en Tejas Verdes (cuadrante 3,2)
 - 07:48:18 Ana sale hacia la escuela
-- 07:48:18 Ana sigue a Diana
 - 07:48:18 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 
 **Ana · encontrarse_en(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), 7.95)**, día 202, 07:40:36–07:45:18 · se cumplió
@@ -1435,7 +1457,6 @@ Lo que pasó:
 - 07:43:48 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:44:24 Diana está en Tejas Verdes (cuadrante 3,2)
 - 07:45:18 Ana sale hacia la escuela
-- 07:45:18 Ana sigue a Diana
 - 07:45:18 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 
 ## ir_a_clases_por
@@ -1485,9 +1506,10 @@ Lo que pasó:
 - 07:51:56 Diana está en la huerta (cuadrante 6,0)
 - 07:52 Ana está en la huerta (cuadrante 6,0)
 - 08:09:28 Diana está en la escuela
+- 08:09:29 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
 - 08:09:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 08:09:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:09:30 Ana está en la escuela
+- 08:09:36 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 15:30:06 Diana sale hacia La Cuesta del Huerto
 - 15:30:06 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 15:30:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
@@ -1559,7 +1581,7 @@ Lo que pasó:
 - 07:48:58 Diana está en la huerta (cuadrante 6,0)
 - 07:49 Ana está en la huerta (cuadrante 6,0)
 - 08:06:29 Diana está en la escuela
-- 08:06:29 Ana se ve (mientras): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:06:29 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
 - 08:06:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:06:30 Ana está en la escuela
 - 08:06:36 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
@@ -1607,8 +1629,8 @@ Lo que pasó:
 - 07:46:48 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:47:24 Diana está en Tejas Verdes (cuadrante 3,2)
 - 07:48:18 Ana sale hacia la escuela
-- 07:48:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:48:18 Ana sigue a Diana
+- 07:48:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:48:18 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:49:09 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:49:12 Diana está en Tejas Verdes (cuadrante 3,2)
@@ -1621,10 +1643,13 @@ Lo que pasó:
 - 07:51:56 Ana está en la huerta (cuadrante 6,0)
 - 07:52 Diana está en la huerta (cuadrante 6,0)
 - 08:09:28 Ana está en la escuela
-- 08:09:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 08:09:30 Ana deja de seguir a Diana
+- 08:09:28 Ana: dejar de seguir
+- 08:09:28 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:09:29 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
 - 08:09:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:09:30 Diana está en la escuela
+- 08:09:31 Ana deja de seguir a Diana
+- 08:09:36 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 15:30:06 Ana sale hacia Tejas Verdes (cuadrante 4,2)
 - 15:30:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 15:30:06 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
@@ -1660,8 +1685,8 @@ Lo que pasó:
 - 07:43:48 Diana está en Tejas Verdes (cuadrante 4,2)
 - 07:44:24 Diana está en Tejas Verdes (cuadrante 3,2)
 - 07:45:18 Ana sale hacia la escuela
-- 07:45:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:45:18 Ana sigue a Diana
+- 07:45:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 07:45:18 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:46:10 Ana está en Tejas Verdes (cuadrante 3,2)
 - 07:46:12 Diana está en Tejas Verdes (cuadrante 3,2)
@@ -1675,11 +1700,12 @@ Lo que pasó:
 - 07:49 Diana está en la huerta (cuadrante 6,0)
 - 08:06:29 Ana está en la escuela
 - 08:06:29 Ana: dejar de seguir
-- 08:06:29 Ana se ve (mientras): de pie · no mira nada en particular · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:06:29 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
 - 08:06:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 08:06:30 Diana está en la escuela
+- 08:06:30 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
+- 08:06:32 Ana deja de seguir a Diana
 - 08:06:36 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 08:06:36 Ana deja de seguir a Diana
 - 15:30:06 Ana sale hacia Tejas Verdes (cuadrante 4,2)
 - 15:30:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 15:30:06 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
