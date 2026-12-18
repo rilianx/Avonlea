@@ -38,10 +38,10 @@ const manana = tiempo.hora.entre(6, 12), tarde = tiempo.hora.entre(13, 18), atar
 
 export const cosas = cosasDe({
   pan: { titulo: 'hogazas de pan' },
-  lena: { titulo: 'leños' },
+  lena: { titulo: 'leños', en_la_mano: true },
   leche: { titulo: 'baldes de leche', en_la_mano: true },
   mantequilla: { titulo: 'panes de mantequilla' },
-  huevos: { titulo: 'huevos' },
+  huevos: { titulo: 'huevos', en_la_mano: true },
   platos_sucios: { titulo: 'platos sucios' },
   ropa_sucia: { titulo: 'prendas de ropa sucia' },
   // (los libros: cada uno, el suyo —«usa: ['libro']» es cualquiera de ellos; el que venía leyendo—)

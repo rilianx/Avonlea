@@ -33,7 +33,8 @@
     "titulo": "hogazas de pan"
    },
    "lena": {
-    "titulo": "leños"
+    "titulo": "leños",
+    "en_la_mano": true
    },
    "leche": {
     "titulo": "baldes de leche",
@@ -43,7 +44,8 @@
     "titulo": "panes de mantequilla"
    },
    "huevos": {
-    "titulo": "huevos"
+    "titulo": "huevos",
+    "en_la_mano": true
    },
    "platos_sucios": {
     "titulo": "platos sucios"

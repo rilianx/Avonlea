@@ -56,7 +56,7 @@ Lo que pasó:
 - 06:55:36 huevos: en el gallinero 6 → 0
 - 06:55:36 huevos: con Marilla 0 → 6
 - 06:55:36 Marilla sale hacia la cocina de Tejas Verdes
-- 06:55:36 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 06:55:36 Marilla se ve: caminando · mira: adelante · en la mano: huevos · sin gesto
 
 **Matthew · tomar(Matthew, leños, 4)**, día 5, 11:28:48–11:29:48 · se cumplió
 
@@ -73,7 +73,7 @@ Lo que pasó:
 - 11:29:48 leños: en el granero 10 → 6
 - 11:29:48 leños: con Matthew 0 → 4
 - 11:29:48 Matthew sale hacia la cocina de Tejas Verdes
-- 11:29:48 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 11:29:48 Matthew se ve: caminando · mira: adelante · en la mano: leños · sin gesto
 
 ## poner
 
@@ -1289,7 +1289,7 @@ Lo que pasó:
 - 06:55:36 huevos: en el gallinero 6 → 0
 - 06:55:36 huevos: con Marilla 0 → 6
 - 06:55:36 Marilla sale hacia la cocina de Tejas Verdes
-- 06:55:36 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 06:55:36 Marilla se ve: caminando · mira: adelante · en la mano: huevos · sin gesto
 - 06:56:12 Marilla está en el corral de Tejas Verdes (cuadrante 2,1)
 - 06:57:06 Marilla está en Tejas Verdes (cuadrante 3,2)
 - 06:57:48 Marilla está en Tejas Verdes (cuadrante 4,2)
@@ -1321,7 +1321,7 @@ Lo que pasó:
 - 18:37:48 huevos: en el gallinero 6 → 0
 - 18:37:48 huevos: con Ana 0 → 6
 - 18:37:48 Ana sale hacia la cocina de Tejas Verdes
-- 18:37:48 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 18:37:48 Ana se ve: caminando · mira: adelante · en la mano: huevos · sin gesto
 - 18:38:12 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
 - 18:38:48 Ana está en Tejas Verdes (cuadrante 3,2)
 - 18:39:12 Ana está en Tejas Verdes (cuadrante 4,2)
@@ -1359,7 +1359,7 @@ Lo que pasó:
 - 11:29:48 leños: en el granero 10 → 6
 - 11:29:48 leños: con Matthew 0 → 4
 - 11:29:48 Matthew sale hacia la cocina de Tejas Verdes
-- 11:29:48 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 11:29:48 Matthew se ve: caminando · mira: adelante · en la mano: leños · sin gesto
 - 11:30:30 Matthew está en el gallinero (cuadrante 1,1)
 - 11:31:06 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
 - 11:32 Matthew está en Tejas Verdes (cuadrante 3,2)
@@ -1396,7 +1396,7 @@ Lo que pasó:
 - 17:48:36 leños: en el granero 6 → 2
 - 17:48:36 leños: con Ana 0 → 4
 - 17:48:36 Ana sale hacia la cocina de Tejas Verdes
-- 17:48:36 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 17:48:36 Ana se ve: caminando · mira: adelante · en la mano: leños · sin gesto
 - 17:49 Ana está en el gallinero (cuadrante 1,1)
 - 17:49:24 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
 - 17:50 Ana está en Tejas Verdes (cuadrante 3,2)
