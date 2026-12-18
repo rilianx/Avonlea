@@ -22,6 +22,38 @@ function episodios(md){
   return E.map(e => ({ ...e, texto: e.texto.join('\n').trim() }));
 }
 
+// EL ORDEN Y EL TIEMPO, con código (Jev no los sigue bien; esto es gratis y exacto), leyendo solo la traza:
+// - las horas de «Lo que pasó» no retroceden;
+// - si lo que debería verse son cuadros: van al empezar → mientras → al terminar, el primero y el último duran lo que
+//   dicen (unos segundos de tolerancia: la traza se mira cada 6), y lo del final llega justo al terminar —ni antes de
+//   empezar la acción, ni antes del cuadro del final—.
+const seg = h => { const [a, b, c = 0] = h.split(':').map(Number); return a * 3600 + b * 60 + c; };
+function orden(e){
+  const L = e.texto.split('\n'), P = [], mal = [], TOL = 13;
+  for (const l of L) { const m = l.match(/^- (\d\d:\d\d(?::\d\d)?) (.*)$/); if (m) P.push({ t: seg(m[1]), h: m[1], x: m[2] }); }
+  for (let i = 1; i < P.length; i++) if (P[i].t < P[i - 1].t && P[i - 1].t - P[i].t < 12 * 3600) { mal.push(`la hora retrocede: ${P[i - 1].h} → ${P[i].h}`); break; }
+  const fin = (e.titulo.match(/–(\d\d:\d\d(?::\d\d)?)/) || [])[1], tFin = fin && seg(fin);
+  const vista = /^- al empezar \(los primeros (\d+) s\)/m.exec(e.texto), vistaF = /^- al terminar \(los últimos (\d+) s\)/m.exec(e.texto);
+  const c = k => P.find(p => p.x.includes(`se ve (${k})`));
+  const c0 = c('al empezar'), c1 = c('mientras'), c2 = c('al terminar');
+  if (vista || vistaF) {
+    if (!c1) mal.push('no se registró el cuadro «mientras»');
+    if (c0 && c1 && c1.t < c0.t) mal.push('«mientras» antes de «al empezar»');
+    if (c1 && c2 && c2.t < c1.t) mal.push('«al terminar» antes de «mientras»');
+    if (vista && c0 && c1 && Math.abs(c1.t - c0.t - +vista[1]) > TOL) mal.push(`«al empezar» dura ${c1.t - c0.t} s, no ${vista[1]}`);
+    if (vistaF && c2 && tFin && / se cumplió/.test(e.titulo) && !/no se cumplió/.test(e.titulo) && Math.abs(tFin - c2.t - +vistaF[1]) > TOL) mal.push(`«al terminar» dura ${tFin - c2.t} s, no ${vistaF[1]}`);
+    // (las cosas del final: «+2 baldes de leche con Matthew» → una línea «baldes de leche: con Matthew»)
+    const fc = (e.texto.match(/^- las cosas, justo al terminar: (.*)$/m) || [])[1];
+    for (const x of (fc || '').split(', ').filter(Boolean)) { const m = x.match(/^[+-]?\d+ (.+) (con|en) (.+)$/); if (!m) continue;
+      const l = P.find(p => p.x.startsWith(`${m[1]}: ${m[2]} ${m[3]}`));
+      if (!l) { if (/ se cumplió/.test(e.titulo) && !/no se cumplió/.test(e.titulo)) mal.push(`no cambió: ${m[1]} ${m[2]} ${m[3]}`); continue; }
+      if (c0 && l.t < c0.t) mal.push(`${m[1]} cambia antes de empezar`);
+      else if (c2 && l.t < c2.t) mal.push(`${m[1]} cambia antes del cuadro del final`);
+      else if (tFin && Math.abs(tFin - l.t) > TOL) mal.push(`${m[1]} cambia ${tFin - l.t} s antes del final`); }
+  }
+  return mal;
+}
+
 // LA PAUTA: una pregunta por tipo de error —sí o no, con su probabilidad—, cada una con lo que cuenta como falla y lo
 // que es normal (para que no lo marque). El riesgo de un episodio es su peor probabilidad; se ordena por él
 const U = {};   // (los umbrales, por criterio: abajo, en la pauta)
@@ -61,7 +93,8 @@ async function preguntar(e){
   for (const e of E) {
     try { const j = await preguntar(e), a = j.answers; uso.input_tokens += j.usage?.input_tokens || 0;
       const p = Object.fromEntries(PAUTA.map(x => [x.id, a[x.id].noul])), cal = PAUTA.filter(x => x.umbral), peor = cal.map(x => x.id).sort((i, j) => (p[j] - U[j]) - (p[i] - U[i]))[0];
-      R.push({ e, p, riesgo: p[peor] - U[peor], peor, marcado: cal.filter(x => p[x.id] >= x.umbral).map(x => x.id), animable: a.animable.score }); }
+      const o = orden(e);
+      R.push({ e, p, riesgo: p[peor] - U[peor] + (o.length ? 1 : 0), peor, orden: o, marcado: [...cal.filter(x => p[x.id] >= x.umbral).map(x => x.id), ...(o.length ? ['orden'] : [])], animable: a.animable.score }); }
     catch (err) { R.push({ e, error: err.message }); if (/HTTP 40[13]/.test(err.message)) break; }   // (sin clave: no sigue)
   }
   const ok = R.filter(x => !x.error).sort((a, b) => b.riesgo - a.riesgo), malos = ok.filter(x => x.marcado.length);
@@ -69,8 +102,8 @@ async function preguntar(e){
   const L = ['# La auditoría: el primer filtro de los relatos', '',
     `> Generado por \`node tools/mundo/auditar.js\` con Jev (TypeSafe), sobre trazas/relatos.md. Por cada tipo de error de la pauta, la probabilidad de que haya una falla. Un episodio se marca si un criterio calibrado pasa su umbral (tools/mundo/calibrar_auditoria.js: sube cuando se le mete ese error a propósito; trazas/calibracion.md); los sin calibrar son una pista. «animable», de 0 a 4.`, '',
     `${ok.length} episodios · ${malos.length} para revisar · ${uso.input_tokens} tokens de entrada${R.some(x => x.error) ? ` · ${R.filter(x => x.error).length} con error` : ''}`, '',
-    `| para revisar | ${PAUTA.map(x => x.id + (x.umbral ? ' (≥' + pc(x.umbral) + ')' : '')).join(' | ')} | animable | episodio |`, `|---|${PAUTA.map(() => '---|').join('')}---|---|`,
-    ...ok.map(x => `| ${x.marcado.length ? '⚠ ' + x.marcado.join(', ') : '—'} | ${PAUTA.map(y => (x.marcado.includes(y.id) ? '**' + pc(x.p[y.id]) + '**' : pc(x.p[y.id]))).join(' | ')} | ${f(x.animable)} | ${x.e.titulo} |`), '',
+    `| para revisar | ${PAUTA.map(x => x.id + (x.umbral ? ' (≥' + pc(x.umbral) + ')' : '')).join(' | ')} | orden (código) | animable | episodio |`, `|---|${PAUTA.map(() => '---|').join('')}---|---|---|`,
+    ...ok.map(x => `| ${x.marcado.length ? '⚠ ' + x.marcado.join(', ') : '—'} | ${PAUTA.map(y => (x.marcado.includes(y.id) ? '**' + pc(x.p[y.id]) + '**' : pc(x.p[y.id]))).join(' | ')} | ${x.orden.length ? '**' + x.orden.join('; ') + '**' : 'bien'} | ${f(x.animable)} | ${x.e.titulo} |`), '',
     '## La pauta', '', ...PAUTA.map(x => `- **${x.id}** (${x.nombre})${x.umbral ? ' · calibrado, marca desde ' + pc(x.umbral) : ' · sin calibrar: solo pista'}: falla si ${x.falla}`), '', NORMAL, ''];
   if (R.some(x => x.error)) L.push('## Errores', '', ...R.filter(x => x.error).map(x => `- ${x.e.titulo}: ${x.error}`), '');
   fs.writeFileSync(SALIDA, L.join('\n'));
