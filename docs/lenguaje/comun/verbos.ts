@@ -214,8 +214,9 @@ export const prestar = primitivo('prestar', (quien: Persona, a: Persona, cosa: s
 export const devolver = primitivo('devolver', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🤲', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',
   pide: y(ve(quien, a), prestado(a, quien, cosa).gte(n), hay(quien, cosa).gte(n)), deja: [mueve(cosa, n, quien, a), prestado(a, quien, cosa).resta(n)] }))
 // RECIBIR: la otra mitad de prestar y devolver —de a dos—: quien recibe se queda, de frente, con las manos estiradas, hasta
-// que la cosa le pasa a las manos (la mueve quien la da, al terminar)
-export const recibir = primitivo('recibir', (quien: Persona, de: Persona) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{de}, de frente, con algo en la mano', mientras: { postura: 'de_pie', mira: '{de}', mano: null, gesto: 'recibir' } }, icono: '🤲', postura: 'de_pie', dura: '20s', juntos: de, opcion: 'Recibir lo que trae {de}',
+// que la cosa le pasa a las manos (la mueve quien la da, al terminar), y queda con ella en la mano (dura unos segundos
+// más que dar: lo último, ya con la cosa)
+export const recibir = primitivo('recibir', (quien: Persona, de: Persona, _cosa: string, _n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{de}, de frente, con {cosa} en la mano', mientras: { postura: 'de_pie', mira: '{de}', mano: null, gesto: 'recibir' }, termina: { mano: '{cosa}', gesto: null, seg: 5 } }, icono: '🤲', postura: 'de_pie', dura: '25s', juntos: de, opcion: 'Recibir lo que trae {de}',
   pide: ve(quien, de) }))
 // PERDONAR: quien estaba ofendida con otra, ya no (molesta: cuesta; quien se lo pide, lo pide —pedir_perdon—)
 export const perdonar = primitivo('perdonar', (quien: Persona, otra: Persona) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{otra}, de frente, esperando', mientras: { postura: 'de_pie', mira: '{otra}', mano: null, gesto: 'perdonar' } }, icono: '🕊', molesta: 2, opcion: 'Perdonar a {otra}', postura: 'de_pie', dura: '1m',

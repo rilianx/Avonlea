@@ -17,7 +17,7 @@ const M = Motor(D, { dia: DESDE, hora: 0, vidas: 'tejas_verdes', historias: [], 
 const QUIENES = Object.keys(D.vidas.tejas_verdes);
 
 // (cómo se dice cada cosa: una persona, un lugar —un cuadrante, con su zona—, una cosa, una hora)
-const hhmm = m => { const s = Math.round((m % 1) * 60) % 60; return `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}${s ? ':' + String(s).padStart(2, '0') : ''}`; };
+const hhmm = m0 => { const m = Math.round(m0 * 60) / 60, s = Math.round((m % 1) * 60) % 60; return `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}${s ? ':' + String(s).padStart(2, '0') : ''}`; };
 const hhmm0 = m => hhmm(Math.floor(m));
 const nom = q => D.personas[q] || q;
 const zona = l => G.lugares[l]?.zona || G.lugares[l]?.vista || l;
@@ -46,9 +46,11 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
     const e = estado(q), pila = M.haciendoVez(q), claves = new Set();   // (sin su vida: lo que eligió, y adentro)
     // (lo que cambió de esta persona, este minuto)
     const ev = [];
+    // (cuándo empezó lo de ahora, al segundo: su primer cuadro; lo de antes terminó ahí)
+    const ocq = W.E.personas[q]?.ocupado, ini = e.que !== antes[q].que ? Math.min(m, ...(ocq?.cuadros || []).map(c => c.desde).filter(t => t > m - PASO - 1e-6)) : m;
     for (const l of pasados(q, antes[q], e)) ev.push(`${nom(q)} está en ${lugar(l)}`);
     if (e.viaje && e.viaje !== antes[q].viaje) ev.push(`${nom(q)} sale hacia ${lugar(e.viaje)}`);
-    if (e.que !== antes[q].que && e.que) ev.push(`${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura && !W.E.personas[q]?.ocupado?.cuadros ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}`);
+    if (e.que !== antes[q].que && e.que) ev.push({ t: ini, x: `${nom(q)}: ${e.que.replace(/_/g, ' ')}${e.postura && !W.E.personas[q]?.ocupado?.cuadros ? ', ' + e.postura.replace('_', ' ') : ''}${e.junto_a ? ', junto a ' + e.junto_a : ''}` });
     // (los cuadros, con su hora exacta —la del mundo—: también los que empiezan y terminan entre dos miradas, de unos
     // segundos —al empezar, 5 s—, que mirando cada 6 se perderían)
     { const oc = W.E.personas[q]?.ocupado, prev = m - PASO, ahora = e.cuadro && JSON.parse(e.cuadro), dc = c => `${nom(q)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`;
@@ -61,14 +63,14 @@ for (let m = (DESDE - 1) * 1440; m <= fin; m = Math.round((m + PASO) * 10) / 10)
       if (!abiertos[clave]) {
         const z = zona(e.lugar), hay = Object.entries(previoC[z] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', '), lleva = Object.entries(previoC[q] || {}).filter(([, n]) => n).map(([x, n]) => `${cosa(x)} ${n}`).join(', ');
         const otros = ll.args.filter(a => typeof a === 'string' && D.personas[a] && a !== q);
-        abiertos[clave] = { q, ll, t0: m, otros, sitios: sitiosDe(ll.verbo), suyas: cosasDel(ll), alEmpezar: cosasAlEmpezar(ll.verbo), ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${antes[q].sigue && antes[q].sigue !== 'nadie' ? '; sigue a ' + nom(antes[q].sigue) : ''}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
+        abiertos[clave] = { q, ll, t0: m, desde: ini, otros, sitios: sitiosDe(ll.verbo), suyas: cosasDel(ll), alEmpezar: cosasAlEmpezar(ll.verbo), ev: [`al empezar: ${nom(q)} en ${lugar(e.lugar)}${antes[q].sigue && antes[q].sigue !== 'nadie' ? '; sigue a ' + nom(antes[q].sigue) : ''}${hay ? '; ahí hay: ' + hay : ''}${lleva ? '; lleva: ' + lleva : ''}${otros.map(o => `; ${nom(o)} en ${lugar(W.E.personas[o]?.lugar)}`).join('')}`] };
       }
-      anotar(abiertos[clave], m, e, ev, cambios, lineas, q);
+      anotar(abiertos[clave], m, e, abiertos[clave].t0 === m ? ev.filter(x => typeof x === 'string' || x.t >= ini) : ev, cambios, lineas, q);
     });
     // (lo que terminó: se cumplió si lo anotó como hecho después de empezar; lo de este minuto, también es suyo)
     for (const [clave, A] of Object.entries(abiertos)) if (A.q === q && !claves.has(clave)) {
-      anotar(A, m, e, ev, cambios, lineas, q);
-      const t = M.get(['hizo_t', q, A.ll.verbo]); A.t1 = m; A.ok = t != null && t >= A.t0;
+      anotar(A, m, e, ev.filter(x => typeof x === 'string' || x.t < ini), cambios, lineas, q, ini);
+      const t = M.get(['hizo_t', q, A.ll.verbo]); A.t1 = ini; A.ok = t != null && t >= A.t0;
       if (!A.ok) { const ahora = M.haciendo(q).slice(1); A.ev.push(`${hhmm(m)} (se corta: ${ahora.length ? 'ahora ' + nom(q) + ' hace ' + ahora.join(' › ').replace(/_/g, ' ') : 'no pudo seguir'})`); }
       ((hechos[A.ll.verbo] ||= [])).push(A); delete abiertos[clave];
     }
@@ -106,19 +108,22 @@ function pasados(q, a, e){
 // nombra, lo que se dice)
 // (cuándo cambió una cosa, al segundo —lo anota el mundo—; si no lo sabe, la hora de esta mirada)
 function tCosa(c, m){ const t = MundoMinimo.cosas_t?.[c.sitio + '.' + c.x]; return t != null && t > m - PASO - 1e-6 && t <= m + 1e-6 ? t : m; }
-function anotar(A, m, e, ev, cambios, lineas, q){
+function anotar(A, m, e, ev, cambios, lineas, q, hasta = Infinity){
       // (las cosas que cambian cerca: de quien lo hace, o del lugar donde está —o donde estaba—)
       // (en el lugar: solo las cosas que su acción toca —lo que cambia otro ahí, no es suyo—)
       const lote = [];
       for (const c of cambios) if ((m !== A.t0 || A.alEmpezar.has(c.x)) && (c.sitio === q || A.otros.includes(c.sitio) || ((c.sitio === zona(e.lugar) || c.sitio === zona(A.lugarAntes ?? e.lugar) || A.sitios.includes(c.sitio)) && A.suyas.has(c.x)))) lote.push({ t: tCosa(c, m), x: `${cosa(c.x)}: ${c.sitio === q || A.otros.includes(c.sitio) ? 'con ' + nom(c.sitio) : 'en ' + (D.lugares[c.sitio]?.nombre || W.nombre(c.sitio))} ${c.a} → ${c.b}` });
       // (después de las cosas —lo que se deja, se deja antes de irse—; lo que tiene su hora exacta, en su orden)
       for (const x of ev) lote.push(typeof x === 'string' ? { t: m, x } : x);
+      // (los otros que nombra: cómo se ven —jugar con otra: que la otra juegue también—, a su hora exacta)
+      for (const o of A.otros) { const cu = W.E.personas[o] ? JSON.stringify(W.cuadro(o)) : null; if (cu && cu !== A['c_' + o]) { const c = JSON.parse(cu), k = W.E.personas[o].ocupado?.cuadros?.find(x => x.cual && x.cual === c.cual);
+        const t = k && k.desde > m - PASO - 1e-6 && k.desde <= m ? k.desde : m; if (t >= hasta) continue;
+        lote.push({ t, x: `${nom(o)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}` }); A['c_' + o] = cu; } }
       for (const x of lote.sort((p, r) => p.t - r.t)) A.ev.push(`${hhmm(x.t)} ${x.x}`);   // (en el orden en que pasó: sort es estable, y a la misma hora las cosas van primero)
       // (los otros que nombra: dónde van; y lo que se dice)
       A.lugarAntes = e.lugar;
-      // (los otros que nombra: cómo se ven —jugar con otra: que la otra juegue también—)
-      for (const o of A.otros) { const cu = W.E.personas[o] ? JSON.stringify(W.cuadro(o)) : null; if (cu && cu !== A['c_' + o]) { const c = JSON.parse(cu); A.ev.push(`${hhmm(m)} ${nom(o)} se ve${c.cual ? ' (' + { empieza: 'al empezar', mientras: 'mientras', termina: 'al terminar' }[c.cual] + ')' : ''}: ${verCuadro(c)}`); A['c_' + o] = cu; } }
       for (const o of A.otros) { const eo = W.E.personas[o]; if (eo && eo.lugar !== A['l_' + o]) { if (A['l_' + o] !== undefined) A.ev.push(`${hhmm(m)} ${nom(o)} está en ${lugar(eo.lugar)}`); A['l_' + o] = eo.lugar; } }
+      if (hasta < m) return;   // (terminó antes de esta mirada: lo que se dijo ahora, es de lo que sigue)
       for (const r of lineas) if ((r.tipo === 'linea' && (r.q === q || A.otros.includes(r.q))) || (r.tipo !== 'linea' && (r.t.includes(nom(q))))) A.ev.push(`${hhmm(m)} ${r.tipo === 'linea' ? nom(r.q) + ': «' + r.t + '»' : r.t}`);
 }
 
@@ -154,7 +159,7 @@ for (const [v, d] of Object.entries(D.verbos)) {
   const elegidos = [...E.filter(x => x.ok).slice(0, POR), ...E.filter(x => !x.ok).slice(0, 1)];
   L.push(`## ${v}`, '');
   for (const A of elegidos) {
-    L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}`, '',
+    L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.desde ?? A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}`, '',
       'Debería verse:', ...(Array.isArray(d.se_ve) ? d.se_ve.map((p, i) => `${i + 1}. ${sePuede(p, A.ll)}`) : verVista(d, A.ll)), '',
       'Lo que pasó:', ...A.ev.slice(0, 90).map(x => '- ' + x), ...(A.ev.length > 90 ? [`- … (${A.ev.length - 90} más)`] : []), '');
   }

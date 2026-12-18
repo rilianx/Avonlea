@@ -198,8 +198,11 @@
           if (ya) { F.junto = true; F.parejaV = ya.verbo; }   // (la otra ya lo está haciendo con ella: se suma, sin preguntar)
           else {
             if (d.pide && !cumple(d.pide)) return { vale: false };
+            // (la otra está terminando otra cosa que le pidieron —recibir un libro—: espera un poco, hasta un minuto)
+            if (tareas.some(U => !U.fin && !U.vida && U.quien === o)) { F.espera = (F.espera || 0) + 1; return F.espera > 10 ? { vale: false } : { espera: { min: 0.1 } }; }
             { const n = get(['no_quiso_t', o, q]); if (n != null && t - n < 30) return { vale: false }; }   // (le dijo que no hace un rato: no se lo vuelve a pedir todavía)
-            const lo = D.verbos[ll.verbo].la_otra, args = lo ? [o, q] : [...ll.args]; if (!lo) { args[0] = o; args[i] = q; }
+            const lo = D.verbos[ll.verbo].la_otra, args = lo ? [o, q, ...ll.args.filter((_, k) => k !== 0 && k !== i)] : [...ll.args];
+            if (!lo) { args[0] = o; args[i] = q; }   // (su mitad: ella, la otra, y lo demás —qué cosa—; o el mismo verbo, al revés)
             F.espejo = { verbo: lo || ll.verbo, args }; F.otra = o; F.parejaV = F.espejo.verbo;
             if (o === 'ana' && get(['controla', 'ana']) && !auto) { F.fase = 8; const op = D.verbos[F.espejo.verbo].opcion;
               return { espera: { pregunta: { de: q, acto: ll.verbo, hace: F.espejo, si: op ? texto(op, F.espejo) : 'Sí, ' + ll.verbo.replace(/_/g, ' '), no: D.opcion_no, juntos: true } } }; }
@@ -232,8 +235,8 @@
           return;
         }
         if (F.fase === 1) {
-          if (d.juntos && !sigueJunto(ll, d) && t - (get(['hizo_t', val(d.juntos), F.parejaV || ll.verbo]) ?? -Infinity) < 2) { mundo.cancelar?.(F.acc); F.fase = 3; return; }   // (la otra terminó recién: terminan juntas)
-          if ((d.mientras && !cumple(d.mientras)) || (d.juntos && !sigueJunto(ll, d))) {   // (lo que tenía que seguir siendo cierto ya no lo es: se corta, y queda lo que faltaba)
+          if (d.juntos && !F.libre && !sigueJunto(ll, d) && t - (get(['hizo_t', val(d.juntos), F.parejaV || ll.verbo]) ?? -Infinity) < 2) F.libre = true;   // (la otra terminó recién: termina lo suyo —recibir: queda con el libro en la mano—, sin esperarla)
+          if ((d.mientras && !cumple(d.mientras)) || (d.juntos && !F.libre && !sigueJunto(ll, d))) {   // (lo que tenía que seguir siendo cierto ya no lo es: se corta, y queda lo que faltaba)
             const q = ll.args[0], falta = F.dura - (t - F.t0); mundo.cancelar?.(F.acc);
             if (t - F.t0 >= 1 && falta >= 1) { set(['resto', q, ll.verbo], falta); set(['resto_dia', q, ll.verbo], dia()); }
             for (const e of d.si_se_deja || []) aplicar(e);

@@ -55,11 +55,13 @@
    },
    "la_dama_de_shalott": {
     "titulo": "«La dama de Shalott»",
-    "es": "libro"
+    "es": "libro",
+    "en_la_mano": true
    },
    "ben_hur": {
     "titulo": "«Ben-Hur»",
-    "es": "libro"
+    "es": "libro",
+    "en_la_mano": true
    },
    "biblia": {
     "titulo": "la Biblia",
@@ -71,11 +73,13 @@
    },
    "cuentos": {
     "titulo": "un libro de cuentos",
-    "es": "libro"
+    "es": "libro",
+    "en_la_mano": true
    },
    "ivanhoe": {
     "titulo": "«Ivanhoe»",
-    "es": "libro"
+    "es": "libro",
+    "en_la_mano": true
    },
    "gallinas": {
     "titulo": "gallinas",
@@ -3800,21 +3804,28 @@
    "tipo": "primitivo",
    "params": [
     "quien",
-    "de"
+    "de",
+    "cosa",
+    "n"
    ],
    "se_ve": {
     "donde": "donde están las dos",
-    "alrededor": "{de}, de frente, con algo en la mano",
+    "alrededor": "{de}, de frente, con {cosa} en la mano",
     "mientras": {
      "postura": "de_pie",
      "mira": "{de}",
      "mano": null,
      "gesto": "recibir"
+    },
+    "termina": {
+     "mano": "{cosa}",
+     "gesto": null,
+     "seg": 5
     }
    },
    "icono": "🤲",
    "postura": "de_pie",
-   "dura": "20s",
+   "dura": "25s",
    "juntos": {
     "param": 1
    },

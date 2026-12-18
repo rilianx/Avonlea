@@ -45,12 +45,13 @@ export const cosas = cosasDe({
   platos_sucios: { titulo: 'platos sucios' },
   ropa_sucia: { titulo: 'prendas de ropa sucia' },
   // (los libros: cada uno, el suyo —«usa: ['libro']» es cualquiera de ellos; el que venía leyendo—)
-  la_dama_de_shalott: { titulo: '«La dama de Shalott»', es: 'libro' },
-  ben_hur: { titulo: '«Ben-Hur»', es: 'libro' },
+  // (los libros de Ana y Diana van en la mano: los llevan a todas partes; la Biblia y el periódico, no)
+  la_dama_de_shalott: { titulo: '«La dama de Shalott»', es: 'libro', en_la_mano: true },
+  ben_hur: { titulo: '«Ben-Hur»', es: 'libro', en_la_mano: true },
   biblia: { titulo: 'la Biblia', es: 'libro' },
   periodico: { titulo: 'el periódico de Charlottetown', es: 'libro' },
-  cuentos: { titulo: 'un libro de cuentos', es: 'libro' },
-  ivanhoe: { titulo: '«Ivanhoe»', es: 'libro' },
+  cuentos: { titulo: 'un libro de cuentos', es: 'libro', en_la_mano: true },
+  ivanhoe: { titulo: '«Ivanhoe»', es: 'libro', en_la_mano: true },
   gallinas: { titulo: 'gallinas', icono: '🐔' },
   // (la vaca que se escapa: la cerca se va soltando; con tres tablas sueltas, una vaca puede salirse a la huerta)
   tablas_sueltas: { titulo: 'tablas sueltas en la cerca' },

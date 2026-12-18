@@ -69,7 +69,8 @@
           acc.de = vista(acc.quien); acc.deW = W.persona(acc.quien).lugar; acc.aW = W.lugarId(acc.a); acc.sale = api.ahora();
           { const o = acc.hacia && (W.E.personas[acc.hacia] || W.E.medios[acc.hacia]), l = o && !o.viaje && o.lugar; if (l && G.lugares[l]?.celda && G.lugares[l].vista === acc.a) acc.aW = l; }   // (adonde está alguien, en el tablero: a su cuadrante, no al de su zona)
           acc.fin = W.ir(acc.quien, acc.aW, acc.ya || G.del_pueblo.includes(acc.quien) ? { minutos: 0 } : {});   // (lo dicho en una escena —correr al mar— es ya, como en el juego, para el motor) acc.como = W.persona(acc.quien).viaje?.como || 'pie';
-          { const v = W.persona(acc.quien).viaje, x = Object.entries(W.E.cosas[acc.quien] || {}).find(([c, n]) => n > 0 && D.cosas?.tipos?.[c]?.en_la_mano); if (v && x) v.mano = x[0]; }   // (lo que lleva a la vista: se ve en la mano mientras camina)
+          { const v = W.persona(acc.quien).viaje, T = D.cosas?.tipos || {}, xs = Object.entries(W.E.cosas[acc.quien] || {}).filter(([c, n]) => n > 0 && T[c]?.en_la_mano).map(([c]) => c);
+            const x = xs.find(c => T[c].es !== 'libro') || xs.find(c => c === get(['usa', acc.quien, 'libro'])) || xs[0]; if (v && x) v.mano = x; }   // (lo de trabajo primero —la leche—; de los libros, el que está leyendo)   // (lo que lleva a la vista: se ve en la mano mientras camina)
           MundoMinimo.viajes[acc.quien] = acc;
         } else {
           acc.fin = api.ahora() + (acc.ya ? 0 : acc.decir ? 1 : acc.dura || 0);
