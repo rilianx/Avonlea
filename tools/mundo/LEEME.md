@@ -23,6 +23,10 @@ otro.
   debería. Cada verbo dice en su `se_ve` cómo debería verse, paso a paso; esto vive unos días y, por cada vez que alguien
   hace un verbo, cuenta lo que pasó de verdad en el mundo (dónde, qué cuadrantes pisa, postura y mueble, las cosas que
   cambian de sitio, a quién sigue, dónde están los otros, lo que se dicen). Un juez —un agente— compara las dos cosas.
+- **La auditoría** (`node tools/mundo/auditar.js` → `trazas/auditoria.md`): el primer filtro de los relatos, barato y
+  rápido. A cada episodio le pregunta a Jev (TypeSafe, un modelo de decisiones con tipo) cuánto calza de 0 a 4, qué es
+  lo principal que no calza y si lo especificado alcanza para animarlo; ordena de peor a mejor, y los de bajo el umbral
+  van al juez fino. Necesita la clave como secreto de red del entorno para `api.typesafe.ai` (no se guarda en el repo).
 - **El inventario** (`node tools/mundo/inventario.js` → `docs/INVENTARIO.md`): todo lo que sabe hacer el planificador del
   juego —sus acciones, metas, favores y estado, sacados del juego mismo—, clasificado en `tools/mundo/equivalencias.js`:
   está en el lenguaje, se arma con lo que hay, o falta una pieza general (y cuáles faltan, por lo que desbloquean). Y el
