@@ -76,10 +76,15 @@
     },
     {
       "id": "a_la_escuela",
-      "titulo": "Diana pasa a buscar a Ana para ir a la escuela; Ana la sigue y, al llegar, deja de seguirla",
+      "titulo": "Diana pasa a buscar a Ana para ir a la escuela: se encuentran en el sendero, Ana la sigue y, al llegar, deja de seguirla; en la tarde vuelven",
       "verbos": [
         "seguir",
-        "dejar_de_seguir"
+        "dejar_de_seguir",
+        "ir_a_clases_por",
+        "ir_a_clases_con",
+        "encontrarse_en",
+        "esperar",
+        "acompañar"
       ],
       "quienes": [
         "ana",
@@ -105,7 +110,7 @@
           "cuesta_del_huerto"
         ]
       ],
-      "horas": 1,
+      "horas": 9,
       "paso": "1s"
     },
     {

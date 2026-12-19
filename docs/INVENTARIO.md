@@ -34,7 +34,7 @@ El lenguaje tiene 101 verbos: 61 primitivos (los hace el motor), 30 recetas (pas
 |---|---|---|
 | `durar` | tomar un tiempo haciendo algo (dura) | 57 |
 | `estar_en` | hacerse en un lugar, junto a un mueble (donde, junto_a): si no está, primero va | 33 |
-| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 30 |
+| `cambiar` | cambiar el estado al empezar, al terminar o si lo dejan (empieza, deja, si_se_deja): deja, suma, olvida, si, mueve —una cosa de un sitio a otro—, recado | 31 |
 | `pedir` | poder hacerse solo si se cumple algo (pide) | 31 |
 | `usar` | necesitar una cosa a mano (usa), y cuál de una clase | 1 |
 | `ir` | ir a un lugar por el mapa (mapa: ir_a, correr_a) | 0 (y los de mapa) |

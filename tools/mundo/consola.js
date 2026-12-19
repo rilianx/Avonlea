@@ -22,6 +22,7 @@ const AYUDA = `
   verbos                       los verbos del lenguaje
   tiene <quien> <cosa> <n>     ponerle algo en las manos: tiene ana libro 1
   cosas [quien]                lo que tiene y lo que sabe
+  ficha [quien]                todo lo suyo en el estado de las historias (sin nadie: lo común)
   cariño <a> <b> [n]           cuánto quiere a a b (y cambiarlo)
   plan <quien> <meta> [args…]  lo que haría el planificador para una meta, paso a paso: plan marilla tener marilla azucar 1
   metas                        las metas del planificador
@@ -144,6 +145,7 @@ function comando(linea){
   const historias = () => { if (!M) throw new Error('eso es de las historias: empieza con «nueva»'); };
   switch (c) {
     case 'donde': return donde();
+    case 'ficha': historias(); return out(JSON.stringify(M.ficha(a[0]), null, 1).split('\n').map(x => '  ' + x).join('\n'));
     case 'poner': W.poner(a[0], a[1]); if (M) M.llega(a[0], W.vista(a[0]), true); return;
     case 'avanzar': { const ahora = ahoraMin(), f = a[0] ? rato(a[0], ahora) : ahora + 1440; if (f == null) return out('  ¿cuánto? 30m, 2h o hh:mm'); avanzarHasta(f, !a[0]); return; }
     case 'acciones': return acciones(a[0] || 'ana');

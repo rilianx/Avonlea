@@ -262,7 +262,11 @@ export const usando = (quien: Persona, clase: string) => new Campo<string>(['usa
 export type Cosas<C> = { readonly [K in keyof C]: Numero }
 export function cosasDe<const C extends Record<string, DefCosa>>(tipos: C, inicio: { readonly [donde: string]: { readonly [K in keyof C]?: number } }) {
   const de = (donde: string): Cosas<C> => Object.fromEntries(Object.keys(tipos).map(k => [k, new Numero(['cosas', donde, k])])) as never
-  return { en: (l: Lugar) => de(l), con: (q: Persona) => de(q), _cosas: { tipos, inicio } }
+  // (cree: lo que alguien cree que hay en un lugar —lo que vio la última vez que estuvo ahí; si nunca fue, lo que había al
+  // empezar—. Para decidir, cada uno usa lo que cree, no lo que hay: Marilla manda a partir leña por lo que vio en la
+  // leñera, no por lo que hay en el granero)
+  const cree = (q: Persona, l: Lugar): Cosas<C> => Object.fromEntries(Object.keys(tipos).map(k => [k, new Numero(['cree', q, l, k])])) as never
+  return { en: (l: Lugar) => de(l), con: (q: Persona) => de(q), cree, _cosas: { tipos, inicio } }
 }
 // LOS MUEBLES de cada lugar, y cuántos caben junto a cada uno a la vez (el fregadero 1, la mesa 4): «junto_a» nombra uno.
 // Afuera, en un tablero, un mueble puede estar en otro cuadrante de su zona: «en», contando desde el principal

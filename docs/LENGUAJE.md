@@ -91,6 +91,21 @@ ganan a las comunes mientras está en curso.
 
 ## 4. El estado
 
+**Cada persona tiene su ficha.** El estado se guarda en dos partes: lo de cada persona y lo común. Todo lo que es
+de alguien va bajo su nombre: dónde está (`ana.lugar`), qué hizo y cuándo (`ana.hizo.desayunar`), cómo está
+(`ana.como_esta.resfriada`), qué sabe (`ana.sabe.…`), qué siente hacia otros (`marilla.entre.ana.ofendida`,
+`ana.cariño.…`), qué lleva (`ana.cosas.libro`), sus recados y lo que dejó a medias. Lo común es lo de nadie: las
+historias y sus hechos, las escenas dichas, las cosas de cada lugar, los procesos, el azar. Los caminos se siguen
+escribiendo por tipo —`hizo(ana, desayunar)`, `mundo('ana').lugar`—; el motor los guarda en la ficha que les toca
+(`M.ficha('ana')` la muestra entera; en la consola, `ficha ana`).
+
+**Cada uno decide con lo que sabe.** Las vidas leen lo que su persona sabe, no la verdad del mundo: lo suyo, lo que ve
+(`ve`), la hora, lo que le contaron o vio (`sabe`, `vio`), lo común, y lo que cree que hay en cada lugar
+(`cree(q, 'granero').lena`: lo que vio la última vez que estuvo ahí; donde está, lo que hay; donde nunca fue, lo que había
+al empezar). Marilla manda a partir leña por lo que vio en la leñera; barre si ve polvo. Las historias, en cambio, leen
+la verdad: son el narrador. `node tools/mundo/saber.js` revisa cada condición de cada vida y marca lo que esa persona no
+tendría cómo saber, con un arreglo propuesto (`trazas/saber.md`).
+
 ### 4.1 Las declaraciones
 
 ```ts

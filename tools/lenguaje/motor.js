@@ -18,7 +18,11 @@
     const auto = !!escenario.auto, opcionesGuion = escenario.opciones || {};
 
     // ---------------------------------------------------------------- el estado
-    const k = c => c.join('.');
+    // (cómo se guarda: lo de cada persona, en su ficha —todo lo que empieza con su nombre—: hizo.ana.desayunar se guarda
+    // ana.hizo.desayunar, entre.marilla.ana.ofendida → marilla.entre.ana.ofendida, y lo del mundo —mundo.ana.lugar— es
+    // ana.lugar. Lo demás es común: las historias, las escenas dichas, las cosas de cada lugar, los procesos. El lenguaje
+    // no cambia: los caminos se escriben como siempre —por tipo—; solo cambia dónde se guardan)
+    const k = c => (c.length > (c[0] === 'mundo' ? 2 : 1) && D.personas?.[c[1]] ? (c[0] === 'mundo' ? [c[1], ...c.slice(2)] : [c[1], c[0], ...c.slice(2)]) : c).join('.');
     const dia = () => Math.floor(t / 1440) + 1, hora = () => (t % 1440) / 60;
     const SEMANA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
     // (el calendario: el día 1 es el 1 de junio; de ahí, el mes, el día del mes y la estación)
@@ -39,6 +43,7 @@
       if (c[0] === 'prestado') return 0;   // (nadie le debe nada a nadie, al empezar)
       if (c[0] === 'donde' || c[0] === 'dueño') { const I = INDIVIDUOS()[c[1]]; return I ? (c[0] === 'donde' ? I.en : I.de ?? null) : null; }   // (dónde está, y de quién es: individuosDe)
       if (c[0] === 'gusta') { const T = D.cosas?.tipos?.[c[2]], G = D.gustos?.[escenario.vidas]?.[c[1]] || []; return T && [c[2], T.es, ...(T.etiquetas || [])].some(x => x && G.includes(x)) ? 1 : 0; }   // (lo que le gusta: gustosDe)
+      if (c[0] === 'cree') return lugarDe(c[1]) === c[2] ? get(['cosas', c[2], c[3]]) : D.cosas?.inicio?.[c[2]]?.[c[3]] ?? 0;   // (donde está: lo que hay; donde nunca estuvo: lo que había al empezar)
       if (c[0] === 'rasgo') return D.rasgos?.[escenario.vidas]?.[c[1]]?.includes(c[2]) ? 1 : 0;   // (cómo es cada uno: rasgosDe)
       if (c[0] === 'manda') return D.manda?.[escenario.vidas]?.[c[1] + '>' + c[2]] ? 1 : 0;   // (quién manda a quién: mandaDe)
     }
@@ -538,11 +543,18 @@
       }
     }
     function contarse(C){ const ns = Object.keys(NOTICIAS()); for (const a of C.quienes) for (const b of C.quienes) if (a !== b) for (const n of ns) if (get(['sabe', a, n]) != null && get(['sabe_por', a, n]) !== b) enterarse(b, n, a); }
+    const dondeEstaba = {}; let tiposC; const TIPOS = () => (tiposC ||= Object.keys(D.cosas?.tipos || {}));
     function notar(){
       saber();
       // (un individuo fuera de su lugar —la vaca en la huerta—: quien está ahí, lo ve)
       for (const [id, I] of Object.entries(INDIVIDUOS())) { if (!I.su_lugar) continue; const l = get(['donde', id]); if (D.personas[l] || l === I.su_lugar) continue;
         for (const q of Object.keys(D.personas)) if (lugarDe(q) === l && get(['vio', q, id]) !== dia()) { set(['vio', q, id], dia()); set(['vio_t', q, id], t); } }   // (sin nota: lo cuenta la noticia, si la hay)
+      // (lo que cree cada uno que hay en un lugar: mientras está ahí, lo que hay; al irse, se lleva lo que vio —hasta que
+      // vuelva a mirar—; al volver, lo que recordaba se borra: ve lo que hay)
+      for (const q of Object.keys(escenario.vidas && D.vidas?.[escenario.vidas] || {})) { const l = lugarDe(q), a = dondeEstaba[q];
+        if (l === a) continue; dondeEstaba[q] = l;
+        if (a != null && D.lugares[a]) for (const x of TIPOS()) set(['cree', q, a, x], get(['cosas', a, x]));
+        if (l != null) for (const x of TIPOS()) delete S[k(['cree', q, l, x])]; }
       const notables = Object.entries(D.cosas?.tipos || {}).filter(([, t]) => t.se_nota).map(([k]) => k); if (!notables.length) return;
       for (const q of Object.keys(D.personas)) { const l = lugarDe(q); if (l == null) continue;
         for (const x of notables) if (get(['cosas', l, x]) > 0 && get(['vio', q, x]) !== dia()) { set(['vio', q, x], dia()); set(['vio_t', q, x], t); nota(`👀 ${nombre(q)} ve ${D.cosas.tipos[x].titulo} (${nombre(l)})`, 'momento'); } }
@@ -897,11 +909,12 @@
 
     // ---------------------------------------------------------------- el comienzo: un escenario, o una partida guardada
     // (lo que trae el mundo —el simulado: el día de White Sands—, y encima lo del escenario: lugares y estado; null borra)
-    if (guardado) ({ S, registro, tareas, cola, porTras, escena, pregunta, fin, sigId, t, respuestas, charlas = [] } = guardado);
+    if (guardado) { ({ S, registro, tareas, cola, porTras, escena, pregunta, fin, sigId, t, respuestas, charlas = [] } = guardado);
+      S = Object.fromEntries(Object.entries(S).map(([c, v]) => [k(c.split('.')), v])); }   // (una partida de antes, por tipo: a las fichas)
     else {
       const ini = Mundo.inicio || {};
       for (const [x, l] of Object.entries({ ...(ini.lugares || {}), ...((escenario.vidas && D.inicio?.[escenario.vidas]) || {}), ...(escenario.lugares || {}) })) set(['mundo', x, 'lugar'], l);   // (y si hay vidas, donde empieza cada uno: inicioDe)
-      for (const [c, v] of Object.entries({ ...(ini.estado || {}), ...(escenario.estado || {}) })) if (v === null) delete S[c]; else set(c.split('.'), v);
+      for (const [c, v] of Object.entries({ ...(ini.estado || {}), ...(escenario.estado || {}) })) if (v === null) delete S[k(c.split('.'))]; else set(c.split('.'), v);
       // (las vidas de ese lugar —escenario.vidas: 'tejas_verdes'—: cada uno, su día; y donde duerme cada uno, si el escenario no dice)
       for (const [q, ll] of Object.entries((escenario.vidas && D.vidas?.[escenario.vidas]) || {})) tareas.push({ id: sigId++, pila: [marco(ll, {})], despierta: t, quien: q, vida: ll });
     }
@@ -947,6 +960,10 @@
       // la partida entera, como datos (JSON): se vuelve a cargar con Motor.cargar
       guardar: () => JSON.stringify({ v: 1, escenario, S, registro, tareas, cola, porTras, escena, pregunta, fin, sigId, t, respuestas, charlas }),
       registro, get, nombre, lugares: () => Object.keys(D.lugares),
+      // la ficha de alguien: todo lo suyo, anidado —{ lugar, hizo: { desayunar: 5 }, entre: { ana: { ofendida: 9 } }, …}—;
+      // sin nadie, lo común
+      ficha(q){ const F = {}; for (const [c, v] of Object.entries(S)) { const p = c.split('.'); if (q ? p[0] !== q : D.personas[p[0]]) continue;
+        let o = F; for (const x of p.slice(q ? 1 : 0, -1)) o = (o[x] = o[x] && typeof o[x] === 'object' ? o[x] : {}); o[p.at(-1)] = v; } return F; },
       encargos: () => Object.entries(D.historias).flatMap(([h, H]) => Object.keys(H.encargo).map(et => ({ historia: h, etiqueta: et, estado: get(['encargo', h, et]) }))),
       resumen: () => ({ reloj: reloj(), estado: get(['estado', 'ana_en_tv']), paciencia: get(['cualidad', 'marilla', 'paciencia', 'ana']),
         afecto: get(['cualidad', 'marilla', 'afecto', 'ana']), lugares: Object.fromEntries([...Object.keys(D.personas), ...Object.keys(D.medios)].map(p => [p, get(['mundo', p, 'lugar'])])),

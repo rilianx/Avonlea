@@ -23,7 +23,7 @@ Lo que pasó:
 - 08:09:29 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
 - 08:09:31 Ana deja de seguir a Diana
 
-**Ana · dejar_de_seguir(Ana)**, día 202, 08:06:29–08:06:36 · se cumplió
+**Ana · dejar_de_seguir(Ana)**, día 204, 08:06:11–08:06:18 · se cumplió
 
 Debería verse:
 - dónde: donde está
@@ -34,16 +34,16 @@ Debería verse:
 - el gesto «detenerse»: se para en seco y deja caer los brazos; quien seguía se aleja (una vez, 1 s)
 
 Lo que pasó:
-- al empezar: Ana en la escuela; sigue a Diana
-- 08:06:29 Ana está en la escuela
-- 08:06:29 Ana: dejar de seguir
-- 08:06:29 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
-- 08:06:30 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
-- 08:06:32 Ana deja de seguir a Diana
+- al empezar: Ana en la escuela; sigue a Diana; lleva: libro de cuentos 1
+- 08:06:11 Ana está en la escuela
+- 08:06:11 Ana: dejar de seguir
+- 08:06:11 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
+- 08:06:12 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
+- 08:06:14 Ana deja de seguir a Diana
 
 ## esperar
 
-**Ana · esperar(Ana, (una condición))**, día 201, 07:42:12–07:48:18 · se cumplió
+**Ana · esperar(Ana, (una condición))**, día 201, 07:39:18–07:48:18 · se cumplió
 
 Debería verse:
 1. Ana no empieza nada nuevo hasta que se cumple lo que espera
@@ -51,7 +51,7 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:42:12 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:39:18 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 07:48:18 Ana sale hacia la escuela
 
 **Ana · esperar(Ana, (una condición))**, día 201, 07:48:18–08:09:28 · se cumplió
@@ -118,27 +118,6 @@ Lo que pasó:
 - 11:22:03 leños: con Matthew 0 → 4
 - 11:22:06 Matthew sale hacia la cocina de Tejas Verdes
 
-**Ana · tomar(Ana, huevos, 12)**, día 201, 17:15:27–17:16:30 · no se cumplió (se cortó o falló)
-
-Debería verse:
-- dónde: donde hay huevos
-- alrededor: huevos, en el suelo o en su sitio
-- dura: 1 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 5 s): de pie · mira: huevos · las manos libres · sin gesto
-- mientras (el resto): agachada · mira: huevos · nada en la mano (las manos, en el gesto) · gesto: recoger
-- al terminar (los últimos 5 s): de pie · mira: huevos · en la mano: huevos · sin gesto
-- el gesto «recoger»: se agacha doblando las rodillas, junta lo que hay con las dos manos y se lo acerca al cuerpo (se repite, una vuelta cada 3 s, todo el cuadro)
-
-Lo que pasó:
-- al empezar: Ana en el gallinero (cuadrante 1,1); ahí hay: gallinas 8, huevos 6
-- 17:15:27 Ana está en el gallinero (cuadrante 1,1)
-- 17:15:27 Ana: tomar huevos
-- 17:15:27 Ana se ve (al empezar): de pie · mira: huevos · las manos libres · sin gesto
-- 17:15:32 Ana se ve (mientras): agachada · mira: huevos · nada en la mano (las manos, en el gesto) · gesto: recoger
-- 17:16:22 Ana se ve (al terminar): de pie · mira: huevos · en la mano: huevos · sin gesto
-- 17:16:30 Ana sale hacia el granero (cuadrante 0,1)
-- 17:16:30 (se corta: ahora Ana hace entrar lena › llevar › ir a)
-
 ## poner
 
 **Matthew · poner(Matthew, baldes de leche, 4)**, día 200, 06:32–06:33:06 · se cumplió
@@ -153,7 +132,7 @@ Debería verse:
 - el gesto «dejar»: se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos (se repite, una vuelta cada 3 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1; lleva: baldes de leche 2
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1; lleva: baldes de leche 2
 - 06:32 Matthew está en la cocina de Tejas Verdes
 - 06:32 Matthew: poner leche, junto a alacena
 - 06:32 Matthew se ve (al empezar): de pie · mira: alacena · en la mano: baldes de leche · sin gesto
@@ -175,7 +154,7 @@ Debería verse:
 - el gesto «dejar»: se agacha con lo que lleva, lo deja con cuidado en su sitio y suelta las manos (se repite, una vuelta cada 3 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, baldes de leche 2; lleva: huevos 6
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1, baldes de leche 2; lleva: huevos 6
 - 06:43:02 Marilla está en la cocina de Tejas Verdes
 - 06:43:02 Marilla: poner huevos, junto a alacena
 - 06:43:02 Marilla se ve (al empezar): de pie · mira: alacena · en la mano: huevos · sin gesto
@@ -186,7 +165,7 @@ Lo que pasó:
 
 ## quedarse
 
-**Ana · quedarse(Ana, (una condición))**, día 200, 08:06:42–15:30:06 · se cumplió
+**Ana · quedarse(Ana, (una condición))**, día 200, 08:08:30–15:30:06 · se cumplió
 
 Debería verse:
 1. Ana se queda en el mismo lugar
@@ -194,7 +173,7 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la escuela
-- 08:06:42 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 08:08:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 15:30:06 Ana sale hacia Tejas Verdes (cuadrante 4,2)
 
 **Diana · quedarse(Diana, (una condición))**, día 200, 07:54:36–15:30:06 · se cumplió
@@ -208,7 +187,7 @@ Lo que pasó:
 - 07:54:36 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 15:30:06 Diana sale hacia La Cuesta del Huerto
 
-**Ana · quedarse(Ana, (una condición))**, día 203, 10:25:30–12:00:06 · no se cumplió (se cortó o falló)
+**Ana · quedarse(Ana, (una condición))**, día 203, 10:21:18–12:00:06 · no se cumplió (se cortó o falló)
 
 Debería verse:
 1. Ana se queda en el mismo lugar
@@ -216,7 +195,7 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la iglesia
-- 10:25:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 10:21:18 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 12:00:06 Ana sale hacia la cocina de Tejas Verdes
 - 12:00:06 (se corta: ahora Ana hace comer › ir a)
 
@@ -258,7 +237,25 @@ Lo que pasó:
 - 15:44:30 Ana: «¡Oh, Sr. Cuthbert! Pasaron tantas cosas que no sé por dónde empezar.»
 - 15:45:30 Ana: «Primero, el camino estaba lleno de rocío, y cada gota era como un diamante pequeñito…»
 - 15:46:30 Matthew: «Bueno, bueno. Cuéntame.»
-- 15:47:30 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
+
+**Ana · charlar(Ana, Matthew)**, día 206, 15:43:30–15:45:30 · no se cumplió (se cortó o falló)
+
+Debería verse:
+1. Ana está en el mismo lugar que con quien habla
+2. se dicen las líneas de una charla (cada uno lo suyo; alguien puede decir dos seguidas)
+3. mientras hablan, ninguno se va
+
+Lo que pasó:
+- al empezar: Ana en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: tablas sueltas en la cerca 1; Matthew en el corral de Tejas Verdes (cuadrante 2,1)
+- 15:43:30 Ana: charlar
+- 15:43:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 15:43:30 Matthew se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 15:43:30 💬 como_te_fue: Matthew le pregunta a Ana cómo le fue, y Ana le cuenta.
+- 15:43:30 Matthew: «Bueno, Ana... ¿cómo te fue hoy?»
+- 15:44:30 Ana: «¡Oh, Sr. Cuthbert! Pasaron tantas cosas que no sé por dónde empezar.»
+- 15:45:30 Ana sale hacia La Cuesta del Huerto
+- 15:45:30 Ana: «Primero, el camino estaba lleno de rocío, y cada gota era como un diamante pequeñito…»
+- 15:45:30 (se corta: ahora Ana hace ir a cuidar › ir a)
 
 ## ir_a
 
@@ -360,7 +357,29 @@ Lo que pasó:
 - 15:44:30 Ana: «¡Oh, Sr. Cuthbert! Pasaron tantas cosas que no sé por dónde empezar.»
 - 15:45:30 Ana: «Primero, el camino estaba lleno de rocío, y cada gota era como un diamante pequeñito…»
 - 15:46:30 Matthew: «Bueno, bueno. Cuéntame.»
-- 15:47:30 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
+
+**Ana · ir_a_hablar_con(Ana, Matthew)**, día 206, 15:42:30–15:45:30 · no se cumplió (se cortó o falló)
+
+Debería verse:
+1. Ana va hasta donde está Matthew
+2. llega a su mismo lugar
+3. conversan
+
+Lo que pasó:
+- al empezar: Ana en Tejas Verdes (cuadrante 4,2); Matthew en el corral de Tejas Verdes (cuadrante 2,1)
+- 15:42:30 Ana sale hacia el corral de Tejas Verdes (cuadrante 2,1)
+- 15:42:30 Matthew se ve: de pie · mira: cerca · las manos libres · sin gesto
+- 15:42:52 Ana está en Tejas Verdes (cuadrante 3,2)
+- 15:43:26 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
+- 15:43:30 Ana: charlar
+- 15:43:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 15:43:30 Matthew se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 15:43:30 💬 como_te_fue: Matthew le pregunta a Ana cómo le fue, y Ana le cuenta.
+- 15:43:30 Matthew: «Bueno, Ana... ¿cómo te fue hoy?»
+- 15:44:30 Ana: «¡Oh, Sr. Cuthbert! Pasaron tantas cosas que no sé por dónde empezar.»
+- 15:45:30 Ana sale hacia La Cuesta del Huerto
+- 15:45:30 Ana: «Primero, el camino estaba lleno de rocío, y cada gota era como un diamante pequeñito…»
+- 15:45:30 (se corta: ahora Ana hace ir a cuidar › ir a)
 
 ## acompañar
 
@@ -396,7 +415,7 @@ Lo que pasó:
 - 08:09:30 Diana está en la escuela
 - 08:09:31 Ana deja de seguir a Diana
 
-**Ana · acompañar(Ana, Diana, (una condición), (una condición))**, día 202, 07:45:18–08:06:36 · se cumplió
+**Ana · acompañar(Ana, Diana, (una condición), (una condición))**, día 202, 07:47:54–08:09:06 · se cumplió
 
 Debería verse:
 1. Ana está en el mismo lugar que Diana
@@ -406,27 +425,22 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3); Diana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:45:18 Ana sale hacia la escuela
-- 07:45:18 Ana sigue a Diana
-- 07:45:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:45:18 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:46:10 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:46:12 Diana está en Tejas Verdes (cuadrante 3,2)
-- 07:46:48 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:46:54 Diana está en Tejas Verdes (cuadrante 4,2)
-- 07:47:26 Ana está en Tejas Verdes (cuadrante 5,2)
-- 07:47:30 Diana está en Tejas Verdes (cuadrante 5,2)
-- 07:48:20 Ana está en la huerta (cuadrante 6,1)
-- 07:48:24 Diana está en la huerta (cuadrante 6,1)
-- 07:48:58 Ana está en la huerta (cuadrante 6,0)
-- 07:49 Diana está en la huerta (cuadrante 6,0)
-- 08:06:29 Ana está en la escuela
-- 08:06:29 Ana: dejar de seguir
-- 08:06:29 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
-- 08:06:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 08:06:30 Diana está en la escuela
-- 08:06:30 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
-- 08:06:32 Ana deja de seguir a Diana
+- 07:47:54 Ana sale hacia la escuela
+- 07:47:54 Ana sigue a Diana
+- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:47:54 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:48:43 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:48:48 Diana está en Tejas Verdes (cuadrante 3,2)
+- 07:49:21 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:49:24 Diana está en Tejas Verdes (cuadrante 4,2)
+- 07:49:59 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:50 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:50:53 Ana está en la huerta (cuadrante 6,1)
+- 07:50:54 Diana está en la huerta (cuadrante 6,1)
+- 07:51:31 Ana está en la huerta (cuadrante 6,0)
+- 07:51:36 Diana está en la huerta (cuadrante 6,0)
+- 08:09:02 Ana está en la escuela
+- 08:09:06 Diana está en la escuela
 
 ## prestar
 
@@ -452,31 +466,9 @@ Lo que pasó:
 - 16:18:56 Ana se ve (al terminar): de pie · mira: Diana · en la mano: libro de cuentos · sin gesto
 - 16:19 🤲 lo que Diana le prestó a Ana: cuentos 0 → 1
 
-**Diana · prestar(Diana, Ana, un libro de cuentos, 1)**, día 204, 16:00:32–16:00:54 · se cumplió
-
-Debería verse:
-- dónde: donde están las dos
-- alrededor: Ana, de frente
-- dura: 20s en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 5 s): de pie · mira: Ana · en la mano: libro de cuentos · sin gesto
-- mientras (el resto): de pie · mira: Ana · en la mano: libro de cuentos · gesto: entregar
-- el gesto «entregar»: estira los brazos con lo que lleva y lo pone en las manos de la otra, que lo recibe (una vez, 3 s)
-
-Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 1, libro de cuentos 1, «Ivanhoe» 1, platos sucios 10; Ana en La Cuesta del Huerto
-- 16:00:32 Diana: prestar cuentos
-- 16:00:32 Diana se ve (al empezar): de pie · mira: Ana · en la mano: libro de cuentos · sin gesto
-- 16:00:32 Ana se ve (mientras): de pie · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: recibir
-- 16:00:36 🤝 Ana se suma: recibir con Diana
-- 16:00:37 Diana se ve (mientras): de pie · mira: Ana · en la mano: libro de cuentos · gesto: entregar
-- 16:00:52 libro de cuentos: con Diana 1 → 0
-- 16:00:52 libro de cuentos: con Ana 0 → 1
-- 16:00:52 Ana se ve (al terminar): de pie · mira: Diana · en la mano: libro de cuentos · sin gesto
-- 16:00:54 🤲 lo que Diana le prestó a Ana: cuentos 0 → 1
-
 ## devolver
 
-**Ana · devolver(Ana, Diana, un libro de cuentos, 1)**, día 203, 15:44:25–15:44:48 · se cumplió
+**Ana · devolver(Ana, Diana, un libro de cuentos, 1)**, día 204, 16:47:36–16:48 · se cumplió
 
 Debería verse:
 - dónde: donde están las dos
@@ -487,18 +479,16 @@ Debería verse:
 - el gesto «entregar»: estira los brazos con lo que lleva y lo pone en las manos de la otra, que lo recibe (una vez, 3 s)
 
 Lo que pasó:
-- al empezar: Ana en La Cuesta del Huerto; ahí hay: hogazas de pan 2, «Ivanhoe» 1, platos sucios 8; lleva: libro de cuentos 1; Diana en La Cuesta del Huerto
-- 15:44:25 Ana está en La Cuesta del Huerto
-- 15:44:25 Ana: devolver cuentos
-- 15:44:25 Ana se ve (al empezar): de pie · mira: Diana · en la mano: libro de cuentos · sin gesto
-- 15:44:25 Diana se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: recibir
-- 15:44:30 Ana se ve (mientras): de pie · mira: Diana · en la mano: libro de cuentos · gesto: entregar
-- 15:44:30 🤝 Diana se suma: recibir con Ana
-- 15:44:45 libro de cuentos: con Diana 0 → 1
-- 15:44:45 libro de cuentos: con Ana 1 → 0
-- 15:44:45 Diana se ve (al terminar): de pie · mira: Ana · en la mano: libro de cuentos · sin gesto
-- 15:44:48 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
-- 15:44:48 🤲 lo que Diana le prestó a Ana: cuentos 1 → 0
+- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 5, panes de mantequilla 3, Biblia 1, periódico de Charlottetown 1, huevos 10; lleva: libro de cuentos 1; Diana en la cocina de Tejas Verdes
+- 16:47:36 Ana: devolver cuentos
+- 16:47:36 Ana se ve (al empezar): de pie · mira: Diana · en la mano: libro de cuentos · sin gesto
+- 16:47:36 Diana se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: recibir
+- 16:47:36 🤝 Diana se suma: recibir con Ana
+- 16:47:41 Ana se ve (mientras): de pie · mira: Diana · en la mano: libro de cuentos · gesto: entregar
+- 16:47:56 libro de cuentos: con Diana 0 → 1
+- 16:47:56 libro de cuentos: con Ana 1 → 0
+- 16:47:56 Diana se ve (al terminar): de pie · mira: Ana · en la mano: libro de cuentos · sin gesto
+- 16:48 🤲 lo que Diana le prestó a Ana: cuentos 1 → 0
 
 ## recibir
 
@@ -524,7 +514,7 @@ Lo que pasó:
 - 16:19 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 16:19 🤲 lo que Diana le prestó a Ana: cuentos 0 → 1
 
-**Diana · recibir(Diana, Ana, un libro de cuentos, 1)**, día 203, 15:44:25–15:44:50 · se cumplió
+**Diana · recibir(Diana, Ana, un libro de cuentos, 1)**, día 204, 16:47:36–16:48:06 · se cumplió
 
 Debería verse:
 - dónde: donde están las dos
@@ -535,23 +525,25 @@ Debería verse:
 - el gesto «recibir»: estira las manos abiertas, toma lo que le pasan y lo acerca al cuerpo (una vez, 3 s)
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 2, «Ivanhoe» 1, platos sucios 8; Ana en La Cuesta del Huerto
-- 15:44:25 Diana: recibir
-- 15:44:25 Diana se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: recibir
-- 15:44:30 Ana se ve (mientras): de pie · mira: Diana · en la mano: libro de cuentos · gesto: entregar
-- 15:44:30 🤝 Diana se suma: recibir con Ana
-- 15:44:45 libro de cuentos: con Diana 0 → 1
-- 15:44:45 libro de cuentos: con Ana 1 → 0
-- 15:44:45 Diana se ve (al terminar): de pie · mira: Ana · en la mano: libro de cuentos · sin gesto
-- 15:44:48 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 15:44:48 🤲 lo que Diana le prestó a Ana: cuentos 1 → 0
+- al empezar: Diana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 5, panes de mantequilla 3, Biblia 1, periódico de Charlottetown 1, huevos 10; Ana en la cocina de Tejas Verdes
+- 16:47:36 Diana: recibir
+- 16:47:36 Diana se ve (mientras): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: recibir
+- 16:47:36 Ana se ve (al empezar): de pie · mira: Diana · en la mano: libro de cuentos · sin gesto
+- 16:47:36 🤝 Diana se suma: recibir con Ana
+- 16:47:41 Ana se ve (mientras): de pie · mira: Diana · en la mano: libro de cuentos · gesto: entregar
+- 16:47:56 libro de cuentos: con Diana 0 → 1
+- 16:47:56 libro de cuentos: con Ana 1 → 0
+- 16:47:56 Diana se ve (al terminar): de pie · mira: Ana · en la mano: libro de cuentos · sin gesto
+- 16:48 Ana se ve: sentada · mira: mesa · las manos libres · sin gesto
+- 16:48 🤲 lo que Diana le prestó a Ana: cuentos 1 → 0
+- 16:48:06 Diana sale hacia La Cuesta del Huerto
 
 ## guardar_cama
 
-**Ana · guardar_cama(Ana, la pieza de Ana, arriba)**, día 205, 07:29:36–08:30:55 · se cumplió
+**Diana · guardar_cama(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 206, 07:29:59–07:59:59 · se cumplió
 
 Debería verse:
-- dónde: en la pieza de Ana, arriba, en la cama
+- dónde: en La Cuesta del Huerto, la casa de los Barry, en la cama
 - alrededor: la pieza en penumbra; en el velador, una taza
 - dura: 1 h en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
@@ -560,20 +552,15 @@ Debería verse:
 - el gesto «toser»: se lleva la mano a la boca y tose, encogida bajo la frazada (se repite, una vuelta cada 6 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 4, leños 6, panes de mantequilla 1, prendas de ropa sucia 3, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 12, platos sucios 2
-- 07:29:36 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
-- 07:29:36 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:30:01 Ana está en la escalera
-- 07:30:29 Ana está en el pasillo de arriba
-- 07:30:55 Ana está en la pieza de Ana, arriba en Tejas Verdes
-- 07:30:55 Ana: guardar cama, junto a cama
-- 07:30:55 Ana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
-- 07:31:05 Ana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: libro de cuentos 1, «Ivanhoe» 1, platos sucios 13
+- 07:29:59 Diana: guardar cama, junto a cama
+- 07:29:59 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 07:30:09 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
 
-**Ana · guardar_cama(Ana, la pieza de Ana, arriba)**, día 205, 08:30:55–09:30:55 · se cumplió
+**Diana · guardar_cama(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 206, 07:59:59–08:59:59 · se cumplió
 
 Debería verse:
-- dónde: en la pieza de Ana, arriba, en la cama
+- dónde: en La Cuesta del Huerto, la casa de los Barry, en la cama
 - alrededor: la pieza en penumbra; en el velador, una taza
 - dura: 1 h en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
@@ -582,15 +569,16 @@ Debería verse:
 - el gesto «toser»: se lleva la mano a la boca y tose, encogida bajo la frazada (se repite, una vuelta cada 6 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1
-- 08:30:55 Ana: guardar cama, junto a cama
-- 08:30:55 Ana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
-- 08:31:05 Ana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: libro de cuentos 1, «Ivanhoe» 1, platos sucios 14
+- 07:59:59 Diana: guardar cama, junto a cama
+- 07:59:59 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 08:00:09 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- 08:08:42 📰 Ana se entera: Diana está resfriada, en cama
 
-**Ana · guardar_cama(Ana, la pieza de Ana, arriba)**, día 205, 17:30:55–18:01 · no se cumplió (se cortó o falló)
+**Diana · guardar_cama(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 206, 06:34:59–07:04:59 · no se cumplió (se cortó o falló)
 
 Debería verse:
-- dónde: en la pieza de Ana, arriba, en la cama
+- dónde: en La Cuesta del Huerto, la casa de los Barry, en la cama
 - alrededor: la pieza en penumbra; en el velador, una taza
 - dura: 1 h en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
@@ -599,58 +587,37 @@ Debería verse:
 - el gesto «toser»: se lleva la mano a la boca y tose, encogida bajo la frazada (se repite, una vuelta cada 6 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1
-- 17:30:55 Ana: guardar cama, junto a cama
-- 17:30:55 Ana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
-- 17:31:05 Ana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
-- 18:01 Ana sale hacia la cocina de Tejas Verdes
-- 18:01 (se corta: ahora Ana hace cenar › ir a)
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: libro de cuentos 1, «Ivanhoe» 1, platos sucios 13
+- 06:34:59 Diana: guardar cama, junto a cama
+- 06:34:59 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 06:35:09 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- 07:05 (se corta: ahora Diana hace desayunar)
 
 ## cuidar
 
-**Marilla · cuidar(Marilla, Ana)**, día 205, 07:36:35–07:46:36 · se cumplió
+**Ana · cuidar(Ana, Diana)**, día 206, 15:57:58–16:08 · se cumplió
 
 Debería verse:
-- dónde: donde está Ana, junto a la cama
-- alrededor: Ana, acostada y tapada
+- dónde: donde está Diana, junto a la cama
+- alrededor: Diana, acostada y tapada
 - dura: 10 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 5 s): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
-- mientras (el resto): sentada · mira: Ana · en la mano: taza · gesto: dar_el_te
-- al terminar (los últimos 5 s): de pie · mira: Ana · las manos libres · sin gesto
+- al empezar (los primeros 5 s): de pie · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
+- mientras (el resto): sentada · mira: Diana · en la mano: taza · gesto: dar_el_te
+- al terminar (los últimos 5 s): de pie · mira: Diana · las manos libres · sin gesto
 - el gesto «tocar_la_frente»: se inclina sobre la cama, le pone la palma en la frente y le arregla la frazada (una vez, 5 s)
 - el gesto «dar_el_te»: le acerca una taza humeante, la ayuda a sentarse y espera a que tome (se repite, una vuelta cada 6 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Marilla en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Ana en la pieza de Ana, arriba en Tejas Verdes
-- 07:36:35 Marilla está en la pieza de Ana, arriba en Tejas Verdes
-- 07:36:35 Marilla: cuidar
-- 07:36:35 Marilla se ve (al empezar): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
-- 07:36:36 Ana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
-- 07:36:40 Marilla se ve (mientras): sentada · mira: Ana · en la mano: taza · gesto: dar_el_te
-- 07:46:30 Marilla se ve (al terminar): de pie · mira: Ana · las manos libres · sin gesto
-- 07:46:36 Marilla sale hacia la cocina de Tejas Verdes
-
-**Marilla · cuidar(Marilla, Ana)**, día 205, 10:50:45–11:00:48 · se cumplió
-
-Debería verse:
-- dónde: donde está Ana, junto a la cama
-- alrededor: Ana, acostada y tapada
-- dura: 10 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 5 s): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
-- mientras (el resto): sentada · mira: Ana · en la mano: taza · gesto: dar_el_te
-- al terminar (los últimos 5 s): de pie · mira: Ana · las manos libres · sin gesto
-- el gesto «tocar_la_frente»: se inclina sobre la cama, le pone la palma en la frente y le arregla la frazada (una vez, 5 s)
-- el gesto «dar_el_te»: le acerca una taza humeante, la ayuda a sentarse y espera a que tome (se repite, una vuelta cada 6 s, todo el cuadro)
-
-Lo que pasó:
-- al empezar: Marilla en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Ana en la pieza de Ana, arriba en Tejas Verdes
-- 10:50:45 Marilla está en la pieza de Ana, arriba en Tejas Verdes
-- 10:50:45 Marilla: cuidar
-- 10:50:45 Marilla se ve (al empezar): de pie · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
-- 10:50:48 Ana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
-- 10:50:50 Marilla se ve (mientras): sentada · mira: Ana · en la mano: taza · gesto: dar_el_te
-- 11:00:40 Marilla se ve (al terminar): de pie · mira: Ana · las manos libres · sin gesto
-- 11:00:48 Marilla sale hacia la cocina de Tejas Verdes
+- al empezar: Ana en La Cuesta del Huerto; ahí hay: libro de cuentos 1, «Ivanhoe» 1, platos sucios 14; Diana en La Cuesta del Huerto
+- 15:57:58 Ana está en La Cuesta del Huerto
+- 15:57:58 Ana: cuidar
+- 15:57:58 Ana se ve (al empezar): de pie · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: tocar_la_frente
+- 15:58 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- 15:58:03 Ana se ve (mientras): sentada · mira: Diana · en la mano: taza · gesto: dar_el_te
+- 15:59:59 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 16:00:09 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- 16:07:53 Ana se ve (al terminar): de pie · mira: Diana · las manos libres · sin gesto
+- 16:08 Ana sale hacia la cocina de Tejas Verdes
 
 ## dormir
 
@@ -696,10 +663,10 @@ Lo que pasó:
 
 Debería verse:
 - dónde: en La Cuesta del Huerto, la casa de los Barry, sentada a la mesa
-- alrededor: en la mesa, un plato, una taza y el pan
+- alrededor: en la mesa, un plato de avena, una taza y el pan
 - dura: 25 min en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
-- mientras (el resto): sentada · mira: mesa · en la mano: taza · gesto: comer
+- mientras (el resto): sentada · mira: mesa · en la mano: cuchara · gesto: comer
 - al terminar (los últimos 10 s): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - las cosas, justo al terminar: +1 platos sucios en La Cuesta del Huerto, la casa de los Barry
 - el gesto «sentarse»: corre la silla, se sienta y la acerca a la mesa (una vez, 3 s)
@@ -710,7 +677,7 @@ Lo que pasó:
 - al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 6, panes de mantequilla 3, libro de cuentos 1, «Ivanhoe» 1
 - 07:00 Diana: desayunar, junto a mesa
 - 07:00 Diana se ve (al empezar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
-- 07:00:10 Diana se ve (mientras): sentada · mira: mesa · en la mano: taza · gesto: comer
+- 07:00:10 Diana se ve (mientras): sentada · mira: mesa · en la mano: cuchara · gesto: comer
 - 07:24:50 Diana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - 07:25 hogazas de pan: en La Cuesta del Huerto, la casa de los Barry 6 → 5
 - 07:25 panes de mantequilla: en La Cuesta del Huerto, la casa de los Barry 3 → 2
@@ -721,10 +688,10 @@ Lo que pasó:
 
 Debería verse:
 - dónde: en la cocina de Tejas Verdes, sentada a la mesa
-- alrededor: en la mesa, un plato, una taza y el pan
+- alrededor: en la mesa, un plato de avena, una taza y el pan
 - dura: 25 min en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
-- mientras (el resto): sentada · mira: mesa · en la mano: taza · gesto: comer
+- mientras (el resto): sentada · mira: mesa · en la mano: cuchara · gesto: comer
 - al terminar (los últimos 10 s): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - las cosas, justo al terminar: +1 platos sucios en la cocina de Tejas Verdes
 - el gesto «sentarse»: corre la silla, se sienta y la acerca a la mesa (una vez, 3 s)
@@ -741,7 +708,7 @@ Lo que pasó:
 - 07:01:19 Ana: desayunar, junto a mesa
 - 07:01:19 Ana se ve (al empezar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
 - 07:01:24 💬 buenos_dias: Marilla le da los buenos días a Ana, a su manera.
-- 07:01:29 Ana se ve (mientras): sentada · mira: mesa · en la mano: taza · gesto: comer
+- 07:01:29 Ana se ve (mientras): sentada · mira: mesa · en la mano: cuchara · gesto: comer
 - 07:26:09 Ana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - 07:26:19 hogazas de pan: en la cocina de Tejas Verdes 3 → 2
 - 07:26:19 panes de mantequilla: en la cocina de Tejas Verdes 2 → 1
@@ -825,6 +792,7 @@ Lo que pasó:
 - 18:04:01 Diana: cenar, junto a mesa
 - 18:04:01 Diana se ve (al empezar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
 - 18:04:11 Diana se ve (mientras): sentada · mira: mesa · en la mano: cuchara · gesto: comer
+- 18:05:06 Diana: «¡Sí! Pero tú hablas con ella. A mí me da miedo.»
 - 18:33:51 Diana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - 18:34:01 platos sucios: en La Cuesta del Huerto, la casa de los Barry 1 → 2
 
@@ -942,7 +910,7 @@ Debería verse:
 - el gesto «secarse_las_manos»: se seca las manos en el delantal (una vez, 2 s)
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: leños 3, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, huevos 6, platos sucios 3
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: leños 3, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1, huevos 6, platos sucios 3
 - 07:44:02 Marilla: lavar platos, junto a fregadero
 - 07:44:02 Marilla se ve (al empezar): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: arremangarse
 - 07:44:12 Marilla se ve (mientras): de pie · mira: fregadero · en la mano: plato · gesto: fregar
@@ -970,28 +938,6 @@ Lo que pasó:
 - 12:35:28 platos sucios: en la cocina de Tejas Verdes 1 → 2
 - 12:53:52 Marilla se ve (al terminar): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: secarse_las_manos
 - 12:54:02 platos sucios: en la cocina de Tejas Verdes 2 → 0
-
-**Marilla · lavar_platos(Marilla)**, día 205, 07:29:30–07:34:30 · no se cumplió (se cortó o falló)
-
-Debería verse:
-- dónde: en la cocina, de pie junto al fregadero
-- alrededor: los platos sucios apilados junto al fregadero; al lado, el escurridor
-- dura: 20 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 10 s): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: arremangarse
-- mientras (el resto): de pie · mira: fregadero · en la mano: plato · gesto: fregar
-- al terminar (los últimos 10 s): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: secarse_las_manos
-- el gesto «arremangarse»: se sube las mangas, primero una y después la otra (una vez, 3 s)
-- el gesto «fregar»: toma un plato de la pila, lo restriega en el agua y lo deja en el escurridor (se repite, una vuelta cada 6 s, todo el cuadro)
-- el gesto «secarse_las_manos»: se seca las manos en el delantal (una vez, 2 s)
-
-Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 6, panes de mantequilla 3, prendas de ropa sucia 3, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 12
-- 07:29:30 Marilla: lavar platos, junto a fregadero
-- 07:29:30 Marilla se ve (al empezar): de pie · mira: fregadero · nada en la mano (las manos, en el gesto) · gesto: arremangarse
-- 07:29:36 platos sucios: en la cocina de Tejas Verdes 2 → 3
-- 07:29:40 Marilla se ve (mientras): de pie · mira: fregadero · en la mano: plato · gesto: fregar
-- 07:34:30 Marilla sale hacia la pieza de Ana, arriba en Tejas Verdes
-- 07:34:30 (se corta: ahora Marilla hace ir a cuidar › ir a)
 
 ## ordeñar
 
@@ -1054,7 +1000,7 @@ Lo que pasó:
 
 ## partir_lena
 
-**Matthew · partir_lena(Matthew)**, día 201, 07:31:48–07:49:54 · se cumplió
+**Matthew · partir_lena(Matthew)**, día 201, 07:49:12–08:05:48 · se cumplió
 
 Debería verse:
 - dónde: en el granero, junto al tronco de partir
@@ -1069,22 +1015,19 @@ Debería verse:
 - el gesto «apilar»: deja el hacha apoyada, junta los trozos partidos en los brazos y los apila contra la pared (una vez, 5 s)
 
 Lo que pasó:
-- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 4, leños 6, prendas de ropa sucia 9, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 2, platos sucios 2
-- 07:31:48 Matthew sale hacia el granero (cuadrante 0,1)
-- 07:31:48 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:32:02 Matthew está en Tejas Verdes (cuadrante 4,2)
-- 07:32:40 Matthew está en Tejas Verdes (cuadrante 3,2)
-- 07:33:18 Matthew está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
-- 07:33:56 Matthew está en el gallinero (cuadrante 1,2)
-- 07:34:50 Matthew está en el granero (cuadrante 0,1)
-- 07:34:50 Matthew: partir lena, junto a tronco
-- 07:34:50 Matthew se ve (al empezar): de pie · mira: tronco · en la mano: hacha · gesto: poner_un_tronco
-- 07:35 Matthew se ve (mientras): de pie · mira: tronco · en la mano: hacha · gesto: hachazo
-- 07:49:30 Matthew se ve (al terminar): de pie · mira: tronco · nada en la mano (las manos, en el gesto) · gesto: apilar
-- 07:49:50 leños: en el granero 2 → 7
-- 07:49:54 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
+- al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,0); ahí hay: tablas sueltas en la cerca 2
+- 07:49:12 Matthew sale hacia el granero (cuadrante 0,1)
+- 07:49:12 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:49:50 Matthew está en el gallinero (cuadrante 1,0)
+- 07:50:43 Matthew está en el granero (cuadrante 0,1)
+- 07:50:43 Matthew: partir lena, junto a tronco
+- 07:50:43 Matthew se ve (al empezar): de pie · mira: tronco · en la mano: hacha · gesto: poner_un_tronco
+- 07:50:53 Matthew se ve (mientras): de pie · mira: tronco · en la mano: hacha · gesto: hachazo
+- 08:05:23 Matthew se ve (al terminar): de pie · mira: tronco · nada en la mano (las manos, en el gesto) · gesto: apilar
+- 08:05:43 leños: en el granero 2 → 7
+- 08:05:48 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 
-**Matthew · partir_lena(Matthew)**, día 202, 07:32:18–07:40:24 · se cumplió
+**Matthew · partir_lena(Matthew)**, día 202, 07:49–08:20:12 · se cumplió
 
 Debería verse:
 - dónde: en el granero, junto al tronco de partir
@@ -1099,20 +1042,17 @@ Debería verse:
 - el gesto «apilar»: deja el hacha apoyada, junta los trozos partidos en los brazos y los apila contra la pared (una vez, 5 s)
 
 Lo que pasó:
-- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 1, leños 4, prendas de ropa sucia 12, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 6, platos sucios 2
-- 07:32:18 Matthew sale hacia el granero (cuadrante 0,1)
-- 07:32:18 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:32:34 Matthew está en Tejas Verdes (cuadrante 4,2)
-- 07:33:12 Matthew está en Tejas Verdes (cuadrante 3,2)
-- 07:33:50 Matthew está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
-- 07:34:27 Matthew está en el gallinero (cuadrante 1,2)
-- 07:35:21 Matthew está en el granero (cuadrante 0,1)
-- 07:35:21 Matthew: partir lena, junto a tronco
-- 07:35:21 Matthew se ve (al empezar): de pie · mira: tronco · en la mano: hacha · gesto: poner_un_tronco
-- 07:35:31 Matthew se ve (mientras): de pie · mira: tronco · en la mano: hacha · gesto: hachazo
-- 07:40:01 Matthew se ve (al terminar): de pie · mira: tronco · nada en la mano (las manos, en el gesto) · gesto: apilar
-- 07:40:21 leños: en el granero 3 → 8
-- 07:40:24 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
+- al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: tablas sueltas en la cerca 3
+- 07:49 Matthew sale hacia el granero (cuadrante 0,1)
+- 07:49 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:49:33 Matthew está en el gallinero (cuadrante 1,1)
+- 07:50:11 Matthew está en el granero (cuadrante 0,1)
+- 07:50:11 Matthew: partir lena, junto a tronco
+- 07:50:11 Matthew se ve (al empezar): de pie · mira: tronco · en la mano: hacha · gesto: poner_un_tronco
+- 07:50:21 Matthew se ve (mientras): de pie · mira: tronco · en la mano: hacha · gesto: hachazo
+- 08:19:51 Matthew se ve (al terminar): de pie · mira: tronco · nada en la mano (las manos, en el gesto) · gesto: apilar
+- 08:20:11 leños: en el granero 3 → 8
+- 08:20:12 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
 
 **Matthew · partir_lena(Matthew)**, día 201, 06:45:36–07:03:42 · no se cumplió (se cortó o falló)
 
@@ -1129,7 +1069,7 @@ Debería verse:
 - el gesto «apilar»: deja el hacha apoyada, junta los trozos partidos en los brazos y los apila contra la pared (una vez, 5 s)
 
 Lo que pasó:
-- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 2, prendas de ropa sucia 9, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 2; lleva: leños 4
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 2, prendas de ropa sucia 9, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1, baldes de leche 4, huevos 2; lleva: leños 4
 - 06:45:36 Matthew sale hacia el granero (cuadrante 0,1)
 - 06:45:36 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 06:45:50 Matthew está en Tejas Verdes (cuadrante 4,2)
@@ -1145,7 +1085,7 @@ Lo que pasó:
 
 ## arreglar_cerca
 
-**Matthew · arreglar_cerca(Matthew)**, día 202, 07:56:53–08:36:54 · se cumplió
+**Matthew · arreglar_cerca(Matthew)**, día 202, 07:31:30–07:49 · se cumplió
 
 Debería verse:
 - dónde: en el corral, junto a la cerca
@@ -1159,41 +1099,20 @@ Debería verse:
 - el gesto «empujar_la_tabla»: empuja la tabla arreglada para ver que no se mueve, y se endereza (una vez, 2 s)
 
 Lo que pasó:
-- al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: tablas sueltas en la cerca 3
-- 07:56:53 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
-- 07:56:53 Matthew: arreglar cerca, junto a cerca
-- 07:56:53 Matthew se ve (al empezar): de pie · mira: cerca · en la mano: martillo · gesto: revisar_tablas
-- 07:57:08 Matthew se ve (mientras): agachada · mira: cerca · en la mano: martillo · gesto: clavar
-- 08:36:43 Matthew se ve (al terminar): de pie · mira: cerca · nada en la mano (las manos, en el gesto) · gesto: empujar_la_tabla
-- 08:36:53 tablas sueltas en la cerca: en el corral de Tejas Verdes 3 → 0
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 1, leños 5, prendas de ropa sucia 12, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1, baldes de leche 4, huevos 4, platos sucios 2
+- 07:31:30 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
+- 07:31:30 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:31:46 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 07:32:24 Matthew está en Tejas Verdes (cuadrante 3,2)
+- 07:33:18 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
+- 07:33:56 Matthew: arreglar cerca, junto a cerca
+- 07:33:56 Matthew se ve (al empezar): de pie · mira: cerca · en la mano: martillo · gesto: revisar_tablas
+- 07:34:11 Matthew se ve (mientras): agachada · mira: cerca · en la mano: martillo · gesto: clavar
+- 07:48:46 Matthew se ve (al terminar): de pie · mira: cerca · nada en la mano (las manos, en el gesto) · gesto: empujar_la_tabla
+- 07:48:56 tablas sueltas en la cerca: en el corral de Tejas Verdes 3 → 0
+- 07:49 Matthew sale hacia el granero (cuadrante 0,1)
 
-**Matthew · arreglar_cerca(Matthew)**, día 205, 07:29:30–07:57 · se cumplió
-
-Debería verse:
-- dónde: en el corral, junto a la cerca
-- alrededor: unas tablas sueltas, colgando de la cerca
-- dura: 40 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 15 s): de pie · mira: cerca · en la mano: martillo · gesto: revisar_tablas
-- mientras (el resto): agachada · mira: cerca · en la mano: martillo · gesto: clavar
-- al terminar (los últimos 10 s): de pie · mira: cerca · nada en la mano (las manos, en el gesto) · gesto: empujar_la_tabla
-- el gesto «revisar_tablas»: empuja con una mano las tablas de la cerca, una por una, buscando las sueltas (una vez, 3 s)
-- el gesto «clavar»: sujeta la tabla con una mano y le da martillazos al clavo con la otra (se repite, una vuelta cada 2 s, todo el cuadro)
-- el gesto «empujar_la_tabla»: empuja la tabla arreglada para ver que no se mueve, y se endereza (una vez, 2 s)
-
-Lo que pasó:
-- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 6, panes de mantequilla 3, prendas de ropa sucia 3, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 12
-- 07:29:30 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
-- 07:29:30 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:29:46 Matthew está en Tejas Verdes (cuadrante 4,2)
-- 07:30:24 Matthew está en Tejas Verdes (cuadrante 3,2)
-- 07:31:18 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
-- 07:31:56 Matthew: arreglar cerca, junto a cerca
-- 07:31:56 Matthew se ve (al empezar): de pie · mira: cerca · en la mano: martillo · gesto: revisar_tablas
-- 07:32:11 Matthew se ve (mientras): agachada · mira: cerca · en la mano: martillo · gesto: clavar
-- 07:56:46 Matthew se ve (al terminar): de pie · mira: cerca · nada en la mano (las manos, en el gesto) · gesto: empujar_la_tabla
-- 07:56:56 tablas sueltas en la cerca: en el corral de Tejas Verdes 3 → 0
-
-**Matthew · arreglar_cerca(Matthew)**, día 205, 06:45:12–07:02:42 · no se cumplió (se cortó o falló)
+**Matthew · arreglar_cerca(Matthew)**, día 205, 07:28–07:55:30 · se cumplió
 
 Debería verse:
 - dónde: en el corral, junto a la cerca
@@ -1207,17 +1126,43 @@ Debería verse:
 - el gesto «empujar_la_tabla»: empuja la tabla arreglada para ver que no se mueve, y se endereza (una vez, 2 s)
 
 Lo que pasó:
-- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 2, panes de mantequilla 3, prendas de ropa sucia 3, Biblia 1, periódico de Charlottetown 1, baldes de leche 4, huevos 12; lleva: leños 4
-- 06:45:12 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
-- 06:45:12 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 06:45:27 Matthew está en Tejas Verdes (cuadrante 4,2)
-- 06:46:05 Matthew está en Tejas Verdes (cuadrante 3,2)
-- 06:46:59 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
-- 06:47:37 Matthew: arreglar cerca, junto a cerca
-- 06:47:37 Matthew se ve (al empezar): de pie · mira: cerca · en la mano: martillo · gesto: revisar_tablas
-- 06:47:52 Matthew se ve (mientras): agachada · mira: cerca · en la mano: martillo · gesto: clavar
-- 07:02:42 Matthew sale hacia la cocina de Tejas Verdes
-- 07:02:42 (se corta: ahora Matthew hace desayunar › ir a)
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 4, leños 6, panes de mantequilla 1, prendas de ropa sucia 3, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1, baldes de leche 2, huevos 8, platos sucios 2
+- 07:28 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
+- 07:28 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:28:18 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 07:28:56 Matthew está en Tejas Verdes (cuadrante 3,2)
+- 07:29:50 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
+- 07:30:27 Matthew: arreglar cerca, junto a cerca
+- 07:30:27 Matthew se ve (al empezar): de pie · mira: cerca · en la mano: martillo · gesto: revisar_tablas
+- 07:30:42 Matthew se ve (mientras): agachada · mira: cerca · en la mano: martillo · gesto: clavar
+- 07:55:17 Matthew se ve (al terminar): de pie · mira: cerca · nada en la mano (las manos, en el gesto) · gesto: empujar_la_tabla
+- 07:55:27 tablas sueltas en la cerca: en el corral de Tejas Verdes 3 → 0
+
+**Matthew · arreglar_cerca(Matthew)**, día 202, 06:37:12–07:04:42 · no se cumplió (se cortó o falló)
+
+Debería verse:
+- dónde: en el corral, junto a la cerca
+- alrededor: unas tablas sueltas, colgando de la cerca
+- dura: 40 min en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 15 s): de pie · mira: cerca · en la mano: martillo · gesto: revisar_tablas
+- mientras (el resto): agachada · mira: cerca · en la mano: martillo · gesto: clavar
+- al terminar (los últimos 10 s): de pie · mira: cerca · nada en la mano (las manos, en el gesto) · gesto: empujar_la_tabla
+- el gesto «revisar_tablas»: empuja con una mano las tablas de la cerca, una por una, buscando las sueltas (una vez, 3 s)
+- el gesto «clavar»: sujeta la tabla con una mano y le da martillazos al clavo con la otra (se repite, una vuelta cada 2 s, todo el cuadro)
+- el gesto «empujar_la_tabla»: empuja la tabla arreglada para ver que no se mueve, y se endereza (una vez, 2 s)
+
+Lo que pasó:
+- al empezar: Matthew en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 6, panes de mantequilla 2, prendas de ropa sucia 12, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1, baldes de leche 2, huevos 4; lleva: baldes de leche 2
+- 06:37:12 Matthew sale hacia el corral de Tejas Verdes (cuadrante 2,0)
+- 06:37:12 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 06:37:27 Matthew está en Tejas Verdes (cuadrante 4,2)
+- 06:38:05 Matthew está en Tejas Verdes (cuadrante 3,2)
+- 06:38:59 Matthew está en el corral de Tejas Verdes (cuadrante 2,1)
+- 06:39:37 Matthew: arreglar cerca, junto a cerca
+- 06:39:37 Matthew se ve (al empezar): de pie · mira: cerca · en la mano: martillo · gesto: revisar_tablas
+- 06:39:52 Matthew se ve (mientras): agachada · mira: cerca · en la mano: martillo · gesto: clavar
+- 07:04:42 Matthew sale hacia la cocina de Tejas Verdes
+- 07:04:42 (se corta: ahora Matthew hace desayunar › ir a)
 
 ## leer
 
@@ -1284,7 +1229,60 @@ Lo que pasó:
 
 ## patinar
 
-**Ana · patinar(Ana)**, día 203, 13:11:06–14:02:48 · se cumplió
+**Ana · patinar(Ana)**, día 202, 17:06:18–17:56:36 · se cumplió
+
+Debería verse:
+- dónde: en el estanque helado, sobre el hielo
+- alrededor: el estanque blanco, la orilla nevada y los abetos
+- dura: 40 min en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 30 s): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
+- mientras (el resto): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
+- el gesto «atarse_los_patines»: sentada en un tronco de la orilla, se ata los patines a las botas, apretando las correas (una vez, 6 s)
+- el gesto «patinar»: se desliza sobre el hielo, un pie y después el otro, los brazos abiertos; a veces da una vuelta (se repite, una vuelta cada 6 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 6, panes de mantequilla 2, prendas de ropa sucia 12, Biblia 1, periódico de Charlottetown 1, huevos 6
+- 17:06:18 Ana sale hacia el lago
+- 17:06:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 17:06:27 Ana está en Tejas Verdes (cuadrante 4,2)
+- 17:06:51 Ana está en Tejas Verdes (cuadrante 5,2)
+- 17:07:15 Ana está en la huerta (cuadrante 6,2)
+- 17:07:39 Ana está en la huerta (cuadrante 7,2)
+- 17:16:32 Ana está en el lago
+- 17:16:32 Ana: patinar
+- 17:16:32 Ana se ve (al empezar): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
+- 17:17:02 Ana se ve (mientras): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
+- 17:56:36 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
+
+**Ana · patinar(Ana)**, día 203, 16:38:18–17:29:54 · se cumplió
+
+Debería verse:
+- dónde: en el estanque helado, sobre el hielo
+- alrededor: el estanque blanco, la orilla nevada y los abetos
+- dura: 40 min en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 30 s): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
+- mientras (el resto): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
+- el gesto «atarse_los_patines»: sentada en un tronco de la orilla, se ata los patines a las botas, apretando las correas (una vez, 6 s)
+- el gesto «patinar»: se desliza sobre el hielo, un pie y después el otro, los brazos abiertos; a veces da una vuelta (se repite, una vuelta cada 6 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1; lleva: libro de cuentos 1
+- 16:38:18 Ana sale hacia el lago
+- 16:38:18 Ana se ve: caminando · mira: adelante · en la mano: libro de cuentos · sin gesto
+- 16:38:43 Ana está en el pasillo de arriba
+- 16:39:11 Ana está en la escalera
+- 16:39:36 Ana está en la cocina de Tejas Verdes
+- 16:39:48 Ana está en Tejas Verdes (cuadrante 4,2)
+- 16:40:12 Ana está en Tejas Verdes (cuadrante 5,2)
+- 16:40:36 Ana está en la huerta (cuadrante 6,2)
+- 16:41 Ana está en la huerta (cuadrante 7,2)
+- 16:49:53 Ana está en el lago
+- 16:49:53 Ana: patinar
+- 16:49:53 Ana se ve (al empezar): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
+- 16:50:23 Ana se ve (mientras): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
+- 17:29:54 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
+
+**Ana · patinar(Ana)**, día 201, 17:30–17:56:36 · no se cumplió (se cortó o falló)
 
 Debería verse:
 - dónde: en el estanque helado, sobre el hielo
@@ -1297,71 +1295,25 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1
-- 13:11:06 Ana sale hacia el lago
-- 13:11:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 13:11:32 Ana está en el pasillo de arriba
-- 13:12 Ana está en la escalera
-- 13:12:25 Ana está en la cocina de Tejas Verdes
-- 13:12:37 Ana está en Tejas Verdes (cuadrante 4,2)
-- 13:13:01 Ana está en Tejas Verdes (cuadrante 5,2)
-- 13:13:25 Ana está en la huerta (cuadrante 6,2)
-- 13:13:49 Ana está en la huerta (cuadrante 7,2)
-- 13:22:42 Ana está en el lago
-- 13:22:42 Ana: patinar
-- 13:22:42 Ana se ve (al empezar): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
-- 13:23:12 Ana se ve (mientras): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
-- 14:02:48 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
-
-**Diana · patinar(Diana)**, día 203, 13:10:48–14:08:30 · se cumplió
-
-Debería verse:
-- dónde: en el estanque helado, sobre el hielo
-- alrededor: el estanque blanco, la orilla nevada y los abetos
-- dura: 40 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 30 s): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
-- mientras (el resto): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
-- el gesto «atarse_los_patines»: sentada en un tronco de la orilla, se ata los patines a las botas, apretando las correas (una vez, 6 s)
-- el gesto «patinar»: se desliza sobre el hielo, un pie y después el otro, los brazos abiertos; a veces da una vuelta (se repite, una vuelta cada 6 s, todo el cuadro)
-
-Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 2, «Ivanhoe» 1, platos sucios 7
-- 13:10:48 Diana sale hacia el lago
-- 13:10:48 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 13:28:28 Diana está en el lago
-- 13:28:28 Diana: patinar
-- 13:28:28 Diana se ve (al empezar): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
-- 13:28:58 Diana se ve (mientras): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
-- 14:08:30 Diana sale hacia La Cuesta del Huerto
-
-**Ana · patinar(Ana)**, día 201, 17:20:54–18:01:12 · no se cumplió (se cortó o falló)
-
-Debería verse:
-- dónde: en el estanque helado, sobre el hielo
-- alrededor: el estanque blanco, la orilla nevada y los abetos
-- dura: 40 min en total (si lo retoma, lo que le faltaba)
-- al empezar (los primeros 30 s): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
-- mientras (el resto): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
-- el gesto «atarse_los_patines»: sentada en un tronco de la orilla, se ata los patines a las botas, apretando las correas (una vez, 6 s)
-- el gesto «patinar»: se desliza sobre el hielo, un pie y después el otro, los brazos abiertos; a veces da una vuelta (se repite, una vuelta cada 6 s, todo el cuadro)
-
-Lo que pasó:
-- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 2, panes de mantequilla 2, prendas de ropa sucia 9, Biblia 1, periódico de Charlottetown 1; lleva: leños 4
-- 17:20:54 Ana sale hacia el lago
-- 17:20:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 17:21:01 Ana está en Tejas Verdes (cuadrante 4,2)
-- 17:21:25 Ana está en Tejas Verdes (cuadrante 5,2)
-- 17:21:49 Ana está en la huerta (cuadrante 6,2)
-- 17:22:13 Ana está en la huerta (cuadrante 7,2)
-- 17:31:07 Ana está en el lago
-- 17:31:07 Ana: patinar
-- 17:31:07 Ana se ve (al empezar): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
-- 17:31:37 Ana se ve (mientras): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
-- 18:01:12 Ana sale hacia la cocina de Tejas Verdes
-- 18:01:12 (se corta: ahora Ana hace cenar › ir a)
+- 17:30 Ana sale hacia el lago
+- 17:30 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 17:30:22 Ana está en el pasillo de arriba
+- 17:30:50 Ana está en la escalera
+- 17:31:15 Ana está en la cocina de Tejas Verdes
+- 17:31:27 Ana está en Tejas Verdes (cuadrante 4,2)
+- 17:31:51 Ana está en Tejas Verdes (cuadrante 5,2)
+- 17:32:15 Ana está en la huerta (cuadrante 6,2)
+- 17:32:39 Ana está en la huerta (cuadrante 7,2)
+- 17:41:32 Ana está en el lago
+- 17:41:32 Ana: patinar
+- 17:41:32 Ana se ve (al empezar): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
+- 17:42:02 Ana se ve (mientras): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
+- 17:56:36 Ana sale hacia el granero (cuadrante 0,1)
+- 17:56:36 (se corta: ahora Ana hace entrar lena › llevar › ir a)
 
 ## andar_en_trineo
 
-**Ana · andar_en_trineo(Ana)**, día 202, 17:03:42–17:45:24 · se cumplió
+**Diana · andar_en_trineo(Diana)**, día 203, 13:10:45–13:40:48 · se cumplió
 
 Debería verse:
 - dónde: en la cuesta nevada de la Cuesta del Huerto
@@ -1373,20 +1325,12 @@ Debería verse:
 - el gesto «bajar_en_trineo»: sentada en el trineo, se toma de los bordes y baja la cuesta; abajo, se levanta sacudiéndose la nieve (se repite, una vuelta cada 5 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 6, leños 6, panes de mantequilla 2, prendas de ropa sucia 12, Biblia 1, periódico de Charlottetown 1, huevos 4
-- 17:03:42 Ana sale hacia La Cuesta del Huerto
-- 17:03:42 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 17:03:48 Ana está en Tejas Verdes (cuadrante 4,2)
-- 17:04:12 Ana está en Tejas Verdes (cuadrante 5,2)
-- 17:04:36 Ana está en la huerta (cuadrante 6,2)
-- 17:05 Ana está en la huerta (cuadrante 7,2)
-- 17:15:22 Ana está en La Cuesta del Huerto
-- 17:15:22 Ana: andar en trineo
-- 17:15:22 Ana se ve (al empezar): caminando · mira: cuesta · en la mano: cuerda · gesto: subir_el_trineo
-- 17:15:52 Ana se ve (mientras): sentada · mira: cuesta abajo · nada en la mano (las manos, en el gesto) · gesto: bajar_en_trineo
-- 17:45:24 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 2, «Ivanhoe» 1, platos sucios 7
+- 13:10:45 Diana: andar en trineo
+- 13:10:45 Diana se ve (al empezar): caminando · mira: cuesta · en la mano: cuerda · gesto: subir_el_trineo
+- 13:11:15 Diana se ve (mientras): sentada · mira: cuesta abajo · nada en la mano (las manos, en el gesto) · gesto: bajar_en_trineo
 
-**Diana · andar_en_trineo(Diana)**, día 203, 15:52:50–16:22:54 · se cumplió
+**Ana · andar_en_trineo(Ana)**, día 203, 13:51:06–14:34:11 · se cumplió
 
 Debería verse:
 - dónde: en la cuesta nevada de la Cuesta del Huerto
@@ -1398,12 +1342,22 @@ Debería verse:
 - el gesto «bajar_en_trineo»: sentada en el trineo, se toma de los bordes y baja la cuesta; abajo, se levanta sacudiéndose la nieve (se repite, una vuelta cada 5 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 2, libro de cuentos 1, «Ivanhoe» 1, platos sucios 8
-- 15:52:50 Diana: andar en trineo
-- 15:52:50 Diana se ve (al empezar): caminando · mira: cuesta · en la mano: cuerda · gesto: subir_el_trineo
-- 15:53:20 Diana se ve (mientras): sentada · mira: cuesta abajo · nada en la mano (las manos, en el gesto) · gesto: bajar_en_trineo
+- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1
+- 13:51:06 Ana sale hacia La Cuesta del Huerto
+- 13:51:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 13:51:32 Ana está en el pasillo de arriba
+- 13:52 Ana está en la escalera
+- 13:52:25 Ana está en la cocina de Tejas Verdes
+- 13:52:37 Ana está en Tejas Verdes (cuadrante 4,2)
+- 13:53:01 Ana está en Tejas Verdes (cuadrante 5,2)
+- 13:53:25 Ana está en la huerta (cuadrante 6,2)
+- 13:53:49 Ana está en la huerta (cuadrante 7,2)
+- 14:04:11 Ana está en La Cuesta del Huerto
+- 14:04:11 Ana: andar en trineo
+- 14:04:11 Ana se ve (al empezar): caminando · mira: cuesta · en la mano: cuerda · gesto: subir_el_trineo
+- 14:04:41 Ana se ve (mientras): sentada · mira: cuesta abajo · nada en la mano (las manos, en el gesto) · gesto: bajar_en_trineo
 
-**Ana · andar_en_trineo(Ana)**, día 203, 15:31:24–15:44:25 · no se cumplió (se cortó o falló)
+**Ana · andar_en_trineo(Ana)**, día 200, 17:21:54–18:06:06 · no se cumplió (se cortó o falló)
 
 Debería verse:
 - dónde: en la cuesta nevada de la Cuesta del Huerto
@@ -1415,18 +1369,23 @@ Debería verse:
 - el gesto «bajar_en_trineo»: sentada en el trineo, se toma de los bordes y baja la cuesta; abajo, se levanta sacudiéndose la nieve (se repite, una vuelta cada 5 s, todo el cuadro)
 
 Lo que pasó:
-- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1; lleva: libro de cuentos 1
-- 15:31:24 Ana sale hacia La Cuesta del Huerto
-- 15:31:24 Ana se ve: caminando · mira: adelante · en la mano: libro de cuentos · sin gesto
-- 15:31:46 Ana está en el pasillo de arriba
-- 15:32:14 Ana está en la escalera
-- 15:32:38 Ana está en la cocina de Tejas Verdes
-- 15:32:50 Ana está en Tejas Verdes (cuadrante 4,2)
-- 15:33:14 Ana está en Tejas Verdes (cuadrante 5,2)
-- 15:33:38 Ana está en la huerta (cuadrante 6,2)
-- 15:34:02 Ana está en la huerta (cuadrante 7,2)
-- 15:44:25 Ana está en La Cuesta del Huerto
-- 15:44:30 (se corta: ahora Ana hace devolver)
+- al empezar: Ana en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: tablas sueltas en la cerca 1
+- 17:21:54 Ana sale hacia La Cuesta del Huerto
+- 17:21:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 17:22:26 Ana está en Tejas Verdes (cuadrante 3,2)
+- 17:22:50 Ana está en Tejas Verdes (cuadrante 4,2)
+- 17:23:14 Ana está en Tejas Verdes (cuadrante 5,2)
+- 17:23:38 Ana está en la huerta (cuadrante 6,2)
+- 17:24:02 Ana está en la huerta (cuadrante 7,2)
+- 17:34:24 Ana está en La Cuesta del Huerto
+- 17:34:24 Ana: andar en trineo
+- 17:34:24 Ana se ve (al empezar): caminando · mira: cuesta · en la mano: cuerda · gesto: subir_el_trineo
+- 17:34:54 Ana se ve (mientras): sentada · mira: cuesta abajo · nada en la mano (las manos, en el gesto) · gesto: bajar_en_trineo
+- 18:04:06 💬 el_lago: Ana inventa un juego para las dos.
+- 18:04:06 Ana: «Diana, ¿y si jugamos a que el estanque es un lago encantado, y en el fondo vive una dama de niebla?»
+- 18:04:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 18:06:06 Ana sale hacia la cocina de Tejas Verdes
+- 18:06:06 (se corta: ahora Ana hace cenar › ir a)
 
 ## jugar_con
 
@@ -1485,7 +1444,7 @@ Lo que pasó:
 
 ## ir_a_clases
 
-**Ana · ir_a_clases(Ana, Tejas Verdes)**, día 200, 07:52:42–15:42:30 · se cumplió
+**Ana · ir_a_clases(Ana, Tejas Verdes)**, día 200, 07:55:36–15:42:30 · se cumplió
 
 Debería verse:
 1. Ana camina a la escuela
@@ -1493,18 +1452,15 @@ Debería verse:
 3. vuelve a Tejas Verdes
 
 Lo que pasó:
-- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1
-- 07:52:42 Ana sale hacia la escuela
-- 07:52:42 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:53:05 Ana está en el pasillo de arriba
-- 07:53:33 Ana está en la escalera
-- 07:53:58 Ana está en la cocina de Tejas Verdes
-- 07:54:10 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:54:34 Ana está en Tejas Verdes (cuadrante 5,2)
-- 07:55:08 Ana está en la huerta (cuadrante 6,1)
-- 07:55:32 Ana está en la huerta (cuadrante 6,0)
-- 08:06:38 Ana está en la escuela
-- 08:06:42 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- al empezar: Ana en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: tablas sueltas en la cerca 1
+- 07:55:36 Ana sale hacia la escuela
+- 07:55:36 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:56:06 Ana está en el corral de Tejas Verdes (cuadrante 3,0)
+- 07:56:30 Ana está en Tejas Verdes (cuadrante 4,0)
+- 07:56:54 Ana está en Tejas Verdes (cuadrante 5,0)
+- 07:57:18 Ana está en la huerta (cuadrante 6,0)
+- 08:08:24 Ana está en la escuela
+- 08:08:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 15:30:06 Ana sale hacia Tejas Verdes (cuadrante 4,2)
 - 15:30:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 15:41:06 Ana está en la huerta (cuadrante 6,0)
@@ -1532,7 +1488,7 @@ Lo que pasó:
 
 ## encontrarse_en
 
-**Ana · encontrarse_en(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), 7.95)**, día 201, 07:39:42–07:48:18 · se cumplió
+**Ana · encontrarse_en(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), 7.95)**, día 201, 07:36:48–07:48:18 · se cumplió
 
 Debería verse:
 1. Ana va a el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes)
@@ -1541,16 +1497,16 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Diana en La Cuesta del Huerto
-- 07:39:42 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:39:42 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:39:42 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:40:05 Ana está en el pasillo de arriba
-- 07:40:33 Ana está en la escalera
-- 07:40:58 Ana está en la cocina de Tejas Verdes
-- 07:41:10 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:41:34 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:42:08 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:42:12 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:36:48 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:36:48 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:36:48 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:37:12 Ana está en el pasillo de arriba
+- 07:37:40 Ana está en la escalera
+- 07:38:05 Ana está en la cocina de Tejas Verdes
+- 07:38:17 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:38:41 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:39:15 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:39:18 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 07:44:54 Diana está en la huerta (cuadrante 7,2)
 - 07:45:30 Diana está en la huerta (cuadrante 6,2)
 - 07:46:06 Diana está en Tejas Verdes (cuadrante 5,2)
@@ -1559,7 +1515,7 @@ Lo que pasó:
 - 07:48:18 Ana sale hacia la escuela
 - 07:48:18 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 
-**Ana · encontrarse_en(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), 7.95)**, día 202, 07:40:36–07:45:18 · se cumplió
+**Ana · encontrarse_en(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), 7.95)**, día 202, 07:40–07:47:54 · se cumplió
 
 Debería verse:
 1. Ana va a el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes)
@@ -1568,23 +1524,46 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Diana en La Cuesta del Huerto
-- 07:40:36 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:40:36 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:40:36 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:40:57 Ana está en el pasillo de arriba
-- 07:41:25 Ana está en la escalera
-- 07:41:49 Ana está en la cocina de Tejas Verdes
-- 07:41:54 Diana está en la huerta (cuadrante 7,2)
-- 07:42:01 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:42:25 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:42:30 Diana está en la huerta (cuadrante 6,2)
-- 07:42:59 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:43 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 07:43:12 Diana está en Tejas Verdes (cuadrante 5,2)
-- 07:43:48 Diana está en Tejas Verdes (cuadrante 4,2)
-- 07:44:24 Diana está en Tejas Verdes (cuadrante 3,2)
-- 07:45:18 Ana sale hacia la escuela
-- 07:45:18 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:40 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:40 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:40 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:40:22 Ana está en el pasillo de arriba
+- 07:40:50 Ana está en la escalera
+- 07:41:15 Ana está en la cocina de Tejas Verdes
+- 07:41:27 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:41:51 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:42:25 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:42:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:44:24 Diana está en la huerta (cuadrante 7,2)
+- 07:45:06 Diana está en la huerta (cuadrante 6,2)
+- 07:45:42 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:46:18 Diana está en Tejas Verdes (cuadrante 4,2)
+- 07:47 Diana está en Tejas Verdes (cuadrante 3,2)
+- 07:47:54 Ana sale hacia la escuela
+- 07:47:54 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+
+**Ana · encontrarse_en(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), 7.95)**, día 205, 07:37:48–07:57:06 · no se cumplió (se cortó o falló)
+
+Debería verse:
+1. Ana va a el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes)
+2. espera ahí hasta que llega Diana (o hasta la hora)
+3. si llega, las dos están en el mismo lugar
+
+Lo que pasó:
+- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en La Cuesta del Huerto
+- 07:37:48 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:37:48 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:37:48 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:38:13 Ana está en el pasillo de arriba
+- 07:38:41 Ana está en la escalera
+- 07:39:06 Ana está en la cocina de Tejas Verdes
+- 07:39:18 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:39:42 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:40:16 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:40:18 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:57:06 Ana sale hacia la escuela
+- 07:57:06 Diana está en la escuela
+- 07:57:06 (se corta: ahora Ana hace ir a clases › ir a)
 
 ## ir_a_clases_por
 
@@ -1598,22 +1577,25 @@ Debería verse:
 5. vuelve a La Cuesta del Huerto, la casa de los Barry
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, «Ivanhoe» 1, platos sucios 2; Ana en la escalera
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 5, panes de mantequilla 2, «Ivanhoe» 1, platos sucios 2; Ana en la cocina de Tejas Verdes
 - 07:29:06 Diana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:29:06 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:29:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:29:18 Ana está en el pasillo de arriba
-- 07:29:39 Ana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
-- 07:29:42 Ana está en la pieza de Ana, arriba en Tejas Verdes
-- 07:29:44 Ana se ve (mientras): sentada · mira: libro · en la mano: libro · gesto: pasar_la_pagina
-- 07:39:42 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:40:06 Ana está en el pasillo de arriba
-- 07:40:36 Ana está en la escalera
-- 07:41 Ana está en la cocina de Tejas Verdes
-- 07:41:12 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:41:36 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:42:12 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 07:42:12 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:29:06 Ana se ve (mientras): sentada · mira: mesa · en la mano: cuchara · gesto: comer
+- 07:30:16 Ana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
+- 07:30:30 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:30:54 Ana está en la escalera
+- 07:31:24 Ana está en el pasillo de arriba
+- 07:31:45 Ana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
+- 07:31:48 Ana está en la pieza de Ana, arriba en Tejas Verdes
+- 07:31:50 Ana se ve (mientras): sentada · mira: libro · en la mano: libro · gesto: pasar_la_pagina
+- 07:36:48 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:37:18 Ana está en el pasillo de arriba
+- 07:37:42 Ana está en la escalera
+- 07:38:06 Ana está en la cocina de Tejas Verdes
+- 07:38:18 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:38:42 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:39:18 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:39:18 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 07:44:49 Diana está en la huerta (cuadrante 7,2)
 - 07:45:27 Diana está en la huerta (cuadrante 6,2)
 - 07:46:05 Diana está en Tejas Verdes (cuadrante 5,2)
@@ -1649,19 +1631,11 @@ Lo que pasó:
 - 15:43:30 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
 - 15:44:30 Ana: «¡Oh, Sr. Cuthbert! Pasaron tantas cosas que no sé por dónde empezar.»
 - 15:45:30 Ana: «Primero, el camino estaba lleno de rocío, y cada gota era como un diamante pequeñito…»
-- 15:47:30 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 15:48:06 Ana está en Tejas Verdes (cuadrante 3,2)
-- 15:48:30 Ana está en Tejas Verdes (cuadrante 4,2)
-- 15:48:42 Ana está en la cocina de Tejas Verdes
-- 15:49:06 Ana está en la escalera
-- 15:49:30 Ana está en el pasillo de arriba
-- 15:49:55 Ana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
-- 15:50 Ana está en la pieza de Ana, arriba en Tejas Verdes
-- 15:50 Ana se ve (mientras): sentada · mira: libro · en la mano: libro · gesto: pasar_la_pagina
+- 15:47:30 Ana se ve: de pie · mira: cerca · las manos libres · sin gesto
 - 15:59:32 Diana está en La Cuesta del Huerto
-- 15:59:36 Diana sale hacia la pieza de Ana, arriba en Tejas Verdes
+- 15:59:36 Diana sale hacia el corral de Tejas Verdes (cuadrante 2,1)
 
-**Diana · ir_a_clases_por(Diana, Ana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), La Cuesta del Huerto, la casa de los Barry)**, día 202, 07:26:06–15:59:36 · se cumplió
+**Diana · ir_a_clases_por(Diana, Ana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), La Cuesta del Huerto, la casa de los Barry)**, día 202, 07:28:36–15:59:36 · se cumplió
 
 Debería verse:
 1. Diana va a el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes)
@@ -1672,46 +1646,60 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 4, panes de mantequilla 1, «Ivanhoe» 1, platos sucios 4; Ana en la cocina de Tejas Verdes
-- 07:26:06 Diana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:26:06 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:26:06 Ana se ve (mientras): sentada · mira: mesa · en la mano: taza · gesto: comer
-- 07:29:01 Ana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
-- 07:29:12 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:29:36 Ana está en la escalera
-- 07:30:06 Ana está en el pasillo de arriba
-- 07:30:36 Ana se ve: sentada · mira: ventana · las manos libres · sin gesto
-- 07:30:36 Ana está en la pieza de Ana, arriba en Tejas Verdes
-- 07:40:36 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:41 Ana está en el pasillo de arriba
-- 07:41:30 Ana está en la escalera
-- 07:41:51 Diana está en la huerta (cuadrante 7,2)
-- 07:41:54 Ana está en la cocina de Tejas Verdes
-- 07:42:06 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:42:28 Diana está en la huerta (cuadrante 6,2)
-- 07:42:30 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:43 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 07:43 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:43:06 Diana está en Tejas Verdes (cuadrante 5,2)
-- 07:43:44 Diana está en Tejas Verdes (cuadrante 4,2)
-- 07:44:22 Diana está en Tejas Verdes (cuadrante 3,2)
-- 07:45:16 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:45:18 Diana sale hacia la escuela
-- 07:45:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:46:10 Diana está en Tejas Verdes (cuadrante 3,2)
-- 07:46:12 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:46:48 Diana está en Tejas Verdes (cuadrante 4,2)
-- 07:46:54 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:47:26 Diana está en Tejas Verdes (cuadrante 5,2)
-- 07:47:30 Ana está en Tejas Verdes (cuadrante 5,2)
-- 07:48:20 Diana está en la huerta (cuadrante 6,1)
-- 07:48:24 Ana está en la huerta (cuadrante 6,1)
-- 07:48:58 Diana está en la huerta (cuadrante 6,0)
-- 07:49 Ana está en la huerta (cuadrante 6,0)
-- 08:06:29 Diana está en la escuela
-- 08:06:29 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
-- 08:06:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 08:06:30 Ana está en la escuela
-- 08:06:36 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:28:36 Diana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:28:36 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:28:36 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:28:42 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:29:06 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:29:30 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
+- 07:30:02 Ana se ve (al empezar): de pie · mira: huevos · las manos libres · sin gesto
+- 07:30:06 Ana está en el gallinero (cuadrante 1,1)
+- 07:30:07 Ana se ve (mientras): agachada · mira: huevos · nada en la mano (las manos, en el gesto) · gesto: recoger
+- 07:30:57 Ana se ve (al terminar): de pie · mira: huevos · en la mano: huevos · sin gesto
+- 07:31:02 huevos: con Ana 0 → 6
+- 07:31:06 Ana se ve: caminando · mira: adelante · en la mano: huevos · sin gesto
+- 07:31:30 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
+- 07:32:06 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:32:30 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:32:41 Ana se ve (mientras): agachada · mira: alacena · en la mano: huevos · gesto: dejar
+- 07:32:42 Ana está en la cocina de Tejas Verdes
+- 07:33:31 Ana se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
+- 07:33:36 huevos: con Ana 6 → 0
+- 07:33:42 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:34:06 Ana está en la escalera
+- 07:34:30 Ana está en el pasillo de arriba
+- 07:35 Ana se ve: sentada · mira: ventana · las manos libres · sin gesto
+- 07:35 Ana está en la pieza de Ana, arriba en Tejas Verdes
+- 07:40 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:40:24 Ana está en el pasillo de arriba
+- 07:40:54 Ana está en la escalera
+- 07:41:18 Ana está en la cocina de Tejas Verdes
+- 07:41:30 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:41:54 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:42:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:42:30 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:44:23 Diana está en la huerta (cuadrante 7,2)
+- 07:45:01 Diana está en la huerta (cuadrante 6,2)
+- 07:45:39 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:46:17 Diana está en Tejas Verdes (cuadrante 4,2)
+- 07:46:55 Diana está en Tejas Verdes (cuadrante 3,2)
+- 07:47:49 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:47:54 Diana sale hacia la escuela
+- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:48:43 Diana está en Tejas Verdes (cuadrante 3,2)
+- 07:48:48 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:49:21 Diana está en Tejas Verdes (cuadrante 4,2)
+- 07:49:24 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:49:59 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:50 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:50:53 Diana está en la huerta (cuadrante 6,1)
+- 07:50:54 Ana está en la huerta (cuadrante 6,1)
+- 07:51:31 Diana está en la huerta (cuadrante 6,0)
+- 07:51:36 Ana está en la huerta (cuadrante 6,0)
+- 08:09:02 Diana está en la escuela
+- 08:09:06 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 08:09:06 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 08:09:06 Ana está en la escuela
 - 15:30:06 Diana sale hacia La Cuesta del Huerto
 - 15:30:06 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 15:30:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
@@ -1724,13 +1712,20 @@ Lo que pasó:
 - 15:43:30 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
 - 15:44:30 Ana: «¡Oh, Sr. Cuthbert! Pasaron tantas cosas que no sé por dónde empezar.»
 - 15:45:30 Ana: «Primero, el camino estaba lleno de rocío, y cada gota era como un diamante pequeñito…»
-- 15:47:30 Ana se ve: de pie · mira: cerca · las manos libres · sin gesto
+- 15:47:30 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 15:48:06 Ana está en Tejas Verdes (cuadrante 3,2)
+- 15:48:30 Ana está en Tejas Verdes (cuadrante 4,2)
+- 15:48:42 Ana está en la cocina de Tejas Verdes
+- 15:49:06 Ana está en la escalera
+- 15:49:30 Ana está en el pasillo de arriba
+- 15:50 Ana se ve: sentada · mira: ventana · las manos libres · sin gesto
+- 15:50 Ana está en la pieza de Ana, arriba en Tejas Verdes
 - 15:59:32 Diana está en La Cuesta del Huerto
-- 15:59:36 Diana sale hacia el corral de Tejas Verdes (cuadrante 2,1)
+- 15:59:36 Diana sale hacia la pieza de Ana, arriba en Tejas Verdes
 
 ## ir_a_clases_con
 
-**Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes)**, día 201, 07:39:42–15:42:30 · se cumplió
+**Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes)**, día 201, 07:36:48–15:42:30 · se cumplió
 
 Debería verse:
 1. Ana va a el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) y espera a Diana
@@ -1740,16 +1735,16 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Diana en La Cuesta del Huerto
-- 07:39:42 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:39:42 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:39:42 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:40:05 Ana está en el pasillo de arriba
-- 07:40:33 Ana está en la escalera
-- 07:40:58 Ana está en la cocina de Tejas Verdes
-- 07:41:10 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:41:34 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:42:08 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:42:12 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:36:48 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:36:48 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:36:48 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:37:12 Ana está en el pasillo de arriba
+- 07:37:40 Ana está en la escalera
+- 07:38:05 Ana está en la cocina de Tejas Verdes
+- 07:38:17 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:38:41 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:39:15 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:39:18 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 07:44:54 Diana está en la huerta (cuadrante 7,2)
 - 07:45:30 Diana está en la huerta (cuadrante 6,2)
 - 07:46:06 Diana está en Tejas Verdes (cuadrante 5,2)
@@ -1786,7 +1781,7 @@ Lo que pasó:
 - 15:42:28 Ana está en Tejas Verdes (cuadrante 4,2)
 - 15:42:30 Ana sale hacia el corral de Tejas Verdes (cuadrante 2,1)
 
-**Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes)**, día 202, 07:40:36–15:42:30 · se cumplió
+**Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes)**, día 202, 07:40–15:42:30 · se cumplió
 
 Debería verse:
 1. Ana va a el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) y espera a Diana
@@ -1796,43 +1791,40 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1; Diana en La Cuesta del Huerto
-- 07:40:36 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:40:36 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:40:36 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:40:57 Ana está en el pasillo de arriba
-- 07:41:25 Ana está en la escalera
-- 07:41:49 Ana está en la cocina de Tejas Verdes
-- 07:41:54 Diana está en la huerta (cuadrante 7,2)
-- 07:42:01 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:42:25 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:42:30 Diana está en la huerta (cuadrante 6,2)
-- 07:42:59 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:43 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 07:43:12 Diana está en Tejas Verdes (cuadrante 5,2)
-- 07:43:48 Diana está en Tejas Verdes (cuadrante 4,2)
-- 07:44:24 Diana está en Tejas Verdes (cuadrante 3,2)
-- 07:45:18 Ana sale hacia la escuela
-- 07:45:18 Ana sigue a Diana
-- 07:45:18 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 07:45:18 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
-- 07:46:10 Ana está en Tejas Verdes (cuadrante 3,2)
-- 07:46:12 Diana está en Tejas Verdes (cuadrante 3,2)
-- 07:46:48 Ana está en Tejas Verdes (cuadrante 4,2)
-- 07:46:54 Diana está en Tejas Verdes (cuadrante 4,2)
-- 07:47:26 Ana está en Tejas Verdes (cuadrante 5,2)
-- 07:47:30 Diana está en Tejas Verdes (cuadrante 5,2)
-- 07:48:20 Ana está en la huerta (cuadrante 6,1)
-- 07:48:24 Diana está en la huerta (cuadrante 6,1)
-- 07:48:58 Ana está en la huerta (cuadrante 6,0)
-- 07:49 Diana está en la huerta (cuadrante 6,0)
-- 08:06:29 Ana está en la escuela
-- 08:06:29 Ana: dejar de seguir
-- 08:06:29 Ana se ve (al empezar): caminando · mira: adelante · nada en la mano (las manos, en el gesto) · gesto: detenerse
-- 08:06:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
-- 08:06:30 Diana está en la escuela
-- 08:06:30 Ana se ve (mientras): de pie · mira: adelante · las manos libres · sin gesto
-- 08:06:32 Ana deja de seguir a Diana
-- 08:06:36 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:40 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:40 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:40 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:40:22 Ana está en el pasillo de arriba
+- 07:40:50 Ana está en la escalera
+- 07:41:15 Ana está en la cocina de Tejas Verdes
+- 07:41:27 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:41:51 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:42:25 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:42:30 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:44:24 Diana está en la huerta (cuadrante 7,2)
+- 07:45:06 Diana está en la huerta (cuadrante 6,2)
+- 07:45:42 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:46:18 Diana está en Tejas Verdes (cuadrante 4,2)
+- 07:47 Diana está en Tejas Verdes (cuadrante 3,2)
+- 07:47:54 Ana sale hacia la escuela
+- 07:47:54 Ana sigue a Diana
+- 07:47:54 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:47:54 Diana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:48:43 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:48:48 Diana está en Tejas Verdes (cuadrante 3,2)
+- 07:49:21 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:49:24 Diana está en Tejas Verdes (cuadrante 4,2)
+- 07:49:59 Ana está en Tejas Verdes (cuadrante 5,2)
+- 07:50 Diana está en Tejas Verdes (cuadrante 5,2)
+- 07:50:53 Ana está en la huerta (cuadrante 6,1)
+- 07:50:54 Diana está en la huerta (cuadrante 6,1)
+- 07:51:31 Ana está en la huerta (cuadrante 6,0)
+- 07:51:36 Diana está en la huerta (cuadrante 6,0)
+- 08:09:02 Ana está en la escuela
+- 08:09:06 Ana deja de seguir a Diana
+- 08:09:06 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 08:09:06 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 08:09:06 Diana está en la escuela
 - 15:30:06 Ana sale hacia Tejas Verdes (cuadrante 4,2)
 - 15:30:06 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 15:30:06 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
@@ -1841,6 +1833,30 @@ Lo que pasó:
 - 15:42:04 Ana está en Tejas Verdes (cuadrante 5,2)
 - 15:42:28 Ana está en Tejas Verdes (cuadrante 4,2)
 - 15:42:30 Ana sale hacia el corral de Tejas Verdes (cuadrante 2,1)
+
+**Ana · ir_a_clases_con(Ana, Diana, el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes), Tejas Verdes)**, día 205, 07:37:48–07:57:06 · no se cumplió (se cortó o falló)
+
+Debería verse:
+1. Ana va a el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) y espera a Diana
+2. cuando se ven, camina con Diana hasta la escuela, por los mismos lugares
+3. se queda en la escuela hasta las tres y media
+4. vuelve a Tejas Verdes
+
+Lo que pasó:
+- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1; Diana en La Cuesta del Huerto
+- 07:37:48 Ana sale hacia el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:37:48 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:37:48 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 07:38:13 Ana está en el pasillo de arriba
+- 07:38:41 Ana está en la escalera
+- 07:39:06 Ana está en la cocina de Tejas Verdes
+- 07:39:18 Ana está en Tejas Verdes (cuadrante 4,2)
+- 07:39:42 Ana está en Tejas Verdes (cuadrante 3,2)
+- 07:40:16 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
+- 07:40:18 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 07:57:06 Ana sale hacia la escuela
+- 07:57:06 Diana está en la escuela
+- 07:57:06 (se corta: ahora Ana hace ir a clases › ir a)
 
 ## visitar
 
@@ -1881,10 +1897,10 @@ Lo que pasó:
 - 17:08:04 Ana se ve (mientras): agachada · mira: estante · en la mano: libro de cuentos · gesto: dejar
 - 17:08:54 Ana se ve (al terminar): de pie · mira: estante · las manos libres · sin gesto
 - 17:08:59 libro de cuentos: con Ana 1 → 0
-- 17:09 Ana se ve: sentada · mira: ventana · las manos libres · sin gesto
+- 17:09 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 17:09:01 Diana está en La Cuesta del Huerto
 
-**Diana · visitar(Diana, Ana, La Cuesta del Huerto, la casa de los Barry)**, día 201, 15:59:36–17:05:42 · se cumplió
+**Diana · visitar(Diana, Ana, La Cuesta del Huerto, la casa de los Barry)**, día 201, 16:18:48–17:08:36 · se cumplió
 
 Debería verse:
 1. Diana va adonde está Ana
@@ -1892,36 +1908,35 @@ Debería verse:
 3. vuelve a La Cuesta del Huerto, la casa de los Barry
 
 Lo que pasó:
-- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 4, panes de mantequilla 1, «Ivanhoe» 1, platos sucios 3; Ana en la pieza de Ana, arriba en Tejas Verdes
-- 15:59:36 Diana sale hacia la pieza de Ana, arriba en Tejas Verdes
-- 15:59:36 Ana se ve (mientras): sentada · mira: libro · en la mano: libro · gesto: pasar_la_pagina
-- 16:05 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 16:05:24 Ana está en el pasillo de arriba
-- 16:05:54 Ana está en la escalera
-- 16:06:18 Ana se ve: sentada · mira: mesa · las manos libres · sin gesto
-- 16:06:18 Ana está en la cocina de Tejas Verdes
-- 16:15:20 Diana está en la huerta (cuadrante 7,2)
-- 16:15:58 Diana está en la huerta (cuadrante 6,2)
-- 16:16:36 Diana está en Tejas Verdes (cuadrante 5,2)
-- 16:17:14 Diana está en Tejas Verdes (cuadrante 4,2)
-- 16:17:33 Diana está en la cocina de Tejas Verdes
-- 16:17:36 Diana: jugar con
-- 16:17:36 Diana se ve (al empezar): caminando · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: llamar
-- 16:17:41 Diana se ve (mientras): caminando · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: corretear
-- 16:17:41 Ana se ve (mientras): caminando · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: corretear
-- 16:17:42 🤝 Ana se suma: jugar con Diana
-- 16:17:42 💬 buenas_tardes_diana: Diana saluda a Marilla, muy formal.
-- 16:17:42 Diana: «Buenas tardes, Srta. Cuthbert.»
-- 16:19:36 Diana: «Bien, gracias. Le manda saludos.»
-- 16:47:36 Diana sale hacia La Cuesta del Huerto
-- 16:47:36 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 16:47:36 Ana se ve: sentada · mira: mesa · las manos libres · sin gesto
-- 16:47:55 Diana está en Tejas Verdes (cuadrante 4,2)
-- 16:48:33 Diana está en Tejas Verdes (cuadrante 5,2)
-- 16:49:11 Diana está en la huerta (cuadrante 6,2)
-- 16:49:49 Diana está en la huerta (cuadrante 7,2)
-- 17:05:36 Diana está en La Cuesta del Huerto
-- 17:05:42 Diana sale hacia el lago
+- al empezar: Diana en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: tablas sueltas en la cerca 2; Ana en la cocina de Tejas Verdes
+- 16:18:48 Diana sale hacia la cocina de Tejas Verdes
+- 16:18:48 Ana se ve: sentada · mira: mesa · las manos libres · sin gesto
+- 16:19:39 Diana está en Tejas Verdes (cuadrante 3,2)
+- 16:20:17 Diana está en Tejas Verdes (cuadrante 4,2)
+- 16:20:35 Diana está en la cocina de Tejas Verdes
+- 16:20:35 Diana: jugar con
+- 16:20:35 Diana se ve (al empezar): caminando · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: llamar
+- 16:20:35 Ana se ve (al empezar): caminando · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: llamar
+- 16:20:36 🤝 Ana se suma: jugar con Diana
+- 16:20:36 💬 buenas_tardes_diana: Diana saluda a Marilla, muy formal.
+- 16:20:36 Diana: «Buenas tardes, Srta. Cuthbert.»
+- 16:20:40 Diana se ve (mientras): caminando · mira: Ana · nada en la mano (las manos, en el gesto) · gesto: corretear
+- 16:20:40 Ana se ve (mientras): caminando · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: corretear
+- 16:22:36 Diana: «Bien, gracias. Le manda saludos.»
+- 16:50:36 Diana sale hacia La Cuesta del Huerto
+- 16:50:36 Diana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 16:50:36 Ana se ve: sentada · mira: mesa · las manos libres · sin gesto
+- 16:50:54 Diana está en Tejas Verdes (cuadrante 4,2)
+- 16:51:32 Diana está en Tejas Verdes (cuadrante 5,2)
+- 16:52:10 Diana está en la huerta (cuadrante 6,2)
+- 16:52:48 Diana está en la huerta (cuadrante 7,2)
+- 17:03:42 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 17:04:06 Ana está en la escalera
+- 17:04:30 Ana está en el pasillo de arriba
+- 17:04:55 Ana se ve (al empezar): sentada · mira: ventana · en la mano: libro · gesto: abrir_el_libro
+- 17:05 Ana está en la pieza de Ana, arriba en Tejas Verdes
+- 17:05 Ana se ve (mientras): sentada · mira: libro · en la mano: libro · gesto: pasar_la_pagina
+- 17:08:36 Diana está en La Cuesta del Huerto
 
 **Diana · visitar(Diana, Ana, La Cuesta del Huerto, la casa de los Barry)**, día 200, 16:00:36–16:18:36 · no se cumplió (se cortó o falló)
 
@@ -1957,7 +1972,7 @@ Debería verse:
 3. los lleva a la cocina y los deja ahí
 
 Lo que pasó:
-- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, baldes de leche 2
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 3, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1, baldes de leche 2
 - 06:37:06 Marilla sale hacia el gallinero (cuadrante 1,1)
 - 06:37:06 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 06:37:24 Marilla está en Tejas Verdes (cuadrante 4,2)
@@ -1983,66 +1998,39 @@ Lo que pasó:
 - 06:44:02 huevos: en la cocina de Tejas Verdes 0 → 6
 - 06:44:02 huevos: con Marilla 6 → 0
 
-**Ana · recoger_huevos(Ana)**, día 201, 18:41:30–18:46:36 · se cumplió
+**Marilla · recoger_huevos(Marilla)**, día 201, 08:28:54–08:35:48 · se cumplió
 
 Debería verse:
-1. Ana va al gallinero
+1. Marilla va al gallinero
 2. toma los huevos
 3. los lleva a la cocina y los deja ahí
 
 Lo que pasó:
-- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 5, panes de mantequilla 2, prendas de ropa sucia 9, Biblia 1, periódico de Charlottetown 1, baldes de leche 2, platos sucios 2
-- 18:41:30 Ana sale hacia el gallinero (cuadrante 1,1)
-- 18:41:30 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 18:41:36 Ana está en Tejas Verdes (cuadrante 4,2)
-- 18:42 Ana está en Tejas Verdes (cuadrante 3,2)
-- 18:42:24 Ana está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
-- 18:42:58 Ana está en el gallinero (cuadrante 1,1)
-- 18:42:58 Ana: tomar huevos
-- 18:42:58 Ana se ve (al empezar): de pie · mira: huevos · las manos libres · sin gesto
-- 18:43:03 Ana se ve (mientras): agachada · mira: huevos · nada en la mano (las manos, en el gesto) · gesto: recoger
-- 18:43:53 Ana se ve (al terminar): de pie · mira: huevos · en la mano: huevos · sin gesto
-- 18:43:58 huevos: en el gallinero 6 → 0
-- 18:43:58 huevos: con Ana 0 → 6
-- 18:44 Ana sale hacia la cocina de Tejas Verdes
-- 18:44 Ana se ve: caminando · mira: adelante · en la mano: huevos · sin gesto
-- 18:44:22 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
-- 18:44:56 Ana está en Tejas Verdes (cuadrante 3,2)
-- 18:45:20 Ana está en Tejas Verdes (cuadrante 4,2)
-- 18:45:32 Ana está en la cocina de Tejas Verdes
-- 18:45:32 Ana: poner huevos, junto a alacena
-- 18:45:32 Ana se ve (al empezar): de pie · mira: alacena · en la mano: huevos · sin gesto
-- 18:45:37 Ana se ve (mientras): agachada · mira: alacena · en la mano: huevos · gesto: dejar
-- 18:46:27 Ana se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
-- 18:46:32 huevos: en la cocina de Tejas Verdes 0 → 6
-- 18:46:32 huevos: con Ana 6 → 0
-- 18:46:36 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
-- 18:46:36 ✔ Ana hizo el recado de Marilla (recoger huevos)
-
-**Ana · recoger_huevos(Ana)**, día 201, 17:12:36–17:16:30 · no se cumplió (se cortó o falló)
-
-Debería verse:
-1. Ana va al gallinero
-2. toma los huevos
-3. los lleva a la cocina y los deja ahí
-
-Lo que pasó:
-- al empezar: Ana en la pieza de Ana, arriba en Tejas Verdes; ahí hay: «La dama de Shalott» 1, «Ben-Hur» 1, libro de cuentos 1
-- 17:12:36 Ana sale hacia el gallinero (cuadrante 1,1)
-- 17:12:36 Ana se ve: caminando · mira: adelante · las manos libres · sin gesto
-- 17:13:01 Ana está en el pasillo de arriba
-- 17:13:29 Ana está en la escalera
-- 17:13:53 Ana está en la cocina de Tejas Verdes
-- 17:14:05 Ana está en Tejas Verdes (cuadrante 4,2)
-- 17:14:29 Ana está en Tejas Verdes (cuadrante 3,2)
-- 17:15:03 Ana está en el corral de Tejas Verdes (cuadrante 2,1)
-- 17:15:27 Ana está en el gallinero (cuadrante 1,1)
-- 17:15:27 Ana: tomar huevos
-- 17:15:27 Ana se ve (al empezar): de pie · mira: huevos · las manos libres · sin gesto
-- 17:15:32 Ana se ve (mientras): agachada · mira: huevos · nada en la mano (las manos, en el gesto) · gesto: recoger
-- 17:16:22 Ana se ve (al terminar): de pie · mira: huevos · en la mano: huevos · sin gesto
-- 17:16:30 Ana sale hacia el granero (cuadrante 0,1)
-- 17:16:30 (se corta: ahora Ana hace entrar lena › llevar › ir a)
+- al empezar: Marilla en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 6, prendas de ropa sucia 9, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1, baldes de leche 2, huevos 2
+- 08:28:54 Marilla sale hacia el gallinero (cuadrante 1,1)
+- 08:28:54 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 08:29:10 Marilla está en Tejas Verdes (cuadrante 4,2)
+- 08:29:48 Marilla está en Tejas Verdes (cuadrante 3,2)
+- 08:30:26 Marilla está en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,2)
+- 08:31:20 Marilla está en el gallinero (cuadrante 1,1)
+- 08:31:20 Marilla: tomar huevos
+- 08:31:20 Marilla se ve (al empezar): de pie · mira: huevos · las manos libres · sin gesto
+- 08:31:25 Marilla se ve (mientras): agachada · mira: huevos · nada en la mano (las manos, en el gesto) · gesto: recoger
+- 08:32:15 Marilla se ve (al terminar): de pie · mira: huevos · en la mano: huevos · sin gesto
+- 08:32:20 huevos: en el gallinero 6 → 0
+- 08:32:20 huevos: con Marilla 0 → 6
+- 08:32:24 Marilla sale hacia la cocina de Tejas Verdes
+- 08:32:24 Marilla se ve: caminando · mira: adelante · en la mano: huevos · sin gesto
+- 08:32:57 Marilla está en el corral de Tejas Verdes (cuadrante 2,1)
+- 08:33:51 Marilla está en Tejas Verdes (cuadrante 3,2)
+- 08:34:29 Marilla está en Tejas Verdes (cuadrante 4,2)
+- 08:34:48 Marilla está en la cocina de Tejas Verdes
+- 08:34:48 Marilla: poner huevos, junto a alacena
+- 08:34:48 Marilla se ve (al empezar): de pie · mira: alacena · en la mano: huevos · sin gesto
+- 08:34:53 Marilla se ve (mientras): agachada · mira: alacena · en la mano: huevos · gesto: dejar
+- 08:35:43 Marilla se ve (al terminar): de pie · mira: alacena · las manos libres · sin gesto
+- 08:35:48 huevos: en la cocina de Tejas Verdes 2 → 8
+- 08:35:48 huevos: con Marilla 6 → 0
 
 ## entrar_lena
 
@@ -2112,6 +2100,31 @@ Lo que pasó:
 - 06:45:31 leños: en la cocina de Tejas Verdes 2 → 6
 - 06:45:31 leños: con Matthew 4 → 0
 - 06:45:36 Matthew sale hacia el granero (cuadrante 0,1)
+
+**Matthew · entrar_lena(Matthew)**, día 201, 17:56:54–18:00:12 · no se cumplió (se cortó o falló)
+
+Debería verse:
+1. Matthew va al granero
+2. toma leña
+3. la lleva a la cocina y la deja ahí
+
+Lo que pasó:
+- al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,1); ahí hay: tablas sueltas en la cerca 2
+- 17:56:54 Matthew sale hacia el granero (cuadrante 0,1)
+- 17:56:54 Matthew se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 17:57:30 Matthew está en el gallinero (cuadrante 1,1)
+- 17:58:08 Matthew está en el granero (cuadrante 0,1)
+- 17:58:08 Matthew: tomar lena
+- 17:58:08 Matthew se ve (al empezar): de pie · mira: leños · las manos libres · sin gesto
+- 17:58:13 Matthew se ve (mientras): agachada · mira: leños · nada en la mano (las manos, en el gesto) · gesto: recoger
+- 17:59:03 Matthew se ve (al terminar): de pie · mira: leños · en la mano: leños · sin gesto
+- 17:59:08 leños: en el granero 7 → 3
+- 17:59:08 leños: con Matthew 0 → 4
+- 17:59:12 Matthew sale hacia la cocina de Tejas Verdes
+- 17:59:12 Matthew se ve: caminando · mira: adelante · en la mano: leños · sin gesto
+- 17:59:46 Matthew está en el gallinero (cuadrante 1,1)
+- 18:00:08 leños: con Matthew 4 → 0
+- 18:00:12 (se corta: ahora Matthew hace cenar › ir a)
 
 ## dejar_la_leche
 

@@ -28,6 +28,9 @@ otro.
   cambian de sitio, a quién sigue, dónde están y cómo se ven los otros, lo que se dicen), con la hora exacta de cada
   cosa —los cuadros y los cambios de cosas los anota el mundo al segundo, aunque se mire cada 6—. Por defecto, 7 días
   desde el 5 con la semilla 1. Un juez —un agente— compara las dos cosas.
+- **Lo que sabe cada uno** (`node tools/mundo/saber.js` → `trazas/saber.md`): cada condición de cada vida, si es algo
+  que esa persona sabe (lo suyo, lo que ve, la hora, lo que le contaron, lo que cree que hay donde estuvo, lo común) o
+  algo que no tendría cómo saber; lo segundo, con un arreglo propuesto, para decidirlo una persona.
 - **Las situaciones** (`tools/mundo/situaciones.json`): lo que en una semana pasa poco (un resfriado, un reto) o que
   ninguna vida elige (vender) no se espera: se arma. Cada situación es un mini mundo con solo los personajes que hacen
   falta y un estado bien definido —Diana resfriada desde la mañana y Ana lo sabe; Ana no hizo el recado de Marilla—, que
