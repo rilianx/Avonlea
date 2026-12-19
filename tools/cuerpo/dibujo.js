@@ -151,8 +151,14 @@ function dibujar(c, av, pose, o = {}){
   const esfera = (cen, R, rr, n = 14) => { const out = []; for (const el of [-70, -40, -10, 20, 50]) for (let k = 0; k < n; k++) { const az = k / n * TAU, ce = Math.cos(el * RAD); out.push(sum(cen, ap(R, [Math.cos(az) * ce * rr, Math.sin(az) * ce * rr, Math.sin(el * RAD) * rr]))); } return out; };
   const pechoC = sd => sum(r.cadera, ap(r.Rs, [sd * m.hombros * .37, m.fondo * .6 + m.busto, m.tronco * .7])), pechoR = m.hombros * (.2 + .12 * m.busto);
   const busto = m.busto > .05 ? [-1, 1].flatMap(sd => esfera(pechoC(sd), r.Rs, pechoR)) : [];
-  const colaC = sd => sum(r.cadera, ap(r.R0, [sd * m.cadera * .42, -(m.fondo * .45 + m.cola * .5), -1.3])), colaR = m.cadera * (.45 + .08 * m.cola);
-  const cola = m.cola > .05 ? [-1, 1].flatMap(sd => esfera(colaC(sd), r.R0, colaR)) : [];
+  // cada glúteo, una gota: abajo redondo y lleno (la curva que se mete en el muslo), arriba se alarga y se aplana
+  // para fundirse con la espalda; alto, bajo la cintura
+  const colaC = sd => sum(r.cadera, ap(r.R0, [sd * m.cadera * .43, -(m.fondo * .45 + m.cola * .55), -.7])), colaR = m.cadera * (.44 + .08 * m.cola);
+  const gota = sd => { const out = [], cen = colaC(sd), rr = colaR; for (const el of [-80, -55, -30, -5, 20, 45, 70]) for (let k = 0; k < 14; k++) {
+      const az = k / 14 * TAU, ce = Math.cos(el * RAD), arriba = el > 0 ? Math.sin(el * RAD) : 0;
+      out.push(sum(cen, ap(r.R0, [Math.cos(az) * ce * rr * (.95 - .12 * arriba), Math.sin(az) * ce * rr * (1 - .45 * arriba), Math.sin(el * RAD) * rr * (el > 0 ? 1.5 : .95)])));
+    } return out; };
+  const cola = m.cola > .05 ? [-1, 1].flatMap(gota) : [];
   const panza = m.gordura ? anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * 1.4, m.tronco * .48])), r.Rs, m.hombros * (1 + .1 * m.gordura) + .6, m.fondo * 1.08) : [];   // (gordita: el vientre y el pecho)
   // la cadera y las dos piernas, de una pieza (sin la costura de la ingle): primero todas las líneas, encima todos los
   // rellenos; sólo la pierna de adelante, donde tapa a la otra, vuelve a marcar su borde
@@ -163,17 +169,19 @@ function dibujar(c, av, pose, o = {}){
     const camino = q => { c.beginPath(); traza(c, q); c.closePath(); };
     [pi[0], pelvis, pi[1]].forEach((q, i) => sketch(c, q, true, 61 + i));
     [[pi[0], col, orden[0]], [pelvis, colP], [pi[1], col, orden[1]]].forEach(([q, f, l]) => { camino(q); c.fillStyle = f; c.fill(); if (!(o.sinRopa && q === pelvis)) sombra(c, q); if (l != null) pliegue(r.cad[l], r.rodilla[l], r.tobillo[l], m.gPierna * s, q); });
-    c.save(); camino(pi[0]); c.clip(); sketch(c, pi[1], true, 63); c.restore();
+    c.save(); camino(pi[0]); c.clip(); c.beginPath(); c.rect(-1e4, -1e4, 2e4, 2e4); traza(c, pelvis); c.closePath(); c.clip('evenodd'); c.beginPath(); sketch(c, pi[1], true, 63); c.restore();
     if (m.cola > .05 && de_frente < .2) {   // (la cola, de atrás: sombra bajo cada glúteo y la raya del medio)
       const rp = colaR * s;
       // cada glúteo, una pieza propia: su redondel encima de la cadera, con línea sólo en la curva de abajo (arriba se
       // funde con la espalda); primero el de más lejos, así el de cerca tapa su curva
       for (const sd of [-1, 1].sort((a, b) => H(colaC(a)) - H(colaC(b)))) {
-        const p = P(colaC(sd)), lado = sd * (punto(ap(r.R0, [1, 0, 0]), [Math.cos(E.camara.giro * RAD), Math.sin(E.camara.giro * RAD), 0]) >= 0 ? 1 : -1);
-        c.beginPath(); c.ellipse(p[0], p[1], rp, rp, 0, 0, TAU); c.fillStyle = colP; c.fill();
-        const a0 = lado > 0 ? 20 : 40, a1 = lado > 0 ? 140 : 160;   // (la curva de abajo, un poco más larga hacia afuera)
-        const arco = []; for (let k = 0; k <= 4; k++) { const g = (a0 + (a1 - a0) * k / 4) * RAD; arco.push([p[0] + Math.cos(g) * rp, p[1] + Math.sin(g) * rp]); }
-        sketch(c, arco, false, 81 + sd, 'rgba(70,42,26,.6)', .8);
+        const p = P(colaC(sd)), con = envoltura(gota(sd).map(P));
+        camino(con); c.fillStyle = colP; c.fill();
+        // la línea, sólo en la curva de abajo: los puntos del contorno bajo el centro, en orden (empezando arriba)
+        let x0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of con) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+        const ex = (x0 + x1) / 2, rx = (x1 - x0) / 2 * .97, ry = Math.max(rp * .3, y1 - p[1]) * .97, arco = [];   // (una media elipse que calza con la parte de abajo)
+        for (let g = 25; g <= 155; g += 26) arco.push([ex + Math.cos(g * RAD) * rx, p[1] + Math.sin(g * RAD) * ry]);
+        sketch(c, arco, false, 81 + sd, 'rgba(70,42,26,.55)', .75);
       }
       c.save(); camino(pelvis); c.clip();
       if (SOMBREAR) for (const sd of [-1, 1]) {
@@ -217,7 +225,7 @@ function dibujar(c, av, pose, o = {}){
     const faldon = anillo(sum(r.cadera, ap(r.R0, [0, 0, -m.muslo * .4])), r.R0, m.cadera + 1.9, m.fondo + .7);   // (los faldones del abrigo)
     if (L.pantalon) {   // (pantalones: la parte de la cadera, ajustada)
       const tiro = anillo(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .27])), r.Rs, m.cintura * 1.02, m.fondo * .88)   /* (hasta la cintura: que no quede hueco con el tronco) */, ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .9, m.fondo * .95);
-      meter(H(r.cadera) + .05, () => { cuerpoBajo(envoltura([...tiro, ...ingle, ...cola].map(P)), L.pantalon); linea(c, tiro.filter(p => punto(res(p, r.cadera), V) > 0).map(P), 'rgba(40,50,80,.5)', .8, 5); });
+      meter(H(r.cadera) + .05, () => { cuerpoBajo(envoltura([...tiro, ...ingle, ...cola].map(P)), L.pantalon); { const pr = tiro.filter(p => punto(res(p, r.cadera), V) > 0); if (pr.length > 3) linea(c, pr.map(P), 'rgba(40,50,80,.5)', .8, 5); } });
     } else if (o.sinRopa) {   // (el maniquí: la pelvis, con su cola)
       const ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .8, m.fondo * .9);
       meter(H(r.cadera) + .05, () => { pelvisM = envoltura([...cintura, ...ingle, ...cola].map(P)); cuerpoBajo(pelvisM, L.dress); });
