@@ -187,13 +187,32 @@ for (const [txt, f, post] of ACCIONES) { const b = document.createElement('butto
   GBOT.slice().reverse().forEach(([txt, n]) => { const b = document.createElement('button'); b.textContent = txt; b.title = 'gesto del motor: ' + GE.GESTOS[n].motor; b.onclick = () => hacerGesto(n); abajo.insertBefore(b, sep.nextSibling); }); }
 // ---- buscar una acción: 🔍 abre el campo; lo escrito filtra los botones de abajo (sin importar tildes; también por
 // el nombre del motor); Enter hace la primera que queda; Esc (o 🔍 otra vez) cierra y vuelven todas
+// (los sinónimos: por cada botón —la palabra que muestra—, otras con que se lo puede buscar)
+const SINONIMOS = {
+  'saltar': 'brincar brinco salto', 'sentarse': 'sentar silla asiento', 'agacharse': 'agachar cuclillas acuclillarse',
+  'al suelo': 'sentarse en el suelo piso pasto', 'acostarse': 'acostar echarse tenderse recostarse cama',
+  'saludar': 'hola chao adios despedirse mano', 'si': 'afirmar aceptar', 'no': 'rechazar negarse', '👍': 'pulgar bien ok bueno',
+  'tomar': 'agarrar coger sacar mesa', 'tocar': 'palpar mano', 'arreglar': 'reparar componer rodillas herramienta',
+  'empujar': 'mover caja fuerza', 'conversar': 'charlar platicar hablar dialogo', 'riendas': 'caballo carreta calesa manejar conducir',
+  'bailar': 'danzar baile fiesta', 'caerse': 'caer tropezar resbalar caida',
+  'hablar': 'decir conversar charlar contar', 'asentir': 'si afirmar aprobar cabeza', 'negar': 'no rechazar cabeza',
+  'recoger': 'levantar agarrar tomar flores juntar cosechar', 'dejar': 'poner soltar colocar depositar', 'entregar': 'dar regalar pasar ofrecer',
+  'recibir': 'aceptar tomar regalo', 'comer': 'desayunar almorzar cenar comida plato cuchara sopa', 'beber': 'tomar cafe te leche agua taza merendar once',
+  'leer': 'libro lectura estudiar pagina', 'perdon': 'disculpa disculparse perdonar lo siento pedir perdon', 'perdonar': 'disculpar reconciliar abrazo',
+  'ordenar': 'vaca leche balde lecheria', 'barrer': 'escoba limpiar piso aseo', 'revolver': 'cocinar olla cuchara guiso estufa cocina sopa',
+  'avivar': 'fuego lena tronco estufa calentar encender', 'coser': 'aguja hilo remendar tela costura bordar', 'fregar': 'lavar platos loza fregadero limpiar',
+  'amasar': 'pan masa harina hornear', 'batir': 'mantequilla mantequera crema leche', 'dar de comer': 'alimentar animales heno pesebre horqueta vacas caballo',
+  'dormir': 'acostarse cama siesta descansar sueno', 'sonar': 'sonar despierta pensar imaginar ventana fantasear',
+};
 { const nrm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const clave = b => nrm(b.textContent).replace(/[^a-zñ👍 ]/gu, '').trim();
+  const extra = b => SINONIMOS[clave(b)] || SINONIMOS[b.textContent.trim()] || '';
   const bb = document.createElement('button'); bb.id = 'bBuscar'; bb.textContent = '🔍'; bb.title = 'buscar una acción';
   const inp = document.createElement('input'); inp.id = 'buscar'; inp.type = 'search'; inp.placeholder = 'buscar…'; inp.autocomplete = 'off';
   abajo.insertBefore(inp, abajo.firstChild); abajo.insertBefore(bb, abajo.firstChild);
   const visibles = () => [...abajo.querySelectorAll('button')].filter(b => b !== bb && !b.classList.contains('no'));
   const filtrar = () => { const q = nrm(inp.value.trim());
-    for (const b of abajo.querySelectorAll('button')) if (b !== bb) b.classList.toggle('no', !!q && !nrm(b.textContent + ' ' + (b.title || '')).includes(q));
+    for (const b of abajo.querySelectorAll('button')) if (b !== bb) b.classList.toggle('no', !!q && !(' ' + nrm(b.textContent + ' ' + (b.title || '') + ' ' + extra(b)).replace(/[^a-zñ0-9👍]+/gu, ' ')).includes(' ' + q));   // (desde el comienzo de una palabra: «dar» no encuentra «merendar»)
     for (const sp of abajo.querySelectorAll('.sep')) sp.style.display = q ? 'none' : ''; };
   const cerrar = () => { inp.value = ''; filtrar(); inp.classList.remove('abierto'); inp.blur(); };
   bb.onclick = () => { if (inp.classList.contains('abierto')) cerrar(); else { inp.classList.add('abierto'); abajo.scrollLeft = 0; inp.focus(); } };

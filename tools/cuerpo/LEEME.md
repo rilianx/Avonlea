@@ -27,7 +27,9 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   la espalda; encima de la cadera, con línea sólo en la curva de abajo). Son parte de la pierna: cada uno
   cuelga de su cadera y gira a medias con su muslo (al andar, sentarse o subir la pierna se van con ella) y la raya del medio hecha sólo de sombra.
 - buscar una acción (jugar.html): 🔍, al comienzo de la barra de abajo, abre un campo. Lo que se escribe deja sólo los
-  botones que lo contienen, sin importar tildes ni mayúsculas; también busca por el nombre del gesto en el motor. Enter
+  botones que lo contienen, sin importar tildes ni mayúsculas; también busca por el nombre del gesto en el motor
+  y por sinónimos (`SINONIMOS` en jugar.html: «café» → beber, «pan» → amasar, «fuego» → avivar…). Compara desde el
+  comienzo de cada palabra: «dar» no encuentra «merendar». Enter
   hace la primera que queda; Esc, o 🔍 otra vez, cierra y vuelven todas.
 - expresiones (`cara` en la pose o al dibujar; botón 🙂 en jugar.html, que las va cambiando): neutra, feliz, triste,
   llorando, enojada, sorprendida, asustada, pensativa, avergonzada, dormida (ojos, cejas, boca, rubor, lágrimas;
