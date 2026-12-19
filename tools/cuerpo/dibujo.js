@@ -110,7 +110,7 @@ function dibujar(c, av, pose, o = {}){
   const L = o.sinRopa ? MANIQUI : av.look, m = r.m, V = E.VISTA;
   r.apunta = pose.apunta ? sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, pose.apunta)) : null;   // (hacia dónde apunta lo que tiene en la mano: la cuchara, adentro de la olla)
   const P = p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; };
-  const H = p => E.hondura(p);
+  const dz = o.dz || 0, H = p => E.hondura(dz ? [p[0], p[1], p[2] + dz] : p);   // (dz: alzada —arriba del carrito—; para el orden con lo demás)
   const partes = [], meter = (d, f) => partes.push({ d, f });
   const fw = ap(r.R0, [0, 1, 0]), de_frente = punto(fw, V);   // (>0: mira hacia la cámara)
   // la sombra, el taburete, la almohada: antes que todo
@@ -589,8 +589,9 @@ function piezas(ob){
     .concat(TRAMOS.slice(1).map((a1, k) => [[Math.max(-30, Math.min(28, (TRAMOS[k] + a1) / 2)), 0, 30], 'cuerpo' + k]), [[[33, 0, 33], 'cabeza'], [[-29, 0, 28], 'cola']]);
   if (ob.cosa === 'caballo') return [[14, 5, 9], [14, -5, 9], [-17, 5, 9], [-17, -5, 9]].map((q, k) => [q, 'pata' + k])
     .concat(TRAMOS.slice(1).map((a1, k) => [[Math.max(-26, Math.min(22, (TRAMOS[k] + a1) / 2)), 0, 40], 'cuerpo' + k]), [[[30, 0, 58], 'cabeza'], [[-28, 0, 34], 'cola'], [[0, 0, -25], 'sombra']]);
-  if (ob.cosa === 'carrito') return [[[0, -13, 13], 'rueda0'], [[0, 13, 13], 'rueda1'], [[-1, -10, 17], 'lado0'], [[-1, 10, 17], 'lado1'], [[30, -11.5, 22], 'vara0'], [[30, 11.5, 22], 'vara1'],
-    [[-1, 0, -25], 'piso'], [[-12, 0, 17], 'atras'], [[10, 0, 17], 'frente'], [[-7.5, 0, 26], 'caja']];
+  if (ob.cosa === 'carrito') { const { ruedas: RB, asientos: AS, caja: [, , B] } = CARRO;   // (los tramos del banco, bajos: siempre debajo de quien se sienta)
+    return [[[0, -RB, 13], 'rueda0'], [[0, RB, 13], 'rueda1'], [[-1, -B, 17], 'lado0'], [[-1, B, 17], 'lado1'], [[30, -11.5, 22], 'vara0'], [[30, 11.5, 22], 'vara1'],
+      [[-1, 0, -25], 'piso'], [[-12, 0, 17], 'atras'], [[10, 0, 17], 'frente'], ...AS.map((b, k) => [[-3, b, 13], 'asiento' + k]), ...AS.map((b, k) => [[-8.5, b, 28], 'respaldo' + k])]; }
   return null;
 }
 // (lo grande que se parte —la tabla, el cuerpo de la vaca— se pinta una vez por cuadro en una capa aparte, y cada pieza
@@ -935,10 +936,11 @@ function caballo(c, L0, P, s, t, V, ob = {}){
 // el carrito: una caja de tablas sobre dos ruedas altas de rayos, con un banco y su respaldo, y dos varas adelante —donde
 // va el caballo—. ob.rueda: cuánto giraron las ruedas (radianes); ob.varas: 1 alzadas (enganchado: a la altura de los
 // flancos del caballo) … 0 apoyadas en el suelo. En piezas: cada rueda, cada lado, cada vara y la caja con el banco
-const CARRO = { R: 13, piso: 14, banco: 24, caja: [-12, 10, 10] };
+// (el banco es para tres: «asientos», dónde va cada una a lo ancho; «ruedas», a qué distancia del medio)
+const CARRO = { R: 13, piso: 14, banco: 24, caja: [-12, 10, 13.5], ruedas: 16.5, asientos: [-8.5, 0, 8.5] };
 function carrito(c, L, P, s, t, V, ob = {}){
   const H = p => punto(p, V), madera = '#9a6a3e', oscura = '#6e4626', clara = '#b8875a', fierro = '#3c3530';
-  const { R, piso: PISO, banco } = CARRO, [a0, a1, B] = CARRO.caja, alto = PISO + 7, giro = ob.rueda || 0, va = ob.varas ?? 1;
+  const { R, piso: PISO, banco, ruedas: RB, asientos: AS } = CARRO, [a0, a1, B] = CARRO.caja, alto = PISO + 7, giro = ob.rueda || 0, va = ob.varas ?? 1;
   const pl = pts => recta(pts.map(P));
   const rueda = b => { const n = 28, z0 = R, ring = (r, d = 0) => Array.from({ length: n }, (_, k) => L(Math.cos(k / n * TAU) * r, b + d, z0 + Math.sin(k / n * TAU) * r));
     const fuera = ring(R), dentro = ring(R - 1.6);
@@ -950,23 +952,27 @@ function carrito(c, L, P, s, t, V, ob = {}){
     for (const z of [PISO + 2.4, PISO + 4.8]) linea(c, [L(a0, b, z), L(a1, b, z)].map(P), 'rgba(70,42,26,.45)', .8, z);
     linea(c, [L(a0 - .5, b, alto + 1.5), L(a1 + 1, b, alto)].map(P), oscura, 1.6, b); };
   const piso = () => {   // (la sombra en el suelo, el eje y el piso: debajo de todo)
-    blob(c, envoltura([[-15, -15], [12, -15], [12, 15], [-15, 15]].map(([a, b]) => P(L(a + 3, b + 2, 0)))), 'rgba(60,45,35,.16)', false);
-    linea(c, [L(0, -R, R), L(0, R, R)].map(P), fierro, 2, 3);
+    blob(c, envoltura([[-15, -B - 5], [12, -B - 5], [12, B + 5], [-15, B + 5]].map(([a, b]) => P(L(a + 3, b + 2, 0)))), 'rgba(60,45,35,.16)', false);
+    linea(c, [L(0, -RB, R), L(0, RB, R)].map(P), fierro, 2, 3);
     blob(c, pl([L(a0, -B, PISO), L(a1, -B, PISO), L(a1, B, PISO), L(a0, B, PISO)]), oscura); };
   const tabla = a => blob(c, pl([L(a, -B, PISO), L(a, B, PISO), L(a, B, a === a0 ? alto + 1.5 : alto), L(a, -B, a === a0 ? alto + 1.5 : alto)]), a === a0 ? madera : clara);   // (atrás o adelante)
-  const caja = () => {
-    const bz = banco + (ob.banco || 0);   // (el banco con su respaldo)
-    for (const b of [-B + 1.5, B - 1.5]) linea(c, [L(-3, b, PISO), L(-3, b, bz)].map(P), oscura, 1.6, b);
-    blob(c, pl([L(-7, -B + .5, bz), L(.5, -B + .5, bz), L(.5, B - .5, bz), L(-7, B - .5, bz)]), clara);
-    blob(c, pl([L(-7.5, -B + .5, bz), L(-7.5, B - .5, bz), L(-8.5, B - .5, bz + 8), L(-8.5, -B + .5, bz + 8)]), madera);
-    linea(c, [L(-8.5, -B + .5, bz + 8), L(-8.5, B - .5, bz + 8)].map(P), oscura, 1.6, 5); };
+  // (el banco, en tres tramos —uno por asiento—, y su respaldo, también en tres: cada tramo va en la lista con su
+  // profundidad, para que quien va sentada quede encima de su tabla y delante —o detrás— de su respaldo)
+  const bz = banco + (ob.banco || 0), tramo = k => [Math.max(-B + .5, AS[k] - 4.6), Math.min(B - .5, AS[k] + 4.6)];
+  const asiento = k => { const [b0, b1] = tramo(k);
+    if (k === 0 || k === AS.length - 1) { const b = k ? B - 1.5 : -B + 1.5; linea(c, [L(-3, b, PISO), L(-3, b, bz)].map(P), oscura, 1.6, b); }
+    blob(c, pl([L(-7, b0, bz), L(.5, b0, bz), L(.5, b1, bz), L(-7, b1, bz)]), clara); };
+  const respaldo = k => { const [b0, b1] = tramo(k);
+    blob(c, pl([L(-7.5, b0, bz), L(-7.5, b1, bz), L(-8.5, b1, bz + 8), L(-8.5, b0, bz + 8)]), madera);
+    linea(c, [L(-8.5, b0, bz + 8), L(-8.5, b1, bz + 8)].map(P), oscura, 1.6, 5 + k); };
   const vara = b => { const z1 = 2 + (35 - 2) * va, tip = L(52, b, z1), mid = L(32, b, 25 + (z1 - 25) * .55);
     linea(c, [L(a1 - 4, b * .92, PISO + 2), L(a1 + 6, b, PISO + 5 + 3 * va), mid, tip].map(P), oscura, 2.4, b + 20); };
   const pt = ob.parte;
-  if (pt) { if (pt === 'rueda0') rueda(-R); else if (pt === 'rueda1') rueda(R); else if (pt === 'lado0') lado(-B); else if (pt === 'lado1') lado(B);
-    else if (pt === 'vara0') vara(-11.5); else if (pt === 'vara1') vara(11.5); else if (pt === 'piso') piso(); else if (pt === 'atras') tabla(a0); else if (pt === 'frente') tabla(a1); else caja(); return; }
+  if (pt) { if (pt === 'rueda0') rueda(-RB); else if (pt === 'rueda1') rueda(RB); else if (pt === 'lado0') lado(-B); else if (pt === 'lado1') lado(B);
+    else if (pt === 'vara0') vara(-11.5); else if (pt === 'vara1') vara(11.5); else if (pt === 'piso') piso(); else if (pt === 'atras') tabla(a0); else if (pt === 'frente') tabla(a1);
+    else if (pt.startsWith('asiento')) asiento(+pt.slice(7)); else if (pt.startsWith('respaldo')) respaldo(+pt.slice(8)); return; }
   const cer = H(L(0, 1, 0)) > H(L(0, -1, 0)) ? 1 : -1, fr = H(L(1, 0, 0)) > H(L(0, 0, 0));
-  piso(); rueda(-cer * R); vara(-cer * 11.5); lado(-cer * B); tabla(fr ? a0 : a1); caja(); tabla(fr ? a1 : a0); lado(cer * B); vara(cer * 11.5); rueda(cer * R);
+  piso(); rueda(-cer * RB); vara(-cer * 11.5); lado(-cer * B); tabla(fr ? a0 : a1); AS.forEach((_, k) => asiento(k)); AS.forEach((_, k) => respaldo(k)); tabla(fr ? a1 : a0); lado(cer * B); vara(cer * 11.5); rueda(cer * R);
 }
 // el papel (granos), para el fondo
 function papel(c, w, h){

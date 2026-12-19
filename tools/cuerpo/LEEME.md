@@ -252,7 +252,13 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
         después, al lado de su paleta, abrocha los tirantes y las varas suben de apoyadas en el suelo a los flancos;
       - **subirse**: por el lado más cerca, junto a la rueda: un pie arriba —la pierna se alza— y sube al piso del
         carrito (`PISO`); ahí se sienta en el banco con la transición de sentarse, más alto (`yo.lift`, como la cama
-        en la escena: la cadera queda sobre el banco, `CARRO_ALTO`);
+        en la escena; `CARRO_ALTO`: la base del trasero —su esfera en la postura sentada— justo sobre la tabla, para que
+        no se hunda en el banco). El banco es para tres (`D.CARRO.asientos`): quien maneja va en el asiento de su lado;
+        si de ese lado ya va la otra, sube por el otro;
+      - **la otra también sube** (`subirOtra`, `bajarOtra`, `enCarroDe`, botones «🙋 que suba …» y «👋 que se baje …»):
+        camina hasta el lado libre —rodeando por detrás si estaba del otro—, sube igual y se sienta en el asiento de ese
+        lado, con las manos en la falda, mirando el camino; va con el carrito mientras se maneja, y se baja con él
+        detenido. Mientras va arriba no se puede desenganchar;
       - **manejar**: sentada, con las riendas (las manos del clip «llevar las riendas»; las riendas van de cada mano
         al bocado, cayendo un poco). Las flechas o el dedo dicen hacia dónde y qué tan rápido (al paso o, con Mayús /
         el dedo lejos, al trote). El carrito gira sobre su eje —no en el lugar— y el caballo va adelante, con su paso;
@@ -262,9 +268,12 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
       - El caballo (`caballo()` en dibujo.js): castaño, crin y cola oscuras, lista blanca; camina al paso con las
         cuatro patas en su orden (los cascos se alzan y avanzan), cabecea; quieto, respira, mueve las orejas, la cola, y
         a ratos baja la cabeza (no si está «atento»: de la brida o enganchado). Lleva brida, collera y silleta.
-      - El carrito (`carrito()`): caja de tablas, dos ruedas altas de rayos, banco con respaldo y dos varas; en piezas
-        (cada rueda, cada lado, cada vara, el piso con la sombra, la tabla de atrás, la de adelante y el banco), para
-        que quien va sentada quede bien entre ellas.
+      - El carrito (`carrito()`): caja de tablas ancha para tres, dos ruedas altas de rayos, banco con respaldo y dos
+        varas; en piezas (cada rueda, cada lado, cada vara, el piso con la sombra, la tabla de atrás, la de adelante, y
+        el banco y el respaldo en tres tramos, uno por asiento), para que quien va sentada quede bien entre ellas: la
+        tabla de su asiento, siempre debajo (su pieza va baja); su tramo de respaldo, detrás o delante según la cámara.
+        Quien va arriba se dibuja con `dz` (`D.dibujar(…, { dz })`): su profundidad cuenta lo alzada que va, para
+        ordenarse bien con las piezas del carrito.
     - Para llegar, rodea lo que haya (`camino`: el mismo A* fino de la escena) y no atraviesa la mesa ni la vaca, salvo
       la que va a usar. Arrastrar el dedo mientras va, la detiene. La «manzana» de los gestos de tomar y dar se cambia
       por lo que de verdad se toma o se da.

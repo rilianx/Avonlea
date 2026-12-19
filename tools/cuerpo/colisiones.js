@@ -29,7 +29,7 @@ const FORMAS = {
   pesebre: () => [caja(13, 3.6, 0, 9)],
   vaca: () => [...VACA, ...VACA_RESTO].map(([c, r]) => ({ tipo: 'eli', c, r })),
   caballo: () => CABALLO.map(([c, r]) => ({ tipo: 'eli', c, r })),
-  carrito: () => [cajaEn([-1, 0, 17.5], [11, 10, 3.5]), cajaEn([-4, 0, 29], [4.5, 10, 5]), cajaEn([0, 13, 13], [13, .8, 13]), cajaEn([0, -13, 13], [13, .8, 13])],
+  carrito: () => [cajaEn([-1, 0, 17.5], [11, 13.5, 3.5]), cajaEn([-3.25, 0, 22.5], [3.75, 13, 1.5]), cajaEn([-8, 0, 28], [.6, 13, 4]), cajaEn([0, 16.5, 13], [13, .8, 13]), cajaEn([0, -16.5, 13], [13, .8, 13])],   // (el piso, el banco —la tabla—, el respaldo, las ruedas)
 };
 // (cuánto se deja hundir cada cosa, y cada parte: la mano se apoya; la cabeza contra la vaca, la mejilla; en la cama, la almohada)
 const BLANDO = { cama: 2.5, vaca: 1.2, mesa: .4, '*': .3 }, EXTRA = { mano: .8, 'cabeza|vaca': 2.5, 'cabeza|cama': 2.5 }, HOLGURA = .5;
