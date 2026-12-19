@@ -33,7 +33,7 @@ const zona = l => G.lugares[l]?.zona || G.lugares[l]?.vista || l;
 const lugar = l => { if (l == null) return '—'; const x = G.lugares[l]; return x?.celda ? `${W.nombre(l)} (cuadrante ${x.celda.join(',')})` : W.nombre(l); };
 const cosa = (x, n) => (D.cosas?.tipos?.[x]?.titulo || x).replace(/^(los|las|la|el|un|una) /, '');
 const verCuadro = c => [c.postura?.replace('_', ' '), c.mira ? 'mira: ' + mostrar(c.mira) : 'no mira nada en particular', c.mano ? 'en la mano: ' + cosa(c.mano) : c.gesto ? 'nada en la mano (las manos, en el gesto)' : 'las manos libres', c.gesto ? 'gesto: ' + c.gesto : 'sin gesto'].filter(Boolean).join(' · ');
-const mostrar = v => (typeof v === 'object' && v ? '(una condición)' : D.personas[v] || D.lugares[v]?.nombre || (D.cosas?.tipos?.[v]?.titulo) || D.individuos?.tejas_verdes?.[v]?.titulo || String(v));
+const mostrar = v => (typeof v === 'object' && v ? '(una condición)' : D.personas[v] || D.lugares[v]?.nombre || (D.cosas?.tipos?.[v]?.titulo) || (I => I && `${I.titulo} (${I.es})`)(D.individuos?.tejas_verdes?.[v]) || String(v));
 // («{guarda}»: el mueble donde se guarda la cosa —la del parámetro «cosa»—, en el lugar donde empezó)
 const guardaDe = (ll, l) => { const i = (D.verbos[ll.verbo].params || []).indexOf('cosa'); return i >= 0 && l ? D.cosas?.tipos?.[ll.args[i]]?.guarda?.[zona(l)] : undefined; };
 // (en la prosa, con artículo —junto a la alacena—; en la mirada, el mueble solo, como los otros —mira: estufa—)
@@ -51,6 +51,7 @@ paso = P;
 abiertos = {}; antesC = JSON.parse(JSON.stringify(W.E.cosas)); regVisto = M.registro.length; ocAntes = {};   // (ocAntes: lo que hacía cada uno en la mirada anterior: sus cuadros, por si termina entre dos)
 antes = Object.fromEntries(QUIENES.map(q => [q, estado(q)]));
 for (let m = desde; m <= hasta; m = Math.round((m + P) * 600) / 600) {
+  if (sit?.corta && !sit.cortada && m >= desde + aMin(sit.corta.a)) { sit.cortada = true; M.alTiempo(m); for (const [c, h] of Object.entries(sit.corta.hechos || {})) { const t = m - aMin(h), [a, ...r] = c.split('.'); M.vale(c.split('.'), Math.floor(t / 1440) + 1); M.vale([a + '_t', ...r], t); } if (sit.corta.hace) { const [v, ...x] = sit.corta.hace; M.hacer(v, x); } }   // (lo que la corta: pasa algo, o se le pide otra cosa)
   M.alTiempo(m); W.avanzarHasta(m);
   // (las cosas que cambiaron de sitio este minuto)
   const ahoraC = W.E.cosas, cambios = [];
@@ -91,7 +92,7 @@ for (let m = desde; m <= hasta; m = Math.round((m + P) * 600) / 600) {
     });
     // (lo que terminó: se cumplió si lo anotó como hecho después de empezar; lo de este minuto, también es suyo)
     for (const [clave, A] of Object.entries(abiertos)) if (A.q === q && !claves.has(clave)) {
-      anotar(A, m, e, ev.filter(x => typeof x === 'string' || x.t < ini), cambios, lineas, q, ini);
+      anotar(A, m, e, ev.filter(x => typeof x === 'string' || x.t < ini || (x.t === ini && / está en /.test(x.x))), cambios, lineas, q, ini);   // (adonde llegó justo al terminar, también es suyo)
       const t = M.get(['hizo_t', q, A.ll.verbo]); A.t1 = ini; A.ok = t != null && t >= A.t0;
       if (!A.ok) { const ahora = M.haciendo(q).slice(1); A.ev.push(`${hhmm(m)} (se corta: ${ahora.length ? 'ahora ' + nom(q) + ' hace ' + ahora.join(' › ').replace(/_/g, ' ') : 'no pudo seguir'})`); }
       ((hechos[A.ll.verbo] ||= [])).push(A); delete abiertos[clave];
@@ -181,7 +182,11 @@ for (const S of SIT) {
   const t0 = (S.dia - 1) * 1440 + S.hora * 60, estado = {}, lugares = Object.fromEntries(Object.keys(D.personas).map(q => [q, null]));
   for (const [c, hace] of Object.entries(S.hechos || {})) { const t = t0 - aMin(hace), [a, ...r] = c.split('.'); estado[c] = Math.floor(t / 1440) + 1; estado[[a + '_t', ...r].join('.')] = t; }
   nuevoMundo({ dia: S.dia, hora: S.hora, lugares: { ...lugares, ...S.lugares }, estado }, Object.fromEntries(S.quienes.map(q => [q, D.vidas.tejas_verdes[q]])));
-  if (S.hace) { M.alTiempo(t0); for (const [v, ...a] of S.hace) M.hacer(v, a); }
+  // (lo que se le pide y no se puede —no están donde está la vaca—: falla al instante, sin que nadie lo vea hacerlo; es
+  // un episodio también: lo que debería verse no se ve, y por qué)
+  if (S.hace) { M.alTiempo(t0); for (const [v, ...a] of S.hace) { const n = M.registro.length; M.hacer(v, a);
+    const no = M.registro.slice(n).find(r => r.t.startsWith('✘ ' + v + ':'));
+    if (no && S.verbos.includes(v)) (hechos[v] ||= []).push({ q: a[0], ll: { verbo: v, args: a }, t0, desde: t0, t1: t0, lugar0: M.get(['mundo', a[0], 'lugar']), ok: false, sit: S, ev: [`al empezar: ${nom(a[0])} en ${lugar(W.E.personas[a[0]]?.lugar)}`, `${hhmm(t0)} ${no.t}`] }); } }
   vivir(t0, t0 + S.horas * 60, S.verbos, S, S.paso ? aMin(S.paso) : PASO);
 }
 

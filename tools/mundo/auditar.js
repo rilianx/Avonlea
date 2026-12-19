@@ -131,9 +131,10 @@ async function preguntar(e){
 if (require.main === module) (async () => {
   let E = episodios(fs.readFileSync(ENTRADA, 'utf8'));
   if (VERBO) E = E.filter(e => e.verbo === VERBO);
-  // (lo exacto, en todos los episodios; lo que se juzga, una vez por verbo —lo que debería verse es el mismo—: el primero)
+  // (lo exacto, en todos los episodios; lo que se juzga, una vez por verbo —lo que debería verse es el mismo—: el primero
+  // que se cumplió —el título de uno que falló, «no se puede», confunde al juez—)
   const X = E.map(e => ({ e, mal: exacto(e) }));
-  const V = [...new Map(E.map(e => [e.verbo, e])).values()].slice(0, MAX), J = [], uso = { input_tokens: 0 };
+  const V = [...new Set(E.map(e => e.verbo))].map(v => E.find(e => e.verbo === v && /· se cumplió/.test(e.titulo)) || E.find(e => e.verbo === v)).slice(0, MAX), J = [], uso = { input_tokens: 0 };
   if (!SIN_JEV) for (const e of V) {
     try { const j = await preguntar(e); uso.input_tokens += j.usage?.input_tokens || 0; J.push({ e, p: Object.fromEntries(PAUTA.map(x => [x.id, j.answers[x.id].noul])) }); }
     catch (err) { J.push({ e, error: err.message }); if (/HTTP 40[13]/.test(err.message)) break; }   // (sin clave: no sigue)

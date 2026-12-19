@@ -235,8 +235,8 @@ export const llevar_de_la_cuerda = receta('llevar_de_la_cuerda', (quien: Persona
   pasos: { va: ir_a(quien, donde(cual)), ata: guiar(quien, cual), lleva: ir_a(quien, a), suelta: soltar_la_cuerda(quien, cual) },
   si_se_deja: [si(donde(cual).es(quien), donde(cual).vale(mundo(quien).lugar))],
 }))
-// VENDER un individuo: pasa a ser de otro, que se lo lleva
-export const vender = primitivo('vender', (quien: Persona, cual: string, a: Persona) => ({ se_ve: { donde: 'donde están los dos, con {cual}', alrededor: '{a}, de frente', mientras: { postura: 'de_pie', mira: '{a}', mano: 'cuerda', gesto: 'entregar' } },
+// VENDER un individuo: lo miran juntos, acuerdan el precio y le pasa la cuerda; pasa a ser de otro, que se lo lleva
+export const vender = primitivo('vender', (quien: Persona, cual: string, a: Persona) => ({ se_ve: { donde: 'donde están los dos, con {cual}', alrededor: '{a}, de frente; {cual}, al lado, atada de la cuerda', empieza: { postura: 'de_pie', mira: '{cual}', mano: 'cuerda', gesto: null, seg: 10 }, mientras: { mira: '{a}', gesto: 'hablar' }, termina: { gesto: 'entregar', seg: 5 } },
   icono: '🤝', postura: 'de_pie', dura: '2m', pide: y(ve(quien, a), dueño(cual).es(quien), o(donde(cual).es(quien), donde(cual).es(mundo(quien).lugar))), deja: [dueño(cual).vale(a), donde(cual).vale(a)] }))
 // REGALAR: le da algo, para que se lo quede; si le gusta —sus gustos: gustosDe—, la quiere un poco más. La otra lo recibe
 export const regalar = primitivo('regalar', (quien: Persona, a: Persona, cosa: string, n: number) => ({ se_ve: { donde: 'donde están las dos', alrededor: '{a}, de frente', empieza: { postura: 'de_pie', mira: '{a}', mano: '{cosa}', gesto: null, seg: 5 }, mientras: { gesto: 'entregar' } }, icono: '🎁', postura: 'de_pie', dura: '20s', juntos: a, la_otra: 'recibir',

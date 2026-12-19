@@ -420,7 +420,9 @@ export const dia_de_ana = receta('dia_de_ana', (q: Persona) => ({
       { hace: comer(q, 'cocina'), si: y(domingo, tiempo.hora.entre(12, 13.5), no(hizo(q, comer).hoy)), prioridad: 8 },
       { hace: ir_a_la_iglesia(q, 'tejas_verdes'), si: y(domingo, tiempo.hora.entre(10, 10.5), no(hizo(q, ir_a_la_iglesia).hoy)), prioridad: 7 },
       { hace: cenar(q, 'cocina'), si: y(tiempo.hora.entre(18, 19), no(hizo(q, cenar).hoy)), prioridad: 8 },
-      { hace: jugar_con(q, 'diana'), si: y(ve(q, 'diana'), no(como_esta('diana', 'resfriada')), no(como_esta(q, 'resfriada')), no(hizo(q, jugar_con).desde('<', '2h'))), prioridad: 5 },   // (a una resfriada, en cama, no se la invita a jugar: se la cuida)
+      // (a una resfriada, en cama, no se la invita a jugar: se la cuida; y a la que patina o anda en trineo, tampoco: cada
+      // una sigue en lo suyo, en el mismo hielo o la misma cuesta; ni ella la deja a medias para ir a jugar)
+      { hace: jugar_con(q, 'diana'), si: y(ve(q, 'diana'), no(como_esta('diana', 'resfriada')), no(como_esta(q, 'resfriada')), no(esta_haciendo('diana', patinar)), no(esta_haciendo('diana', andar_en_trineo)), no(esta_haciendo('diana', hacer_un_picnic)), no(esta_haciendo(q, patinar)), no(esta_haciendo(q, andar_en_trineo)), no(hizo(q, jugar_con).desde('<', '2h'))), prioridad: 5 },
       // (lo que Diana le prestó, se lo devuelve la próxima vez que la ve, pasados un par de días: ya lo leyó)
       { hace: devolver(q, 'diana', 'cuentos', 1), si: y(ve(q, 'diana'), prestado('diana', q, 'cuentos').gt(0), con(q).cuentos.gt(0), hizo('diana', prestar).desde('>', '2d')), prioridad: 4 },
       // (el libro: si lo trae en la mano, lo deja en su pieza; cuando ya toca devolverlo, lo va a buscar para la tarde)

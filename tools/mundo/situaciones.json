@@ -5,6 +5,7 @@
     "que se ponen en «lugares»), el día y la hora, lo que ya pasó (hechos: camino -> hace cuánto; pone el día y el minuto,",
     "como si hubiera pasado) y lo que se le pide a alguien (hace: [verbo, ...args]). Se vive unas horas (horas), mirando cada",
     "6 segundos (o cada «paso»: 1s, para lo que dura un instante), y se cuentan los episodios de sus verbos (verbos).",
+    "Para ver cómo se corta algo: «corta» — a esa hora («a»: desde el comienzo) pasa algo («hechos») o se le pide otra cosa («hace»).",
     "Las usa tools/mundo/relatos.js; sirven también para probar las animaciones: cada una deja a la vista sus verbos en minutos."
   ],
   "situaciones": [
@@ -150,6 +151,87 @@
         ]
       ],
       "horas": 1
+    },
+    {
+      "id": "se_resfria_patinando",
+      "titulo": "Ana patina en el estanque (ya anduvo en trineo hoy); a los diez minutos se resfría y se va a la cama",
+      "verbos": [
+        "patinar"
+      ],
+      "quienes": [
+        "ana"
+      ],
+      "lugares": {
+        "ana": "estanque_barry"
+      },
+      "dia": 202,
+      "hora": 14.5,
+      "corta": {
+        "a": "10m",
+        "hechos": {
+          "como_esta.ana.resfriada": "0m",
+          "sabe.ana.ana_resfriada": "0m"
+        }
+      },
+      "horas": 1,
+      "hechos": {
+        "hizo.ana.andar_en_trineo": "1h"
+      }
+    },
+    {
+      "id": "perdon_sin_marilla",
+      "titulo": "Ana va a pedirle perdón a Marilla, pero Marilla se va al granero",
+      "verbos": [
+        "pedir_perdon",
+        "perdonar"
+      ],
+      "quienes": [
+        "ana"
+      ],
+      "lugares": {
+        "ana": "cocina",
+        "marilla": "cocina"
+      },
+      "dia": 9,
+      "hora": 11,
+      "hechos": {
+        "entre.marilla.ana.ofendida": "1h"
+      },
+      "corta": {
+        "a": "0.2m",
+        "hace": [
+          "ir_a",
+          "marilla",
+          "granero"
+        ]
+      },
+      "horas": 1,
+      "paso": "1s"
+    },
+    {
+      "id": "vender_sin_la_vaca",
+      "titulo": "Matthew quiere venderle a Dolly a la Sra. Blewett, pero están en el granero y Dolly en el corral: no se puede",
+      "verbos": [
+        "vender"
+      ],
+      "quienes": [
+        "matthew"
+      ],
+      "lugares": {
+        "matthew": "granero",
+        "blewett": "granero"
+      },
+      "dia": 9,
+      "hora": 10,
+      "hace": [
+        [
+          "vender",
+          "matthew",
+          "dolly",
+          "blewett"
+        ]
+      ],
+      "horas": 0.5
     }
   ]
 }

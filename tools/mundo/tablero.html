@@ -225,7 +225,7 @@ function ana(){
 }
 // (las acciones del día de Ana que no necesitan a nadie más: las de un solo parámetro, o con un lugar —donde está—)
 const ACCIONES_ANA = (() => { const L = [], vistos = new Set();
-  const recorrer = x => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(recorrer); if (x.verbo && D.verbos[x.verbo]?.tipo === 'primitivo' && !vistos.has(x.verbo)) { vistos.add(x.verbo); L.push({ verbo: x.verbo, args: x.args.map(a => (a && a.param === 0 ? 'ana' : a)) }); } for (const v of Object.values(x)) recorrer(v); };
+  const recorrer = x => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(recorrer); if (x.verbo && Array.isArray(x.args) && D.verbos[x.verbo]?.tipo === 'primitivo' && !vistos.has(x.verbo)) { vistos.add(x.verbo); L.push({ verbo: x.verbo, args: x.args.map(a => (a && a.param === 0 ? 'ana' : a)) }); } for (const v of Object.values(x)) recorrer(v); };
   recorrer(D.verbos[D.vidas.tejas_verdes.ana.verbo].pasos); return L.filter(v => !v.args.some(a => typeof a === 'object') && !/recado/.test(D.verbos[v.verbo].opera || '')); })();   // (los recados, aparte: los que tiene)
 // lo que pasa: el registro del mundo (quién va, llega, hace, termina, deja) y el del motor (quién deja lo que hacía, y por qué)
 function diario(){
