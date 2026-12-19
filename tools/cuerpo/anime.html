@@ -74,8 +74,8 @@ function poner(pose, mundo = [0, 0]){
 // los movimientos
 const MOVS = {};
 for (const k of Object.keys(E.POSTURAS)) MOVS[k.replace(/_/g, ' ')] = t => [E.POSTURAS[k]];
-MOVS['caminar'] = t => [E.andar(AV, (t / E.MARCHA.caminar.T) % 1, 'caminar')];
-MOVS['correr'] = t => [E.andar(AV, (t / E.MARCHA.correr.T) % 1, 'correr')];
+MOVS['caminar'] = t => [E.andar(AV, (t / E.marcha(AV, 'caminar').T) % 1, 'caminar')];
+MOVS['correr'] = t => [E.andar(AV, (t / E.marcha(AV, 'correr').T) % 1, 'correr')];
 MOVS['mirar alrededor'] = t => [E.mirarHacia(E.POSTURAS.de_pie, Math.sin(t * 1.3) * 100, 4).pose];
 for (const k of Object.keys(E.TRANSICIONES)) MOVS[k.replace(/_/g, ' ')] = (t, d) => { const T = E.TRANSICIONES[k], r = E.transicion(AV, k, Math.min(T.dur, t % (T.dur + 1.2)), { dir: 0 }); return [r.pose, [r.x, r.y]]; };
 for (const [k, M] of Object.entries(MOV)) MOVS[`${k} (CC0, ${M.fuente})`] = t => [M.cuadros[Math.floor(t * M.fps) % M.cuadros.length]];

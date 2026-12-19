@@ -39,6 +39,7 @@
   #camara button { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--borde); background: #fbf6ea; color: inherit; margin-top: 4px; }
   #medidas .pie { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   #medidas .pie button { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--borde); background: #fbf6ea; color: inherit; }
+  select.manera { font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 14px; border: 1px solid rgba(70,42,26,.3); background: #fffaf0; color: #46301e; max-width: 46vw; }
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="barra" id="arriba"></div>
@@ -479,7 +480,7 @@ function guiando(dt){
   const Cb = cosa('caballo'), p = enMarco(Cb, 24, -13), v = Math.hypot(p[0] - yo.x, p[1] - yo.y) / Math.max(dt, 1e-3);
   yo.x = p[0]; yo.y = p[1]; yo.rumbo = suaveA(yo.rumbo, rumboDeGiro(Cb.giro), Math.min(1, dt * 6)); yo.v += (Math.min(v, 14) - yo.v) * Math.min(1, dt * 6);
   const vw = E.velocidad(yo.av, 'caminar'), atras = CA.plan[0]?.t === 'atras';
-  yo.fase = ((yo.fase + (atras ? -1 : 1) * yo.v * dt / (vw * E.MARCHA.caminar.T)) % 1 + 1) % 1;
+  yo.fase = ((yo.fase + (atras ? -1 : 1) * yo.v * dt / (vw * E.marcha(yo.av, 'caminar').T)) % 1 + 1) % 1;
   let pose = E.mezclar(E.andar(yo.av, yo.fase, 'caminar'), E.POSTURAS.de_pie, Math.max(0, 1 - yo.v / 3));
   pose = { ...pose, brazos: [pose.brazos[0], [35, 22, 70]], manos: [null, 'agarra'] };   // (una mano en la brida)
   yo.dibujo = { pose, mundo: [yo.x, yo.y] }; yo.lift = 0;
@@ -516,6 +517,14 @@ function volverA(h){   // (volver al estado de una colisión: dónde estaba, qu�
   moverCamara(e.camara.alto, e.camara.giro); CAM.x = e.x; CAM.y = e.y; actualizarBotones();
 }
 const PANEL_C = Colisiones.panel(arriba, REG, h => volverA(h), 'colisiones_juego');
+// ---- la manera de andar: cada persona tiene la suya (Ana a saltitos y, corriendo, atolondrada; Marilla tiesa…);
+// aquí se puede cambiar para probar: «según quién» vuelve a la de cada una
+for (const modo of ['caminar', 'correr']) {
+  const sel = document.createElement('select'); sel.title = 'cómo ' + modo; sel.className = 'manera';
+  sel.innerHTML = `<option value="">${modo === 'caminar' ? '🚶' : '🏃'} según quién</option>` + Object.entries(E.ESTILOS[modo]).map(([k, v]) => `<option value="${k}">${modo === 'caminar' ? '🚶' : '🏃'} ${v.nombre || k}</option>`).join('');
+  sel.onchange = () => { if (sel.value) E.MANERA_FIJA[modo] = sel.value; else delete E.MANERA_FIJA[modo]; sel.blur(); };
+  sel.onkeydown = e => e.stopPropagation();
+  arriba.appendChild(sel); }
 // ---- el dedo: arrastrar es el joystick; lejos, corre; doble toque, salta
 const R = () => Math.min(W, H) * .16;   // (cuánto hay que arrastrar para correr del todo)
 let dedo = null, ultimoToque = 0;
@@ -603,7 +612,7 @@ function paso(dt){
   if (otra.on && yo.modo !== 'trans') {   // (no atravesar a la otra: si se acerca demasiado, se desliza alrededor)
     const dx = yo.x - otra.x, dy = yo.y - otra.y, l = Math.hypot(dx, dy), min = 6 * ((yo.av.escala || 1) + (otra.av.escala || 1)) - 1.5;   // (la ropa cede un poco: se pueden rozar)
     if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [0, -1]; yo.x = otra.x + u[0] * min; yo.y = otra.y + u[1] * min; } }
-  const largoCiclo = E.velocidad(av, 'caminar') * E.MARCHA.caminar.T * (1 - yo.corre) + E.velocidad(av, 'correr') * E.MARCHA.correr.T * yo.corre;
+  const largoCiclo = E.velocidad(av, 'caminar') * E.marcha(av, 'caminar').T * (1 - yo.corre) + E.velocidad(av, 'correr') * E.marcha(av, 'correr').T * yo.corre;
   yo.fase = (yo.fase + yo.v * dt / largoCiclo) % 1;
   yo.quieto += ((yo.v < 2 ? 1 : 0) - yo.quieto) * Math.min(1, dt * 8);
   let pose = E.mezclar(E.andar(av, yo.fase, 'caminar'), E.andar(av, yo.fase, 'correr'), yo.corre);

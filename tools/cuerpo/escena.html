@@ -430,12 +430,12 @@ function persona(P, dt){
     if (!salto) { nx = q[0]; ny = q[1]; } }
   P.x = nx; P.y = ny; P.area = d.a;
   const av = P.av, vw = E.velocidad(av, 'caminar');
-  P.fase = (P.fase + Math.min(v, vw * 1.6) * dt / (vw * E.MARCHA.caminar.T)) % 1;
+  P.fase = (P.fase + Math.min(v, vw * 1.6) * dt / (vw * E.marcha(av, 'caminar').T)) % 1;
   let pose = null;
   const gesto = gestoDe(e), si = e && !e.va && e.que ? sitio(P.q, e, gesto) : null;
   const camina = P.mueve > .5 || (e && !e.va && e.cuadro?.postura === 'caminando' && !gesto);
   if (camina) {
-    if (P.mueve <= .5) { P.fase = (P.fase + dt / E.MARCHA.caminar.T * .7) % 1; P.rumbo = (P.rumbo + dt * 25) % 360; }   // (anda por ahí: dar de comer, jugar en la huerta)
+    if (P.mueve <= .5) { P.fase = (P.fase + dt / E.marcha(av, 'caminar').T * .7) % 1; P.rumbo = (P.rumbo + dt * 25) % 360; }   // (anda por ahí: dar de comer, jugar en la huerta)
     pose = E.andar(av, P.fase, 'caminar'); const ob = MANO[e?.cuadro?.mano]; if (ob) pose.mano = [null, ob];
     if (gesto && GE.GESTOS[gesto]?.anda) { const C = GE.clip(av, gesto), f = C.cuadros[Math.floor(reloj * C.fps) % C.cuadros.length]; pose = { ...pose, brazos: f.brazos, cabeza: f.cabeza, inclinar: f.inclinar, mano: f.mano, manos: f.manos }; }
     P.g = null;

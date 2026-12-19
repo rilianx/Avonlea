@@ -145,7 +145,39 @@ const MARCHA = {
   caminar: { T: .95, apoyo: .6,  zancada: .58, alto: .955, alzar: .09, salto: 0,   brazo: 18, codo: 14, inclinar: 3 },
   correr:  { T: .62, apoyo: .36, zancada: .72, alto: .9,   alzar: .3,  salto: .05, brazo: 38, codo: 86, inclinar: 13 },
 };
-function velocidad(av, modo = 'caminar'){ const P = MARCHA[modo], L = medidas(av).L; return P.zancada * L / (P.apoyo * P.T); }   // (unidades por segundo)
+// ---- las maneras de andar: cada una cambia los números de la marcha y unos detalles de la pose —
+//   abre: los brazos separados del cuerpo · aleteo: cuánto se abren y cierran al balancearse (sueltos, como alas) ·
+//   patada: el talón que sube atrás, hacia el trasero, al despegar · rodilla: la rodilla que sube adelante ·
+//   piernaAbre: la pierna que va en el aire se abre hacia afuera (los pies que se tiran a los lados) ·
+//   gira: cuánto se tuerce el tronco con cada paso · mira: la cabeza más gacha (+) o más alta (−) ·
+//   rebote: cuánto sube y baja la cabeza (saltitos) · brazoAtras: los brazos más atrás (−) o más adelante (+)
+// Cada persona tiene la suya (MANERA); MANERA_FIJA, si la hay, manda sobre todas (para probarlas)
+const ESTILOS = {
+  caminar: {
+    normal: { nombre: 'normal' },
+    saltarina: { T: .78, apoyo: .55, alzar: .14, salto: .03, brazo: 24, codo: 22, inclinar: 2, rebote: 1, gira: 6, nombre: 'saltarina (a saltitos)' },
+    erguida: { T: .9, zancada: .5, alzar: .06, brazo: 9, codo: 10, inclinar: -2, mira: -4, gira: 2, nombre: 'erguida (tiesa, pasos cortos)' },
+    timida: { T: 1.05, zancada: .5, alzar: .07, brazo: 8, codo: 18, inclinar: 15, mira: 16, abre: 3, nombre: 'tímida (encorvada, mirando el suelo)' },
+    pesada: { T: 1.08, zancada: .48, alzar: .06, brazo: 14, codo: 26, inclinar: -3, abre: 16, piernaAbre: 7, gira: 9, nombre: 'pesada (meneándose)' },
+    cansada: { T: 1.2, zancada: .45, alzar: .04, brazo: 6, codo: 8, inclinar: 10, mira: 10, nombre: 'cansada (arrastrando los pies)' },
+    apurada: { T: .72, zancada: .6, alzar: .1, brazo: 26, codo: 40, inclinar: 8, gira: 6, nombre: 'apurada' },
+  },
+  correr: {
+    normal: { nombre: 'normal' },
+    // (la carrera de una niña apurada, como la de Chihiro: echada adelante, pasos cortos y rápidos, los brazos sueltos
+    // que se abren y aletean, los talones que patean atrás y los pies que se tiran hacia afuera)
+    atolondrada: { T: .48, apoyo: .34, zancada: .56, alto: .88, alzar: .2, salto: .07, brazo: 58, codo: 55, inclinar: 26, abre: 26, aleteo: 30, patada: .48, piernaAbre: 16, gira: 12, mira: -10, brazoAtras: -10, nombre: 'atolondrada (como Chihiro)' },
+    deportiva: { T: .6, apoyo: .32, zancada: .8, alzar: .34, salto: .06, brazo: 48, codo: 92, inclinar: 10, rodilla: .18, gira: 4, nombre: 'deportiva (rodillas altas)' },
+    trotecito: { T: .58, apoyo: .42, zancada: .48, alto: .92, alzar: .12, salto: .03, brazo: 20, codo: 80, inclinar: 6, gira: 4, nombre: 'trotecito (de persona mayor)' },
+    saltando: { T: .56, apoyo: .3, zancada: .7, alzar: .3, salto: .09, brazo: 44, codo: 70, inclinar: 8, rebote: 1.5, abre: 12, nombre: 'a los saltos (contenta)' },
+  },
+};
+const MANERA = { Ana: { caminar: 'saltarina', correr: 'atolondrada' }, Diana: { caminar: 'normal', correr: 'saltando' }, Marilla: { caminar: 'erguida', correr: 'trotecito' },
+  'la Sra. Lynde': { caminar: 'pesada', correr: 'trotecito' }, Matthew: { caminar: 'timida', correr: 'trotecito' }, Gilbert: { caminar: 'normal', correr: 'deportiva' } };
+const MANERA_FIJA = {};   // (p. ej. { correr: 'atolondrada' }: todas corren así)
+function estiloDe(av, modo){ return MANERA_FIJA[modo] || av?.manera?.[modo] || MANERA[av?.nombre]?.[modo] || 'normal'; }
+function marcha(av, modo = 'caminar', estilo){ return { ...MARCHA[modo], ...(ESTILOS[modo][estilo || estiloDe(av, modo)] || {}) }; }
+function velocidad(av, modo = 'caminar', estilo){ const P = marcha(av, modo, estilo), L = medidas(av).L; return P.zancada * L / (P.apoyo * P.T); }   // (unidades por segundo)
 // una pierna que llega con el tobillo a (y, z) desde la cadera, en el plano de adelante
 function piernaHasta(m, y, z){
   const L1 = m.muslo, L2 = m.pierna, d0 = Math.hypot(y, z), d = Math.min(d0, L1 + L2 - 1e-3);
@@ -157,18 +189,24 @@ function pieEnMarcha(P, S, L, q){
   q = ((q % 1) + 1) % 1;
   if (q < P.apoyo) return { y: S * (.5 - q / P.apoyo), z: 0, apoyo: true };
   const u = (q - P.apoyo) / (1 - P.apoyo), e = u * u * (3 - 2 * u);
-  return { y: S * (-.5 + e), z: P.alzar * L * Math.sin(Math.PI * u), apoyo: false };
+  // (la patada: al despegar, el talón sube atrás —el pie se queda atrás y arriba— antes de venir adelante; la rodilla
+  // alta: el pie sube más en la segunda mitad, cuando la pierna ya va adelante)
+  const pat = (P.patada || 0) * L * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u), rod = (P.rodilla || 0) * L * Math.sin(Math.PI * u) * u;
+  return { y: S * (-.5 + e) - pat * .35, z: P.alzar * L * Math.sin(Math.PI * u) + pat + rod, apoyo: false, u };
 }
-function andar(av, fase, modo = 'caminar'){
-  const m = medidas(av), P = MARCHA[modo], L = m.L, S = P.zancada * L, ht = m.tobillo;
+function andar(av, fase, modo = 'caminar', estilo){
+  const m = medidas(av), P = marcha(av, modo, estilo), L = m.L, S = P.zancada * L, ht = m.tobillo;
   const pies = [pieEnMarcha(P, S, L, fase), pieEnMarcha(P, S, L, fase + .5)];
   let alto = P.alto * L + ht;
   if (P.salto) alto -= P.salto * L * Math.cos(2 * TAU * (fase - P.apoyo / 2));
   for (const f of pies) if (f.apoyo) alto = Math.min(alto, ht + Math.sqrt(Math.max(0, (.995 * L) ** 2 - f.y * f.y)));   // (bajando la cadera lo justo para que el pie llegue)
-  const piernas = pies.map(f => { const k = piernaHasta(m, f.y, f.z + ht - alto); return [k.ade, 2, k.rod, f.apoyo ? null : (k.rod - k.ade) + 8 * Math.sin(Math.PI * Math.min(1, Math.max(0, f.z / (P.alzar * L || 1))))]; });
+  const ab = P.piernaAbre || 0;
+  const piernas = pies.map(f => { const k = piernaHasta(m, f.y, f.z + ht - alto); return [k.ade, 2 + (f.apoyo ? 0 : ab * Math.sin(Math.PI * f.u)), k.rod, f.apoyo ? null : (k.rod - k.ade) + 8 * Math.sin(Math.PI * Math.min(1, Math.max(0, f.z / (P.alzar * L || 1))))]; });
   const ida = Math.cos(TAU * fase);   // (1: el pie izquierdo adelante)
-  const brazo = s => { const a = P.brazo * s * ida; return [a + (modo === 'correr' ? 8 : 0), 7, P.codo + (modo === 'correr' ? 8 * s * ida : Math.max(0, a) * .6)]; };
-  return { inclinar: P.inclinar, girar: -5 * ida, cabeza: [5 * ida, -P.inclinar * .7], brazos: [brazo(-1), brazo(1)], piernas, alto, ancla: 'cadera',
+  const brazo = s => { const a = P.brazo * s * ida + (P.brazoAtras || 0), va = s * ida;   // (va > 0: este brazo va adelante)
+    return [a + (modo === 'correr' ? 8 : 0), (P.abre ?? 7) + (P.aleteo || 0) * (.5 + .5 * Math.sin(TAU * fase * 2 + s)) * (1 - .4 * va), P.codo + (modo === 'correr' ? 8 * va : Math.max(0, a) * .6)]; };
+  const reb = (P.rebote || 0) * Math.abs(Math.sin(TAU * fase));
+  return { inclinar: P.inclinar, girar: -(P.gira ?? 5) * ida, cabeza: [5 * ida, -P.inclinar * .7 - (P.mira || 0) + reb * 3], brazos: [brazo(-1), brazo(1)], piernas, alto, ancla: 'cadera',
     _pies: pies };
 }
 
@@ -233,7 +271,7 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
   return { pose: p, falta: best };
 }
 
-return { MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, TRANSICIONES,
+return { MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, TRANSICIONES,
   medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, piernaHasta,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });

@@ -69,6 +69,18 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
     hasta: el colchón 2,5, la vaca 1,2, la mesa 0,4, lo demás 0,3. Más adentro, vuelve hasta ahí. Las personas se
     pueden rozar (la ropa cede 1,5); si se tocan a propósito (dar, recibir, perdonar), bastante más. Contra un mueble,
     la falda puede rozarlo lo que cede ese mueble.
+- **las maneras de andar** (`ESTILOS`, `MANERA` en esqueleto.js): la marcha es la misma (los pies quietos en el suelo,
+  la pierna sale por cinemática inversa), pero cada estilo cambia sus números y unos detalles de la pose: los brazos
+  separados (`abre`) y sueltos, abriéndose y cerrándose (`aleteo`); el talón que sube atrás al despegar (`patada`); la
+  rodilla alta (`rodilla`); la pierna en el aire que se abre hacia afuera (`piernaAbre`); la torsión del tronco
+  (`gira`); la cabeza gacha o alta (`mira`); los saltitos (`rebote`).
+  - caminar: normal, saltarina, erguida, tímida, pesada, cansada, apurada; correr: normal, atolondrada (la de una
+    niña apurada, como Chihiro: echada adelante, pasos cortos y rápidos, los brazos sueltos aleteando a los lados,
+    los talones que patean atrás), deportiva, trotecito, a los saltos.
+  - Cada persona tiene la suya: Ana camina a saltitos y corre atolondrada; Marilla, erguida y al trotecito; Matthew,
+    tímido; la Sra. Lynde, pesada; Gilbert corre deportivo; Diana, a los saltos. Vale en la escena y en el juego
+    (`E.andar(av, fase, modo)` la busca sola; `E.marcha(av, modo)` da sus números, `E.velocidad` su rapidez).
+  - En el juego, arriba, dos selectores (🚶 y 🏃) fijan una manera para todas (`MANERA_FIJA`), para probarlas.
 - **el verificador de colisiones** (`colisiones.js`, en escena.html y jugar.html): en cada cuadro revisa si alguna parte
   de un cuerpo se mete en algo sólido o en otra persona más de lo que se permite.
   - Los cuerpos son esferas (cabeza, pecho, trasero, espalda, manos, codos, rodillas) y tramos de esferas (brazos,
