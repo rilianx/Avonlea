@@ -41,6 +41,13 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   se abren en abanico; en jugar.html cambian según la acción (saludar: abierta, 👍: pulgar…).
 , botón 🦴 en jugar.html): un maniquí con los huesos, las articulaciones, hacia dónde
   mira y lo que se apoya en el suelo.
+- `gestos.js` — los gestos básicos de las acciones del motor (los de `docs/lenguaje/comun/verbos.ts`: se_ve y
+  gestos_comunes), armados sobre el esqueleto común para cualquier avatar: una postura de base, cabeza y tronco con
+  claves, y las manos que van a un punto (el suelo delante, la boca, el plato, las manos de la otra) con `alcanzar`.
+  Salen como clips (`Gestos.clip(avatar, nombre)`, 20 cuadros por segundo), con lo que tiene en la mano, la forma de
+  las manos y la cara. Por ahora: hablar, asentir, negar, recoger (tomar), dejar (poner), entregar, recibir, comer,
+  beber, leer, pedir perdón, perdonar. En jugar.html, en la barra de abajo después de «motor:»; los que van sentada
+  (comer, beber, leer) primero la sientan; los que se repiten siguen hasta tocarlos otra vez o arrastrar.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
   y para cambiar de personaje.

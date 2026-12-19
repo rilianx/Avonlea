@@ -14,6 +14,7 @@
     border-radius: 14px; padding: 3px 9px; min-height: 30px; font-size: 13px; white-space: nowrap; }
   .barra button:active { transform: translateY(1px); background: #f0e4c8; }
   .barra button.si { background: #e8d39c; border-color: #8f6a3a; }
+  .sep { align-self: center; font-size: 12px; color: #8a6a4a; padding: 0 2px 0 6px; white-space: nowrap; }
   #arriba { top: 0; } #abajo { bottom: 0; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
   #ayuda { position: fixed; top: 42px; left: 0; right: 0; text-align: center; font-size: 12px; color: #7a5e48; pointer-events: none; transition: opacity 1s; }
   /* las medidas: un panel a un lado, con valores */
@@ -43,6 +44,7 @@
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
 <script src="movimientos.js"></script>
+<script src="gestos.js"></script>
 <script>
 const E = Esqueleto, D = Dibujo, A = Avatares, MOV = Movimientos;
 const c = document.getElementById('c'), g = c.getContext('2d');
@@ -65,7 +67,7 @@ for (const [k, av] of Object.entries(A)) {
 botonesAv.ana.classList.add('si');
 // sin ropa: el maniquí con sus huesos, para mirar el cuerpo
 let cara = 'neutra', sombras = true;
-const CARAS = Object.keys(D.CARAS), bCara = document.createElement('button'); bCara.textContent = D.CARAS.neutra.emoji; bCara.title = 'la cara (cambia la expresión)';
+const CARAS = Object.keys(D.CARAS).filter(k => !D.CARAS[k].gesto), bCara = document.createElement('button'); bCara.textContent = D.CARAS.neutra.emoji; bCara.title = 'la cara (cambia la expresión)';
 bCara.onclick = () => { cara = CARAS[(CARAS.indexOf(cara) + 1) % CARAS.length]; bCara.textContent = D.CARAS[cara].emoji; bCara.title = cara; };
 const bSol = document.createElement('button'); bSol.textContent = '☀'; bSol.title = 'sombras'; bSol.classList.add('si');
 bSol.onclick = () => { sombras = !sombras; bSol.classList.toggle('si', sombras); };
@@ -128,7 +130,7 @@ function hacia(postura){
   empezarTrans();
 }
 function empezarTrans(){
-  const s = yo.cola.shift(); if (!s) { yo.modo = yo.destino ? 'postura' : 'libre'; yo.postura = yo.destino; actualizarBotones(); return; }
+  const s = yo.cola.shift(); if (!s) { yo.modo = yo.destino ? 'postura' : 'libre'; yo.postura = yo.destino; actualizarBotones(); if (yo.despues) { const n = yo.despues; yo.despues = null; hacerGesto(n); } return; }
   yo.trans = { n: s.n, t: 0, x0: yo.x, y0: yo.y }; yo.modo = 'trans'; yo.v = 0;
 }
 function accion(nombre){ if (yo.modo !== 'libre') { if (yo.modo === 'postura') hacia(null); return; } yo.clip = { M: MOV[nombre], t: 0, nombre }; yo.modo = 'clip'; }
@@ -141,8 +143,19 @@ const ACCIONES = [
   ['👋 saludar', () => accion('saludar')], ['🙂 sí', () => accion('decir que sí')], ['🙅 no', () => accion('decir que no')],
   ['👍', () => accion('pulgar arriba')], ['🍎 tomar', () => accion('tomar de la mesa')], ['✋ tocar', () => accion('tocar algo')], ['🔧 arreglar', () => accion('arreglar de rodillas')], ['📦 empujar', () => accion('empujar')], ['💬 conversar', () => accion('conversar')], ['🐴 riendas', () => accion('llevar las riendas')], ['💃 bailar', () => accion('bailar')], ['💫 caerse', () => accion('caerse')],
 ];
+// los gestos de las acciones del motor (gestos.js): si piden otra postura, primero se va a ella
+const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar']];
+function hacerGesto(nombre){
+  if (yo.modo === 'gesto') { const era = yo.g.nombre; yo.modo = yo.g.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; if (era === nombre) return; }
+  if (yo.modo === 'trans' || yo.modo === 'clip') return;
+  const quiere = GE.GESTOS[nombre].postura === 'de_pie' ? null : GE.GESTOS[nombre].postura;
+  if ((yo.postura || null) !== quiere) { yo.despues = nombre; hacia(quiere); return; }
+  yo.g = { nombre, C: GE.clip(yo.av, nombre), t: 0, postura: quiere || 'de_pie' }; yo.modo = 'gesto'; yo.v = 0;
+}
 const botonesPost = {};
 for (const [txt, f, post] of ACCIONES) { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; abajo.appendChild(b); if (post) botonesPost[post] = b; }
+{ const sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = 'motor:'; abajo.insertBefore(sep, abajo.children[5]);
+  GBOT.slice().reverse().forEach(([txt, n]) => { const b = document.createElement('button'); b.textContent = txt; b.title = 'gesto del motor: ' + GE.GESTOS[n].motor; b.onclick = () => hacerGesto(n); abajo.insertBefore(b, sep.nextSibling); }); }
 function actualizarBotones(){ for (const [p, b] of Object.entries(botonesPost)) b.classList.toggle('si', yo.postura === p); }
 
 // ---- el dedo: arrastrar es el joystick; lejos, corre; doble toque, salta
@@ -190,6 +203,7 @@ const CAM = { x: 0, y: 0 };
 let t0 = performance.now(), reloj = 0;
 function paso(dt){
   const av = yo.av, q = pedido();
+  if (yo.modo === 'gesto' && yo.g.postura !== 'de_pie' && q.m > .2) { yo.modo = 'postura'; yo.g = null; }
   if (yo.modo === 'postura' && q.m > .2) hacia(null);   // (si arrastra estando sentada, se levanta)
   // andar: la mezcla de caminar y correr según cuánto arrastra
   const vw = E.velocidad(av, 'caminar'), vr = E.velocidad(av, 'correr');
@@ -221,6 +235,17 @@ function paso(dt){
       yo.anclaPostura = [s.x, s.y]; empezarTrans(); }
   }
   if (yo.modo === 'postura') { pose = { ...E.POSTURAS[yo.postura], ancla: 'cadera' }; mundo = yo.anclaPostura; }
+  if (yo.modo === 'gesto') {
+    const G = yo.g, C = G.C, dur = C.cuadros.length / C.fps; G.t += dt;
+    if (q.m >= .12 && G.postura === 'de_pie') { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
+    else {
+      const f = C.cuadros[Math.floor(G.t * C.fps) % C.cuadros.length], k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
+      const b = G.postura === 'de_pie' ? pose : { ...E.POSTURAS[G.postura], ancla: 'cadera' };
+      pose = { ...E.mezclar(b, f, k), mano: f.mano, manos: f.manos, cara: f.cara };
+      if (G.postura !== 'de_pie') { pose.ancla = 'cadera'; mundo = yo.anclaPostura; }
+      if (!C.repite && G.t >= dur) { yo.modo = G.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; }
+    }
+  }
   const MANOS = { saludar: ['abierta', 'abierta'], 'pulgar arriba': ['pulgar', 'pulgar'], empujar: ['abierta', 'abierta'], 'tocar algo': ['señala', 'señala'], caerse: ['abierta', 'abierta'], 'caerse (robot)': ['abierta', 'abierta'], 'golpe en la cabeza': ['abierta', 'abierta'], 'llevar las riendas': ['puño', 'puño'], conversar: ['abierta', 'relajada'] };
   if (yo.modo === 'clip' && MANOS[yo.clip.nombre]) pose.manos = MANOS[yo.clip.nombre];   // (la forma de las manos, según la acción)
   yo.dibujo = { pose, mundo };

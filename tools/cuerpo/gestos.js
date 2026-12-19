@@ -1,0 +1,104 @@
+/* ---------- los gestos básicos de las acciones del motor ----------
+   Los verbos del motor dicen cómo se ven (docs/lenguaje/comun/verbos.ts: se_ve, con su postura, su mirada, lo que
+   tiene en la mano y su gesto, y gestos_comunes: qué se mueve y cuánto dura una vuelta). Aquí cada gesto se arma sobre
+   el esqueleto común: una postura de base, la cabeza y el tronco con unas claves, y las manos que van a un punto
+   (el suelo delante, la boca, las manos de la otra) con alcanzar. Sale como un clip (cuadros a 20 por segundo), igual
+   que los movimientos CC0, para cualquier avatar. */
+(function (raiz, fabrica) { const G = fabrica(raiz.Esqueleto || require('./esqueleto.js')); if (typeof module === 'object' && module.exports) module.exports = G; else raiz.Gestos = G; })(this, function (E) {
+const { sum, ap, por } = E.v;
+const FPS = 20;
+const suave = t => t * t * (3 - 2 * t);
+// un valor por claves [[t, v], …] (t de 0 a 1), suave entre una y otra
+const claves = (K, t) => {
+  if (t <= K[0][0]) return K[0][1];
+  for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [t0, a] = K[i - 1], [t1, b] = K[i], u = suave((t - t0) / (t1 - t0 || 1)); return Array.isArray(a) ? a.map((x, j) => x + (b[j] - x) * u) : a + (b - a) * u; }
+  return K[K.length - 1][1];
+};
+const base = p => JSON.parse(JSON.stringify(E.POSTURAS[p]));
+// puntos del cuerpo (el cuerpo quieto: x a su derecha, y hacia adelante, z arriba)
+const delPecho = (r, x, y, z) => sum(r.pecho, ap(r.R0, [x, y, z]));
+const delSuelo = (r, x, y, z = 0) => sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, [x, y, z]));
+const boca = r => sum(r.cabeza, ap(r.Rh, [0, r.m.cabeza * 1.35, -r.m.cabeza * .45]));
+// llevar una mano (0 izquierda, 1 derecha) a un punto, con peso w (0: se queda como está, 1: llega)
+function mano(av, pose, l, punto, w = 1){
+  if (w <= .001) return pose;
+  const fija = { ...pose, brazos: pose.brazos.map(b => b.slice()) }, a = E.alcanzar(av, fija, l, punto).pose;
+  const p = { ...pose, brazos: pose.brazos.map(b => b.slice()) }; p.brazos[l] = pose.brazos[l].map((v, i) => v + (a.brazos[l][i] - v) * w); return p;
+}
+const tramo = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));   // (0 antes de a, 1 después de b)
+const ida_y_vuelta = (t, a, b, c, d) => Math.min(tramo(t, a, b), 1 - tramo(t, c, d));
+
+// cada gesto: postura de base, cuánto dura una vuelta, si se repite, y la pose a la fracción t (0…1) de la vuelta.
+// (desde dónde sale: el verbo del motor que lo usa)
+const GESTOS = {
+  hablar: { postura: 'de_pie', vuelta: 2, repite: true, motor: 'hablar (dar_recado, charlar)', pose(av, t){
+    let p = base('de_pie'); p.cabeza = [3 * Math.sin(t * 2 * Math.PI), 2 + 4 * Math.sin(t * 6 * Math.PI)];
+    const r = E.armar(av, p);
+    p = mano(av, p, 1, delPecho(r, 4.2 + 1.2 * Math.sin(t * 2 * Math.PI), 7, -8.5 + 1.4 * Math.sin(t * 4 * Math.PI + 1)));
+    p.manos = ['relajada', 'abierta']; p.cara = (t * 10) % 1 < .5 ? 'hablando' : 'neutra'; return p; } },
+  asentir: { postura: 'de_pie', vuelta: 1.2, motor: 'asentir (seguir)', pose(av, t){
+    const p = base('de_pie'); p.cabeza = [0, claves([[0, 0], [.25, 18], [.5, -2], [.75, 14], [1, 0]], t)]; p.cara = 'neutra'; return p; } },
+  negar: { postura: 'de_pie', vuelta: 1.4, motor: 'decir que no', pose(av, t){
+    const p = base('de_pie'); p.cabeza = [claves([[0, 0], [.2, -24], [.45, 24], [.7, -18], [1, 0]], t), 4]; p.cara = 'pensativa'; return p; } },
+  recoger: { postura: 'de_pie', vuelta: 3.2, motor: 'recoger (tomar)', pose(av, t){
+    const ag = ida_y_vuelta(t, .05, .35, .62, .95);
+    let p = E.mezclar(base('de_pie'), base('agachada'), ag);
+    const r = E.armar(av, p), w = ida_y_vuelta(t, .15, .38, .55, .72), lleva = tramo(t, .55, .85);
+    for (const l of [0, 1]) { p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 1.6, 9, 1.4), w); }
+    if (t > .5) { const r2 = E.armar(av, p); for (const l of [0, 1]) p = mano(av, p, l, delPecho(r2, (l ? 1 : -1) * 1.8, 5.5, -7), lleva); }
+    p.mano = [null, t > .5 ? 'manzana' : null]; p.manos = ['agarra', 'agarra']; return p; } },
+  dejar: { postura: 'de_pie', vuelta: 3.2, motor: 'dejar (poner)', pose(av, t){
+    const ag = ida_y_vuelta(t, .05, .35, .62, .95);
+    let p = E.mezclar(base('de_pie'), base('agachada'), ag);
+    const r = E.armar(av, p), lleva = 1 - tramo(t, .05, .3), w = ida_y_vuelta(t, .2, .4, .55, .75);
+    for (const l of [0, 1]) { p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.8, 5.5, -7), lleva); p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 1.6, 9, 1.4), w); }
+    p.mano = [null, t < .5 ? 'manzana' : null]; p.manos = t < .5 ? ['agarra', 'agarra'] : ['abierta', 'abierta'];
+    return p; } },
+  entregar: { postura: 'de_pie', vuelta: 3, motor: 'entregar (dar)', pose(av, t){
+    let p = base('de_pie'); p.cabeza = [0, 6]; const r = E.armar(av, p), w = ida_y_vuelta(t, .1, .4, .65, .95);
+    for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.4, 4 + 9 * w, -6 + 2 * w), Math.max(w, .6));
+    p.mano = [null, t < .55 ? 'manzana' : null]; p.manos = t < .55 ? ['agarra', 'agarra'] : ['abierta', 'abierta']; p.cara = t > .55 ? 'feliz' : 'neutra'; return p; } },
+  recibir: { postura: 'de_pie', vuelta: 3, motor: 'recibir', pose(av, t){
+    let p = base('de_pie'); p.cabeza = [0, 6]; const r = E.armar(av, p), w = ida_y_vuelta(t, .1, .35, .5, .85);
+    for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.5, 4 + 9 * w, -6 + 2 * w), Math.max(w, tramo(t, .5, .85) * .6));
+    p.mano = [null, t > .42 ? 'manzana' : null]; p.manos = t < .42 ? ['abierta', 'abierta'] : ['agarra', 'agarra']; p.cara = t > .45 ? 'feliz' : 'neutra'; return p; } },
+  comer: { postura: 'sentada', vuelta: 2.6, repite: true, motor: 'comer', pose(av, t){
+    let p = base('sentada'); const a = ida_y_vuelta(t, .15, .45, .6, .9);
+    p.cabeza = [0, 14 - 16 * a]; let r = E.armar(av, p);
+    const plato = delPecho(r, -1, 8.5, -11.5);
+    p = mano(av, p, 0, sum(plato, ap(r.R0, [-2.2, 0, 1])));
+    r = E.armar(av, p);
+    p = mano(av, p, 1, sum(sum(plato, ap(r.R0, [1.2, 0, 1.2])), por(sum(boca(r), por(sum(plato, ap(r.R0, [1.2, 0, 1.2])), -1)), a)));
+    p.mano = ['plato', 'cuchara']; p.manos = ['agarra', 'agarra']; p.cara = a > .9 ? 'hablando' : 'neutra'; return p; } },
+  beber: { postura: 'sentada', vuelta: 3, repite: true, motor: 'tomar té (merendar)', pose(av, t){
+    let p = base('sentada'); const a = ida_y_vuelta(t, .1, .4, .65, .95);
+    p.cabeza = [0, 6 - 16 * a]; const r = E.armar(av, p);
+    const abajo = delPecho(r, 2, 7, -8), arriba = boca(r);
+    p = mano(av, p, 1, sum(abajo, por(sum(arriba, por(abajo, -1)), a)));
+    p.mano = [null, 'taza']; p.manos = ['relajada', 'agarra']; p.cara = a > .9 ? 'dormida' : 'neutra'; return p; } },
+  leer: { postura: 'sentada', vuelta: 5, repite: true, motor: 'leer (pasar_la_pagina)', pose(av, t){
+    let p = base('sentada'); p.cabeza = [0, 24]; const r = E.armar(av, p), pag = ida_y_vuelta(t, .7, .8, .85, .95);
+    p = mano(av, p, 0, delPecho(r, -2.4, 8, -7.5)); p = mano(av, p, 1, delPecho(r, 2.4 - 3.6 * pag, 8.3, -7));
+    p.mano = [null, 'libro']; p.manos = ['agarra', pag > .1 ? 'abierta' : 'agarra']; p.cara = 'pensativa'; return p; } },
+  pedir_perdon: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'pedir_perdon', pose(av, t){
+    let p = base('de_pie'); p.inclinar = 6; p.cabeza = [0, claves([[0, 22], [.6, 22], [.75, 6], [.9, 6], [1, 22]], t)]; const r = E.armar(av, p);
+    for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * .5, 4.5, -11));
+    p.manos = ['relajada', 'relajada']; p.cara = t > .6 && t < .9 ? 'triste' : 'avergonzada'; return p; } },
+  perdonar: { postura: 'de_pie', vuelta: 4, motor: 'perdonar', pose(av, t){
+    let p = base('de_pie'); p.cabeza = [0, claves([[0, 0], [.15, 18], [.35, 18], [.5, 2], [1, 2]], t)]; const r = E.armar(av, p), w = ida_y_vuelta(t, .55, .75, .9, 1);
+    for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.6, 12, -5), w);
+    p.manos = ['abierta', 'abierta']; p.cara = t > .45 ? 'feliz' : 'triste'; return p; } },
+};
+
+// el clip de un gesto para un avatar (cuadros a FPS; se guarda, porque alcanzar hace muchas cuentas)
+const hechos = new Map();
+function clip(av, nombre){
+  const k = (av.nombre || '') + '|' + JSON.stringify(av.medidas || {}) + (av.escala || 1) + (av.gordura || 0) + '|' + nombre;
+  if (hechos.has(k)) return hechos.get(k);
+  const G = GESTOS[nombre], n = Math.round(G.vuelta * FPS), cuadros = [];
+  for (let i = 0; i < n; i++) { const p = G.pose(av, i / n); if (G.postura === 'sentada') p.ancla = 'cadera'; cuadros.push(p); }
+  const c = { fps: FPS, cuadros, postura: G.postura, repite: !!G.repite, fuente: 'gestos' };
+  hechos.set(k, c); return c;
+}
+return { GESTOS, clip, FPS };
+});

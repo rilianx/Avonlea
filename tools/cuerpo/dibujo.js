@@ -306,7 +306,7 @@ function dibujar(c, av, pose, o = {}){
     if (nina) for (let az = -66; az <= 66; az += 22) if (ve(az, linPelo(az)) > .1) { const f = P(esf(az, linPelo(az) + 6)); ell(c, f[0], f[1], rad * .26 * s, rad * .2 * s, L.hair); }   // (el flequillo)
     else if (L.estilo !== 'calvo') { const raya = []; for (let az = -70; az <= 70; az += 10) if (ve(az, linPelo(az) + 4) > 0) raya.push(P(esf(az, linPelo(az) + 4))); if (raya.length > 1) linea(c, raya, L.hairD, .8, 4); }
     // la cara: ojos, cejas, mejillas, pecas, nariz, boca (según la expresión)
-    const k = rad / 8, X = CARAS[o.cara || pose.cara] || CARAS.neutra;
+    const k = rad / 8, X = CARAS[pose.cara || o.cara] || CARAS.neutra;   // (la del gesto manda: al hablar, la boca)
     const parpadea = o.t != null && X.ojos !== 'cerrados' && X.ojos !== 'arco' && ((o.t + (av.nombre.length * .37)) % 3.7) < .13;   // (pestañea de vez en cuando)
     const ojos = parpadea ? 'cerrados' : X.ojos;
     for (const sd of [-1, 1]) {
@@ -382,6 +382,7 @@ const CARAS = {
   pensativa:   { emoji: '🤔', ojos: 'punto', cejas: [2, -6], boca: 'plana', mira: [10, 6] },
   avergonzada: { emoji: '😳', ojos: 'punto', cejas: [2, 10], boca: 'plana', rubor: .75, mira: [-6, -5] },
   dormida:     { emoji: '😴', ojos: 'cerrados', cejas: [0, 0], boca: 'plana' },
+  hablando:    { emoji: '🗣', ojos: 'punto', cejas: [1, 0], boca: 'o', chica: true, gesto: true },
 };
 function boca(c, X, q, k, s){
   const ink = '#b5604c';
@@ -452,7 +453,19 @@ function objeto(c, cosa, r, l, P, s){
     blob(c, envoltura([...anillo(top, E.v.Rz(r.rumbo), 4, 3, 12), ...anillo(bot, E.v.Rz(r.rumbo), 3, 2.3, 12)].map(P)), '#c4945a');
     linea(c, anillo(top, E.v.Rz(r.rumbo), 4, 3, 12).map(P), 'rgba(120,80,40,.9)', .8, 2);
   } else if (cosa === 'taza') { const q = P(h); blob(c, [[q[0] - 2 * K, q[1] - 2.4 * K], [q[0] + 2 * K, q[1] - 2.4 * K], [q[0] + 1.6 * K, q[1] + 1.4 * K], [q[0] - 1.6 * K, q[1] + 1.4 * K]], '#f4efe4'); }
-  else if (cosa === 'libro') { const q = P(h); blob(c, [[q[0] - 3 * K, q[1] - 4 * K], [q[0] + 3 * K, q[1] - 4 * K], [q[0] + 3 * K, q[1] + 3 * K], [q[0] - 3 * K, q[1] + 3 * K]], '#7a3a3a'); }
+  else if (cosa === 'libro') {
+    const otra = r.mano[1 - l], d = Math.hypot(otra[0] - h[0], otra[1] - h[1], otra[2] - h[2]);
+    if (d < r.m.hombros * 1.6) {   // (con las dos manos: abierto entre ellas, inclinado hacia la cara)
+      const cen = por(sum(h, otra), .5), ex = ap(r.R0, [1, 0, 0]), ey = sum(por(ap(r.R0, [0, 0, 1]), .6), por(ap(r.R0, [0, -1, 0]), .8)), lo = sum(cen, por(ap(r.R0, [0, 1, 0]), .4));
+      const q = (a, b, k = 0) => P(sum(sum(lo, por(ex, a)), sum(por(ey, b), [0, 0, k])));
+      blob(c, [q(-4, -3), q(4, -3), q(4, 3), q(-4, 3)], '#7a3a3a');
+      blob(c, [q(-3.7, -2.7, .2), q(0, -2.5, .2), q(0, 2.9, .2), q(-3.7, 2.7, .2)], '#fbf7ec'); blob(c, [q(0, -2.5, .2), q(3.7, -2.7, .2), q(3.7, 2.7, .2), q(0, 2.9, .2)], '#fbf7ec');
+      for (const a of [-2.8, -1.8, 1, 2]) linea(c, [q(a, 1.6, .3), q(a + .9 * Math.sign(a) * -1 + (a < 0 ? 1.4 : -.2), 1.6, .3)], 'rgba(90,80,70,.35)', .5, a * 10);
+    } else { const q = P(h); blob(c, [[q[0] - 3 * K, q[1] - 4 * K], [q[0] + 3 * K, q[1] - 4 * K], [q[0] + 3 * K, q[1] + 3 * K], [q[0] - 3 * K, q[1] + 3 * K]], '#7a3a3a'); }
+  }
+  else if (cosa === 'manzana') { const q = P(sum(h, [0, 0, .4])), rr = 1.25 * s; ell(c, q[0], q[1], rr, rr, '#d2483c', true); linea(c, [[q[0], q[1] - rr * .8], [q[0] + rr * .3, q[1] - rr * 1.5]], '#6b4a2a', 1, 4); ell(c, q[0] + rr * .55, q[1] - rr * 1.3, rr * .45, rr * .22, '#6f9a4a'); }
+  else if (cosa === 'cuchara') { const d = ap(r.Rb[l], [0, 0, -1]), a = P(h), b = P(sum(h, sum(por(d, 2.6), [0, 0, .8]))); linea(c, [a, b], '#9aa3a8', 1.6, 6); ell(c, b[0], b[1], 1 * s * .7, .7 * s * .7, '#c3cacd', true); }
+  else if (cosa === 'plato') { const cen = sum(h, ap(E.v.Rz(r.rumbo), [l ? -2.2 : 2.2, 0, .5])); blob(c, anillo(cen, E.v.Rz(0), 3.6, 3.6, 16).map(P), '#f7f4ec'); linea(c, anillo(cen, E.v.Rz(0), 2.4, 2.4, 12).map(P).concat([P(sum(cen, [2.4, 0, 0]))]), 'rgba(150,170,190,.7)', .7, 3); }
   else if (cosa === 'balde') { const top = sum(h, [0, 0, -2]), bot = sum(h, [0, 0, -7]); blob(c, envoltura([...anillo(top, E.v.Rz(0), 3.4, 3.4, 12), ...anillo(bot, E.v.Rz(0), 2.8, 2.8, 12)].map(P)), '#9db3bf'); }
 }
 // el papel (granos), para el fondo
