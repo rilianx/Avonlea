@@ -64,9 +64,9 @@ const MUEBLES = [
   { lugar: 'cocina', id: 'estufa', cosa: 'estufa', en: enPlano(0, 30, 165), giro: 180, alto: 21 },
   { lugar: 'cocina', id: 'mesa', cosa: 'mesa', en: enPlano(0, 140, 172), giro: 0, alto: 25, platos: [],
     sitios: { ana: { giro: 0, dx: 0 }, marilla: { giro: 180, dx: -7 }, matthew: { giro: 180, dx: 7 } } },
-  { lugar: 'cocina', id: 'fregadero', cosa: 'caja', a: 24, b: 9, alto: 22, color: '#8a8f96', tapa: '#c9ced4', en: enPlano(0, 205, 90), frente: 0 },
+  { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', alto: 24, en: enPlano(0, 205, 92), giro: 0, frente: 0 },
   { lugar: 'cocina', id: 'alacena', cosa: 'caja', a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: enPlano(0, 45, 88), frente: 0 },
-  { lugar: 'cocina', id: 'mantequera', cosa: 'caja', a: 6, b: 6, alto: 17, color: '#c49a62', tapa: '#e9dcc0', en: enPlano(0, 228, 215), frente: 90, lejos: 11 },
+  { lugar: 'cocina', id: 'mantequera', cosa: 'mantequera', alto: 17, palo: 6, en: enPlano(0, 222, 215), giro: -90, frente: 90, lejos: 13 },
   { lugar: 'pieza', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 345, 45), frente: 0, acostada: true },
   { lugar: 'pieza', id: 'ventana', cosa: null, en: enPlano(1, 290, 4), frente: 0, lejos: 16 },
   { lugar: 'pieza_marilla', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 40, 40), frente: 0, acostada: true },
@@ -90,8 +90,8 @@ const mueble = (l, id) => MUEBLES.find(m => m.lugar === l && m.id === id);
 // ---------------------------------------------------------------- del cuadro al gesto
 const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
-  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar' };
-const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber' };
+  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir' };
+const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar' };
 const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela' };
 const avDe = q => A[q] || A.ana;
 function gestoDe(e){ if (!e || e.va) return null; const cu = e.cuadro || {};
@@ -192,7 +192,7 @@ function paso(dt){
   for (const p of ES.pasos) if (p.dice && p.s <= S && p.s > S0 && !globos.find(x => x.p === p)) globos.push({ p, hasta: reloj + Math.max(3, p.dice.length / 14) });
   S0 = S;
   for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
-  for (const m of MUEBLES) { if (m.cosa === 'estufa') { m.abierta = 0; m.aviva = 0; } if (m.cosa === 'mesa') m.platos = []; }
+  for (const m of MUEBLES) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que los gestos le cambian a cada mueble: en cada cuadro, de nuevo)
   for (const P of Object.values(PER)) persona(P, dt);
   // (a quién mira la cámara)
   if (sigue !== 'auto') foco = sigue;
@@ -245,7 +245,12 @@ function persona(P, dt){
     }
     // (los muebles del gesto que ya están en la escena: se usa el de la escena, con lo que el gesto le cambia)
     if (pose.objetos && e) { const m = mueble(e.lugar, e.junto_a);
-      pose.objetos = pose.objetos.filter(o => { if (!m || o.cosa !== m.cosa) return true; if (o.cosa === 'estufa') { m.abierta = o.abierta || 0; m.aviva = o.aviva || 0; } return false; }); }
+      pose.objetos = pose.objetos.filter(o => { if (!m || o.cosa !== m.cosa) return true;
+        if (m.cosa !== 'mesa') { m.dyn.oculto = true; return true; }   // (uno que usa una sola: el del gesto, que se ordena con el cuerpo —la mantequera entre las rodillas—; el de la escena no se dibuja)
+        const { cosa, en, giro, prof, antes, alto, plato, ...dyn } = o;   // (la puerta de la estufa, el palo de la mantequera, la masa…)
+        if (dyn.masa) { const st = m.sitios?.[P.q] || { giro: m.giro || 0, dx: 0 }, rg = (st.giro - (m.giro || 0)) * Math.PI / 180, [a, b, f] = dyn.masa;
+          dyn.masa = [a * Math.cos(rg) - b * Math.sin(rg) + st.dx * Math.cos(rg), a * Math.sin(rg) + b * Math.cos(rg), f]; }
+        Object.assign(m.dyn, dyn); return false; }); }
     if (si?.plato) mueble('cocina', 'mesa').platos.push([si.plato[0] - mueble('cocina', 'mesa').en[0], si.plato[1] - mueble('cocina', 'mesa').en[1], 25.2]);
   }
   P.cama = si?.cama || 0;
@@ -278,8 +283,8 @@ function dibujar(){
   for (let j = 0; j <= ES.tablero.filas; j++) { const a = Ppt([-CEL / 2, -(j - .5) * CEL, 0]), b = Ppt([(ES.tablero.cols - .5) * CEL, -(j - .5) * CEL, 0]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
   // (todo lo que se para en el suelo, de lo más lejos a lo más cerca)
   const cosas = [];
-  for (const m of MUEBLES) { if (!m.cosa) continue; const pr = m.prof === 'medio' ? [m.en[0] + Math.cos(m.giro * Math.PI / 180) * m.largo / 2, m.en[1] + Math.sin(m.giro * Math.PI / 180) * m.largo / 2, 0] : m.en;
-    cosas.push({ d: E.hondura(pr), f: () => D.mueble(g, m, o) }); }
+  for (const m of MUEBLES) { if (!m.cosa || m.dyn?.oculto) continue; const pr = m.prof === 'medio' ? [m.en[0] + Math.cos(m.giro * Math.PI / 180) * m.largo / 2, m.en[1] + Math.sin(m.giro * Math.PI / 180) * m.largo / 2, 0] : m.en;
+    cosas.push({ d: E.hondura(pr), f: () => D.mueble(g, { ...m, ...m.dyn }, o) }); }
   if (florero && S >= florero.s) { const me = mueble('cocina', 'mesa'); cosas.push({ d: E.hondura(me.en) + .01, f: () => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en: [me.en[0] + 6, me.en[1] + 2, 25] }, o) }); }
   for (const P of Object.values(PER)) if (P.visible && P.pose) {
     const lift = P.cama ? (E.pantalla([0, 0, P.cama])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;

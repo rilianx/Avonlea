@@ -65,6 +65,9 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   el fuego sube (queda de lado a la cámara para que se vea la puerta). Coser: sentada de frente, la tela en la falda
   tomada con la izquierda; la aguja sube con el hilo y vuelve a entrar un poco más allá.
   Comer y tomar té, en la mesa: el plato servido delante, la otra mano apoyada.
+  Fregar (en el fregadero: el plato sobre el agua, la otra mano lo friega en círculos, y cada tanto lo enjuaga; al
+  lado, la loza lavada), amasar (de pie a la mesa: las dos manos empujan la masa y la recogen, con harina alrededor) y
+  batir mantequilla (sentada, la mantequera entre las rodillas, el palo arriba y abajo).
 - `escena.html` — **el traductor**: una escena que el motor lógico vivió, dibujada sola. `node tools/mundo/escena.js`
   vive unas horas del mundo (las vidas de Tejas Verdes, o una situación) y anota lo que se ve de cada uno: dónde está,
   por dónde va, qué hace, su cuadro (postura, mirada, mano, gesto) y lo que dice; queda en `escenas/`. La página lo
@@ -74,9 +77,11 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   la mano; quien hace algo junto a un mueble se pone donde su gesto lo necesita. Lo que dicen sale en globos. El tiempo
   del juego corre más rápido que los gestos y se salta lo que no cambia; la cámara sigue a quien acaba de hacer algo
   (o a quien se elija); arrastrar gira la cámara, la rueda acerca. `?t=segundos&pausa` abre en un momento.
-  Ahora: «Una mañana en Tejas Verdes» (`escenas/manana.js`, el día 5 de 5:51 a 7:33, Ana, Marilla y Matthew):
+  Cuando un gesto trae su propio mueble (la estufa, el fregadero, la mantequera, la vaca), se dibuja ese, ordenado con el
+  cuerpo; la mesa, que es de todos, es la de la escena.
+  Ahora: «Una mañana en Tejas Verdes» (`escenas/manana.js`, el día 5 de 5:51 a 8:33, Ana, Marilla y Matthew):
   ```
-  node tools/mundo/escena.js --dia 5 --desde 5.85 --horas 1.7 --quienes ana,marilla,matthew --titulo "Una mañana en Tejas Verdes" --salida tools/cuerpo/escenas/manana.js
+  node tools/mundo/escena.js --dia 5 --desde 5.85 --horas 2.7 --quienes ana,marilla,matthew --titulo "Una mañana en Tejas Verdes" --salida tools/cuerpo/escenas/manana.js
   ```
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,

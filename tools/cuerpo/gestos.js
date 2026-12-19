@@ -125,6 +125,33 @@ const GESTOS = {
     p.cara = prueba > .5 ? 'pensativa' : t > .97 || t < .05 ? 'feliz' : 'neutra';
     p.objetos = [{ cosa: 'estufa', en: [0, 13, 0], giro: 90, alto: al, antes: -2 }];
     return p; } },
+  // (de pie en el fregadero: el plato en la izquierda, sobre el agua; la derecha lo friega en círculos; cada tanto lo
+  // da vuelta y lo enjuaga)
+  fregar: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'lavar_platos (fregar)', pose(av, t){
+    let p = base('de_pie'); p.cabeza = [0, 26]; p.inclinar = 8; const al = 24;
+    const r = E.armar(av, p), vuelta = ida_y_vuelta(t, .7, .78, .88, .96), th = t * 3 * 2 * Math.PI;
+    const plato = delSuelo(r, -1.2, 10, al + 3 + 1.5 * vuelta);
+    p = mano(av, p, 0, plato);
+    p = mano(av, p, 1, delSuelo(r, 2.2 + 1.6 * Math.cos(th) * (1 - vuelta), 10 + 1.2 * Math.sin(th) * (1 - vuelta), al + 3.6 + 2 * vuelta));
+    p.mano = ['plato', null]; p.manos = ['agarra', 'abierta']; p.cara = 'neutra';
+    p.objetos = [{ cosa: 'fregadero', en: [0, 13, 0], alto: al, prof: [0, -5, al] }];
+    return p; } },
+  // (de pie a la mesa: las dos manos empujan la masa hacia adelante, la recogen, la doblan; el cuerpo acompaña)
+  amasar: { postura: 'de_pie', vuelta: 1.6, repite: true, motor: 'amasar (hacer pan)', pose(av, t){
+    const em = .5 - .5 * Math.cos(t * 2 * Math.PI);   // (0: la masa junta, cerca; 1: empujada, lejos)
+    let p = base('de_pie'); p.inclinar = 10 + 10 * em; p.cabeza = [0, 22]; const r = E.armar(av, p);
+    for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * (2.2 - .6 * em), 8.5 + 4 * em, MESA + 1.6));
+    p.manos = ['abierta', 'abierta']; p.cara = 'neutra';
+    p.objetos = [{ cosa: 'mesa', en: [0, 17, 0], alto: MESA, prof: [0, -9, MESA], masa: [0, 8.5 + 4 * em - 17 + .8, 1 + .35 * em] }];
+    return p; } },
+  // (sentada con la mantequera entre las rodillas: el palo arriba y abajo, con las dos manos)
+  batir: { postura: 'sentada', vuelta: 1.2, repite: true, motor: 'batir_mantequilla', pose(av, t){
+    let p = base('sentada'); p.inclinar = 8; p.cabeza = [0, 16]; const r = E.armar(av, p);
+    const sube = .5 - .5 * Math.cos(t * 2 * Math.PI), alto = 17, palo = 4 + 6 * sube;
+    for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * .9, 13, alto + palo + 2 + l * 1.6));
+    p.manos = ['agarra', 'agarra']; p.cara = 'neutra';
+    p.objetos = [{ cosa: 'mantequera', en: [0, 13, 0], alto, palo, prof: [0, -4, alto] }];
+    return p; } },
   // (agachada frente a la estufa: saca un tronco de la pila de al lado, la puerta se abre, lo mete y el fuego sube)
   avivar: { postura: 'de_pie', vuelta: 5, motor: 'avivar el fuego (poner un tronco)', pose(av, t){
     const ag = ida_y_vuelta(t, .03, .2, .8, .97), al = 21;
