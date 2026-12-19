@@ -211,6 +211,25 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
       coletazos y a veces muge (`ob.ordeñe`, también en la escena);
     - la otra persona: hablarle, pedir perdón, perdonar, darle el libro o pedírselo (la que lo tiene lo lleva en la
       mano; si se va, lo deja en el suelo).
+    - el carrito y el caballo (`CA`, `moverCaballo`, `enCarro`, `manejar`):
+      - **enganchar**: va hasta la cabeza del caballo y lo lleva de la brida (camina a su lado, una mano arriba) hasta
+        delante del carrito; lo da vuelta con pasitos y lo hace retroceder entre las varas (las patas andan al revés);
+        después, al lado de su paleta, abrocha los tirantes y las varas suben de apoyadas en el suelo a los flancos;
+      - **subirse**: por el lado más cerca, junto a la rueda: un pie arriba —la pierna se alza— y sube al piso del
+        carrito (`PISO`); ahí se sienta en el banco con la transición de sentarse, más alto (`yo.lift`, como la cama
+        en la escena: la cadera queda sobre el banco, `CARRO_ALTO`);
+      - **manejar**: sentada, con las riendas (las manos del clip «llevar las riendas»; las riendas van de cada mano
+        al bocado, cayendo un poco). Las flechas o el dedo dicen hacia dónde y qué tan rápido (al paso o, con Mayús /
+        el dedo lejos, al trote). El carrito gira sobre su eje —no en el lugar— y el caballo va adelante, con su paso;
+        las ruedas giran lo que avanzan. No pasa por encima de la mesa, la vaca ni la otra persona: ahí se detiene;
+      - **bajarse** (detenido): se para y baja por el lado; **desenganchar**: suelta los tirantes, las varas bajan y el
+        caballo sale caminando de entre ellas.
+      - El caballo (`caballo()` en dibujo.js): castaño, crin y cola oscuras, lista blanca; camina al paso con las
+        cuatro patas en su orden (los cascos se alzan y avanzan), cabecea; quieto, respira, mueve las orejas, la cola, y
+        a ratos baja la cabeza (no si está «atento»: de la brida o enganchado). Lleva brida, collera y silleta.
+      - El carrito (`carrito()`): caja de tablas, dos ruedas altas de rayos, banco con respaldo y dos varas; en piezas
+        (cada rueda, cada lado, cada vara, el piso con la sombra, la tabla de atrás, la de adelante y el banco), para
+        que quien va sentada quede bien entre ellas.
     - Para llegar, rodea lo que haya (`camino`: el mismo A* fino de la escena) y no atraviesa la mesa ni la vaca, salvo
       la que va a usar. Arrastrar el dedo mientras va, la detiene. La «manzana» de los gestos de tomar y dar se cambia
       por lo que de verdad se toma o se da.
