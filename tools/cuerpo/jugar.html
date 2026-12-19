@@ -16,7 +16,7 @@
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="barra" id="arriba"></div>
-<div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque: salta</div>
+<div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque o ⤴: salta</div>
 <div class="barra" id="abajo"></div>
 <script src="esqueleto.js"></script>
 <script src="avatares.js"></script>
@@ -42,6 +42,9 @@ for (const [k, av] of Object.entries(A)) {
   arriba.appendChild(b); botonesAv[k] = b;
 }
 botonesAv.ana.classList.add('si');
+// sin ropa: el maniquí con sus huesos, para mirar el cuerpo
+let sinRopa = false; const bRopa = document.createElement('button'); bRopa.textContent = '🦴 sin ropa';
+bRopa.onclick = () => { sinRopa = !sinRopa; bRopa.classList.toggle('si', sinRopa); }; arriba.appendChild(bRopa);
 // las posturas: entrar y salir con su transición (y si estaba en otra, primero salir de esa)
 const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suelo: ['pararse_del_suelo'], acostada: ['incorporarse', 'pararse_del_suelo'] };
 const ENTRAR = { sentada: ['sentarse'], agachada: ['agacharse'], sentada_suelo: ['sentarse_en_el_suelo'], acostada: ['sentarse_en_el_suelo', 'acostarse'] };
@@ -60,12 +63,13 @@ function empezarTrans(){
 }
 function accion(nombre){ if (yo.modo !== 'libre') { if (yo.modo === 'postura') hacia(null); return; } yo.clip = { M: MOV[nombre], t: 0, nombre }; yo.modo = 'clip'; }
 const ACCIONES = [
+  ['⤴ saltar', () => saltar()],
   ['🪑 sentarse', () => hacia(yo.postura === 'sentada' ? null : 'sentada'), 'sentada'],
   ['⬇ agacharse', () => hacia(yo.postura === 'agachada' ? null : 'agachada'), 'agachada'],
   ['🌿 al suelo', () => hacia(yo.postura === 'sentada_suelo' ? null : 'sentada_suelo'), 'sentada_suelo'],
   ['🛏 acostarse', () => hacia(yo.postura === 'acostada' ? null : 'acostada'), 'acostada'],
   ['👋 saludar', () => accion('saludar')], ['🙂 sí', () => accion('decir que sí')], ['🙅 no', () => accion('decir que no')],
-  ['👍', () => accion('pulgar arriba')], ['💃 bailar', () => accion('bailar')], ['💫 caerse', () => accion('caerse')],
+  ['👍', () => accion('pulgar arriba')], ['🍎 tomar', () => accion('tomar de la mesa')], ['✋ tocar', () => accion('tocar algo')], ['🔧 arreglar', () => accion('arreglar de rodillas')], ['📦 empujar', () => accion('empujar')], ['💬 conversar', () => accion('conversar')], ['🐴 riendas', () => accion('llevar las riendas')], ['💃 bailar', () => accion('bailar')], ['💫 caerse', () => accion('caerse')],
 ];
 const botonesPost = {};
 for (const [txt, f, post] of ACCIONES) { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; abajo.appendChild(b); if (post) botonesPost[post] = b; }
@@ -165,7 +169,7 @@ function dibujar(){
   const s = Math.max(2.4, Math.min(5, Math.min(W, H) / 100));
   D.papel(g, W, H);
   const [sx, sy] = suelo(s);
-  const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj });
+  const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj, sinRopa });
   yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]];
   if (dedo) {   // (el joystick: donde empezó el dedo y hasta dónde llega)
     const dx = dedo.x - dedo.x0, dy = dedo.y - dedo.y0, d = Math.hypot(dx, dy), k = Math.min(1, R() / (d || 1));

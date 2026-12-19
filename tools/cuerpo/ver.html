@@ -31,7 +31,7 @@ MOVS['caminar'] = { pose: (av, t) => ({ pose: E.andar(av, (t / E.MARCHA.caminar.
 MOVS['correr'] = { pose: (av, t) => ({ pose: E.andar(av, (t / E.MARCHA.correr.T) % 1, 'correr'), avanza: E.velocidad(av, 'correr') * t }) };
 MOVS['mirar alrededor'] = { pose: (av, t) => ({ pose: E.mirarHacia(E.POSTURAS.de_pie, Math.sin(t * 1.3) * 100, 4).pose }) };
 for (const k of Object.keys(E.TRANSICIONES)) MOVS[k.replace(/_/g, ' ')] = { trans: k };
-for (const [k, M] of Object.entries(MOV)) MOVS['(robot CC0) ' + k] = { clip: M };
+for (const [k, M] of Object.entries(MOV)) MOVS[`${k} (CC0, ${M.fuente})`] = { clip: M };
 const selAv = document.getElementById('av'), selMov = document.getElementById('mov');
 for (const [k, v] of Object.entries(A)) selAv.add(new Option(v.nombre, k));
 for (const k of Object.keys(MOVS)) selMov.add(new Option(k, k));
@@ -76,12 +76,13 @@ function hoja(){
   filas.push(['agachada · en el suelo · acostada', [[P.agachada, 3], [P.agachada, 4], [P.sentada_suelo, 3], [P.sentada_suelo, 5], [P.acostada, 2], [P.acostada, 3], [P.sosteniendo, 3], [P.sosteniendo, 4]].map(([p, d]) => [ana, p, d])]);
   filas.push(['mirar (la cabeza gira, el tronco ayuda)', [-100, -60, -30, 0, 30, 60, 100].map(a => [ana, E.mirarHacia(P.de_pie, a).pose, 4]).concat([[ana, E.mirarHacia(P.de_pie, 0, 35).pose, 4]])]);
   filas.push(['los avatares (de frente)', Object.values(A).map(a => [a, P.de_pie, 4]).concat([[A.matthew, P.sentada, 3], [A.marilla, P.sentada, 5]])]);
+  filas.push(['sin ropa (para mirar el cuerpo): de pie, andando, sentada', [[ana, P.de_pie, 4, null, 1], [ana, E.andar(ana, .15, 'caminar'), 3, null, 1], [ana, E.andar(ana, .3, 'correr'), 2, null, 1], [A.marilla, P.de_pie, 4, null, 1], [A.lynde, P.de_pie, 4, null, 1], [A.lynde, P.de_pie, 2, null, 1], [A.matthew, P.sentada, 3, null, 1], [A.gilbert, P.agachada, 5, null, 1]]]);
   filas.push(['los avatares caminando', Object.values(A).map(a => [a, E.andar(a, .15, 'caminar'), 3]).concat([[A.diana, E.andar(A.diana, .3, 'correr'), 2], [A.gilbert, E.andar(A.gilbert, .3, 'correr'), 6]])]);
-  for (const [k, M] of Object.entries(MOV)) filas.push([`robot CC0 → esqueleto: ${k}`, [0, 1, 2, 3, 4, 5, 6, 7].map(i => [ana, M.cuadros[Math.floor(i / 8 * M.cuadros.length)], 3])]);
+  for (const [k, M] of Object.entries(MOV)) filas.push([`${M.fuente} (CC0) → esqueleto: ${k}`, [0, 1, 2, 3, 4, 5, 6, 7].map(i => [ana, M.cuadros[Math.floor(i / 8 * M.cuadros.length)], 3])]);
   const fh = 150, W = cw * 8 + 40; tam(W, filas.length * fh + 20); D.papel(g, W, c.height / DPR);
   filas.forEach(([txt, celdas], i) => {
     g.save(); g.translate(0, i * fh + 20); rot(txt); g.restore();
-    celdas.forEach(([av, pose, d, mundo], j) => D.dibujar(g, av, pose, { x: 20 + (j + .5) * cw, y: i * fh + fh, s, dir: d, t: 0, mundo: mundo || [0, 0] }));
+    celdas.forEach(([av, pose, d, mundo, sinRopa], j) => D.dibujar(g, av, pose, { x: 20 + (j + .5) * cw, y: i * fh + fh, s, dir: d, t: 0, mundo: mundo || [0, 0], sinRopa: !!sinRopa }));
   });
   document.title = 'listo';
 }

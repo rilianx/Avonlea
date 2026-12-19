@@ -49,6 +49,9 @@ function medidas(av){
   const T = TIPOS[av.tipo] || TIPOS.nina, k = av.escala || 1, m = {};
   for (const [c, v] of Object.entries(T)) m[c] = v * k;
   m.cabeza = T.cabeza * Math.sqrt(k) * (av.cabezaGrande || 1);   // (la cabeza crece menos que el cuerpo)
+  const g = av.gordura || 0;   // (0 delgado … 1 gordito: más ancho y más hondo el tronco, más gruesos brazos y piernas)
+  m.gordura = g; m.cadera *= 1 + .3 * g; m.fondo *= 1 + .45 * g; m.hombros *= 1 + .12 * g; m.gBrazo *= 1 + .35 * g; m.gPierna *= 1 + .3 * g;
+  m.cintura = m.cadera * (.92 + .55 * g);
   m.L = m.muslo + m.pierna;
   return m;
 }

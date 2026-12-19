@@ -50,7 +50,7 @@ const unit = a => por(a, 1 / (largo(a) || 1));
 function dibujar(c, av, pose, o = {}){
   const s = o.s || 2; K = s / 2; boil = Math.floor((o.t || 0) * 6);
   const r = E.armar(av, pose, { dir: o.dir ?? 4, rumbo: o.rumbo, x: o.mundo?.[0] || 0, y: o.mundo?.[1] || 0 });
-  const L = av.look, m = r.m, V = E.VISTA;
+  const L = o.sinRopa ? MANIQUI : av.look, m = r.m, V = E.VISTA;
   const P = p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; };
   const H = p => E.hondura(p);
   const partes = [], meter = (d, f) => partes.push({ d, f });
@@ -75,16 +75,23 @@ function dibujar(c, av, pose, o = {}){
   // ---- el tronco (y la falda, o el abrigo)
   const cint = sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .3]));
   const hombros = anillo(sum(r.pecho, ap(r.Rs, [0, 0, -1.2])), r.Rs, m.hombros + m.gBrazo * .5, m.fondo * .9);
-  const cintura = anillo(cint, r.Rs, m.cadera * (L.falda ? .95 : 1.1), m.fondo * .85);
+  const cintura = anillo(cint, r.Rs, L.falda ? m.cintura : Math.max(m.cintura, m.cadera * 1.1), m.fondo * .85);
+  const panza = m.gordura ? anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * 1.4, m.tronco * .48])), r.Rs, m.hombros * (1 + .1 * m.gordura) + .6, m.fondo * 1.08) : [];   // (gordita: el vientre y el pecho)
   if (L.falda) {
     const ro = r.rodilla, to = [0, 1].map(l => r.tobillo[l]);
-    const lar = L.largo ?? .3, h0 = por(sum(ro[0], ro[1]), .5), h1 = por(sum(to[0], to[1]), .5), cen = sum(h0, por(res(h1, h0), lar));
+    const lar = L.largo ?? .3, h0 = por(sum(ro[0], ro[1]), .5), h1 = por(sum(to[0], to[1]), .5), sigue = sum(h0, por(res(h1, h0), lar));
+    // una falda larga cuelga: si los muslos van hacia abajo (de pie, andando), el ruedo queda bajo la cadera y cubre
+    // las dos piernas aunque vayan abiertas; sentada, sigue a las rodillas
+    const abajo = Math.max(0, Math.min(1, ((r.cadera[2] - h0[2]) / m.muslo - .45) / .35)), cuelga = lar > .6 ? abajo : 0;
+    const zr = Math.min(to[0][2], to[1][2]) + (1 - lar) * m.pierna + m.tobillo * .4;
+    const cen = cuelga ? sum(por(sigue, 1 - cuelga), por([r.cadera[0] * .6 + h1[0] * .4, r.cadera[1] * .6 + h1[1] * .4, zr], cuelga)) : sigue;
     const eje = unit(res(cen, cint)), dx = ap(r.R0, [1, 0, 0]), e1 = unit(res(dx, por(eje, punto(dx, eje)))), e2 = cruz(eje, e1);
-    const ab = Math.max(m.cadera * 1.75, largo(res(r.rodilla[0], r.rodilla[1])) / 2 + m.gPierna + 1.6) * (L.vuelo || 1);
+    const abierto = Math.max(largo(res(r.rodilla[0], r.rodilla[1])), cuelga ? Math.hypot(to[0][0] - to[1][0], to[0][1] - to[1][1]) : 0) / 2;
+    const ab = Math.max(m.cadera * 1.75, abierto + m.gPierna + 1.6) * (L.vuelo || 1);
     const ruedoP = Array.from({ length: 16 }, (_, k) => sum(cen, sum(por(e1, Math.cos(k / 16 * TAU) * ab), por(e2, Math.sin(k / 16 * TAU) * ab * .85))));
     const cin2 = anillo(sum(r.cadera, ap(r.R0, [0, 0, 1.5])), r.R0, m.cadera * 1.05, m.fondo * .9);
     meter(H(sum(cint, por(res(cen, cint), .5))), () => {
-      for (const l of (punto(res(r.rodilla[0], r.rodilla[1]), V) > 0 ? [1, 0] : [0, 1])) pierna(l)();   // (las piernas, debajo de la falda)
+      if (cuelga < .5) for (const l of (punto(res(r.rodilla[0], r.rodilla[1]), V) > 0 ? [1, 0] : [0, 1])) pierna(l)();   // (las piernas, debajo de la falda; si es larga y cuelga, no se ven)
       blob(c, envoltura([...cin2, ...ruedoP].map(P)), L.dress);
       if (L.apron && de_frente > -.25) {   // (el delantal: por delante)
         const ruedoD = Array.from({ length: 16 }, (_, k) => sum(sum(cen, por(eje, -1.2)), sum(por(e1, Math.cos(k / 16 * TAU) * ab * .62), por(e2, Math.sin(k / 16 * TAU) * ab * .85 + .4))));
@@ -95,10 +102,10 @@ function dibujar(c, av, pose, o = {}){
   } else {
     for (const l of [0, 1]) meter(H(r.rodilla[l]) - .1, pierna(l));
     const faldon = anillo(sum(r.cadera, ap(r.R0, [0, 0, -m.muslo * .4])), r.R0, m.cadera + 1.9, m.fondo + .7);   // (los faldones del abrigo)
-    meter(H(r.cadera) + .05, () => blob(c, envoltura([...cintura, ...faldon].map(P)), L.dress));
+    if (!o.sinRopa) meter(H(r.cadera) + .05, () => blob(c, envoltura([...cintura, ...faldon].map(P)), L.dress));
   }
   meter(H(sum(r.pecho, por(res(r.cadera, r.pecho), .4))) + .1, () => {
-    blob(c, envoltura([...hombros, ...cintura].map(P)), L.dress);
+    blob(c, envoltura([...hombros, ...panza, ...cintura].map(P)), L.dress);
     if (L.apron && L.falda && de_frente > 0) blob(c, envoltura([...anillo(sum(sum(r.pecho, ap(r.Rs, [0, 0, -4])), por(fw, m.fondo * .8)), r.Rs, m.hombros * .55, .2, 8), ...anillo(sum(cint, por(fw, m.fondo * .8)), r.Rs, m.cadera * .7, .2, 8)].map(P)), L.apron);
     if (L.brooch && de_frente > .2) { const b = P(sum(sum(r.pecho, ap(r.Rs, [0, 0, -1.6])), por(ap(r.Rs, [0, 1, 0]), m.fondo))); ell(c, b[0], b[1], 1.1 * s, 1.1 * s, '#d9a441', true); }
   });
@@ -135,7 +142,7 @@ function dibujar(c, av, pose, o = {}){
     sketch(c, elipse(cc[0], cc[1], R, R, 22), true, semilla(R, 3));
     if (L.estilo === 'moño' || L.estilo === 'viejo') for (const sd of [-1, 1]) if (ve(sd * 92, -8) > .05) { const e = P(esf(sd * 94, -8)); ell(c, e[0], e[1], 1.3 * s, 1.8 * s, L.skin, true); }
     if (nina) for (let az = -66; az <= 66; az += 22) if (ve(az, linPelo(az)) > .1) { const f = P(esf(az, linPelo(az) + 6)); ell(c, f[0], f[1], rad * .26 * s, rad * .2 * s, L.hair); }   // (el flequillo)
-    else { const raya = []; for (let az = -70; az <= 70; az += 10) if (ve(az, linPelo(az) + 4) > 0) raya.push(P(esf(az, linPelo(az) + 4))); if (raya.length > 1) linea(c, raya, L.hairD, .8, 4); }
+    else if (L.estilo !== 'calvo') { const raya = []; for (let az = -70; az <= 70; az += 10) if (ve(az, linPelo(az) + 4) > 0) raya.push(P(esf(az, linPelo(az) + 4))); if (raya.length > 1) linea(c, raya, L.hairD, .8, 4); }
     // la cara: ojos, mejillas, pecas, nariz, boca
     const k = rad / 8;
     for (const sd of [-1, 1]) {
@@ -180,8 +187,19 @@ function dibujar(c, av, pose, o = {}){
     }
   });
   partes.sort((a, b) => a.d - b.d).forEach(p => p.f());
+  if (o.sinRopa || o.huesos) {   // (para mirar: los huesos y las articulaciones encima)
+    const hu = (pts, w = 1.4) => { c.strokeStyle = 'rgba(190,50,40,.75)'; c.lineWidth = w * K; c.lineCap = 'round'; c.beginPath(); pts.map(P).forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
+    hu([r.cadera, r.pecho, r.cuello, r.cabeza]);
+    for (const l of [0, 1]) { hu([r.pecho, r.hombro[l], r.codo[l], r.muneca[l]]); hu([r.cadera, r.cad[l], r.rodilla[l], r.tobillo[l], r.punta[l]]); hu([r.tobillo[l], r.talon[l]], 1); }
+    for (const p of [r.cadera, r.pecho, r.cuello, ...r.hombro, ...r.codo, ...r.muneca, ...r.cad, ...r.rodilla, ...r.tobillo]) { const [x, y] = P(p); ell(c, x, y, 1.5 * K, 1.5 * K, '#fbf6ea', 'rgba(190,50,40,.9)'); }
+    const mira = P(sum(r.cabeza, por(ap(r.Rh, [0, 1, 0]), m.cabeza * 1.5))), cc = P(r.cabeza);   // (hacia dónde mira)
+    c.strokeStyle = 'rgba(40,90,160,.8)'; c.lineWidth = 1.4 * K; c.beginPath(); c.moveTo(cc[0], cc[1]); c.lineTo(mira[0], mira[1]); c.stroke();
+    for (const l of [0, 1]) for (const p of [r.talon[l], r.punta[l]]) if (p[2] < .3) { const [x, y] = P(p); ell(c, x, y, 2 * K, 1 * K, 'rgba(40,140,60,.8)'); }   // (lo que se apoya en el suelo)
+  }
   return r;
 }
+// sin ropa, para mirar el cuerpo: un maniquí de un color, sin pelo ni sombrero
+const MANIQUI = { skin: '#efdfca', hair: '#e2ceb4', hairD: '#c8b294', dress: '#e2ceb4', dressD: '#d4bea2', estilo: 'calvo', zapatos: '#c8b294', mangas: 'largas', medias: '#e2ceb4' };
 // lo que lleva en la mano
 function objeto(c, cosa, r, l, P, s){
   const h = r.mano[l];

@@ -8,9 +8,15 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   (sentarse, levantarse, agacharse, acostarse…), mirar (cabeza, luego tronco) y alcanzar con la mano.
 - `avatares.js` — Ana, Diana, Marilla, la Sra. Lynde, Matthew, Gilbert: medidas, pelo, ropa, colores.
 - `dibujo.js` — el dibujo a mano (lápiz doble que tiembla, acuarela), como el de antes.
-- `robot.js` → `movimientos.js` — movimientos libres pasados al esqueleto: los del robot de los ejemplos de
-  three.js (RobotExpressive, de Tomás Laulhé, CC0 1.0). Se copia hacia dónde apunta cada hueso, no las medidas,
-  así sirven para cualquier avatar.
+- `cc0.js` → `movimientos.js` — movimientos libres (CC0) pasados al esqueleto: la Universal Animation Library
+  (Standard) de Quaternius (caminar, trotar, correr, agachada, tomar de la mesa, tocar algo, arreglar de rodillas,
+  empujar, conversar, sentarse, rodar, nadar, llevar las riendas…; se baja sola de itch.io la primera vez) y el robot
+  de los ejemplos de three.js (RobotExpressive, de Tomás Laulhé: saludar, sí, no, pulgar, saltar). Se copia hacia
+  dónde apunta cada hueso, no las medidas, así sirven para cualquier avatar.
+- avatares: `gordura` (0…1) ensancha el tronco y engruesa brazos y piernas (la Sra. Lynde); una falda larga cuelga y
+  tapa las piernas al andar.
+- sin ropa (`sinRopa` al dibujar, botón 🦴 en jugar.html): un maniquí con los huesos, las articulaciones, hacia dónde
+  mira y lo que se apoya en el suelo.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
   y para cambiar de personaje.

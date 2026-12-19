@@ -78,7 +78,7 @@ MOVS['caminar'] = t => [E.andar(AV, (t / E.MARCHA.caminar.T) % 1, 'caminar')];
 MOVS['correr'] = t => [E.andar(AV, (t / E.MARCHA.correr.T) % 1, 'correr')];
 MOVS['mirar alrededor'] = t => [E.mirarHacia(E.POSTURAS.de_pie, Math.sin(t * 1.3) * 100, 4).pose];
 for (const k of Object.keys(E.TRANSICIONES)) MOVS[k.replace(/_/g, ' ')] = (t, d) => { const T = E.TRANSICIONES[k], r = E.transicion(AV, k, Math.min(T.dur, t % (T.dur + 1.2)), { dir: 0 }); return [r.pose, [r.x, r.y]]; };
-for (const [k, M] of Object.entries(MOV)) MOVS['(robot CC0) ' + k] = t => [M.cuadros[Math.floor(t * M.fps) % M.cuadros.length]];
+for (const [k, M] of Object.entries(MOV)) MOVS[`${k} (CC0, ${M.fuente})`] = t => [M.cuadros[Math.floor(t * M.fps) % M.cuadros.length]];
 const sel = document.getElementById('mov'); for (const k of Object.keys(MOVS)) sel.add(new Option(k, k)); sel.value = 'caminar';
 // la cámara: como la del juego (desde el sur, 30° arriba), ortográfica
 const cam = new THREE.OrthographicCamera(-.6, .6, .98, -.98, .1, 20);
