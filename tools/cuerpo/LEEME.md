@@ -89,7 +89,14 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   línea entre ellas. Al caminar hay travelling, con aire delante; al hacer algo, un acercamiento lento. Los planos duran
   al menos ~2 s; si uno pasa de ~8 s, cambia de ángulo o de distancia. Hay franjas negras, viñeta y un fundido al
   cambiar de lugar. Con el botón de una persona, el director filma solo a esa persona; ✋ libre (o arrastrar, o la
-  rueda) deja la cámara a mano: arrastrar gira la cámara, la rueda acerca. `?t=segundos&pausa` abre en un momento.
+  rueda) deja la cámara a mano: arrastrar gira la cámara, la rueda acerca.
+  Cuando alguien trabaja con algo grande delante (la vaca, la estufa, la mantequera…), el director elige el lado
+  desde el que eso queda detrás de la persona, y al ordeñar abre el plano para que entre la vaca.
+  **Azar controlado** (`VARIA`): cada uno hace los gestos a su manera. Un gesto que se repite empieza en un punto
+  cualquiera de su vuelta y cada vuelta va un poco más rápida o más lenta (± `vel`). Al terminar una vuelta, a veces
+  (probabilidad `pausa`) se detiene un rato (`dura`) y levanta la vista hacia un lado (`mira`, en grados). Al comer, las
+  tres ya no van coordinadas. Todo sale de una semilla (quién, qué gesto, desde cuándo), así que la escena se ve
+  siempre igual. `?t=segundos&pausa` abre en un momento.
   Cuando un gesto trae su propio mueble (la estufa, el fregadero, la mantequera, la vaca), se dibuja ese, ordenado con el
   cuerpo; la mesa, que es de todos, es la de la escena.
   Ahora: «Una mañana en Tejas Verdes» (`escenas/manana.js`, el día 5 de 5:51 a 8:33, Ana, Marilla y Matthew):
