@@ -109,10 +109,10 @@ const GESTOS = {
   ordeñar: { postura: 'banquito', vuelta: 8, repite: true, motor: 'ordeñar', pose(av, t){
     let p = { ...base('sentada'), inclinar: 22, cabeza: [0, 14], piernas: [[100, 22, 128, null], [100, 22, 128, null]], asiento: 'silla', ancla: 'pies' };
     const r = E.armar(av, p), fase = t * 16 * Math.PI;
-    for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 2, 13.4, 20 - 1.6 * Math.sin(fase + l * Math.PI)));
+    for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 2, 13.4, 17.6 - 1.4 * Math.sin(fase + l * Math.PI)));
     p.manos = ['agarra', 'agarra'];
     // (la leche: de cada pezón —bajo la mano— al balde, con fuerza mientras esa mano baja apretando)
-    const de = [0, 1].map(l => { const sn = Math.sin(fase + l * Math.PI); return [(l ? 1 : -1) * 2, 13.4, 20 - 1.6 * sn - 2.4, Math.max(0, sn)]; });
+    const de = [0, 1].map(l => { const sn = Math.sin(fase + l * Math.PI); return [(l ? 1 : -1) * 2, 13.4, 17.6 - 1.4 * sn - 2.2, Math.max(0, sn)]; });
     p.objetos = [{ cosa: 'vaca', en: [13, 15, 0], antes: -4 }, { cosa: 'balde', en: [0, 10.5, 0], lleno: t }, { cosa: 'balde', en: [-9, 5, 0], lleno: 1 },
       { cosa: 'chorros', en: [0, 0, 0], de, balde: [0, 10.5], lleno: t, prof: [0, 10.5, 7] }];
     return p; } },

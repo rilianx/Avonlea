@@ -646,50 +646,89 @@ function suelta(c, ob, L, P, s, t, V){
   } else if (ob.cosa === 'leña') {   // (la pila de troncos, acostados uno sobre otro)
     const pos = [[-2.2, 0, 1.3], [2.2, 0, 1.3], [0, 0, 3.6]].slice(0, ob.quedan ?? 3);
     for (const [b, _, z] of pos) tronco(c, L(-4, b, z), L(4, b, z), P, s);
-  } else if (ob.cosa === 'vaca') vaca(c, L, P, s, t, V);
+  } else if (ob.cosa === 'vaca') vaca(c, L, P, s, t, V, ob);
 }
-// la vaca: blanca con manchas café, de lado; la cabeza hacia a = +, la ubre atrás, abajo. Las patas de más lejos
-// primero, el cuerpo, la ubre, las de más cerca; la cabeza y la cola según de qué lado se ve
-// un tronco de a a b (acostado): la corteza y el corte claro con sus anillos en la punta que se ve
-function tronco(c, a, b, P, s, ra = 1.25){
-  const pa = P(a), pb = P(b); blob(c, capsula(pa, pb, ra * s, ra * s), '#7a5232');
-  const cerca = pb; ell(c, cerca[0], cerca[1], ra * s * .8, ra * s * .8, '#d9b07a', true); ell(c, cerca[0], cerca[1], ra * s * .35, ra * s * .35, 'rgba(140,95,55,.8)', false);
-}
-function vaca(c, L, P, s, t, V){
-  const H = p => punto(p, V), blanco = '#f3eee2', mancha = '#5a3a28';
-  const elip = (a, b, z, ra, rb, rz, n = 12) => { const out = []; for (const el of [-70, -35, 0, 35, 70]) for (let k = 0; k < n; k++) { const az = k / n * TAU, ce = Math.cos(el * RAD); out.push(L(a + Math.cos(az) * ce * ra, b + Math.sin(az) * ce * rb, z + Math.sin(el * RAD) * rz)); } return out; };
-  const pata = (a, b) => () => { const ar = L(a, b, 30), ro = L(a + (a > 0 ? .8 : -1.2), b, 13), pi = L(a, b, 2.2);
-    blob(c, tubo([ar, ro, pi].map(P), [3.4 * s, 2.5 * s, 2.2 * s]), blanco); blob(c, capsula(P(pi), P(L(a + .6, b, .3)), 2.3 * s, 2.2 * s), '#3a2a22'); };
+// la vaca: blanca con manchas café, de lado; la cabeza hacia a = +, la ubre atrás, abajo (donde siempre: ahí ordeñan).
+// El cuerpo es un barril con la cruz y las caderas marcadas y la panza caída; patas finas, las de atrás con el corvejón
+// hacia atrás; el cuello largo baja a una cabeza alargada, con hocico rosado, cuernos chicos y orejas de lado.
+// Se mueve sola, sin ritmo fijo y cada vaca distinto (una semilla: dónde está): respira; rumia a ratos, la mandíbula de
+// lado a lado; gira y alza la cabeza, mira, o (pasta) baja a comer pasto y cada tanto levanta la cabeza; sacude las
+// orejas; la cola se mece y a veces da un coletazo contra el lomo; parpadea; y de vez en cuando cambia una pata de
+// lugar, cargando el peso en las otras.
+function vaca(c, L0, P, s, t, V, ob = {}){
+  const H = p => punto(p, V), blanco = '#f3eee2', mancha = '#5a3a28', piel = '#e9a99c';
+  const o0 = L0(0, 0, 0), sd = ((o0[0] * 12.9898 + o0[1] * 78.233) % 97 + 97) % 97 / 97;
+  const hs = n => { const v = Math.sin(n * 127.1 + sd * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const ru = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hs(i) * (1 - u) + hs(i + 1) * u; };   // (ruido suave, 0..1)
+  const tt = t + sd * 50;
+  // --- lo que hace ahora
+  const br = Math.sin(tt * 1.5) * .35;                                                     // (respira)
+  const rumia = ru(tt * .13) > .4 ? Math.sin(tt * 6.5) : 0;                                 // (rumia a ratos)
+  const pv = Math.max(0, Math.min(1, (.84 - ru(tt * .08 + 3)) / .1)), pasta = ob.pasta ? pv * pv * (3 - 2 * pv) : 0;   // (pasta: la cabeza abajo; de a ratos, la levanta despacio)
+  const yaw = (ru(tt * .11) - .5) * (56 - 36 * (ob.pasta ? 1 : 0)) + (ob.mira || 0);
+  const pitch = pasta * (-72 + (ru(tt * .4) - .5) * 8) + (1 - pasta) * ((ru(tt * .09 + 7) - .5) * 16 + 4);
+  const cuelloZ = -11 * pasta;
+  const parpado = (tt * .31 % 1) < .035 ? 1 : 0;
+  const oreja = b => { const ph = (tt * (.29 + .07 * b) + b * .4) % 1; return ph < .07 && hs(Math.floor(tt * (.29 + .07 * b)) + b) > .45 ? Math.sin(ph / .07 * Math.PI * 3) : 0; };
+  const ciclo = tt * .21, cn = Math.floor(ciclo), cf = ciclo - cn, golpe = hs(cn * 1.7) > .5 && cf < .14 ? Math.sin(cf / .14 * Math.PI) : 0;
+  const mece = Math.sin(tt * 1.2) * 1.6 * (.4 + ru(tt * .2));
+  const pc = tt * .19, pn = Math.floor(pc), pf = pc - pn, cual = hs(pn * 3.3) > .45 ? Math.floor(hs(pn * 7.7) * 4) : -1;
+  const alza = pf < .22 ? Math.sin(pf / .22 * Math.PI) : 0, carga = cual < 0 ? 0 : alza * .4;
+  // (el peso se corre a las otras patas: el cuerpo se ladea apenas; la ubre, casi quieta)
+  const L = (a, b, z) => L0(a, b + (cual < 0 ? 0 : (cual % 2 ? 1 : -1) * carga * .5 * Math.max(0, z - 20) / 20), z);
+  const elip = (a, b, z, ra, rb, rz, n = 12, M = L) => { const out = []; for (const el of [-70, -35, 0, 35, 70]) for (let k = 0; k < n; k++) { const az = k / n * TAU, ce = Math.cos(el * RAD); out.push(M(a + Math.cos(az) * ce * ra, b + Math.sin(az) * ce * rb, z + Math.sin(el * RAD) * rz)); } return out; };
+  // --- la cabeza: girada (yaw) y alzada o bajada (pitch) desde la base del cuello, en la cruz
+  const N = [21, 0, 38], cy = Math.cos(yaw * RAD), sy = Math.sin(yaw * RAD), cp = Math.cos(pitch * RAD), sp = Math.sin(pitch * RAD);
+  const Hd = (a, b, z) => { let x = a - N[0], y = b, w = z - N[2]; [x, w] = [x * cp - w * sp, x * sp + w * cp]; [x, y] = [x * cy - y * sy, x * sy + y * cy]; return L(N[0] + x, y, N[2] + w + cuelloZ); };
+  // --- las patas: [a, b, delantera]
+  const patas = [[17, 6, 1], [17, -6, 1], [-18, 6, 0], [-18, -6, 0]];
+  const pata = (q, k) => () => { const [a, b, del] = q, up = k === cual ? alza : 0, fw = up * 2.5;
+    const pts = del ? [L(a, b, 31), L(a - 1.2, b, 21), L(a + .6 + fw * .6, b, 11 + up * 3), L(a + fw, b, 2.2 + up * 4)]
+                    : [L(a, b, 33), L(a + 2.2, b, 22), L(a - 2.6 + fw * .5, b, 12.5 + up * 3.5), L(a - 1 + fw, b, 2.2 + up * 4)];
+    blob(c, tubo(pts.map(P), del ? [3.6 * s, 2.4 * s, 1.9 * s, 1.7 * s] : [4.6 * s, 2.8 * s, 1.9 * s, 1.7 * s]), blanco);
+    const pi = pts[3]; blob(c, capsula(P(pi), P(sum(pi, sum(por(sum(L(1, 0, 0), por(L(0, 0, 0), -1)), .9), [0, 0, -1.7]))), 2 * s, 1.9 * s), '#3a2a22');
+    linea(c, [P(sum(pi, [0, 0, -1.2])), P(sum(pi, [0, 0, -2.2]))], '#1e1410', .8, k); };   // (la pezuña partida)
   const cerca = H(L(0, 1, 0)) > H(L(0, -1, 0)) ? 1 : -1, lado = b => (Math.sign(b) === cerca ? 1 : 0);
-  const patas = [[18, 6.5], [18, -6.5], [-19, 6.5], [-19, -6.5]];
-  const cuerpo = envoltura([...elip(0, 0, 33, 27, 11, 9.5), ...elip(-19, 0, 35, 9, 10, 9), ...elip(17, 0, 36, 9.5, 10, 9.5)].map(P));
-  const cola = () => { const sw = Math.sin(t * 1.7) * 3; const q = [L(-27, 0, 39), L(-30, sw * .3, 32), L(-30.5, sw * .7, 25), L(-30, sw, 19)]; linea(c, q.map(P), '#6a4a34', 1.6, 2); const e = P(q[3]); ell(c, e[0], e[1], 1.5 * s, 2.4 * s, mancha, true); };
+  // --- el cuerpo
+  const cuerpo = envoltura([...elip(0, 0, 33, 24, 11 + br * .4, 10.5 + br), ...elip(3, 0, 26 + br * .5, 14, 10.5 + br * .5, 6.5),   // (el barril y la panza, caída)
+    ...elip(-19, 0, 34.5, 9.5, 9.5, 10), ...elip(-21, 0, 41, 4.5, 8.5, 3.2),   // (el anca y las caderas)
+    ...elip(16, 0, 35, 10, 9.5, 10.5), ...elip(17, 0, 42.5, 5, 6, 3)].map(P));   // (el pecho y la cruz)
+  const cola = () => { const g = golpe * 7, sw = mece + g;
+    const q = [L(-27, 0, 41), L(-29.5, sw * .25, 35 + g * .3), L(-30, sw * .65, 27 + g * .8), L(-29.5 + g * .4, sw, 19.5 + g * 1.4)];
+    linea(c, q.map(P), '#6a4a34', 1.7, 2); const e = P(q[3]), e2 = P(L(-29.5 + g * .4, sw * 1.12, 16.5 + g * 1.6)); blob(c, capsula(e, e2, 1.3 * s, 1.7 * s), mancha); };
   const cabeza = () => {
-    const mas = elip(26, 0, 35, 7, 6, 6.5); blob(c, envoltura(mas.map(P)), blanco);   // (el cogote)
-    const ch = Math.sin(t * 2.3) * .6;   // (rumia)
-    for (const b of [-1, 1]) { const o = L(33, b * 6.5, 39), q = L(33.5, b * 9.5, 38.5); const a = P(o), e = P(q); blob(c, capsula(a, e, 1.6 * s, 1.1 * s), '#e9dccb'); }
-    for (const b of [-1, 1]) linea(c, [L(34, b * 2.6, 40), L(34.5, b * 4.6, 42.5), L(36, b * 5.2, 44)].map(P), '#e7ddc0', 1.8, b + 9);
-    blob(c, envoltura(elip(35, 0, 35, 6.5, 4.8, 5.4).map(P)), blanco);
-    blob(c, envoltura(elip(40.5, 0, 31.5 + ch * .3, 3.6, 4, 3.2).map(P)), '#e4b3a3');
-    const n1 = P(L(43.5, 1.4, 31.8)), n2 = P(L(43.5, -1.4, 31.8)); ell(c, n1[0], n1[1], .45 * s, .3 * s, '#7a4a40'); ell(c, n2[0], n2[1], .45 * s, .3 * s, '#7a4a40');
-    blob(c, envoltura(elip(34, 0, 39, 3.2, 3.6, 2.4).map(P)), mancha, false);   // (la mancha de la frente)
-    for (const b of [-1, 1]) if (H(L(0, b, 0)) - H(L(0, 0, 0)) > -.3) { const e = P(L(38.5, b * 4.3, 36.5)); ell(c, e[0], e[1], .7 * s, .8 * s, '#2a1a12'); ell(c, e[0] + .25 * s, e[1] - .3 * s, .22 * s, .22 * s, '#fff'); }
+    // (el cuello: de la cruz y el pecho a la nuca y la quijada; la papada cuelga abajo)
+    blob(c, envoltura([...elip(18, 0, 35, 6, 6.5, 7.5), ...elip(29, 0, 37.5, 4.5, 4.5, 5.2, 12, Hd)].map(P)), blanco);
+    blob(c, envoltura([...elip(22, 0, 29, 4, 2.2, 3), ...elip(28, 0, 32.5, 2.5, 1.8, 2, 10, Hd)].map(P)), '#ece5d6', false);
+    const ch = rumia * .5;
+    for (const b of [-1, 1]) { const fl = oreja(b), a = P(Hd(33, b * 4.2, 39.5)), e = P(Hd(33 + fl * 1.2, b * (8.6 - fl * .6), 39 + fl * 1.6)); blob(c, capsula(a, e, 1.1 * s, 1.7 * s), '#e9dccb'); ell(c, ...P(Hd(33.2 + fl, b * 7.3, 39.1 + fl)), .7 * s, .5 * s, piel); }
+    for (const b of [-1, 1]) linea(c, [Hd(34, b * 2.4, 40.5), Hd(34.4, b * 3.8, 42.2), Hd(35.6, b * 4.2, 43.6)].map(P), '#e7ddc0', 1.7, b + 9);   // (los cuernos)
+    blob(c, envoltura([...elip(34.5, 0, 36, 4.8, 4.4, 4.4, 12, Hd), ...elip(39.5, 0, 33, 3.6, 3.6, 3.4, 12, Hd)].map(P)), blanco);   // (el cráneo y la cara, larga)
+    blob(c, envoltura(elip(42.6, ch * .6, 31.2, 2.8, 3.6, 2.7, 12, Hd).map(P)), '#e4b3a3');   // (el hocico, que rumia de lado)
+    blob(c, envoltura(elip(41.5, ch, 29.2, 2.2, 2.6, 1.1, 10, Hd).map(P)), '#d9a092', false);   // (la quijada)
+    for (const b of [-1, 1]) { const n = P(Hd(45.2, b * 1.3 + ch * .4, 31.6)); ell(c, n[0], n[1], .45 * s, .3 * s, '#7a4a40'); }
+    blob(c, envoltura(elip(34.5, 0, 39.4, 3, 3.2, 2.2, 10, Hd).map(P)), mancha, false);   // (la mancha de la frente)
+    for (const b of [-1, 1]) if (H(Hd(0, b, 0)) - H(Hd(0, 0, 0)) > -.3) { const e = P(Hd(37.8, b * 3.9, 36.8));
+      if (parpado) linea(c, [[e[0] - .7 * s, e[1]], [e[0] + .7 * s, e[1]]], '#2a1a12', 1.2, b);
+      else { ell(c, e[0], e[1], .7 * s, .85 * s, '#2a1a12'); ell(c, e[0] + .25 * s, e[1] - .3 * s, .22 * s, .22 * s, '#fff'); } }
   };
   const delante = H(L(1, 0, 0)) > H(L(0, 0, 0));   // (la cabeza más cerca de la cámara que la cola)
   if (!delante) cabeza(); else cola();
-  patas.filter(([, b]) => !lado(b)).forEach(([a, b]) => pata(a, b)());
+  patas.map((q, k) => [q, k]).filter(([q]) => !lado(q[1])).forEach(([q, k]) => pata(q, k)());
+  // la ubre y sus pezones (quietos: ahí ordeñan). Debajo de la panza: antes que el cuerpo, que la tapa por arriba y
+  // por los lados; sólo asoma por abajo. Los pezones de más lejos, primero
+  blob(c, envoltura([...elip(-13, 0, 20.8, 5, 4.6, 3.4), ...elip(-13.5, 0, 25, 6, 5.2, 1.6)].map(P)), '#eab0a4');
+  [[-15, -1.8], [-15, 1.8], [-11, -1.8], [-11, 1.8]].sort((u, v) => H(L0(u[0], u[1], 0)) - H(L0(v[0], v[1], 0)))
+    .forEach(([a, b]) => blob(c, capsula(P(L0(a, b, 18.6)), P(L0(a, b, 15.8)), .75 * s, .58 * s), '#e09c90'));
   blob(c, cuerpo, blanco);
   // las manchas, sólo las del lado que se ve, dentro del cuerpo
   c.save(); traza(c, cuerpo); c.closePath(); c.clip();
-  for (const [a, b, z, ra, rz] of [[-12, 1, 37, 9, 6], [6, 1, 31, 7, 5], [16, 1, 38, 5, 4], [-20, -1, 30, 6, 5], [2, -1, 37, 10, 6]]) {
+  for (const [a, b, z, ra, rz] of [[-12, 1, 37, 9, 6], [6, 1, 31, 7, 5], [16, 1, 38, 5, 4], [-20, -1, 30, 6, 5], [2, -1, 37, 10, 6], [-3, 1, 42, 5, 2.5]]) {
     const bb = b * 10.5; if (H(L(0, b, 0)) < H(L(0, 0, 0)) && Math.abs(H(L(0, 1, 0)) - H(L(0, 0, 0))) > .15) continue;
     blob(c, envoltura(elip(a, bb, z, ra, 1.5, rz, 10).map(P)), mancha, false);
   }
   c.restore();
-  // la ubre y sus pezones
-  blob(c, envoltura(elip(-13, 0, 23.5, 5, 4.6, 3.6).map(P)), '#eab0a4');
-  for (const [a, b] of [[-15, -1.8], [-15, 1.8], [-11, -1.8], [-11, 1.8]]) blob(c, capsula(P(L(a, b, 21.2)), P(L(a, b, 18.6)), .7 * s, .55 * s), '#e09c90');
-  patas.filter(([, b]) => lado(b)).forEach(([a, b]) => pata(a, b)());
+  patas.map((q, k) => [q, k]).filter(([q]) => lado(q[1])).forEach(([q, k]) => pata(q, k)());
   if (delante) cabeza(); else cola();
 }
 // el papel (granos), para el fondo

@@ -94,6 +94,15 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   desde el que eso queda detrás de la persona. La vaca no entra en esa regla: si queda delante, tapa entera a quien
   ordeña (sin transparencia). Al ordeñar, el director abre el plano para que entre la vaca. La leche cae en chorros
   de cada pezón mientras esa mano aprieta, salpica en el balde, y el balde se llena según el tiempo que lleva ordeñando.
+  **La vaca** (`vaca()` en `dibujo.js`): un barril con la cruz y las caderas marcadas y la panza caída; las patas de
+  atrás con el corvejón; un cuello largo y una cabeza alargada que gira y se alza desde la cruz. La ubre cuelga bajo
+  la panza y se dibuja antes que el cuerpo, así que sólo asoma por abajo. Se mueve sola, con ruido suave y una semilla
+  por vaca (no van al mismo ritmo):
+  - respira, rumia a ratos y parpadea;
+  - sacude las orejas;
+  - la cola se mece y a veces da un coletazo;
+  - de vez en cuando levanta una pata y la cambia de lugar.
+  Con `pasta: true` baja la cabeza al pasto y cada tanto la levanta despacio; la del corral vecino pasta.
   La mesa mide 48 × 24, con un puesto de un lado y dos del otro. Quien es bajita (Ana, Diana) come y toma té en una silla
   más alta, con los pies colgando, para que el pecho le quede sobre la tabla como a los grandes (`aLaMesa`, en `gestos.js`).
   **Azar controlado** (`VARIA`): cada uno hace los gestos a su manera. Un gesto que se repite empieza en un punto
