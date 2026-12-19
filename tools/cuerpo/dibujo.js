@@ -153,10 +153,18 @@ function dibujar(c, av, pose, o = {}){
   const busto = m.busto > .05 ? [-1, 1].flatMap(sd => esfera(pechoC(sd), r.Rs, pechoR)) : [];
   // cada glúteo, una gota: abajo redondo y lleno (la curva que se mete en el muslo), arriba se alarga y se aplana
   // para fundirse con la espalda; alto, bajo la cintura
-  const colaC = sd => sum(r.cadera, ap(r.R0, [sd * m.cadera * .43, -(m.fondo * .45 + m.cola * .55), -.7])), colaR = m.cadera * (.44 + .08 * m.cola);
-  const gota = sd => { const out = [], cen = colaC(sd), rr = colaR; for (const el of [-80, -55, -30, -5, 20, 45, 70]) for (let k = 0; k < 14; k++) {
+  // son parte de la pierna: cada uno va colgado de su cadera y gira a medias con el muslo (al andar, al sentarse,
+  // al subir la pierna se van con ella)
+  const X0 = [ap(r.R0, [1, 0, 0]), ap(r.R0, [0, 1, 0]), ap(r.R0, [0, 0, 1])], CON = .55;
+  const enPierna = (sd, loc) => {   // (loc: en el cuerpo quieto, desde la cadera del medio)
+    const l = sd > 0 ? 1 : 0, h = res(r.cad[l], r.cadera), q = res(loc, X0.map(e => punto(h, e)));
+    return sum(r.cad[l], sum(por(ap(r.R0, q), 1 - CON), por(ap(r.Rt[l], q), CON)));
+  };
+  const colaL = sd => [sd * m.cadera * .43, -(m.fondo * .45 + m.cola * .55), -.7], colaR = m.cadera * (.44 + .08 * m.cola);
+  const colaC = sd => enPierna(sd, colaL(sd));
+  const gota = sd => { const out = [], c0 = colaL(sd), rr = colaR; for (const el of [-80, -55, -30, -5, 20, 45, 70]) for (let k = 0; k < 14; k++) {
       const az = k / 14 * TAU, ce = Math.cos(el * RAD), arriba = el > 0 ? Math.sin(el * RAD) : 0;
-      out.push(sum(cen, ap(r.R0, [Math.cos(az) * ce * rr * (.95 - .12 * arriba), Math.sin(az) * ce * rr * (1 - .45 * arriba), Math.sin(el * RAD) * rr * (el > 0 ? 1.5 : .95)])));
+      out.push(enPierna(sd, sum(c0, [Math.cos(az) * ce * rr * (.95 - .12 * arriba), Math.sin(az) * ce * rr * (1 - .45 * arriba), Math.sin(el * RAD) * rr * (el > 0 ? 1.5 : .95)])));
     } return out; };
   const cola = m.cola > .05 ? [-1, 1].flatMap(gota) : [];
   const panza = m.gordura ? anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * 1.4, m.tronco * .48])), r.Rs, m.hombros * (1 + .1 * m.gordura) + .6, m.fondo * 1.08) : [];   // (gordita: el vientre y el pecho)

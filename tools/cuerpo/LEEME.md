@@ -24,7 +24,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   sube o baja). Al girarla, arrastrar hacia arriba sigue siendo «hacia el fondo».
 - la cola (glúteos) es una medida más, como el busto. Los dos se dibujan como dos esferas cada uno (contorno
   redondo), con sombra abajo (difusa); la cola, vista de atrás o de lado, con cada glúteo como pieza propia (una gota: abajo redonda y llena, arriba se alarga y se funde con
-  la espalda; encima de la cadera, con línea sólo en la curva de abajo) y la raya del medio hecha sólo de sombra.
+  la espalda; encima de la cadera, con línea sólo en la curva de abajo). Son parte de la pierna: cada uno
+  cuelga de su cadera y gira a medias con su muslo (al andar, sentarse o subir la pierna se van con ella) y la raya del medio hecha sólo de sombra.
 - expresiones (`cara` en la pose o al dibujar; botón 🙂 en jugar.html, que las va cambiando): neutra, feliz, triste,
   llorando, enojada, sorprendida, asustada, pensativa, avergonzada, dormida (ojos, cejas, boca, rubor, lágrimas;
   pestañea solo). Están en `Dibujo.CARAS`.
