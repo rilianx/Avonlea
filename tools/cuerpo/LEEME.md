@@ -53,6 +53,13 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   la cabeza) y la otra hace lo suyo a la vez —recibe, entrega, escucha (asiente de vez en cuando), perdona, pide
   perdón—; al entregar, las manos se juntan a medio camino, a la altura de las dos, y la manzana pasa de una a otra a
   la mitad. `Gestos.clip(av, nombre, { lejos, dz, mira })` arma el gesto para esa distancia y esas alturas.
+  Tareas de la casa: ordeñar (sentada en un banquito al lado de una vaca, las dos manos tirando por turnos; el balde
+  se va llenando y hay otro ya lleno al lado), barrer (con escoba, de un lado a otro; se puede caminar barriendo: el
+  gesto pone sólo los brazos y la cabeza sobre lo que hagan las piernas) y revolver la olla (en la estufa, la cuchara
+  de palo en círculos y la otra mano en el asa; de vez en cuando prueba). Las cosas sueltas del gesto (vaca, baldes,
+  estufa con olla, fuego y vapor) van en `pose.objetos` ({cosa, en, giro, antes, …}, con `en` medido desde el suelo
+  bajo la cadera) y las dibuja `dibujo.js`; la vaca es de dibujo, entera (patas, ubre, cuernos, rumia, cola que se
+  mueve), y se ordena con la persona según de qué lado se la mire.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
   y para cambiar de personaje.

@@ -93,6 +93,34 @@ const GESTOS = {
     let p = base('de_pie'); p.cabeza = [0, x.mira + claves([[0, 0], [.15, 18], [.35, 18], [.5, 2], [1, 2]], t)]; const r = E.armar(av, p), w = ida_y_vuelta(t, .55, .75, .9, 1);
     for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.6, Math.min(12, x.lejos / 2), -5 + x.dz / 2), w);
     p.manos = ['abierta', 'abierta']; p.cara = t > .45 ? 'feliz' : 'triste'; return p; } },
+  // (en el banquito junto a la vaca, la ubre delante; las manos alternadas, arriba y abajo; el balde entre los pies se
+  // va llenando, y al lado, uno lleno)
+  ordeñar: { postura: 'banquito', vuelta: 8, repite: true, motor: 'ordeñar', pose(av, t){
+    let p = { ...base('sentada'), inclinar: 22, cabeza: [0, 14], piernas: [[100, 22, 128, null], [100, 22, 128, null]], asiento: 'silla', ancla: 'pies' };
+    const r = E.armar(av, p), fase = t * 16 * Math.PI;
+    for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 2, 13.4, 20 - 1.6 * Math.sin(fase + l * Math.PI)));
+    p.manos = ['agarra', 'agarra'];
+    p.objetos = [{ cosa: 'vaca', en: [13, 15, 0], antes: -4 }, { cosa: 'balde', en: [0, 10.5, 0], lleno: t }, { cosa: 'balde', en: [-9, 5, 0], lleno: 1 }];
+    return p; } },
+  // (barre andando: sólo los brazos, sobre lo que hagan las piernas; la paja va de un lado a otro en el suelo, delante)
+  barrer: { postura: 'de_pie', vuelta: 1.6, repite: true, anda: true, motor: 'barrer', pose(av, t){
+    let p = base('de_pie'); const xb = 4.5 * Math.sin(t * 2 * Math.PI); p.cabeza = [xb * 2, 24]; p.inclinar = 8;
+    const r = E.armar(av, p), arriba = delPecho(r, -2.2, 5.5, -6.5), paja = delSuelo(r, xb, 13, 0);
+    p = mano(av, p, 0, arriba); p = mano(av, p, 1, sum(arriba, por(sum(paja, por(arriba, -1)), .38)));
+    p.mano = ['escoba', null]; p.manos = ['agarra', 'agarra']; return p; } },
+  // (junto a la estufa: la cuchara de palo en círculos dentro de la olla; la otra mano en el asa; de vez en cuando prueba)
+  revolver: { postura: 'de_pie', vuelta: 6, repite: true, motor: 'revolver (cocinar)', pose(av, t){
+    let p = base('de_pie'); const al = 21, prueba = ida_y_vuelta(t, .74, .82, .9, .97);
+    p.cabeza = [0, 26 - 30 * prueba]; p.inclinar = 6 - 4 * prueba;
+    let r = E.armar(av, p); const olla = delSuelo(r, 0, 13, al), th = t * 4 * 2 * Math.PI;
+    const giro = sum(olla, ap(r.R0, [2.2 * Math.cos(th), 2.2 * Math.sin(th), 11]));
+    p = mano(av, p, 0, sum(olla, ap(r.R0, [-5.2, 0, 4.5])));
+    r = E.armar(av, p); p = mano(av, p, 1, sum(giro, por(sum(boca(r), por(giro, -1)), prueba)));
+    p.mano = [null, 'cucharon']; p.manos = ['agarra', 'agarra'];
+    p.apunta = prueba < .3 ? [1.2 * Math.cos(th), 13 + 1.2 * Math.sin(th), al + 1.5] : null;
+    p.cara = prueba > .5 ? 'pensativa' : t > .97 || t < .05 ? 'feliz' : 'neutra';
+    p.objetos = [{ cosa: 'estufa', en: [0, 13, 0], giro: 90, alto: al, antes: -2 }];
+    return p; } },
 };
 
 // el clip de un gesto para un avatar (cuadros a FPS; se guarda, porque alcanzar hace muchas cuentas)
@@ -105,7 +133,7 @@ function clip(av, nombre, x = {}){
   if (hechos.has(k)) return hechos.get(k);
   const G = GESTOS[nombre], n = Math.round(G.vuelta * FPS), cuadros = [];
   for (let i = 0; i < n; i++) { const p = G.pose(av, i / n, x); if (G.postura === 'sentada') p.ancla = 'cadera'; cuadros.push(p); }
-  const c = { fps: FPS, cuadros, postura: G.postura, repite: !!G.repite, fuente: 'gestos' };
+  const c = { fps: FPS, cuadros, postura: G.postura, repite: !!G.repite, anda: !!G.anda, fuente: 'gestos' };
   hechos.set(k, c); return c;
 }
 return { GESTOS, clip, FPS };

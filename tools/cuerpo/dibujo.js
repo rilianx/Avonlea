@@ -106,6 +106,7 @@ function dibujar(c, av, pose, o = {}){
   const s = o.s || 2; K = s / 2; boil = Math.floor((o.t || 0) * 6);
   const r = E.armar(av, pose, { dir: o.dir ?? 4, rumbo: o.rumbo, x: o.mundo?.[0] || 0, y: o.mundo?.[1] || 0 });
   const L = o.sinRopa ? MANIQUI : av.look, m = r.m, V = E.VISTA;
+  r.apunta = pose.apunta ? sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, pose.apunta)) : null;   // (hacia dónde apunta lo que tiene en la mano: la cuchara, adentro de la olla)
   const P = p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; };
   const H = p => E.hondura(p);
   const partes = [], meter = (d, f) => partes.push({ d, f });
@@ -287,6 +288,13 @@ function dibujar(c, av, pose, o = {}){
     const cosa = pose.mano?.[l];
     if (cosa) meter(H(r.mano[l]) + .8, () => objeto(c, cosa, r, l, P, s));
   }
+  // ---- las cosas que no van en la mano: en el suelo, junto a quien (pose.objetos: { cosa, en: [x, y, z] desde el
+  // suelo bajo la cadera —x a su derecha, y adelante—, giro: hacia dónde mira la cosa, y lo suyo: lleno, alto…)
+  for (const ob of pose.objetos || []) {
+    const g = (ob.giro || 0) * RAD, ex = ap(r.R0, [Math.cos(g), Math.sin(g), 0]), ey = ap(r.R0, [-Math.sin(g), Math.cos(g), 0]);
+    const w = sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, ob.en)), L = (a, b, z) => sum(w, sum(sum(por(ex, a), por(ey, b)), [0, 0, z]));
+    meter(H(w) + (ob.antes ?? 0), () => suelta(c, ob, L, P, s, o.t || 0, V));
+  }
   // ---- la cabeza
   const rad = m.cabeza, hc = r.cabeza, Hf = ap(r.Rh, [0, 1, 0]), Hu = ap(r.Rh, [0, 0, 1]), Hr = ap(r.Rh, [1, 0, 0]);
   const dirEsf = (az, el) => { const a = az * RAD, e = el * RAD; return sum(por(sum(por(Hr, Math.sin(a)), por(Hf, Math.cos(a))), Math.cos(e)), por(Hu, Math.sin(e))); };
@@ -466,7 +474,80 @@ function objeto(c, cosa, r, l, P, s){
   else if (cosa === 'manzana') { const q = P(sum(h, [0, 0, .4])), rr = 1.25 * s; ell(c, q[0], q[1], rr, rr, '#d2483c', true); linea(c, [[q[0], q[1] - rr * .8], [q[0] + rr * .3, q[1] - rr * 1.5]], '#6b4a2a', 1, 4); ell(c, q[0] + rr * .55, q[1] - rr * 1.3, rr * .45, rr * .22, '#6f9a4a'); }
   else if (cosa === 'cuchara') { const d = ap(r.Rb[l], [0, 0, -1]), a = P(h), b = P(sum(h, sum(por(d, 2.6), [0, 0, .8]))); linea(c, [a, b], '#9aa3a8', 1.6, 6); ell(c, b[0], b[1], 1 * s * .7, .7 * s * .7, '#c3cacd', true); }
   else if (cosa === 'plato') { const cen = sum(h, ap(E.v.Rz(r.rumbo), [l ? -2.2 : 2.2, 0, .5])); blob(c, anillo(cen, E.v.Rz(0), 3.6, 3.6, 16).map(P), '#f7f4ec'); linea(c, anillo(cen, E.v.Rz(0), 2.4, 2.4, 12).map(P).concat([P(sum(cen, [2.4, 0, 0]))]), 'rgba(150,170,190,.7)', .7, 3); }
+  else if (cosa === 'cucharon') {   // (la cuchara de palo: hacia donde apunta, o hacia arriba)
+    const fin = r.apunta || sum(h, sum(por(ap(r.Rb[l], [0, 0, -1]), 4), [0, 0, 2])), a = P(h), b = P(fin), u = [b[0] - a[0], b[1] - a[1]], lu = Math.hypot(...u) || 1;
+    linea(c, [[a[0] - u[0] / lu * 2 * K, a[1] - u[1] / lu * 2 * K], b], '#9a6a3c', 2.2, 7); ell(c, b[0], b[1], 1.1 * s * .8, .8 * s * .8, '#b48452', true);
+  }
+  else if (cosa === 'escoba') {   // (en las dos manos: el palo de una a la otra, hasta el suelo; abajo, la paja)
+    const a = r.mano[l], b = r.mano[1 - l], u = E.v.res(b, a), lu = largo(u) || 1, d = por(u, 1 / lu);
+    if (d[2] < -.15) {
+      const k = a[2] / -d[2], fin = sum(a, por(d, k)), ini = sum(a, por(d, -4)), at = unit(cruz(d, [0, 0, 1])), atr = unit(cruz(at, d));
+      linea(c, [P(ini), P(sum(fin, por(d, -3)))], '#9a6a3c', 2.4, 8);
+      const q = (x, y) => P(sum(sum(fin, por(at, x)), por(d, y)));
+      blob(c, [q(-1.2, -4.5), q(1.2, -4.5), q(3.6, 0), q(-3.6, 0)], '#d9b860');
+      for (const x of [-2, -.7, .7, 2]) linea(c, [q(x * .5, -3.5), q(x, -.3)], 'rgba(150,110,40,.6)', .6, x * 9);
+      void atr;
+    }
+  }
   else if (cosa === 'balde') { const top = sum(h, [0, 0, -2]), bot = sum(h, [0, 0, -7]); blob(c, envoltura([...anillo(top, E.v.Rz(0), 3.4, 3.4, 12), ...anillo(bot, E.v.Rz(0), 2.8, 2.8, 12)].map(P)), '#9db3bf'); }
+}
+// las cosas sueltas: L(a, b, z) da un punto de la cosa (a: hacia donde mira, b: a su izquierda, z: arriba del suelo)
+function suelta(c, ob, L, P, s, t, V){
+  const ring = (a, b, z, rx, ry = rx, n = 14) => Array.from({ length: n }, (_, k) => L(a + Math.cos(k / n * TAU) * rx, b + Math.sin(k / n * TAU) * ry, z));
+  if (ob.cosa === 'balde') {
+    const al = 6, top = ring(0, 0, al, 3.4), bot = ring(0, 0, 0, 2.8);
+    blob(c, envoltura([...top, ...bot].map(P)), '#9db3bf'); blob(c, top.map(P), '#6f828c');
+    const ll = Math.max(0, Math.min(1, ob.lleno ?? 0)); if (ll > .03) blob(c, ring(0, 0, .6 + (al - 1) * ll, 2.8 + .55 * ll).map(P), '#fbf8f0', false);
+    linea(c, [L(-3.4, 0, al), L(-2, 0, al + 3), L(0, 0, al + 3.8), L(2, 0, al + 3), L(3.4, 0, al)].map(P), 'rgba(80,90,100,.8)', .7, 3);
+  } else if (ob.cosa === 'estufa') {   // (la estufa de hierro, con la olla encima y el fuego por la puerta)
+    const al = ob.alto || 18, ca = [[-8, -5], [8, -5], [8, 5], [-8, 5]];
+    blob(c, envoltura(ca.flatMap(([a, b]) => [L(b, a, 0), L(b, a, al)]).map(P)), '#3d3c42');
+    blob(c, ca.map(([a, b]) => L(b, a, al)).map(P), '#55545c');
+    const pf = [L(-5, -4, al * .25), L(-5, 4, al * .25), L(-5, 4, al * .6), L(-5, -4, al * .6)];   // (la puerta, del lado de quien cocina: a = -5)
+    blob(c, pf.map(P), '#2a292e'); blob(c, [L(-5.05, -2.6, al * .3), L(-5.05, 2.6, al * .3), L(-5.05, 2.6, al * .5), L(-5.05, -2.6, al * .5)].map(P), `rgba(240,${130 + 40 * Math.sin(t * 7)},50,.85)`, false);
+    const z0 = al, o0 = ring(0, 0, z0, 4.4), o1 = ring(0, 0, z0 + 5, 4.6);
+    blob(c, envoltura([...o0, ...o1].map(P)), '#6d6f75'); blob(c, o1.map(P), '#4a4b50'); blob(c, ring(0, 0, z0 + 4, 3.9).map(P), '#c98a4c', false);
+    for (const k of [-1.5, 1.2]) { const ph = t * 1.3 + k; linea(c, [0, 1, 2, 3].map(i => L(k * .8, Math.sin(ph * 3 + i) * .8, z0 + 7 + i * 2.2 + (ph % 1) * 2)).map(P), 'rgba(255,255,255,.55)', 1, k * 5); }
+  } else if (ob.cosa === 'vaca') vaca(c, L, P, s, t, V);
+}
+// la vaca: blanca con manchas café, de lado; la cabeza hacia a = +, la ubre atrás, abajo. Las patas de más lejos
+// primero, el cuerpo, la ubre, las de más cerca; la cabeza y la cola según de qué lado se ve
+function vaca(c, L, P, s, t, V){
+  const H = p => punto(p, V), blanco = '#f3eee2', mancha = '#5a3a28';
+  const elip = (a, b, z, ra, rb, rz, n = 12) => { const out = []; for (const el of [-70, -35, 0, 35, 70]) for (let k = 0; k < n; k++) { const az = k / n * TAU, ce = Math.cos(el * RAD); out.push(L(a + Math.cos(az) * ce * ra, b + Math.sin(az) * ce * rb, z + Math.sin(el * RAD) * rz)); } return out; };
+  const pata = (a, b) => () => { const ar = L(a, b, 30), ro = L(a + (a > 0 ? .8 : -1.2), b, 13), pi = L(a, b, 2.2);
+    blob(c, tubo([ar, ro, pi].map(P), [3.4 * s, 2.5 * s, 2.2 * s]), blanco); blob(c, capsula(P(pi), P(L(a + .6, b, .3)), 2.3 * s, 2.2 * s), '#3a2a22'); };
+  const cerca = H(L(0, 1, 0)) > H(L(0, -1, 0)) ? 1 : -1, lado = b => (Math.sign(b) === cerca ? 1 : 0);
+  const patas = [[18, 6.5], [18, -6.5], [-19, 6.5], [-19, -6.5]];
+  const cuerpo = envoltura([...elip(0, 0, 33, 27, 11, 9.5), ...elip(-19, 0, 35, 9, 10, 9), ...elip(17, 0, 36, 9.5, 10, 9.5)].map(P));
+  const cola = () => { const sw = Math.sin(t * 1.7) * 3; const q = [L(-27, 0, 39), L(-30, sw * .3, 32), L(-30.5, sw * .7, 25), L(-30, sw, 19)]; linea(c, q.map(P), '#6a4a34', 1.6, 2); const e = P(q[3]); ell(c, e[0], e[1], 1.5 * s, 2.4 * s, mancha, true); };
+  const cabeza = () => {
+    const mas = elip(26, 0, 35, 7, 6, 6.5); blob(c, envoltura(mas.map(P)), blanco);   // (el cogote)
+    const ch = Math.sin(t * 2.3) * .6;   // (rumia)
+    for (const b of [-1, 1]) { const o = L(33, b * 6.5, 39), q = L(33.5, b * 9.5, 38.5); const a = P(o), e = P(q); blob(c, capsula(a, e, 1.6 * s, 1.1 * s), '#e9dccb'); }
+    for (const b of [-1, 1]) linea(c, [L(34, b * 2.6, 40), L(34.5, b * 4.6, 42.5), L(36, b * 5.2, 44)].map(P), '#e7ddc0', 1.8, b + 9);
+    blob(c, envoltura(elip(35, 0, 35, 6.5, 4.8, 5.4).map(P)), blanco);
+    blob(c, envoltura(elip(40.5, 0, 31.5 + ch * .3, 3.6, 4, 3.2).map(P)), '#e4b3a3');
+    const n1 = P(L(43.5, 1.4, 31.8)), n2 = P(L(43.5, -1.4, 31.8)); ell(c, n1[0], n1[1], .45 * s, .3 * s, '#7a4a40'); ell(c, n2[0], n2[1], .45 * s, .3 * s, '#7a4a40');
+    blob(c, envoltura(elip(34, 0, 39, 3.2, 3.6, 2.4).map(P)), mancha, false);   // (la mancha de la frente)
+    for (const b of [-1, 1]) if (H(L(0, b, 0)) - H(L(0, 0, 0)) > -.3) { const e = P(L(38.5, b * 4.3, 36.5)); ell(c, e[0], e[1], .7 * s, .8 * s, '#2a1a12'); ell(c, e[0] + .25 * s, e[1] - .3 * s, .22 * s, .22 * s, '#fff'); }
+  };
+  const delante = H(L(1, 0, 0)) > H(L(0, 0, 0));   // (la cabeza más cerca de la cámara que la cola)
+  if (!delante) cabeza(); else cola();
+  patas.filter(([, b]) => !lado(b)).forEach(([a, b]) => pata(a, b)());
+  blob(c, cuerpo, blanco);
+  // las manchas, sólo las del lado que se ve, dentro del cuerpo
+  c.save(); traza(c, cuerpo); c.closePath(); c.clip();
+  for (const [a, b, z, ra, rz] of [[-12, 1, 37, 9, 6], [6, 1, 31, 7, 5], [16, 1, 38, 5, 4], [-20, -1, 30, 6, 5], [2, -1, 37, 10, 6]]) {
+    const bb = b * 10.5; if (H(L(0, b, 0)) < H(L(0, 0, 0)) && Math.abs(H(L(0, 1, 0)) - H(L(0, 0, 0))) > .15) continue;
+    blob(c, envoltura(elip(a, bb, z, ra, 1.5, rz, 10).map(P)), mancha, false);
+  }
+  c.restore();
+  // la ubre y sus pezones
+  blob(c, envoltura(elip(-13, 0, 23.5, 5, 4.6, 3.6).map(P)), '#eab0a4');
+  for (const [a, b] of [[-15, -1.8], [-15, 1.8], [-11, -1.8], [-11, 1.8]]) blob(c, capsula(P(L(a, b, 21.2)), P(L(a, b, 18.6)), .7 * s, .55 * s), '#e09c90');
+  patas.filter(([, b]) => lado(b)).forEach(([a, b]) => pata(a, b)());
+  if (delante) cabeza(); else cola();
 }
 // el papel (granos), para el fondo
 function papel(c, w, h){

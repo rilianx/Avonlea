@@ -159,11 +159,11 @@ const ACCIONES = [
   ['👍', () => accion('pulgar arriba')], ['🍎 tomar', () => accion('tomar de la mesa')], ['✋ tocar', () => accion('tocar algo')], ['🔧 arreglar', () => accion('arreglar de rodillas')], ['📦 empujar', () => accion('empujar')], ['💬 conversar', () => accion('conversar')], ['🐴 riendas', () => accion('llevar las riendas')], ['💃 bailar', () => accion('bailar')], ['💫 caerse', () => accion('caerse')],
 ];
 // los gestos de las acciones del motor (gestos.js): si piden otra postura, primero se va a ella
-const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar']];
+const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar'], ['🐄 ordeñar', 'ordeñar'], ['🧹 barrer', 'barrer'], ['🍲 revolver', 'revolver']];
 function hacerGesto(nombre){
   if (yo.modo === 'gesto') { const era = yo.g.nombre; yo.modo = yo.g.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; if (era === nombre) return; }
   if (yo.modo === 'trans' || yo.modo === 'clip') return;
-  const quiere = GE.GESTOS[nombre].postura === 'de_pie' ? null : GE.GESTOS[nombre].postura;
+  const P = GE.GESTOS[nombre].postura, quiere = P === 'de_pie' || P === 'banquito' ? null : P;   // (el banquito lo trae el gesto mismo, desde de pie)
   if ((yo.postura || null) !== quiere) { yo.despues = nombre; hacia(quiere); return; }
   if (otra.on && PAR[nombre]) { yo.acercarse = nombre; return; }   // (con la otra: primero ir hasta ella)
   yo.g = { nombre, C: GE.clip(yo.av, nombre), t: 0, postura: quiere || 'de_pie' }; yo.modo = 'gesto'; yo.v = 0;
@@ -236,7 +236,7 @@ function paso(dt){
   if (yo.modo === 'postura' && q.m > .2) hacia(null);   // (si arrastra estando sentada, se levanta)
   // andar: la mezcla de caminar y correr según cuánto arrastra
   const vw = E.velocidad(av, 'caminar'), vr = E.velocidad(av, 'correr');
-  const quiere = (yo.modo === 'libre' || (yo.modo === 'clip' && yo.clip.anda)) ? q.m : 0;
+  const quiere = (yo.modo === 'libre' || (yo.modo === 'clip' && yo.clip.anda) || (yo.modo === 'gesto' && yo.g.C.anda)) ? q.m : 0;
   const corre = Math.max(0, Math.min(1, (quiere - .62) / .25));
   const vObj = quiere < .12 ? 0 : quiere < .62 ? vw * (.55 + .45 * (quiere - .12) / .5) : vw + (vr - vw) * corre;
   yo.v += (vObj - yo.v) * Math.min(1, dt * 6); yo.corre += (corre - yo.corre) * Math.min(1, dt * 5);
@@ -274,11 +274,13 @@ function paso(dt){
   }
   if (yo.modo === 'gesto') {
     const G = yo.g, C = G.C, dur = C.cuadros.length / C.fps; G.t += dt;
-    if (q.m >= .12 && G.postura === 'de_pie') { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
+    if (q.m >= .12 && G.postura === 'de_pie' && !C.anda) { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
     else {
       const f = C.cuadros[Math.floor(G.t * C.fps) % C.cuadros.length], k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
       const b = G.postura === 'de_pie' ? pose : { ...E.POSTURAS[G.postura], ancla: 'cadera' };
-      pose = { ...E.mezclar(b, f, k), mano: f.mano, manos: f.manos, cara: f.cara };
+      const m = E.mezclar(b, f, k);
+      pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)
+      Object.assign(pose, { mano: f.mano, manos: f.manos, cara: f.cara, objetos: k > .3 ? f.objetos : undefined, apunta: f.apunta });
       if (G.postura !== 'de_pie') { pose.ancla = 'cadera'; mundo = yo.anclaPostura; }
       if (!C.repite && G.t >= dur) { yo.modo = G.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; }
     }
