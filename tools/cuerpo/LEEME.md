@@ -34,8 +34,11 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
 - **qué tapa a qué**: se dibuja con el método del pintor, pieza por pieza: brazos, piernas, falda, cabeza, la silla, cada
   pata de la mesa y su tabla, y la vaca en patas, cuerpo, cabeza y cola (`piezas()` en `dibujo.js`). Cada pieza se
   ordena por su propia profundidad.
-  - En la escena, las piezas de todas las personas y de todos los muebles van a una sola lista (`dibujar(..., {partes})`,
-    `mueble(..., partes, d)`), así una pierna puede quedar entre dos patas de la mesa.
+  - En la escena y en jugar.html, las piezas de todas las personas y de todos los muebles van a una sola lista
+    (`dibujar(..., {partes})`, `mueble(..., partes, d)`), así una pierna puede quedar entre dos patas de la mesa.
+  - El límite: cada pieza va entera delante o entera detrás de otra. Si dos piezas se cruzan de verdad (una mano dentro
+    de la tabla, el cuerpo de la vaca y un brazo en la ubre), ninguna puede tapar sólo una parte de la otra, y al girar
+    la cámara el orden cambia de golpe. Para eso haría falta profundidad por píxel (z-buffer, como en WebGL).
   - El cuerpo de la vaca se ordena según de qué lado está quien la ordeña: detrás de ella si la cámara está de su lado,
     delante si está del otro.
 - **lo que no se atraviesa** (escena.html: `HUELLA`, `afuera`, `manosAfuera`):
@@ -153,6 +156,21 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
   y para cambiar de personaje.
+  - **las cosas del mundo** (`COSAS`): una mesa con un libro encima y una vaca; y la otra persona (👥). Al
+    acercarse a una, aparece encima de la barra de abajo lo que se puede hacer con ella:
+    - la mesa: comer, beber, amasar. Camina sola hasta el sitio de la mesa más cerca (dos lados, tres puestos por
+      lado), se sienta si el gesto es sentada, y lo hace con la mesa del mundo: el plato, la masa y lo demás que pone
+      el gesto quedan sobre esa mesa (`sitioGesto`, como `sitio` en la escena);
+    - el libro: recogerlo (de la mesa, con la mano desde el borde; del suelo, agachándose donde llega la mano). Con
+      él en la mano: leer, dejarlo (en la mesa si está cerca, donde quede la mano; si no, en el suelo) o dárselo
+      a la otra persona;
+    - la vaca: ordeñarla (desde su costado, en el banquito: la vaca del gesto queda donde estaba la del mundo) o
+      acariciarla;
+    - la otra persona: hablarle, pedir perdón, perdonar, darle el libro o pedírselo (la que lo tiene lo lleva en la
+      mano; si se va, lo deja en el suelo).
+    - Para llegar, rodea lo que haya (`camino`: el mismo A* fino de la escena) y no atraviesa la mesa ni la vaca, salvo
+      la que va a usar. Arrastrar el dedo mientras va, la detiene. La «manzana» de los gestos de tomar y dar se cambia
+      por lo que de verdad se toma o se da.
 - `ver.html` — verlo moverse en las 8 direcciones (elegir avatar y movimiento).
 - `anime.html` — las mismas poses moviendo un modelo anime 3D (VRM; la muestra de pixiv, que permite usarla y
   modificarla), para comparar estilos. Usa three.js y three-vrm desde jsdelivr.

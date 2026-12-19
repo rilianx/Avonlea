@@ -581,6 +581,11 @@ function suelta(c, ob, L, P, s, t, V){
       linea(c, pts.map(P), 'rgba(255,255,250,.95)', Math.max(1, .55 * s * f), k + 7);
       const q = P(L(fin[0], fin[1], zc)); ell(c, q[0], q[1], 1.1 * s * f, .45 * s * f, 'rgba(255,255,255,.9)');
       for (let j = 0; j < 3; j++) { const ph = (t * 5 + j / 3 + k * .5) % 1, an = j * 2.1 + k; ell(c, ...P(L(fin[0] + Math.cos(an) * 1.4 * ph, fin[1] + Math.sin(an) * 1.4 * ph, zc + 1.6 * Math.sin(ph * Math.PI))), .22 * s, .22 * s, 'rgba(255,255,255,.85)'); } });
+  } else if (ob.cosa === 'libro') {   // (un libro cerrado, apoyado: la tapa de abajo, el canto de las hojas, la tapa de arriba)
+    const A = 3.6, B = 2.6, e = .55, q = z => recta([L(-A, -B, z), L(A, -B, z), L(A, B, z), L(-A, B, z)].map(P));
+    blob(c, recta(envoltura([[-A, -B], [A, -B], [A, B], [-A, B]].flatMap(([a, b]) => [L(a, b, 0), L(a, b, 3 * e)]).map(P))), '#e9e0c8');
+    blob(c, q(3 * e), '#7a3a3a'); blob(c, recta([L(-A, -B, 3 * e + .02), L(-A + .9, -B, 3 * e + .02), L(-A + .9, B, 3 * e + .02), L(-A, B, 3 * e + .02)].map(P)), '#5e2a2a', false);   // (el lomo)
+    linea(c, [L(-A * .2, B * .35, 3 * e + .05), L(A * .6, B * .35, 3 * e + .05)].map(P), 'rgba(230,200,120,.8)', .8, 3);   // (el título, dorado)
   } else if (ob.cosa === 'estufa') {   // (la estufa de hierro, con la olla encima y el fuego por la puerta)
     const al = ob.alto || 18, ca = [[-8, -5], [8, -5], [8, 5], [-8, 5]];
     blob(c, recta(envoltura(ca.flatMap(([a, b]) => [L(b, a, 0), L(b, a, al)]).map(P))), '#3d3c42');
