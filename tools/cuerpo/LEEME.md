@@ -31,10 +31,12 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   la sombra que el cuerpo echa en el suelo (cada parte llevada al suelo en la dirección de la luz); en cada parte,
   el lado contrario a la luz más oscuro; en los dobleces (rodilla, codo) el lado de adentro, más cuanto más se
   doblan; una media luna bajo el busto.
+- los contornos son curvas (pasan por el medio de cada lado de los puntos), no polígonos: todo sale redondeado.
 - piernas y brazos de una pieza (sin costura en la rodilla ni en el codo); con pantalones o sin ropa, cadera y
   piernas también: sólo se marca la pierna de adelante donde tapa a la otra.
 - manos con dedos cuando se ven grandes (🎥 → acercar): relajada, abierta, puño, señala, agarra (con algo en la
-  mano), pulgar (`pose.manos = [izq, der]`); en jugar.html cambian según la acción (saludar: abierta, 👍: pulgar…).
+  mano), pulgar (`pose.manos = [izq, der]`); abierta y en alto (saludando), la palma mira hacia adelante y los dedos
+  se abren en abanico; en jugar.html cambian según la acción (saludar: abierta, 👍: pulgar…).
 , botón 🦴 en jugar.html): un maniquí con los huesos, las articulaciones, hacia dónde
   mira y lo que se apoya en el suelo.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble

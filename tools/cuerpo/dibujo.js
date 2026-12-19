@@ -8,11 +8,20 @@ const { sum, res, por, punto, largo, ap } = E.v, TAU = Math.PI * 2, RAD = Math.P
 const INK = 'rgba(70,42,26,.78)';
 const rng = seed => { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 let K = 1, boil = 0;   // (el grosor del lápiz, según la escala; y el temblor, que cambia unas veces por segundo)
+// el trazo redondeado: curvas que pasan por el medio de cada lado (así los contornos de puntos salen redondos)
+function traza(c, q, dx = 0, dy = 0, cerrado = true){
+  const n = q.length; if (!n) return;
+  if (n < 3) { q.forEach(([x, y], i) => i ? c.lineTo(x + dx, y + dy) : c.moveTo(x + dx, y + dy)); return; }
+  const md = (a, b) => [(a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy];
+  if (!cerrado) { c.moveTo(q[0][0] + dx, q[0][1] + dy); for (let i = 1; i < n - 1; i++) { const m = md(q[i], q[i + 1]); c.quadraticCurveTo(q[i][0] + dx, q[i][1] + dy, m[0], m[1]); } c.lineTo(q[n - 1][0] + dx, q[n - 1][1] + dy); return; }
+  const m0 = md(q[n - 1], q[0]); c.moveTo(m0[0], m0[1]);
+  for (let i = 0; i < n; i++) { const m = md(q[i], q[(i + 1) % n]); c.quadraticCurveTo(q[i][0] + dx, q[i][1] + dy, m[0], m[1]); }
+}
 function sketch(c, pts, closed, seed, col = INK, w = 1){
   for (let pass = 0; pass < 2; pass++) {
     const r = rng(seed * 31 + pass * 977 + boil * 7919), amp = (.45 + pass * .2) * K;
     c.beginPath();
-    pts.forEach(([x, y], i) => { const nx = x + (r() - .5) * amp * 2, ny = y + (r() - .5) * amp * 2; i ? c.lineTo(nx, ny) : c.moveTo(nx, ny); });
+    traza(c, pts.map(([x, y]) => [x + (r() - .5) * amp * 2, y + (r() - .5) * amp * 2]), 0, 0, closed);
     if (closed) c.closePath();
     c.strokeStyle = col; c.lineWidth = w * K * (pass ? .6 : 1); c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
   }
@@ -25,8 +34,8 @@ function sombra(c, pts, k = .22){
   if (!SOMBREAR || pts.length < 3) return;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const d = Math.min(2.6 * K, Math.min(x1 - x0, y1 - y0) * k); if (d < .4) return;
-  c.save(); c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip();
-  c.beginPath(); c.rect(x0 - 50, y0 - 50, x1 - x0 + 100, y1 - y0 + 100); pts.forEach(([x, y], i) => i ? c.lineTo(x + LP[0] * d, y + LP[1] * d) : c.moveTo(x + LP[0] * d, y + LP[1] * d)); c.closePath();
+  c.save(); c.beginPath(); traza(c, pts); c.closePath(); c.clip();
+  c.beginPath(); c.rect(x0 - 50, y0 - 50, x1 - x0 + 100, y1 - y0 + 100); traza(c, pts, LP[0] * d, LP[1] * d); c.closePath();
   c.fillStyle = 'rgba(70,40,40,.16)'; c.fill('evenodd'); c.restore();
 }
 // una media luna de sombra bajo una esfera (pecho, glúteo), difusa: tres pasadas cada vez más corridas
@@ -39,14 +48,14 @@ function lunaSuave(c, p, rp, up){
 // la misma sombra para varias piezas que son una (tronco y pelvis): lo que queda de la unión fuera de la unión corrida
 function sombraUnion(c, polys){
   if (!SOMBREAR) return;
-  const d = 2.6 * K, camino = (q, dx = 0, dy = 0) => q.forEach(([x, y], i) => i ? c.lineTo(x + dx, y + dy) : c.moveTo(x + dx, y + dy));
+  const d = 2.6 * K, camino = (q, dx = 0, dy = 0) => traza(c, q, dx, dy);
   c.save(); c.beginPath(); polys.forEach(q => { camino(q); c.closePath(); }); c.clip();
   for (const q of polys) { c.beginPath(); c.rect(-1e4, -1e4, 2e4, 2e4); camino(q, LP[0] * d, LP[1] * d); c.closePath(); c.clip('evenodd'); }
   c.fillStyle = 'rgba(70,40,40,.16)'; c.fillRect(-1e4, -1e4, 2e4, 2e4); c.restore();
 }
 function blob(c, pts, fill, line = true, seed){
   if (pts.length < 2) return;
-  c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x + .6 * K, y + .4 * K) : c.moveTo(x + .6 * K, y + .4 * K)); c.closePath(); c.fillStyle = fill; c.fill();
+  c.beginPath(); traza(c, pts, .6 * K, .4 * K); c.closePath(); c.fillStyle = fill; c.fill();
   sombra(c, pts);
   if (line) sketch(c, pts, true, seed ?? semilla(pts.length, pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), line === true ? INK : line);
 }
@@ -113,7 +122,7 @@ function dibujar(c, av, pose, o = {}){
     if (o2 < .05) return;
     const a = P(A), b = P(B), cc = P(C), ua = unit([a[0] - b[0], a[1] - b[1], 0]), uc = unit([cc[0] - b[0], cc[1] - b[1], 0]), adentro = unit(sum(ua, uc));
     const cen = [b[0] + adentro[0] * rr * .9, b[1] + adentro[1] * rr * .9], R = rr * (1.2 + o2);
-    c.save(); c.beginPath(); pieza.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip();
+    c.save(); c.beginPath(); traza(c, pieza); c.closePath(); c.clip();
     const g = c.createRadialGradient(cen[0], cen[1], 0, cen[0], cen[1], R); g.addColorStop(0, `rgba(60,30,30,${.32 * o2})`); g.addColorStop(1, 'rgba(60,30,30,0)');
     c.fillStyle = g; c.fillRect(cen[0] - R, cen[1] - R, R * 2, R * 2); c.restore();
   };
@@ -139,7 +148,7 @@ function dibujar(c, av, pose, o = {}){
   const hombros = anillo(sum(r.pecho, ap(r.Rs, [0, 0, -1.2])), r.Rs, m.hombros + m.gBrazo * .5, m.fondo * .9);
   const cintura = anillo(cint, r.Rs, L.falda ? m.cintura : Math.max(m.cintura, m.cadera * 1.1), m.fondo * .85);
   // el busto y la cola (los glúteos): dos esferas cada uno, para que el contorno salga redondo
-  const esfera = (cen, R, rr, n = 10) => { const out = []; for (const el of [-60, -25, 10, 45]) for (let k = 0; k < n; k++) { const az = k / n * TAU, ce = Math.cos(el * RAD); out.push(sum(cen, ap(R, [Math.cos(az) * ce * rr, Math.sin(az) * ce * rr, Math.sin(el * RAD) * rr]))); } return out; };
+  const esfera = (cen, R, rr, n = 14) => { const out = []; for (const el of [-70, -40, -10, 20, 50]) for (let k = 0; k < n; k++) { const az = k / n * TAU, ce = Math.cos(el * RAD); out.push(sum(cen, ap(R, [Math.cos(az) * ce * rr, Math.sin(az) * ce * rr, Math.sin(el * RAD) * rr]))); } return out; };
   const pechoC = sd => sum(r.cadera, ap(r.Rs, [sd * m.hombros * .37, m.fondo * .6 + m.busto, m.tronco * .7])), pechoR = m.hombros * (.2 + .12 * m.busto);
   const busto = m.busto > .05 ? [-1, 1].flatMap(sd => esfera(pechoC(sd), r.Rs, pechoR)) : [];
   const colaC = sd => sum(r.cadera, ap(r.R0, [sd * m.cadera * .42, -(m.fondo * .45 + m.cola * .5), -1.3])), colaR = m.cadera * (.45 + .08 * m.cola);
@@ -151,7 +160,7 @@ function dibujar(c, av, pose, o = {}){
   const cuerpoBajo = (pelvis, colP) => {
     const col = L.falda ? (L.medias || L.skin) : (L.pantalon || L.dressD), orden = H(r.rodilla[0]) < H(r.rodilla[1]) ? [0, 1] : [1, 0];
     const pi = orden.map(l => tubo([r.cad[l], r.rodilla[l], r.tobillo[l]].map(P), [m.gPierna * 1.2 * s, m.gPierna * s, m.gPierna * .8 * s]));
-    const camino = q => { c.beginPath(); q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
+    const camino = q => { c.beginPath(); traza(c, q); c.closePath(); };
     [pi[0], pelvis, pi[1]].forEach((q, i) => sketch(c, q, true, 61 + i));
     [[pi[0], col, orden[0]], [pelvis, colP], [pi[1], col, orden[1]]].forEach(([q, f, l]) => { camino(q); c.fillStyle = f; c.fill(); if (!(o.sinRopa && q === pelvis)) sombra(c, q); if (l != null) pliegue(r.cad[l], r.rodilla[l], r.tobillo[l], m.gPierna * s, q); });
     c.save(); camino(pi[0]); c.clip(); sketch(c, pi[1], true, 63); c.restore();
@@ -209,7 +218,7 @@ function dibujar(c, av, pose, o = {}){
   const pechos = () => {
     if (!SOMBREAR) return;
     const tr = envoltura([...hombros, ...panza, ...busto, ...cintura].map(P)), rp = pechoR * s;
-    c.save(); c.beginPath(); tr.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip();
+    c.save(); c.beginPath(); traza(c, tr); c.closePath(); c.clip();
     for (const sd of [-1, 1]) {
       const q = pechoC(sd);
       if (punto(res(q, r.pecho), V) < -m.fondo * .3) continue;
@@ -226,9 +235,9 @@ function dibujar(c, av, pose, o = {}){
       if (de_frente > .3) { const om = P(sum(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .34])), por(ap(r.Rs, [0, 1, 0]), m.fondo * .9))); ell(c, om[0], om[1], .5 * K, .7 * K, 'rgba(150,90,70,.6)'); }   // (el ombligo)
     } else if (pelvisM) {   // (sin ropa: el contorno del tronco, salvo donde cae sobre la pelvis; así son una pieza)
       const tr = envoltura([...hombros, ...panza, ...busto, ...cintura].map(P));
-      c.save(); c.beginPath(); c.rect(-1e4, -1e4, 2e4, 2e4); pelvisM.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip('evenodd');
+      c.save(); c.beginPath(); c.rect(-1e4, -1e4, 2e4, 2e4); traza(c, pelvisM); c.closePath(); c.clip('evenodd');
       sketch(c, tr, true, 71); c.restore();
-      c.beginPath(); tr.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = L.dress; c.fill(); sombraUnion(c, [tr, pelvisM]);
+      c.beginPath(); traza(c, tr); c.closePath(); c.fillStyle = L.dress; c.fill(); sombraUnion(c, [tr, pelvisM]);
     } else blob(c, envoltura([...hombros, ...panza, ...busto, ...cintura].map(P)), L.dress);
     if (m.busto > .05) pechos();
     if (L.apron && L.falda && de_frente > 0) blob(c, envoltura([...anillo(sum(sum(r.pecho, ap(r.Rs, [0, 0, -4])), por(fw, m.fondo * .8)), r.Rs, m.hombros * .55, .2, 8), ...anillo(sum(cint, por(fw, m.fondo * .8)), r.Rs, m.cadera * .7, .2, 8)].map(P)), L.apron);
@@ -363,19 +372,28 @@ function boca(c, X, q, k, s){
 const CURVA = { abierta: [0, 0, 0, 0, 0], relajada: [.3, .35, .4, .45, .2], puño: [1, 1, 1, 1, .7], agarra: [.75, .78, .8, .82, .55], señala: [0, 1, 1, 1, .7], pulgar: [1, 1, 1, 1, -.15] };
 function mano(c, r, l, forma, P, s, piel){
   const sd = l ? 1 : -1, Rb = r.Rb[l], W = r.muneca[l], mm = r.m.mano;
-  const d = ap(Rb, [0, 0, -1]), at = ap(Rb, [0, 1, 0]), n = ap(Rb, [-sd, 0, 0]), cu = CURVA[forma] || CURVA.relajada;
+  const d = ap(Rb, [0, 0, -1]), cu = CURVA[forma] || CURVA.relajada;
+  let at = ap(Rb, [0, 1, 0]), n = ap(Rb, [-sd, 0, 0]);
+  // la mano abierta y en alto (saludando): la palma hacia adelante, el pulgar hacia el medio del cuerpo
+  const alto = forma === 'abierta' && W[2] > r.hombro[l][2] - r.m.brazo * .15;
+  if (alto) {
+    const fw = ap(r.R0, [0, 1, 0]), med = por(ap(r.R0, [1, 0, 0]), -sd), pn = res(fw, por(d, punto(fw, d)));
+    if (largo(pn) > .2) { n = unit(pn); const x = cruz(n, d); at = punto(x, med) >= 0 ? x : por(x, -1); }
+  }
+  const abre = forma === 'abierta' ? .75 : 0;   // (abierta: los dedos se separan en abanico)
   const pt = (a, b, cc = 0) => sum(sum(W, por(d, a * mm)), sum(por(at, b * mm), por(n, cc * mm)));
-  const piezas = [envoltura([pt(0, -.5), pt(0, .5), pt(1.1, -.55), pt(1.1, .6), pt(.55, -.62), pt(.55, .66)].map(P))], gr = mm * .3 * s;   // (la palma)
+  const piezas = [envoltura([pt(0, -.5), pt(0, .5), pt(1.1, -.55), pt(1.1, .6), pt(.55, -.62), pt(.55, .66)].map(P))], gr = mm * .25 * s;   // (la palma)
   [[.65, -.45], [.85, -.15], [.95, .15], [.85, .45]].forEach(([lf, b], i) => {   // (meñique, anular, medio, índice)
-    const cv = cu[3 - i], base = pt(1.05, b), mid = sum(base, sum(por(d, lf * mm * .55 * (1 - cv * .4)), por(n, lf * mm * .35 * cv)));
-    const tip = sum(mid, por(sum(por(d, 1 - cv), por(n, cv * .9)), lf * mm * .5));
+    const cv = cu[3 - i], lg = lf * mm * (1 - cv * .3), base = pt(1.05, b), mid = sum(base, sum(sum(por(d, lg * .8 * (1 - cv * .4)), por(n, lg * .35 * cv)), por(at, b * abre * lg * .5)));   // (los dedos, casi tan largos como la palma)
+    const tip = sum(mid, por(sum(sum(por(d, 1 - cv), por(n, cv * .9)), por(at, b * abre * 1.6)), lg * .7));
     piezas.push(tubo([base, mid, tip].map(P), [gr, gr * .95, gr * .85]));
   });
-  const tb = pt(.35, .55), tm = sum(tb, por(sum(sum(por(d, .55), por(at, .5)), por(n, cu[4] * .5)), mm * .42)), tt = sum(tm, por(sum(sum(por(d, .7), por(at, .2)), por(n, cu[4] * .7)), mm * .4));
+  const ab = abre ? [.3, .95, .35, .6] : [.55, .5, .7, .2];   // (abierta: el pulgar hacia el lado)
+  const tb = pt(.35, .55), tm = sum(tb, por(sum(sum(por(d, ab[0]), por(at, ab[1])), por(n, cu[4] * .5)), mm * .5)), tt = sum(tm, por(sum(sum(por(d, ab[2]), por(at, ab[3])), por(n, cu[4] * .7)), mm * .45));
   piezas.push(tubo([tb, tm, tt].map(P), [gr * 1.05, gr, gr * .85]));   // (el pulgar)
   // una sola mano: las líneas de todas las piezas, y encima los rellenos, así queda sólo el contorno de afuera
   piezas.forEach((q, i) => sketch(c, q, true, 41 + i, INK, 1.5));
-  const camino = q => { c.beginPath(); q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
+  const camino = q => { c.beginPath(); traza(c, q); c.closePath(); };
   c.fillStyle = piel; piezas.forEach(q => { camino(q); c.fill(); });
   if (SOMBREAR) piezas.slice(1).forEach(q => sombra(c, q, .3));
 }
@@ -387,7 +405,7 @@ function sombraProyectada(c, r, P, s){
   if (lienzo.width !== cv.width || lienzo.height !== cv.height) { lienzo.width = cv.width; lienzo.height = cv.height; }
   const g = lienzo.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, lienzo.width, lienzo.height); g.setTransform(c.getTransform());
   const suelo = p => P([p[0] - LUZ[0] * p[2] / LUZ[2], p[1] - LUZ[1] * p[2] / LUZ[2], 0]), m = r.m;
-  g.fillStyle = '#000'; const llenar = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+  g.fillStyle = '#000'; const llenar = pts => { g.beginPath(); traza(g, pts); g.closePath(); g.fill(); };
   const tramo = (a, b, ra, rb) => llenar(capsula(suelo(a), suelo(b), ra * s, rb * s));
   for (const l of [0, 1]) {
     tramo(r.hombro[l], r.codo[l], m.gBrazo, m.gBrazo); tramo(r.codo[l], r.mano[l], m.gBrazo, m.mano);
