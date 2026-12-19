@@ -29,6 +29,14 @@ function sombra(c, pts, k = .22){
   c.beginPath(); c.rect(x0 - 50, y0 - 50, x1 - x0 + 100, y1 - y0 + 100); pts.forEach(([x, y], i) => i ? c.lineTo(x + LP[0] * d, y + LP[1] * d) : c.moveTo(x + LP[0] * d, y + LP[1] * d)); c.closePath();
   c.fillStyle = 'rgba(70,40,40,.16)'; c.fill('evenodd'); c.restore();
 }
+// la misma sombra para varias piezas que son una (tronco y pelvis): lo que queda de la unión fuera de la unión corrida
+function sombraUnion(c, polys){
+  if (!SOMBREAR) return;
+  const d = 2.6 * K, camino = (q, dx = 0, dy = 0) => q.forEach(([x, y], i) => i ? c.lineTo(x + dx, y + dy) : c.moveTo(x + dx, y + dy));
+  c.save(); c.beginPath(); polys.forEach(q => { camino(q); c.closePath(); }); c.clip();
+  for (const q of polys) { c.beginPath(); c.rect(-1e4, -1e4, 2e4, 2e4); camino(q, LP[0] * d, LP[1] * d); c.closePath(); c.clip('evenodd'); }
+  c.fillStyle = 'rgba(70,40,40,.16)'; c.fillRect(-1e4, -1e4, 2e4, 2e4); c.restore();
+}
 function blob(c, pts, fill, line = true, seed){
   if (pts.length < 2) return;
   c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x + .6 * K, y + .4 * K) : c.moveTo(x + .6 * K, y + .4 * K)); c.closePath(); c.fillStyle = fill; c.fill();
@@ -132,12 +140,13 @@ function dibujar(c, av, pose, o = {}){
   const panza = m.gordura ? anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * 1.4, m.tronco * .48])), r.Rs, m.hombros * (1 + .1 * m.gordura) + .6, m.fondo * 1.08) : [];   // (gordita: el vientre y el pecho)
   // la cadera y las dos piernas, de una pieza (sin la costura de la ingle): primero todas las líneas, encima todos los
   // rellenos; sólo la pierna de adelante, donde tapa a la otra, vuelve a marcar su borde
+  let pelvisM = null;   // (sin ropa: la pelvis, para que el tronco se pegue a ella sin costura)
   const cuerpoBajo = (pelvis, colP) => {
     const col = L.falda ? (L.medias || L.skin) : (L.pantalon || L.dressD), orden = H(r.rodilla[0]) < H(r.rodilla[1]) ? [0, 1] : [1, 0];
     const pi = orden.map(l => tubo([r.cad[l], r.rodilla[l], r.tobillo[l]].map(P), [m.gPierna * 1.2 * s, m.gPierna * s, m.gPierna * .8 * s]));
     const camino = q => { c.beginPath(); q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
     [pi[0], pelvis, pi[1]].forEach((q, i) => sketch(c, q, true, 61 + i));
-    [[pi[0], col, orden[0]], [pelvis, colP], [pi[1], col, orden[1]]].forEach(([q, f, l]) => { camino(q); c.fillStyle = f; c.fill(); sombra(c, q); if (l != null) pliegue(r.cad[l], r.rodilla[l], r.tobillo[l], m.gPierna * s, q); });
+    [[pi[0], col, orden[0]], [pelvis, colP], [pi[1], col, orden[1]]].forEach(([q, f, l]) => { camino(q); c.fillStyle = f; c.fill(); if (!(o.sinRopa && q === pelvis)) sombra(c, q); if (l != null) pliegue(r.cad[l], r.rodilla[l], r.tobillo[l], m.gPierna * s, q); });
     c.save(); camino(pi[0]); c.clip(); sketch(c, pi[1], true, 63); c.restore();
     if (m.cola > .05 && de_frente < .2) {   // (la cola, de atrás: sombra bajo cada glúteo y la raya del medio)
       const rp = colaR * s;
@@ -183,7 +192,7 @@ function dibujar(c, av, pose, o = {}){
       meter(H(r.cadera) + .05, () => { cuerpoBajo(envoltura([...tiro, ...ingle, ...cola].map(P)), L.pantalon); linea(c, tiro.filter(p => punto(res(p, r.cadera), V) > 0).map(P), 'rgba(40,50,80,.5)', .8, 5); });
     } else if (o.sinRopa) {   // (el maniquí: la pelvis, con su cola)
       const ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .8, m.fondo * .9);
-      meter(H(r.cadera) + .05, () => cuerpoBajo(envoltura([...cintura, ...ingle, ...cola].map(P)), L.dress));
+      meter(H(r.cadera) + .05, () => { pelvisM = envoltura([...cintura, ...ingle, ...cola].map(P)); cuerpoBajo(pelvisM, L.dress); });
     } else meter(H(r.cadera) + .05, () => blob(c, envoltura([...cintura, ...faldon, ...cola].map(P)), L.dress));
   }
   // el busto: con la luz de arriba, una media luna de sombra bajo cada pecho, dentro del tronco
@@ -206,6 +215,11 @@ function dibujar(c, av, pose, o = {}){
       const ruedo = anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * .8 + m.busto * .3, m.tronco * .56])), r.Rs, m.hombros * .9 + m.busto * .15, m.fondo * .95 + m.busto * .25);
       blob(c, envoltura([...hombros, ...busto, ...ruedo].map(P)), L.dress);
       if (de_frente > .3) { const om = P(sum(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .34])), por(ap(r.Rs, [0, 1, 0]), m.fondo * .9))); ell(c, om[0], om[1], .5 * K, .7 * K, 'rgba(150,90,70,.6)'); }   // (el ombligo)
+    } else if (pelvisM) {   // (sin ropa: el contorno del tronco, salvo donde cae sobre la pelvis; así son una pieza)
+      const tr = envoltura([...hombros, ...panza, ...busto, ...cintura].map(P));
+      c.save(); c.beginPath(); c.rect(-1e4, -1e4, 2e4, 2e4); pelvisM.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip('evenodd');
+      sketch(c, tr, true, 71); c.restore();
+      c.beginPath(); tr.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = L.dress; c.fill(); sombraUnion(c, [tr, pelvisM]);
     } else blob(c, envoltura([...hombros, ...panza, ...busto, ...cintura].map(P)), L.dress);
     if (m.busto > .05) pechos();
     if (L.apron && L.falda && de_frente > 0) blob(c, envoltura([...anillo(sum(sum(r.pecho, ap(r.Rs, [0, 0, -4])), por(fw, m.fondo * .8)), r.Rs, m.hombros * .55, .2, 8), ...anillo(sum(cint, por(fw, m.fondo * .8)), r.Rs, m.cadera * .7, .2, 8)].map(P)), L.apron);
