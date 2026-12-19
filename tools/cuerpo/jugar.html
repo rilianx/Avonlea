@@ -14,6 +14,11 @@
     border-radius: 14px; padding: 3px 9px; min-height: 30px; font-size: 13px; white-space: nowrap; }
   .barra button:active { transform: translateY(1px); background: #f0e4c8; }
   .barra button.si { background: #e8d39c; border-color: #8f6a3a; }
+  #buscar { flex: none; font: inherit; font-size: 14px; color: inherit; width: 0; padding: 0; border: 0; background: rgba(251,246,234,.95);
+    border-radius: 14px; min-height: 30px; transition: width .2s, padding .2s; outline: none; }
+  #buscar.abierto { width: 130px; padding: 0 10px; border: 1px solid #8f6a3a; }
+  #bBuscar { position: sticky; left: 0; z-index: 1; }
+  .barra button.no { display: none; }
   .sep { align-self: center; font-size: 12px; color: #8a6a4a; padding: 0 2px 0 6px; white-space: nowrap; }
   #arriba { top: 0; } #abajo { bottom: 0; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
   #ayuda { position: fixed; top: 42px; left: 0; right: 0; text-align: center; font-size: 12px; color: #7a5e48; pointer-events: none; transition: opacity 1s; }
@@ -180,6 +185,21 @@ const botonesPost = {};
 for (const [txt, f, post] of ACCIONES) { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; abajo.appendChild(b); if (post) botonesPost[post] = b; }
 { const sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = 'motor:'; abajo.insertBefore(sep, abajo.children[5]);
   GBOT.slice().reverse().forEach(([txt, n]) => { const b = document.createElement('button'); b.textContent = txt; b.title = 'gesto del motor: ' + GE.GESTOS[n].motor; b.onclick = () => hacerGesto(n); abajo.insertBefore(b, sep.nextSibling); }); }
+// ---- buscar una acción: 🔍 abre el campo; lo escrito filtra los botones de abajo (sin importar tildes; también por
+// el nombre del motor); Enter hace la primera que queda; Esc (o 🔍 otra vez) cierra y vuelven todas
+{ const nrm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const bb = document.createElement('button'); bb.id = 'bBuscar'; bb.textContent = '🔍'; bb.title = 'buscar una acción';
+  const inp = document.createElement('input'); inp.id = 'buscar'; inp.type = 'search'; inp.placeholder = 'buscar…'; inp.autocomplete = 'off';
+  abajo.insertBefore(inp, abajo.firstChild); abajo.insertBefore(bb, abajo.firstChild);
+  const visibles = () => [...abajo.querySelectorAll('button')].filter(b => b !== bb && !b.classList.contains('no'));
+  const filtrar = () => { const q = nrm(inp.value.trim());
+    for (const b of abajo.querySelectorAll('button')) if (b !== bb) b.classList.toggle('no', !!q && !nrm(b.textContent + ' ' + (b.title || '')).includes(q));
+    for (const sp of abajo.querySelectorAll('.sep')) sp.style.display = q ? 'none' : ''; };
+  const cerrar = () => { inp.value = ''; filtrar(); inp.classList.remove('abierto'); inp.blur(); };
+  bb.onclick = () => { if (inp.classList.contains('abierto')) cerrar(); else { inp.classList.add('abierto'); abajo.scrollLeft = 0; inp.focus(); } };
+  inp.oninput = filtrar;
+  inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') cerrar(); else if (e.key === 'Enter') { const v = visibles()[0]; if (v) { v.click(); cerrar(); } } };
+  inp.onkeyup = e => e.stopPropagation(); }
 function actualizarBotones(){ for (const [p, b] of Object.entries(botonesPost)) b.classList.toggle('si', yo.postura === p); }
 
 // ---- el dedo: arrastrar es el joystick; lejos, corre; doble toque, salta
