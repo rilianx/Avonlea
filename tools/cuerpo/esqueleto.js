@@ -164,14 +164,15 @@ const TRANSICIONES = {
   enderezarse:       { dur: .6,  claves: [[0, 'agachada'], [1, 'de_pie']] },
   sentarse_en_el_suelo: { dur: 1.6, claves: [[0, 'de_pie'], [.4, 'agachada'], [.72, { inclinar: 10, cabeza: [0, -4], brazos: [[30, 16, 30], [30, 16, 30]], piernas: [[100, 12, 100, null], [100, 12, 100, null]] }, 'cadera'], [1, 'sentada_suelo', 'cadera']] },
   acostarse:         { dur: 1.3, claves: [[0, 'sentada_suelo'], [.5, { inclinar: -45, cabeza: [0, 8], brazos: [[-20, 18, 20], [-20, 18, 20]], piernas: [[88, 6, 5, 0], [88, 6, 5, 0]] }, 'cadera'], [1, 'acostada', 'cadera']] },
+  pararse_del_suelo: { dur: 1.5, claves: [[0, 'sentada_suelo'], [.3, { inclinar: 10, cabeza: [0, -4], brazos: [[30, 16, 30], [30, 16, 30]], piernas: [[100, 12, 100, null], [100, 12, 100, null]] }, 'cadera'], [.62, 'agachada', 'cadera'], [1, 'de_pie']] },
   incorporarse:      { dur: 1.3, claves: [[0, 'acostada'], [.5, { inclinar: -45, cabeza: [0, 8], brazos: [[-20, 18, 20], [-20, 18, 20]], piernas: [[88, 6, 5, 0], [88, 6, 5, 0]] }, 'cadera'], [1, 'sentada_suelo', 'cadera']] },
 };
 const suave = t => t * t * (3 - 2 * t);
 const poseDe = p => copiar(typeof p === 'string' ? POSTURAS[p] : p);
 // la pose a los `seg` segundos, y dónde queda el ancla (para que el cuerpo no resbale)
-function transicion(av, nombre, seg, { dir = 4, x = 0, y = 0 } = {}){
+function transicion(av, nombre, seg, { dir = 4, rumbo, x = 0, y = 0 } = {}){
   const T = TRANSICIONES[nombre], C = T.claves, t = Math.max(0, Math.min(1, seg / T.dur));
-  const suelto = (p, anc) => punto2(armar(av, { ...p, ancla: 'cadera' }, { dir }), anc);   // (el ancla, con la cadera en el origen)
+  const suelto = (p, anc) => punto2(armar(av, { ...p, ancla: 'cadera' }, { dir, rumbo }), anc);   // (el ancla, con la cadera en el origen)
   const A0 = poseDe(C[0][1]), p0 = suelto(A0, 'pies');
   let cad = [x - p0[0], y - p0[1]];   // (dónde está la cadera al empezar: los pies en x, y)
   for (let i = 0; i < C.length - 1; i++) {
@@ -180,7 +181,7 @@ function transicion(av, nombre, seg, { dir = 4, x = 0, y = 0 } = {}){
     if (t <= t1 || i === C.length - 2) {
       const P = mezclar(A, B, suave(Math.max(0, Math.min(1, (t - t0) / (t1 - t0))))), q = suelto(P, anc);
       P.ancla = 'cadera';
-      return { pose: P, x: fijo[0] - q[0], y: fijo[1] - q[1], dir };
+      return { pose: P, x: fijo[0] - q[0], y: fijo[1] - q[1], dir, rumbo };
     }
     const r1 = suelto(B, anc); cad = [fijo[0] - r1[0], fijo[1] - r1[1]];
   }

@@ -11,6 +11,9 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
 - `robot.js` → `movimientos.js` — movimientos libres pasados al esqueleto: los del robot de los ejemplos de
   three.js (RobotExpressive, de Tomás Laulhé, CC0 1.0). Se copia hacia dónde apunta cada hueso, no las medidas,
   así sirven para cualquier avatar.
+- `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
+  toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
+  y para cambiar de personaje.
 - `ver.html` — verlo moverse en las 8 direcciones (elegir avatar y movimiento).
 - `anime.html` — las mismas poses moviendo un modelo anime 3D (VRM; la muestra de pixiv, que permite usarla y
   modificarla), para comparar estilos. Usa three.js y three-vrm desde jsdelivr.

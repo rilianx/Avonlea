@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Probar movimientos</title>
+<style>
+  :root { --tinta: #4a2e1c; --papel: #f6efdf; --boton: #fbf6ea; --borde: #b59a7a; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--papel); font: 15px Georgia, serif; color: var(--tinta); }
+  canvas { position: fixed; inset: 0; touch-action: none; }
+  .barra { position: fixed; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; pointer-events: none; }
+    .barra button { pointer-events: auto; flex: none; font: inherit; color: inherit; background: var(--boton); border: 1.5px solid var(--borde);
+    border-radius: 18px; padding: 6px 11px; min-height: 38px; font-size: 14px; box-shadow: 0 1px 0 rgba(70,42,26,.15); }
+  .barra button:active { transform: translateY(1px); background: #f0e4c8; }
+  .barra button.si { background: #e8d39c; border-color: #8f6a3a; }
+  #arriba { top: 0; } #abajo { bottom: 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  #ayuda { position: fixed; top: 100px; left: 0; right: 0; text-align: center; font-size: 13px; color: #7a5e48; pointer-events: none; }
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="barra" id="arriba"></div>
+<div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque: salta</div>
+<div class="barra" id="abajo"></div>
+<script src="esqueleto.js"></script>
+<script src="avatares.js"></script>
+<script src="dibujo.js"></script>
+<script src="movimientos.js"></script>
+<script>
+const E = Esqueleto, D = Dibujo, A = Avatares, MOV = Movimientos;
+const c = document.getElementById('c'), g = c.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function tam(){ DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }
+addEventListener('resize', tam); tam();
+
+// ---- el personaje
+const yo = { av: A.ana, x: 0, y: 0, rumbo: 180, v: 0, fase: 0, corre: 0, quieto: 1,
+  modo: 'libre',      // libre (de pie o andando) · trans (pasando de una postura a otra) · postura (sentada, agachada, acostada) · clip (una acción)
+  postura: null, cola: [], trans: null, clip: null };
+// ---- los botones (siempre a la vista)
+const arriba = document.getElementById('arriba'), abajo = document.getElementById('abajo');
+const botonesAv = {};
+for (const [k, av] of Object.entries(A)) {
+  const b = document.createElement('button'); b.textContent = av.nombre.replace(/^la Sra\. /, 'Sra. ');
+  b.onclick = () => { yo.av = av; for (const x of Object.values(botonesAv)) x.classList.remove('si'); b.classList.add('si'); };
+  arriba.appendChild(b); botonesAv[k] = b;
+}
+botonesAv.ana.classList.add('si');
+// las posturas: entrar y salir con su transición (y si estaba en otra, primero salir de esa)
+const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suelo: ['pararse_del_suelo'], acostada: ['incorporarse', 'pararse_del_suelo'] };
+const ENTRAR = { sentada: ['sentarse'], agachada: ['agacharse'], sentada_suelo: ['sentarse_en_el_suelo'], acostada: ['sentarse_en_el_suelo', 'acostarse'] };
+function hacia(postura){
+  if (yo.modo === 'trans' || yo.modo === 'clip') return;
+  const de = yo.postura, cola = de ? SALIR[de].slice() : [];
+  if (postura && postura !== de) cola.push(...ENTRAR[postura]);
+  if (!cola.length) return;
+  yo.cola = cola.map(n => ({ n })); yo.destino = postura === de ? null : postura;
+  for (const [p, b] of Object.entries(botonesPost)) b.classList.toggle('si', yo.destino === p);   // (marcado: hacia dónde va)
+  empezarTrans();
+}
+function empezarTrans(){
+  const s = yo.cola.shift(); if (!s) { yo.modo = yo.destino ? 'postura' : 'libre'; yo.postura = yo.destino; actualizarBotones(); return; }
+  yo.trans = { n: s.n, t: 0, x0: yo.x, y0: yo.y }; yo.modo = 'trans'; yo.v = 0;
+}
+function accion(nombre){ if (yo.modo !== 'libre') { if (yo.modo === 'postura') hacia(null); return; } yo.clip = { M: MOV[nombre], t: 0, nombre }; yo.modo = 'clip'; }
+const ACCIONES = [
+  ['🪑 sentarse', () => hacia(yo.postura === 'sentada' ? null : 'sentada'), 'sentada'],
+  ['⬇ agacharse', () => hacia(yo.postura === 'agachada' ? null : 'agachada'), 'agachada'],
+  ['🌿 al suelo', () => hacia(yo.postura === 'sentada_suelo' ? null : 'sentada_suelo'), 'sentada_suelo'],
+  ['🛏 acostarse', () => hacia(yo.postura === 'acostada' ? null : 'acostada'), 'acostada'],
+  ['👋 saludar', () => accion('saludar')], ['🙂 sí', () => accion('decir que sí')], ['🙅 no', () => accion('decir que no')],
+  ['👍', () => accion('pulgar arriba')], ['💃 bailar', () => accion('bailar')], ['💫 caerse', () => accion('caerse')],
+];
+const botonesPost = {};
+for (const [txt, f, post] of ACCIONES) { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; abajo.appendChild(b); if (post) botonesPost[post] = b; }
+function actualizarBotones(){ for (const [p, b] of Object.entries(botonesPost)) b.classList.toggle('si', yo.postura === p); }
+
+// ---- el dedo: arrastrar es el joystick; lejos, corre; doble toque, salta
+const R = () => Math.min(W, H) * .16;   // (cuánto hay que arrastrar para correr del todo)
+let dedo = null, ultimoToque = 0;
+c.addEventListener('pointerdown', e => {
+  c.setPointerCapture(e.pointerId);
+  const ahora = performance.now();
+  if (ahora - ultimoToque < 300) saltar();
+  ultimoToque = ahora;
+  dedo = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
+});
+c.addEventListener('pointermove', e => { if (dedo && e.pointerId === dedo.id) { dedo.x = e.clientX; dedo.y = e.clientY; } });
+const soltar = e => { if (dedo && e.pointerId === dedo.id) dedo = null; };
+c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
+c.addEventListener('dblclick', e => e.preventDefault());
+function saltar(){ if (yo.modo === 'libre') { yo.clip = { M: MOV.saltar, t: 0, nombre: 'saltar', anda: true }; yo.modo = 'clip'; } }
+// el teclado (en el computador): flechas o WASD, Mayús corre, espacio salta
+const teclas = new Set();
+addEventListener('keydown', e => { teclas.add(e.key.toLowerCase()); if (e.key === ' ') { saltar(); e.preventDefault(); } });
+addEventListener('keyup', e => teclas.delete(e.key.toLowerCase()));
+// lo que pide el jugador: hacia dónde (en el mundo) y cuánto (0 quieto … 1 corre)
+function pedido(){
+  let dx = 0, dy = 0, m = 0;
+  if (dedo) { dx = dedo.x - dedo.x0; dy = dedo.y - dedo.y0; m = Math.min(1, Math.hypot(dx, dy) / R()); if (Math.hypot(dx, dy) < 10) m = 0; }
+  else {
+    const k = t => teclas.has(t) ? 1 : 0;
+    dx = k('arrowright') + k('d') - k('arrowleft') - k('a'); dy = k('arrowdown') + k('s') - k('arrowup') - k('w');
+    if (dx || dy) m = teclas.has('shift') ? 1 : .45;
+  }
+  return { m, rumbo: (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360 };   // (arriba en la pantalla: el norte)
+}
+
+// ---- cada cuadro
+const suaveA = (a, b, k) => { const d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; };
+const CAM = { x: 0, y: 0 };
+let t0 = performance.now(), reloj = 0;
+function paso(dt){
+  const av = yo.av, q = pedido();
+  if (yo.modo === 'postura' && q.m > .2) hacia(null);   // (si arrastra estando sentada, se levanta)
+  // andar: la mezcla de caminar y correr según cuánto arrastra
+  const vw = E.velocidad(av, 'caminar'), vr = E.velocidad(av, 'correr');
+  const quiere = (yo.modo === 'libre' || (yo.modo === 'clip' && yo.clip.anda)) ? q.m : 0;
+  const corre = Math.max(0, Math.min(1, (quiere - .62) / .25));
+  const vObj = quiere < .12 ? 0 : quiere < .62 ? vw * (.55 + .45 * (quiere - .12) / .5) : vw + (vr - vw) * corre;
+  yo.v += (vObj - yo.v) * Math.min(1, dt * 6); yo.corre += (corre - yo.corre) * Math.min(1, dt * 5);
+  if (quiere >= .12) yo.rumbo = suaveA(yo.rumbo, q.rumbo, Math.min(1, dt * 9));
+  const r = yo.rumbo * Math.PI / 180;
+  yo.x += Math.sin(r) * yo.v * dt; yo.y += Math.cos(r) * yo.v * dt;
+  const largoCiclo = E.velocidad(av, 'caminar') * E.MARCHA.caminar.T * (1 - yo.corre) + E.velocidad(av, 'correr') * E.MARCHA.correr.T * yo.corre;
+  yo.fase = (yo.fase + yo.v * dt / largoCiclo) % 1;
+  yo.quieto += ((yo.v < 2 ? 1 : 0) - yo.quieto) * Math.min(1, dt * 8);
+  let pose = E.mezclar(E.andar(av, yo.fase, 'caminar'), E.andar(av, yo.fase, 'correr'), yo.corre);
+  pose = E.mezclar(pose, E.POSTURAS.de_pie, yo.quieto);
+  let mundo = [yo.x, yo.y];
+  if (yo.modo === 'clip') {
+    const C = yo.clip, dur = C.M.cuadros.length / C.M.fps; C.t += dt;
+    const f = C.M.cuadros[Math.min(C.M.cuadros.length - 1, Math.floor(C.t * C.M.fps))];
+    const k = Math.min(1, C.t / .15, Math.max(0, (dur - C.t) / .2));   // (entra y sale suave)
+    pose = E.mezclar(pose, f, k); if (f.subirL) pose.subirL = f.subirL * k;
+    if (C.t >= dur) { yo.modo = 'libre'; yo.clip = null; }
+  } else if (yo.modo === 'trans') {
+    const T = yo.trans, dur = E.TRANSICIONES[T.n].dur; T.t += dt;
+    const s = E.transicion(av, T.n, Math.min(T.t, dur), { rumbo: yo.rumbo, x: T.x0, y: T.y0 });
+    pose = s.pose; mundo = [s.x, s.y];
+    if (T.t >= dur) { const fin = E.armar(av, s.pose, { rumbo: yo.rumbo, x: s.x, y: s.y }); const pies = [(fin.talon[0][0] + fin.punta[0][0] + fin.talon[1][0] + fin.punta[1][0]) / 4, (fin.talon[0][1] + fin.punta[0][1] + fin.talon[1][1] + fin.punta[1][1]) / 4];
+      yo.x = pies[0]; yo.y = pies[1];   // (la siguiente transición empieza con los pies ahí)
+      yo.anclaPostura = [s.x, s.y]; empezarTrans(); }
+  }
+  if (yo.modo === 'postura') { pose = { ...E.POSTURAS[yo.postura], ancla: 'cadera' }; mundo = yo.anclaPostura; }
+  yo.dibujo = { pose, mundo };
+  const [cx, cy] = yo.cadera || [yo.x, yo.y];   // (la cámara sigue la cadera: acostada, el cuerpo queda al centro)
+  CAM.x += (cx - CAM.x) * Math.min(1, dt * 3); CAM.y += (cy - CAM.y) * Math.min(1, dt * 3);
+}
+// el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
+const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+function suelo(s){
+  const cel = 60, sx = W / 2 - CAM.x * s, cy = E.pantalla([0, CAM.y, 0])[1], sy = H * .62 - cy * s;
+  const x0 = Math.floor((CAM.x - W / s / 2) / cel) - 1, x1 = x0 + Math.ceil(W / s / cel) + 2;
+  const k = Math.sin(E.CAMARA * Math.PI / 180), y0 = Math.floor((CAM.y - H / s / k / 2) / cel) - 1, y1 = y0 + Math.ceil(H / s / k / cel) + 2;
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    const r = rng(((i * 73856093) ^ (j * 19349663)) & 0x7fffffff || 1);
+    for (let n = 0; n < 2; n++) {
+      const wx = (i + r()) * cel, wy = (j + r()) * cel, [px, py] = E.pantalla([wx, wy, 0]), X = sx + px * s, Y = sy + py * s, tipo = r();
+      if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue;
+      if (tipo < .7) D.linea(g, [[X - 3, Y], [X - 1, Y - 6], [X, Y], [X + 2, Y - 7], [X + 3, Y]], 'rgba(90,130,70,.55)', .9, i * 7 + j);
+      else D.ell(g, X, Y - 2, 2.4, 2.4, tipo < .85 ? '#e8b4c0' : '#f2dc8a', true);
+    }
+  }
+  return [sx, sy];
+}
+function dibujar(){
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const s = Math.max(2.4, Math.min(5, Math.min(W, H) / 100));
+  D.papel(g, W, H);
+  const [sx, sy] = suelo(s);
+  const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj });
+  yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]];
+  if (dedo) {   // (el joystick: donde empezó el dedo y hasta dónde llega)
+    const dx = dedo.x - dedo.x0, dy = dedo.y - dedo.y0, d = Math.hypot(dx, dy), k = Math.min(1, R() / (d || 1));
+    g.lineWidth = 2; g.strokeStyle = 'rgba(70,42,26,.25)'; g.beginPath(); g.arc(dedo.x0, dedo.y0, R(), 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(70,42,26,.15)'; g.beginPath(); g.arc(dedo.x0, dedo.y0, R() * .62, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = d / R() > .62 ? 'rgba(217,67,59,.35)' : 'rgba(92,140,99,.35)'; g.beginPath(); g.arc(dedo.x0 + dx * k, dedo.y0 + dy * k, 18, 0, Math.PI * 2); g.fill();
+  }
+}
+function tick(){
+  const ahora = performance.now(), dt = Math.min(.05, (ahora - t0) / 1000); t0 = ahora; reloj += dt;
+  paso(dt); dibujar(); requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body></html>
