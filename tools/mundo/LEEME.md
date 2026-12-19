@@ -53,6 +53,9 @@ otro.
   mientras come, el gesto de otra acción—, da el umbral de Jev sin falsas alarmas. Jev ve lo grueso (la mano, el gesto
   de otra cosa), no lo fino (mirar los patines mientras patina): eso sigue siendo del juez. Lo marcado, entero, queda en
   `trazas/para_revisar.md`.
+- **La escena para dibujar** (`node tools/mundo/escena.js` → `tools/cuerpo/escenas/*.js`): vive unas horas (o una
+  situación, `--situacion el_reto`) y anota, cada 6 segundos de juego, lo que se ve de cada uno —lugar, viaje, qué hace,
+  junto a qué, su cuadro— y lo que dice. `tools/cuerpo/escena.html` lo dibuja con los cuerpos (el traductor).
 - **El inventario** (`node tools/mundo/inventario.js` → `docs/INVENTARIO.md`): todo lo que sabe hacer el planificador del
   juego —sus acciones, metas, favores y estado, sacados del juego mismo—, clasificado en `tools/mundo/equivalencias.js`:
   está en el lenguaje, se arma con lo que hay, o falta una pieza general (y cuáles faltan, por lo que desbloquean). Y el

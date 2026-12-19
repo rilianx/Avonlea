@@ -489,6 +489,10 @@ function objeto(c, cosa, r, l, P, s){
     const fin = r.apunta || sum(h, sum(por(ap(r.Rb[l], [0, 0, -1]), 4), [0, 0, 2])), a = P(h), b = P(fin), u = [b[0] - a[0], b[1] - a[1]], lu = Math.hypot(...u) || 1;
     linea(c, [[a[0] - u[0] / lu * 2 * K, a[1] - u[1] / lu * 2 * K], b], '#9a6a3c', 2.2, 7); ell(c, b[0], b[1], 1.1 * s * .8, .8 * s * .8, '#b48452', true);
   }
+  else if (cosa === 'flores') {   // (un ramo: los tallos en la mano, las flores arriba)
+    const up = sum(h, [0, 0, 4]), fl = ['#e8a33a', '#d9586a', '#f3e6f0', '#b77ad0'];
+    for (let k = 0; k < 5; k++) { const e = sum(up, [Math.cos(k * 2.4) * 1.4, Math.sin(k * 2.4) * 1.4, (k % 2) * .8]); linea(c, [P(h), P(e)], '#5e8a4a', .7, k); ell(c, ...P(e), .8 * s, .8 * s, fl[k % 4], true); }
+  }
   else if (cosa === 'tronco') { const d = ap(r.R0, [0, 1, 0]); tronco(c, sum(h, por(d, -1.5)), sum(h, por(d, 6.5)), P, s); }
   else if (cosa === 'tela') {   // (un paño en la falda, tomado de una punta; con su costura a medio hacer)
     const ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]), o = sum(h, sum(por(ex, 3), [0, 0, -.4])), q = (a, b, z = 0) => P(sum(o, sum(sum(por(ex, a), por(ey, b)), [0, 0, z])));
@@ -547,8 +551,24 @@ function suelta(c, ob, L, P, s, t, V){
       q.forEach((u, i) => { const v = q[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z)); }); return out; };
     blob(c, envoltura([...tab(al - 1.4), ...tab(al)].map(P)), madera); blob(c, tab(al).map(P), '#b98a58');
     blob(c, tab(al + .05, -1.5).map(P), '#efe6d6', false);   // (el mantel)
+    for (const pl of ob.platos || []) suelta(c, { cosa: 'plato', en: pl }, L, P, s, t, V);
     if (ob.plato) { const [a, b] = ob.plato, cen = L(a, b, al + .2), ani = (R, n) => Array.from({ length: n }, (_, k) => sum(cen, [Math.cos(k / n * TAU) * R, Math.sin(k / n * TAU) * R, 0]));
       blob(c, ani(3.6, 16).map(P), '#f7f4ec'); blob(c, ani(2.3, 12).map(P), '#d9b77a', false); }
+  } else if (ob.cosa === 'plato') { const [a, b, z] = ob.en, cen = L(a, b, z), ani = (R, n) => Array.from({ length: n }, (_, k) => sum(cen, [Math.cos(k / n * TAU) * R, Math.sin(k / n * TAU) * R, 0]));
+    blob(c, ani(3.6, 16).map(P), '#f7f4ec'); blob(c, ani(2.3, 12).map(P), '#d9b77a', false);
+  } else if (ob.cosa === 'flores') {   // (unas matas con flores, en el suelo; o, con «florero», en un jarro)
+    const z0 = ob.florero ? (ob.z || 0) + 4 : 0; if (ob.florero) blob(c, capsula(P(L(0, 0, z0 - 4)), P(L(0, 0, z0)), 1.6 * s, 1.3 * s), '#7d9cb8');
+    const fl = ['#e8a33a', '#d9586a', '#f3e6f0', '#b77ad0'];
+    for (let k = 0; k < 7; k++) { const a = Math.cos(k * 2.4) * (ob.florero ? 1.5 : 4), b = Math.sin(k * 2.4) * (ob.florero ? 1.2 : 3), z = z0 + 3 + (k % 3) * 1.4;
+      linea(c, [P(L(a * .5, b * .5, z0)), P(L(a, b, z))], '#5e8a4a', .8, k); ell(c, ...P(L(a, b, z)), .9 * s, .9 * s, fl[k % 4], true); }
+  } else if (ob.cosa === 'caja') {   // (un mueble cualquiera: una caja de a × b × alto, con su color; la tapa, de otro)
+    const A = ob.a / 2, B = ob.b / 2, al = ob.alto, q = z => { const e = [[-A, -B], [A, -B], [A, B], [-A, B]], out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z)); }); return out; };   // (con puntos junto a las esquinas: rectas)
+    blob(c, envoltura([...q(0), ...q(al)].map(P)), ob.color || '#a8794a'); blob(c, q(al).map(P), ob.tapa || ob.color || '#b98a58');
+    if (ob.encima) blob(c, [L(-A + 1, -B + 1, al + .1), L(A * .2, -B + 1, al + .1), L(A * .2, B - 1, al + .1), L(-A + 1, B - 1, al + .1)].map(P), ob.encima, false);
+  } else if (ob.cosa === 'cerca') {   // (una cerca de palos: de a = 0 a a = largo)
+    const n = Math.max(2, Math.round(ob.largo / 12)), pa = k => k / n * ob.largo;
+    for (let k = 0; k <= n; k++) blob(c, capsula(P(L(pa(k), 0, 0)), P(L(pa(k), 0, 16)), 1 * s, .9 * s), '#9a7a58');
+    for (const z of [7, 13]) linea(c, [P(L(0, 0, z)), P(L(ob.largo, 0, z))], '#8a6a48', 1.8, z);
   } else if (ob.cosa === 'leña') {   // (la pila de troncos, acostados uno sobre otro)
     const pos = [[-2.2, 0, 1.3], [2.2, 0, 1.3], [0, 0, 3.6]].slice(0, ob.quedan ?? 3);
     for (const [b, _, z] of pos) tronco(c, L(-4, b, z), L(4, b, z), P, s);
@@ -603,5 +623,13 @@ function papel(c, w, h){
   c.fillStyle = '#f6efdf'; c.fillRect(0, 0, w, h); const r = rng(5);
   for (let n = 0; n < w * h / 60; n++) { c.fillStyle = r() < .5 ? `rgba(90,60,30,${r() * .08})` : `rgba(255,250,235,${r() * .12})`; c.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
 }
-return { CARAS, dibujar, papel, sketch, blob, ell, linea, INK };
+// una cosa suelta en el mundo, sin nadie (los muebles de una escena): ob { cosa, en: [x, y, z] en el mundo, giro: en
+// grados, hacia dónde va su eje a, y lo suyo }; o: { x, y, s, t } como al dibujar a alguien
+function mueble(c, ob, o = {}){
+  const s = o.s || 2; K = s / 2; boil = Math.floor((o.t || 0) * 6);
+  const P = p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; };
+  const g = (ob.giro || 0) * RAD, ex = [Math.cos(g), Math.sin(g), 0], ey = [-Math.sin(g), Math.cos(g), 0], w = ob.en;
+  suelta(c, ob, (a, b, z) => sum(w, sum(sum(por(ex, a), por(ey, b)), [0, 0, z])), P, s, o.t || 0, E.VISTA);
+}
+return { CARAS, dibujar, mueble, papel, sketch, blob, ell, linea, INK };
 });

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Escena del motor</title>
+<style>
+  :root { --tinta: #4a2e1c; --papel: #f6efdf; --borde: #b59a7a; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--papel); font: 15px Georgia, serif; color: var(--tinta); }
+  canvas { position: fixed; inset: 0; touch-action: none; }
+  .barra { position: fixed; left: 0; right: 0; display: flex; gap: 5px; padding: 5px 6px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+  .barra::-webkit-scrollbar { display: none; }
+  .barra button { flex: none; font: inherit; color: inherit; background: rgba(251,246,234,.88); border: 1px solid var(--borde); border-radius: 14px; padding: 3px 9px; min-height: 30px; font-size: 13px; white-space: nowrap; }
+  .barra button.si { background: #e8d39c; border-color: #8f6a3a; }
+  #arriba { top: 0; } #abajo { bottom: 0; flex-direction: column; align-items: stretch; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  #reloj { font-size: 18px; padding: 0 6px; flex: none; }
+  #titulo { font-size: 13px; color: #7a5e48; white-space: nowrap; }
+  #que { font-size: 13px; text-align: center; color: #5a3e2a; min-height: 18px; }
+  #tiempo { width: 100%; accent-color: #8f6a3a; }
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="barra" id="arriba"><span id="reloj">--:--</span><button id="bPausa">⏸</button><button id="bVel">×1</button><span class="sep" id="titulo"></span></div>
+<div class="barra" id="abajo"><div id="que"></div><input type="range" id="tiempo" min="0" max="1000" value="0"></div>
+<script src="esqueleto.js"></script>
+<script src="avatares.js"></script>
+<script src="dibujo.js"></script>
+<script src="gestos.js"></script>
+<script>const ESCENAS = [];</script>
+<script src="escenas/manana.js"></script>
+<script>
+/* El traductor: lo que el motor lógico dice que pasa (tools/mundo/escena.js: dónde está cada uno, qué hace, su cuadro
+   —postura, mirada, lo que tiene en la mano, el gesto— y lo que dice) hecho cuerpos que se mueven:
+   - los lugares, en el suelo: afuera, los cuadrantes del tablero (cada uno de 84 de lado); la casa por dentro, sus
+     piezas, del plano, aparte (abajo y arriba); por las puertas y la escalera se pasa de un salto;
+   - los muebles, fijos en su pieza (la estufa, la mesa, la vaca…); quien hace algo junto a uno se pone donde su gesto
+     lo necesita (la olla delante, la ubre a la mano, la mesa a la altura de la falda);
+   - el cuadro, en un gesto de gestos.js (revolver, echar al fuego → avivar, ordeñar, comer, recoger, entregar…); si no
+     hay, la postura, con lo que tiene en la mano;
+   - lo que dicen, en globos.
+   El tiempo del juego corre más rápido que el de los gestos: los gestos se ven a su ritmo, y lo que no cambia se salta. */
+const E = Esqueleto, D = Dibujo, A = Avatares, GE = Gestos, { sum, por, ap } = E.v;
+const ES = ESCENAS[0], T0 = ES.hora * 60;
+const c = document.getElementById('c'), g = c.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function tam(){ DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }
+addEventListener('resize', tam); tam();
+document.getElementById('titulo').textContent = ES.titulo;
+
+// ---------------------------------------------------------------- los lugares en el suelo
+const K7 = .7, CEL = ES.tablero.c * K7, PLANO = ES.tablero.plano, PISO = [[800, 0], [1150, 0]];
+const enPlano = (piso, px, py) => [PISO[piso][0] + px * K7, PISO[piso][1] - py * K7];
+const celda = l => { const m = /^c:(\d+),(\d+)$/.exec(l); return m ? [+m[1], +m[2]] : null; };
+function area(l){ if (celda(l)) return 'afuera'; const p = PLANO.piezas[l]; return p ? 'piso' + p.piso : null; }
+function centro(l){ const k = celda(l); if (k) return [k[0] * CEL, -k[1] * CEL];
+  const p = PLANO.piezas[l]; return p ? enPlano(p.piso, p.x + p.w / 2, p.y + p.h / 2) : null; }
+// (de una pieza a otra: la puerta entre las dos; de la cocina afuera, su puerta)
+function puerta(a, b){ const d = PLANO.puertas.find(([x, y]) => (x === a && y === b) || (x === b && y === a)); if (!d) return null;
+  const pa = PLANO.piezas[a], pb = PLANO.piezas[b]; return [pa ? enPlano(pa.piso, ...d[2]) : null, pb ? enPlano(pb.piso, ...d[2]) : null]; }
+function salida(a, b){ const af = PLANO.afuera[a] || PLANO.afuera[b]; if (!af) return null; const pieza = PLANO.afuera[a] ? a : b, pz = PLANO.piezas[pieza], k = celda(af.celda);
+  const dentro = enPlano(pz.piso, ...af.en), fuera = [k[0] * CEL, -k[1] * CEL + CEL * .35]; return pieza === a ? [dentro, fuera] : [fuera, dentro]; }
+
+// ---------------------------------------------------------------- los muebles (en px del plano, o en un cuadrante)
+// frente: hacia dónde mira quien lo usa (0: al norte, +y; 90: al este); giro: hacia dónde va su eje, en el mundo
+const enCelda = (l, dx, dy) => { const k = celda(l); return [k[0] * CEL + dx, -k[1] * CEL + dy]; };
+const MUEBLES = [
+  { lugar: 'cocina', id: 'estufa', cosa: 'estufa', en: enPlano(0, 30, 165), giro: 180, alto: 21 },
+  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', en: enPlano(0, 140, 172), giro: 0, alto: 25, platos: [],
+    sitios: { ana: { giro: 0, dx: 0 }, marilla: { giro: 180, dx: -7 }, matthew: { giro: 180, dx: 7 } } },
+  { lugar: 'cocina', id: 'fregadero', cosa: 'caja', a: 24, b: 9, alto: 22, color: '#8a8f96', tapa: '#c9ced4', en: enPlano(0, 205, 90), frente: 0 },
+  { lugar: 'cocina', id: 'alacena', cosa: 'caja', a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: enPlano(0, 45, 88), frente: 0 },
+  { lugar: 'cocina', id: 'mantequera', cosa: 'caja', a: 6, b: 6, alto: 17, color: '#c49a62', tapa: '#e9dcc0', en: enPlano(0, 228, 215), frente: 90, lejos: 11 },
+  { lugar: 'pieza', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 345, 45), frente: 0, acostada: true },
+  { lugar: 'pieza', id: 'ventana', cosa: null, en: enPlano(1, 290, 4), frente: 0, lejos: 16 },
+  { lugar: 'pieza_marilla', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 40, 40), frente: 0, acostada: true },
+  { lugar: 'pieza_matthew', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 40, 175), frente: 0, acostada: true },
+  { lugar: 'c:2,0', id: 'vacas', cosa: 'vaca', en: enCelda('c:2,0', 0, 10), giro: 0 },
+  { lugar: 'c:3,0', id: 'vaca2', cosa: 'vaca', en: enCelda('c:3,0', 0, 6), giro: 200 },
+  { lugar: 'c:2,1', id: 'cerca', cosa: null, en: enCelda('c:2,1', 0, 30), frente: 0, lejos: 14 },
+  { lugar: 'c:6,2', id: 'flores', cosa: 'flores', en: enCelda('c:6,2', 0, 8), frente: 0, lejos: 9 },
+  { lugar: 'c:6,2', id: 'flores2', cosa: 'flores', en: enCelda('c:6,2', 14, 18) },
+  { lugar: 'c:7,2', id: 'flores3', cosa: 'flores', en: enCelda('c:7,2', -20, 4) },
+];
+// (la cerca del corral —sus tres cuadrantes— y las casas, vistas desde afuera)
+{ const x = i => i * CEL, y = j => -j * CEL, h = CEL / 2, pts = [[x(2) - h, y(0) + h], [x(3) + h, y(0) + h], [x(3) + h, y(0) - h], [x(2) + h, y(1) + h], [x(2) + h, y(1) - h], [x(2) - h, y(1) - h]];
+  pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], dx = q[0] - p[0], dy = q[1] - p[1]; MUEBLES.push({ lugar: 'afuera', cosa: 'cerca', en: [...p, 0], giro: Math.atan2(dy, dx) * 180 / Math.PI, largo: Math.hypot(dx, dy), prof: 'medio' }); });
+  MUEBLES.push({ lugar: 'afuera', cosa: 'caja', a: 112, b: 70, alto: 46, color: '#efe9dc', tapa: '#5f8f5a', en: [...enCelda('c:4,1', 0, 6), 0] });   // (Tejas Verdes: el techo verde)
+  MUEBLES.push({ lugar: 'afuera', cosa: 'caja', a: 64, b: 150, alto: 52, color: '#a8503c', tapa: '#6e3a2e', en: [...enCelda('c:0,1', -6, 0), 0] });   // (el granero)
+  MUEBLES.push({ lugar: 'afuera', cosa: 'caja', a: 40, b: 30, alto: 22, color: '#9a7a58', tapa: '#7a5a3e', en: [...enCelda('c:1,1', 0, 0), 0] }); }   // (el gallinero)
+for (const m of MUEBLES) if (m.en.length === 2) m.en = [...m.en, 0];
+const mueble = (l, id) => MUEBLES.find(m => m.lugar === l && m.id === id);
+
+// ---------------------------------------------------------------- del cuadro al gesto
+const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
+  dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
+  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar' };
+const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber' };
+const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela' };
+const avDe = q => A[q] || A.ana;
+function gestoDe(e){ if (!e || e.va) return null; const cu = e.cuadro || {};
+  return GESTO[cu.gesto] || (cu.gesto ? null : POR_VERBO[e.que]) || null; }
+// (dónde se pone y hacia dónde mira quien hace algo junto a un mueble: con un gesto que trae ese mueble, donde el gesto
+// lo pone —la estufa a 13 delante, la vaca a un lado—; si no, delante, mirándolo)
+const cacheSitio = new Map();
+function rumboPara(av, cuadro, ob, G){   // (el rumbo con que la cosa del gesto queda girada como el mueble)
+  let mejor = 0, err = 1e9;
+  for (let r = 0; r < 360; r += 5) { const R0 = E.armar(av, cuadro, { rumbo: r }).R0, gg = (ob.giro || 0) * Math.PI / 180, v = ap(R0, [Math.cos(gg), Math.sin(gg), 0]);
+    let d = Math.abs(((Math.atan2(v[1], v[0]) * 180 / Math.PI - G) % 360 + 540) % 360 - 180); if (d < err) { err = d; mejor = r; } }
+  return mejor;
+}
+function sitio(q, e, gesto){
+  const m = mueble(e.lugar, e.junto_a), k = q + '|' + e.lugar + '|' + e.junto_a + '|' + gesto + '|' + (e.cuadro?.postura || '');
+  if (!m) return null; if (cacheSitio.has(k)) return cacheSitio.get(k);
+  const av = avDe(q); let res = null;
+  const C = gesto ? GE.clip(av, gesto) : null, f0 = C ? C.cuadros[0] : null, ob = f0?.objetos?.find(o => o.cosa === m.cosa);
+  if (ob) {
+    const st = m.sitios?.[q] || { giro: m.giro, dx: 0 }, en = sum(m.en, [st.dx * Math.cos(st.giro * Math.PI / 180), st.dx * Math.sin(st.giro * Math.PI / 180), 0]);
+    const rumbo = rumboPara(av, f0, ob, st.giro), r = E.armar(av, f0, { rumbo, x: 0, y: 0 }), p = sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, ob.en));
+    res = { p: [en[0] - p[0], en[1] - p[1]], rumbo, plato: m.cosa === 'mesa' ? sum(en, ap(E.armar(av, f0, { rumbo }).R0, [0, -6, 0])) : null };
+  } else {
+    const st = m.sitios?.[q], rumbo = st ? (st.giro === 0 ? 0 : 180) : m.frente ?? 0, d = m.lejos ?? (m.cosa === 'mesa' ? 17 : 10), f = [Math.sin(rumbo * Math.PI / 180), Math.cos(rumbo * Math.PI / 180)];
+    const en = st ? [m.en[0] + st.dx * (st.giro === 0 ? 1 : -1), m.en[1]] : m.en;
+    res = m.acostada && e.cuadro?.postura === 'acostada' ? { p: [m.en[0], m.en[1] - 8], rumbo: 0, cama: m.alto } : { p: [en[0] - f[0] * d, en[1] - f[1] * d], rumbo };
+  }
+  cacheSitio.set(k, res); return res;
+}
+
+// ---------------------------------------------------------------- cada persona: por dónde va, a qué hora
+const QS = Object.keys(ES.quienes), PER = {};
+const VJ = 2.8;   // (lo que camina en un segundo de juego: un cuadrante en unos 30 s)
+const reparto = (q, l) => { const i = QS.indexOf(q); return [(i - 1) * 9, (i % 2) * 6 - 3]; };   // (en un lugar sin mueble, no todos en el mismo punto)
+for (const q of QS) {
+  const recs = ES.pasos.filter(p => p.q === q && !p.dice), wp = [];
+  let ant = null;
+  const poner = (s, p, a) => { const u = wp[wp.length - 1]; if (u && u.s > s) s = u.s; wp.push({ s, p, a }); };
+  for (const e of recs) {
+    const gesto = gestoDe(e), si = !e.va && e.que ? sitio(q, e, gesto) : null;
+    const dest = si ? si.p : (() => { const cc = centro(e.lugar); return cc ? sum(cc, reparto(q, e.lugar)) : null; })();
+    if (!dest) { ant = e; poner(e.s, null, null); continue; }   // (lejos: no se ve)
+    const aD = area(e.lugar);
+    if (!ant || !wp.length || !wp[wp.length - 1].p) { poner(e.s, dest, aD); ant = e; continue; }
+    const u = wp[wp.length - 1];
+    if (ant.lugar !== e.lugar) {   // (pasó a otro lugar: por la puerta, o de un salto si es otro piso o afuera)
+      const pu = puerta(ant.lugar, e.lugar) || salida(ant.lugar, e.lugar);
+      if (pu && pu[0] && pu[1]) { poner(e.s, pu[0], u.a); poner(e.s + .05, pu[1], aD); const z = wp[wp.length - 1].p; poner(e.s + .05 + Math.hypot(dest[0] - z[0], dest[1] - z[1]) / VJ, dest, aD); }
+      else poner(e.s, dest, aD);
+    } else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) {
+      poner(e.s, u.p, u.a); poner(e.s + Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) / VJ, dest, aD);
+    }
+    ant = e;
+  }
+  PER[q] = { q, av: avDe(q), recs, wp, x: null, y: null, rumbo: 180, fase: 0, pose: null, g: null, mueve: 0, cara: 'neutra', ultimo: null };
+}
+function dondeEn(P, s){   // (dónde está a esa hora del juego, y en qué área)
+  const w = P.wp; if (!w.length || s < w[0].s) return w[0] ? { p: w[0].p, a: w[0].a } : null;
+  for (let i = 0; i < w.length - 1; i++) if (s < w[i + 1].s) { const A0 = w[i], B = w[i + 1];
+    if (!A0.p || !B.p || A0.a !== B.a) return A0.p ? { p: A0.p, a: A0.a } : null;
+    const f = (s - A0.s) / (B.s - A0.s || 1); return { p: [A0.p[0] + (B.p[0] - A0.p[0]) * f, A0.p[1] + (B.p[1] - A0.p[1]) * f], a: A0.a }; }
+  const u = w[w.length - 1]; return u.p ? { p: u.p, a: u.a } : null;
+}
+const estadoEn = (P, s) => { let e = null; for (const r of P.recs) { if (r.s > s) break; e = r; } return e; };
+
+// ---------------------------------------------------------------- el tiempo
+let S = 0, pausa = false, vel = 1, reloj = 0, S0 = -1;
+const U = new URLSearchParams(location.search); if (U.has('t')) S = S0 = +U.get('t'); if (U.has('pausa')) pausa = true;   // (para mirar un momento: ?t=segundos&pausa)
+const FIN = ES.segundos, VEL = [1, 3, 10];
+const proximo = s => { for (const p of ES.pasos) if (p.s > s + .01) return p.s; return FIN; };
+document.getElementById('bPausa').onclick = e => { pausa = !pausa; e.target.textContent = pausa ? '▶' : '⏸'; };
+document.getElementById('bVel').onclick = e => { vel = VEL[(VEL.indexOf(vel) + 1) % VEL.length]; e.target.textContent = '×' + vel; };
+const rT = document.getElementById('tiempo'); rT.oninput = () => { S = rT.value / 1000 * FIN; S0 = S; for (const P of Object.values(PER)) { P.x = null; P.g = null; } globos.length = 0; };
+// (a quién se sigue: la cámara va con quien acaba de hacer algo, sin saltar de una a otra a cada rato; o con quien se elija)
+let sigue = 'auto', foco = QS[0], focoDesde = -99;
+{ const ar = document.getElementById('arriba'), bs = {};
+  for (const k of ['auto', ...QS]) { const b = document.createElement('button'); b.textContent = k === 'auto' ? '🎥 auto' : ES.quienes[k]; b.onclick = () => { sigue = k; for (const x of Object.values(bs)) x.classList.remove('si'); b.classList.add('si'); }; ar.appendChild(b); bs[k] = b; }
+  bs.auto.classList.add('si'); }
+const globos = [];
+const hhmm = s => { const m = T0 + s / 60; return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0'); };
+
+// ---------------------------------------------------------------- la cámara (arrastrar: girar; rueda o dos dedos: acercar)
+E.ponerCamara(34, 0);
+const CAM = { x: 0, y: 0 }; let zoom = 1, arr = null;
+c.addEventListener('pointerdown', e => { arr = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); });
+c.addEventListener('pointermove', e => { if (!arr) return; E.ponerCamara(E.camara.alto + (e.clientY - arr[1]) * .3, E.camara.giro - (e.clientX - arr[0]) * .4); arr = [e.clientX, e.clientY]; });
+c.addEventListener('pointerup', () => arr = null);
+c.addEventListener('wheel', e => { zoom = Math.max(.5, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : .9))); e.preventDefault(); }, { passive: false });
+
+// ---------------------------------------------------------------- un cuadro
+let antes = performance.now();
+function paso(dt){
+  reloj += dt;
+  // (el tiempo del juego: si nadie cambia pronto, se salta lo que no cambia —queda un momento para verlo—)
+  if (!pausa) { const sig = proximo(S), mov = Object.values(PER).some(P => P.mueve > .5), base = 1.5 * vel;
+    let v = base; if (!mov && sig - S > 6) v = Math.max(base, (sig - S - 3) / 1.2);
+    S = Math.min(FIN, S + dt * v); rT.value = S / FIN * 1000; }
+  for (const p of ES.pasos) if (p.dice && p.s <= S && p.s > S0 && !globos.find(x => x.p === p)) globos.push({ p, hasta: reloj + Math.max(3, p.dice.length / 14) });
+  S0 = S;
+  for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
+  for (const m of MUEBLES) { if (m.cosa === 'estufa') { m.abierta = 0; m.aviva = 0; } if (m.cosa === 'mesa') m.platos = []; }
+  for (const P of Object.values(PER)) persona(P, dt);
+  // (a quién mira la cámara)
+  if (sigue !== 'auto') foco = sigue;
+  else { let mejor = null; for (const P of Object.values(PER)) { if (!P.ultimo || !P.visible) continue; if (!mejor || P.ultimo.s > mejor.ultimo.s) mejor = P; }
+    if (mejor && mejor.q !== foco && reloj - focoDesde > 5) { foco = mejor.q; focoDesde = reloj; } if (!PER[foco].visible && mejor) foco = mejor.q; }
+  const F = PER[foco];
+  if (F.x != null) { const sal = Math.hypot(F.x - CAM.x, F.y - CAM.y) > 120; CAM.x += (F.x - CAM.x) * (sal ? 1 : Math.min(1, dt * 3)); CAM.y += (F.y - CAM.y) * (sal ? 1 : Math.min(1, dt * 3)); }
+  const e = estadoEn(F, S);
+  document.getElementById('reloj').textContent = hhmm(S);
+  document.getElementById('que').textContent = e ? `${ES.quienes[foco]} · ${ES.lugares[e.lugar]?.nombre || e.lugar}${e.va ? ' · va a ' + (ES.lugares[e.va.a]?.nombre || e.va.a) : e.que ? ' · ' + e.que.replace(/_/g, ' ') + (e.junto_a ? ', junto a ' + e.junto_a : '') : ''}` : '';
+}
+function persona(P, dt){
+  const e = estadoEn(P, S), d = dondeEn(P, S);
+  P.visible = !!(d && d.p); if (!P.visible) { P.x = null; return; }
+  if (e && e !== P.estado) { if (!(e.cuadro?.postura === 'acostada' && e.que === 'dormir') || !P.ultimo) P.ultimo = e; P.estado = e; }
+  // (quien da, habla o pide perdón, se pone delante de la otra, a la distancia de los gestos de a dos)
+  const mira0 = e?.cuadro?.mira, otro0 = mira0 && PER[mira0], g0 = gestoDe(e);
+  let tp = d.p;
+  if (otro0?.visible && otro0.x != null && P.x != null && ['entregar', 'hablar', 'pedir_perdon'].includes(g0)) { const dx = P.x - otro0.x, dy = P.y - otro0.y, l = Math.hypot(dx, dy) || 1; tp = [otro0.x + dx / l * 26, otro0.y + dy / l * 26]; }
+  const salto = P.x == null || Math.hypot(tp[0] - P.x, tp[1] - P.y) > 40;
+  const nx = salto ? tp[0] : P.x + (tp[0] - P.x) * Math.min(1, dt * 8), ny = salto ? tp[1] : P.y + (tp[1] - P.y) * Math.min(1, dt * 8);
+  const v = salto ? 0 : Math.hypot(nx - P.x, ny - P.y) / Math.max(dt, 1e-3);
+  P.mueve += ((v > 3 ? 1 : 0) - P.mueve) * Math.min(1, dt * 6);
+  if (v > 3) P.rumbo = suaveA(P.rumbo, Math.atan2(nx - P.x, ny - P.y) * 180 / Math.PI, Math.min(1, dt * 8));
+  P.x = nx; P.y = ny; P.area = d.a;
+  const av = P.av, vw = E.velocidad(av, 'caminar');
+  P.fase = (P.fase + Math.min(v, vw * 1.6) * dt / (vw * E.MARCHA.caminar.T)) % 1;
+  let pose = null;
+  const gesto = gestoDe(e), si = e && !e.va && e.que ? sitio(P.q, e, gesto) : null;
+  const camina = P.mueve > .5 || (e && !e.va && e.cuadro?.postura === 'caminando');
+  if (camina) {
+    if (P.mueve <= .5) { P.fase = (P.fase + dt / E.MARCHA.caminar.T * .7) % 1; P.rumbo = (P.rumbo + dt * 25) % 360; }   // (anda por ahí: dar de comer, jugar en la huerta)
+    pose = E.andar(av, P.fase, 'caminar'); const ob = MANO[e?.cuadro?.mano]; if (ob) pose.mano = [null, ob];
+    if (gesto && GE.GESTOS[gesto]?.anda) { const C = GE.clip(av, gesto), f = C.cuadros[Math.floor(reloj * C.fps) % C.cuadros.length]; pose = { ...pose, brazos: f.brazos, cabeza: f.cabeza, inclinar: f.inclinar, mano: f.mano, manos: f.manos }; }
+    P.g = null;
+  } else {
+    if (si) { P.rumbo = suaveA(P.rumbo, si.rumbo, Math.min(1, dt * 6)); }
+    const mira = e?.cuadro?.mira, otro = mira && PER[mira];
+    if (otro && otro.visible && otro.x != null) P.rumbo = suaveA(P.rumbo, Math.atan2(otro.x - P.x, otro.y - P.y) * 180 / Math.PI, Math.min(1, dt * 6));
+    // (el gesto: si cambia, empieza de nuevo; uno que no se repite termina antes de pasar al siguiente)
+    if (gesto !== P.g?.nombre && !(P.g && !P.g.C.repite && P.g.t < P.g.C.cuadros.length / P.g.C.fps)) P.g = gesto ? { nombre: gesto, C: GE.clip(av, gesto), t: 0 } : null;
+    if (P.g) { const G = P.g, C = G.C; G.t += dt; const n = C.cuadros.length, f = C.cuadros[C.repite ? Math.floor(G.t * C.fps) % n : Math.min(n - 1, Math.floor(G.t * C.fps))];
+      pose = JSON.parse(JSON.stringify(f));
+      const cosa = MANO[e?.cuadro?.mano] || (otro && MANO[estadoEn(otro, S)?.cuadro?.mano]) || 'manzana';   // (lo que da, recibe o recoge: lo que dice el motor)
+      if (pose.mano) pose.mano = pose.mano.map(x => x === 'manzana' ? cosa : x);
+    } else {
+      const po = e?.cuadro?.postura; pose = JSON.parse(JSON.stringify(E.POSTURAS[po] || E.POSTURAS.de_pie));
+      const ob = MANO[e?.cuadro?.mano]; if (ob) pose.mano = [null, ob];
+      if (po === 'sentada') pose.ancla = 'cadera';
+    }
+    // (los muebles del gesto que ya están en la escena: se usa el de la escena, con lo que el gesto le cambia)
+    if (pose.objetos && e) { const m = mueble(e.lugar, e.junto_a);
+      pose.objetos = pose.objetos.filter(o => { if (!m || o.cosa !== m.cosa) return true; if (o.cosa === 'estufa') { m.abierta = o.abierta || 0; m.aviva = o.aviva || 0; } return false; }); }
+    if (si?.plato) mueble('cocina', 'mesa').platos.push([si.plato[0] - mueble('cocina', 'mesa').en[0], si.plato[1] - mueble('cocina', 'mesa').en[1], 25.2]);
+  }
+  P.cama = si?.cama || 0;
+  // (lo que dice: la cara se mueve)
+  const habla = globos.find(x => x.p.q === P.q); pose.cara = habla ? (reloj * 8 % 1 < .5 ? 'hablando' : 'neutra') : e?.que === 'dormir' ? 'dormida' : pose.cara;
+  // (de una pose a otra, suave)
+  P.pose = P.pose && !salto ? E.mezclar(P.pose, pose, Math.min(1, dt * 7)) : pose;
+  Object.assign(P.pose, { mano: pose.mano, manos: pose.manos, cara: pose.cara, objetos: pose.objetos, apunta: pose.apunta, ancla: pose.ancla, asiento: pose.asiento, almohada: pose.almohada });
+}
+const suaveA = (a, b, k) => { const d = ((b - a) % 360 + 540) % 360 - 180; return (a + d * k + 360) % 360; };
+
+// ---------------------------------------------------------------- dibujar
+// (las flores que Ana le regaló a Marilla quedan en la mesa, en un florero, desde que las pone)
+const florero = ES.pasos.find(p => p.que === 'poner' && p.junto_a === 'mesa' && p.cuadro?.cual === 'termina' && /flor/.test(JSON.stringify(p)));
+function dibujar(){
+  const s = Math.min(W, H) / 150 * zoom, ac = .3, pc = E.pantalla([CAM.x, CAM.y, 22]);
+  const sx = W / 2 - pc[0] * s, sy = H * .55 - pc[1] * s, o = { x: sx, y: sy, s, t: reloj };
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); D.papel(g, W, H);
+  const Ppt = p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; };
+  // (los pisos de la casa: cada pieza, con su nombre)
+  for (const [id, pz] of Object.entries(PLANO.piezas)) {
+    const q = [[pz.x, pz.y], [pz.x + pz.w, pz.y], [pz.x + pz.w, pz.y + pz.h], [pz.x, pz.y + pz.h]].map(([a, b]) => Ppt([...enPlano(pz.piso, a, b), 0]));
+    g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = pz.piso ? '#e6d6b8' : '#dcc7a2'; g.fill();
+    g.strokeStyle = 'rgba(90,60,40,.55)'; g.lineWidth = 2; g.stroke();
+    const cc = Ppt([...enPlano(pz.piso, pz.x + 6, pz.y + 8), 0]); g.fillStyle = 'rgba(90,60,40,.45)'; g.font = `${Math.max(9, s * 2.6)}px Georgia`; g.fillText(id.replace('_', ' '), cc[0], cc[1]);
+  }
+  // (afuera: los cuadrantes, apenas marcados)
+  g.strokeStyle = 'rgba(120,150,90,.18)'; g.lineWidth = 1;
+  for (let i = 0; i <= ES.tablero.cols; i++) { const a = Ppt([(i - .5) * CEL, CEL / 2, 0]), b = Ppt([(i - .5) * CEL, -(ES.tablero.filas - .5) * CEL, 0]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+  for (let j = 0; j <= ES.tablero.filas; j++) { const a = Ppt([-CEL / 2, -(j - .5) * CEL, 0]), b = Ppt([(ES.tablero.cols - .5) * CEL, -(j - .5) * CEL, 0]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+  // (todo lo que se para en el suelo, de lo más lejos a lo más cerca)
+  const cosas = [];
+  for (const m of MUEBLES) { if (!m.cosa) continue; const pr = m.prof === 'medio' ? [m.en[0] + Math.cos(m.giro * Math.PI / 180) * m.largo / 2, m.en[1] + Math.sin(m.giro * Math.PI / 180) * m.largo / 2, 0] : m.en;
+    cosas.push({ d: E.hondura(pr), f: () => D.mueble(g, m, o) }); }
+  if (florero && S >= florero.s) { const me = mueble('cocina', 'mesa'); cosas.push({ d: E.hondura(me.en) + .01, f: () => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en: [me.en[0] + 6, me.en[1] + 2, 25] }, o) }); }
+  for (const P of Object.values(PER)) if (P.visible && P.pose) {
+    const lift = P.cama ? (E.pantalla([0, 0, P.cama])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
+    cosas.push({ d: E.hondura([P.x, P.y, P.cama || 0]) + (P.cama ? .5 : 0), f: () => { P.r = D.dibujar(g, P.av, P.pose, { x: sx, y: sy + lift, s, rumbo: P.rumbo, mundo: [P.x, P.y], t: reloj + QS.indexOf(P.q) * 1.3, sombras: true }); P.lift = lift; } });
+  }
+  cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
+  // (los globos: lo que dicen, sobre la cabeza)
+  g.font = '14px Georgia';
+  for (const gl of globos) { const P = PER[gl.p.q]; if (!P?.visible || !P.r || globos.some(x => x.p.q === gl.p.q && x.p.s > gl.p.s)) continue;   // (de cada una, lo último que dijo)
+    const q = E.pantalla(sum(P.r.cabeza, [0, 0, 14])), x = sx + q[0] * s, y = sy + q[1] * s + (P.lift || 0);
+    const pal = gl.p.dice.split(' '), lin = []; let l = ''; for (const w of pal) { if (g.measureText(l + ' ' + w).width > Math.min(260, W * .6) && l) { lin.push(l); l = w; } else l = l ? l + ' ' + w : w; } lin.push(l);
+    const w = Math.max(...lin.map(t => g.measureText(t).width)) + 16, h = lin.length * 18 + 10, bx = Math.max(6, Math.min(W - w - 6, x - w / 2)), by = Math.max(40, y - h - 12);
+    g.fillStyle = 'rgba(255,253,246,.95)'; g.strokeStyle = '#7a5a3e'; g.lineWidth = 1.2; g.beginPath(); g.roundRect(bx, by, w, h, 9); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(Math.min(Math.max(x, bx + 10), bx + w - 10) - 6, by + h); g.lineTo(x, y - 4); g.lineTo(Math.min(Math.max(x, bx + 10), bx + w - 10) + 6, by + h); g.fill();
+    g.fillStyle = '#4a2e1c'; lin.forEach((t, i) => g.fillText(t, bx + 8, by + 20 + i * 18));
+    g.font = 'italic 11px Georgia'; g.fillStyle = '#8a6a4a'; g.fillText(ES.quienes[gl.p.q], bx + 8, by - 3); g.font = '14px Georgia'; }
+}
+function cuadro(ahora){ const dt = Math.max(0, Math.min(.05, (ahora - antes) / 1000)); antes = ahora; paso(dt); dibujar(); requestAnimationFrame(cuadro); }
+requestAnimationFrame(cuadro);
+</script>
+</body></html>

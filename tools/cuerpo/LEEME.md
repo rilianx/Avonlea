@@ -64,6 +64,20 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   Avivar el fuego: se agacha frente a la estufa, saca un tronco de la pila de al lado, la puerta se abre, lo mete y
   el fuego sube (queda de lado a la cámara para que se vea la puerta). Coser: sentada de frente, la tela en la falda
   tomada con la izquierda; la aguja sube con el hilo y vuelve a entrar un poco más allá.
+  Comer y tomar té, en la mesa: el plato servido delante, la otra mano apoyada.
+- `escena.html` — **el traductor**: una escena que el motor lógico vivió, dibujada sola. `node tools/mundo/escena.js`
+  vive unas horas del mundo (las vidas de Tejas Verdes, o una situación) y anota lo que se ve de cada uno: dónde está,
+  por dónde va, qué hace, su cuadro (postura, mirada, mano, gesto) y lo que dice; queda en `escenas/`. La página lo
+  convierte en cuerpos: los cuadrantes y las piezas de la casa en el suelo (por las puertas y la escalera, de un salto),
+  los muebles fijos (la estufa, la mesa, la vaca, las camas…), cada cuadro en un gesto de `gestos.js` (echar al fuego →
+  avivar, revolver, ordeñar, comer, recoger, entregar, recibir, dejar…) o, si no hay, en su postura con lo que tiene en
+  la mano; quien hace algo junto a un mueble se pone donde su gesto lo necesita. Lo que dicen sale en globos. El tiempo
+  del juego corre más rápido que los gestos y se salta lo que no cambia; la cámara sigue a quien acaba de hacer algo
+  (o a quien se elija); arrastrar gira la cámara, la rueda acerca. `?t=segundos&pausa` abre en un momento.
+  Ahora: «Una mañana en Tejas Verdes» (`escenas/manana.js`, el día 5 de 5:51 a 7:33, Ana, Marilla y Matthew):
+  ```
+  node tools/mundo/escena.js --dia 5 --desde 5.85 --horas 1.7 --quienes ana,marilla,matthew --titulo "Una mañana en Tejas Verdes" --salida tools/cuerpo/escenas/manana.js
+  ```
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
   y para cambiar de personaje.
