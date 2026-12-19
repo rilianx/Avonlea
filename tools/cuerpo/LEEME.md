@@ -59,7 +59,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   de palo en círculos y la otra mano en el asa; de vez en cuando prueba). Las cosas sueltas del gesto (vaca, baldes,
   estufa con olla, fuego y vapor) van en `pose.objetos` ({cosa, en, giro, antes, …}, con `en` medido desde el suelo
   bajo la cadera) y las dibuja `dibujo.js`; la vaca es de dibujo, entera (patas, ubre, cuernos, rumia, cola que se
-  mueve), y se ordena con la persona según de qué lado se la mire.
+  mueve). Al empezar a ordeñar queda de espaldas a la cámara, con la vaca de costado al fondo; si se gira la cámara y
+  la vaca queda delante, se dibuja translúcida para que se vea a la que ordeña.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
   y para cambiar de personaje.

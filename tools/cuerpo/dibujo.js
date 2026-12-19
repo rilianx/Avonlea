@@ -293,7 +293,9 @@ function dibujar(c, av, pose, o = {}){
   for (const ob of pose.objetos || []) {
     const g = (ob.giro || 0) * RAD, ex = ap(r.R0, [Math.cos(g), Math.sin(g), 0]), ey = ap(r.R0, [-Math.sin(g), Math.cos(g), 0]);
     const w = sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, ob.en)), L = (a, b, z) => sum(w, sum(sum(por(ex, a), por(ey, b)), [0, 0, z]));
-    meter(H(w) + (ob.antes ?? 0), () => suelta(c, ob, L, P, s, o.t || 0, V));
+    const tapa = ob.cosa === 'vaca' && H(w) > H([r.cadera[0], r.cadera[1], 0]) && typeof document !== 'undefined';   // (la vaca delante: se ve a través)
+    if (tapa) meter(H(r.cadera) + 50, () => translucida(c, g2 => suelta(g2, ob, L, P, s, o.t || 0, V), .42));
+    else meter(H(w) + (ob.antes ?? 0), () => suelta(c, ob, L, P, s, o.t || 0, V));
   }
   // ---- la cabeza
   const rad = m.cabeza, hc = r.cabeza, Hf = ap(r.Rh, [0, 1, 0]), Hu = ap(r.Rh, [0, 0, 1]), Hr = ap(r.Rh, [1, 0, 0]);
@@ -434,6 +436,15 @@ function mano(c, r, l, forma, P, s, piel){
 // la sombra que el cuerpo echa en el suelo: cada parte, llevada al suelo en la dirección de la luz, en una sola mancha
 const LUZ = (() => { const v = [-.5, .4, 1], l = Math.hypot(...v); return v.map(x => x / l); })();
 let lienzo = null;
+// dibujar algo aparte y ponerlo encima con transparencia (para lo que tapa a la persona)
+let velo = null;
+function translucida(c, f, alfa){
+  const cv = c.canvas; if (!velo) velo = document.createElement('canvas');
+  if (velo.width !== cv.width || velo.height !== cv.height) { velo.width = cv.width; velo.height = cv.height; }
+  const g = velo.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, velo.width, velo.height); g.setTransform(c.getTransform());
+  f(g);
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = alfa; c.drawImage(velo, 0, 0); c.restore();
+}
 function sombraProyectada(c, r, P, s){
   const cv = c.canvas; if (!lienzo) lienzo = document.createElement('canvas');
   if (lienzo.width !== cv.width || lienzo.height !== cv.height) { lienzo.width = cv.width; lienzo.height = cv.height; }

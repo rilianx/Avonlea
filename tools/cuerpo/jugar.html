@@ -166,6 +166,7 @@ function hacerGesto(nombre){
   const P = GE.GESTOS[nombre].postura, quiere = P === 'de_pie' || P === 'banquito' ? null : P;   // (el banquito lo trae el gesto mismo, desde de pie)
   if ((yo.postura || null) !== quiere) { yo.despues = nombre; hacia(quiere); return; }
   if (otra.on && PAR[nombre]) { yo.acercarse = nombre; return; }   // (con la otra: primero ir hasta ella)
+  if (nombre === 'ordeñar') yo.rumbo = (E.camara.giro + 35) % 360;   // (de espaldas a la cámara, un poco de lado: la vaca al fondo, de costado)
   yo.g = { nombre, C: GE.clip(yo.av, nombre), t: 0, postura: quiere || 'de_pie' }; yo.modo = 'gesto'; yo.v = 0;
 }
 function empezarConOtra(nombre){
