@@ -123,8 +123,12 @@ function dibujar(c, av, pose, o = {}){
   const cint = sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .3]));
   const hombros = anillo(sum(r.pecho, ap(r.Rs, [0, 0, -1.2])), r.Rs, m.hombros + m.gBrazo * .5, m.fondo * .9);
   const cintura = anillo(cint, r.Rs, L.falda ? m.cintura : Math.max(m.cintura, m.cadera * 1.1), m.fondo * .85);
-  const busto = m.busto > .05 ? anillo(sum(r.cadera, ap(r.Rs, [0, m.busto, m.tronco * .74])), r.Rs, m.hombros * .78, m.fondo * .8) : [];   // (el busto: el pecho hacia adelante)
-  const cola = m.cola > .05 ? [...anillo(sum(r.cadera, ap(r.R0, [0, -m.cola, -.3])), r.R0, m.cadera * .9, m.fondo * .8), ...anillo(sum(r.cadera, ap(r.R0, [0, -m.cola * .85, -2.6])), r.R0, m.cadera * .85, m.fondo * .75)] : [];   // (la cola: los glúteos, hacia atrás)
+  // el busto y la cola (los glúteos): dos esferas cada uno, para que el contorno salga redondo
+  const esfera = (cen, R, rr, n = 10) => { const out = []; for (const el of [-60, -25, 10, 45]) for (let k = 0; k < n; k++) { const az = k / n * TAU, ce = Math.cos(el * RAD); out.push(sum(cen, ap(R, [Math.cos(az) * ce * rr, Math.sin(az) * ce * rr, Math.sin(el * RAD) * rr]))); } return out; };
+  const pechoC = sd => sum(r.cadera, ap(r.Rs, [sd * m.hombros * .37, m.fondo * .6 + m.busto, m.tronco * .7])), pechoR = m.hombros * (.2 + .12 * m.busto);
+  const busto = m.busto > .05 ? [-1, 1].flatMap(sd => esfera(pechoC(sd), r.Rs, pechoR)) : [];
+  const colaC = sd => sum(r.cadera, ap(r.R0, [sd * m.cadera * .42, -(m.fondo * .45 + m.cola * .5), -1.3])), colaR = m.cadera * (.45 + .08 * m.cola);
+  const cola = m.cola > .05 ? [-1, 1].flatMap(sd => esfera(colaC(sd), r.R0, colaR)) : [];
   const panza = m.gordura ? anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * 1.4, m.tronco * .48])), r.Rs, m.hombros * (1 + .1 * m.gordura) + .6, m.fondo * 1.08) : [];   // (gordita: el vientre y el pecho)
   // la cadera y las dos piernas, de una pieza (sin la costura de la ingle): primero todas las líneas, encima todos los
   // rellenos; sólo la pierna de adelante, donde tapa a la otra, vuelve a marcar su borde
@@ -135,6 +139,18 @@ function dibujar(c, av, pose, o = {}){
     [pi[0], pelvis, pi[1]].forEach((q, i) => sketch(c, q, true, 61 + i));
     [[pi[0], col, orden[0]], [pelvis, colP], [pi[1], col, orden[1]]].forEach(([q, f, l]) => { camino(q); c.fillStyle = f; c.fill(); sombra(c, q); if (l != null) pliegue(r.cad[l], r.rodilla[l], r.tobillo[l], m.gPierna * s, q); });
     c.save(); camino(pi[0]); c.clip(); sketch(c, pi[1], true, 63); c.restore();
+    if (m.cola > .05 && de_frente < .2) {   // (la cola, de atrás: sombra bajo cada glúteo y la raya del medio)
+      const rp = colaR * s;
+      c.save(); camino(pelvis); c.clip();
+      if (SOMBREAR) for (const sd of [-1, 1]) {
+        const p = P(colaC(sd)), up = rp * .35;
+        c.save(); c.beginPath(); c.rect(p[0] - rp * 3, p[1] - rp * 3, rp * 6, rp * 6); c.ellipse(p[0], p[1] - up, rp * 1.08, rp * 1.04, 0, 0, TAU); c.clip('evenodd');
+        c.beginPath(); c.ellipse(p[0], p[1], rp, rp, 0, 0, TAU); c.fillStyle = 'rgba(70,40,40,.14)'; c.fill(); c.restore();
+      }
+      const mid = por(sum(colaC(-1), colaC(1)), .5), atras = ap(r.R0, [0, -1, 0]);
+      const a = sum(sum(mid, por(atras, colaR * .55)), [0, 0, colaR * .55]), b = sum(sum(mid, por(atras, colaR * .75)), [0, 0, -colaR * .7]);
+      linea(c, [P(a), P(b)], 'rgba(70,42,26,.45)', .8, 9); c.restore();
+    }
   };
   if (L.falda) {
     const ro = r.rodilla, to = [0, 1].map(l => r.tobillo[l]);
@@ -173,10 +189,10 @@ function dibujar(c, av, pose, o = {}){
   // el busto: con la luz de arriba, una media luna de sombra bajo cada pecho, dentro del tronco
   const pechos = () => {
     if (!SOMBREAR) return;
-    const tr = envoltura([...hombros, ...panza, ...busto, ...cintura].map(P)), rp = m.hombros * .34 * (.75 + m.busto * .3) * s;
+    const tr = envoltura([...hombros, ...panza, ...busto, ...cintura].map(P)), rp = pechoR * s;
     c.save(); c.beginPath(); tr.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip();
     for (const sd of [-1, 1]) {
-      const q = sum(r.cadera, ap(r.Rs, [sd * m.hombros * .4, m.fondo * .55 + m.busto * .8, m.tronco * .72]));
+      const q = pechoC(sd);
       if (punto(res(q, r.pecho), V) < -m.fondo * .3) continue;
       const p = P(q), up = Math.max(.25, Math.sin(Math.max(0, E.camara.alto) * RAD) * .3 + .25) * rp;
       c.save(); c.beginPath(); c.rect(p[0] - rp * 3, p[1] - rp * 3, rp * 6, rp * 6); c.ellipse(p[0], p[1] - up, rp * 1.08, rp * 1.04, 0, 0, TAU); c.clip('evenodd');

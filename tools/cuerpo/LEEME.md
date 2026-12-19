@@ -22,7 +22,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
 - la cámara se puede mover para mirar (`Esqueleto.ponerCamara(alto, giro)`: alto en grados sobre el horizonte, de -40,
   desde abajo, a 90, desde arriba; giro alrededor). En jugar.html: 🎥, o con dos dedos (de lado gira, arriba y abajo
   sube o baja). Al girarla, arrastrar hacia arriba sigue siendo «hacia el fondo».
-- la cola (glúteos) es una medida más, como el busto.
+- la cola (glúteos) es una medida más, como el busto. Los dos se dibujan como dos esferas cada uno (contorno
+  redondo), con sombra abajo; la cola, vista de atrás, con su raya del medio.
 - expresiones (`cara` en la pose o al dibujar; botón 🙂 en jugar.html, que las va cambiando): neutra, feliz, triste,
   llorando, enojada, sorprendida, asustada, pensativa, avergonzada, dormida (ojos, cejas, boca, rubor, lágrimas;
   pestañea solo). Están en `Dibujo.CARAS`.
