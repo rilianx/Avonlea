@@ -81,7 +81,7 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   los muebles fijos (la estufa, la mesa, la vaca, las camas…), cada cuadro en un gesto de `gestos.js` (echar al fuego →
   avivar, revolver, ordeñar, comer, recoger, entregar, recibir, dejar…) o, si no hay, en su postura con lo que tiene en
   la mano; quien hace algo junto a un mueble se pone donde su gesto lo necesita. Lo que dicen sale en globos. El tiempo
-  del juego corre más rápido que los gestos y se salta lo que no cambia; la cámara la maneja un **director**
+  del juego corre a tiempo real (un minuto del juego es un minuto; ×10 y ×60 adelantan); la cámara la maneja un **director**
   (🎬): cuenta la escena en planos. Cada plano tiene sujeto, distancia (general, medio, primer plano) y ángulo (de
   frente a lo que hace, de tres cuartos, alternando el lado de un plano a otro). Hay un plano de ubicación, general y
   alto, con el nombre del lugar y la hora, la primera vez que se llega a cada lugar. Las conversaciones empiezan con el

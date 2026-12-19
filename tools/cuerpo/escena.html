@@ -163,7 +163,7 @@ const estadoEn = (P, s) => { let e = null; for (const r of P.recs) { if (r.s > s
 // ---------------------------------------------------------------- el tiempo
 let S = 0, pausa = false, vel = 1, reloj = 0, S0 = -1;
 const U = new URLSearchParams(location.search); if (U.has('t')) S = S0 = +U.get('t'); if (U.has('pausa')) pausa = true;   // (para mirar un momento: ?t=segundos&pausa)
-const FIN = ES.segundos, VEL = [1, 3, 10];
+const FIN = ES.segundos, VEL = [1, 10, 60];
 const proximo = s => { for (const p of ES.pasos) if (p.s > s + .01) return p.s; return FIN; };
 document.getElementById('bPausa').onclick = e => { pausa = !pausa; e.target.textContent = pausa ? '▶' : '⏸'; };
 document.getElementById('bVel').onclick = e => { vel = VEL[(VEL.indexOf(vel) + 1) % VEL.length]; e.target.textContent = '×' + vel; };
@@ -231,7 +231,8 @@ function encuadre(T, dt){   // (dónde va la cámara en este plano, ahora)
     case 'ubica': zm = .62; alto = 50; z = 10; giro = T.giro0 + t * 4; break;
     case 'camina': { const r = P.rumbo * Math.PI / 180; x += Math.sin(r) * 14; y += Math.cos(r) * 14; zm = 1.25; alto = 24; giro = P.rumbo + 180 + 55 * k; break; }
     case 'duerme': zm = 1.55; alto = 62; z = 14; giro = P.rumbo + 180 + 25 * k; break;
-    case 'gesto': zm = Math.min(2.5, (T.cerca ? 2.3 : 1.85) * (1 + t * .012)); alto = T.cerca ? 22 : 30; z = T.cerca ? 30 : 24; break;
+    case 'gesto': giro = P.rumbo + 180 + (P.pose?.objetos?.length ? 70 : 35) * k;   // (si hace algo con un mueble delante, de costado: que no lo tape)
+      zm = Math.min(2.5, (T.cerca ? 2.3 : 1.85) * (1 + t * .012)); alto = T.cerca ? 22 : 30; z = T.cerca ? 30 : 24; break;
     case 'quieta': zm = 1.5; alto = 26; break;
     case 'grupo': case 'habla': if (O?.x != null) {
       const a = angulo(O, P), eje = EJE[[P.q, O.q].sort().join()];   // (de quien escucha hacia quien habla; la cámara siempre del mismo lado de la línea)
@@ -274,10 +275,8 @@ function dirigir(dt){
 let antes = performance.now();
 function paso(dt){
   reloj += dt;
-  // (el tiempo del juego: si nadie cambia pronto, se salta lo que no cambia —queda un momento para verlo—)
-  if (!pausa) { const sig = proximo(S), mov = Object.values(PER).some(P => P.mueve > .5), base = 1.5 * vel;
-    let v = base; if (!mov && sig - S > 6) v = Math.max(base, (sig - S - 3) / 1.2);
-    S = Math.min(FIN, S + dt * v); rT.value = S / FIN * 1000; }
+  // (el tiempo del juego: un minuto es un minuto; ×10 y ×60 para adelantar)
+  if (!pausa) { S = Math.min(FIN, S + dt * vel); rT.value = S / FIN * 1000; }
   for (const p of ES.pasos) if (p.dice && p.s <= S && p.s > S0 && !globos.find(x => x.p === p)) globos.push({ p, hasta: reloj + Math.max(3, p.dice.length / 14) });
   S0 = S;
   for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
