@@ -42,16 +42,20 @@ const hondura = p => punto(p, VISTA);   // (más grande: más cerca de la cámar
 const TIPOS = {
   nina:   { cabeza: 8,   cuello: 1.6, tronco: 13, hombros: 4.8, cadera: 3.3, fondo: 3.1, brazo: 8,  antebrazo: 7,   mano: 1.7, muslo: 9,  pierna: 8.5,  pie: 4.2, tobillo: 1.2, gBrazo: 1.5, gPierna: 1.8 },
   nino:   { cabeza: 8,   cuello: 1.8, tronco: 14, hombros: 5.2, cadera: 3.3, fondo: 3.3, brazo: 8.6, antebrazo: 7.6, mano: 1.8, muslo: 9.8, pierna: 9.2, pie: 4.5, tobillo: 1.2, gBrazo: 1.6, gPierna: 1.9 },
-  mujer:  { cabeza: 8.2, cuello: 2,   tronco: 17, hombros: 5.8, cadera: 4,   fondo: 3.8, brazo: 10, antebrazo: 9,   mano: 1.9, muslo: 12, pierna: 11.5, pie: 5,   tobillo: 1.3, gBrazo: 1.7, gPierna: 2.1 },
+  mujer:  { busto: .9, cabeza: 8.2, cuello: 2,   tronco: 17, hombros: 5.8, cadera: 4,   fondo: 3.8, brazo: 10, antebrazo: 9,   mano: 1.9, muslo: 12, pierna: 11.5, pie: 5,   tobillo: 1.3, gBrazo: 1.7, gPierna: 2.1 },
   hombre: { cabeza: 8.4, cuello: 2.2, tronco: 19, hombros: 6.8, cadera: 4.1, fondo: 4.2, brazo: 11, antebrazo: 10,  mano: 2.1, muslo: 13, pierna: 12.5, pie: 5.6, tobillo: 1.4, gBrazo: 1.9, gPierna: 2.3 },
 };
+// las medidas que se pueden cambiar a mano (avatar.medidas = { cadera: 4.6, … }), con su nombre
+const MEDIDAS = { escala: null, cabeza: 'cabeza (radio)', cuello: 'cuello', tronco: 'tronco (alto)', hombros: 'hombros (ancho)', busto: 'busto', cintura: 'cintura',
+  cadera: 'caderas', fondo: 'fondo del cuerpo', brazo: 'brazo', antebrazo: 'antebrazo', mano: 'mano', muslo: 'muslo', pierna: 'pierna', pie: 'pie', gBrazo: 'grosor de brazos', gPierna: 'grosor de piernas' };
 function medidas(av){
   const T = TIPOS[av.tipo] || TIPOS.nina, k = av.escala || 1, m = {};
   for (const [c, v] of Object.entries(T)) m[c] = v * k;
   m.cabeza = T.cabeza * Math.sqrt(k) * (av.cabezaGrande || 1);   // (la cabeza crece menos que el cuerpo)
   const g = av.gordura || 0;   // (0 delgado … 1 gordito: más ancho y más hondo el tronco, más gruesos brazos y piernas)
   m.gordura = g; m.cadera *= 1 + .3 * g; m.fondo *= 1 + .45 * g; m.hombros *= 1 + .12 * g; m.gBrazo *= 1 + .35 * g; m.gPierna *= 1 + .3 * g;
-  m.cintura = m.cadera * (.92 + .55 * g);
+  m.cintura = m.cadera * (.92 + .55 * g); m.busto = (T.busto || 0) * k + .8 * g;
+  for (const [c, v] of Object.entries(av.medidas || {})) if (c in m && typeof v === 'number') m[c] = v;   // (medidas puestas a mano: valen sobre todo lo demás)
   m.L = m.muslo + m.pierna;
   return m;
 }
@@ -220,7 +224,7 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
   return { pose: p, falta: best };
 }
 
-return { RAD, TAU, CAMARA, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, TRANSICIONES,
+return { MEDIDAS, RAD, TAU, CAMARA, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, TRANSICIONES,
   medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, piernaHasta,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });

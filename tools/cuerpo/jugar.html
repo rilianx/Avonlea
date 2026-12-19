@@ -6,18 +6,34 @@
   :root { --tinta: #4a2e1c; --papel: #f6efdf; --boton: #fbf6ea; --borde: #b59a7a; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--papel); font: 15px Georgia, serif; color: var(--tinta); }
   canvas { position: fixed; inset: 0; touch-action: none; }
-  .barra { position: fixed; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; pointer-events: none; }
-    .barra button { pointer-events: auto; flex: none; font: inherit; color: inherit; background: var(--boton); border: 1.5px solid var(--borde);
-    border-radius: 18px; padding: 6px 11px; min-height: 38px; font-size: 14px; box-shadow: 0 1px 0 rgba(70,42,26,.15); }
+  /* dos tiras delgadas (arriba y abajo) que se deslizan de lado: tapan poco */
+  .barra { position: fixed; left: 0; right: 0; display: flex; flex-wrap: nowrap; gap: 5px; padding: 5px 6px; overflow-x: auto; scrollbar-width: none;
+    background: linear-gradient(var(--fondo-barra, rgba(246,239,223,.0)), rgba(246,239,223,0)); -webkit-overflow-scrolling: touch; }
+  .barra::-webkit-scrollbar { display: none; }
+  .barra button { flex: none; font: inherit; color: inherit; background: rgba(251,246,234,.86); border: 1px solid var(--borde);
+    border-radius: 14px; padding: 3px 9px; min-height: 30px; font-size: 13px; white-space: nowrap; }
   .barra button:active { transform: translateY(1px); background: #f0e4c8; }
   .barra button.si { background: #e8d39c; border-color: #8f6a3a; }
-  #arriba { top: 0; } #abajo { bottom: 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  #ayuda { position: fixed; top: 100px; left: 0; right: 0; text-align: center; font-size: 13px; color: #7a5e48; pointer-events: none; }
+  #arriba { top: 0; } #abajo { bottom: 0; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+  #ayuda { position: fixed; top: 42px; left: 0; right: 0; text-align: center; font-size: 12px; color: #7a5e48; pointer-events: none; transition: opacity 1s; }
+  /* las medidas: un panel a un lado, con valores */
+  #medidas { position: fixed; top: 42px; right: 6px; bottom: 48px; width: min(230px, 58vw); overflow-y: auto; background: rgba(251,246,234,.94);
+    border: 1px solid var(--borde); border-radius: 10px; padding: 6px 8px; font-size: 12px; display: none; box-shadow: 0 2px 8px rgba(70,42,26,.18); }
+  #medidas.abierto { display: block; }
+  #medidas h2 { font-size: 14px; font-weight: normal; margin: 0 0 6px; }
+  #medidas .fila { display: grid; grid-template-columns: 1fr 46px; gap: 0 5px; align-items: center; margin: 1px 0; }
+  #medidas .fila label { grid-column: 1 / 3; color: #6a4e3a; }
+  #medidas input[type=range] { width: 100%; accent-color: #8f6a3a; }
+  #medidas input[type=number] { width: 46px; font: inherit; font-size: 12px; padding: 1px 3px; border: 1px solid var(--borde); border-radius: 4px; background: #fffdf6; color: inherit; }
+  #medidas .fila.cambiada label { color: #a0391f; }
+  #medidas .pie { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  #medidas .pie button { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--borde); background: #fbf6ea; color: inherit; }
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="barra" id="arriba"></div>
 <div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque o ⤴: salta</div>
 <div class="barra" id="abajo"></div>
+<div id="medidas"></div>
 <script src="esqueleto.js"></script>
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
@@ -38,13 +54,47 @@ const arriba = document.getElementById('arriba'), abajo = document.getElementByI
 const botonesAv = {};
 for (const [k, av] of Object.entries(A)) {
   const b = document.createElement('button'); b.textContent = av.nombre.replace(/^la Sra\. /, 'Sra. ');
-  b.onclick = () => { yo.av = av; for (const x of Object.values(botonesAv)) x.classList.remove('si'); b.classList.add('si'); };
+  b.onclick = () => { yo.av = av; for (const x of Object.values(botonesAv)) x.classList.remove('si'); b.classList.add('si'); armarPanel(); };
   arriba.appendChild(b); botonesAv[k] = b;
 }
 botonesAv.ana.classList.add('si');
 // sin ropa: el maniquí con sus huesos, para mirar el cuerpo
-let sinRopa = false; const bRopa = document.createElement('button'); bRopa.textContent = '🦴 sin ropa';
-bRopa.onclick = () => { sinRopa = !sinRopa; bRopa.classList.toggle('si', sinRopa); }; arriba.appendChild(bRopa);
+let sinRopa = false; const bRopa = document.createElement('button'); bRopa.textContent = '🦴';  bRopa.title = 'sin ropa';
+bRopa.onclick = () => { sinRopa = !sinRopa; bRopa.classList.toggle('si', sinRopa); }; arriba.prepend(bRopa);
+// ---- las medidas del cuerpo, con valores (se guardan en este navegador; «copiar» las da para avatares.js)
+const panel = document.getElementById('medidas'), bMed = document.createElement('button'); bMed.textContent = '📏'; bMed.title = 'medidas';
+bMed.onclick = () => { panel.classList.toggle('abierto'); bMed.classList.toggle('si', panel.classList.contains('abierto')); armarPanel(); }; arriba.prepend(bMed);
+const guardadas = (() => { try { return JSON.parse(localStorage.getItem('avonlea-medidas') || '{}'); } catch (e) { return {}; } })();
+for (const [k, med] of Object.entries(guardadas)) if (A[k]) A[k].medidas = med;
+const guardar = () => { try { localStorage.setItem('avonlea-medidas', JSON.stringify(Object.fromEntries(Object.entries(A).filter(([k, a]) => a.medidas && Object.keys(a.medidas).length).map(([k, a]) => [k, a.medidas])))); } catch (e) {} };
+const claveDe = av => Object.keys(A).find(k => A[k] === av);
+function armarPanel(){
+  if (!panel.classList.contains('abierto')) return;
+  const av = yo.av, sinCambios = { ...av, medidas: {} }, base = E.medidas(sinCambios), m = E.medidas(av);
+  panel.innerHTML = `<h2>Medidas de ${av.nombre}</h2>`;
+  const fila = (clave, nombre, valor, min, max, paso, poner, cambiada) => {
+    const f = document.createElement('div'); f.className = 'fila' + (cambiada ? ' cambiada' : '');
+    f.innerHTML = `<label>${nombre}</label><input type="range" min="${min}" max="${max}" step="${paso}" value="${valor}"><input type="number" min="${min}" max="${max}" step="${paso}" value="${(+valor).toFixed(2)}">`;
+    const [r, n] = f.querySelectorAll('input');
+    r.oninput = () => { n.value = (+r.value).toFixed(2); poner(+r.value); f.classList.add('cambiada'); guardar(); };
+    n.onchange = () => { r.value = n.value; poner(+n.value); f.classList.add('cambiada'); guardar(); };
+    panel.appendChild(f);
+  };
+  fila('escala', 'tamaño (escala)', av.escala || 1, .6, 1.6, .01, v => { av.escala = v; }, false);
+  fila('gordura', 'gordura', av.gordura || 0, 0, 1.5, .01, v => { av.gordura = v; }, false);
+  for (const [c, nombre] of Object.entries(E.MEDIDAS)) {
+    if (!nombre) continue;
+    const b0 = Math.max(base[c], c === 'busto' ? 1 : .5);
+    fila(c, nombre, m[c], 0, +(b0 * 2.2).toFixed(1), .05, v => { av.medidas = { ...(av.medidas || {}), [c]: v }; }, av.medidas && c in av.medidas);
+  }
+  const pie = document.createElement('div'); pie.className = 'pie';
+  const bc = document.createElement('button'); bc.textContent = 'copiar valores';
+  bc.onclick = () => { const txt = JSON.stringify({ escala: av.escala || 1, gordura: av.gordura || 0, medidas: av.medidas || {} }); navigator.clipboard?.writeText(txt).then(() => { bc.textContent = 'copiado ✔'; }, () => prompt('Valores:', txt)); };
+  const br = document.createElement('button'); br.textContent = 'volver a las de antes';
+  br.onclick = () => { av.medidas = {}; const orig = ORIG[claveDe(av)]; av.escala = orig.escala; av.gordura = orig.gordura; guardar(); armarPanel(); };
+  pie.append(bc, br); panel.appendChild(pie);
+}
+const ORIG = Object.fromEntries(Object.entries(A).map(([k, a]) => [k, { escala: a.escala, gordura: a.gordura }]));
 // las posturas: entrar y salir con su transición (y si estaba en otra, primero salir de esa)
 const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suelo: ['pararse_del_suelo'], acostada: ['incorporarse', 'pararse_del_suelo'] };
 const ENTRAR = { sentada: ['sentarse'], agachada: ['agacharse'], sentada_suelo: ['sentarse_en_el_suelo'], acostada: ['sentarse_en_el_suelo', 'acostarse'] };
@@ -150,7 +200,7 @@ function paso(dt){
 // el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function suelo(s){
-  const cel = 60, sx = W / 2 - CAM.x * s, cy = E.pantalla([0, CAM.y, 0])[1], sy = H * .62 - cy * s;
+  const cel = 60, sx = (panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2) - CAM.x * s, cy = E.pantalla([0, CAM.y, 0])[1], sy = H * .62 - cy * s;
   const x0 = Math.floor((CAM.x - W / s / 2) / cel) - 1, x1 = x0 + Math.ceil(W / s / cel) + 2;
   const k = Math.sin(E.CAMARA * Math.PI / 180), y0 = Math.floor((CAM.y - H / s / k / 2) / cel) - 1, y1 = y0 + Math.ceil(H / s / k / cel) + 2;
   for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
@@ -182,6 +232,7 @@ function tick(){
   const ahora = performance.now(), dt = Math.min(.05, (ahora - t0) / 1000); t0 = ahora; reloj += dt;
   paso(dt); dibujar(); requestAnimationFrame(tick);
 }
+setTimeout(() => { document.getElementById('ayuda').style.opacity = 0; }, 5000);   // (la ayuda se va sola)
 tick();
 </script>
 </body></html>

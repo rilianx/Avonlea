@@ -66,7 +66,7 @@ function dibujar(c, av, pose, o = {}){
   if (pose.almohada) { const h = r.cabeza, cen = [h[0], h[1], 1.6]; blob(c, anillo(cen, r.R0, m.cabeza * 1.7, m.cabeza * 1.15, 16).map(P), '#f7f3ea'); }
   // ---- piernas y zapatos
   const pierna = l => () => {
-    const col = L.falda ? (L.medias || L.skin) : L.dressD;
+    const col = L.falda ? (L.medias || L.skin) : (L.pantalon || L.dressD);
     blob(c, capsula(P(r.cad[l]), P(r.rodilla[l]), m.gPierna * 1.2 * s, m.gPierna * s), col);
     blob(c, capsula(P(r.rodilla[l]), P(r.tobillo[l]), m.gPierna * s, m.gPierna * .8 * s), col);
   };
@@ -76,6 +76,7 @@ function dibujar(c, av, pose, o = {}){
   const cint = sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .3]));
   const hombros = anillo(sum(r.pecho, ap(r.Rs, [0, 0, -1.2])), r.Rs, m.hombros + m.gBrazo * .5, m.fondo * .9);
   const cintura = anillo(cint, r.Rs, L.falda ? m.cintura : Math.max(m.cintura, m.cadera * 1.1), m.fondo * .85);
+  const busto = m.busto > .05 ? anillo(sum(r.cadera, ap(r.Rs, [0, m.busto, m.tronco * .74])), r.Rs, m.hombros * .78, m.fondo * .8) : [];   // (el busto: el pecho hacia adelante)
   const panza = m.gordura ? anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * 1.4, m.tronco * .48])), r.Rs, m.hombros * (1 + .1 * m.gordura) + .6, m.fondo * 1.08) : [];   // (gordita: el vientre y el pecho)
   if (L.falda) {
     const ro = r.rodilla, to = [0, 1].map(l => r.tobillo[l]);
@@ -102,10 +103,18 @@ function dibujar(c, av, pose, o = {}){
   } else {
     for (const l of [0, 1]) meter(H(r.rodilla[l]) - .1, pierna(l));
     const faldon = anillo(sum(r.cadera, ap(r.R0, [0, 0, -m.muslo * .4])), r.R0, m.cadera + 1.9, m.fondo + .7);   // (los faldones del abrigo)
-    if (!o.sinRopa) meter(H(r.cadera) + .05, () => blob(c, envoltura([...cintura, ...faldon].map(P)), L.dress));
+    if (L.pantalon) {   // (pantalones: la parte de la cadera, ajustada)
+      const tiro = anillo(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .16])), r.Rs, m.cintura * 1.04, m.fondo * .9), ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .9, m.fondo * .95);
+      meter(H(r.cadera) + .05, () => { blob(c, envoltura([...tiro, ...ingle].map(P)), L.pantalon); linea(c, tiro.filter(p => punto(res(p, r.cadera), V) > 0).map(P), 'rgba(40,50,80,.5)', .8, 5); });
+    } else if (!o.sinRopa) meter(H(r.cadera) + .05, () => blob(c, envoltura([...cintura, ...faldon].map(P)), L.dress));
   }
   meter(H(sum(r.pecho, por(res(r.cadera, r.pecho), .4))) + .1, () => {
-    blob(c, envoltura([...hombros, ...panza, ...cintura].map(P)), L.dress);
+    if (L.corta) {   // (polera corta: el vientre se ve entre la polera y el pantalón)
+      blob(c, envoltura([...hombros, ...panza, ...busto, ...cintura].map(P)), L.skin);
+      const ruedo = anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * .8 + m.busto * .3, m.tronco * .56])), r.Rs, m.hombros * .9 + m.busto * .15, m.fondo * .95 + m.busto * .25);
+      blob(c, envoltura([...hombros, ...busto, ...ruedo].map(P)), L.dress);
+      if (de_frente > .3) { const om = P(sum(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .34])), por(ap(r.Rs, [0, 1, 0]), m.fondo * .9))); ell(c, om[0], om[1], .5 * K, .7 * K, 'rgba(150,90,70,.6)'); }   // (el ombligo)
+    } else blob(c, envoltura([...hombros, ...panza, ...busto, ...cintura].map(P)), L.dress);
     if (L.apron && L.falda && de_frente > 0) blob(c, envoltura([...anillo(sum(sum(r.pecho, ap(r.Rs, [0, 0, -4])), por(fw, m.fondo * .8)), r.Rs, m.hombros * .55, .2, 8), ...anillo(sum(cint, por(fw, m.fondo * .8)), r.Rs, m.cadera * .7, .2, 8)].map(P)), L.apron);
     if (L.brooch && de_frente > .2) { const b = P(sum(sum(r.pecho, ap(r.Rs, [0, 0, -1.6])), por(ap(r.Rs, [0, 1, 0]), m.fondo))); ell(c, b[0], b[1], 1.1 * s, 1.1 * s, '#d9a441', true); }
   });

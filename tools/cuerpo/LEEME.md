@@ -15,6 +15,10 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   dónde apunta cada hueso, no las medidas, así sirven para cualquier avatar.
 - avatares: `gordura` (0…1) ensancha el tronco y engruesa brazos y piernas (la Sra. Lynde); una falda larga cuelga y
   tapa las piernas al andar.
+- medidas a mano: `avatar.medidas = { cadera: 6.5, busto: 2, cintura: 3.2, … }` (valen sobre el tipo, la escala y la
+  gordura; ver `Esqueleto.MEDIDAS`). En jugar.html, 📏 abre un panel con un deslizador y el valor de cada una; se guardan
+  en el navegador y «copiar valores» las da para avatares.js. «Prueba (jeans)»: una mujer con jeans y polera corta,
+  para ver bien caderas, cintura y busto.
 - sin ropa (`sinRopa` al dibujar, botón 🦴 en jugar.html): un maniquí con los huesos, las articulaciones, hacia dónde
   mira y lo que se apoya en el suelo.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble

@@ -9,6 +9,7 @@ return {
   marilla: { nombre: 'Marilla', tipo: 'mujer', look: { hair: '#5a4636', hairD: '#3b2d22', estilo: 'moño', dress: '#7a6e7e', dressD: '#5d5361', apron: '#f4efe4', brooch: true, skin: '#eecaae', falda: true, largo: .92, cejas: true } },
   lynde:   { nombre: 'la Sra. Lynde', tipo: 'mujer', escala: 1.02, gordura: .85, cabezaGrande: 1.05, look: { hair: '#9b948c', hairD: '#6a645d', estilo: 'moño', dress: '#8a5a62', dressD: '#6c444b', collar: '#f4efe4', apron: '#f4efe4', brooch: true, skin: '#efc8aa', falda: true, largo: .92, vuelo: 1.25, cejas: true } },
   matthew: { nombre: 'Matthew', tipo: 'hombre', look: { hair: '#c9c4bb', hairD: '#8e8a82', estilo: 'viejo', beard: true, dress: '#4d4a54', dressD: '#37353c', hat: 'oscuro', skin: '#eac6a8', cejas: true } },
+  prueba:  { nombre: 'Prueba (jeans)', tipo: 'mujer', look: { hair: '#3a2a22', hairD: '#24180f', estilo: 'moño', dress: '#e8705e', dressD: '#c4564a', pantalon: '#4a6894', zapatos: '#efeee8', skin: '#efcaa8', mangas: 'cortas', corta: true, cejas: true } },   // (para probar las medidas: ropa ajustada)
   gilbert: { nombre: 'Gilbert', tipo: 'nino', look: { hair: '#5a3a26', hairD: '#3e2818', estilo: 'corto', dress: '#5a6e8a', dressD: '#3e5068', skin: '#f2cfb2', cejas: true } },
 };
 });
