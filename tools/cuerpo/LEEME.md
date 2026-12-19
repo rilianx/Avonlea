@@ -48,6 +48,11 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   las manos y la cara. Por ahora: hablar, asentir, negar, recoger (tomar), dejar (poner), entregar, recibir, comer,
   beber, leer, pedir perdón, perdonar. En jugar.html, en la barra de abajo después de «motor:»; los que van sentada
   (comer, beber, leer) primero la sientan; los que se repiten siguen hasta tocarlos otra vez o arrastrar.
+  Con otra persona (botón 👥: aparece al lado, Diana o Ana): entregar, recibir, hablar, pedir perdón y perdonar se
+  hacen con ella. Primero camina hasta quedar de frente, a 25 de distancia; las dos se miran (la que es más baja levanta
+  la cabeza) y la otra hace lo suyo a la vez —recibe, entrega, escucha (asiente de vez en cuando), perdona, pide
+  perdón—; al entregar, las manos se juntan a medio camino, a la altura de las dos, y la manzana pasa de una a otra a
+  la mitad. `Gestos.clip(av, nombre, { lejos, dz, mira })` arma el gesto para esa distancia y esas alturas.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
   y para cambiar de personaje.

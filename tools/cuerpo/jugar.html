@@ -72,6 +72,21 @@ bCara.onclick = () => { cara = CARAS[(CARAS.indexOf(cara) + 1) % CARAS.length]; 
 const bSol = document.createElement('button'); bSol.textContent = '☀'; bSol.title = 'sombras'; bSol.classList.add('si');
 bSol.onclick = () => { sombras = !sombras; bSol.classList.toggle('si', sombras); };
 arriba.prepend(bSol); arriba.prepend(bCara);
+// ---- la otra: alguien delante, para entregar, recibir, hablar, pedir perdón (hace lo suyo: recibe, escucha, perdona)
+const otra = { on: false, av: A.diana, x: 0, y: 0, rumbo: 0, g: null };
+const PAR = { entregar: 'recibir', recibir: 'entregar', hablar: 'escuchar', pedir_perdon: 'perdonar', perdonar: 'pedir_perdon' }, LEJOS = 25;   // (de cuerpo a cuerpo: las caras no se topan y las manos se alcanzan)
+const bOtra = document.createElement('button'); bOtra.textContent = '👥'; bOtra.title = 'otra persona';
+bOtra.onclick = () => {
+  otra.on = !otra.on; bOtra.classList.toggle('si', otra.on); otra.g = null;
+  if (otra.on) { otra.av = yo.av === A.diana ? A.ana : A.diana; const a = (E.camara.giro + 90) * Math.PI / 180; otra.x = yo.x + Math.sin(a) * LEJOS * 1.5; otra.y = yo.y + Math.cos(a) * LEJOS * 1.5; otra.rumbo = (E.camara.giro + 270) % 360; }
+};
+arriba.prepend(bOtra);
+const rumboA = (de, a) => (Math.atan2(a.x - de.x, a.y - de.y) * 180 / Math.PI + 360) % 360;
+// cómo se ven las dos: qué tan lejos, cuánto más alto tiene la otra el pecho, cuánto baja la cabeza para mirarla
+function conQuien(av, av2){
+  const a = E.armar(av, E.POSTURAS.de_pie), b = E.armar(av2, E.POSTURAS.de_pie);
+  return { lejos: LEJOS, dz: b.pecho[2] - a.pecho[2], mira: Math.atan2(a.cabeza[2] - b.cabeza[2], LEJOS) * 180 / Math.PI };
+}
 let sinRopa = false; const bRopa = document.createElement('button'); bRopa.textContent = '🦴';  bRopa.title = 'sin ropa';
 bRopa.onclick = () => { sinRopa = !sinRopa; bRopa.classList.toggle('si', sinRopa); }; arriba.prepend(bRopa);
 // ---- las medidas del cuerpo, con valores (se guardan en este navegador; «copiar» las da para avatares.js)
@@ -150,7 +165,13 @@ function hacerGesto(nombre){
   if (yo.modo === 'trans' || yo.modo === 'clip') return;
   const quiere = GE.GESTOS[nombre].postura === 'de_pie' ? null : GE.GESTOS[nombre].postura;
   if ((yo.postura || null) !== quiere) { yo.despues = nombre; hacia(quiere); return; }
+  if (otra.on && PAR[nombre]) { yo.acercarse = nombre; return; }   // (con la otra: primero ir hasta ella)
   yo.g = { nombre, C: GE.clip(yo.av, nombre), t: 0, postura: quiere || 'de_pie' }; yo.modo = 'gesto'; yo.v = 0;
+}
+function empezarConOtra(nombre){
+  yo.rumbo = rumboA(yo, otra); otra.rumbo = rumboA(otra, yo);
+  yo.g = { nombre, C: GE.clip(yo.av, nombre, conQuien(yo.av, otra.av)), t: 0, postura: 'de_pie' }; yo.modo = 'gesto'; yo.v = 0;
+  otra.g = { nombre: PAR[nombre], C: GE.clip(otra.av, PAR[nombre], conQuien(otra.av, yo.av)), t: 0 };
 }
 const botonesPost = {};
 for (const [txt, f, post] of ACCIONES) { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; abajo.appendChild(b); if (post) botonesPost[post] = b; }
@@ -202,7 +223,15 @@ const suaveA = (a, b, k) => { const d = ((b - a + 540) % 360) - 180; return (a +
 const CAM = { x: 0, y: 0 };
 let t0 = performance.now(), reloj = 0;
 function paso(dt){
-  const av = yo.av, q = pedido();
+  const av = yo.av; let q = pedido();
+  if (yo.acercarse) {
+    if (q.m >= .12 || !otra.on || yo.modo !== 'libre') yo.acercarse = null;
+    else {
+      const d = Math.hypot(yo.x - otra.x, yo.y - otra.y) || 1, ux = (yo.x - otra.x) / d, uy = (yo.y - otra.y) / d, to = { x: otra.x + ux * LEJOS, y: otra.y + uy * LEJOS };
+      if (Math.hypot(to.x - yo.x, to.y - yo.y) > 1.2) q = { m: .45, rumbo: rumboA(yo, to) };
+      else if (yo.v < 3) { const n = yo.acercarse; yo.acercarse = null; empezarConOtra(n); }
+    }
+  }
   if (yo.modo === 'gesto' && yo.g.postura !== 'de_pie' && q.m > .2) { yo.modo = 'postura'; yo.g = null; }
   if (yo.modo === 'postura' && q.m > .2) hacia(null);   // (si arrastra estando sentada, se levanta)
   // andar: la mezcla de caminar y correr según cuánto arrastra
@@ -235,6 +264,14 @@ function paso(dt){
       yo.anclaPostura = [s.x, s.y]; empezarTrans(); }
   }
   if (yo.modo === 'postura') { pose = { ...E.POSTURAS[yo.postura], ancla: 'cadera' }; mundo = yo.anclaPostura; }
+  if (otra.on) {   // (la otra: de pie, mirando; o haciendo lo suyo mientras yo hace lo mío)
+    if (yo.modo !== 'gesto') otra.g = null;
+    let po = { ...E.POSTURAS.de_pie };
+    if (otra.g) { const C = otra.g.C; otra.g.t += dt; const dur = C.cuadros.length / C.fps;
+      if (!C.repite && otra.g.t >= dur) otra.g = null;
+      else { const f = C.cuadros[Math.floor(otra.g.t * C.fps) % C.cuadros.length], k = Math.min(1, otra.g.t / .25, C.repite ? 1 : Math.max(0, (dur - otra.g.t) / .25)); po = { ...E.mezclar(po, f, k), mano: f.mano, manos: f.manos, cara: f.cara }; } }
+    otra.pose = po;
+  }
   if (yo.modo === 'gesto') {
     const G = yo.g, C = G.C, dur = C.cuadros.length / C.fps; G.t += dt;
     if (q.m >= .12 && G.postura === 'de_pie') { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
@@ -249,7 +286,8 @@ function paso(dt){
   const MANOS = { saludar: ['abierta', 'abierta'], 'pulgar arriba': ['pulgar', 'pulgar'], empujar: ['abierta', 'abierta'], 'tocar algo': ['señala', 'señala'], caerse: ['abierta', 'abierta'], 'caerse (robot)': ['abierta', 'abierta'], 'golpe en la cabeza': ['abierta', 'abierta'], 'llevar las riendas': ['puño', 'puño'], conversar: ['abierta', 'relajada'] };
   if (yo.modo === 'clip' && MANOS[yo.clip.nombre]) pose.manos = MANOS[yo.clip.nombre];   // (la forma de las manos, según la acción)
   yo.dibujo = { pose, mundo };
-  const [cx, cy] = yo.cadera || [yo.x, yo.y];   // (la cámara sigue la cadera: acostada, el cuerpo queda al centro)
+  let [cx, cy] = yo.cadera || [yo.x, yo.y];
+  if (otra.on && Math.hypot(otra.x - cx, otra.y - cy) < LEJOS * 1.8) { cx = (cx + otra.x) / 2; cy = (cy + otra.y) / 2; }   // (juntas: la cámara entre las dos)   // (la cámara sigue la cadera: acostada, el cuerpo queda al centro)
   CAM.x += (cx - CAM.x) * Math.min(1, dt * 3); CAM.y += (cy - CAM.y) * Math.min(1, dt * 3);
 }
 // el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
@@ -275,8 +313,12 @@ function dibujar(){
   const s = Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom;
   D.papel(g, W, H);
   const [sx, sy] = suelo(s);
+  const ella = () => D.dibujar(g, otra.av, otra.pose || E.POSTURAS.de_pie, { x: sx, y: sy, s, rumbo: otra.rumbo, mundo: [otra.x, otra.y], t: reloj + 1.7, sinRopa, sombras });
+  const atras = otra.on && E.hondura([otra.x, otra.y, 0]) < E.hondura([yo.dibujo.mundo[0], yo.dibujo.mundo[1], 0]);
+  if (atras) ella();
   const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj, sinRopa, cara, sombras });
   yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]];
+  if (otra.on && !atras) ella();
   if (dedo) {   // (el joystick: donde empezó el dedo y hasta dónde llega)
     const dx = dedo.x - dedo.x0, dy = dedo.y - dedo.y0, d = Math.hypot(dx, dy), k = Math.min(1, R() / (d || 1));
     g.lineWidth = 2; g.strokeStyle = 'rgba(70,42,26,.25)'; g.beginPath(); g.arc(dedo.x0, dedo.y0, R(), 0, Math.PI * 2); g.stroke();
