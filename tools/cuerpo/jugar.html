@@ -38,7 +38,7 @@
 <div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque o ⤴: salta</div>
 <div class="barra" id="abajo"></div>
 <div id="medidas"></div>
-<div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: de lado la giras, arriba y abajo la subes o la bajas</p></div>
+<div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><label>acercar ×<span id="vZoom">1</span></label><input type="range" id="cZoom" min="1" max="3" step=".1" value="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: de lado la giras, arriba y abajo la subes o la bajas</p></div>
 <script src="esqueleto.js"></script>
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
@@ -64,6 +64,12 @@ for (const [k, av] of Object.entries(A)) {
 }
 botonesAv.ana.classList.add('si');
 // sin ropa: el maniquí con sus huesos, para mirar el cuerpo
+let cara = 'neutra', sombras = true;
+const CARAS = Object.keys(D.CARAS), bCara = document.createElement('button'); bCara.textContent = D.CARAS.neutra.emoji; bCara.title = 'la cara (cambia la expresión)';
+bCara.onclick = () => { cara = CARAS[(CARAS.indexOf(cara) + 1) % CARAS.length]; bCara.textContent = D.CARAS[cara].emoji; bCara.title = cara; };
+const bSol = document.createElement('button'); bSol.textContent = '☀'; bSol.title = 'sombras'; bSol.classList.add('si');
+bSol.onclick = () => { sombras = !sombras; bSol.classList.toggle('si', sombras); };
+arriba.prepend(bSol); arriba.prepend(bCara);
 let sinRopa = false; const bRopa = document.createElement('button'); bRopa.textContent = '🦴';  bRopa.title = 'sin ropa';
 bRopa.onclick = () => { sinRopa = !sinRopa; bRopa.classList.toggle('si', sinRopa); }; arriba.prepend(bRopa);
 // ---- las medidas del cuerpo, con valores (se guardan en este navegador; «copiar» las da para avatares.js)
@@ -102,6 +108,7 @@ function armarPanel(){
 // ---- la cámara
 const pc = document.getElementById('camara'), cAlto = document.getElementById('cAlto'), cGiro = document.getElementById('cGiro');
 function moverCamara(alto, giro){ E.ponerCamara(alto, giro); cAlto.value = E.camara.alto; cGiro.value = E.camara.giro; document.getElementById('vAlto').textContent = Math.round(E.camara.alto); document.getElementById('vGiro').textContent = Math.round(E.camara.giro); }
+let zoom = 1; cZoom.oninput = () => { zoom = +cZoom.value; document.getElementById('vZoom').textContent = zoom.toFixed(1); };
 cAlto.oninput = () => moverCamara(+cAlto.value, E.camara.giro); cGiro.oninput = () => moverCamara(E.camara.alto, +cGiro.value);
 document.getElementById('cJuego').onclick = () => moverCamara(E.CAMARA, 0);
 const bCam = document.createElement('button'); bCam.textContent = '🎥'; bCam.title = 'cámara';
@@ -214,6 +221,8 @@ function paso(dt){
       yo.anclaPostura = [s.x, s.y]; empezarTrans(); }
   }
   if (yo.modo === 'postura') { pose = { ...E.POSTURAS[yo.postura], ancla: 'cadera' }; mundo = yo.anclaPostura; }
+  const MANOS = { saludar: ['abierta', 'abierta'], 'pulgar arriba': ['pulgar', 'pulgar'], empujar: ['abierta', 'abierta'], 'tocar algo': ['señala', 'señala'], caerse: ['abierta', 'abierta'], 'caerse (robot)': ['abierta', 'abierta'], 'golpe en la cabeza': ['abierta', 'abierta'], 'llevar las riendas': ['puño', 'puño'], conversar: ['abierta', 'relajada'] };
+  if (yo.modo === 'clip' && MANOS[yo.clip.nombre]) pose.manos = MANOS[yo.clip.nombre];   // (la forma de las manos, según la acción)
   yo.dibujo = { pose, mundo };
   const [cx, cy] = yo.cadera || [yo.x, yo.y];   // (la cámara sigue la cadera: acostada, el cuerpo queda al centro)
   CAM.x += (cx - CAM.x) * Math.min(1, dt * 3); CAM.y += (cy - CAM.y) * Math.min(1, dt * 3);
@@ -221,8 +230,8 @@ function paso(dt){
 // el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function suelo(s){
-  const cel = 60, centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, pc = E.pantalla([CAM.x, CAM.y, 0]);
-  const sx = centro - pc[0] * s, sy = H * .62 - pc[1] * s;
+  const cel = 60, centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.min(1, (zoom - 1) / 1.2), pc = E.pantalla([CAM.x, CAM.y, ac * 34]);   // (al acercar, se mira a la altura de las manos)
+  const sx = centro - pc[0] * s, sy = H * (.62 - .14 * ac) - pc[1] * s;
   const rw = Math.min(900, Math.max(W, H) / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180))) * .7);   // (cuánto suelo alrededor se ve)
   const x0 = Math.floor((CAM.x - rw) / cel), x1 = Math.ceil((CAM.x + rw) / cel), y0 = Math.floor((CAM.y - rw) / cel), y1 = Math.ceil((CAM.y + rw) / cel);
   for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
@@ -238,10 +247,10 @@ function suelo(s){
 }
 function dibujar(){
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const s = Math.max(2.4, Math.min(5, Math.min(W, H) / 100));
+  const s = Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom;
   D.papel(g, W, H);
   const [sx, sy] = suelo(s);
-  const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj, sinRopa });
+  const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj, sinRopa, cara, sombras });
   yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]];
   if (dedo) {   // (el joystick: donde empezó el dedo y hasta dónde llega)
     const dx = dedo.x - dedo.x0, dy = dedo.y - dedo.y0, d = Math.hypot(dx, dy), k = Math.min(1, R() / (d || 1));

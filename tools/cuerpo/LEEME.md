@@ -23,7 +23,18 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   desde abajo, a 90, desde arriba; giro alrededor). En jugar.html: 🎥, o con dos dedos (de lado gira, arriba y abajo
   sube o baja). Al girarla, arrastrar hacia arriba sigue siendo «hacia el fondo».
 - la cola (glúteos) es una medida más, como el busto.
-- sin ropa (`sinRopa` al dibujar, botón 🦴 en jugar.html): un maniquí con los huesos, las articulaciones, hacia dónde
+- expresiones (`cara` en la pose o al dibujar; botón 🙂 en jugar.html, que las va cambiando): neutra, feliz, triste,
+  llorando, enojada, sorprendida, asustada, pensativa, avergonzada, dormida (ojos, cejas, boca, rubor, lágrimas;
+  pestañea solo). Están en `Dibujo.CARAS`.
+- sombras (botón ☀; `sombras: false` al dibujar las quita), con fórmulas simples y una sola luz (arriba, al oeste):
+  la sombra que el cuerpo echa en el suelo (cada parte llevada al suelo en la dirección de la luz); en cada parte,
+  el lado contrario a la luz más oscuro; en los dobleces (rodilla, codo) el lado de adentro, más cuanto más se
+  doblan; una media luna bajo el busto.
+- piernas y brazos de una pieza (sin costura en la rodilla ni en el codo); con pantalones o sin ropa, cadera y
+  piernas también: sólo se marca la pierna de adelante donde tapa a la otra.
+- manos con dedos cuando se ven grandes (🎥 → acercar): relajada, abierta, puño, señala, agarra (con algo en la
+  mano), pulgar (`pose.manos = [izq, der]`); en jugar.html cambian según la acción (saludar: abierta, 👍: pulgar…).
+, botón 🦴 en jugar.html): un maniquí con los huesos, las articulaciones, hacia dónde
   mira y lo que se apoya en el suelo.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
