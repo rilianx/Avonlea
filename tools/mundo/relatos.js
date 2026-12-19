@@ -49,7 +49,7 @@ let paso = PASO;   // (cada cuánto se mira: 6 segundos; una situación puede pe
 function vivir(desde, hasta, solo, sit, P = PASO){
 paso = P;
 abiertos = {}; antesC = JSON.parse(JSON.stringify(W.E.cosas)); regVisto = M.registro.length; ocAntes = {};   // (ocAntes: lo que hacía cada uno en la mirada anterior: sus cuadros, por si termina entre dos)
-antes = Object.fromEntries(QUIENES.map(q => [q, estado(q)]));
+antes = Object.fromEntries(QUIENES.map(q => [q, { ...estado(q), que: null, desde: null, cuadro: null }]));   // (lo que ya hace al empezar —lo que se le pidió—, se cuenta desde su comienzo)
 for (let m = desde; m <= hasta; m = Math.round((m + P) * 600) / 600) {
   if (sit?.corta && !sit.cortada && m >= desde + aMin(sit.corta.a)) { sit.cortada = true; M.alTiempo(m); for (const [c, h] of Object.entries(sit.corta.hechos || {})) { const t = m - aMin(h), [a, ...r] = c.split('.'); M.vale(c.split('.'), Math.floor(t / 1440) + 1); M.vale([a + '_t', ...r], t); } if (sit.corta.hace) { const [v, ...x] = sit.corta.hace; M.hacer(v, x); } }   // (lo que la corta: pasa algo, o se le pide otra cosa)
   M.alTiempo(m); W.avanzarHasta(m);
@@ -94,7 +94,7 @@ for (let m = desde; m <= hasta; m = Math.round((m + P) * 600) / 600) {
     for (const [clave, A] of Object.entries(abiertos)) if (A.q === q && !claves.has(clave)) {
       anotar(A, m, e, ev.filter(x => typeof x === 'string' || x.t < ini || (x.t === ini && / está en /.test(x.x))), cambios, lineas, q, ini);   // (adonde llegó justo al terminar, también es suyo)
       const t = M.get(['hizo_t', q, A.ll.verbo]); A.t1 = ini; A.ok = t != null && t >= A.t0;
-      if (!A.ok) { const ahora = M.haciendo(q).slice(1); A.ev.push(`${hhmm(m)} (se corta: ${ahora.length ? 'ahora ' + nom(q) + ' hace ' + ahora.join(' › ').replace(/_/g, ' ') : 'no pudo seguir'})`); }
+      if (!A.ok) { const ahora = M.haciendo(q).filter(v => !D.vidas.tejas_verdes[q] || v !== D.vidas.tejas_verdes[q].verbo); A.ev.push(`${hhmm(m)} (se corta: ${ahora.length ? 'ahora ' + nom(q) + ' hace ' + ahora.join(' › ').replace(/_/g, ' ') : 'no pudo seguir'})`); }
       ((hechos[A.ll.verbo] ||= [])).push(A); delete abiertos[clave];
     }
     antes[q] = e;
@@ -198,7 +198,7 @@ const sinEp = [];
 for (const [v, d] of Object.entries(D.verbos)) {
   if (!d.se_ve) continue; const E = hechos[v] || [];
   if (!E.length) { sinEp.push(v); continue; }
-  const elegidos = [...E.filter(x => x.ok).slice(0, POR), ...E.filter(x => !x.ok).slice(0, 1)];
+  const D0 = E.filter(x => !x.sit), elegidos = [...D0.filter(x => x.ok).slice(0, POR), ...D0.filter(x => !x.ok).slice(0, 1), ...E.filter(x => x.sit)];   // (de los días, unos; de las situaciones, todos: para eso se armaron)
   L.push(`## ${v}`, '');
   for (const A of elegidos) {
     L.push(`**${nom(A.q)} · ${A.ll.verbo}(${A.ll.args.map(mostrar).join(', ')})**, día ${Math.floor(A.t0 / 1440) + 1}, ${hhmm(A.desde ?? A.t0)}–${hhmm(A.t1)} · ${A.ok ? 'se cumplió' : 'no se cumplió (se cortó o falló)'}${A.sit ? ` · (situación «${A.sit.id}»: ${A.sit.titulo})` : ''}`, '',

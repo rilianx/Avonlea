@@ -727,23 +727,41 @@ aside h3{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:upper
         if (s && !T.susp) { T.susp = true; cortarDesde(T, -1); T.accion = null; T.hasta = null; nota(`⏸ ${nombre(T.quien)} deja su día: otra cosa la ocupa`, 'momento'); }
         else if (!s && T.susp) { T.susp = false; T.pila = [marco(T.vida, {})]; T.despierta = t; T.accion = null; T.hasta = null; nota(`▷ ${nombre(T.quien)} vuelve a su día`, 'momento'); }
       }
+      // (y lo que pide la jugadora: tapa lo demás que hace esa persona —un encargo, a medias: lo que le faltaba del verbo en
+      // curso se guarda—; cuando termina, lo de antes vuelve a empezar desde el principio: va de nuevo adonde se hace. Los
+      // encargos de las historias, entre ellos, corren juntos: enganchar la calesa mientras va a buscar a Ana)
+      for (const T of tareas) {
+        if (T.vida || T.fin) continue;
+        T.ll0 ||= T.pila[0]?.ll; T.x0 ||= {};   // (una partida guardada de antes)
+        const tapada = tareas.some(U => !U.fin && U.jugadora && U.quien === T.quien && U.id > T.id);
+        if (tapada && !T.susp) { T.susp = true; cortarDesde(T, -1); T.accion = null; T.hasta = null; nota(`⏸ ${nombre(T.quien)} deja ${T.ll0.verbo.replace(/_/g, ' ')} para después`, 'momento'); }
+        else if (!tapada && T.susp) { T.susp = false; T.pila = [marco(T.ll0, T.x0)]; T.despierta = t; T.accion = null; T.hasta = null; nota(`▷ ${nombre(T.quien)} vuelve a ${T.ll0.verbo.replace(/_/g, ' ')}`, 'momento'); }
+      }
     }
     // (lo que está haciendo alguien: los verbos de su tarea, de afuera hacia adentro —dia_de_ana › ir_a_clases › quedarse—)
+    // (la tarea que lleva ahora: su orden —la última, si hay varias—; si no, su vida)
+    function tareaDe(q){ return tareas.findLast(U => !U.fin && U.jugadora && U.quien === q) || tareas.find(U => !U.fin && !U.vida && !U.susp && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp); }
     function haciendo(q){ return haciendoCon(q).map(ll => ll.verbo); }
     // (lo mismo, con sus argumentos: [{ verbo, args }], para contar lo que pasó —tools/mundo/relatos.js—)
     function haciendoCon(q){
-      const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);
+      const T = tareaDe(q);
       return T ? T.pila.filter(F => F.k === 'verbo').map(F => F.ll) : [];
     }
     // (lo mismo, y cuál vez es: si repite lo mismo seguido —cocinar, y otra vez cocinar—, son dos; no se guarda)
     const idMarco = new WeakMap(); let nMarco = 0;
     function haciendoVez(q){
-      const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);
+      const T = tareaDe(q);
       return T ? T.pila.filter(F => F.k === 'verbo').slice(T.vida ? 1 : 0).map(F => { if (!idMarco.has(F)) idMarco.set(F, ++nMarco); return { ll: F.ll, vez: idMarco.get(F) }; }) : [];   // (sin la vida misma: lo que eligió, y adentro)
     }
 
     // ---------------------------------------------------------------- las historias, los encargos y las escenas
-    function nuevaTarea(ll, extra){ tareas.push({ id: sigId++, pila: [marco(ll, extra.encargo ? { encargo: extra.encargo, ruta: '' } : {})], despierta: t, quien: ll.args[0], ...extra }); }
+    // (una orden nueva: un encargo, lo que pide la jugadora, la parte de la otra en algo de a dos. Guarda cómo empezó, para
+    // volver a empezarla si otra la tapa. Lo que pide la jugadora reemplaza lo que había pedido antes a esa persona)
+    function nuevaTarea(ll, extra){
+      const x0 = extra.encargo ? { encargo: extra.encargo, ruta: '' } : {};
+      if (extra.jugadora) for (const U of tareas) if (!U.fin && U.jugadora && U.quien === ll.args[0]) { cortarDesde(U, -1); U.fin = true; nota(`✗ ${nombre(U.quien)} deja ${U.ll0.verbo.replace(/_/g, ' ')}: le piden otra cosa`, 'momento'); }
+      tareas.push({ id: sigId++, pila: [marco(ll, x0)], despierta: t, quien: ll.args[0], ll0: ll, x0, ...extra });
+    }
     function empezarEncargo(h, etiqueta){
       const e = D.historias[h].encargo[etiqueta];
       set(['encargo', h, etiqueta], 'en_curso');
@@ -881,7 +899,7 @@ aside h3{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:upper
     // la maneja la jugadora, sí: ella decide)
     function callado(q){
       if (get(['controla', q])) return false;
-      const T = tareas.find(U => !U.fin && !U.vida && U.quien === q) || tareas.find(U => !U.fin && U.vida && U.quien === q && !U.susp);
+      const T = tareaDe(q);
       if (!T) return false; if (!T.vida) return true;
       return T.pila.some(F => F.k === 'primitivo' && F.fase === 1 && def(F.ll).callado);
     }
@@ -1037,10 +1055,10 @@ aside h3{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:upper
       // los recados que tiene alguien: de quién, qué, hasta qué hora
       recados: q => revisarRecados(q).map(r => ({ ...r })),
       // lo que la jugadora hace por su cuenta (cuando no hay escena ni pregunta)
-      irA(l){ nota(`(la jugadora: Ana va hasta ${nombre(l)})`); nuevaTarea({ verbo: 'ir_a', args: ['ana', l] }, {}); return avanzar(); },
+      irA(l){ nota(`(la jugadora: Ana va hasta ${nombre(l)})`); nuevaTarea({ verbo: 'ir_a', args: ['ana', l] }, { jugadora: true }); return avanzar(); },
       bajarse(){ nota('(la jugadora: Ana se baja de la calesa)'); instantaneo({ verbo: 'bajar', args: ['ana'] }); return avanzar(); },
       // cualquier verbo, de cualquiera (para probarlo: la consola del mundo mínimo, tools/mundo/consola.js)
-      hacer(verbo, args){ if (!D.verbos[verbo]) throw new Error('el lenguaje no tiene el verbo «' + verbo + '»'); nota(`(se pide: ${verbo}(${args.join(', ')}))`); nuevaTarea({ verbo, args }, {}); return avanzar(); },
+      hacer(verbo, args){ if (!D.verbos[verbo]) throw new Error('el lenguaje no tiene el verbo «' + verbo + '»'); nota(`(se pide: ${verbo}(${args.join(', ')}))`); nuevaTarea({ verbo, args }, { jugadora: true }); return avanzar(); },
       esperar(m){ t += m; return avanzar(); },
       // en el juego: lo que toca hasta la hora del juego (en minutos desde el comienzo del día 1), y no más
       alTiempo(m){ if (tope == null) t = m; tope = m; return avanzar(); },   // (la primera vez, la hora es la del juego)

@@ -232,6 +232,36 @@
         ]
       ],
       "horas": 0.5
+    },
+    {
+      "id": "otra_orden_patinando",
+      "titulo": "La jugadora le pide a Ana que patine y, a los diez minutos, que vuelva a la cocina: deja de patinar y va",
+      "verbos": [
+        "patinar"
+      ],
+      "quienes": [
+        "ana"
+      ],
+      "lugares": {
+        "ana": "estanque_barry"
+      },
+      "dia": 202,
+      "hora": 14.5,
+      "hace": [
+        [
+          "patinar",
+          "ana"
+        ]
+      ],
+      "corta": {
+        "a": "10m",
+        "hace": [
+          "ir_a",
+          "ana",
+          "cocina"
+        ]
+      },
+      "horas": 1
     }
   ]
 }

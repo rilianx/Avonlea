@@ -1,6 +1,6 @@
 # Los relatos: lo que debería verse, y lo que pasó
 
-> Generado por `node tools/mundo/relatos.js` (7 días de Tejas Verdes desde el 5, semilla 1; y 9 situaciones armadas —tools/mundo/situaciones.json—, para los verbos que pasan poco: diana_resfriada, el_reto, sabado_de_recados, a_la_escuela, tarde_de_invierno, la_venta, se_resfria_patinando, perdon_sin_marilla, vender_sin_la_vaca}). Para cada verbo con «se_ve», hasta 2 episodios
+> Generado por `node tools/mundo/relatos.js` (7 días de Tejas Verdes desde el 5, semilla 1; y 10 situaciones armadas —tools/mundo/situaciones.json—, para los verbos que pasan poco: diana_resfriada, el_reto, sabado_de_recados, a_la_escuela, tarde_de_invierno, la_venta, se_resfria_patinando, perdon_sin_marilla, vender_sin_la_vaca, otra_orden_patinando}). Para cada verbo con «se_ve», hasta 2 episodios
 > que se cumplieron y uno que no: lo que el verbo dice que debería verse, y lo que el mundo registró de verdad, minuto a minuto.
 
 ## seguir
@@ -474,7 +474,7 @@ Lo que pasó:
 - al empezar: Diana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3); lleva: libro de cuentos 1; Ana en el Sendero de los Abedules (camino a la escuela, junto a Tejas Verdes) (cuadrante 2,3)
 - 17:05:30 Diana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 17:05:30 Ana se ve (mientras): sentada · mira: Diana · nada en la mano (las manos, en el gesto) · gesto: merendar
-- 17:05:48 (se corta: no pudo seguir)
+- 17:05:48 (se corta: ahora Diana hace jugar con)
 
 ## guiar
 
@@ -534,6 +534,8 @@ Debería verse:
 
 Lo que pasó:
 - al empezar: Matthew en el corral de Tejas Verdes (cuadrante 2,0); ahí hay: tablas sueltas en la cerca 1; la Sra. Peter Blewett en el corral de Tejas Verdes (cuadrante 2,0)
+- 10:00 Matthew: vender
+- 10:00 Matthew se ve (al empezar): de pie · mira: Dolly (vaca) · en la mano: cuerda · sin gesto
 - 10:00 la Sra. Peter Blewett se ve: de pie · no mira nada en particular · las manos libres · sin gesto
 - 10:00:10 Matthew se ve (mientras): de pie · mira: la Sra. Peter Blewett · en la mano: cuerda · gesto: hablar
 - 10:01:55 Matthew se ve (al terminar): de pie · mira: la Sra. Peter Blewett · en la mano: cuerda · gesto: entregar
@@ -781,6 +783,40 @@ Lo que pasó:
 - 15:00 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
 - 15:00:10 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
 
+**Diana · guardar_cama(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 9, 16:00–17:00 · se cumplió · (situación «diana_resfriada»: Diana amaneció resfriada; Ana lo sabe y la va a ver en la tarde)
+
+Debería verse:
+- dónde: en La Cuesta del Huerto, la casa de los Barry, en la cama
+- alrededor: la pieza en penumbra; en el velador, una taza
+- dura: 1 h en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 10 s): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- mientras (el resto): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- el gesto «acomodarse»: acostada, se da vuelta de lado y se tapa hasta el cuello (una vez, 4 s)
+- el gesto «toser»: se lleva la mano a la boca y tose, encogida bajo la frazada (se repite, una vuelta cada 6 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 6, panes de mantequilla 3, libro de cuentos 1, «Ivanhoe» 1
+- 16:00 Diana: guardar cama, junto a cama
+- 16:00 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 16:00:10 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+
+**Diana · guardar_cama(Diana, La Cuesta del Huerto, la casa de los Barry)**, día 9, 17:00–18:00 · se cumplió · (situación «diana_resfriada»: Diana amaneció resfriada; Ana lo sabe y la va a ver en la tarde)
+
+Debería verse:
+- dónde: en La Cuesta del Huerto, la casa de los Barry, en la cama
+- alrededor: la pieza en penumbra; en el velador, una taza
+- dura: 1 h en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 10 s): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- mientras (el resto): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+- el gesto «acomodarse»: acostada, se da vuelta de lado y se tapa hasta el cuello (una vez, 4 s)
+- el gesto «toser»: se lleva la mano a la boca y tose, encogida bajo la frazada (se repite, una vuelta cada 6 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 6, panes de mantequilla 3, libro de cuentos 1, «Ivanhoe» 1
+- 17:00 Diana: guardar cama, junto a cama
+- 17:00 Diana se ve (al empezar): acostada · mira: cama · nada en la mano (las manos, en el gesto) · gesto: acomodarse
+- 17:00:10 Diana se ve (mientras): acostada · mira: ventana · nada en la mano (las manos, en el gesto) · gesto: toser
+
 ## cuidar
 
 **Ana · cuidar(Ana, Diana)**, día 9, 15:49:39–15:59:42 · se cumplió · (situación «diana_resfriada»: Diana amaneció resfriada; Ana lo sabe y la va a ver en la tarde)
@@ -849,10 +885,10 @@ Lo que pasó:
 
 Debería verse:
 - dónde: en La Cuesta del Huerto, la casa de los Barry, sentada a la mesa
-- alrededor: en la mesa, un plato, una taza y el pan
+- alrededor: en la mesa, un plato de avena, una taza y el pan
 - dura: 25 min en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
-- mientras (el resto): sentada · mira: mesa · en la mano: taza · gesto: comer
+- mientras (el resto): sentada · mira: mesa · en la mano: cuchara · gesto: comer
 - al terminar (los últimos 10 s): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - las cosas, justo al terminar: +1 platos sucios en La Cuesta del Huerto, la casa de los Barry
 - el gesto «sentarse»: corre la silla, se sienta y la acerca a la mesa (una vez, 3 s)
@@ -863,7 +899,7 @@ Lo que pasó:
 - al empezar: Diana en La Cuesta del Huerto; ahí hay: hogazas de pan 6, panes de mantequilla 3, libro de cuentos 1, «Ivanhoe» 1
 - 07:00 Diana: desayunar, junto a mesa
 - 07:00 Diana se ve (al empezar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
-- 07:00:10 Diana se ve (mientras): sentada · mira: mesa · en la mano: taza · gesto: comer
+- 07:00:10 Diana se ve (mientras): sentada · mira: mesa · en la mano: cuchara · gesto: comer
 - 07:24:50 Diana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - 07:25 hogazas de pan: en La Cuesta del Huerto, la casa de los Barry 6 → 5
 - 07:25 panes de mantequilla: en La Cuesta del Huerto, la casa de los Barry 3 → 2
@@ -874,10 +910,10 @@ Lo que pasó:
 
 Debería verse:
 - dónde: en la cocina de Tejas Verdes, sentada a la mesa
-- alrededor: en la mesa, un plato, una taza y el pan
+- alrededor: en la mesa, un plato de avena, una taza y el pan
 - dura: 25 min en total (si lo retoma, lo que le faltaba)
 - al empezar (los primeros 10 s): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
-- mientras (el resto): sentada · mira: mesa · en la mano: taza · gesto: comer
+- mientras (el resto): sentada · mira: mesa · en la mano: cuchara · gesto: comer
 - al terminar (los últimos 10 s): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - las cosas, justo al terminar: +1 platos sucios en la cocina de Tejas Verdes
 - el gesto «sentarse»: corre la silla, se sienta y la acerca a la mesa (una vez, 3 s)
@@ -894,7 +930,7 @@ Lo que pasó:
 - 07:01:19 Ana: desayunar, junto a mesa
 - 07:01:19 Ana se ve (al empezar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: sentarse
 - 07:01:24 💬 buenos_dias: Marilla le da los buenos días a Ana, a su manera.
-- 07:01:29 Ana se ve (mientras): sentada · mira: mesa · en la mano: taza · gesto: comer
+- 07:01:29 Ana se ve (mientras): sentada · mira: mesa · en la mano: cuchara · gesto: comer
 - 07:26:09 Ana se ve (al terminar): sentada · mira: mesa · nada en la mano (las manos, en el gesto) · gesto: apartar_el_plato
 - 07:26:19 hogazas de pan: en la cocina de Tejas Verdes 3 → 2
 - 07:26:19 panes de mantequilla: en la cocina de Tejas Verdes 2 → 1
@@ -1213,7 +1249,7 @@ Lo que pasó:
 - 17:06:52 Matthew: ordeñar, junto a vacas
 - 17:06:52 Matthew se ve (al empezar): de pie · mira: vacas · en la mano: dos baldes vacíos · gesto: descolgar
 - 17:07:12 Matthew se ve (mientras): agachada · mira: vacas · nada en la mano (las manos, en el gesto) · gesto: ordeñar
-- 17:10:06 (se corta: no pudo seguir)
+- 17:10:06 (se corta: ahora Matthew hace recibir)
 
 ## partir_lena
 
@@ -1553,6 +1589,25 @@ Lo que pasó:
 - 14:30:30 Ana se ve (mientras): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
 - 14:45 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
 - 14:45 (se corta: ahora Ana hace guardar cama › ir a)
+
+**Ana · patinar(Ana)**, día 202, 14:30–14:40 · no se cumplió (se cortó o falló) · (situación «otra_orden_patinando»: La jugadora le pide a Ana que patine y, a los diez minutos, que vuelva a la cocina: deja de patinar y va)
+
+Debería verse:
+- dónde: en el estanque helado, sobre el hielo
+- alrededor: el estanque blanco, la orilla nevada y los abetos
+- dura: 40 min en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 30 s): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
+- mientras (el resto): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
+- el gesto «atarse_los_patines»: sentada en un tronco de la orilla, se ata los patines a las botas, apretando las correas (una vez, 6 s)
+- el gesto «patinar»: se desliza sobre el hielo, un pie y después el otro, los brazos abiertos; a veces da una vuelta (se repite, una vuelta cada 6 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Ana en el lago
+- 14:30 Ana: patinar
+- 14:30 Ana se ve (al empezar): sentada · mira: patines · en la mano: patines · gesto: atarse_los_patines
+- 14:30:30 Ana se ve (mientras): de pie · mira: hielo · nada en la mano (las manos, en el gesto) · gesto: patinar
+- 14:40 Ana sale hacia la cocina de Tejas Verdes
+- 14:40 (se corta: ahora Ana hace ir a)
 
 ## andar_en_trineo
 
