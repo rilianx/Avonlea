@@ -83,6 +83,19 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
     en pausa, siguiendo a quien chocó; en el juego: la posición, el gesto y su momento). ⬇ JSON lo descarga; ⏸ pausa el
     registro; 🗑 lo borra.
   - El primer informe de la escena entera, recorrida a ×60, está en `trazas/colisiones_escena.json`.
+  - **Cuánto cede cada parte** (`CEDE`): además de lo que cede la cosa (el colchón, la piel de la vaca), el cuerpo cede
+    según la parte: el busto 1,5, el trasero 1,3, el muslo 0,8, la espalda 0,6, el pelo 0,4, las mangas 0,3–0,4. Contra
+    una cosa se suma a lo de la cosa; entre dos personas, lo de las dos partes (y una holgura de 0,5, o 4 si se tocan a
+    propósito). La cabeza en la cama cede 2,5 más: la almohada.
+  - **Los arreglos de la primera lista** (de 38 choques, suma 100,6, el peor 10 → 24, suma 32,6, el peor 4):
+    - los caminos ya no atraviesan el mueble que se usa al salir o al llegar (Matthew salía de ordeñar cruzando la
+      vaca): todos los muebles cuentan; si el inicio o el final caen pegados a uno, primero sale derecho al borde de su
+      huella agrandada y desde ahí rodea (`caminoEntre`, `librar`). El radio del camino deja lugar a los brazos (+2,5);
+    - de la cama y de la silla de la mesa no se sale caminando a través: es un salto de 0,3 s al lado (sin
+      interpolar); y una cama que no se usa empuja del todo hacia afuera (las rodillas quedaban adentro);
+    - en un lugar sin mueble (el potrero), el sitio repartido no cae dentro de una vaca;
+    - entre personas, además de los pies, se separan la cabeza y el pecho (con lo que se inclinan).
+  - Quedan roces chicos: brazos en la alacena al pasar, la mano en la mesa al comer, Ana soñando junto a la cama.
 - **el sombrero que choca** (`Colisiones.sombrero`, `pose.sombrero`): si el ala o la copa se meten en algo (la panza de
   la vaca al ordeñar, la mesa), el sombrero se ladea hacia el otro lado, como empujado: se prueban giros sobre la cabeza
   y se queda el menor que lo saca. Se acerca a ese giro de a poco, y vuelve cuando deja de chocar.

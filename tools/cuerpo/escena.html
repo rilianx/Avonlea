@@ -170,10 +170,27 @@ function manosAfuera(av, pose, P, muebles){
    lugar, otro A*, fino: una grilla de 4 de lado alrededor del tramo; una celda está ocupada si cae en la huella de un
    mueble, agrandada por el radio de una persona (salvo los muebles que usa al salir o al llegar: la mantequera, la cama).
    Después se estira el camino: de cada punto, derecho al más lejano que se ve sin chocar. */
-function caminoEntre(ar, a, b, sin = []){
-  const obs = MUEBLES.filter(m => m.huella && m.area === ar && !sin.includes(m)), R = RADIO + 1;
+function librar(ar, p){ const obs = MUEBLES.filter(m => m.huella && m.area === ar), R = RADIO + 2.5;
+  for (let k = 0; k < 3; k++) { let q = p; for (const m of obs) { const [u, v] = enMueble(m, q[0], q[1]), [A, B] = m.huella.h;
+    if (Math.abs(u) < A + R && Math.abs(v) < B + R) q = (A + R - Math.abs(u)) < (B + R - Math.abs(v)) ? delMueble(m, Math.sign(u || 1) * (A + R + .5), v) : delMueble(m, u, Math.sign(v || 1) * (B + R + .5)); }
+    if (q === p) break; p = q; } return p; }
+function caminoEntre(ar, a0, b0, sin = []){
+  // (todos los muebles cuentan, también el que usa: si el inicio o el final caen pegados a uno —la cama, la vaca—, primero
+  // sale derecho hasta el borde de su huella agrandada, y desde ahí rodea. R deja lugar a los brazos y a lo que lleva)
+  const obs = MUEBLES.filter(m => m.huella && m.area === ar), R = RADIO + 2.5;
   const libre = (x, y) => obs.every(m => { const [u, v] = enMueble(m, x, y); return Math.abs(u) >= m.huella.h[0] + R || Math.abs(v) >= m.huella.h[1] + R; });
-  const cerca = (x, y) => Math.hypot(x - a[0], y - a[1]) < 6 || Math.hypot(x - b[0], y - b[1]) < 6;
+  let cama = false;
+  const salir = p => { for (let k = 0; k < 3; k++) { let q = p; for (const m of obs) { const [u, v] = enMueble(m, q[0], q[1]), [A, B] = m.huella.h;
+      if (Math.abs(u) < A + R && Math.abs(v) < B + R) { if ((m.cosa === 'cama' && Math.abs(u) < A && Math.abs(v) < B) || (m.cosa === 'mesa' && Math.abs(u) < A + RADIO && Math.abs(v) < B + RADIO)) cama = true; q = (A + R - Math.abs(u)) < (B + R - Math.abs(v)) ? delMueble(m, Math.sign(u || 1) * (A + R + .5), v) : delMueble(m, u, Math.sign(v || 1) * (B + R + .5)); } }
+      if (q === p) break; p = q; } return p; };
+  // (de la cama no se sale caminando a través de ella: se levanta ya al lado —el primer tramo, casi sin tiempo—, y se acuesta igual;
+  // lo mismo la silla de la mesa: no anda de pie con las caderas bajo la tabla)
+  const a = salir(a0), sale = cama; cama = false; const b = salir(b0), entra = cama;
+  const pre = Math.hypot(a[0] - a0[0], a[1] - a0[1]) > .3 ? [a] : [], post = Math.hypot(b[0] - b0[0], b[1] - b0[1]) > .3 ? [b0] : [];
+  return Object.assign([...pre, ...caminoLibre(obs, libre, a, b), ...post], { sale: sale && pre.length, entra: entra && post.length });
+}
+function caminoLibre(obs, libre, a, b){
+  const cerca = (x, y) => Math.hypot(x - a[0], y - a[1]) < 3 || Math.hypot(x - b[0], y - b[1]) < 3;
   const ve = (p, q) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5); for (let k = 1; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n; if (!cerca(x, y) && !libre(x, y)) return false; } return true; };
   if (!obs.length || ve(a, b)) return [b];
   const C = 4, M = 70, x0 = Math.min(a[0], b[0]) - M, y0 = Math.min(a[1], b[1]) - M, nx = Math.ceil((Math.max(a[0], b[0]) + M - x0) / C), ny = Math.ceil((Math.max(a[1], b[1]) + M - y0) / C);
@@ -204,14 +221,16 @@ const reparto = (q, l) => { const i = QS.indexOf(q); return [(i - 1) * 9, (i % 2
 for (const q of QS) {
   const recs = ES.pasos.filter(p => p.q === q && !p.dice), wp = [];
   let ant = null;
-  const poner = (s, p, a) => { const u = wp[wp.length - 1]; if (u && u.s > s) s = u.s; wp.push({ s, p, a }); };
+  const poner = (s, p, a, salto) => { const u = wp[wp.length - 1]; if (u && u.s > s) s = u.s; wp.push({ s, p, a, salto }); };
   // (ir de a hasta b dentro de un lugar, rodeando los muebles: desde el tiempo s, al paso de VJ; o repartido en [s, s1])
   const ir = (s, a, b, ar, sin, s1) => { const cam = caminoEntre(ar, a, b, sin), L = [a, ...cam].reduce((t, p, i, A) => i ? t + Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) : 0, 0);
-    let t = s, ant = a; for (const p of cam) { const d = Math.hypot(p[0] - ant[0], p[1] - ant[1]); t += s1 != null ? (s1 - s) * d / (L || 1) : d / VJ; poner(t, p, ar); ant = p; } };
+    let t = s, ant = a; cam.forEach((p, i) => { const d = Math.hypot(p[0] - ant[0], p[1] - ant[1]), salto = (i === 0 && cam.sale) || (i === cam.length - 1 && cam.entra);
+      t += salto ? .3 : s1 != null ? (s1 - s) * d / (L || 1) : d / VJ; poner(t, p, ar, salto); ant = p; }); };
   const usa = e => e && !e.va ? mueble(e.lugar, e.junto_a || JUNTO[e.que]) : null;
   for (const e of recs) {
     const gesto = gestoDe(e), si = !e.va && e.que ? sitio(q, e, gesto) : null;
-    const dest = si ? si.p : (() => { const cc = centro(e.lugar); return cc ? sum(cc, reparto(q, e.lugar)) : null; })();
+    // (en un lugar sin mueble —el potrero—: el centro, repartido, pero no dentro de una vaca)
+    const dest = si ? si.p : (() => { const cc = centro(e.lugar); return cc ? librar(area(e.lugar), sum(cc, reparto(q, e.lugar))) : null; })();
     if (!dest) { ant = e; poner(e.s, null, null); continue; }   // (lejos: no se ve)
     const aD = area(e.lugar);
     if (!ant || !wp.length || !wp[wp.length - 1].p) { poner(e.s, dest, aD); ant = e; continue; }
@@ -234,6 +253,7 @@ function dondeEn(P, s){   // (dónde está a esa hora del juego, y en qué área
   const w = P.wp; if (!w.length || s < w[0].s) return w[0] ? { p: w[0].p, a: w[0].a } : null;
   for (let i = 0; i < w.length - 1; i++) if (s < w[i + 1].s) { const A0 = w[i], B = w[i + 1];
     if (!A0.p || !B.p || A0.a !== B.a) return A0.p ? { p: A0.p, a: A0.a } : null;
+    if (B.salto) return { p: B.p, a: B.a };   // (se levanta de la cama, o se sienta: ya está al lado, sin pasar por dentro)
     const f = (s - A0.s) / (B.s - A0.s || 1); return { p: [A0.p[0] + (B.p[0] - A0.p[0]) * f, A0.p[1] + (B.p[1] - A0.p[1]) * f], a: A0.a }; }
   const u = w[w.length - 1]; return u.p ? { p: u.p, a: u.a } : null;
 }
@@ -396,12 +416,17 @@ function persona(P, dt){
   // (no atravesar: ni los muebles —salvo el que usa—, ni a las otras personas; se desliza por el borde)
   { const usa = e && !e.va ? mueble(e.lugar, e.junto_a || JUNTO[e.que]) : null, R = RADIO * (P.av.escala || 1);
     let q = [nx, ny];
-    for (const m of MUEBLES) if (m !== usa && m.huella && m.area === d.a) q = afuera(m, q, R);
+    // (una cama que no usa: no se queda de pie pegada al colchón —las rodillas adentro—; sale del todo, al lado)
+    for (const m of MUEBLES) if (m !== usa && m.huella && m.area === d.a) q = afuera(m, q, m.cosa === 'cama' ? R + 5.5 : R);
     for (const O of Object.values(PER)) if (O !== P && O.visible && O.x != null && O.area === d.a) {
       // (entre personas: la ropa cede un poco; si se tocan a propósito —dar, recibir, abrazar al perdonar—, bastante más)
       const toca = ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(e)) || ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(estadoEn(O, S)));
       const dx = q[0] - O.x, dy = q[1] - O.y, l = Math.hypot(dx, dy), min = R + RADIO * (O.av.escala || 1) - (toca ? 5 : 1.5);
-      if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [1, 0], k = (min - l) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; } }
+      if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [1, 0], k = (min - l) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; }
+      // (y arriba: la cabeza y el pecho —con lo que se inclinan, del cuadro anterior— tampoco se meten en los del otro; el busto y la ropa ceden algo)
+      if (P.r && O.r && !toca) for (const [pa, ra] of [[P.r.cabeza, P.r.m.cabeza], [P.r.pecho, P.r.m.hombros * .8]]) for (const [pb, rb] of [[O.r.cabeza, O.r.m.cabeza], [O.r.pecho, O.r.m.hombros * .8]]) {
+        if (Math.abs(pa[2] - pb[2]) > ra + rb) continue; const ex = pa[0] - P.x + q[0] - pb[0], ey = pa[1] - P.y + q[1] - pb[1], d2 = Math.hypot(ex, ey), mn = Math.sqrt(Math.max(0, (ra + rb) ** 2 - (pa[2] - pb[2]) ** 2)) - 1;
+        if (d2 < mn) { const u = d2 > .01 ? [ex / d2, ey / d2] : [1, 0], k = (mn - d2) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; } } }
     if (!salto) { nx = q[0]; ny = q[1]; } }
   P.x = nx; P.y = ny; P.area = d.a;
   const av = P.av, vw = E.velocidad(av, 'caminar');

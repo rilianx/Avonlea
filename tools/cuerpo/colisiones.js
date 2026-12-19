@@ -23,8 +23,12 @@ const FORMAS = {
   pesebre: () => [caja(13, 3.6, 0, 9)],
   vaca: () => VACA.map(([c, r]) => ({ tipo: 'eli', c, r })),
 };
-// (cuánto se deja hundir cada cosa, y cada parte: la mano se apoya; la cabeza contra la vaca, la mejilla)
-const BLANDO = { cama: 2.5, vaca: 1.2, mesa: .4, '*': .3 }, EXTRA = { mano: .8, 'cabeza|vaca': 2.5 }, HOLGURA = .5;
+// (cuánto se deja hundir cada cosa, y cada parte: la mano se apoya; la cabeza contra la vaca, la mejilla; en la cama, la almohada)
+const BLANDO = { cama: 2.5, vaca: 1.2, mesa: .4, '*': .3 }, EXTRA = { mano: .8, 'cabeza|vaca': 2.5, 'cabeza|cama': 2.5 }, HOLGURA = .5;
+// (y lo que cede cada parte del cuerpo —la carne y la ropa—: el busto y el trasero bastante, el muslo algo, el pelo y las
+// mangas poco. Contra una cosa se suma a lo que cede la cosa; entre dos personas, lo de las dos partes)
+const CEDE = { pecho: 1.5, trasero: 1.3, muslo: .8, espalda: .6, brazo: .4, antebrazo: .3, codo: .2, rodilla: .2, cabeza: .4, pierna: .3, mano: 0 };
+const cede = q => CEDE[q.replace(/\d+$/, '')] ?? .2;
 const sum = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 // las partes de un cuerpo armado (r: lo que devuelve Esqueleto.armar o Dibujo.dibujar), subidas dz (en la cama)
 function partes(r, dz = 0){
@@ -53,15 +57,15 @@ function revisar(personas, cosas, opc = {}){
   for (const P of personas) { if (!P.r) continue; const pz = partes(P.r, P.dz || 0), cad = P.r.cadera;
     for (const ob of cosas) { if (!FORMAS[ob.cosa] || Math.hypot(ob.en[0] - cad[0], ob.en[1] - cad[1]) > 90) continue;
       let peor = null;
-      for (const [p, rr, q] of pz) { const t = (BLANDO[ob.cosa] ?? BLANDO['*']) + HOLGURA + (EXTRA[q] || 0) + (EXTRA[q + '|' + ob.cosa] || 0), h = hondura(ob, p, rr) - t;
+      for (const [p, rr, q] of pz) { const t = (BLANDO[ob.cosa] ?? BLANDO['*']) + HOLGURA + cede(q) + (EXTRA[q] || 0) + (EXTRA[q + '|' + ob.cosa] || 0), h = hondura(ob, p, rr) - t;
         if (h > 0 && (!peor || h > peor.hondo)) peor = { quien: P.id, parte: q, con: ob.id || ob.cosa, hondo: +h.toFixed(2) }; }
       if (peor) hits.push(peor); }
   }
   for (let i = 0; i < personas.length; i++) for (let j = i + 1; j < personas.length; j++) { const A = personas[i], B = personas[j]; if (!A.r || !B.r) continue;
     if (Math.hypot(A.r.cadera[0] - B.r.cadera[0], A.r.cadera[1] - B.r.cadera[1]) > 40) continue;
-    const tol = opc.toca?.has(A.id) || opc.toca?.has(B.id) ? 5 : 1.5, pa = partes(A.r, A.dz || 0).filter(x => /cabeza|pecho|trasero|espalda/.test(x[2])), pb = partes(B.r, B.dz || 0).filter(x => /cabeza|pecho|trasero|espalda/.test(x[2]));
+    const tol = opc.toca?.has(A.id) || opc.toca?.has(B.id) ? 4 : .5, pa = partes(A.r, A.dz || 0).filter(x => /cabeza|pecho|trasero|espalda/.test(x[2])), pb = partes(B.r, B.dz || 0).filter(x => /cabeza|pecho|trasero|espalda/.test(x[2]));
     let peor = null;
-    for (const [p, r1, q1] of pa) for (const [s, r2, q2] of pb) { const h = r1 + r2 - Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]) - tol;
+    for (const [p, r1, q1] of pa) for (const [s, r2, q2] of pb) { const h = r1 + r2 - Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]) - tol - cede(q1) - cede(q2);
       if (h > 0 && (!peor || h > peor.hondo)) peor = { quien: A.id, parte: q1, con: B.id + ' (' + q2 + ')', hondo: +h.toFixed(2) }; }
     if (peor) hits.push(peor);
   }
@@ -140,5 +144,5 @@ function panel(barra, reg, alIr, nombre = 'colisiones'){
   b.onclick = () => { const ab = pn.style.display === 'none'; pn.style.display = ab ? 'block' : 'none'; if (ab) armar(); contar(); };
   contar(); return { contar, armar };
 }
-return { FORMAS, partes, hondura, revisar, delGesto, sombrero, rot, Registro, panel };
+return { FORMAS, BLANDO, CEDE, partes, hondura, revisar, delGesto, sombrero, rot, Registro, panel };
 });
