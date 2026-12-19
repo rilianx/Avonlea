@@ -125,6 +125,77 @@ function sitio(q, e, gesto){
   cacheSitio.set(k, res); return res;
 }
 
+// ---------------------------------------------------------------- lo que no se atraviesa
+/* Cada mueble sólido tiene una huella en el suelo —un rectángulo en su propio eje (centro c, medias medidas h)— y una
+   altura sólida [z0, z1] (la mesa: sólo la tabla; la vaca: el cuerpo, sobre las patas). Las personas son círculos de
+   RADIO: no entran en las huellas ni se pisan entre ellas. Las manos no entran en lo sólido. */
+const RADIO = 6;
+const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], z: [(m.alto || 25) - 1.6, m.alto || 25] }),
+  estufa: m => ({ c: [0, 0], h: [5, 8], z: [0, m.alto || 21] }), fregadero: m => ({ c: [0, 0], h: [12, 5.5], z: [0, m.alto || 24] }),
+  caja: m => ({ c: [0, 0], h: [m.a / 2, m.b / 2], z: [0, m.alto] }), mantequera: m => ({ c: [0, 0], h: [4.5, 4.5], z: [0, m.alto || 17] }),
+  cama: m => ({ c: [0, 0], h: [12, (m.largo || 50) / 2], z: [0, m.alto || 14] }), pesebre: m => ({ c: [0, 0], h: [13, 3.6], z: [0, 9] }),
+  vaca: m => ({ c: [7, 0], h: [36, 10], z: [22, 44] }) };
+// (cuánto se deja hundir —al tocar, al apoyarse—: el colchón cede, la piel de la vaca un poco, la madera casi nada)
+const BLANDO = { cama: 2.5, vaca: 1.2, mesa: .4, '*': .3 };
+for (const m of MUEBLES) { m.area = m.lugar === 'afuera' ? 'afuera' : area(m.lugar); if (m.cosa && HUELLA[m.cosa]) m.huella = { ...HUELLA[m.cosa](m), blando: BLANDO[m.cosa] ?? BLANDO['*'] }; }
+const enMueble = (m, x, y) => { const g = (m.giro || 0) * Math.PI / 180, dx = x - m.en[0], dy = y - m.en[1];
+  return [dx * Math.cos(g) + dy * Math.sin(g) - m.huella.c[0], -dx * Math.sin(g) + dy * Math.cos(g) - m.huella.c[1]]; };
+const delMueble = (m, u, v) => { const g = (m.giro || 0) * Math.PI / 180, a = u + m.huella.c[0], b = v + m.huella.c[1];
+  return [m.en[0] + a * Math.cos(g) - b * Math.sin(g), m.en[1] + a * Math.sin(g) + b * Math.cos(g)]; };
+function afuera(m, [x, y], R){   // (si el círculo entra en la huella —más que lo que cede: la falda roza la mesa—, sale por el lado más cercano)
+  const [u, v] = enMueble(m, x, y), [A, B] = m.huella.h; R -= m.huella.blando + .5;
+  if (Math.abs(u) >= A + R || Math.abs(v) >= B + R) return [x, y];
+  const pu = A + R - Math.abs(u), pv = B + R - Math.abs(v);
+  return pu < pv ? delMueble(m, Math.sign(u || 1) * (A + R), v) : delMueble(m, u, Math.sign(v || 1) * (B + R));
+}
+function manosAfuera(av, pose, P, muebles){
+  let r1 = E.armar(av, pose, { rumbo: P.rumbo, x: P.x, y: P.y }), r0 = null;
+  for (const l of [0, 1]) { const h = r1.mano[l];
+    for (const m of muebles) { const [u, v] = enMueble(m, h[0], h[1]), [A, B] = m.huella.h, [z0, z1] = m.huella.z;
+      // (tocar o apoyarse está bien: la mano puede hundirse hasta «blando»; más adentro, vuelve hasta ahí)
+      const bl = m.huella.blando;
+      if (Math.abs(u) > A - bl || Math.abs(v) > B - bl || h[2] < z0 - .8 || h[2] > z1 - bl) continue;
+      // (el punto, apoyado encima —hundido lo que cede—; pasado al marco en que los gestos piden las manos —el cuerpo sin girar, en el origen—)
+      const w = [h[0], h[1], z1 - bl * .5 + .9], ex = ap(r1.R0, [1, 0, 0]), ey = ap(r1.R0, [0, 1, 0]), ez = ap(r1.R0, [0, 0, 1]), dd = [w[0] - r1.cadera[0], w[1] - r1.cadera[1], w[2] - r1.cadera[2]];
+      const loc = [dd[0] * ex[0] + dd[1] * ex[1] + dd[2] * ex[2], dd[0] * ey[0] + dd[1] * ey[1] + dd[2] * ey[2], dd[0] * ez[0] + dd[1] * ez[1] + dd[2] * ez[2]];
+      r0 = r0 || E.armar(av, pose); const obj = sum(r0.cadera, ap(r0.R0, loc));
+      const fija = { ...pose, brazos: pose.brazos.map(b => b.slice()) }, al = E.alcanzar(av, fija, l, obj).pose;
+      pose = { ...pose, brazos: pose.brazos.map((b, i) => i === l ? al.brazos[l].slice() : b) };
+      r1 = E.armar(av, pose, { rumbo: P.rumbo, x: P.x, y: P.y }); r0 = null; break; } }
+  return pose;
+}
+// ---------------------------------------------------------------- el camino dentro de un lugar: rodeando los muebles
+/* El motor busca el camino entre lugares (A* sobre cuadrantes, piezas y puertas); no sabe de muebles. Aquí, dentro de un
+   lugar, otro A*, fino: una grilla de 4 de lado alrededor del tramo; una celda está ocupada si cae en la huella de un
+   mueble, agrandada por el radio de una persona (salvo los muebles que usa al salir o al llegar: la mantequera, la cama).
+   Después se estira el camino: de cada punto, derecho al más lejano que se ve sin chocar. */
+function caminoEntre(ar, a, b, sin = []){
+  const obs = MUEBLES.filter(m => m.huella && m.area === ar && !sin.includes(m)), R = RADIO + 1;
+  const libre = (x, y) => obs.every(m => { const [u, v] = enMueble(m, x, y); return Math.abs(u) >= m.huella.h[0] + R || Math.abs(v) >= m.huella.h[1] + R; });
+  const cerca = (x, y) => Math.hypot(x - a[0], y - a[1]) < 6 || Math.hypot(x - b[0], y - b[1]) < 6;
+  const ve = (p, q) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5); for (let k = 1; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n; if (!cerca(x, y) && !libre(x, y)) return false; } return true; };
+  if (!obs.length || ve(a, b)) return [b];
+  const C = 4, M = 70, x0 = Math.min(a[0], b[0]) - M, y0 = Math.min(a[1], b[1]) - M, nx = Math.ceil((Math.max(a[0], b[0]) + M - x0) / C), ny = Math.ceil((Math.max(a[1], b[1]) + M - y0) / C);
+  const pt = k => [x0 + (k % nx + .5) * C, y0 + (Math.floor(k / nx) + .5) * C], celda_ = ([x, y]) => Math.max(0, Math.min(ny - 1, Math.floor((y - y0) / C))) * nx + Math.max(0, Math.min(nx - 1, Math.floor((x - x0) / C)));
+  const ocupada = new Uint8Array(nx * ny); for (let k = 0; k < nx * ny; k++) { const [x, y] = pt(k); ocupada[k] = !cerca(x, y) && !libre(x, y) ? 1 : 0; }
+  const ia = celda_(a), ib = celda_(b), g = new Float32Array(nx * ny).fill(Infinity), prev = new Int32Array(nx * ny).fill(-1), cerrado = new Uint8Array(nx * ny);
+  const h = k => { const [x, y] = pt(k), [X, Y] = pt(ib), dx = Math.abs(x - X), dy = Math.abs(y - Y); return Math.max(dx, dy) + .414 * Math.min(dx, dy); };
+  const abiertos = [[h(ia), ia]]; g[ia] = 0;
+  while (abiertos.length) {
+    let j = 0; for (let i = 1; i < abiertos.length; i++) if (abiertos[i][0] < abiertos[j][0]) j = i;
+    const k = abiertos.splice(j, 1)[0][1]; if (cerrado[k]) continue; cerrado[k] = 1; if (k === ib) break;
+    const cx = k % nx, cy = Math.floor(k / nx);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = cx + dx, Y = cy + dy; if (X < 0 || Y < 0 || X >= nx || Y >= ny) continue;
+      const v = Y * nx + X; if (ocupada[v] || cerrado[v] || (dx && dy && (ocupada[cy * nx + X] || ocupada[Y * nx + cx]))) continue;   // (no cortar esquinas)
+      const n = g[k] + (dx && dy ? 1.414 : 1) * C; if (n < g[v]) { g[v] = n; prev[v] = k; abiertos.push([n + h(v), v]); } }
+  }
+  if (!cerrado[ib]) return [b];   // (no hay por dónde: derecho, y que el empuje haga lo que pueda)
+  const celdas = []; for (let k = ib; k !== -1 && k !== ia; k = prev[k]) celdas.unshift(pt(k));
+  const pts = [...celdas.slice(0, -1), b], out = []; let p = a, i = 0;
+  while (i < pts.length) { let j = pts.length - 1; while (j > i && !ve(p, pts[j])) j--; out.push(pts[j]); p = pts[j]; i = j + 1; }
+  return out;
+}
+
 // ---------------------------------------------------------------- cada persona: por dónde va, a qué hora
 const QS = Object.keys(ES.quienes), PER = {};
 const VJ = 2.8;   // (lo que camina en un segundo de juego: un cuadrante en unos 30 s)
@@ -133,6 +204,10 @@ for (const q of QS) {
   const recs = ES.pasos.filter(p => p.q === q && !p.dice), wp = [];
   let ant = null;
   const poner = (s, p, a) => { const u = wp[wp.length - 1]; if (u && u.s > s) s = u.s; wp.push({ s, p, a }); };
+  // (ir de a hasta b dentro de un lugar, rodeando los muebles: desde el tiempo s, al paso de VJ; o repartido en [s, s1])
+  const ir = (s, a, b, ar, sin, s1) => { const cam = caminoEntre(ar, a, b, sin), L = [a, ...cam].reduce((t, p, i, A) => i ? t + Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) : 0, 0);
+    let t = s, ant = a; for (const p of cam) { const d = Math.hypot(p[0] - ant[0], p[1] - ant[1]); t += s1 != null ? (s1 - s) * d / (L || 1) : d / VJ; poner(t, p, ar); ant = p; } };
+  const usa = e => e && !e.va ? mueble(e.lugar, e.junto_a || JUNTO[e.que]) : null;
   for (const e of recs) {
     const gesto = gestoDe(e), si = !e.va && e.que ? sitio(q, e, gesto) : null;
     const dest = si ? si.p : (() => { const cc = centro(e.lugar); return cc ? sum(cc, reparto(q, e.lugar)) : null; })();
@@ -142,10 +217,13 @@ for (const q of QS) {
     const u = wp[wp.length - 1];
     if (ant.lugar !== e.lugar) {   // (pasó a otro lugar: por la puerta, o de un salto si es otro piso o afuera)
       const pu = puerta(ant.lugar, e.lugar) || salida(ant.lugar, e.lugar);
-      if (pu && pu[0] && pu[1]) { poner(e.s, pu[0], u.a); poner(e.s + .05, pu[1], aD); const z = wp[wp.length - 1].p; poner(e.s + .05 + Math.hypot(dest[0] - z[0], dest[1] - z[1]) / VJ, dest, aD); }
+      if (pu && pu[0] && pu[1]) { if (u.a === area(ant.lugar)) { const cam = caminoEntre(u.a, u.p, pu[0], [usa(ant)]), L = [u.p, ...cam].reduce((t, p, i, A) => i ? t + Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) : 0, 0), s0 = Math.max(u.s, e.s - L / VJ);
+          poner(s0, u.p, u.a); ir(s0, u.p, pu[0], u.a, [usa(ant)], e.s); }   // (espera en su sitio, y sale a tiempo para llegar a la puerta)
+        else poner(e.s, pu[0], u.a);
+        poner(e.s + .05, pu[1], aD); ir(e.s + .05, pu[1], dest, aD, [usa(e)]); }
       else poner(e.s, dest, aD);
     } else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) {
-      poner(e.s, u.p, u.a); poner(e.s + Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) / VJ, dest, aD);
+      poner(e.s, u.p, u.a); ir(e.s, u.p, dest, aD, [usa(ant), usa(e)]);
     }
     ant = e;
   }
@@ -317,7 +395,9 @@ function persona(P, dt){
     let q = [nx, ny];
     for (const m of MUEBLES) if (m !== usa && m.huella && m.area === d.a) q = afuera(m, q, R);
     for (const O of Object.values(PER)) if (O !== P && O.visible && O.x != null && O.area === d.a) {
-      const dx = q[0] - O.x, dy = q[1] - O.y, l = Math.hypot(dx, dy), min = R + RADIO * (O.av.escala || 1);
+      // (entre personas: la ropa cede un poco; si se tocan a propósito —dar, recibir, abrazar al perdonar—, bastante más)
+      const toca = ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(e)) || ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(estadoEn(O, S)));
+      const dx = q[0] - O.x, dy = q[1] - O.y, l = Math.hypot(dx, dy), min = R + RADIO * (O.av.escala || 1) - (toca ? 5 : 1.5);
       if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [1, 0], k = (min - l) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; } }
     if (!salto) { nx = q[0]; ny = q[1]; } }
   P.x = nx; P.y = ny; P.area = d.a;
@@ -397,41 +477,6 @@ function variar(G, dt){
   if (ciclo !== G.ciclo) { const nuevo = G.ciclo >= 0; G.ciclo = ciclo; G.v = 1 + VA.vel * (2 * G.r() - 1);
     if (nuevo && G.r() < VA.pausa) { G.pausa = G.pausa0 = VA.dura[0] + (VA.dura[1] - VA.dura[0]) * G.r(); G.t = ciclo * C.cuadros.length / C.fps;
       G.mira = VA.mira && G.r() < .6 ? (G.r() < .5 ? -1 : 1) * VA.mira * (.5 + .5 * G.r()) : 0; } }
-}
-// ---------------------------------------------------------------- lo que no se atraviesa
-/* Cada mueble sólido tiene una huella en el suelo —un rectángulo en su propio eje (centro c, medias medidas h)— y una
-   altura sólida [z0, z1] (la mesa: sólo la tabla; la vaca: el cuerpo, sobre las patas). Las personas son círculos de
-   RADIO: no entran en las huellas ni se pisan entre ellas. Las manos no entran en lo sólido. */
-const RADIO = 6;
-const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], z: [(m.alto || 25) - 1.6, m.alto || 25] }),
-  estufa: m => ({ c: [0, 0], h: [5, 8], z: [0, m.alto || 21] }), fregadero: m => ({ c: [0, 0], h: [12, 5.5], z: [0, m.alto || 24] }),
-  caja: m => ({ c: [0, 0], h: [m.a / 2, m.b / 2], z: [0, m.alto] }), mantequera: m => ({ c: [0, 0], h: [4.5, 4.5], z: [0, m.alto || 17] }),
-  cama: m => ({ c: [0, 0], h: [12, (m.largo || 50) / 2], z: [0, m.alto || 14] }), pesebre: m => ({ c: [0, 0], h: [13, 3.6], z: [0, 9] }),
-  vaca: m => ({ c: [7, 0], h: [36, 10], z: [22, 44] }) };
-for (const m of MUEBLES) { m.area = m.lugar === 'afuera' ? 'afuera' : area(m.lugar); if (m.cosa && HUELLA[m.cosa]) m.huella = HUELLA[m.cosa](m); }
-const enMueble = (m, x, y) => { const g = (m.giro || 0) * Math.PI / 180, dx = x - m.en[0], dy = y - m.en[1];
-  return [dx * Math.cos(g) + dy * Math.sin(g) - m.huella.c[0], -dx * Math.sin(g) + dy * Math.cos(g) - m.huella.c[1]]; };
-const delMueble = (m, u, v) => { const g = (m.giro || 0) * Math.PI / 180, a = u + m.huella.c[0], b = v + m.huella.c[1];
-  return [m.en[0] + a * Math.cos(g) - b * Math.sin(g), m.en[1] + a * Math.sin(g) + b * Math.cos(g)]; };
-function afuera(m, [x, y], R){   // (si el círculo entra en la huella, sale por el lado más cercano)
-  const [u, v] = enMueble(m, x, y), [A, B] = m.huella.h;
-  if (Math.abs(u) >= A + R || Math.abs(v) >= B + R) return [x, y];
-  const pu = A + R - Math.abs(u), pv = B + R - Math.abs(v);
-  return pu < pv ? delMueble(m, Math.sign(u || 1) * (A + R), v) : delMueble(m, u, Math.sign(v || 1) * (B + R));
-}
-function manosAfuera(av, pose, P, muebles){
-  let r1 = E.armar(av, pose, { rumbo: P.rumbo, x: P.x, y: P.y }), r0 = null;
-  for (const l of [0, 1]) { const h = r1.mano[l];
-    for (const m of muebles) { const [u, v] = enMueble(m, h[0], h[1]), [A, B] = m.huella.h, [z0, z1] = m.huella.z;
-      if (Math.abs(u) > A + .8 || Math.abs(v) > B + .8 || h[2] < z0 - .8 || h[2] > z1 + .8) continue;
-      // (el punto, apoyado encima; pasado al marco en que los gestos piden las manos —el cuerpo sin girar, en el origen—)
-      const w = [h[0], h[1], z1 + 1.2], ex = ap(r1.R0, [1, 0, 0]), ey = ap(r1.R0, [0, 1, 0]), ez = ap(r1.R0, [0, 0, 1]), dd = [w[0] - r1.cadera[0], w[1] - r1.cadera[1], w[2] - r1.cadera[2]];
-      const loc = [dd[0] * ex[0] + dd[1] * ex[1] + dd[2] * ex[2], dd[0] * ey[0] + dd[1] * ey[1] + dd[2] * ey[2], dd[0] * ez[0] + dd[1] * ez[1] + dd[2] * ez[2]];
-      r0 = r0 || E.armar(av, pose); const obj = sum(r0.cadera, ap(r0.R0, loc));
-      const fija = { ...pose, brazos: pose.brazos.map(b => b.slice()) }, al = E.alcanzar(av, fija, l, obj).pose;
-      pose = { ...pose, brazos: pose.brazos.map((b, i) => i === l ? al.brazos[l].slice() : b) };
-      r1 = E.armar(av, pose, { rumbo: P.rumbo, x: P.x, y: P.y }); r0 = null; break; } }
-  return pose;
 }
 const suaveA = (a, b, k) => { const d = ((b - a) % 360 + 540) % 360 - 180; return (a + d * k + 360) % 360; };
 

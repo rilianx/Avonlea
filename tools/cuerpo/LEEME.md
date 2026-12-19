@@ -46,6 +46,15 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   - entre ellas no se pisan;
   - una mano que queda dentro de algo sólido sube y se apoya encima (se recalcula el brazo);
   - en jugar.html, quien se mueve no atraviesa a la otra persona.
+  - **los caminos rodean los muebles** (`caminoEntre`). El A* del motor va entre lugares (cuadrantes, piezas, puertas)
+    y no sabe de muebles. Dentro de cada lugar, la escena busca otro camino con su propio A*: una grilla de 4 alrededor
+    del tramo, con las huellas agrandadas por el radio de una persona. Quedan fuera los muebles que usa al salir y al
+    llegar. Después estira el camino: de cada punto va derecho al más lejano que se ve. Antes de cruzar una puerta,
+    espera en su sitio y sale a tiempo para llegar a su hora.
+  - **umbral de deformación** (`BLANDO`): tocar o apoyarse está permitido. Una mano puede hundirse en lo que toca
+    hasta: el colchón 2,5, la vaca 1,2, la mesa 0,4, lo demás 0,3. Más adentro, vuelve hasta ahí. Las personas se
+    pueden rozar (la ropa cede 1,5); si se tocan a propósito (dar, recibir, perdonar), bastante más. Contra un mueble,
+    la falda puede rozarlo lo que cede ese mueble.
 - buscar una acción (jugar.html): 🔍, al comienzo de la barra de abajo, abre un campo. Lo que se escribe deja sólo los
   botones que lo contienen, sin importar tildes ni mayúsculas; también busca por el nombre del gesto en el motor
   y por sinónimos (`SINONIMOS` en jugar.html: «café» → beber, «pan» → amasar, «fuego» → avivar…). Compara desde el

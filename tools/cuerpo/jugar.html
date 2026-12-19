@@ -286,7 +286,7 @@ function paso(dt){
   const r = yo.rumbo * Math.PI / 180;
   yo.x += Math.sin(r) * yo.v * dt; yo.y += Math.cos(r) * yo.v * dt;
   if (otra.on && yo.modo !== 'trans') {   // (no atravesar a la otra: si se acerca demasiado, se desliza alrededor)
-    const dx = yo.x - otra.x, dy = yo.y - otra.y, l = Math.hypot(dx, dy), min = 6 * ((yo.av.escala || 1) + (otra.av.escala || 1));
+    const dx = yo.x - otra.x, dy = yo.y - otra.y, l = Math.hypot(dx, dy), min = 6 * ((yo.av.escala || 1) + (otra.av.escala || 1)) - 1.5;   // (la ropa cede un poco: se pueden rozar)
     if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [0, -1]; yo.x = otra.x + u[0] * min; yo.y = otra.y + u[1] * min; } }
   const largoCiclo = E.velocidad(av, 'caminar') * E.MARCHA.caminar.T * (1 - yo.corre) + E.velocidad(av, 'correr') * E.MARCHA.correr.T * yo.corre;
   yo.fase = (yo.fase + yo.v * dt / largoCiclo) % 1;
