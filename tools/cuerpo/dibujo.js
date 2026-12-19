@@ -587,6 +587,8 @@ function piezas(ob){
       .concat(Array.from({ length: TABLA[0] * TABLA[1] }, (_, k) => { const q = baldosa(ob, k); return [[q[4], q[5], al], 'tabla' + k]; })); }
   if (ob.cosa === 'vaca') return [[17, 6, 8], [17, -6, 8], [-18, 6, 8], [-18, -6, 8]].map((q, k) => [q, 'pata' + k])
     .concat(TRAMOS.slice(1).map((a1, k) => [[Math.max(-30, Math.min(28, (TRAMOS[k] + a1) / 2)), 0, 30], 'cuerpo' + k]), [[[33, 0, 33], 'cabeza'], [[-29, 0, 28], 'cola']]);
+  if (ob.cosa === 'caballo') return [[14, 5, 9], [14, -5, 9], [-17, 5, 9], [-17, -5, 9]].map((q, k) => [q, 'pata' + k])
+    .concat(TRAMOS.slice(1).map((a1, k) => [[Math.max(-26, Math.min(22, (TRAMOS[k] + a1) / 2)), 0, 40], 'cuerpo' + k]), [[[30, 0, 58], 'cabeza'], [[-28, 0, 34], 'cola'], [[0, 0, -25], 'sombra']]);
   if (ob.cosa === 'carrito') return [[[0, -13, 13], 'rueda0'], [[0, 13, 13], 'rueda1'], [[-1, -10, 17], 'lado0'], [[-1, 10, 17], 'lado1'], [[30, -11.5, 22], 'vara0'], [[30, 11.5, 22], 'vara1'],
     [[-1, 0, -25], 'piso'], [[-12, 0, 17], 'atras'], [[10, 0, 17], 'frente'], [[-7.5, 0, 26], 'caja']];
   return null;
@@ -915,13 +917,18 @@ function caballo(c, L0, P, s, t, V, ob = {}){
     linea(c, [-1, -.5, 0, .5, 1].map(u => L(5, u * 8.8, 48.5 - u * u * 18)).map(P), cuero, 2.6, 13);
     blob(c, envoltura(elip(5, 0, 49, 3.5, 4.5, 1.2, 8).map(P)), '#3a2416', false);
     for (const b of [-1, 1]) if (lado(b)) linea(c, [L(19, b * 7.6, 41), L(5, b * 8.8, 38), L(-14, b * 8.8, 37)].map(P), cuero, 1.6, b + 15); };
-  const delante = H(L(1, 0, 0)) > H(L(0, 0, 0));
-  blob(c, envoltura(elip(1, 2, 0, 28, 10, 0, 16, L0).map(P)), 'rgba(60,45,35,.16)', false);   // (su sombra en el suelo)
+  const delante = H(L(1, 0, 0)) > H(L(0, 0, 0)), sombraSuelo = () => blob(c, envoltura(elip(1, 2, 0, 28, 10, 0, 16, L0).map(P)), 'rgba(60,45,35,.16)', false);   // (su sombra en el suelo)
+  const lomo = () => { c.save(); traza(c, cuerpo); c.closePath(); c.clip(); blob(c, envoltura(elip(-2, 0, 46, 18, 7, 3, 10).map(P)), claro, false); c.restore(); };   // (el lomo, al sol)
+  // (en piezas —para que quien pasa cerca quede tapado sólo por lo que de verdad está delante—: sólo la que piden)
+  if (ob.parte) { const pt = ob.parte;
+    if (pt.startsWith('pata')) pata(patas[+pt.slice(4)], +pt.slice(4))(); else if (pt === 'cabeza') cabeza(); else if (pt === 'cola') cola(); else if (pt === 'sombra') sombraSuelo();
+    else { const k = +pt.slice(6) || 0, c0 = c; recortar(c0, L0, P, TRAMOS[k] - .6 / s, TRAMOS[k + 1] + .6 / s, -18, 18, 8, 75);
+      enCapa(c0, ob.capa, 'caballo', caja(L0, P, -40, 40, -16, 16, 8, 62), g2 => { c = g2; blob(c, cuerpo, pelo); lomo(); arnes(); c = c0; }); c0.restore(); }
+    return; }
+  sombraSuelo();
   if (!delante) cabeza(); else cola();
   patas.map((q, k) => [q, k]).filter(([q]) => !lado(q[1])).forEach(([q, k]) => pata(q, k)());
-  blob(c, cuerpo, pelo);
-  c.save(); traza(c, cuerpo); c.closePath(); c.clip(); blob(c, envoltura(elip(-2, 0, 46, 18, 7, 3, 10).map(P)), claro, false); c.restore();   // (el lomo, al sol)
-  arnes();
+  blob(c, cuerpo, pelo); lomo(); arnes();
   patas.map((q, k) => [q, k]).filter(([q]) => lado(q[1])).forEach(([q, k]) => pata(q, k)());
   if (delante) cabeza(); else cola();
 }

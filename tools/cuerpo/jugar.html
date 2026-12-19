@@ -611,6 +611,9 @@ function paso(dt){
   yo.x += Math.sin(r) * yo.v * dt; yo.y += Math.cos(r) * yo.v * dt;
   if (yo.modo === 'libre' || yo.modo === 'clip')   // (no atravesar las cosas —salvo la que va a usar o usa—: se desliza por su borde)
     for (const m of COSAS) if (m.huella && m !== yo.ir?.m && m !== yo.usa?.m) [yo.x, yo.y] = fuera(m, [yo.x, yo.y], RADIO);
+  if ((yo.modo === 'libre' || yo.modo === 'clip') && yo.r && yo.rEn) {   // (y el cuerpo entero —la cabeza, los brazos—, no sólo los pies: si algo se mete en lo sólido, se corre)
+    const sol = COSAS.filter(m => Colisiones.FORMAS[m.cosa] && !m.dyn.oculto && m !== yo.ir?.m && m !== yo.usa?.m).map(m => ({ ...m, ...m.dyn }));
+    const [ex, ey] = Colisiones.empuje(yo.r, sol, yo.lift || 0, { dx: yo.x - yo.rEn[0], dy: yo.y - yo.rEn[1] }); yo.x += ex; yo.y += ey; }
   if (otra.on && yo.modo !== 'trans') {   // (no atravesar a la otra: si se acerca demasiado, se desliza alrededor)
     const dx = yo.x - otra.x, dy = yo.y - otra.y, l = Math.hypot(dx, dy), min = 6 * ((yo.av.escala || 1) + (otra.av.escala || 1)) - 1.5;   // (la ropa cede un poco: se pueden rozar)
     if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [0, -1]; yo.x = otra.x + u[0] * min; yo.y = otra.y + u[1] * min; } }
@@ -724,7 +727,7 @@ function dibujar(){
   const lift = yo.lift ? (E.pantalla([0, 0, yo.lift])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;   // (arriba del carrito: más alto)
   const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy + lift, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj, sinRopa, cara, sombras: sombras && !yo.lift, partes: cosas });
   if (yo.modo === 'carro' && CA.arriba?.fase === 'sentada' && CA.estado === 'enganchado') riendas(cosas, cuerpo, s, sx, sy + lift, sx, sy);
-  yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]]; yo.r = cuerpo;
+  yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]]; yo.r = cuerpo; yo.rEn = [yo.x, yo.y];
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
   if (REG.encendido) verificar([...solidos, ...deGesto(yo.r, yo.dibujo.pose)]);
   if (dedo) {   // (el joystick: donde empezó el dedo y hasta dónde llega)

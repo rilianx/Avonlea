@@ -428,6 +428,10 @@ function persona(P, dt){
       if (P.r && O.r && !toca) for (const [pa, ra] of [[P.r.cabeza, P.r.m.cabeza], [P.r.pecho, P.r.m.hombros * .8]]) for (const [pb, rb] of [[O.r.cabeza, O.r.m.cabeza], [O.r.pecho, O.r.m.hombros * .8]]) {
         if (Math.abs(pa[2] - pb[2]) > ra + rb) continue; const ex = pa[0] - P.x + q[0] - pb[0], ey = pa[1] - P.y + q[1] - pb[1], d2 = Math.hypot(ex, ey), mn = Math.sqrt(Math.max(0, (ra + rb) ** 2 - (pa[2] - pb[2]) ** 2)) - 1;
         if (d2 < mn) { const u = d2 > .01 ? [ex / d2, ey / d2] : [1, 0], k = (mn - d2) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; } } }
+    // (quien camina: el cuerpo entero —la cabeza, los brazos, el balde— tampoco se mete en lo sólido, ni en lo que va a
+    // usar —todavía camina—; se corre)
+    if (P.r && P.rEn && P.mueve > .3) { const sol = MUEBLES.filter(m => m.area === d.a && m.cosa && Colisiones.FORMAS[m.cosa]).map(m => ({ ...m, ...m.dyn }));
+      const [ex, ey] = Colisiones.empuje(P.r, sol, P.cama || 0, { dx: q[0] - P.rEn[0], dy: q[1] - P.rEn[1] }); q = [q[0] + ex, q[1] + ey]; }
     if (!salto) { nx = q[0]; ny = q[1]; } }
   P.x = nx; P.y = ny; P.area = d.a;
   const av = P.av, vw = E.velocidad(av, 'caminar');
@@ -561,7 +565,7 @@ function dibujar(){
   for (const P of Object.values(PER)) if (P.visible && P.pose) {
     if (P.r) { P.som = sombreroSuave(P.som, CO.sombrero(P.r, [...solidos, ...deGesto(P)], P.cama || 0)); if (P.som) P.pose.sombrero = P.som; }   // (con lo del cuadro anterior: el sombrero se ladea de a poco)
     const lift = P.cama ? (E.pantalla([0, 0, P.cama])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
-    P.r = D.dibujar(g, P.av, P.pose, { x: sx, y: sy + lift, s, rumbo: P.rumbo, mundo: [P.x, P.y], t: reloj + QS.indexOf(P.q) * 1.3, sombras: true, partes: cosas }); P.lift = lift;   // (la sombra, ya; sus piezas, a la lista)
+    P.rEn = [P.x, P.y]; P.r = D.dibujar(g, P.av, P.pose, { x: sx, y: sy + lift, s, rumbo: P.rumbo, mundo: [P.x, P.y], t: reloj + QS.indexOf(P.q) * 1.3, sombras: true, partes: cosas }); P.lift = lift;   // (la sombra, ya; sus piezas, a la lista)
   }
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
   if (REG.encendido) verificar(solidos, deGesto);

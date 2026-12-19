@@ -12,6 +12,12 @@
 (function (raiz, fabrica) { const C = fabrica(); if (typeof module === 'object' && module.exports) module.exports = C; else raiz.Colisiones = C; })(this, function () {
 // (el cuerpo de la vaca —el barril, la panza, el anca, el pecho—: el mismo de sitioOrdeñe en gestos.js)
 const VACA = [[[0, 0, 33], [24, 11, 10.5]], [[3, 0, 26], [14, 10.5, 6.5]], [[-19, 0, 34.5], [9.5, 9.5, 10]], [[16, 0, 35], [10, 9.5, 10.5]]];
+// (lo demás de la vaca —el cuello, la cabeza, las patas—: no se puede pasar a través)
+const VACA_RESTO = [[[26, 0, 36], [6, 5, 6]], [[38, 0, 34], [6, 4.5, 4.5]], [[17, 6, 15], [2.5, 2.5, 15]], [[17, -6, 15], [2.5, 2.5, 15]], [[-18, 6, 17], [3.5, 3, 17]], [[-18, -6, 17], [3.5, 3, 17]]];
+// (el caballo —caballo() en dibujo.js—: el barril, el pecho, el anca, el cuello, la cabeza y las cuatro patas)
+const CABALLO = [[[-1, 0, 39], [21, 8.6, 9]], [[15, 0, 41], [8.5, 8, 9.5]], [[-17, 0, 42], [9, 8.6, 9.5]], [[22, 0, 52], [6.5, 5, 8.5]], [[31, 0, 59], [6.5, 3.6, 5]],
+  [[14, 5, 18], [2.6, 2.6, 18]], [[14, -5, 18], [2.6, 2.6, 18]], [[-17, 5, 20], [3.6, 3.2, 20]], [[-17, -5, 20], [3.6, 3.2, 20]]];
+const cajaEn = (c, h) => ({ tipo: 'caja', c, h });
 const caja = (ha, hb, z0, z1) => ({ tipo: 'caja', c: [0, 0, (z0 + z1) / 2], h: [ha, hb, (z1 - z0) / 2] });
 const FORMAS = {
   mesa: o => [caja(o.ma || 24, o.mb || 12, (o.alto || 25) - 1.6, o.alto || 25)],
@@ -21,7 +27,9 @@ const FORMAS = {
   mantequera: o => [caja(4.5, 4.5, 0, o.alto || 17)],
   cama: o => [caja(12, (o.largo || 50) / 2, 0, o.alto || 14)],
   pesebre: () => [caja(13, 3.6, 0, 9)],
-  vaca: () => VACA.map(([c, r]) => ({ tipo: 'eli', c, r })),
+  vaca: () => [...VACA, ...VACA_RESTO].map(([c, r]) => ({ tipo: 'eli', c, r })),
+  caballo: () => CABALLO.map(([c, r]) => ({ tipo: 'eli', c, r })),
+  carrito: () => [cajaEn([-1, 0, 17.5], [11, 10, 3.5]), cajaEn([-4, 0, 29], [4.5, 10, 5]), cajaEn([0, 13, 13], [13, .8, 13]), cajaEn([0, -13, 13], [13, .8, 13])],
 };
 // (cuánto se deja hundir cada cosa, y cada parte: la mano se apoya; la cabeza contra la vaca, la mejilla; en la cama, la almohada)
 const BLANDO = { cama: 2.5, vaca: 1.2, mesa: .4, '*': .3 }, EXTRA = { mano: .8, 'cabeza|vaca': 2.5, 'cabeza|cama': 2.5 }, HOLGURA = .5;
@@ -76,6 +84,24 @@ function delGesto(r, ob){
   const R = r.R0, ap = v => [R[0] * v[0] + R[1] * v[1] + R[2] * v[2], R[3] * v[0] + R[4] * v[1] + R[5] * v[2], R[6] * v[0] + R[7] * v[1] + R[8] * v[2]];   // (R0: la matriz de 3 × 3, por filas, como en esqueleto.js)
   const g = (ob.giro || 0) * Math.PI / 180, en = sum([r.cadera[0], r.cadera[1], 0], ap(ob.en)), ax = ap([Math.cos(g), Math.sin(g), 0]);
   return { ...ob, en, giro: Math.atan2(ax[1], ax[0]) * 180 / Math.PI };
+}
+// ---- el empuje: si alguna parte del cuerpo se mete en algo sólido —más de lo que ceden la cosa y esa parte—, cuánto
+// correr a la persona en el suelo para que salga. Vale para todo lo que tenga forma (la mesa, la vaca con su cabeza y
+// sus patas, el caballo, el carrito), sin reglas por cosa ni por acción: lo que se mete de arriba (la mano apoyada en
+// la mesa) no empuja de lado. r: el cuerpo como se dibujó; opc.dx, dy: lo que se movió desde entonces
+function empuje(r, cosas, dz = 0, opc = {}){
+  const off = [opc.dx || 0, opc.dy || 0, 0], pz = partes(r, dz).map(([p, rr, q]) => [sum(p, off), rr, q]), cad = sum(r.cadera, off);
+  const cerca = cosas.filter(ob => FORMAS[ob.cosa] && Math.hypot(ob.en[0] - cad[0], ob.en[1] - cad[1]) < 90);
+  let tot = [0, 0];
+  for (let it = 0; it < 4; it++) { let mx = null;
+    for (const ob of cerca) { const b = BLANDO[ob.cosa] ?? BLANDO['*'];
+      for (const [p0, rr, q] of pz) { const p = [p0[0] + tot[0], p0[1] + tot[1], p0[2]], t = b + cede(q) + (EXTRA[q] || 0) + (EXTRA[q + '|' + ob.cosa] || 0), h = hondura(ob, p, rr) - t;
+        if (h <= 0) continue;
+        const e = .25, gx = hondura(ob, [p[0] + e, p[1], p[2]], rr) - hondura(ob, [p[0] - e, p[1], p[2]], rr), gy = hondura(ob, [p[0], p[1] + e, p[2]], rr) - hondura(ob, [p[0], p[1] - e, p[2]], rr), l = Math.hypot(gx, gy);
+        if (l < 1e-4) continue;
+        if (!mx || h > mx.h) mx = { h, d: [-gx / l, -gy / l] }; } }
+    if (!mx) break; tot = [tot[0] + mx.d[0] * (mx.h + .1), tot[1] + mx.d[1] * (mx.h + .1)]; }
+  const l = Math.hypot(...tot), max = opc.max ?? 8; return l > max ? tot.map(v => v * max / l) : tot;
 }
 // ---- el sombrero que choca: si el ala o la copa se meten en algo (la panza de la vaca al ordeñar, la mesa), se ladea
 // hacia el otro lado, como empujado. Se prueban giros alrededor de ejes horizontales —de a 8°, hasta 48°— y se queda
@@ -144,5 +170,5 @@ function panel(barra, reg, alIr, nombre = 'colisiones'){
   b.onclick = () => { const ab = pn.style.display === 'none'; pn.style.display = ab ? 'block' : 'none'; if (ab) armar(); contar(); };
   contar(); return { contar, armar };
 }
-return { FORMAS, BLANDO, CEDE, partes, hondura, revisar, delGesto, sombrero, rot, Registro, panel };
+return { FORMAS, BLANDO, CEDE, partes, hondura, revisar, empuje, delGesto, sombrero, rot, Registro, panel };
 });

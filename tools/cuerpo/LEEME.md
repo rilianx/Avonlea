@@ -120,6 +120,17 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
     - en un lugar sin mueble (el potrero), el sitio repartido no cae dentro de una vaca;
     - entre personas, además de los pies, se separan la cabeza y el pecho (con lo que se inclinan).
   - Quedan roces chicos: brazos en la alacena al pasar, la mano en la mesa al comer, Ana soñando junto a la cama.
+  - **El empuje general** (`Colisiones.empuje`): además de la huella de los pies, en cada cuadro se mira el cuerpo
+    entero como se dibujó (cabeza, pecho, brazos, manos, piernas): si una parte se mete en algo sólido más de lo que
+    ceden la cosa y esa parte, la persona se corre en el suelo hacia afuera (la dirección: por dónde sale antes de esa
+    forma). Sirve para todo lo que tenga forma, sin reglas por cosa ni por acción; lo que se mete de arriba (la mano
+    apoyada en la mesa) no empuja de lado. En el juego, al andar o en una acción; en la escena, a quien camina
+    (también contra lo que va a usar: todavía camina). Con esto, el recorrido de la escena: 24 choques, suma 26,9.
+  - **Más formas sólidas**: la vaca entera (el cuello, la cabeza y las patas, no sólo el cuerpo), el caballo (barril,
+    pecho, anca, cuello, cabeza, patas) y el carrito (la caja, el banco, las ruedas).
+  - **El caballo en piezas** (como la vaca): cada pata, cuatro tramos del cuerpo (pintados una vez en su capa y
+    recortados), la cabeza con el cuello, la cola y la sombra; quien pasa cerca queda tapado sólo por lo que de verdad
+    está delante.
 - **el sombrero que choca** (`Colisiones.sombrero`, `pose.sombrero`): si el ala o la copa se meten en algo (la panza de
   la vaca al ordeñar, la mesa), el sombrero se ladea hacia el otro lado, como empujado: se prueban giros sobre la cabeza
   y se queda el menor que lo saca. Se acerca a ese giro de a poco, y vuelve cuando deja de chocar.
