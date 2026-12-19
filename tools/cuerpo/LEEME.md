@@ -69,6 +69,23 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
     hasta: el colchón 2,5, la vaca 1,2, la mesa 0,4, lo demás 0,3. Más adentro, vuelve hasta ahí. Las personas se
     pueden rozar (la ropa cede 1,5); si se tocan a propósito (dar, recibir, perdonar), bastante más. Contra un mueble,
     la falda puede rozarlo lo que cede ese mueble.
+- **el verificador de colisiones** (`colisiones.js`, en escena.html y jugar.html): en cada cuadro revisa si alguna parte
+  de un cuerpo se mete en algo sólido o en otra persona más de lo que se permite.
+  - Los cuerpos son esferas (cabeza, pecho, trasero, espalda, manos, codos, rodillas) y tramos de esferas (brazos,
+    antebrazos, muslos, piernas). Las cosas son cajas (mesa, estufa, fregadero, alacena, mantequera, cama, pesebre) y
+    elipsoides (el cuerpo de la vaca), en su marco (`FORMAS`), también las que trae un gesto (la vaca de quien ordeña).
+  - Lo permitido: lo que cede cada cosa (`BLANDO`), más 0,5; la mano, 0,8 más (se apoya); la cabeza contra la vaca, 2,5
+    (la mejilla). Entre personas, 1,5 (la ropa), o 5 si se tocan a propósito (dar, recibir, perdonar).
+  - Cada choque se anota con el estado completo que lo provocó: quién, la parte, con qué, qué hacía, cuánto se mete, la
+    hora, la posición, el gesto y en qué momento de él, la pose entera y la cámara. Se guarda uno por clase (quién,
+    parte, con qué, haciendo qué), el más hondo, y cuántas veces pasó. Queda en el navegador (localStorage).
+  - ⚠ arriba dice cuántos hay. Abre la lista, de más hondo a menos: «ir» vuelve a ese momento (en la escena: esa hora,
+    en pausa, siguiendo a quien chocó; en el juego: la posición, el gesto y su momento). ⬇ JSON lo descarga; ⏸ pausa el
+    registro; 🗑 lo borra.
+  - El primer informe de la escena entera, recorrida a ×60, está en `trazas/colisiones_escena.json`.
+- **el sombrero que choca** (`Colisiones.sombrero`, `pose.sombrero`): si el ala o la copa se meten en algo (la panza de
+  la vaca al ordeñar, la mesa), el sombrero se ladea hacia el otro lado, como empujado: se prueban giros sobre la cabeza
+  y se queda el menor que lo saca. Se acerca a ese giro de a poco, y vuelve cuando deja de chocar.
 - buscar una acción (jugar.html): 🔍, al comienzo de la barra de abajo, abre un campo. Lo que se escribe deja sólo los
   botones que lo contienen, sin importar tildes ni mayúsculas; también busca por el nombre del gesto en el motor
   y por sinónimos (`SINONIMOS` en jugar.html: «café» → beber, «pan» → amasar, «fuego» → avivar…). Compara desde el

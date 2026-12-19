@@ -368,13 +368,18 @@ function dibujar(c, av, pose, o = {}){
   if (L.bow) { const b = esf(-40, 58, 1.04); meter(H(hc) + .4, () => { if (ve(-40, 58) < -.3) return; const q = P(b); ell(c, q[0] - 1.6 * K, q[1], 2.4 * K, 1.7 * K, L.bow, true); ell(c, q[0] + 1.6 * K, q[1], 2.4 * K, 1.7 * K, L.bow, true); }); }
   // ---- el sombrero
   if (L.hat && !pose.almohada) meter(H(hc) + rad, () => {
+    // (pose.sombrero { eje, ang }: si choca con algo, se ladea —gira sobre la cabeza—; ver Colisiones.sombrero)
+    let Hu = ap(r.Rh, [0, 0, 1]), Rh = r.Rh;
+    if (pose.sombrero?.ang > .5) { const [x, y, z] = pose.sombrero.eje, a = pose.sombrero.ang * RAD, cs = Math.cos(a), sn = Math.sin(a), t1 = 1 - cs;
+      const M = [t1 * x * x + cs, t1 * x * y - sn * z, t1 * x * z + sn * y, t1 * x * y + sn * z, t1 * y * y + cs, t1 * y * z - sn * x, t1 * x * z - sn * y, t1 * y * z + sn * x, t1 * z * z + cs];
+      Rh = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => M[i * 3] * r.Rh[j] + M[i * 3 + 1] * r.Rh[3 + j] + M[i * 3 + 2] * r.Rh[6 + j])); Hu = ap(Rh, [0, 0, 1]); }
     if (L.hat === 'oscuro') {
-      blob(c, anillo(sum(hc, por(Hu, rad * .92)), r.Rh, rad * 1.08, rad * 1.08, 18).map(P), '#2f2b30');
-      blob(c, envoltura([...anillo(sum(hc, por(Hu, rad * .94)), r.Rh, rad * .68, rad * .68), ...anillo(sum(hc, por(Hu, rad * 1.5)), r.Rh, rad * .6, rad * .6)].map(P)), '#3a353c');
+      blob(c, anillo(sum(hc, por(Hu, rad * .92)), Rh, rad * 1.08, rad * 1.08, 18).map(P), '#2f2b30');
+      blob(c, envoltura([...anillo(sum(hc, por(Hu, rad * .94)), Rh, rad * .68, rad * .68), ...anillo(sum(hc, por(Hu, rad * 1.5)), Rh, rad * .6, rad * .6)].map(P)), '#3a353c');
     } else {
-      blob(c, anillo(sum(hc, por(Hu, rad * .9)), r.Rh, rad * 1.2, rad * 1.2, 20).map(P), '#ecd08a');
-      blob(c, envoltura([...anillo(sum(hc, por(Hu, rad * .92)), r.Rh, rad * .66, rad * .66), ...anillo(sum(hc, por(Hu, rad * 1.28)), r.Rh, rad * .54, rad * .54)].map(P)), '#ecd08a');
-      const cinta = anillo(sum(hc, por(Hu, rad * 1)), r.Rh, rad * .65, rad * .65, 20).filter(p => punto(res(p, hc), V) > 0).map(P);
+      blob(c, anillo(sum(hc, por(Hu, rad * .9)), Rh, rad * 1.2, rad * 1.2, 20).map(P), '#ecd08a');
+      blob(c, envoltura([...anillo(sum(hc, por(Hu, rad * .92)), Rh, rad * .66, rad * .66), ...anillo(sum(hc, por(Hu, rad * 1.28)), Rh, rad * .54, rad * .54)].map(P)), '#ecd08a');
+      const cinta = anillo(sum(hc, por(Hu, rad * 1)), Rh, rad * .65, rad * .65, 20).filter(p => punto(res(p, hc), V) > 0).map(P);
       if (cinta.length > 1) linea(c, cinta, '#d9433b', 1.8, 9);
     }
   });

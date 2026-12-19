@@ -24,6 +24,7 @@
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
 <script src="gestos.js"></script>
+<script src="colisiones.js"></script>
 <script>const ESCENAS = [];</script>
 <script src="escenas/manana.js"></script>
 <script>
@@ -248,9 +249,11 @@ document.getElementById('bVel').onclick = e => { vel = VEL[(VEL.indexOf(vel) + 1
 const rT = document.getElementById('tiempo'); rT.oninput = () => { S = rT.value / 1000 * FIN; S0 = S; for (const P of Object.values(PER)) { P.x = null; P.g = null; } globos.length = 0; };
 // (quién manda la cámara: el director; o él mismo, pero siempre con una persona; o nadie —libre: se gira a mano—)
 let sigue = 'director', foco = QS[0];
+const REG = Colisiones.Registro('avonlea-colisiones-escena'); let PANEL = null;   // (el verificador de colisiones: más abajo)
 const BOT = {}, elegir = k => { sigue = k; for (const x of Object.values(BOT)) x.classList.remove('si'); BOT[k]?.classList.add('si'); if (k !== 'libre') TOMA = null; };
 { const ar = document.getElementById('arriba');
   for (const k of ['director', ...QS, 'libre']) { const b = document.createElement('button'); b.textContent = k === 'director' ? '🎬 director' : k === 'libre' ? '✋ libre' : ES.quienes[k]; b.onclick = () => elegir(k); ar.appendChild(b); BOT[k] = b; }
+  PANEL = Colisiones.panel(ar, REG, h => irA(h), 'colisiones_escena');
   BOT.director.classList.add('si'); }
 const globos = [];
 const hhmm = s => { const m = T0 + s / 60; return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0'); };
@@ -483,6 +486,25 @@ const suaveA = (a, b, k) => { const d = ((b - a) % 360 + 540) % 360 - 180; retur
 // ---------------------------------------------------------------- dibujar
 // (las flores que Ana le regaló a Marilla quedan en la mesa, en un florero, desde que las pone)
 const florero = ES.pasos.find(p => p.que === 'poner' && p.junto_a === 'mesa' && p.cuadro?.cual === 'termina' && /flor/.test(JSON.stringify(p)));
+// ---------------------------------------------------------------- el verificador de colisiones (colisiones.js)
+// (en cada cuadro: ¿alguna parte de alguien dentro de un mueble, de la vaca o de otra persona? Se anota con el estado
+// que lo provocó; ⚠ arriba muestra cuántos, y desde la lista se vuelve a ese momento, en pausa)
+function sombreroSuave(prev, quiere){   // (de un cuadro al otro, el giro del sombrero se acerca al que quiere —como un vector: eje × ángulo—)
+  const v = prev ? prev.eje.map(x => x * prev.ang) : [0, 0, 0], w = quiere ? quiere.eje.map(x => x * quiere.ang) : [0, 0, 0], n = v.map((x, i) => x + (w[i] - x) * .25), a = Math.hypot(...n);
+  return a < .3 ? null : { eje: n.map(x => x / a), ang: a };
+}
+function estadoDe(P){ return { S: +S.toFixed(2), hora: document.getElementById('reloj').textContent, quien: P.q, x: +P.x.toFixed(2), y: +P.y.toFixed(2), rumbo: +P.rumbo.toFixed(1),
+  gesto: P.g?.nombre || null, gt: P.g ? +P.g.t.toFixed(2) : null, cama: P.cama || 0, pose: JSON.parse(JSON.stringify(P.pose)), camara: { alto: E.camara.alto, giro: E.camara.giro } }; }
+function verificar(solidos, deGesto){
+  const vis = Object.values(PER).filter(P => P.visible && P.r), todas = [...solidos, ...vis.flatMap(deGesto)];
+  const toca = new Set(vis.filter(P => /entregar|recibir|perdon/.test(P.g?.nombre || '')).map(P => P.q));
+  let n = 0; for (const h of Colisiones.revisar(vis.map(P => ({ id: P.q, r: P.r, dz: P.cama || 0 })), todas, { toca })) n += REG.anotar([h], () => estadoDe(PER[h.quien]), PER[h.quien].g?.nombre || 'sin gesto');
+  if (n) PANEL?.contar();
+}
+function irA(h){   // (volver al momento de una colisión: esa hora, en pausa, siguiendo a quien chocó)
+  const e = h.estado; S = S0 = e.S; for (const P of Object.values(PER)) { P.x = null; P.g = null; } globos.length = 0;
+  if (!pausa) document.getElementById('bPausa').click(); elegir(e.quien); E.ponerCamara(e.camara.alto, e.camara.giro);
+}
 function dibujar(){
   const s = Math.min(W, H) / 150 * zoom, ac = .3, pc = E.pantalla([CAM.x, CAM.y, CAM.z]);
   const sx = W / 2 - pc[0] * s, sy = H * .55 - pc[1] * s, o = { x: sx, y: sy, s, t: reloj };
@@ -506,11 +528,17 @@ function dibujar(){
   for (const m of MUEBLES) { if (!m.cosa || m.dyn?.oculto) continue; const pr = m.prof === 'medio' ? [m.en[0] + Math.cos(m.giro * Math.PI / 180) * m.largo / 2, m.en[1] + Math.sin(m.giro * Math.PI / 180) * m.largo / 2, 0] : m.en;
     D.mueble(g, { ...m, ...m.dyn }, o, cosas, E.hondura(pr)); }
   if (florero && S >= florero.s) { const me = mueble('cocina', 'mesa'); cosas.push({ d: D.sobreMesa(me, [me.en[0] + 6, me.en[1] + 2, 25], 3), f: () => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en: [me.en[0] + 6, me.en[1] + 2, 25] }, o) }); }
+  // (lo sólido, para el sombrero que choca y el verificador: los muebles a la vista y lo que traen los gestos —la vaca
+  // de quien ordeña—, pasado al mundo)
+  const CO = Colisiones, solidos = MUEBLES.filter(m => m.cosa && !m.dyn?.oculto && CO.FORMAS[m.cosa]).map(m => ({ ...m, ...m.dyn }));
+  const deGesto = P => P.r ? (P.pose?.objetos || []).filter(o => CO.FORMAS[o.cosa]).map(o => ({ ...CO.delGesto(P.r, o), id: o.cosa + ' (de ' + P.q + ')' })) : [];
   for (const P of Object.values(PER)) if (P.visible && P.pose) {
+    if (P.r) { P.som = sombreroSuave(P.som, CO.sombrero(P.r, [...solidos, ...deGesto(P)], P.cama || 0)); if (P.som) P.pose.sombrero = P.som; }   // (con lo del cuadro anterior: el sombrero se ladea de a poco)
     const lift = P.cama ? (E.pantalla([0, 0, P.cama])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
     P.r = D.dibujar(g, P.av, P.pose, { x: sx, y: sy + lift, s, rumbo: P.rumbo, mundo: [P.x, P.y], t: reloj + QS.indexOf(P.q) * 1.3, sombras: true, partes: cosas }); P.lift = lift;   // (la sombra, ya; sus piezas, a la lista)
   }
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
+  if (REG.encendido) verificar(solidos, deGesto);
   // (los globos: lo que dicen, sobre la cabeza)
   g.font = '14px Georgia';
   for (const gl of globos) { const P = PER[gl.p.q]; if (!P?.visible || !P.r || globos.some(x => x.p.q === gl.p.q && x.p.s > gl.p.s)) continue;   // (de cada una, lo último que dijo)

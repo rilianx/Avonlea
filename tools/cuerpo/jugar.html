@@ -51,6 +51,7 @@
 <script src="dibujo.js"></script>
 <script src="movimientos.js"></script>
 <script src="gestos.js"></script>
+<script src="colisiones.js"></script>
 <script>
 const E = Esqueleto, D = Dibujo, A = Avatares, MOV = Movimientos;
 const c = document.getElementById('c'), g = c.getContext('2d');
@@ -366,6 +367,37 @@ function ofrecer(){
     barraCerca.appendChild(b); }
 }
 
+// ---- el verificador de colisiones (colisiones.js): ¿alguna parte de alguien dentro de la mesa, de la vaca o de la
+// otra? Se anota con el estado que lo provocó; ⚠ arriba muestra cuántos; «ir» vuelve a ese estado
+const REG = Colisiones.Registro('avonlea-colisiones-jugar');
+function sombreroSuave(prev, quiere){   // (de un cuadro al otro, el giro del sombrero se acerca al que quiere)
+  const v = prev ? prev.eje.map(x => x * prev.ang) : [0, 0, 0], w = quiere ? quiere.eje.map(x => x * quiere.ang) : [0, 0, 0], n = v.map((x, i) => x + (w[i] - x) * .25), a = Math.hypot(...n);
+  return a < .3 ? null : { eje: n.map(x => x / a), ang: a };
+}
+const quehace = () => yo.modo === 'gesto' ? yo.g.nombre : yo.modo === 'clip' ? yo.clip.nombre : yo.modo === 'postura' ? yo.postura : yo.v > 2 ? 'camina' : 'de pie';
+function estadoJuego(){ return { reloj: +reloj.toFixed(2), av: claveDe(yo.av), x: +yo.x.toFixed(2), y: +yo.y.toFixed(2), rumbo: +yo.rumbo.toFixed(1), modo: yo.modo, postura: yo.postura,
+  gesto: yo.g?.nombre || null, gt: yo.g ? +yo.g.t.toFixed(2) : null, clip: yo.clip?.nombre || null, ct: yo.clip ? +yo.clip.t.toFixed(2) : null, ancla: yo.anclaPostura || null, lleva: yo.lleva || null,
+  usa: yo.usa ? { id: yo.usa.m.id, nombre: yo.usa.nombre } : null, pose: JSON.parse(JSON.stringify(yo.dibujo.pose)),
+  otra: otra.on ? { av: claveDe(otra.av), x: +otra.x.toFixed(2), y: +otra.y.toFixed(2), rumbo: +otra.rumbo.toFixed(1), gesto: otra.g?.nombre || null } : null,
+  cosas: COSAS.map(m => ({ id: m.id, en: m.en, giro: m.giro, donde: m.donde })), camara: { alto: E.camara.alto, giro: E.camara.giro } }; }
+function verificar(todas){
+  const per = [{ id: yo.av.nombre, r: yo.r }]; if (otra.on && otra.r) per.push({ id: otra.av.nombre + ' (la otra)', r: otra.r });
+  const toca = new Set(yo.g && PAR[yo.g.nombre] ? per.map(p => p.id) : []);
+  const n = REG.anotar(Colisiones.revisar(per, todas, { toca }), () => estadoJuego(), quehace()); if (n) PANEL_C.contar();
+}
+function volverA(h){   // (volver al estado de una colisión: dónde estaba, qué hacía y en qué momento del gesto)
+  const e = h.estado; if (!e) return;
+  if (A[e.av] && A[e.av] !== yo.av) botonesAv[e.av].click();
+  for (const c of e.cosas || []) { const m = cosa(c.id); if (m) { m.en = c.en; m.giro = c.giro; if (c.donde) m.donde = c.donde; } }
+  yo.ir = null; yo.acercarse = null; yo.medio = null; yo.x = e.x; yo.y = e.y; yo.rumbo = e.rumbo; yo.lleva = e.lleva; yo.v = 0; yo.clip = null; yo.g = null; yo.usa = null;
+  if (e.otra) { if (!otra.on) bOtra.click(); otra.av = A[e.otra.av] || otra.av; otra.x = e.otra.x; otra.y = e.otra.y; otra.rumbo = e.otra.rumbo; }
+  if (e.usa) { const m = cosa(e.usa.id), S = m && sitioGesto(m, e.usa.nombre); if (S) yo.usa = { m, nombre: e.usa.nombre, S }; }
+  yo.postura = e.postura; yo.anclaPostura = e.ancla; yo.modo = e.postura ? 'postura' : 'libre';
+  if (e.gesto) { const G = GE.GESTOS[e.gesto], p = G.postura === 'de_pie' || G.postura === 'banquito' ? 'de_pie' : G.postura; yo.g = { nombre: e.gesto, C: GE.clip(yo.av, e.gesto), t: e.gt || 0, postura: p }; yo.modo = 'gesto'; }
+  else if (e.clip && MOV[e.clip]) { yo.clip = { M: MOV[e.clip], t: e.ct || 0, nombre: e.clip }; yo.modo = 'clip'; }
+  moverCamara(e.camara.alto, e.camara.giro); CAM.x = e.x; CAM.y = e.y; actualizarBotones();
+}
+const PANEL_C = Colisiones.panel(arriba, REG, h => volverA(h), 'colisiones_juego');
 // ---- el dedo: arrastrar es el joystick; lejos, corre; doble toque, salta
 const R = () => Math.min(W, H) * .16;   // (cuánto hay que arrastrar para correr del todo)
 let dedo = null, ultimoToque = 0;
@@ -539,10 +571,17 @@ function dibujar(){
   for (const m of COSAS) { if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
     const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined;   // (encima de la mesa: después de las baldosas de debajo)
     D.mueble(g, { ...m, ...m.dyn }, o, cosas, d); }
-  if (otra.on) D.dibujar(g, otra.av, otra.pose || E.POSTURAS.de_pie, { x: sx, y: sy, s, rumbo: otra.rumbo, mundo: [otra.x, otra.y], t: reloj + 1.7, sinRopa, sombras, partes: cosas });
+  // (lo sólido: la mesa y la vaca a la vista, y lo que trae el gesto —la vaca de quien ordeña—; con eso el sombrero se
+  // ladea si choca, y el verificador anota lo que se mete en algo)
+  const CO = Colisiones, solidos = COSAS.filter(m => CO.FORMAS[m.cosa] && !m.dyn.oculto).map(m => ({ ...m, ...m.dyn }));
+  const deGesto = (r, pose) => r ? (pose?.objetos || []).filter(o => CO.FORMAS[o.cosa]).map(o => ({ ...CO.delGesto(r, o), id: o.cosa + ' (del gesto)' })) : [];
+  if (yo.r) { yo.som = sombreroSuave(yo.som, CO.sombrero(yo.r, [...solidos, ...deGesto(yo.r, yo.dibujo.pose)])); if (yo.som) yo.dibujo.pose.sombrero = yo.som; }
+  if (otra.on && otra.r && otra.pose) { otra.som = sombreroSuave(otra.som, CO.sombrero(otra.r, solidos)); if (otra.som) otra.pose.sombrero = otra.som; }
+  otra.r = otra.on ? D.dibujar(g, otra.av, otra.pose || E.POSTURAS.de_pie, { x: sx, y: sy, s, rumbo: otra.rumbo, mundo: [otra.x, otra.y], t: reloj + 1.7, sinRopa, sombras, partes: cosas }) : null;
   const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj, sinRopa, cara, sombras, partes: cosas });
   yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]]; yo.r = cuerpo;
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
+  if (REG.encendido) verificar([...solidos, ...deGesto(yo.r, yo.dibujo.pose)]);
   if (dedo) {   // (el joystick: donde empezó el dedo y hasta dónde llega)
     const dx = dedo.x - dedo.x0, dy = dedo.y - dedo.y0, d = Math.hypot(dx, dy), k = Math.min(1, R() / (d || 1));
     g.lineWidth = 2; g.strokeStyle = 'rgba(70,42,26,.25)'; g.beginPath(); g.arc(dedo.x0, dedo.y0, R(), 0, Math.PI * 2); g.stroke();
