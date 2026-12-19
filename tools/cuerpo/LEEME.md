@@ -70,6 +70,10 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   batir mantequilla (sentada, la mantequera entre las rodillas, el palo arriba y abajo).
   Dar de comer a los animales (en el corral, con la horqueta: saca heno del montón de al lado, lo levanta y lo tira al
   pesebre, y las briznas caen; el motor solo dice que anda por el corral con heno, la escena lo pone junto al pesebre).
+  Dormir (acostada en la cama —la cadera a la altura del colchón, con `alto`—, la cabeza en la almohada, tapada con la
+  frazada de retazos que sube y baja con la respiración; de vez en cuando gira la cabeza; las z suben) y soñar despierta
+  (sentada frente a la ventana, el mentón en la mano, mirando afuera; suspira y ladea la cabeza; una nube con lo que
+  imagina).
 - `escena.html` — **el traductor**: una escena que el motor lógico vivió, dibujada sola. `node tools/mundo/escena.js`
   vive unas horas del mundo (las vidas de Tejas Verdes, o una situación) y anota lo que se ve de cada uno: dónde está,
   por dónde va, qué hace, su cuadro (postura, mirada, mano, gesto) y lo que dice; queda en `escenas/`. La página lo

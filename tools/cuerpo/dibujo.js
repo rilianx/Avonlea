@@ -135,7 +135,7 @@ function dibujar(c, av, pose, o = {}){
     for (const a of [30, 150, 270]) { const q = sum(cen, [Math.cos(a * RAD) * (m.cadera + 1.4), Math.sin(a * RAD) * (m.cadera + 1.4), 0]); linea(c, [P(q), P([q[0], q[1], 0])], '#8a5a34', 2.2, a); }
     blob(c, tapa, '#c08a52');
   }
-  if (pose.almohada) { const h = r.cabeza, cen = [h[0], h[1], 1.6]; blob(c, anillo(cen, r.R0, m.cabeza * 1.7, m.cabeza * 1.15, 16).map(P), '#f7f3ea'); }
+  if (pose.almohada) { const h = r.cabeza, cen = [h[0], h[1], Math.max(1.6, h[2] - m.cabeza * .8)]; blob(c, anillo(cen, r.R0, m.cabeza * 1.7, m.cabeza * 1.15, 16).map(P), '#f7f3ea'); }
   // ---- piernas y zapatos
   const pierna = l => () => {
     const col = L.falda ? (L.medias || L.skin) : (L.pantalon || L.dressD);
@@ -592,6 +592,35 @@ function suelta(c, ob, L, P, s, t, V){
   } else if (ob.cosa === 'heno') {   // (un montón de heno en el suelo)
     const cen = L(0, 0, 0); blob(c, Array.from({ length: 16 }, (_, k) => { const a = k / 16 * TAU; return P(sum(cen, [Math.cos(a) * 6, Math.sin(a) * 4.5, Math.max(0, Math.sin(a)) * 6 + 1.2])); }), '#d9bf6a');
     for (let k = 0; k < 8; k++) linea(c, [P(L(Math.cos(k) * 4, Math.sin(k * 2) * 3, 2 + k % 3)), P(L(Math.cos(k) * 5.5, Math.sin(k * 2) * 3.4, 3.5 + k % 3))], 'rgba(150,120,40,.7)', .6, k);
+  } else if (ob.cosa === 'cama') {   // (la cama: patas, el colchón con la sábana, y la cabecera del lado de la cabeza —cabeza: +1 o −1, hacia b—)
+    const A = 12, B = (ob.largo || 50) / 2, al = ob.alto || 14, hc = ob.cabeza || -1, e = [[-A, -B], [A, -B], [A, B], [-A, B]];
+    const q = (z, k = 1) => { const out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L((u[0] + (v[0] - u[0]) * f) * k, (u[1] + (v[1] - u[1]) * f) * k, z)); }); return out; };
+    for (const a of [-A + 1.2, A - 1.2]) for (const b of [-B + 1.2, B - 1.2]) blob(c, capsula(P(L(a, b, 0)), P(L(a, b, al - 4)), .9 * s, .9 * s), '#7a5232');
+    blob(c, envoltura([...q(al - 5), ...q(al - 3)].map(P)), '#9a6e44'); blob(c, envoltura([...q(al - 3, .97), ...q(al, .97)].map(P)), '#efe6d6'); blob(c, q(al, .97).map(P), '#f7f3ea');
+    const cb = hc * B; blob(c, [L(-A, cb, 0), L(A, cb, 0), L(A, cb, al + 12), L(0, cb, al + 15), L(-A, cb, al + 12)].map(P), '#8a6038');   // (la cabecera)
+    blob(c, Array.from({ length: 16 }, (_, k) => { const g = k / 16 * TAU; return P(L(Math.cos(g) * 8, hc * (B - 6) + Math.sin(g) * 4, al + 1.4 + Math.max(0, Math.sin(g)) * 1.2)); }), '#fbf8f0');   // (la almohada)
+  } else if (ob.cosa === 'frazada') {   // (la frazada de retazos: de «desde» a «hasta» en b, a la altura z, cae por los lados)
+    const w = ob.ancho / 2, z = ob.z, a0 = ob.desde, a1 = ob.hasta, n = 10, arriba = [], lado = [];
+    for (let k = 0; k <= n; k++) { const b = a0 + (a1 - a0) * k / n; arriba.push(L(w, b, z - (k === 0 ? 1 : 0))); lado.push(L(-w, b, z - (k === 0 ? 1 : 0))); }
+    const caidaD = arriba.map(p => sum(p, [0, 0, 0])).map((p, k) => L(w + 1.5, a0 + (a1 - a0) * k / n, z - 6)), caidaI = lado.map((p, k) => L(-w - 1.5, a0 + (a1 - a0) * k / n, z - 6));
+    blob(c, envoltura([...arriba, ...lado, ...caidaD, ...caidaI].map(P)), '#c46a5a');
+    for (let k = 1; k < 4; k++) { const b = a0 + (a1 - a0) * k / 4; linea(c, [P(L(-w, b, z + .1)), P(L(w, b, z + .1))], 'rgba(250,235,210,.75)', .8, k); }   // (las costuras de los retazos)
+    linea(c, [P(L(0, a0, z + .1)), P(L(0, a1, z + .1))], 'rgba(250,235,210,.6)', .8, 9);
+  } else if (ob.cosa === 'zzz') {   // (las z que suben, cada vez más grandes y más claras)
+    for (let k = 0; k < 3; k++) { const f = ((ob.t || 0) * 2 + k / 3) % 1, q = P(L(2 + 4 * f, 0, 4 + 10 * f)); c.save(); c.globalAlpha = Math.sin(f * Math.PI) * .8; c.fillStyle = '#5a6a8a'; c.font = `italic ${Math.round((2.2 + 2.5 * f) * s)}px Georgia`; c.fillText('z', q[0], q[1]); c.restore(); }
+  } else if (ob.cosa === 'ventana') {   // (la ventana en la pared: el marco, los vidrios con el cielo, el alféizar)
+    const A = 11, z0 = 26, z1 = 52, mar = '#f2ebdc';
+    blob(c, [L(-A - 2, 0, z0 - 2), L(A + 2, 0, z0 - 2), L(A + 2, 0, z1 + 2), L(-A - 2, 0, z1 + 2)].map(P), mar);
+    for (const [a, b] of [[-A, -.6], [.6, A]]) for (const [y0, y1] of [[z0 + 1, (z0 + z1) / 2 - .6], [(z0 + z1) / 2 + .6, z1 - 1]]) blob(c, [L(a, -.1, y0), L(b, -.1, y0), L(b, -.1, y1), L(a, -.1, y1)].map(P), '#b9d3e6', false);
+    blob(c, [L(-A - 3, 0, z0 - 2), L(A + 3, 0, z0 - 2), L(A + 3, -4, z0 - 2.5), L(-A - 3, -4, z0 - 2.5)].map(P), '#d9c9aa');   // (el alféizar)
+  } else if (ob.cosa === 'pensamiento') {   // (la nube de lo que imagina: tres burbujas que suben y, en la nube, una flor y una estrella)
+    const f = ((ob.t || 0) * 1) % 1, al = .5 + .5 * Math.sin(f * Math.PI * 2);
+    c.save(); c.globalAlpha = .55 + .35 * al;
+    [[0, 0, 0, .8], [-1.5, 0, 3, 1.2], [-3, 0, 6.5, 1.7]].forEach(([a, b, z, R]) => { const q = P(L(a, b, z)); ell(c, q[0], q[1], R * s * .5, R * s * .5, '#fffdf6', true); });
+    const n = P(L(-7, 0, 13)); for (const [dx, dy, R] of [[-3, 0, 3], [0, -1.5, 3.4], [3.2, 0, 3], [0, 1.2, 3.2]]) ell(c, n[0] + dx * s, n[1] + dy * s, R * s, R * s * .8, '#fffdf6', true);
+    for (const [dx, dy, R] of [[-3, 0, 3], [0, -1.5, 3.4], [3.2, 0, 3], [0, 1.2, 3.2]]) ell(c, n[0] + dx * s, n[1] + dy * s, R * s * .97, R * s * .77, '#fffdf6');
+    ell(c, n[0] - 1.6 * s, n[1], 1 * s, 1 * s, '#d9586a'); ell(c, n[0] - 1.6 * s, n[1], .4 * s, .4 * s, '#f6d860');   // (una flor)
+    c.fillStyle = '#e8b83a'; c.font = `${Math.round(3.2 * s)}px Georgia`; c.fillText('✦', n[0] + .6 * s, n[1] + 1.2 * s); c.restore();
   } else if (ob.cosa === 'caja') {   // (un mueble cualquiera: una caja de a × b × alto, con su color; la tapa, de otro)
     const A = ob.a / 2, B = ob.b / 2, al = ob.alto, q = z => { const e = [[-A, -B], [A, -B], [A, B], [-A, B]], out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z)); }); return out; };   // (con puntos junto a las esquinas: rectas)
     blob(c, envoltura([...q(0), ...q(al)].map(P)), ob.color || '#a8794a'); blob(c, q(al).map(P), ob.tapa || ob.color || '#b98a58');

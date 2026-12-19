@@ -152,6 +152,29 @@ const GESTOS = {
     p.manos = ['agarra', 'agarra']; p.cara = 'neutra';
     p.objetos = [{ cosa: 'mantequera', en: [0, 13, 0], alto, palo, prof: [0, -4, alto] }];
     return p; } },
+  // (acostada en la cama, tapada hasta el pecho: respira —la frazada sube y baja—; de vez en cuando se acomoda; las z)
+  dormir: { postura: 'de_pie', vuelta: 8, repite: true, motor: 'dormir (respirar_dormida, acomodarse)', pose(av, t){
+    let p = base('acostada'); const r0 = E.armar(av, p), CAMA = 14, se = ida_y_vuelta(t, .55, .62, .7, .78);
+    p.alto = r0.cadera[2] + CAMA; p.cabeza = [14 * se, -6];
+    const r = E.armar(av, p), base0 = [r.cadera[0], r.cadera[1], 0], ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]);
+    const loc = q => { const d = sum(q, por(base0, -1)); return [d[0] * ex[0] + d[1] * ex[1], d[0] * ey[0] + d[1] * ey[1], q[2]]; };
+    const cab = loc(r.cabeza), pecho = loc(r.pecho), pie = loc(r.punta[0]), resp = Math.sin(t * 2 * Math.PI * 3) * .35;
+    p.cara = 'dormida';
+    p.objetos = [{ cosa: 'cama', en: [0, (cab[1] + pie[1]) / 2, 0], largo: Math.abs(pie[1] - cab[1]) + 16, alto: CAMA, cabeza: Math.sign(cab[1] - pie[1]), prof: [0, 0, -120] },   // (la cama, antes que quien duerme en ella)
+                 { cosa: 'frazada', en: [0, 0, 0], desde: pecho[1] + (pie[1] - pecho[1]) * .08, hasta: pie[1] + Math.sign(pie[1] - cab[1]) * 3, z: CAMA + r.m.fondo * 1.1 + resp, ancho: r.m.hombros * 1.25 + 2, prof: [0, 0, CAMA + 40] },
+                 { cosa: 'zzz', en: [cab[0], cab[1], cab[2] + 6], t, prof: [0, 0, CAMA + 60] }];
+    return p; } },
+  // (sentada junto a la ventana: el codo en el alféizar y el mentón en la mano, mirando afuera, hacia arriba; suspira y
+  // ladea la cabeza; una nube de lo que imagina)
+  soñar: { postura: 'sentada', vuelta: 6, repite: true, motor: 'sonar_despierta (soñar despierta)', pose(av, t){
+    let p = base('sentada'); const la = ida_y_vuelta(t, .4, .5, .75, .85);
+    p.inclinar = 12; p.cabeza = [-8 + 14 * la, -14]; const r = E.armar(av, p);
+    p = mano(av, p, 1, sum(boca(r), [0, 0, -2.2])); p = mano(av, p, 0, delPecho(r, -1, 7, -12));
+    p.manos = ['relajada', 'puño']; p.cara = t > .5 && t < .7 ? 'feliz' : 'pensativa';
+    const cab = sum(r.cabeza, [0, 0, 0]), d = sum(cab, por([r.cadera[0], r.cadera[1], 0], -1)), ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]);
+    p.objetos = [{ cosa: 'ventana', en: [0, 17, 0], prof: [0, 0, 0] },
+                 { cosa: 'pensamiento', en: [d[0] * ex[0] + d[1] * ex[1] - 4, d[0] * ey[0] + d[1] * ey[1] + 2, cab[2] + 10], t, prof: [0, 0, 120] }];
+    return p; } },
   // (en el corral, con la horqueta: saca heno del montón de al lado, lo levanta y lo tira al pesebre de las vacas, que
   // se va llenando; la izquierda arriba en el mango, la derecha más abajo)
   dar_de_comer: { postura: 'de_pie', vuelta: 3.2, repite: true, motor: 'dar_de_comer (los animales, con heno)', pose(av, t){

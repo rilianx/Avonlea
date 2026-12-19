@@ -67,10 +67,10 @@ const MUEBLES = [
   { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', alto: 24, en: enPlano(0, 205, 92), giro: 0, frente: 0 },
   { lugar: 'cocina', id: 'alacena', cosa: 'caja', a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: enPlano(0, 45, 88), frente: 0 },
   { lugar: 'cocina', id: 'mantequera', cosa: 'mantequera', alto: 17, palo: 6, en: enPlano(0, 222, 215), giro: -90, frente: 90, lejos: 13 },
-  { lugar: 'pieza', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 345, 45), frente: 0, acostada: true },
-  { lugar: 'pieza', id: 'ventana', cosa: null, en: enPlano(1, 290, 4), frente: 0, lejos: 16 },
-  { lugar: 'pieza_marilla', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 40, 40), frente: 0, acostada: true },
-  { lugar: 'pieza_matthew', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 40, 175), frente: 0, acostada: true },
+  { lugar: 'pieza', id: 'cama', cosa: 'cama', largo: 52, cabeza: -1, alto: 14, en: enPlano(1, 345, 45), giro: 180, frente: 0 },
+  { lugar: 'pieza', id: 'ventana', cosa: 'ventana', en: enPlano(1, 290, 4), giro: 0, frente: 0, lejos: 16 },
+  { lugar: 'pieza_marilla', id: 'cama', cosa: 'cama', largo: 52, cabeza: -1, alto: 14, en: enPlano(1, 40, 40), giro: 180, frente: 0 },
+  { lugar: 'pieza_matthew', id: 'cama', cosa: 'cama', largo: 52, cabeza: -1, alto: 14, en: enPlano(1, 40, 175), giro: 180, frente: 0 },
   { lugar: 'c:2,0', id: 'vacas', cosa: 'vaca', en: enCelda('c:2,0', 0, 10), giro: 0 },
   { lugar: 'c:2,0', id: 'pesebre', cosa: 'pesebre', en: enCelda('c:2,0', 2, -7), giro: 0, lleno: .4 },
   { lugar: 'c:3,0', id: 'vaca2', cosa: 'vaca', en: enCelda('c:3,0', 0, 6), giro: 200 },
@@ -91,8 +91,8 @@ const mueble = (l, id) => MUEBLES.find(m => m.lugar === l && m.id === id);
 // ---------------------------------------------------------------- del cuadro al gesto
 const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
-  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir' };
-const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer' };
+  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir' };
+const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const JUNTO = { dar_de_comer: 'pesebre' };   // (lo que el motor hace sin decir junto a qué: dónde se hace)
 const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela' };
 const avDe = q => A[q] || A.ana;
