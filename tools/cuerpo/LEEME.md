@@ -91,7 +91,10 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   cambiar de lugar. Con el botón de una persona, el director filma solo a esa persona; ✋ libre (o arrastrar, o la
   rueda) deja la cámara a mano: arrastrar gira la cámara, la rueda acerca.
   Cuando alguien trabaja con algo grande delante (la vaca, la estufa, la mantequera…), el director elige el lado
-  desde el que eso queda detrás de la persona, y al ordeñar abre el plano para que entre la vaca.
+  desde el que eso queda detrás de la persona. La vaca no entra en esa regla: si queda delante, tapa entera a quien
+  ordeña (sin transparencia). Al ordeñar, el director abre el plano para que entre la vaca. La leche cae en chorros
+  de cada pezón mientras esa mano aprieta, salpica en el balde, y el balde se llena según el tiempo que lleva ordeñando.
+  La mesa mide 48 × 24, con un puesto de un lado y dos del otro.
   **Azar controlado** (`VARIA`): cada uno hace los gestos a su manera. Un gesto que se repite empieza en un punto
   cualquiera de su vuelta y cada vuelta va un poco más rápida o más lenta (± `vel`). Al terminar una vuelta, a veces
   (probabilidad `pausa`) se detiene un rato (`dura`) y levanta la vista hacia un lado (`mira`, en grados). Al comer, las

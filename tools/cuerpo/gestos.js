@@ -76,7 +76,7 @@ const GESTOS = {
     r = E.armar(av, p); const cu = sum(plato, [0, 0, 1.4]);
     p = mano(av, p, 1, sum(cu, por(sum(boca(r), por(cu, -1)), a)));
     p.mano = [null, 'cuchara']; p.manos = ['relajada', 'agarra']; p.cara = a > .9 ? 'hablando' : 'neutra';
-    p.objetos = [{ cosa: 'mesa', en: [0, 17, 0], alto: MESA, plato: [0, -6], prof: [0, -9, MESA] }]; return p; } },
+    p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, plato: [0, -10], prof: [0, -13, MESA] }]; return p; } },
   beber: { postura: 'sentada', vuelta: 3, repite: true, motor: 'tomar té (merendar)', pose(av, t){
     let p = base('sentada'); const a = ida_y_vuelta(t, .1, .4, .65, .95);
     p.cabeza = [0, 6 - 16 * a]; const r = E.armar(av, p);
@@ -84,7 +84,7 @@ const GESTOS = {
     p = mano(av, p, 1, sum(abajo, por(sum(arriba, por(abajo, -1)), a)));
     p = mano(av, p, 0, delSuelo(r, -5.5, 9.5, MESA + 1.2));
     p.mano = [null, 'taza']; p.manos = ['relajada', 'agarra']; p.cara = a > .9 ? 'dormida' : 'neutra';
-    p.objetos = [{ cosa: 'mesa', en: [0, 17, 0], alto: MESA, prof: [0, -9, MESA] }]; return p; } },
+    p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
   leer: { postura: 'sentada', vuelta: 5, repite: true, motor: 'leer (pasar_la_pagina)', pose(av, t){
     let p = base('sentada'); p.cabeza = [0, 24]; const r = E.armar(av, p), pag = ida_y_vuelta(t, .7, .8, .85, .95);
     p = mano(av, p, 0, delPecho(r, -2.4, 8, -7.5)); p = mano(av, p, 1, delPecho(r, 2.4 - 3.6 * pag, 8.3, -7));
@@ -104,7 +104,10 @@ const GESTOS = {
     const r = E.armar(av, p), fase = t * 16 * Math.PI;
     for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 2, 13.4, 20 - 1.6 * Math.sin(fase + l * Math.PI)));
     p.manos = ['agarra', 'agarra'];
-    p.objetos = [{ cosa: 'vaca', en: [13, 15, 0], antes: -4 }, { cosa: 'balde', en: [0, 10.5, 0], lleno: t }, { cosa: 'balde', en: [-9, 5, 0], lleno: 1 }];
+    // (la leche: de cada pezón —bajo la mano— al balde, con fuerza mientras esa mano baja apretando)
+    const de = [0, 1].map(l => { const sn = Math.sin(fase + l * Math.PI); return [(l ? 1 : -1) * 2, 13.4, 20 - 1.6 * sn - 2.4, Math.max(0, sn)]; });
+    p.objetos = [{ cosa: 'vaca', en: [13, 15, 0], antes: -4 }, { cosa: 'balde', en: [0, 10.5, 0], lleno: t }, { cosa: 'balde', en: [-9, 5, 0], lleno: 1 },
+      { cosa: 'chorros', en: [0, 0, 0], de, balde: [0, 10.5], lleno: t, prof: [0, 10.5, 7] }];
     return p; } },
   // (barre andando: sólo los brazos, sobre lo que hagan las piernas; la paja va de un lado a otro en el suelo, delante)
   barrer: { postura: 'de_pie', vuelta: 1.6, repite: true, anda: true, motor: 'barrer', pose(av, t){
@@ -142,7 +145,7 @@ const GESTOS = {
     let p = base('de_pie'); p.inclinar = 10 + 10 * em; p.cabeza = [0, 22]; const r = E.armar(av, p);
     for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * (2.2 - .6 * em), 8.5 + 4 * em, MESA + 1.6));
     p.manos = ['abierta', 'abierta']; p.cara = 'neutra';
-    p.objetos = [{ cosa: 'mesa', en: [0, 17, 0], alto: MESA, prof: [0, -9, MESA], masa: [0, 8.5 + 4 * em - 17 + .8, 1 + .35 * em] }];
+    p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA], masa: [0, 8.5 + 4 * em - 21 + .8, 1 + .35 * em] }];
     return p; } },
   // (sentada con la mantequera entre las rodillas: el palo arriba y abajo, con las dos manos)
   batir: { postura: 'sentada', vuelta: 1.2, repite: true, motor: 'batir_mantequilla', pose(av, t){

@@ -64,7 +64,7 @@ const enCelda = (l, dx, dy) => { const k = celda(l); return [k[0] * CEL + dx, -k
 const MUEBLES = [
   { lugar: 'cocina', id: 'estufa', cosa: 'estufa', en: enPlano(0, 30, 165), giro: 180, alto: 21 },
   { lugar: 'cocina', id: 'mesa', cosa: 'mesa', en: enPlano(0, 140, 172), giro: 0, alto: 25, platos: [],
-    sitios: { ana: { giro: 0, dx: 0 }, marilla: { giro: 180, dx: -7 }, matthew: { giro: 180, dx: 7 } } },
+    sitios: { ana: { giro: 0, dx: 0 }, marilla: { giro: 180, dx: -11 }, matthew: { giro: 180, dx: 11 } } },
   { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', alto: 24, en: enPlano(0, 205, 92), giro: 0, frente: 0 },
   { lugar: 'cocina', id: 'alacena', cosa: 'caja', a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: enPlano(0, 45, 88), frente: 0 },
   { lugar: 'cocina', id: 'mantequera', cosa: 'mantequera', alto: 17, palo: 6, en: enPlano(0, 222, 215), giro: -90, frente: 90, lejos: 13 },
@@ -116,9 +116,9 @@ function sitio(q, e, gesto){
   if (ob) {
     const st = m.sitios?.[q] || { giro: m.giro, dx: 0 }, en = sum(m.en, [st.dx * Math.cos(st.giro * Math.PI / 180), st.dx * Math.sin(st.giro * Math.PI / 180), 0]);
     const rumbo = rumboPara(av, f0, ob, st.giro), r = E.armar(av, f0, { rumbo, x: 0, y: 0 }), p = sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, ob.en));
-    res = { p: [en[0] - p[0], en[1] - p[1]], rumbo, plato: m.cosa === 'mesa' ? sum(en, ap(E.armar(av, f0, { rumbo }).R0, [0, -6, 0])) : null };
+    res = { p: [en[0] - p[0], en[1] - p[1]], rumbo, plato: m.cosa === 'mesa' ? sum(en, ap(E.armar(av, f0, { rumbo }).R0, [0, ob.plato?.[1] ?? -10, 0])) : null };
   } else {
-    const st = m.sitios?.[q], rumbo = st ? (st.giro === 0 ? 0 : 180) : m.frente ?? 0, d = m.lejos ?? (m.cosa === 'mesa' ? 17 : 10), f = [Math.sin(rumbo * Math.PI / 180), Math.cos(rumbo * Math.PI / 180)];
+    const st = m.sitios?.[q], rumbo = st ? (st.giro === 0 ? 0 : 180) : m.frente ?? 0, d = m.lejos ?? (m.cosa === 'mesa' ? 21 : 10), f = [Math.sin(rumbo * Math.PI / 180), Math.cos(rumbo * Math.PI / 180)];
     const en = st ? [m.en[0] + st.dx * (st.giro === 0 ? 1 : -1), m.en[1]] : m.en;
     res = m.acostada && e.cuadro?.postura === 'acostada' ? { p: [m.en[0], m.en[1] - 8], rumbo: 0, cama: m.alto } : { p: [en[0] - f[0] * d, en[1] - f[1] * d], rumbo };
   }
@@ -232,7 +232,7 @@ function encuadre(T, dt){   // (dónde va la cámara en este plano, ahora)
     case 'camina': { const r = P.rumbo * Math.PI / 180; x += Math.sin(r) * 14; y += Math.cos(r) * 14; zm = 1.25; alto = 24; giro = P.rumbo + 180 + 55 * k; break; }
     case 'duerme': zm = 1.55; alto = 62; z = 14; giro = P.rumbo + 180 + 25 * k; break;
     case 'gesto': giro = P.rumbo + 180 + (P.pose?.objetos?.length ? 70 : 35) * k;   // (si hace algo con un mueble delante, de costado: que no lo tape)
-      { const va = P.pose?.objetos?.find(o => o.cosa === 'vaca');   // (ordeñar: la vaca entera en el cuadro, quien ordeña delante)
+      { const va = P.pose?.objetos?.find(o => o.cosa === 'vaca');   // (ordeñar: un plano más abierto, para que entre la vaca entera)
         if (va) { const R = P.rumbo * Math.PI / 180; x += (va.en[0] * Math.cos(R) + va.en[1] * Math.sin(R)) * .5; y += (-va.en[0] * Math.sin(R) + va.en[1] * Math.cos(R)) * .5;
           giro = P.rumbo + 180 + 70 * k; zm = .85; alto = 40; z = 18; break; } }
       zm = Math.min(2.5, (T.cerca ? 2.3 : 1.85) * (1 + t * .012)); alto = T.cerca ? 22 : 30; z = T.cerca ? 30 : 24; break;
@@ -245,9 +245,9 @@ function encuadre(T, dt){   // (dónde va la cámara en este plano, ahora)
   }
   return { x, y, z, giro, alto, zm };
 }
-// (de qué lado poner la cámara para que lo que la persona tiene delante —la vaca, la estufa— quede detrás de ella y no la tape)
+// (de qué lado poner la cámara para que lo que la persona tiene delante —la estufa, la mantequera— quede detrás de ella y no la tape)
 function ladoLibre(P, k){
-  const obs = P.pose?.objetos?.filter(o => o.en && ['vaca', 'estufa', 'mantequera', 'pesebre', 'fregadero'].includes(o.cosa)); if (!obs?.length) return k;
+  const obs = P.pose?.objetos?.filter(o => o.en && ['estufa', 'mantequera', 'pesebre', 'fregadero'].includes(o.cosa)); if (!obs?.length) return k;
   const R = P.rumbo * Math.PI / 180, fw = [Math.sin(R), Math.cos(R)], de = [Math.cos(R), -Math.sin(R)];
   const tapa = l => { const g = (P.rumbo + 180 + 70 * l) * Math.PI / 180, cam = [-Math.sin(g), -Math.cos(g)];
     return obs.reduce((m, o) => m + ((o.en[0] * de[0] + o.en[1] * fw[0]) * cam[0] + (o.en[0] * de[1] + o.en[1] * fw[1]) * cam[1]), 0); };   // (>0: el mueble queda hacia la cámara)
@@ -335,6 +335,9 @@ function persona(P, dt){
       if (G.pausa > 0 && G.mira && pose.cabeza) { const k = Math.min(1, G.pausa / .3, (G.pausa0 - G.pausa) / .3); pose.cabeza = [pose.cabeza[0] + G.mira * k, pose.cabeza[1] * (1 - .7 * k)]; }   // (en la pausa, levanta la vista hacia un lado)
       const cosa = MANO[e?.cuadro?.mano] || (otro && MANO[estadoEn(otro, S)?.cuadro?.mano]) || 'manzana';   // (lo que da, recibe o recoge: lo que dice el motor)
       if (pose.mano) pose.mano = pose.mano.map(x => x === 'manzana' ? cosa : x);
+      // (lo que se llena con el tiempo —el balde de leche—: según cuánto lleva haciéndolo, no la vuelta del gesto)
+      if (e && pose.objetos?.some(o => o.cosa === 'chorros')) { const sig = P.recs.find(x => x.s > e.s)?.s ?? FIN, ll = Math.min(.92, (S - e.s) / Math.max(60, sig - e.s));
+        for (const o of pose.objetos) if (o.cosa === 'chorros' || (o.cosa === 'balde' && o.lleno < 1)) o.lleno = ll; }
     } else {
       const po = e?.cuadro?.postura; pose = JSON.parse(JSON.stringify(E.POSTURAS[po] || E.POSTURAS.de_pie));
       const ob = MANO[e?.cuadro?.mano]; if (ob) pose.mano = [null, ob];
