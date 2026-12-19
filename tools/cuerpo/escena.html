@@ -308,10 +308,18 @@ function persona(P, dt){
   let tp = d.p;
   if (otro0?.visible && otro0.x != null && P.x != null && ['entregar', 'hablar', 'pedir_perdon'].includes(g0)) { const dx = P.x - otro0.x, dy = P.y - otro0.y, l = Math.hypot(dx, dy) || 1; tp = [otro0.x + dx / l * 26, otro0.y + dy / l * 26]; }
   const salto = P.x == null || Math.hypot(tp[0] - P.x, tp[1] - P.y) > 40;
-  const nx = salto ? tp[0] : P.x + (tp[0] - P.x) * Math.min(1, dt * 8), ny = salto ? tp[1] : P.y + (tp[1] - P.y) * Math.min(1, dt * 8);
+  let nx = salto ? tp[0] : P.x + (tp[0] - P.x) * Math.min(1, dt * 8), ny = salto ? tp[1] : P.y + (tp[1] - P.y) * Math.min(1, dt * 8);
   const v = salto ? 0 : Math.hypot(nx - P.x, ny - P.y) / Math.max(dt, 1e-3);
   P.mueve += ((v > 3 ? 1 : 0) - P.mueve) * Math.min(1, dt * 6);
   if (v > 3) P.rumbo = suaveA(P.rumbo, Math.atan2(nx - P.x, ny - P.y) * 180 / Math.PI, Math.min(1, dt * 8));
+  // (no atravesar: ni los muebles —salvo el que usa—, ni a las otras personas; se desliza por el borde)
+  { const usa = e && !e.va ? mueble(e.lugar, e.junto_a || JUNTO[e.que]) : null, R = RADIO * (P.av.escala || 1);
+    let q = [nx, ny];
+    for (const m of MUEBLES) if (m !== usa && m.huella && m.area === d.a) q = afuera(m, q, R);
+    for (const O of Object.values(PER)) if (O !== P && O.visible && O.x != null && O.area === d.a) {
+      const dx = q[0] - O.x, dy = q[1] - O.y, l = Math.hypot(dx, dy), min = R + RADIO * (O.av.escala || 1);
+      if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [1, 0], k = (min - l) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; } }
+    if (!salto) { nx = q[0]; ny = q[1]; } }
   P.x = nx; P.y = ny; P.area = d.a;
   const av = P.av, vw = E.velocidad(av, 'caminar');
   P.fase = (P.fase + Math.min(v, vw * 1.6) * dt / (vw * E.MARCHA.caminar.T)) % 1;
@@ -354,6 +362,11 @@ function persona(P, dt){
     if (si?.plato) mueble('cocina', 'mesa').platos.push([si.plato[0] - mueble('cocina', 'mesa').en[0], si.plato[1] - mueble('cocina', 'mesa').en[1], 25.2]);
   }
   P.cama = si?.cama || 0;
+  // (las manos no entran en los muebles —salvo en el que usa: la leña dentro de la estufa—: si una queda adentro, sube
+  // a la tabla, apoyada)
+  if (pose.brazos) { const usa = e && !e.va ? mueble(e.lugar, e.junto_a || JUNTO[e.que]) : null;
+    const cerca = MUEBLES.filter(m => m !== usa && m.huella && m.area === d.a && Math.hypot(m.en[0] - P.x, m.en[1] - P.y) < 90);
+    if (cerca.length) pose = manosAfuera(P.av, pose, P, cerca); }
   // (lo que dice: la cara se mueve)
   const habla = globos.find(x => x.p.q === P.q); pose.cara = habla ? (reloj * 8 % 1 < .5 ? 'hablando' : 'neutra') : e?.que === 'dormir' ? 'dormida' : pose.cara;
   // (de una pose a otra, suave)
@@ -385,6 +398,41 @@ function variar(G, dt){
     if (nuevo && G.r() < VA.pausa) { G.pausa = G.pausa0 = VA.dura[0] + (VA.dura[1] - VA.dura[0]) * G.r(); G.t = ciclo * C.cuadros.length / C.fps;
       G.mira = VA.mira && G.r() < .6 ? (G.r() < .5 ? -1 : 1) * VA.mira * (.5 + .5 * G.r()) : 0; } }
 }
+// ---------------------------------------------------------------- lo que no se atraviesa
+/* Cada mueble sólido tiene una huella en el suelo —un rectángulo en su propio eje (centro c, medias medidas h)— y una
+   altura sólida [z0, z1] (la mesa: sólo la tabla; la vaca: el cuerpo, sobre las patas). Las personas son círculos de
+   RADIO: no entran en las huellas ni se pisan entre ellas. Las manos no entran en lo sólido. */
+const RADIO = 6;
+const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], z: [(m.alto || 25) - 1.6, m.alto || 25] }),
+  estufa: m => ({ c: [0, 0], h: [5, 8], z: [0, m.alto || 21] }), fregadero: m => ({ c: [0, 0], h: [12, 5.5], z: [0, m.alto || 24] }),
+  caja: m => ({ c: [0, 0], h: [m.a / 2, m.b / 2], z: [0, m.alto] }), mantequera: m => ({ c: [0, 0], h: [4.5, 4.5], z: [0, m.alto || 17] }),
+  cama: m => ({ c: [0, 0], h: [12, (m.largo || 50) / 2], z: [0, m.alto || 14] }), pesebre: m => ({ c: [0, 0], h: [13, 3.6], z: [0, 9] }),
+  vaca: m => ({ c: [7, 0], h: [36, 10], z: [22, 44] }) };
+for (const m of MUEBLES) { m.area = m.lugar === 'afuera' ? 'afuera' : area(m.lugar); if (m.cosa && HUELLA[m.cosa]) m.huella = HUELLA[m.cosa](m); }
+const enMueble = (m, x, y) => { const g = (m.giro || 0) * Math.PI / 180, dx = x - m.en[0], dy = y - m.en[1];
+  return [dx * Math.cos(g) + dy * Math.sin(g) - m.huella.c[0], -dx * Math.sin(g) + dy * Math.cos(g) - m.huella.c[1]]; };
+const delMueble = (m, u, v) => { const g = (m.giro || 0) * Math.PI / 180, a = u + m.huella.c[0], b = v + m.huella.c[1];
+  return [m.en[0] + a * Math.cos(g) - b * Math.sin(g), m.en[1] + a * Math.sin(g) + b * Math.cos(g)]; };
+function afuera(m, [x, y], R){   // (si el círculo entra en la huella, sale por el lado más cercano)
+  const [u, v] = enMueble(m, x, y), [A, B] = m.huella.h;
+  if (Math.abs(u) >= A + R || Math.abs(v) >= B + R) return [x, y];
+  const pu = A + R - Math.abs(u), pv = B + R - Math.abs(v);
+  return pu < pv ? delMueble(m, Math.sign(u || 1) * (A + R), v) : delMueble(m, u, Math.sign(v || 1) * (B + R));
+}
+function manosAfuera(av, pose, P, muebles){
+  let r1 = E.armar(av, pose, { rumbo: P.rumbo, x: P.x, y: P.y }), r0 = null;
+  for (const l of [0, 1]) { const h = r1.mano[l];
+    for (const m of muebles) { const [u, v] = enMueble(m, h[0], h[1]), [A, B] = m.huella.h, [z0, z1] = m.huella.z;
+      if (Math.abs(u) > A + .8 || Math.abs(v) > B + .8 || h[2] < z0 - .8 || h[2] > z1 + .8) continue;
+      // (el punto, apoyado encima; pasado al marco en que los gestos piden las manos —el cuerpo sin girar, en el origen—)
+      const w = [h[0], h[1], z1 + 1.2], ex = ap(r1.R0, [1, 0, 0]), ey = ap(r1.R0, [0, 1, 0]), ez = ap(r1.R0, [0, 0, 1]), dd = [w[0] - r1.cadera[0], w[1] - r1.cadera[1], w[2] - r1.cadera[2]];
+      const loc = [dd[0] * ex[0] + dd[1] * ex[1] + dd[2] * ex[2], dd[0] * ey[0] + dd[1] * ey[1] + dd[2] * ey[2], dd[0] * ez[0] + dd[1] * ez[1] + dd[2] * ez[2]];
+      r0 = r0 || E.armar(av, pose); const obj = sum(r0.cadera, ap(r0.R0, loc));
+      const fija = { ...pose, brazos: pose.brazos.map(b => b.slice()) }, al = E.alcanzar(av, fija, l, obj).pose;
+      pose = { ...pose, brazos: pose.brazos.map((b, i) => i === l ? al.brazos[l].slice() : b) };
+      r1 = E.armar(av, pose, { rumbo: P.rumbo, x: P.x, y: P.y }); r0 = null; break; } }
+  return pose;
+}
 const suaveA = (a, b, k) => { const d = ((b - a) % 360 + 540) % 360 - 180; return (a + d * k + 360) % 360; };
 
 // ---------------------------------------------------------------- dibujar
@@ -406,14 +454,16 @@ function dibujar(){
   g.strokeStyle = 'rgba(120,150,90,.18)'; g.lineWidth = 1;
   for (let i = 0; i <= ES.tablero.cols; i++) { const a = Ppt([(i - .5) * CEL, CEL / 2, 0]), b = Ppt([(i - .5) * CEL, -(ES.tablero.filas - .5) * CEL, 0]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
   for (let j = 0; j <= ES.tablero.filas; j++) { const a = Ppt([-CEL / 2, -(j - .5) * CEL, 0]), b = Ppt([(ES.tablero.cols - .5) * CEL, -(j - .5) * CEL, 0]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
-  // (todo lo que se para en el suelo, de lo más lejos a lo más cerca)
+  // (todo lo que se para en el suelo, de lo más lejos a lo más cerca: pieza por pieza —un brazo, la pata de la mesa,
+  // la cabeza de la vaca—, las de todos en una sola lista; así una pieza de una persona puede quedar entre dos de un
+  // mueble o de otra persona, y no la persona entera delante o detrás de todo el mueble)
   const cosas = [];
   for (const m of MUEBLES) { if (!m.cosa || m.dyn?.oculto) continue; const pr = m.prof === 'medio' ? [m.en[0] + Math.cos(m.giro * Math.PI / 180) * m.largo / 2, m.en[1] + Math.sin(m.giro * Math.PI / 180) * m.largo / 2, 0] : m.en;
-    cosas.push({ d: E.hondura(pr), f: () => D.mueble(g, { ...m, ...m.dyn }, o) }); }
+    D.mueble(g, { ...m, ...m.dyn }, o, cosas, E.hondura(pr)); }
   if (florero && S >= florero.s) { const me = mueble('cocina', 'mesa'); cosas.push({ d: E.hondura(me.en) + .01, f: () => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en: [me.en[0] + 6, me.en[1] + 2, 25] }, o) }); }
   for (const P of Object.values(PER)) if (P.visible && P.pose) {
     const lift = P.cama ? (E.pantalla([0, 0, P.cama])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
-    cosas.push({ d: E.hondura([P.x, P.y, P.cama || 0]) + (P.cama ? .5 : 0), f: () => { P.r = D.dibujar(g, P.av, P.pose, { x: sx, y: sy + lift, s, rumbo: P.rumbo, mundo: [P.x, P.y], t: reloj + QS.indexOf(P.q) * 1.3, sombras: true }); P.lift = lift; } });
+    P.r = D.dibujar(g, P.av, P.pose, { x: sx, y: sy + lift, s, rumbo: P.rumbo, mundo: [P.x, P.y], t: reloj + QS.indexOf(P.q) * 1.3, sombras: true, partes: cosas }); P.lift = lift;   // (la sombra, ya; sus piezas, a la lista)
   }
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
   // (los globos: lo que dicen, sobre la cabeza)

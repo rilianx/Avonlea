@@ -31,6 +31,21 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   el lomo. Si la cámara está detrás de las hojas, se ve la tapa. Cerrado en una mano: tapa, lomo y canto.
 - si algo falla al dibujar un cuadro, jugar.html y escena.html lo anotan en la consola (una vez) y siguen con el
   siguiente: la animación ya no se queda pegada.
+- **qué tapa a qué**: se dibuja con el método del pintor, pieza por pieza: brazos, piernas, falda, cabeza, la silla, cada
+  pata de la mesa y su tabla, y la vaca en patas, cuerpo, cabeza y cola (`piezas()` en `dibujo.js`). Cada pieza se
+  ordena por su propia profundidad.
+  - En la escena, las piezas de todas las personas y de todos los muebles van a una sola lista (`dibujar(..., {partes})`,
+    `mueble(..., partes, d)`), así una pierna puede quedar entre dos patas de la mesa.
+  - El cuerpo de la vaca se ordena según de qué lado está quien la ordeña: detrás de ella si la cámara está de su lado,
+    delante si está del otro.
+- **lo que no se atraviesa** (escena.html: `HUELLA`, `afuera`, `manosAfuera`):
+  - cada mueble sólido tiene una huella rectangular en el suelo y una altura sólida (de la mesa, sólo la tabla; de la
+    vaca, el cuerpo);
+  - las personas son círculos de radio 6 (por su escala): no entran en las huellas —salvo en la del mueble que están
+    usando: la mantequera entre las rodillas, la cama— y se deslizan por el borde;
+  - entre ellas no se pisan;
+  - una mano que queda dentro de algo sólido sube y se apoya encima (se recalcula el brazo);
+  - en jugar.html, quien se mueve no atraviesa a la otra persona.
 - buscar una acción (jugar.html): 🔍, al comienzo de la barra de abajo, abre un campo. Lo que se escribe deja sólo los
   botones que lo contienen, sin importar tildes ni mayúsculas; también busca por el nombre del gesto en el motor
   y por sinónimos (`SINONIMOS` en jugar.html: «café» → beber, «pan» → amasar, «fuego» → avivar…). Compara desde el
