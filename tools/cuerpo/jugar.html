@@ -159,14 +159,16 @@ const ACCIONES = [
   ['👍', () => accion('pulgar arriba')], ['🍎 tomar', () => accion('tomar de la mesa')], ['✋ tocar', () => accion('tocar algo')], ['🔧 arreglar', () => accion('arreglar de rodillas')], ['📦 empujar', () => accion('empujar')], ['💬 conversar', () => accion('conversar')], ['🐴 riendas', () => accion('llevar las riendas')], ['💃 bailar', () => accion('bailar')], ['💫 caerse', () => accion('caerse')],
 ];
 // los gestos de las acciones del motor (gestos.js): si piden otra postura, primero se va a ella
-const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar'], ['🐄 ordeñar', 'ordeñar'], ['🧹 barrer', 'barrer'], ['🍲 revolver', 'revolver']];
+const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar'], ['🐄 ordeñar', 'ordeñar'], ['🧹 barrer', 'barrer'], ['🍲 revolver', 'revolver'], ['🔥 avivar', 'avivar'], ['🧵 coser', 'coser']];
 function hacerGesto(nombre){
   if (yo.modo === 'gesto') { const era = yo.g.nombre; yo.modo = yo.g.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; if (era === nombre) return; }
   if (yo.modo === 'trans' || yo.modo === 'clip') return;
   const P = GE.GESTOS[nombre].postura, quiere = P === 'de_pie' || P === 'banquito' ? null : P;   // (el banquito lo trae el gesto mismo, desde de pie)
+  if (nombre === 'coser' && !yo.postura) yo.rumbo = (E.camara.giro + 200) % 360;   // (coser: sentada de frente, que se vean las manos)
   if ((yo.postura || null) !== quiere) { yo.despues = nombre; hacia(quiere); return; }
   if (otra.on && PAR[nombre]) { yo.acercarse = nombre; return; }   // (con la otra: primero ir hasta ella)
   if (nombre === 'ordeñar') yo.rumbo = (E.camara.giro + 35) % 360;   // (de espaldas a la cámara, un poco de lado: la vaca al fondo, de costado)
+  if (nombre === 'avivar') yo.rumbo = (E.camara.giro + 105) % 360;   // (de lado: que se vea la puerta de la estufa abierta)
   yo.g = { nombre, C: GE.clip(yo.av, nombre), t: 0, postura: quiere || 'de_pie' }; yo.modo = 'gesto'; yo.v = 0;
 }
 function empezarConOtra(nombre){

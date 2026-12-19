@@ -61,6 +61,9 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   bajo la cadera) y las dibuja `dibujo.js`; la vaca es de dibujo, entera (patas, ubre, cuernos, rumia, cola que se
   mueve). Al empezar a ordeñar queda de espaldas a la cámara, con la vaca de costado al fondo; si se gira la cámara y
   la vaca queda delante, se dibuja translúcida para que se vea a la que ordeña.
+  Avivar el fuego: se agacha frente a la estufa, saca un tronco de la pila de al lado, la puerta se abre, lo mete y
+  el fuego sube (queda de lado a la cámara para que se vea la puerta). Coser: sentada de frente, la tela en la falda
+  tomada con la izquierda; la aguja sube con el hilo y vuelve a entrar un poco más allá.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,
   y para cambiar de personaje.

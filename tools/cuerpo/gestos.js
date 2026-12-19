@@ -121,6 +121,31 @@ const GESTOS = {
     p.cara = prueba > .5 ? 'pensativa' : t > .97 || t < .05 ? 'feliz' : 'neutra';
     p.objetos = [{ cosa: 'estufa', en: [0, 13, 0], giro: 90, alto: al, antes: -2 }];
     return p; } },
+  // (agachada frente a la estufa: saca un tronco de la pila de al lado, la puerta se abre, lo mete y el fuego sube)
+  avivar: { postura: 'de_pie', vuelta: 5, motor: 'avivar el fuego (poner un tronco)', pose(av, t){
+    const ag = ida_y_vuelta(t, .03, .2, .8, .97), al = 21;
+    let p = E.mezclar(base('de_pie'), base('agachada'), ag * .75);
+    p.cabeza = [0, p.cabeza[1] + 10 * ag];
+    const r = E.armar(av, p), P0 = r.mano[1];
+    const pila = delSuelo(r, 9, 7, 3), alza = delSuelo(r, 4.5, 5, 9), puerta = delSuelo(r, 0, 11, al * .42), dentro = delSuelo(r, 0, 14.5, al * .42);
+    const va = claves([[.1, P0], [.22, pila], [.3, pila], [.42, alza], [.55, puerta], [.63, dentro], [.7, puerta], [.82, alza]], t);
+    p = mano(av, p, 1, va, ida_y_vuelta(t, .08, .2, .72, .86));
+    p = mano(av, p, 0, delSuelo(r, -3, 4, al * .3), ida_y_vuelta(t, .1, .25, .75, .88) * .7);
+    const lleva = t > .27 && t < .63;
+    p.mano = [null, lleva ? 'tronco' : null]; p.manos = ['relajada', lleva ? 'agarra' : 'abierta'];
+    p.cara = t > .66 ? 'feliz' : 'neutra';
+    p.objetos = [{ cosa: 'estufa', en: [0, 18, 0], giro: 90, alto: al, antes: -2, abierta: ida_y_vuelta(t, .3, .42, .7, .8), aviva: tramo(t, .63, .78) },
+                 { cosa: 'leña', en: [9, 7, 0], quedan: t < .27 ? 3 : 2, antes: -1 }];
+    return p; } },
+  // (sentada: la tela en la falda, tomada con la izquierda; la aguja sube con el hilo y vuelve a entrar un poco más allá)
+  coser: { postura: 'sentada', vuelta: 2.4, repite: true, motor: 'coser (remendar)', pose(av, t){
+    let p = base('sentada'); p.cabeza = [0, 26]; p.inclinar = 10;
+    let r = E.armar(av, p); const tela = delPecho(r, -1.6, 8.5, -11);
+    p = mano(av, p, 0, tela); r = E.armar(av, p);
+    const sube = Math.sin(Math.min(1, t / .8) * Math.PI), avance = (t % 1) * 1.2;
+    p = mano(av, p, 1, sum(tela, ap(r.R0, [3 + avance + 4.5 * sube, -.5 - 1.5 * sube, .6 + 7 * sube])));
+    p.mano = ['tela', 'aguja']; p.manos = ['agarra', 'agarra']; p.cara = 'pensativa';
+    return p; } },
 };
 
 // el clip de un gesto para un avatar (cuadros a FPS; se guarda, porque alcanzar hace muchas cuentas)

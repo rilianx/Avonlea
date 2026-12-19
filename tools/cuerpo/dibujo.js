@@ -489,6 +489,17 @@ function objeto(c, cosa, r, l, P, s){
     const fin = r.apunta || sum(h, sum(por(ap(r.Rb[l], [0, 0, -1]), 4), [0, 0, 2])), a = P(h), b = P(fin), u = [b[0] - a[0], b[1] - a[1]], lu = Math.hypot(...u) || 1;
     linea(c, [[a[0] - u[0] / lu * 2 * K, a[1] - u[1] / lu * 2 * K], b], '#9a6a3c', 2.2, 7); ell(c, b[0], b[1], 1.1 * s * .8, .8 * s * .8, '#b48452', true);
   }
+  else if (cosa === 'tronco') { const d = ap(r.R0, [0, 1, 0]); tronco(c, sum(h, por(d, -1.5)), sum(h, por(d, 6.5)), P, s); }
+  else if (cosa === 'tela') {   // (un paño en la falda, tomado de una punta; con su costura a medio hacer)
+    const ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]), o = sum(h, sum(por(ex, 3), [0, 0, -.4])), q = (a, b, z = 0) => P(sum(o, sum(sum(por(ex, a), por(ey, b)), [0, 0, z])));
+    blob(c, [q(-3.5, -2.6, -.6), q(4, -2.8, -1), q(4.4, 2.4, -.3), q(-3, 2.6, 0)], '#e6dcc4');
+    linea(c, [q(-2, .2, .05), q(1.5, .2, .05)], 'rgba(150,60,60,.8)', .7, 3);
+  }
+  else if (cosa === 'aguja') {   // (la aguja entre los dedos, y el hilo hasta la tela que tiene la otra mano)
+    const ot = sum(r.mano[1 - l], sum(por(ap(r.R0, [1, 0, 0]), 4.5), [0, 0, -.3])), a = P(h), b = P(ot), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 1.2 * K];
+    linea(c, [a, mid, b], 'rgba(150,60,60,.85)', .6, 4);
+    const pu = P(sum(h, [0, 0, 1.6])); linea(c, [a, pu], '#b8b8c0', .9, 5);
+  }
   else if (cosa === 'escoba') {   // (en las dos manos: el palo de una a la otra, hasta el suelo; abajo, la paja)
     const a = r.mano[l], b = r.mano[1 - l], u = E.v.res(b, a), lu = largo(u) || 1, d = por(u, 1 / lu);
     if (d[2] < -.15) {
@@ -515,14 +526,31 @@ function suelta(c, ob, L, P, s, t, V){
     blob(c, envoltura(ca.flatMap(([a, b]) => [L(b, a, 0), L(b, a, al)]).map(P)), '#3d3c42');
     blob(c, ca.map(([a, b]) => L(b, a, al)).map(P), '#55545c');
     const pf = [L(-5, -4, al * .25), L(-5, 4, al * .25), L(-5, 4, al * .6), L(-5, -4, al * .6)];   // (la puerta, del lado de quien cocina: a = -5)
-    blob(c, pf.map(P), '#2a292e'); blob(c, [L(-5.05, -2.6, al * .3), L(-5.05, 2.6, al * .3), L(-5.05, 2.6, al * .5), L(-5.05, -2.6, al * .5)].map(P), `rgba(240,${130 + 40 * Math.sin(t * 7)},50,.85)`, false);
+    const ab = ob.abierta || 0, av = ob.aviva || 0, fl = 130 + 40 * Math.sin(t * 7);
+    if (ab > .05) {   // (abierta: el hueco con las llamas, y la puerta girada en su bisagra, b = -4)
+      blob(c, pf.map(P), '#1c1416');
+      for (let k = -2; k <= 2; k++) { const h = al * (.1 + .07 * (1 + av) + .03 * Math.sin(t * 9 + k * 2)); blob(c, [L(-5.05, k * 1.5 - 1, al * .27), L(-5.05, k * 1.5 + 1, al * .27), L(-5.05, k * 1.5 + .3 * Math.sin(t * 6 + k), al * .27 + h)].map(P), `rgba(245,${fl + k * 8},40,.9)`, false); }
+      const f = ab * 100 * RAD, pu = (w, z) => L(-5 - Math.sin(f) * w, -4 + Math.cos(f) * w, z);
+      blob(c, [pu(0, al * .25), pu(8, al * .25), pu(8, al * .6), pu(0, al * .6)].map(P), '#2a292e');
+    } else {
+      blob(c, pf.map(P), '#2a292e');
+      const g = 1 + .5 * av; blob(c, [L(-5.05, -2.6, al * .3), L(-5.05, 2.6, al * .3), L(-5.05, 2.6, al * (.3 + .2 * g)), L(-5.05, -2.6, al * (.3 + .2 * g))].map(P), `rgba(240,${fl + 30 * av},50,.85)`, false);
+    }
     const z0 = al, o0 = ring(0, 0, z0, 4.4), o1 = ring(0, 0, z0 + 5, 4.6);
     blob(c, envoltura([...o0, ...o1].map(P)), '#6d6f75'); blob(c, o1.map(P), '#4a4b50'); blob(c, ring(0, 0, z0 + 4, 3.9).map(P), '#c98a4c', false);
     for (const k of [-1.5, 1.2]) { const ph = t * 1.3 + k; linea(c, [0, 1, 2, 3].map(i => L(k * .8, Math.sin(ph * 3 + i) * .8, z0 + 7 + i * 2.2 + (ph % 1) * 2)).map(P), 'rgba(255,255,255,.55)', 1, k * 5); }
+  } else if (ob.cosa === 'leña') {   // (la pila de troncos, acostados uno sobre otro)
+    const pos = [[-2.2, 0, 1.3], [2.2, 0, 1.3], [0, 0, 3.6]].slice(0, ob.quedan ?? 3);
+    for (const [b, _, z] of pos) tronco(c, L(-4, b, z), L(4, b, z), P, s);
   } else if (ob.cosa === 'vaca') vaca(c, L, P, s, t, V);
 }
 // la vaca: blanca con manchas café, de lado; la cabeza hacia a = +, la ubre atrás, abajo. Las patas de más lejos
 // primero, el cuerpo, la ubre, las de más cerca; la cabeza y la cola según de qué lado se ve
+// un tronco de a a b (acostado): la corteza y el corte claro con sus anillos en la punta que se ve
+function tronco(c, a, b, P, s, ra = 1.25){
+  const pa = P(a), pb = P(b); blob(c, capsula(pa, pb, ra * s, ra * s), '#7a5232');
+  const cerca = pb; ell(c, cerca[0], cerca[1], ra * s * .8, ra * s * .8, '#d9b07a', true); ell(c, cerca[0], cerca[1], ra * s * .35, ra * s * .35, 'rgba(140,95,55,.8)', false);
+}
 function vaca(c, L, P, s, t, V){
   const H = p => punto(p, V), blanco = '#f3eee2', mancha = '#5a3a28';
   const elip = (a, b, z, ra, rb, rz, n = 12) => { const out = []; for (const el of [-70, -35, 0, 35, 70]) for (let k = 0; k < n; k++) { const az = k / n * TAU, ce = Math.cos(el * RAD); out.push(L(a + Math.cos(az) * ce * ra, b + Math.sin(az) * ce * rb, z + Math.sin(el * RAD) * rz)); } return out; };
