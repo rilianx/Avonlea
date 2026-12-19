@@ -36,9 +36,13 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   ordena por su propia profundidad.
   - En la escena y en jugar.html, las piezas de todas las personas y de todos los muebles van a una sola lista
     (`dibujar(..., {partes})`, `mueble(..., partes, d)`), así una pierna puede quedar entre dos patas de la mesa.
-  - El límite: cada pieza va entera delante o entera detrás de otra. Si dos piezas se cruzan de verdad (una mano dentro
-    de la tabla, el cuerpo de la vaca y un brazo en la ubre), ninguna puede tapar sólo una parte de la otra, y al girar
-    la cámara el orden cambia de golpe. Para eso haría falta profundidad por píxel (z-buffer, como en WebGL).
+  - Piezas finas: la tabla de la mesa va en 8 baldosas (`TABLA`, 4 × 2) y el cuerpo de la vaca en 4 tramos a lo largo
+    (`TRAMOS`). Cada baldosa o tramo se ordena por su centro: lo que se cruza con la mesa o la vaca queda tapado sólo
+    por la parte que de verdad está delante (el brazo bajo un tramo de la vaca, sobre otro).
+  - Sin costuras: la tabla entera (o el cuerpo entero) se pinta una vez por cuadro en una capa aparte (`enCapa`), y
+    cada pieza pega su recorte de esa capa (`recortar`: lo que proyecta su caja), montado un pixel sobre la vecina.
+  - El límite que queda: dentro de una pieza, el orden sigue siendo todo o nada. Para que cualquier cosa tape sólo una
+    parte de otra en cualquier caso, haría falta profundidad por pixel (z-buffer, como en WebGL).
   - El cuerpo de la vaca se ordena según de qué lado está quien la ordeña: detrás de ella si la cámara está de su lado,
     delante si está del otro.
 - **lo que no se atraviesa** (escena.html: `HUELLA`, `afuera`, `manosAfuera`):
