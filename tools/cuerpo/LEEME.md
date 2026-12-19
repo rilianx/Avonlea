@@ -81,6 +81,18 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
     tímido; la Sra. Lynde, pesada; Gilbert corre deportivo; Diana, a los saltos. Vale en la escena y en el juego
     (`E.andar(av, fase, modo)` la busca sola; `E.marcha(av, modo)` da sus números, `E.velocidad` su rapidez).
   - En el juego, arriba, dos selectores (🚶 y 🏃) fijan una manera para todas (`MANERA_FIJA`), para probarlas.
+  - **Las capturas de Bandai Namco** (`bandai.js` → `estilos_bn.js`): del *Bandai Namco Research Motion Dataset*
+    (© BANDAI NAMCO Research Inc., **CC BY-NC 4.0**: uso no comercial, citando la fuente;
+    https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset) se toman caminar, correr y correr
+    a toda velocidad (dash) en 15 estilos (normal, alegre, triste, enojada, orgullosa, insegura, masculina, femenina,
+    infantil, vieja, cansada, enérgica, musical, gigante, matona). De cada BVH: la cinemática directa, un ciclo limpio
+    (de un apoyo del pie izquierdo adelante al siguiente, donde la velocidad ya es pareja, con precisión de medio
+    cuadro), 24 cuadros pasados al esqueleto común con el mismo ajuste de `cc0.js`, lo que avanza en un ciclo y la
+    altura de la cadera en largos de pierna (así no patinan los pies en ningún avatar). Aparecen como maneras «🎞 …».
+    La carrera normal sale del dataset 2 (la del 1 dura menos de un ciclo); el dash normal no está.
+  - Las de cada persona: Ana camina 🎞 infantil y corre atolondrada; Diana, 🎞 alegre; Marilla camina 🎞 orgullosa;
+    Matthew camina 🎞 inseguro y corre 🎞 viejo; Gilbert, 🎞 enérgico. Si `estilos_bn.js` no está cargado, cada una
+    vuelve a la suya hecha a mano (`RESPALDO`).
 - **el verificador de colisiones** (`colisiones.js`, en escena.html y jugar.html): en cada cuadro revisa si alguna parte
   de un cuerpo se mete en algo sólido o en otra persona más de lo que se permite.
   - Los cuerpos son esferas (cabeza, pecho, trasero, espalda, manos, codos, rodillas) y tramos de esferas (brazos,

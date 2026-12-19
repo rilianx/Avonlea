@@ -113,7 +113,9 @@ function aPose(f, reposo){
   const subir = (bajo - reposo.bajo) / reposo.pierna; if (subir > .05) pose.subirL = r1(subir * 100) / 100;
   return pose;
 }
-(async () => {
+// (lo de arriba sirve también para otras fuentes: bandai.js usa aPose)
+module.exports = { aPose, HUESOS, mundo };
+if (require.main === module) (async () => {
   const out = {};
   for (const [fuente, F] of Object.entries(FUENTES)) {
     const datos = await muestrear(F);

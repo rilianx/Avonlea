@@ -172,12 +172,28 @@ const ESTILOS = {
     saltando: { T: .56, apoyo: .3, zancada: .7, alzar: .3, salto: .09, brazo: 44, codo: 70, inclinar: 8, rebote: 1.5, abre: 12, nombre: 'a los saltos (contenta)' },
   },
 };
-const MANERA = { Ana: { caminar: 'saltarina', correr: 'atolondrada' }, Diana: { caminar: 'normal', correr: 'saltando' }, Marilla: { caminar: 'erguida', correr: 'trotecito' },
-  'la Sra. Lynde': { caminar: 'pesada', correr: 'trotecito' }, Matthew: { caminar: 'timida', correr: 'trotecito' }, Gilbert: { caminar: 'normal', correr: 'deportiva' } };
+// (las capturas de movimiento de Bandai Namco —estilos_bn.js, si está cargado—: un ciclo de verdad por estilo; se
+// agregan como maneras «🎞 …»: caminar, correr y correr a toda velocidad)
+let BN_ = undefined;
+function bn(){ if (BN_ !== undefined) return BN_;
+  BN_ = typeof EstilosBN !== 'undefined' ? EstilosBN : null;
+  if (!BN_ && typeof require === 'function') try { BN_ = require('./estilos_bn.js'); } catch (e) { BN_ = null; }
+  if (BN_) for (const [k, c] of Object.entries(BN_)) { const [modo, est] = k.split('|'), m = modo === 'dash' ? 'correr' : modo;
+    ESTILOS[m]['bn_' + (modo === 'dash' ? 'dash_' : '') + est] = { bn: k, T: c.T, nombre: '🎞 ' + c.nombre + (modo === 'dash' ? ', a toda carrera' : '') }; }
+  return BN_; }
+// (de cada persona: lo de las capturas donde calza —si no están cargadas, la propia de respaldo—)
+const MANERA = { Ana: { caminar: 'bn_childish', correr: 'atolondrada' }, Diana: { caminar: 'bn_happy', correr: 'bn_happy' }, Marilla: { caminar: 'bn_proud', correr: 'trotecito' },
+  'la Sra. Lynde': { caminar: 'pesada', correr: 'trotecito' }, Matthew: { caminar: 'bn_not-confident', correr: 'bn_old' }, Gilbert: { caminar: 'bn_active', correr: 'bn_active' } };
+const RESPALDO = { bn_childish: 'saltarina', bn_happy: 'normal', bn_proud: 'erguida', 'bn_not-confident': 'timida', bn_old: 'trotecito', bn_active: 'normal' };
 const MANERA_FIJA = {};   // (p. ej. { correr: 'atolondrada' }: todas corren así)
-function estiloDe(av, modo){ return MANERA_FIJA[modo] || av?.manera?.[modo] || MANERA[av?.nombre]?.[modo] || 'normal'; }
+function estiloDe(av, modo){ bn(); const e = MANERA_FIJA[modo] || av?.manera?.[modo] || MANERA[av?.nombre]?.[modo] || 'normal'; return ESTILOS[modo][e] ? e : RESPALDO[e] || 'normal'; }
 function marcha(av, modo = 'caminar', estilo){ return { ...MARCHA[modo], ...(ESTILOS[modo][estilo || estiloDe(av, modo)] || {}) }; }
-function velocidad(av, modo = 'caminar', estilo){ const P = marcha(av, modo, estilo), L = medidas(av).L; return P.zancada * L / (P.apoyo * P.T); }   // (unidades por segundo)
+function velocidad(av, modo = 'caminar', estilo){ const P = marcha(av, modo, estilo), L = medidas(av).L; return P.bn ? bn()[P.bn].avanza * L / P.T : P.zancada * L / (P.apoyo * P.T); }
+// (un cuadro de la captura, a la fase del ciclo —mezclando los dos de al lado—, con la cadera a su altura)
+function andarBN(av, fase, P){
+  const C = bn()[P.bn], n = C.cuadros.length, x = (((fase % 1) + 1) % 1) * n, i = Math.floor(x) % n, u = x - Math.floor(x), m = medidas(av);
+  const a = C.cuadros[i], b = C.cuadros[(i + 1) % n], p = mezclar({ ...a, alto: a.alto * m.L + m.tobillo }, { ...b, alto: b.alto * m.L + m.tobillo }, u);
+  return { ...p, ancla: 'cadera' }; }   // (unidades por segundo)
 // una pierna que llega con el tobillo a (y, z) desde la cadera, en el plano de adelante
 function piernaHasta(m, y, z){
   const L1 = m.muslo, L2 = m.pierna, d0 = Math.hypot(y, z), d = Math.min(d0, L1 + L2 - 1e-3);
@@ -195,7 +211,8 @@ function pieEnMarcha(P, S, L, q){
   return { y: S * (-.5 + e) - pat * .35, z: P.alzar * L * Math.sin(Math.PI * u) + pat + rod, apoyo: false, u };
 }
 function andar(av, fase, modo = 'caminar', estilo){
-  const m = medidas(av), P = marcha(av, modo, estilo), L = m.L, S = P.zancada * L, ht = m.tobillo;
+  bn(); const m = medidas(av), P = marcha(av, modo, estilo), L = m.L, S = P.zancada * L, ht = m.tobillo;
+  if (P.bn && bn()?.[P.bn]) return andarBN(av, fase, P);
   const pies = [pieEnMarcha(P, S, L, fase), pieEnMarcha(P, S, L, fase + .5)];
   let alto = P.alto * L + ht;
   if (P.salto) alto -= P.salto * L * Math.cos(2 * TAU * (fase - P.apoyo / 2));
@@ -271,7 +288,7 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
   return { pose: p, falta: best };
 }
 
-return { MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, TRANSICIONES,
+return { MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
   medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, piernaHasta,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });

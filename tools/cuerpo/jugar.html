@@ -43,10 +43,11 @@
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="barra" id="arriba"></div>
-<div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque o ⤴: salta</div>
+<div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque o ⤴: salta<br><small>Maneras 🎞: Bandai Namco Research Motion Dataset (CC BY-NC 4.0)</small></div>
 <div class="barra" id="abajo"></div>
 <div id="medidas"></div>
 <div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><label>acercar ×<span id="vZoom">1</span></label><input type="range" id="cZoom" min="1" max="3" step=".1" value="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: de lado la giras, arriba y abajo la subes o la bajas</p></div>
+<script src="estilos_bn.js"></script>
 <script src="esqueleto.js"></script>
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
@@ -519,6 +520,7 @@ function volverA(h){   // (volver al estado de una colisión: dónde estaba, qu�
 const PANEL_C = Colisiones.panel(arriba, REG, h => volverA(h), 'colisiones_juego');
 // ---- la manera de andar: cada persona tiene la suya (Ana a saltitos y, corriendo, atolondrada; Marilla tiesa…);
 // aquí se puede cambiar para probar: «según quién» vuelve a la de cada una
+E.bn();   // (las maneras de las capturas de Bandai Namco, si están: «🎞 …»)
 for (const modo of ['caminar', 'correr']) {
   const sel = document.createElement('select'); sel.title = 'cómo ' + modo; sel.className = 'manera';
   sel.innerHTML = `<option value="">${modo === 'caminar' ? '🚶' : '🏃'} según quién</option>` + Object.entries(E.ESTILOS[modo]).map(([k, v]) => `<option value="${k}">${modo === 'caminar' ? '🚶' : '🏃'} ${v.nombre || k}</option>`).join('');
