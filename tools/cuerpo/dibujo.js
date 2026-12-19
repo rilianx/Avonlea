@@ -166,6 +166,15 @@ function dibujar(c, av, pose, o = {}){
     c.save(); camino(pi[0]); c.clip(); sketch(c, pi[1], true, 63); c.restore();
     if (m.cola > .05 && de_frente < .2) {   // (la cola, de atrás: sombra bajo cada glúteo y la raya del medio)
       const rp = colaR * s;
+      // cada glúteo, una pieza propia: su redondel encima de la cadera, con línea sólo en la curva de abajo (arriba se
+      // funde con la espalda); primero el de más lejos, así el de cerca tapa su curva
+      for (const sd of [-1, 1].sort((a, b) => H(colaC(a)) - H(colaC(b)))) {
+        const p = P(colaC(sd)), lado = sd * (punto(ap(r.R0, [1, 0, 0]), [Math.cos(E.camara.giro * RAD), Math.sin(E.camara.giro * RAD), 0]) >= 0 ? 1 : -1);
+        c.beginPath(); c.ellipse(p[0], p[1], rp, rp, 0, 0, TAU); c.fillStyle = colP; c.fill();
+        const a0 = lado > 0 ? 20 : 40, a1 = lado > 0 ? 140 : 160;   // (la curva de abajo, un poco más larga hacia afuera)
+        const arco = []; for (let k = 0; k <= 4; k++) { const g = (a0 + (a1 - a0) * k / 4) * RAD; arco.push([p[0] + Math.cos(g) * rp, p[1] + Math.sin(g) * rp]); }
+        sketch(c, arco, false, 81 + sd, 'rgba(70,42,26,.6)', .8);
+      }
       c.save(); camino(pelvis); c.clip();
       if (SOMBREAR) for (const sd of [-1, 1]) {
         const p = P(colaC(sd)), up = rp * .35;
