@@ -29,6 +29,13 @@ function sombra(c, pts, k = .22){
   c.beginPath(); c.rect(x0 - 50, y0 - 50, x1 - x0 + 100, y1 - y0 + 100); pts.forEach(([x, y], i) => i ? c.lineTo(x + LP[0] * d, y + LP[1] * d) : c.moveTo(x + LP[0] * d, y + LP[1] * d)); c.closePath();
   c.fillStyle = 'rgba(70,40,40,.16)'; c.fill('evenodd'); c.restore();
 }
+// una media luna de sombra bajo una esfera (pecho, glúteo), difusa: tres pasadas cada vez más corridas
+function lunaSuave(c, p, rp, up){
+  for (const k of [.55, 1, 1.5]) {
+    c.save(); c.beginPath(); c.rect(p[0] - rp * 3, p[1] - rp * 3, rp * 6, rp * 6); c.ellipse(p[0], p[1] - up * k, rp * 1.06, rp * 1.03, 0, 0, TAU); c.clip('evenodd');
+    c.beginPath(); c.ellipse(p[0], p[1], rp, rp, 0, 0, TAU); c.fillStyle = 'rgba(70,40,40,.055)'; c.fill(); c.restore();
+  }
+}
 // la misma sombra para varias piezas que son una (tronco y pelvis): lo que queda de la unión fuera de la unión corrida
 function sombraUnion(c, polys){
   if (!SOMBREAR) return;
@@ -153,12 +160,15 @@ function dibujar(c, av, pose, o = {}){
       c.save(); camino(pelvis); c.clip();
       if (SOMBREAR) for (const sd of [-1, 1]) {
         const p = P(colaC(sd)), up = rp * .35;
-        c.save(); c.beginPath(); c.rect(p[0] - rp * 3, p[1] - rp * 3, rp * 6, rp * 6); c.ellipse(p[0], p[1] - up, rp * 1.08, rp * 1.04, 0, 0, TAU); c.clip('evenodd');
-        c.beginPath(); c.ellipse(p[0], p[1], rp, rp, 0, 0, TAU); c.fillStyle = 'rgba(70,40,40,.14)'; c.fill(); c.restore();
+        lunaSuave(c, p, rp, up);
       }
       const mid = por(sum(colaC(-1), colaC(1)), .5), atras = ap(r.R0, [0, -1, 0]);
       const a = sum(sum(mid, por(atras, colaR * .55)), [0, 0, colaR * .55]), b = sum(sum(mid, por(atras, colaR * .75)), [0, 0, -colaR * .7]);
-      linea(c, [P(a), P(b)], 'rgba(70,42,26,.45)', .8, 9); c.restore();
+      if (SOMBREAR) {   // (la raya del medio: sólo sombra, una mancha angosta y difusa a lo largo)
+        const pa = P(a), pb = P(b), cx = (pa[0] + pb[0]) / 2, cy = (pa[1] + pb[1]) / 2, lg = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) / 2, ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]), an = colaR * s * .3;
+        for (const [k, al] of [[1, .05], [.65, .06], [.35, .07], [.15, .07]]) { c.beginPath(); c.ellipse(cx, cy, lg * (.8 + .2 * k), an * k, ang, 0, TAU); c.fillStyle = `rgba(60,30,40,${al})`; c.fill(); }
+      }
+      c.restore();
     }
   };
   if (L.falda) {
@@ -173,7 +183,7 @@ function dibujar(c, av, pose, o = {}){
     const abierto = Math.max(largo(res(r.rodilla[0], r.rodilla[1])), cuelga ? Math.hypot(to[0][0] - to[1][0], to[0][1] - to[1][1]) : 0) / 2;
     const ab = Math.max(m.cadera * 1.75, abierto + m.gPierna + 1.6) * (L.vuelo || 1);
     const ruedoP = Array.from({ length: 16 }, (_, k) => sum(cen, sum(por(e1, Math.cos(k / 16 * TAU) * ab), por(e2, Math.sin(k / 16 * TAU) * ab * .85))));
-    const cin2 = anillo(sum(r.cadera, ap(r.R0, [0, 0, 1.5])), r.R0, m.cadera * 1.05, m.fondo * .9);
+    const cin2 = [...anillo(sum(r.cadera, ap(r.R0, [0, 0, 1.5])), r.R0, m.cadera * 1.05, m.fondo * .9), ...anillo(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .27])), r.Rs, m.cintura, m.fondo * .85)];   // (sube hasta la cintura: sin hueco con el tronco)
     meter(H(sum(cint, por(res(cen, cint), .5))), () => {
       if (cuelga < .5) for (const l of (punto(res(r.rodilla[0], r.rodilla[1]), V) > 0 ? [1, 0] : [0, 1])) pierna(l)();   // (las piernas, debajo de la falda; si es larga y cuelga, no se ven)
       blob(c, envoltura([...cin2, ...cola, ...ruedoP].map(P)), L.dress);
@@ -188,7 +198,7 @@ function dibujar(c, av, pose, o = {}){
     if (!unidas) for (const l of [0, 1]) meter(H(r.rodilla[l]) - .1, pierna(l));
     const faldon = anillo(sum(r.cadera, ap(r.R0, [0, 0, -m.muslo * .4])), r.R0, m.cadera + 1.9, m.fondo + .7);   // (los faldones del abrigo)
     if (L.pantalon) {   // (pantalones: la parte de la cadera, ajustada)
-      const tiro = anillo(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .16])), r.Rs, m.cintura * 1.04, m.fondo * .9), ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .9, m.fondo * .95);
+      const tiro = anillo(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .27])), r.Rs, m.cintura * 1.02, m.fondo * .88)   /* (hasta la cintura: que no quede hueco con el tronco) */, ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .9, m.fondo * .95);
       meter(H(r.cadera) + .05, () => { cuerpoBajo(envoltura([...tiro, ...ingle, ...cola].map(P)), L.pantalon); linea(c, tiro.filter(p => punto(res(p, r.cadera), V) > 0).map(P), 'rgba(40,50,80,.5)', .8, 5); });
     } else if (o.sinRopa) {   // (el maniquí: la pelvis, con su cola)
       const ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .8, m.fondo * .9);
@@ -204,8 +214,7 @@ function dibujar(c, av, pose, o = {}){
       const q = pechoC(sd);
       if (punto(res(q, r.pecho), V) < -m.fondo * .3) continue;
       const p = P(q), up = Math.max(.25, Math.sin(Math.max(0, E.camara.alto) * RAD) * .3 + .25) * rp;
-      c.save(); c.beginPath(); c.rect(p[0] - rp * 3, p[1] - rp * 3, rp * 6, rp * 6); c.ellipse(p[0], p[1] - up, rp * 1.08, rp * 1.04, 0, 0, TAU); c.clip('evenodd');
-      c.beginPath(); c.ellipse(p[0], p[1], rp, rp, 0, 0, TAU); c.fillStyle = 'rgba(70,40,40,.14)'; c.fill(); c.restore();
+      lunaSuave(c, p, rp, up);
     }
     c.restore();
   };
