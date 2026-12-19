@@ -19,6 +19,10 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   gordura; ver `Esqueleto.MEDIDAS`). En jugar.html, 📏 abre un panel con un deslizador y el valor de cada una; se guardan
   en el navegador y «copiar valores» las da para avatares.js. «Prueba (jeans)»: una mujer con jeans y polera corta,
   para ver bien caderas, cintura y busto.
+- la cámara se puede mover para mirar (`Esqueleto.ponerCamara(alto, giro)`: alto en grados sobre el horizonte, de -40,
+  desde abajo, a 90, desde arriba; giro alrededor). En jugar.html: 🎥, o con dos dedos (de lado gira, arriba y abajo
+  sube o baja). Al girarla, arrastrar hacia arriba sigue siendo «hacia el fondo».
+- la cola (glúteos) es una medida más, como el busto.
 - sin ropa (`sinRopa` al dibujar, botón 🦴 en jugar.html): un maniquí con los huesos, las articulaciones, hacia dónde
   mira y lo que se apoya en el suelo.
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble

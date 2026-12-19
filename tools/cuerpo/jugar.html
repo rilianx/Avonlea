@@ -26,6 +26,10 @@
   #medidas input[type=range] { width: 100%; accent-color: #8f6a3a; }
   #medidas input[type=number] { width: 46px; font: inherit; font-size: 12px; padding: 1px 3px; border: 1px solid var(--borde); border-radius: 4px; background: #fffdf6; color: inherit; }
   #medidas .fila.cambiada label { color: #a0391f; }
+  #camara { position: fixed; top: 42px; left: 6px; width: min(210px, 56vw); background: rgba(251,246,234,.94); border: 1px solid var(--borde); border-radius: 10px;
+    padding: 6px 8px; font-size: 12px; display: none; box-shadow: 0 2px 8px rgba(70,42,26,.18); }
+  #camara.abierto { display: block; } #camara input { width: 100%; accent-color: #8f6a3a; } #camara p { margin: 4px 0 0; color: #7a5e48; font-size: 11px; }
+  #camara button { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--borde); background: #fbf6ea; color: inherit; margin-top: 4px; }
   #medidas .pie { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   #medidas .pie button { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--borde); background: #fbf6ea; color: inherit; }
 </style></head><body>
@@ -34,6 +38,7 @@
 <div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque o ⤴: salta</div>
 <div class="barra" id="abajo"></div>
 <div id="medidas"></div>
+<div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: de lado la giras, arriba y abajo la subes o la bajas</p></div>
 <script src="esqueleto.js"></script>
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
@@ -94,6 +99,14 @@ function armarPanel(){
   br.onclick = () => { av.medidas = {}; const orig = ORIG[claveDe(av)]; av.escala = orig.escala; av.gordura = orig.gordura; guardar(); armarPanel(); };
   pie.append(bc, br); panel.appendChild(pie);
 }
+// ---- la cámara
+const pc = document.getElementById('camara'), cAlto = document.getElementById('cAlto'), cGiro = document.getElementById('cGiro');
+function moverCamara(alto, giro){ E.ponerCamara(alto, giro); cAlto.value = E.camara.alto; cGiro.value = E.camara.giro; document.getElementById('vAlto').textContent = Math.round(E.camara.alto); document.getElementById('vGiro').textContent = Math.round(E.camara.giro); }
+cAlto.oninput = () => moverCamara(+cAlto.value, E.camara.giro); cGiro.oninput = () => moverCamara(E.camara.alto, +cGiro.value);
+document.getElementById('cJuego').onclick = () => moverCamara(E.CAMARA, 0);
+const bCam = document.createElement('button'); bCam.textContent = '🎥'; bCam.title = 'cámara';
+bCam.onclick = () => { pc.classList.toggle('abierto'); bCam.classList.toggle('si', pc.classList.contains('abierto')); }; arriba.prepend(bCam);
+moverCamara(E.CAMARA, 0);
 const ORIG = Object.fromEntries(Object.entries(A).map(([k, a]) => [k, { escala: a.escala, gordura: a.gordura }]));
 // las posturas: entrar y salir con su transición (y si estaba en otra, primero salir de esa)
 const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suelo: ['pararse_del_suelo'], acostada: ['incorporarse', 'pararse_del_suelo'] };
@@ -128,15 +141,23 @@ function actualizarBotones(){ for (const [p, b] of Object.entries(botonesPost)) 
 // ---- el dedo: arrastrar es el joystick; lejos, corre; doble toque, salta
 const R = () => Math.min(W, H) * .16;   // (cuánto hay que arrastrar para correr del todo)
 let dedo = null, ultimoToque = 0;
+// dos dedos: mueven la cámara (de lado la giran alrededor, arriba y abajo la suben o la bajan)
+const dedos = new Map(); let gesto = null;
+const medio = () => { const v = [...dedos.values()]; return [(v[0].x + v[1].x) / 2, (v[0].y + v[1].y) / 2]; };
 c.addEventListener('pointerdown', e => {
-  c.setPointerCapture(e.pointerId);
+  try { c.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (dedos.size >= 2) { dedo = null; gesto = medio(); return; }
   const ahora = performance.now();
   if (ahora - ultimoToque < 300) saltar();
   ultimoToque = ahora;
   dedo = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
 });
-c.addEventListener('pointermove', e => { if (dedo && e.pointerId === dedo.id) { dedo.x = e.clientX; dedo.y = e.clientY; } });
-const soltar = e => { if (dedo && e.pointerId === dedo.id) dedo = null; };
+c.addEventListener('pointermove', e => {
+  if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (gesto && dedos.size >= 2) { const m = medio(); moverCamara(E.camara.alto + (m[1] - gesto[1]) * .35, E.camara.giro - (m[0] - gesto[0]) * .45); gesto = m; return; }
+  if (dedo && e.pointerId === dedo.id) { dedo.x = e.clientX; dedo.y = e.clientY; }
+});
+const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) gesto = null; if (dedo && e.pointerId === dedo.id) dedo = null; };
 c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
 c.addEventListener('dblclick', e => e.preventDefault());
 function saltar(){ if (yo.modo === 'libre') { yo.clip = { M: MOV.saltar, t: 0, nombre: 'saltar', anda: true }; yo.modo = 'clip'; } }
@@ -153,7 +174,7 @@ function pedido(){
     dx = k('arrowright') + k('d') - k('arrowleft') - k('a'); dy = k('arrowdown') + k('s') - k('arrowup') - k('w');
     if (dx || dy) m = teclas.has('shift') ? 1 : .45;
   }
-  return { m, rumbo: (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360 };   // (arriba en la pantalla: el norte)
+  return { m, rumbo: (Math.atan2(dx, -dy) * 180 / Math.PI + E.camara.giro + 360) % 360 };   // (arriba en la pantalla: lo que la cámara tiene al fondo)
 }
 
 // ---- cada cuadro
@@ -200,9 +221,10 @@ function paso(dt){
 // el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function suelo(s){
-  const cel = 60, sx = (panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2) - CAM.x * s, cy = E.pantalla([0, CAM.y, 0])[1], sy = H * .62 - cy * s;
-  const x0 = Math.floor((CAM.x - W / s / 2) / cel) - 1, x1 = x0 + Math.ceil(W / s / cel) + 2;
-  const k = Math.sin(E.CAMARA * Math.PI / 180), y0 = Math.floor((CAM.y - H / s / k / 2) / cel) - 1, y1 = y0 + Math.ceil(H / s / k / cel) + 2;
+  const cel = 60, centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, pc = E.pantalla([CAM.x, CAM.y, 0]);
+  const sx = centro - pc[0] * s, sy = H * .62 - pc[1] * s;
+  const rw = Math.min(900, Math.max(W, H) / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180))) * .7);   // (cuánto suelo alrededor se ve)
+  const x0 = Math.floor((CAM.x - rw) / cel), x1 = Math.ceil((CAM.x + rw) / cel), y0 = Math.floor((CAM.y - rw) / cel), y1 = Math.ceil((CAM.y + rw) / cel);
   for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
     const r = rng(((i * 73856093) ^ (j * 19349663)) & 0x7fffffff || 1);
     for (let n = 0; n < 2; n++) {

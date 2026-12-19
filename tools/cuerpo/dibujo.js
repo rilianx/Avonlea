@@ -56,7 +56,7 @@ function dibujar(c, av, pose, o = {}){
   const partes = [], meter = (d, f) => partes.push({ d, f });
   const fw = ap(r.R0, [0, 1, 0]), de_frente = punto(fw, V);   // (>0: mira hacia la cámara)
   // la sombra, el taburete, la almohada: antes que todo
-  if (o.sombra !== false) { const g = P([r.cadera[0], r.cadera[1], 0]); ell(c, g[0], g[1], (m.hombros + 3) * s, (m.hombros + 3) * s * .38, 'rgba(30,40,20,.22)'); }
+  if (o.sombra !== false) { const g = P([r.cadera[0], r.cadera[1], 0]); if (E.camara.alto > 2) ell(c, g[0], g[1], (m.hombros + 3) * s, (m.hombros + 3) * s * Math.sin(E.camara.alto * RAD) * .76, 'rgba(30,40,20,.22)'); }   // (la sombra, aplastada según de cuán arriba se mira)
   if (pose.asiento === 'silla') {
     const zt = r.cadera[2] - m.fondo * .95, cen = [r.cadera[0], r.cadera[1], zt], Rh = E.v.Rz(0);
     const tapa = anillo(cen, Rh, m.cadera + 2.4, m.cadera + 2.4, 16).map(P);
@@ -77,6 +77,7 @@ function dibujar(c, av, pose, o = {}){
   const hombros = anillo(sum(r.pecho, ap(r.Rs, [0, 0, -1.2])), r.Rs, m.hombros + m.gBrazo * .5, m.fondo * .9);
   const cintura = anillo(cint, r.Rs, L.falda ? m.cintura : Math.max(m.cintura, m.cadera * 1.1), m.fondo * .85);
   const busto = m.busto > .05 ? anillo(sum(r.cadera, ap(r.Rs, [0, m.busto, m.tronco * .74])), r.Rs, m.hombros * .78, m.fondo * .8) : [];   // (el busto: el pecho hacia adelante)
+  const cola = m.cola > .05 ? [...anillo(sum(r.cadera, ap(r.R0, [0, -m.cola, -.3])), r.R0, m.cadera * .9, m.fondo * .8), ...anillo(sum(r.cadera, ap(r.R0, [0, -m.cola * .85, -2.6])), r.R0, m.cadera * .85, m.fondo * .75)] : [];   // (la cola: los glúteos, hacia atrás)
   const panza = m.gordura ? anillo(sum(r.cadera, ap(r.Rs, [0, m.gordura * 1.4, m.tronco * .48])), r.Rs, m.hombros * (1 + .1 * m.gordura) + .6, m.fondo * 1.08) : [];   // (gordita: el vientre y el pecho)
   if (L.falda) {
     const ro = r.rodilla, to = [0, 1].map(l => r.tobillo[l]);
@@ -93,7 +94,7 @@ function dibujar(c, av, pose, o = {}){
     const cin2 = anillo(sum(r.cadera, ap(r.R0, [0, 0, 1.5])), r.R0, m.cadera * 1.05, m.fondo * .9);
     meter(H(sum(cint, por(res(cen, cint), .5))), () => {
       if (cuelga < .5) for (const l of (punto(res(r.rodilla[0], r.rodilla[1]), V) > 0 ? [1, 0] : [0, 1])) pierna(l)();   // (las piernas, debajo de la falda; si es larga y cuelga, no se ven)
-      blob(c, envoltura([...cin2, ...ruedoP].map(P)), L.dress);
+      blob(c, envoltura([...cin2, ...cola, ...ruedoP].map(P)), L.dress);
       if (L.apron && de_frente > -.25) {   // (el delantal: por delante)
         const ruedoD = Array.from({ length: 16 }, (_, k) => sum(sum(cen, por(eje, -1.2)), sum(por(e1, Math.cos(k / 16 * TAU) * ab * .62), por(e2, Math.sin(k / 16 * TAU) * ab * .85 + .4))));
         const del = envoltura([...anillo(sum(cint, por(fw, m.fondo * .7)), r.Rs, m.cadera * .7, .2, 8), ...ruedoD.filter(p => punto(res(p, cen), fw) > ab * .2)].map(P));
@@ -105,8 +106,11 @@ function dibujar(c, av, pose, o = {}){
     const faldon = anillo(sum(r.cadera, ap(r.R0, [0, 0, -m.muslo * .4])), r.R0, m.cadera + 1.9, m.fondo + .7);   // (los faldones del abrigo)
     if (L.pantalon) {   // (pantalones: la parte de la cadera, ajustada)
       const tiro = anillo(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * .16])), r.Rs, m.cintura * 1.04, m.fondo * .9), ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .9, m.fondo * .95);
-      meter(H(r.cadera) + .05, () => { blob(c, envoltura([...tiro, ...ingle].map(P)), L.pantalon); linea(c, tiro.filter(p => punto(res(p, r.cadera), V) > 0).map(P), 'rgba(40,50,80,.5)', .8, 5); });
-    } else if (!o.sinRopa) meter(H(r.cadera) + .05, () => blob(c, envoltura([...cintura, ...faldon].map(P)), L.dress));
+      meter(H(r.cadera) + .05, () => { blob(c, envoltura([...tiro, ...ingle, ...cola].map(P)), L.pantalon); linea(c, tiro.filter(p => punto(res(p, r.cadera), V) > 0).map(P), 'rgba(40,50,80,.5)', .8, 5); });
+    } else if (o.sinRopa) {   // (el maniquí: la pelvis, con su cola)
+      const ingle = anillo(sum(r.cadera, ap(r.R0, [0, 0, -1.2])), r.R0, m.cadera + m.gPierna * .8, m.fondo * .9);
+      meter(H(r.cadera) + .05, () => blob(c, envoltura([...cintura, ...ingle, ...cola].map(P)), L.dress));
+    } else meter(H(r.cadera) + .05, () => blob(c, envoltura([...cintura, ...faldon, ...cola].map(P)), L.dress));
   }
   meter(H(sum(r.pecho, por(res(r.cadera, r.pecho), .4))) + .1, () => {
     if (L.corta) {   // (polera corta: el vientre se ve entre la polera y el pantalón)
