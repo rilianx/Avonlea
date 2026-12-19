@@ -48,6 +48,7 @@
 <div id="medidas"></div>
 <div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><label>acercar ×<span id="vZoom">1</span></label><input type="range" id="cZoom" min="1" max="3" step=".1" value="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: de lado la giras, arriba y abajo la subes o la bajas</p></div>
 <script src="estilos_bn.js"></script>
+<script src="acciones_bn.js"></script>
 <script src="esqueleto.js"></script>
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
@@ -159,6 +160,16 @@ function empezarTrans(){
   yo.trans = { n: s.n, t: 0, x0: yo.x, y0: yo.y }; yo.modo = 'trans'; yo.v = 0;
 }
 function accion(nombre){ if (yo.modo !== 'libre') { if (yo.modo === 'postura') hacia(null); return; } yo.clip = { M: MOV[nombre], t: 0, nombre }; yo.modo = 'clip'; }
+// (las acciones de las capturas de Bandai Namco —🎞—: en el estilo de quien las hace, el de su manera de caminar si es
+// de las capturas —Ana, infantil; Diana, alegre; Marilla, orgullosa…—, o el más parecido, o el normal)
+const BN_PARECIDO = { happy: 'childish', 'not-confident': 'old', proud: 'normal', tired: 'old' };
+function accionBN(nombre){
+  const AB = window.AccionesBN; if (!AB) return;
+  let e = (E.estiloDe(yo.av, 'caminar') || '').replace(/^bn_/, ''); const prueba = [e, BN_PARECIDO[e], 'normal'];
+  e = prueba.find(x => x && AB[nombre + '|' + x]); if (!e) return;
+  const clave = nombre + ' 🎞 ' + e; MOV[clave] = { ...AB[nombre + '|' + e] }; accion(clave);
+}
+const conBN = clave => { const m = /^(.*) 🎞 (.*)$/.exec(clave || ''), M = m && window.AccionesBN?.[m[1] + '|' + m[2]]; if (M && !MOV[clave]) MOV[clave] = { ...M }; return MOV[clave]; };   // (al volver a un estado guardado)
 const ACCIONES = [
   ['⤴ saltar', () => saltar()],
   ['🪑 sentarse', () => hacia(yo.postura === 'sentada' ? null : 'sentada'), 'sentada'],
@@ -167,6 +178,9 @@ const ACCIONES = [
   ['🛏 acostarse', () => hacia(yo.postura === 'acostada' ? null : 'acostada'), 'acostada'],
   ['👋 saludar', () => accion('saludar')], ['🙂 sí', () => accion('decir que sí')], ['🙅 no', () => accion('decir que no')],
   ['👍', () => accion('pulgar arriba')], ['🍎 tomar', () => accion('tomar de la mesa')], ['✋ tocar', () => accion('tocar algo')], ['🔧 arreglar', () => accion('arreglar de rodillas')], ['📦 empujar', () => accion('empujar')], ['💬 conversar', () => accion('conversar')], ['🐴 riendas', () => accion('llevar las riendas')], ['💃 bailar', () => accion('bailar')], ['💫 caerse', () => accion('caerse')],
+  ['🙇 reverencia', () => accionBN('reverencia')], ['👋 adiós', () => accionBN('despedirse')], ['🙌 adiós (dos manos)', () => accionBN('adiós con las dos manos')],
+  ['👉 por ahí', () => accionBN('indicar el camino')], ['📣 llamar', () => accionBN('llamar')], ['🙋 ¡yo!', () => accionBN('responder')],
+  ['🖐 hola', () => accionBN('saludar con la mano')], ['🎉 ¡hurra!', () => accionBN('¡hurra!')],
 ];
 // los gestos de las acciones del motor (gestos.js): si piden otra postura, primero se va a ella
 const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar'], ['🐄 ordeñar', 'ordeñar'], ['🧹 barrer', 'barrer'], ['🍲 revolver', 'revolver'], ['🔥 avivar', 'avivar'], ['🧵 coser', 'coser'], ['🍽 fregar', 'fregar'], ['🍞 amasar', 'amasar'], ['🧈 batir', 'batir'], ['🌾 dar de comer', 'dar_de_comer'], ['💤 dormir', 'dormir'], ['💭 soñar', 'soñar']];
@@ -553,7 +567,7 @@ function volverA(h){   // (volver al estado de una colisión: dónde estaba, qu�
   if (e.usa) { const m = cosa(e.usa.id), S = m && sitioGesto(m, e.usa.nombre); if (S) yo.usa = { m, nombre: e.usa.nombre, S }; }
   yo.postura = e.postura; yo.anclaPostura = e.ancla; yo.modo = e.postura ? 'postura' : 'libre';
   if (e.gesto) { const G = GE.GESTOS[e.gesto], p = G.postura === 'de_pie' || G.postura === 'banquito' ? 'de_pie' : G.postura; yo.g = { nombre: e.gesto, C: GE.clip(yo.av, e.gesto), t: e.gt || 0, postura: p }; yo.modo = 'gesto'; }
-  else if (e.clip && MOV[e.clip]) { yo.clip = { M: MOV[e.clip], t: e.ct || 0, nombre: e.clip }; yo.modo = 'clip'; }
+  else if (e.clip && (MOV[e.clip] || conBN(e.clip))) { yo.clip = { M: MOV[e.clip], t: e.ct || 0, nombre: e.clip }; yo.modo = 'clip'; }
   moverCamara(e.camara.alto, e.camara.giro); CAM.x = e.x; CAM.y = e.y; actualizarBotones();
 }
 const PANEL_C = Colisiones.panel(arriba, REG, h => volverA(h), 'colisiones_juego');

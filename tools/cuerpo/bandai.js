@@ -6,6 +6,7 @@
 // mismo ajuste que cc0.js (la dirección de cada hueso → los ángulos que más se le parecen). Se guarda también lo que
 // avanza en un ciclo y la altura de la cadera, en largos de pierna, para que los pies no patinen en ningún avatar.
 // Escribe tools/cuerpo/estilos_bn.js.   (node tools/cuerpo/bandai.js)
+// Con «acciones»: escribe tools/cuerpo/acciones_bn.js —ver más abajo—.   (node tools/cuerpo/bandai.js acciones)
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const { aPose } = require('./cc0.js');
 const REPO = 'https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset.git', DATA = 'dataset/Bandai-Namco-Research-Motiondataset-1/data/';
@@ -19,7 +20,8 @@ const DATA2 = 'dataset/Bandai-Namco-Research-Motiondataset-2/data/', OTRO = { 'r
 function bajar(){
   const dir = path.join(os.tmpdir(), 'bandai-namco-motion');
   if (!fs.existsSync(path.join(dir, '.git'))) execFileSync('git', ['clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', REPO, dir]);
-  execFileSync('git', ['-C', dir, 'sparse-checkout', 'set', '--no-cone', ...Object.keys(MODOS).flatMap(m => ESTILOS.map(e => '/' + DATA + `dataset-1_${m}_${e}_001.bvh`)), ...Object.values(OTRO).map(f => '/' + f)]);
+  execFileSync('git', ['-C', dir, 'sparse-checkout', 'set', '--no-cone', ...Object.keys(MODOS).flatMap(m => ESTILOS.map(e => '/' + DATA + `dataset-1_${m}_${e}_001.bvh`)), ...Object.values(OTRO).map(f => '/' + f),
+    ...Object.keys(ACCIONES).flatMap(a => (SOLO_NORMAL.has(a) ? ['normal'] : ESTILOS_ACC).map(e => '/' + archivoAccion(a, e)))]);
   return dir;
 }
 // ---- el BVH: la jerarquía, los canales y los cuadros; la cinemática directa
@@ -81,7 +83,53 @@ function convertir(archivo){
   const p0 = cic[0].Hips.p, pf = en(tb).Hips.p, avanza = Math.hypot(pf[0] - p0[0], pf[2] - p0[2]) / L;
   return { T: +((tb - ta) * B.dt).toFixed(3), avanza: +avanza.toFixed(3), cuadros };
 }
-if (require.main === module) {
+// ---- las acciones (no el andar): una reverencia, despedirse, indicar el camino, llamar, responder; y del dataset
+// 2, saludar con la mano y levantar los brazos (¡hurra!). Cada una entera, a 15 cuadros por segundo, sin lo quieto del
+// comienzo y del final; en el lugar (sin lo que se corre la cadera) y vuelta hacia adelante (cada cuadro, respecto a la
+// cadera). Por estilo: los que usan los avatares (MANERA en esqueleto.js), y el normal.
+const ACCIONES = { bow: 'reverencia', bye: 'despedirse', byebye: 'adiós con las dos manos', guide: 'indicar el camino', call: 'llamar', respond: 'responder',
+  'wave-right-hand': 'saludar con la mano', 'raise-up-both-hands': '¡hurra!' };
+const DE2 = new Set(['wave-right-hand', 'raise-up-both-hands']), SOLO_NORMAL = new Set(['call', 'respond']);   // (el baile: gira tanto que no queda bien)
+const ESTILOS_ACC = ['normal', 'childish', 'happy', 'proud', 'old', 'not-confident', 'active', 'feminine', 'tired'];
+// (los estilos del dataset 2 tienen otros nombres: el más parecido)
+const EN_2 = { normal: 'normal', childish: 'youthful', happy: 'youthful', proud: 'masculine', old: 'elderly', 'not-confident': 'elderly', active: 'active', feminine: 'feminine', tired: 'exhausted' };
+const archivoAccion = (a, e) => DE2.has(a) ? DATA2 + `dataset-2_${a}_${EN_2[e]}_001.bvh` : DATA + `dataset-1_${a}_${e}_001.bvh`;
+function convertirAccion(archivo, max = 7){
+  const B = leerBVH(fs.readFileSync(archivo, 'utf8')), F = B.cuadros.map(c => fk(B, c)), n = F.length;
+  const adelanteDe = w => norm(cruz([0, 1, 0], res(w.UpperLeg_R.p, w.UpperLeg_L.p)));
+  const ejes = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], f0 = F[0], fw0 = adelanteDe(f0);
+  const eje = ejes.reduce((m, e) => dot(mv(f0.Head.R, e), fw0) > dot(mv(f0.Head.R, m), fw0) ? e : m);
+  // (cuánto se mueve el cuerpo en cada cuadro, respecto a la cadera: para cortar lo quieto del comienzo y del final)
+  const rel = w => Object.values(MAPA).flatMap(h => res(w[h].p, w.Hips.p)), R0 = F.map(rel), mov = R0.map((r, i) => i ? Math.hypot(...r.map((x, k) => x - R0[i - 1][k])) : 0);
+  const umbral = Math.max(...mov) * .12; let a = mov.findIndex(x => x > umbral), b = n - 1 - [...mov].reverse().findIndex(x => x > umbral);
+  const margen = Math.round(.3 / B.dt); a = Math.max(0, a - margen); b = Math.min(n - 1, b + margen, a + Math.round(max / B.dt));   // (y no más de max segundos)
+  const L = Math.hypot(...res(f0.UpperLeg_L.p, f0.LowerLeg_L.p)) + Math.hypot(...res(f0.LowerLeg_L.p, f0.Foot_L.p));
+  const bajo = Math.min(...F.slice(a, b + 1).flatMap(w => [w.Foot_L.p[1], w.Foot_R.p[1], w.Toes_L.p[1], w.Toes_R.p[1]]));
+  const paso = Math.max(1, Math.round(1 / 15 / B.dt)), cuadros = [];
+  for (let i = a; i <= b; i += paso) { const w = F[i], f = Object.fromEntries(Object.entries(MAPA).map(([k, h]) => [k, w[h].p])); f.mira = mv(w.Head.R, eje);
+    cuadros.push(aPose(f, { bajo, pierna: L })); }
+  // (vuelta hacia adelante: el giro del tronco y de la cabeza del primer cuadro —de pie, quieta— es del calibrado)
+  const g0 = cuadros[0].girar, c0 = cuadros[0].cabeza[0];
+  for (const q of cuadros) { q.girar = Math.round((q.girar - g0) * 10) / 10; q.cabeza = [Math.max(-35, Math.min(35, q.cabeza[0] - c0)), Math.max(-25, Math.min(35, q.cabeza[1]))]; }   // (la cabeza, sin pasarse: es grande, y se nota)
+  const ent = v => Array.isArray(v) ? v.map(ent) : typeof v === 'number' ? Math.round(v) : v;   // (en grados enteros: basta, y pesa la mitad)
+  return { fps: 15, cuadros: cuadros.map(q => Object.fromEntries(Object.entries(q).map(([k, v]) => [k, k === 'subirL' ? v : ent(v)]))) };
+}
+function acciones(dir){
+  const out = {};
+  for (const [a, nombre] of Object.entries(ACCIONES)) for (const e of SOLO_NORMAL.has(a) ? ['normal'] : DE2.has(a) ? ESTILOS_ACC.filter(e => !['happy', 'not-confident'].includes(e)) : ESTILOS_ACC) {   // (en el 2, esos dos serían repetidos)
+    const arch = path.join(dir, archivoAccion(a, e)); if (!fs.existsSync(arch)) { console.log('falta', arch); continue; }
+    try { const c = convertirAccion(arch, 7); out[nombre + '|' + e] = { ...c, fuente: 'bandai', estilo: NOMBRE[e] }; console.log(nombre.padEnd(26), e.padEnd(14), (c.cuadros.length / 15).toFixed(1) + ' s'); }
+    catch (x) { console.log('✘', a, e, x.message); } }
+  const txt = `// generado por tools/cuerpo/bandai.js: acciones (reverencia, despedirse, indicar el camino, llamar, responder, bailar,
+// saludar con la mano, ¡hurra!) en varios estilos, del Bandai Namco Research Motion Dataset (datasets 1 y 2),
+// © BANDAI NAMCO Research Inc., CC BY-NC 4.0 (uso no comercial): https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset
+// — pasadas a ángulos del esqueleto común, a 15 cuadros por segundo. Clave: «acción|estilo». No editar a mano.
+(function (raiz, M) { if (typeof module === 'object' && module.exports) module.exports = M; else raiz.AccionesBN = M; })(this, ${JSON.stringify(out)});
+`;
+  fs.writeFileSync(path.join(__dirname, 'acciones_bn.js'), txt); console.log(Object.keys(out).length, 'acciones;', (txt.length / 1024).toFixed(0), 'KB');
+}
+if (require.main === module && process.argv[2] === 'acciones') acciones(bajar());
+else if (require.main === module) {
   const dir = bajar(), out = {};
   for (const [m, modo] of Object.entries(MODOS)) for (const e of ESTILOS) {
     const arch = path.join(dir, OTRO[m + '|' + e] || DATA + `dataset-1_${m}_${e}_001.bvh`); if (!fs.existsSync(arch)) { console.log('falta', arch); continue; }

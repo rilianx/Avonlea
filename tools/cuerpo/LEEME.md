@@ -93,6 +93,15 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   - Las de cada persona: Ana camina 🎞 infantil y corre atolondrada; Diana, 🎞 alegre; Marilla camina 🎞 orgullosa;
     Matthew camina 🎞 inseguro y corre 🎞 viejo; Gilbert, 🎞 enérgico. Si `estilos_bn.js` no está cargado, cada una
     vuelve a la suya hecha a mano (`RESPALDO`).
+  - **Las acciones de las capturas** (`node bandai.js acciones` → `acciones_bn.js`, global `AccionesBN`): reverencia,
+    despedirse, adiós con las dos manos, indicar el camino, llamar y responder (dataset 1), y saludar con la mano y
+    ¡hurra! (dataset 2), en 9 estilos —los de los avatares y el normal; llamar y responder sólo existen en normal—.
+    Cada una entera a 15 cuadros por segundo, sin lo quieto del comienzo y del final (el movimiento respecto a la
+    cadera, con 0,3 s de margen; a lo más 7 s), en el lugar y vuelta hacia adelante (el giro del primer cuadro se
+    quita); la cabeza, limitada (±35° de lado, −25°…35° arriba y abajo: es grande y se nota); en grados enteros. El
+    baile no se tomó: gira tanto que no queda bien. En jugar.html son los botones 🙇 reverencia, 👋 adiós, 🙌 adiós
+    (dos manos), 👉 por ahí, 📣 llamar, 🙋 ¡yo!, 🖐 hola y 🎉 ¡hurra! (`accionBN`): en el estilo de la manera de caminar
+    de quien la hace, o el más parecido (`BN_PARECIDO`), o el normal; se juegan como un clip más («… 🎞 estilo»).
 - **el verificador de colisiones** (`colisiones.js`, en escena.html y jugar.html): en cada cuadro revisa si alguna parte
   de un cuerpo se mete en algo sólido o en otra persona más de lo que se permite.
   - Los cuerpos son esferas (cabeza, pecho, trasero, espalda, manos, codos, rodillas) y tramos de esferas (brazos,
