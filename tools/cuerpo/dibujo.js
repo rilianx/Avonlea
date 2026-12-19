@@ -504,6 +504,15 @@ function objeto(c, cosa, r, l, P, s){
     linea(c, [a, mid, b], 'rgba(150,60,60,.85)', .6, 4);
     const pu = P(sum(h, [0, 0, 1.6])); linea(c, [a, pu], '#b8b8c0', .9, 5);
   }
+  else if (cosa === 'horqueta' || cosa === 'horqueta_heno') {   // (el mango de una mano a la otra y más allá; al final, los dientes; con heno, si va cargada)
+    const a = r.mano[l], b = r.mano[1 - l], u = E.v.res(b, a), lu = largo(u) || 1, d = por(u, 1 / lu), ini = sum(a, por(d, -3)), fin = sum(b, por(d, 15));
+    linea(c, [P(ini), P(fin)], '#9a6a3c', 2.2, 8);
+    const at = unit(cruz(d, [0, 0, 1])), q = (x, y) => sum(sum(fin, por(at, x)), por(d, y));
+    linea(c, [P(q(-2.2, 0)), P(q(2.2, 0))], '#6e6a66', 1.2, 3);
+    for (const x of [-2.2, -.75, .75, 2.2]) linea(c, [P(q(x, 0)), P(sum(q(x, 5), [0, 0, .8]))], '#6e6a66', .9, x * 7);
+    if (cosa === 'horqueta_heno') { const cen = sum(q(0, 3.2), [0, 0, 1.6]); blob(c, Array.from({ length: 12 }, (_, k) => P(sum(cen, sum(por(at, Math.cos(k / 12 * TAU) * 3.4), por(d, Math.sin(k / 12 * TAU) * 2.4 + (k % 3 - 1) * .5))))), '#d9bf6a');
+      for (let k = 0; k < 5; k++) linea(c, [P(sum(cen, por(at, k - 2))), P(sum(sum(cen, por(at, (k - 2) * 1.5)), [0, 0, 1.6 + (k % 2)]))], 'rgba(150,120,40,.7)', .6, k); }
+  }
   else if (cosa === 'escoba') {   // (en las dos manos: el palo de una a la otra, hasta el suelo; abajo, la paja)
     const a = r.mano[l], b = r.mano[1 - l], u = E.v.res(b, a), lu = largo(u) || 1, d = por(u, 1 / lu);
     if (d[2] < -.15) {
@@ -574,6 +583,15 @@ function suelta(c, ob, L, P, s, t, V){
     for (const z of [3, al - 3]) linea(c, ri(z, 4.2 - .9 * z / al).concat([ri(z, 4.2 - .9 * z / al)[0]]).map(P), '#6e5a44', 1.1, z);
     blob(c, ri(al, 3.4).map(P), '#9a7048');
     linea(c, [P(L(0, 0, al - 1)), P(L(0, 0, al + 4 + pa))], '#8a6038', 1.6, 6);
+  } else if (ob.cosa === 'pesebre') {   // (el pesebre de tablas, con el heno que tiene; si «cae», las briznas que van cayendo)
+    const A = 13, B = 3.6, al = 9, e = [[-A, -B], [A, -B], [A, B], [-A, B]], q = (z, k = 1) => { const out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L((u[0] + (v[0] - u[0]) * f) * k, (u[1] + (v[1] - u[1]) * f) * k, z)); }); return out; };
+    for (const a of [-A + 1, A - 1]) for (const b of [-B + .6, B - .6]) blob(c, capsula(P(L(a, b, 0)), P(L(a, b, al - 2)), .8 * s, .8 * s), '#7a5232');
+    blob(c, envoltura([...q(al - 5), ...q(al)].map(P)), '#9a6e44'); blob(c, q(al, .9).map(P), '#5a3e28');
+    const ll = ob.lleno ?? .6; if (ll > .02) blob(c, q(al - 1 + 2 * ll, .85).map(P), '#d9bf6a', false);
+    if (ob.cae != null) for (let k = 0; k < 7; k++) { const a = (k - 3) * 2.2, z = al + 14 * (1 - ob.cae) + (k % 3) * 1.5, b = Math.sin(k * 1.7) * 2; linea(c, [P(L(a, b, z)), P(L(a + 1.2, b + .4, z + .8))], '#c9a84a', .8, k); }
+  } else if (ob.cosa === 'heno') {   // (un montón de heno en el suelo)
+    const cen = L(0, 0, 0); blob(c, Array.from({ length: 16 }, (_, k) => { const a = k / 16 * TAU; return P(sum(cen, [Math.cos(a) * 6, Math.sin(a) * 4.5, Math.max(0, Math.sin(a)) * 6 + 1.2])); }), '#d9bf6a');
+    for (let k = 0; k < 8; k++) linea(c, [P(L(Math.cos(k) * 4, Math.sin(k * 2) * 3, 2 + k % 3)), P(L(Math.cos(k) * 5.5, Math.sin(k * 2) * 3.4, 3.5 + k % 3))], 'rgba(150,120,40,.7)', .6, k);
   } else if (ob.cosa === 'caja') {   // (un mueble cualquiera: una caja de a × b × alto, con su color; la tapa, de otro)
     const A = ob.a / 2, B = ob.b / 2, al = ob.alto, q = z => { const e = [[-A, -B], [A, -B], [A, B], [-A, B]], out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z)); }); return out; };   // (con puntos junto a las esquinas: rectas)
     blob(c, envoltura([...q(0), ...q(al)].map(P)), ob.color || '#a8794a'); blob(c, q(al).map(P), ob.tapa || ob.color || '#b98a58');

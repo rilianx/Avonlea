@@ -72,6 +72,7 @@ const MUEBLES = [
   { lugar: 'pieza_marilla', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 40, 40), frente: 0, acostada: true },
   { lugar: 'pieza_matthew', id: 'cama', cosa: 'caja', a: 22, b: 40, alto: 9, color: '#9a6e44', tapa: '#efe6d6', en: enPlano(1, 40, 175), frente: 0, acostada: true },
   { lugar: 'c:2,0', id: 'vacas', cosa: 'vaca', en: enCelda('c:2,0', 0, 10), giro: 0 },
+  { lugar: 'c:2,0', id: 'pesebre', cosa: 'pesebre', en: enCelda('c:2,0', 2, -7), giro: 0, lleno: .4 },
   { lugar: 'c:3,0', id: 'vaca2', cosa: 'vaca', en: enCelda('c:3,0', 0, 6), giro: 200 },
   { lugar: 'c:2,1', id: 'cerca', cosa: null, en: enCelda('c:2,1', 0, 30), frente: 0, lejos: 14 },
   { lugar: 'c:6,2', id: 'flores', cosa: 'flores', en: enCelda('c:6,2', 0, 8), frente: 0, lejos: 9 },
@@ -91,7 +92,8 @@ const mueble = (l, id) => MUEBLES.find(m => m.lugar === l && m.id === id);
 const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir' };
-const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar' };
+const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer' };
+const JUNTO = { dar_de_comer: 'pesebre' };   // (lo que el motor hace sin decir junto a qué: dónde se hace)
 const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela' };
 const avDe = q => A[q] || A.ana;
 function gestoDe(e){ if (!e || e.va) return null; const cu = e.cuadro || {};
@@ -106,7 +108,7 @@ function rumboPara(av, cuadro, ob, G){   // (el rumbo con que la cosa del gesto 
   return mejor;
 }
 function sitio(q, e, gesto){
-  const m = mueble(e.lugar, e.junto_a), k = q + '|' + e.lugar + '|' + e.junto_a + '|' + gesto + '|' + (e.cuadro?.postura || '');
+  const id = e.junto_a || JUNTO[e.que], m = mueble(e.lugar, id), k = q + '|' + e.lugar + '|' + id + '|' + gesto + '|' + (e.cuadro?.postura || '');
   if (!m) return null; if (cacheSitio.has(k)) return cacheSitio.get(k);
   const av = avDe(q); let res = null;
   const C = gesto ? GE.clip(av, gesto) : null, f0 = C ? C.cuadros[0] : null, ob = f0?.objetos?.find(o => o.cosa === m.cosa);
@@ -222,7 +224,7 @@ function persona(P, dt){
   P.fase = (P.fase + Math.min(v, vw * 1.6) * dt / (vw * E.MARCHA.caminar.T)) % 1;
   let pose = null;
   const gesto = gestoDe(e), si = e && !e.va && e.que ? sitio(P.q, e, gesto) : null;
-  const camina = P.mueve > .5 || (e && !e.va && e.cuadro?.postura === 'caminando');
+  const camina = P.mueve > .5 || (e && !e.va && e.cuadro?.postura === 'caminando' && !gesto);
   if (camina) {
     if (P.mueve <= .5) { P.fase = (P.fase + dt / E.MARCHA.caminar.T * .7) % 1; P.rumbo = (P.rumbo + dt * 25) % 360; }   // (anda por ahí: dar de comer, jugar en la huerta)
     pose = E.andar(av, P.fase, 'caminar'); const ob = MANO[e?.cuadro?.mano]; if (ob) pose.mano = [null, ob];
@@ -244,7 +246,7 @@ function persona(P, dt){
       if (po === 'sentada') pose.ancla = 'cadera';
     }
     // (los muebles del gesto que ya están en la escena: se usa el de la escena, con lo que el gesto le cambia)
-    if (pose.objetos && e) { const m = mueble(e.lugar, e.junto_a);
+    if (pose.objetos && e) { const m = mueble(e.lugar, e.junto_a || JUNTO[e.que]);
       pose.objetos = pose.objetos.filter(o => { if (!m || o.cosa !== m.cosa) return true;
         if (m.cosa !== 'mesa') { m.dyn.oculto = true; return true; }   // (uno que usa una sola: el del gesto, que se ordena con el cuerpo —la mantequera entre las rodillas—; el de la escena no se dibuja)
         const { cosa, en, giro, prof, antes, alto, plato, ...dyn } = o;   // (la puerta de la estufa, el palo de la mantequera, la masa…)

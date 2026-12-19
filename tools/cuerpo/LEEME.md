@@ -68,6 +68,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   Fregar (en el fregadero: el plato sobre el agua, la otra mano lo friega en círculos, y cada tanto lo enjuaga; al
   lado, la loza lavada), amasar (de pie a la mesa: las dos manos empujan la masa y la recogen, con harina alrededor) y
   batir mantequilla (sentada, la mantequera entre las rodillas, el palo arriba y abajo).
+  Dar de comer a los animales (en el corral, con la horqueta: saca heno del montón de al lado, lo levanta y lo tira al
+  pesebre, y las briznas caen; el motor solo dice que anda por el corral con heno, la escena lo pone junto al pesebre).
 - `escena.html` — **el traductor**: una escena que el motor lógico vivió, dibujada sola. `node tools/mundo/escena.js`
   vive unas horas del mundo (las vidas de Tejas Verdes, o una situación) y anota lo que se ve de cada uno: dónde está,
   por dónde va, qué hace, su cuadro (postura, mirada, mano, gesto) y lo que dice; queda en `escenas/`. La página lo

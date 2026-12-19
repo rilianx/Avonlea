@@ -152,6 +152,22 @@ const GESTOS = {
     p.manos = ['agarra', 'agarra']; p.cara = 'neutra';
     p.objetos = [{ cosa: 'mantequera', en: [0, 13, 0], alto, palo, prof: [0, -4, alto] }];
     return p; } },
+  // (en el corral, con la horqueta: saca heno del montón de al lado, lo levanta y lo tira al pesebre de las vacas, que
+  // se va llenando; la izquierda arriba en el mango, la derecha más abajo)
+  dar_de_comer: { postura: 'de_pie', vuelta: 3.2, repite: true, motor: 'dar_de_comer (los animales, con heno)', pose(av, t){
+    const K = [[0, 0], [.28, 1], [.38, 1], [.55, 2], [.68, 3], [.8, 3], [1, 0]];   // (0 parada · 1 saca · 2 levanta · 3 tira)
+    const at = (pos, k) => claves(K.map(([u, i]) => [u, pos[i]]), k);
+    let p = base('de_pie'); p.inclinar = at([4, 24, 8, 14], t); p.cabeza = [at([0, -20, -6, 4], t), at([10, 26, 12, 16], t)]; p.girar = at([0, -22, -8, 10], t);
+    const r = E.armar(av, p);
+    // (la izquierda, atrás en la punta del mango, junto a la cadera; la derecha, adelante: baja para sacar, sube para tirar)
+    const atras = at([delPecho(r, -2.5, 0, -14), delPecho(r, -3, 1, -11), delPecho(r, -2, -1, -15), delPecho(r, -1, -1, -16)], t);
+    const adelante = at([delPecho(r, 1, 7, -12), delSuelo(r, -5, 8, 12), delPecho(r, -2, 9, -7), delPecho(r, 1.5, 10, -3)], t);
+    p = mano(av, p, 0, atras); p = mano(av, p, 1, adelante);
+    const cargada = t > .26 && t < .66, cae = t >= .64 && t < .86 ? (t - .64) / .22 : null;
+    p.mano = [cargada ? 'horqueta_heno' : 'horqueta', null]; p.manos = ['agarra', 'agarra']; p.cara = 'neutra';
+    p.objetos = [{ cosa: 'pesebre', en: [0, 19, 0], lleno: .7, cae, prof: [0, -4, 9] },
+                 { cosa: 'heno', en: [-10, 9, 0], prof: [0, 0, 4] }];
+    return p; } },
   // (agachada frente a la estufa: saca un tronco de la pila de al lado, la puerta se abre, lo mete y el fuego sube)
   avivar: { postura: 'de_pie', vuelta: 5, motor: 'avivar el fuego (poner un tronco)', pose(av, t){
     const ag = ida_y_vuelta(t, .03, .2, .8, .97), al = 21;
