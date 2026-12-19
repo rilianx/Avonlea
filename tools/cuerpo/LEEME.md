@@ -94,7 +94,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   desde el que eso queda detrás de la persona. La vaca no entra en esa regla: si queda delante, tapa entera a quien
   ordeña (sin transparencia). Al ordeñar, el director abre el plano para que entre la vaca. La leche cae en chorros
   de cada pezón mientras esa mano aprieta, salpica en el balde, y el balde se llena según el tiempo que lleva ordeñando.
-  La mesa mide 48 × 24, con un puesto de un lado y dos del otro.
+  La mesa mide 48 × 24, con un puesto de un lado y dos del otro. Quien es bajita (Ana, Diana) come y toma té en una silla
+  más alta, con los pies colgando, para que el pecho le quede sobre la tabla como a los grandes (`aLaMesa`, en `gestos.js`).
   **Azar controlado** (`VARIA`): cada uno hace los gestos a su manera. Un gesto que se repite empieza en un punto
   cualquiera de su vuelta y cada vuelta va un poco más rápida o más lenta (± `vel`). Al terminar una vuelta, a veces
   (probabilidad `pausa`) se detiene un rato (`dura`) y levanta la vista hacia un lado (`mira`, en grados). Al comer, las

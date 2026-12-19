@@ -27,6 +27,13 @@ function mano(av, pose, l, punto, w = 1){
 }
 const tramo = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));   // (0 antes de a, 1 después de b)
 const MESA = 25;   // (el alto de la mesa de la cocina, desde el suelo)
+// sentada a la mesa: quien es bajita (Ana, Diana) se sienta en una silla más alta, con los pies colgando, para que el
+// pecho le quede sobre la tabla como a una persona grande (unos 5 más arriba); las piernas, un poco hacia atrás
+function aLaMesa(av, p){
+  const r = E.armar(av, p), sube = MESA + 5 - r.pecho[2];
+  if (sube > .5) { p.alto = r.cadera[2] + sube; p.piernas = [[90, 6, 112, null], [90, 6, 104, null]]; }
+  return p;
+}
 const ida_y_vuelta = (t, a, b, c, d) => Math.min(tramo(t, a, b), 1 - tramo(t, c, d));
 
 // cada gesto: postura de base, cuánto dura una vuelta, si se repite, y la pose a la fracción t (0…1) de la vuelta.
@@ -69,7 +76,7 @@ const GESTOS = {
     for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.5, 4 + (x.lejos / 2 - 4) * w, -6 + x.dz / 2 * w), Math.max(w, tramo(t, .65, .95) * .6));
     p.mano = [null, t > .55 ? 'manzana' : null]; p.manos = t < .55 ? ['abierta', 'abierta'] : ['agarra', 'agarra']; p.cara = t > .55 ? 'feliz' : 'neutra'; return p; } },
   comer: { postura: 'sentada', vuelta: 2.6, repite: true, motor: 'comer', pose(av, t){
-    let p = base('sentada'); const a = ida_y_vuelta(t, .15, .45, .6, .9);
+    let p = aLaMesa(av, base('sentada')); const a = ida_y_vuelta(t, .15, .45, .6, .9);
     p.cabeza = [0, 14 - 16 * a]; let r = E.armar(av, p);
     const plato = delSuelo(r, 0, 11, MESA + .2);   // (el plato en la mesa, delante)
     p = mano(av, p, 0, delSuelo(r, -5.5, 9.5, MESA + 1.2));   // (la otra mano, apoyada en la mesa)
@@ -78,7 +85,7 @@ const GESTOS = {
     p.mano = [null, 'cuchara']; p.manos = ['relajada', 'agarra']; p.cara = a > .9 ? 'hablando' : 'neutra';
     p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, plato: [0, -10], prof: [0, -13, MESA] }]; return p; } },
   beber: { postura: 'sentada', vuelta: 3, repite: true, motor: 'tomar té (merendar)', pose(av, t){
-    let p = base('sentada'); const a = ida_y_vuelta(t, .1, .4, .65, .95);
+    let p = aLaMesa(av, base('sentada')); const a = ida_y_vuelta(t, .1, .4, .65, .95);
     p.cabeza = [0, 6 - 16 * a]; const r = E.armar(av, p);
     const abajo = delPecho(r, 2, 7, -8), arriba = boca(r);
     p = mano(av, p, 1, sum(abajo, por(sum(arriba, por(abajo, -1)), a)));
