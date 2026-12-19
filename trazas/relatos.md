@@ -781,7 +781,7 @@ Lo que pasó:
 - 11:57:42 Ana sale hacia la pieza de Ana, arriba en Tejas Verdes
 - 11:57:42 ⚖ Marilla: ya no ofendida con Ana
 
-**Ana · pedir_perdon(Ana, Marilla)**, día 9, 11:00–11:01 · no se cumplió (se cortó o falló) · (situación «perdon_sin_marilla»: Ana va a pedirle perdón a Marilla, pero Marilla se va al granero)
+**Ana · pedir_perdon(Ana, Marilla)**, día 9, 11:00–11:00:19 · no se cumplió (se cortó o falló) · (situación «perdon_sin_marilla»: Ana va a pedirle perdón a Marilla, pero Marilla se va al granero)
 
 Debería verse:
 - dónde: donde están las dos
@@ -800,9 +800,25 @@ Lo que pasó:
 - 11:00 🤝 Marilla se suma: perdonar con Ana
 - 11:00:05 Ana se ve (mientras): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: pedir_perdon
 - 11:00:12 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
+- 11:00:19 (se corta: ahora Ana hace pedir perdon)
+
+**Ana · pedir_perdon(Ana, Marilla)**, día 9, 11:00:19–11:00:37 · no se cumplió (se cortó o falló) · (situación «perdon_sin_marilla»: Ana va a pedirle perdón a Marilla, pero Marilla se va al granero)
+
+Debería verse:
+- dónde: donde están las dos
+- alrededor: Marilla, de frente, escuchándola
+- dura: 1 min en total (si lo retoma, lo que le faltaba)
+- al empezar (los primeros 5 s): de pie · mira: Marilla · las manos libres · sin gesto
+- mientras (el resto): de pie · mira: Marilla · nada en la mano (las manos, en el gesto) · gesto: pedir_perdon
+- el gesto «pedir_perdon»: las manos juntas por delante, la cabeza un poco gacha; habla bajito y levanta la vista para mirarla (se repite, una vuelta cada 4 s, todo el cuadro)
+
+Lo que pasó:
+- al empezar: Ana en la cocina de Tejas Verdes; ahí hay: hogazas de pan 3, leños 4, panes de mantequilla 2, prendas de ropa sucia 6, Biblia 1, periódico de Charlottetown 1, polvo y la tierra del piso 1; Marilla en la cocina de Tejas Verdes
+- 11:00:19 Ana se ve: de pie · no mira nada en particular · las manos libres · sin gesto
+- 11:00:19 Marilla se ve: caminando · mira: adelante · las manos libres · sin gesto
 - 11:00:31 Marilla está en Tejas Verdes (cuadrante 4,2)
-- 11:01 Ana sale hacia la huerta (cuadrante 6,2)
-- 11:01 (se corta: ahora Ana hace ir por › ir a)
+- 11:00:37 Ana sale hacia la huerta (cuadrante 6,2)
+- 11:00:37 (se corta: ahora Ana hace jugar en la huerta › ir a)
 
 ## guardar_cama
 

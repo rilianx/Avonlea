@@ -1,6 +1,7 @@
 // Las escenas de la llegada (capítulo 2), en Yarn Spinner (docs/LENGUAJE.md §9). Las líneas son las del libro
 // (src/datos/libro1.json, «viaje»). Las dos charlas van «en marcha»: se dicen mientras la calesa avanza.
-// La segunda no termina: al entrar a la Avenida, Ana la corta (historias/camino_blanco/, la escena cb_libro).
+// La segunda no termina: Ana habla todo el camino —son ocho millas: una hora y media— y, al entrar a la Avenida, la
+// corta (historias/camino_blanco/, la escena cb_libro).
 
 title: ll_pelo
 resumen: En la calesa, saliendo de Bright River: Ana es casi perfectamente feliz, salvo por el pelo.
@@ -29,6 +30,8 @@ ana: Ser angelicalmente buena debe ser muy cansador. Habría que andar siempre c
 matthew: Je.
 ana: El cielo se está poniendo rosado. ¿No es raro que el cielo se ruborice todas las tardes? Como si alguien le dijera un cumplido.
 matthew: Ya lo creo.
+narra: Ana sigue hablando todo el camino: de los cerezos silvestres, de la Sra. Spencer, del orfanato, de todo lo que se imagina. Matthew la escucha, y descubre que le gusta.
+<<silencio('90m')>>
 ana: Lo que es seguro es que nunca seré angelicalmente buena. La señora Spencer dice que…
 ===
 

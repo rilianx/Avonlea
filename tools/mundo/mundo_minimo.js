@@ -36,9 +36,13 @@
     }
     // el mundo le dice al motor cómo está: dónde está cada uno (si se movió, llega: es un momento; si el motor no sabía
     // dónde estaba, no), en qué va, a quién sigue, si la calesa está enganchada
-    function contar(){
+    // (va de viaje: el suyo, o en la calesa de quien viaja, o siguiéndolo)
+    const deViaje = q => { const p = W.E.personas[q]; if (MundoMinimo.viajes[q]) return true; if (!p) return false;
+      return (p.en && p.en !== 'nada' && Object.keys(MundoMinimo.viajes).some(o => W.E.personas[o]?.en === p.en)) || (!!p.sigue && p.sigue !== 'nadie' && !!MundoMinimo.viajes[p.sigue]); };
+    function contar(alDespertar = false){
       iniciar(); W.avanzarHasta(api.ahora());
-      for (const q of quienes()) { const l = vista(q), antes = get(['mundo', q, 'lugar']); if (l != null && l !== antes) { if (antes == null) set(['mundo', q, 'lugar'], l); else api.llega(q, l); } }
+      for (const q of quienes()) { const l = vista(q), antes = get(['mundo', q, 'lugar']); if (alDespertar && antes != null && deViaje(q)) continue;   // (quien va de viaje: dónde va lo cuenta el tramo al terminar —como si no hubiera dormido—)
+        if (l != null && l !== antes) { if (antes == null) set(['mundo', q, 'lugar'], l); else api.llega(q, l); } }
       for (const q of Object.keys(D.personas)) { const p = W.E.personas[q]; if (!p) continue; for (const c of ['en', 'sigue']) if (get(['mundo', q, c]) !== p[c]) set(['mundo', q, c], p[c]); }
       for (const [m, x] of Object.entries(W.E.medios)) if (D.medios[m] && get(['mundo', m, 'listo']) !== x.listo) set(['mundo', m, 'listo'], x.listo);
       for (const [d, c] of Object.entries(W.E.cosas)) for (const [x, n] of Object.entries(c)) if (get(['cosas', d, x]) !== n) set(['cosas', d, x], n);
@@ -54,7 +58,7 @@
     for (const q of Object.keys(D.personas)) { const p = W.E.personas[q]; if (!p) continue; for (const c of ['en', 'sigue']) { const v = get(['mundo', q, c]); if (v !== 'nada' && v !== 'nadie' && v != null) p[c] = v; } }
     for (const m of Object.keys(D.medios)) if (get(['mundo', m, 'listo']) === 'si') W.E.medios[m].listo = 'si';
     if (!Object.keys(W.E.cosas).length) for (const [d, c] of Object.entries(D.cosas?.inicio || {})) Object.assign(W.cosasDe(d), c);   // (las cosas: dónde hay al empezar)
-    contar();
+    contar(true);
     }
     const y = f => (...a) => { iniciar(); return f(...a); };   // (cada cosa que pide el motor: primero, iniciar)
     return {

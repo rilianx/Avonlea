@@ -259,7 +259,7 @@
             for (const e of d.si_se_deja || []) aplicar(e);
             nota(`✘ ${ll.verbo}: ya no (${nombre(q)})`); return { vale: false };
           }
-          if (!mundo.listo(F.acc)) return { espera: { accion: F.acc, ...(d.mientras || d.juntos ? { cada: 1 } : {}) } };
+          if (!mundo.listo(F.acc)) return { espera: { accion: F.acc, ...(d.juntos ? { cada: 0.1 } : d.mientras ? { cada: 1 } : {}) } };   // (de a dos: si la otra se va, lo deja enseguida —cada 6 segundos se fija—)
           mundo.terminar?.(F.acc); F.fase = 3; return;
         }
         if (F.fase === 2) return cumple(d.pide) ? { vale: true } : { espera: { hasta: d.pide } };   // (despertó a mirar otra cosa: si no, sigue esperando)

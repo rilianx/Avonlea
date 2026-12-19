@@ -1,7 +1,7 @@
 // GENERADO por tools/lenguaje/yarn.js desde historias/llegada/escenas.yarn y voces.yarn: no editar a mano.
 import { llegada } from './historia'
 import { escena } from './escenas.ids'
-import { _, defEscena, momento, tras, voz, y } from '../../comun/lenguaje'
+import { _, defEscena, momento, silencio, tras, voz, y } from '../../comun/lenguaje'
 import { subir } from '../../comun/verbos'
 import { ordenar, pedir } from '../../comun/actos'
 
@@ -28,7 +28,7 @@ export const escenas = {
     se_activa: [tras(escena.ll_pelo)],
     si: y(),
     en_marcha: true,
-    hablan: ['ana', 'matthew'],
+    hablan: ['ana', 'matthew', 'narra'],
     cuerpo: [
       { q: 'ana', t: "Si pudiera elegir, ¿qué preferiría ser: divinamente hermoso, deslumbrantemente inteligente o angelicalmente bueno?" },
       { q: 'matthew', t: "Bueno, pues, yo… no sé exactamente." },
@@ -37,6 +37,8 @@ export const escenas = {
       { q: 'matthew', t: "Je." },
       { q: 'ana', t: "El cielo se está poniendo rosado. ¿No es raro que el cielo se ruborice todas las tardes? Como si alguien le dijera un cumplido." },
       { q: 'matthew', t: "Ya lo creo." },
+      { q: 'narra', t: "Ana sigue hablando todo el camino: de los cerezos silvestres, de la Sra. Spencer, del orfanato, de todo lo que se imagina. Matthew la escucha, y descubre que le gusta." },
+      { hace: silencio('90m') },
       { q: 'ana', t: "Lo que es seguro es que nunca seré angelicalmente buena. La señora Spencer dice que…" },
     ],
   }),
