@@ -93,8 +93,8 @@ const GESTOS = {
     p.mano = [null, 'taza']; p.manos = ['relajada', 'agarra']; p.cara = a > .9 ? 'dormida' : 'neutra';
     p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
   leer: { postura: 'sentada', vuelta: 5, repite: true, motor: 'leer (pasar_la_pagina)', pose(av, t){
-    let p = base('sentada'); p.cabeza = [0, 24]; const r = E.armar(av, p), pag = ida_y_vuelta(t, .7, .8, .85, .95);
-    p = mano(av, p, 0, delPecho(r, -2.4, 8, -7.5)); p = mano(av, p, 1, delPecho(r, 2.4 - 3.6 * pag, 8.3, -7));
+    let p = base('sentada'); p.cabeza = [0, 34]; p.inclinar = 8; const r = E.armar(av, p), pag = ida_y_vuelta(t, .7, .8, .85, .95);
+    p = mano(av, p, 0, delPecho(r, -3, 10, -10.5)); p = mano(av, p, 1, delPecho(r, 3 - 4.4 * pag, 10.3 + 1.2 * Math.sin(pag * Math.PI), -10 + 1.5 * Math.sin(pag * Math.PI)));
     p.mano = [null, 'libro']; p.manos = ['agarra', pag > .1 ? 'abierta' : 'agarra']; p.cara = 'pensativa'; return p; } },
   pedir_perdon: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'pedir_perdon', pose(av, t, x){
     let p = base('de_pie'); p.inclinar = 6; p.cabeza = [0, claves([[0, 22], [.6, 22], [.75, 6 + x.mira], [.9, 6 + x.mira], [1, 22]], t)]; const r = E.armar(av, p);

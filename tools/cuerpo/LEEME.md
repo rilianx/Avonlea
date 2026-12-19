@@ -26,6 +26,11 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   redondo), con sombra abajo (difusa); la cola, vista de atrás o de lado, con cada glúteo como pieza propia (una gota: abajo redonda y llena, arriba se alarga y se funde con
   la espalda; encima de la cadera, con línea sólo en la curva de abajo). Son parte de la pierna: cada uno
   cuelga de su cadera y gira a medias con su muslo (al andar, sentarse o subir la pierna se van con ella) y la raya del medio hecha sólo de sombra.
+- el libro (leer): apoyado en la falda, abierto en V desde el lomo; la mano izquierda lo sostiene por el borde. Se ven
+  la tapa, el canto de las hojas y renglones en cada hoja. Al pasar la página, la derecha cruza y una hoja gira sobre
+  el lomo. Si la cámara está detrás de las hojas, se ve la tapa. Cerrado en una mano: tapa, lomo y canto.
+- si algo falla al dibujar un cuadro, jugar.html y escena.html lo anotan en la consola (una vez) y siguen con el
+  siguiente: la animación ya no se queda pegada.
 - buscar una acción (jugar.html): 🔍, al comienzo de la barra de abajo, abre un campo. Lo que se escribe deja sólo los
   botones que lo contienen, sin importar tildes ni mayúsculas; también busca por el nombre del gesto en el motor
   y por sinónimos (`SINONIMOS` en jugar.html: «café» → beber, «pan» → amasar, «fuego» → avivar…). Compara desde el

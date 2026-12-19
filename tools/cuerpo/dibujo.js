@@ -475,14 +475,35 @@ function objeto(c, cosa, r, l, P, s){
     linea(c, anillo(top, E.v.Rz(r.rumbo), 4, 3, 12).map(P), 'rgba(120,80,40,.9)', .8, 2);
   } else if (cosa === 'taza') { const q = P(h); blob(c, [[q[0] - 2 * K, q[1] - 2.4 * K], [q[0] + 2 * K, q[1] - 2.4 * K], [q[0] + 1.6 * K, q[1] + 1.4 * K], [q[0] - 1.6 * K, q[1] + 1.4 * K]], '#f4efe4'); }
   else if (cosa === 'libro') {
+    // (abierto entre las dos manos: la izquierda sostiene el borde, las hojas se abren en V desde el lomo hacia los ojos;
+    // cuando la derecha se va hacia la izquierda, da vuelta una hoja. Lejos de la otra mano: cerrado, de canto)
     const otra = r.mano[1 - l], d = Math.hypot(otra[0] - h[0], otra[1] - h[1], otra[2] - h[2]);
-    if (d < r.m.hombros * 1.6) {   // (con las dos manos: abierto entre ellas, inclinado hacia la cara)
-      const cen = por(sum(h, otra), .5), ex = ap(r.R0, [1, 0, 0]), ey = sum(por(ap(r.R0, [0, 0, 1]), .6), por(ap(r.R0, [0, -1, 0]), .8)), lo = sum(cen, por(ap(r.R0, [0, 1, 0]), .4));
-      const q = (a, b, k = 0) => P(sum(sum(lo, por(ex, a)), sum(por(ey, b), [0, 0, k])));
-      blob(c, [q(-4, -3), q(4, -3), q(4, 3), q(-4, 3)], '#7a3a3a');
-      blob(c, [q(-3.7, -2.7, .2), q(0, -2.5, .2), q(0, 2.9, .2), q(-3.7, 2.7, .2)], '#fbf7ec'); blob(c, [q(0, -2.5, .2), q(3.7, -2.7, .2), q(3.7, 2.7, .2), q(0, 2.9, .2)], '#fbf7ec');
-      for (const a of [-2.8, -1.8, 1, 2]) linea(c, [q(a, 1.6, .3), q(a + .9 * Math.sign(a) * -1 + (a < 0 ? 1.4 : -.2), 1.6, .3)], 'rgba(90,80,70,.35)', .5, a * 10);
-    } else { const q = P(h); blob(c, [[q[0] - 3 * K, q[1] - 4 * K], [q[0] + 3 * K, q[1] - 4 * K], [q[0] + 3 * K, q[1] + 3 * K], [q[0] - 3 * K, q[1] + 3 * K]], '#7a3a3a'); }
+    const ex = ap(r.R0, [1, 0, 0]), ey = sum(por(ap(r.R0, [0, 0, 1]), .2), por(ap(r.R0, [0, 1, 0]), .98));   // (lo alto de la hoja, hacia adelante y un poco arriba: las hojas miran a los ojos, y desde arriba se ven)
+    const nr = [ex[1] * ey[2] - ex[2] * ey[1], ex[2] * ey[0] - ex[0] * ey[2], ex[0] * ey[1] - ex[1] * ey[0]];
+    const nv = punto(nr, [0, 0, 1]) < 0 ? por(nr, -1) : nr, ve = punto(nv, E.VISTA) > 0;   // (nv: hacia donde miran las hojas; ve: la cámara ve las hojas, no la tapa)
+    if (d < r.m.hombros * 1.6) {
+      const W = 4.6, Hh = 3.3, rel = punto(sum(h, por(otra, -1)), ex), f = Math.max(0, Math.min(1, (6 - rel) / 4.4));
+      const lo = sum(sum(otra, por(ex, W - .6)), por(nv, .5)), V = a => .9 * Math.abs(a) / W;   // (las hojas suben hacia los bordes)
+      const q = (a, b, k = 0) => P(sum(sum(lo, por(ex, a)), sum(por(ey, b), por(nv, k + V(a)))));
+      const hoja = (a0, a1, k, col, linea_ = true) => blob(c, recta([q(a0, -Hh, k), q(a1, -Hh, k), q(a1, Hh, k), q(a0, Hh, k)]), col, linea_);
+      const tapa = () => { blob(c, recta([q(-W - .4, -Hh - .4, -.7), q(0, -Hh - .4, -.9), q(W + .4, -Hh - .4, -.7), q(W + .4, Hh + .4, -.7), q(0, Hh + .4, -.9), q(-W - .4, Hh + .4, -.7)]), '#7a3a3a');
+        linea(c, [q(0, -Hh - .4, -.9), q(0, Hh + .4, -.9)], 'rgba(60,25,20,.8)', 1, 4); };
+      tapa();
+      if (ve) for (const sg of [-1, 1]) {   // (el canto de las hojas, y la hoja)
+        hoja(sg * W, sg * W * 1.0, -.5, '#e9e0c8', false); hoja(0, sg * W, 0, '#fbf7ec');
+        blob(c, recta([q(0, -Hh, .02), q(sg * .9, -Hh, .02), q(sg * .9, Hh, .02), q(0, Hh, .02)]), 'rgba(150,130,100,.22)', false);   // (la sombra del lomo)
+        for (let k = 0; k < 6; k++) { const b = Hh * .72 - k * Hh * .27, l0 = sg * W * .16, l1 = sg * W * (k === 5 ? .55 : .86);
+          linea(c, [q(l0, b, .05), q(l1, b, .05)], 'rgba(70,60,50,.45)', .55, k * 7 + sg); }
+      }
+      if (ve && f > .04 && f < .96) { const th = f * Math.PI, ca = Math.cos(th), sa = Math.sin(th);   // (la hoja que se da vuelta, girando sobre el lomo)
+        const qa = b => P(sum(sum(lo, por(ex, W * ca)), sum(por(ey, b), por(nv, W * sa * .9 + .9 * Math.abs(ca) + .1))));
+        blob(c, recta([q(0, -Hh, .1), qa(-Hh), qa(Hh), q(0, Hh, .1)]), f < .5 ? '#f6f0e0' : '#fbf7ec'); }
+    } else {   // (cerrado, en una mano: la tapa, el lomo y el canto de las hojas)
+      const lo = sum(h, por(ap(r.R0, [0, 0, 1]), 1.2)), ax = ap(r.R0, [0, 1, 0]), az = [0, 0, 1], q = (a, b, k = 0) => P(sum(sum(lo, por(ax, a)), sum(por(az, b), por(ex, k))));
+      blob(c, recta([q(-2.6, -3.4, -.7), q(2.6, -3.4, -.7), q(2.6, 3.4, -.7), q(-2.6, 3.4, -.7)]), '#7a3a3a');
+      blob(c, recta([q(-2.3, -3.1, .1), q(2.3, -3.1, .1), q(2.3, 3.1, .1), q(-2.3, 3.1, .1)]), '#eee6d0');
+      blob(c, recta([q(-2.6, -3.4, .7), q(2.6, -3.4, .7), q(2.6, 3.4, .7), q(-2.6, 3.4, .7)]), '#8a4444');
+    }
   }
   else if (cosa === 'manzana') { const q = P(sum(h, [0, 0, .4])), rr = 1.25 * s; ell(c, q[0], q[1], rr, rr, '#d2483c', true); linea(c, [[q[0], q[1] - rr * .8], [q[0] + rr * .3, q[1] - rr * 1.5]], '#6b4a2a', 1, 4); ell(c, q[0] + rr * .55, q[1] - rr * 1.3, rr * .45, rr * .22, '#6f9a4a'); }
   else if (cosa === 'cuchara') { const d = ap(r.Rb[l], [0, 0, -1]), a = P(h), b = P(sum(h, sum(por(d, 2.6), [0, 0, .8]))); linea(c, [a, b], '#9aa3a8', 1.6, 6); ell(c, b[0], b[1], 1 * s * .7, .7 * s * .7, '#c3cacd', true); }
@@ -647,6 +668,11 @@ function suelta(c, ob, L, P, s, t, V){
     const pos = [[-2.2, 0, 1.3], [2.2, 0, 1.3], [0, 0, 3.6]].slice(0, ob.quedan ?? 3);
     for (const [b, _, z] of pos) tronco(c, L(-4, b, z), L(4, b, z), P, s);
   } else if (ob.cosa === 'vaca') vaca(c, L, P, s, t, V, ob);
+}
+// un tronco de a a b (acostado): la corteza y el corte claro con sus anillos en la punta que se ve
+function tronco(c, a, b, P, s, ra = 1.25){
+  const pa = P(a), pb = P(b); blob(c, capsula(pa, pb, ra * s, ra * s), '#7a5232');
+  const cerca = pb; ell(c, cerca[0], cerca[1], ra * s * .8, ra * s * .8, '#d9b07a', true); ell(c, cerca[0], cerca[1], ra * s * .35, ra * s * .35, 'rgba(140,95,55,.8)', false);
 }
 // la vaca: blanca con manchas café, de lado; la cabeza hacia a = +, la ubre atrás, abajo (donde siempre: ahí ordeñan).
 // El cuerpo es un barril con la cruz y las caderas marcadas y la panza caída; patas finas, las de atrás con el corvejón

@@ -443,7 +443,8 @@ function pelicula(){
       const y0 = H - f - Math.max(70, H * .14); g.font = `italic ${Math.round(Math.min(30, W / 16))}px Georgia`; g.fillText(letrero.txt, 22, y0);
       g.font = `${Math.round(Math.min(17, W / 26))}px Georgia`; g.fillText(letrero.hora, 24, y0 + 26); g.restore(); } }
 }
-function cuadro(ahora){ const dt = Math.max(0, Math.min(.05, (ahora - antes) / 1000)); antes = ahora; paso(dt); dibujar(); requestAnimationFrame(cuadro); }
+function cuadro(ahora){ const dt = Math.max(0, Math.min(.05, (ahora - antes) / 1000)); antes = ahora; requestAnimationFrame(cuadro);   // (primero: si algo falla en un cuadro, el siguiente igual llega)
+  try { paso(dt); dibujar(); } catch (e) { if (!cuadro.visto?.has(e.message)) { (cuadro.visto ??= new Set()).add(e.message); console.error(e); } } }
 requestAnimationFrame(cuadro);
 </script>
 </body></html>

@@ -372,7 +372,8 @@ function dibujar(){
 }
 function tick(){
   const ahora = performance.now(), dt = Math.min(.05, (ahora - t0) / 1000); t0 = ahora; reloj += dt;
-  paso(dt); dibujar(); requestAnimationFrame(tick);
+  requestAnimationFrame(tick);   // (primero: si algo falla en este cuadro, el siguiente igual llega —no se queda pegada—)
+  try { paso(dt); dibujar(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
 }
 setTimeout(() => { document.getElementById('ayuda').style.opacity = 0; }, 5000);   // (la ayuda se va sola)
 tick();
