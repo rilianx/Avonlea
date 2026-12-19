@@ -92,7 +92,7 @@ function armar(av, pose, { dir = 4, rumbo, x = 0, y = 0 } = {}){
   const O = [0, 0, 0];
   const pecho = ap(Rs, [0, 0, m.tronco]), cuello = sum(pecho, ap(Rs, [0, 0, m.cuello]));
   const cabeza = sum(cuello, ap(Rh, [0, 0, m.cabeza * .82]));
-  const B = { hombro: [], codo: [], muneca: [], mano: [], cad: [], rodilla: [], tobillo: [], talon: [], punta: [], Rb: [], Ra: [], Rp: [], Rpie: [] };
+  const B = { hombro: [], codo: [], muneca: [], mano: [], cad: [], rodilla: [], tobillo: [], talon: [], punta: [], Rb: [], Ra: [], Rp: [], Rpie: [], Rt: [] };
   for (const l of [0, 1]) {
     const s = l ? 1 : -1, [ad, af, co] = pose.brazos[l];
     const H = sum(pecho, ap(Rs, [s * m.hombros, 0, -1]));
@@ -104,7 +104,7 @@ function armar(av, pose, { dir = 4, rumbo, x = 0, y = 0 } = {}){
     const Rt = mul(mul(R0, Rx(pa)), Ry(-s * pf)), K = sum(P, ap(Rt, [0, 0, -m.muslo]));
     const Rk = mul(Rt, Rx(-ro)), A = sum(K, ap(Rk, [0, 0, -m.pierna]));
     const Rf = mul(Rk, Rx(to ?? (ro - pa)));
-    B.cad.push(P); B.rodilla.push(K); B.tobillo.push(A); B.Rp.push(Rk); B.Rpie.push(Rf);
+    B.Rt.push(Rt); B.cad.push(P); B.rodilla.push(K); B.tobillo.push(A); B.Rp.push(Rk); B.Rpie.push(Rf);
     B.talon.push(sum(A, ap(Rf, [0, -m.pie * .22, -m.tobillo]))); B.punta.push(sum(A, ap(Rf, [0, m.pie * .78, -m.tobillo])));
   }
   // lo que toca el suelo: las suelas, y esferas (rodillas, trasero, espalda, cabeza, manos)
@@ -112,14 +112,14 @@ function armar(av, pose, { dir = 4, rumbo, x = 0, y = 0 } = {}){
   if (!pose.almohada) esferas.push([cabeza, m.cabeza, 'cabeza']);
   const bajos = [...B.talon.map(p => [p[2], 'pie']), ...B.punta.map(p => [p[2], 'pie']), ...esferas.map(([c, r, q]) => [c[2] - r, q])];
   const piso = Math.min(...bajos.map(b => b[0]));
-  const dz = pose.alto != null ? pose.alto : -piso;
+  const dz = (pose.alto != null ? pose.alto : -piso) + (pose.subir || 0) + (pose.subirL || 0) * m.L;   // (subir: en el aire, al saltar)
   const anc = (pose.ancla || 'pies') === 'pies' ? por(sum(sum(B.talon[0], B.punta[0]), sum(B.talon[1], B.punta[1])), .25) : O;
   const d = [x - anc[0], y - anc[1], dz];
   const mover = p => sum(p, d);
   const r = { av, pose, m, rumbo: g, R0, Rs, Rh, cadera: mover(O), pecho: mover(pecho), cuello: mover(cuello), cabeza: mover(cabeza), esferas: esferas.map(([c, rr, q]) => [mover(c), rr, q]),
     apoyos: bajos.filter(b => b[0] - piso < .4).map(b => b[1]) };
   for (const k of ['hombro', 'codo', 'muneca', 'mano', 'cad', 'rodilla', 'tobillo', 'talon', 'punta']) r[k] = B[k].map(mover);
-  r.Ra = B.Ra; r.Rb = B.Rb; r.Rp = B.Rp; r.Rpie = B.Rpie;
+  r.Ra = B.Ra; r.Rb = B.Rb; r.Rp = B.Rp; r.Rpie = B.Rpie; r.Rt = B.Rt;
   return r;
 }
 
@@ -171,21 +171,18 @@ const poseDe = p => copiar(typeof p === 'string' ? POSTURAS[p] : p);
 // la pose a los `seg` segundos, y dónde queda el ancla (para que el cuerpo no resbale)
 function transicion(av, nombre, seg, { dir = 4, x = 0, y = 0 } = {}){
   const T = TRANSICIONES[nombre], C = T.claves, t = Math.max(0, Math.min(1, seg / T.dur));
-  let pos = [x, y], prev = poseDe(C[0][1]);
+  const suelto = (p, anc) => punto2(armar(av, { ...p, ancla: 'cadera' }, { dir }), anc);   // (el ancla, con la cadera en el origen)
+  const A0 = poseDe(C[0][1]), p0 = suelto(A0, 'pies');
+  let cad = [x - p0[0], y - p0[1]];   // (dónde está la cadera al empezar: los pies en x, y)
   for (let i = 0; i < C.length - 1; i++) {
-    const [t0, a] = C[i], [t1, b, anc = 'pies'] = C[i + 1], A = poseDe(a), Bp = poseDe(b);
-    const enA = armar(av, { ...A, ancla: 'cadera' }, { dir }), ref = punto2(enA, anc);   // (dónde está el ancla de este tramo al empezarlo)
-    const off = [pos[0] - prev._x + ref[0], pos[1] - prev._y + ref[1]];
-    void off;
-    const k = t <= t1 ? suave((t - t0) / (t1 - t0)) : 1, P = mezclar(A, Bp, Math.max(0, k));
-    P.ancla = 'cadera';
-    const enP = armar(av, P, { dir }), q = punto2(enP, anc);
-    // dejar fijo el ancla: en el tramo, el punto `anc` del cuerpo no se mueve en el suelo
-    const base = i === 0 ? [x - punto2(armar(av, { ...A, ancla: 'cadera' }, { dir }), 'pies')[0], y - punto2(armar(av, { ...A, ancla: 'cadera' }, { dir }), 'pies')[1]] : pos;
-    const fijo = [base[0] + ref[0], base[1] + ref[1]];
-    if (t <= t1 || i === C.length - 2) return { pose: P, x: fijo[0] - q[0], y: fijo[1] - q[1], dir };
-    pos = [fijo[0] - punto2(armar(av, { ...Bp, ancla: 'cadera' }, { dir }), anc)[0], fijo[1] - punto2(armar(av, { ...Bp, ancla: 'cadera' }, { dir }), anc)[1]];
-    prev = Bp; prev._x = 0; prev._y = 0;
+    const [t0, a] = C[i], [t1, b, anc = 'pies'] = C[i + 1], A = poseDe(a), B = poseDe(b);
+    const r0 = suelto(A, anc), fijo = [cad[0] + r0[0], cad[1] + r0[1]];   // (en este tramo, el ancla se queda en `fijo`)
+    if (t <= t1 || i === C.length - 2) {
+      const P = mezclar(A, B, suave(Math.max(0, Math.min(1, (t - t0) / (t1 - t0))))), q = suelto(P, anc);
+      P.ancla = 'cadera';
+      return { pose: P, x: fijo[0] - q[0], y: fijo[1] - q[1], dir };
+    }
+    const r1 = suelto(B, anc); cad = [fijo[0] - r1[0], fijo[1] - r1[1]];
   }
 }
 // el punto de apoyo de un cuerpo armado: entre los pies, o la cadera (en el suelo)

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El esqueleto común</title>
+<style>
+  body { margin: 0; background: #efe6d2; font: 14px Georgia, serif; color: #4a2e1c; }
+  header { padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  h1 { font-size: 18px; margin: 0 12px 0 0; font-weight: normal; }
+  select, button { font: inherit; padding: 3px 6px; background: #fbf6ea; border: 1px solid #b59a7a; border-radius: 4px; color: inherit; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+  p.nota { margin: 4px 16px 12px; font-size: 13px; color: #6a4e3a; }
+</style></head><body>
+<header id="cab"><h1>El esqueleto común</h1>
+  <label>Avatar <select id="av"></select></label>
+  <label>Movimiento <select id="mov"></select></label>
+  <button id="todos">todos los avatares</button>
+</header>
+<p class="nota" id="nota">Las ocho direcciones a la vez: el mismo esqueleto, girado; cambia el avatar.</p>
+<canvas id="c"></canvas>
+<script src="esqueleto.js"></script>
+<script src="avatares.js"></script>
+<script src="dibujo.js"></script>
+<script src="movimientos.js"></script>
+<script>
+const E = Esqueleto, D = Dibujo, A = Avatares, MOV = window.Movimientos || {};
+const c = document.getElementById('c'), g = c.getContext('2d'), Q = new URLSearchParams(location.search);
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+// un movimiento: qué pose a los t segundos (y si avanza por el suelo)
+const MOVS = {};
+for (const k of Object.keys(E.POSTURAS)) MOVS[k.replace(/_/g, ' ')] = { pose: (av, t) => ({ pose: E.POSTURAS[k] }) };
+MOVS['caminar'] = { pose: (av, t) => ({ pose: E.andar(av, (t / E.MARCHA.caminar.T) % 1, 'caminar'), avanza: E.velocidad(av, 'caminar') * t }) };
+MOVS['correr'] = { pose: (av, t) => ({ pose: E.andar(av, (t / E.MARCHA.correr.T) % 1, 'correr'), avanza: E.velocidad(av, 'correr') * t }) };
+MOVS['mirar alrededor'] = { pose: (av, t) => ({ pose: E.mirarHacia(E.POSTURAS.de_pie, Math.sin(t * 1.3) * 100, 4).pose }) };
+for (const k of Object.keys(E.TRANSICIONES)) MOVS[k.replace(/_/g, ' ')] = { trans: k };
+for (const [k, M] of Object.entries(MOV)) MOVS['(robot CC0) ' + k] = { clip: M };
+const selAv = document.getElementById('av'), selMov = document.getElementById('mov');
+for (const [k, v] of Object.entries(A)) selAv.add(new Option(v.nombre, k));
+for (const k of Object.keys(MOVS)) selMov.add(new Option(k, k));
+selMov.value = 'caminar';
+let todos = false;
+document.getElementById('todos').onclick = () => { todos = !todos; };
+// la pose de un movimiento a los t segundos: [pose, desplazamiento en el mundo]
+function poseEn(av, nombre, t, dir){
+  const M = MOVS[nombre];
+  if (M.trans) {   // (ida y vuelta, con una pausa)
+    const T = E.TRANSICIONES[M.trans], ciclo = T.dur + 1.2, u = t % ciclo, r = E.transicion(av, M.trans, Math.min(T.dur, u), { dir });
+    return [r.pose, [r.x, r.y]];
+  }
+  if (M.clip) { const f = Math.floor(t * M.clip.fps) % M.clip.cuadros.length; return [M.clip.cuadros[f], [0, 0]]; }
+  const r = M.pose(av, t); return [r.pose, [0, 0]];
+}
+function tam(w, h){ c.width = w * DPR; c.height = h * DPR; c.style.width = w + 'px'; c.style.height = h + 'px'; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+function cuadro(t){
+  const W = Math.min(1100, innerWidth), s = W / 1100 * 2.1, quienes = todos ? Object.keys(A) : [selAv.value];
+  const fila = 150 * s / 2.1 + 20;
+  tam(W, fila * quienes.length + 10); D.papel(g, W, c.height / DPR);
+  quienes.forEach((qn, i) => {
+    const av = A[qn];
+    for (let d = 0; d < 8; d++) {
+      const [pose] = poseEn(av, selMov.value, t, d);
+      D.dibujar(g, av, pose, { x: (d + .5) * W / 8, y: i * fila + fila - 22 * s / 2.1, s, dir: d, t, mundo: [0, 0] });
+    }
+  });
+}
+// ---- la hoja de contactos (para la imagen)
+function hoja(){
+  const s = 2.2, cw = 120, filas = [];
+  const ana = A.ana;
+  const rot = (txt) => { g.fillStyle = '#6a4e3a'; g.font = '15px Georgia'; g.fillText(txt, 12, 0); };
+  const P = E.POSTURAS;
+  filas.push(['de pie — 8 direcciones', [0, 1, 2, 3, 4, 5, 6, 7].map(d => [ana, P.de_pie, d])]);
+  filas.push(['caminando', [0, 1, 2, 3, 4, 5, 6, 7].map(d => [ana, E.andar(ana, .12, 'caminar'), d])]);
+  filas.push(['corriendo', [0, 1, 2, 3, 4, 5, 6, 7].map(d => [ana, E.andar(ana, .3, 'correr'), d])]);
+  filas.push(['ciclo de caminar (de lado)', [0, 1, 2, 3, 4, 5, 6, 7].map(k => [ana, E.andar(ana, k / 8, 'caminar'), 2])]);
+  filas.push(['ciclo de correr (de lado)', [0, 1, 2, 3, 4, 5, 6, 7].map(k => [ana, E.andar(ana, k / 8, 'correr'), 2])]);
+  filas.push(['sentarse (de lado y de frente)', [0, 1, 2, 3].flatMap(k => [2, 3].map(d => { const r = E.transicion(ana, 'sentarse', k / 3 * 1.1, { dir: d }); return [ana, r.pose, d, [r.x, r.y]]; }))]);
+  filas.push(['agachada · en el suelo · acostada', [[P.agachada, 3], [P.agachada, 4], [P.sentada_suelo, 3], [P.sentada_suelo, 5], [P.acostada, 2], [P.acostada, 3], [P.sosteniendo, 3], [P.sosteniendo, 4]].map(([p, d]) => [ana, p, d])]);
+  filas.push(['mirar (la cabeza gira, el tronco ayuda)', [-100, -60, -30, 0, 30, 60, 100].map(a => [ana, E.mirarHacia(P.de_pie, a).pose, 4]).concat([[ana, E.mirarHacia(P.de_pie, 0, 35).pose, 4]])]);
+  filas.push(['los avatares (de frente)', Object.values(A).map(a => [a, P.de_pie, 4]).concat([[A.matthew, P.sentada, 3], [A.marilla, P.sentada, 5]])]);
+  filas.push(['los avatares caminando', Object.values(A).map(a => [a, E.andar(a, .15, 'caminar'), 3]).concat([[A.diana, E.andar(A.diana, .3, 'correr'), 2], [A.gilbert, E.andar(A.gilbert, .3, 'correr'), 6]])]);
+  for (const [k, M] of Object.entries(MOV)) filas.push([`robot CC0 → esqueleto: ${k}`, [0, 1, 2, 3, 4, 5, 6, 7].map(i => [ana, M.cuadros[Math.floor(i / 8 * M.cuadros.length)], 3])]);
+  const fh = 150, W = cw * 8 + 40; tam(W, filas.length * fh + 20); D.papel(g, W, c.height / DPR);
+  filas.forEach(([txt, celdas], i) => {
+    g.save(); g.translate(0, i * fh + 20); rot(txt); g.restore();
+    celdas.forEach(([av, pose, d, mundo], j) => D.dibujar(g, av, pose, { x: 20 + (j + .5) * cw, y: i * fh + fh, s, dir: d, t: 0, mundo: mundo || [0, 0] }));
+  });
+  document.title = 'listo';
+}
+if (Q.has('hoja')) { document.getElementById('cab').remove(); document.getElementById('nota').remove(); hoja(); }
+else { const t0 = performance.now(); const tick = () => { cuadro((performance.now() - t0) / 1000); requestAnimationFrame(tick); }; tick(); }
+</script>
+</body></html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esqueleto común en anime</title>
+<style>
+  body { margin: 0; background: #efe6d2; font: 14px Georgia, serif; color: #4a2e1c; }
+  header { padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  h1 { font-size: 18px; margin: 0 12px 0 0; font-weight: normal; }
+  select { font: inherit; padding: 3px 6px; background: #fbf6ea; border: 1px solid #b59a7a; border-radius: 4px; color: inherit; }
+  p.nota { margin: 4px 16px 12px; font-size: 13px; color: #6a4e3a; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+</style>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.0/lib/three-vrm.module.min.js" } }</script>
+</head><body>
+<header id="cab"><h1>El mismo esqueleto, en anime 3D</h1><label>Movimiento <select id="mov"></select></label></header>
+<p class="nota" id="nota">Las poses salen del esqueleto común (esqueleto.js y movimientos.js); aquí mueven un modelo VRM (la muestra de pixiv, «VRM1_Constraint_Twist_Sample»). Prueba de concepto.</p>
+<script src="esqueleto.js"></script>
+<script src="avatares.js"></script>
+<script src="movimientos.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { VRMLoaderPlugin } from '@pixiv/three-vrm';
+const E = window.Esqueleto, A = window.Avatares, MOV = window.Movimientos || {}, Q = new URLSearchParams(location.search);
+const AV = A.ana;   // (las poses se calculan con las medidas de Ana)
+const MODELO = 'https://cdn.jsdelivr.net/gh/pixiv/three-vrm@v3.1.0/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm';
+// del cuerpo (x derecha, y adelante, z arriba) al modelo VRM (mira a +Z, arriba +Y, su derecha en -X)
+const C = new THREE.Matrix4().set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+const aMat = R => new THREE.Matrix4().set(R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0, 0, 0, 0, 1);
+const enVRM = R => new THREE.Quaternion().setFromRotationMatrix(C.clone().multiply(aMat(R)).multiply(C.clone().transpose()));
+const brazoAbajo = [new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2)];   // (en reposo los brazos van en cruz: izq hacia +X, der hacia -X)
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setScissorTest(true);
+document.body.appendChild(renderer.domElement);
+const escena = new THREE.Scene(); escena.background = new THREE.Color('#f6efdf');
+escena.add(new THREE.AmbientLight(0xffffff, .7)); const sol = new THREE.DirectionalLight(0xffffff, 1.1); sol.position.set(-1, 2, -1.5); escena.add(sol);
+const raiz = new THREE.Group(); escena.add(raiz);
+const piso = new THREE.Mesh(new THREE.CircleGeometry(.32, 24), new THREE.MeshBasicMaterial({ color: 0x1e2814, transparent: true, opacity: .18 })); piso.rotation.x = -Math.PI / 2; piso.position.y = .002; raiz.add(piso);
+const g = await new GLTFLoader().register(p => new VRMLoaderPlugin(p)).loadAsync(MODELO), vrm = g.userData.vrm;
+raiz.add(vrm.scene);
+const hum = vrm.humanoid, hueso = n => hum.getNormalizedBoneNode(n);
+const altoCadera = hueso('hips').position.y;
+const m = E.medidas(AV), reposo = E.armar(AV, E.POSTURAS.de_pie, { rumbo: 0 }).cadera[2];
+// poner una pose del esqueleto común en el modelo: cada hueso toma la orientación del suyo
+function poner(pose, mundo = [0, 0]){
+  const r = E.armar(AV, pose, { rumbo: 0, x: mundo[0], y: mundo[1] });
+  const fijar = (nombre, qMundo, qPadre) => { const q = qPadre.clone().invert().multiply(qMundo); hueso(nombre).quaternion.copy(q); return qMundo; };
+  const id = new THREE.Quaternion();
+  const qHips = fijar('hips', enVRM(r.R0), id);
+  const qSpine = fijar('spine', enVRM(r.Rs), qHips);
+  for (const n of ['chest', 'upperChest']) if (hueso(n)) fijar(n, qSpine, qSpine);
+  const qNeck = fijar('neck', qSpine, qSpine);
+  fijar('head', enVRM(r.Rh), qNeck);
+  ['left', 'right'].forEach((lado, l) => {
+    if (hueso(lado + 'Shoulder')) hueso(lado + 'Shoulder').quaternion.identity();
+    const qa = fijar(lado + 'UpperArm', enVRM(r.Ra[l]).multiply(brazoAbajo[l]), qSpine);
+    const qb = fijar(lado + 'LowerArm', enVRM(r.Rb[l]).multiply(brazoAbajo[l]), qa);
+    fijar(lado + 'Hand', enVRM(r.Rb[l]).multiply(brazoAbajo[l]), qb);
+    const qt = fijar(lado + 'UpperLeg', enVRM(r.Rt[l]), qHips);
+    const qk = fijar(lado + 'LowerLeg', enVRM(r.Rp[l]), qt);
+    fijar(lado + 'Foot', enVRM(r.Rpie[l]), qk);
+  });
+  const k = altoCadera / reposo;   // (la altura de la cadera, a la escala del modelo)
+  hueso('hips').position.set(-r.cadera[0] * k, r.cadera[2] * k, r.cadera[1] * k);
+  // el suelo, con las medidas del modelo (no las del dibujo, que tiene la cabeza más grande): lo más bajo toca el piso
+  hum.update(); vrm.scene.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), bajos = [['leftFoot', .05], ['rightFoot', .05], ['leftToes', .02], ['rightToes', .02], ['hips', .1], ['spine', .1], ['upperChest', .09], ['head', .11], ['leftHand', .03], ['rightHand', .03], ['leftLowerLeg', .05], ['rightLowerLeg', .05]];
+  let bajo = Infinity; for (const [n, rr] of bajos) { const b = hum.getRawBoneNode(n); if (b) { b.getWorldPosition(v); bajo = Math.min(bajo, raiz.worldToLocal(v.clone()).y - rr); } }
+  hueso('hips').position.y += (pose.subirL || 0) * altoCadera - bajo;
+  vrm.humanoid.update(); vrm.nodeConstraintManager?.update();   // (sin la física del pelo: el mismo modelo se dibuja en las ocho direcciones)
+}
+// los movimientos
+const MOVS = {};
+for (const k of Object.keys(E.POSTURAS)) MOVS[k.replace(/_/g, ' ')] = t => [E.POSTURAS[k]];
+MOVS['caminar'] = t => [E.andar(AV, (t / E.MARCHA.caminar.T) % 1, 'caminar')];
+MOVS['correr'] = t => [E.andar(AV, (t / E.MARCHA.correr.T) % 1, 'correr')];
+MOVS['mirar alrededor'] = t => [E.mirarHacia(E.POSTURAS.de_pie, Math.sin(t * 1.3) * 100, 4).pose];
+for (const k of Object.keys(E.TRANSICIONES)) MOVS[k.replace(/_/g, ' ')] = (t, d) => { const T = E.TRANSICIONES[k], r = E.transicion(AV, k, Math.min(T.dur, t % (T.dur + 1.2)), { dir: 0 }); return [r.pose, [r.x, r.y]]; };
+for (const [k, M] of Object.entries(MOV)) MOVS['(robot CC0) ' + k] = t => [M.cuadros[Math.floor(t * M.fps) % M.cuadros.length]];
+const sel = document.getElementById('mov'); for (const k of Object.keys(MOVS)) sel.add(new Option(k, k)); sel.value = 'caminar';
+// la cámara: como la del juego (desde el sur, 30° arriba), ortográfica
+const cam = new THREE.OrthographicCamera(-.6, .6, .98, -.98, .1, 20);
+const el = E.CAMARA * Math.PI / 180; cam.position.set(0, .72 + Math.sin(el) * 5, -Math.cos(el) * 5); cam.lookAt(0, .72, 0);
+const girar = d => { raiz.quaternion.copy(enVRM(E.v.Rz(-d * 45))); };
+function celdas(filas, W, alto){
+  renderer.setSize(W, alto * filas.length, false); renderer.domElement.style.width = W + 'px';
+  filas.forEach((cel, i) => cel.forEach(([pose, d, mundo], j) => {
+    const w = W / cel.length, y = (filas.length - 1 - i) * alto;
+    renderer.setViewport(j * w, y, w, alto); renderer.setScissor(j * w, y, w, alto);
+    cam.left = -.98 * (w / alto); cam.right = -cam.left; cam.updateProjectionMatrix();
+    girar(d); poner(pose, mundo); renderer.render(escena, cam);
+  }));
+}
+if (Q.has('hoja')) {
+  document.getElementById('cab').remove(); document.getElementById('nota').remove();
+  const cad = p => ({ ...p, ancla: 'cadera' }), P = E.POSTURAS, dirs = [0, 1, 2, 3, 4, 5, 6, 7], M = MOV;
+  const filas = [dirs.map(d => [P.de_pie, d]), dirs.map(d => [E.andar(AV, .12, 'caminar'), d]), dirs.map(k => [E.andar(AV, k / 8, 'correr'), 2]),
+    [[P.sentada, 3], [P.sentada, 5], [P.agachada, 3], [cad(P.sentada_suelo), 5], [P.acostada, 2], [P.sosteniendo, 4], [E.mirarHacia(P.de_pie, 60).pose, 4], [E.mirarHacia(P.de_pie, -90).pose, 4]],
+    dirs.map(k => [M.saludar.cuadros[Math.floor(k / 8 * M.saludar.cuadros.length)], 3]), dirs.map(k => [M.saltar.cuadros[Math.floor(k / 8 * M.saltar.cuadros.length)], 3]), dirs.map(k => [cad(M.caerse.cuadros[Math.floor(k / 8 * M.caerse.cuadros.length)]), 3])];
+  celdas(filas, 1000, 250); document.title = 'listo';
+} else {
+  const t0 = performance.now();
+  const tick = () => { const t = (performance.now() - t0) / 1000, W = Math.min(1100, innerWidth); celdas([[0, 1, 2, 3, 4, 5, 6, 7].map(d => { const [p, mundo] = MOVS[sel.value](t, d); return [p, d, mundo]; })], W, W / 8 * 2); requestAnimationFrame(tick); };
+  tick();
+}
+</script>
+</body></html>
