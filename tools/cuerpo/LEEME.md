@@ -81,8 +81,15 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   los muebles fijos (la estufa, la mesa, la vaca, las camas…), cada cuadro en un gesto de `gestos.js` (echar al fuego →
   avivar, revolver, ordeñar, comer, recoger, entregar, recibir, dejar…) o, si no hay, en su postura con lo que tiene en
   la mano; quien hace algo junto a un mueble se pone donde su gesto lo necesita. Lo que dicen sale en globos. El tiempo
-  del juego corre más rápido que los gestos y se salta lo que no cambia; la cámara sigue a quien acaba de hacer algo
-  (o a quien se elija); arrastrar gira la cámara, la rueda acerca. `?t=segundos&pausa` abre en un momento.
+  del juego corre más rápido que los gestos y se salta lo que no cambia; la cámara la maneja un **director**
+  (🎬): cuenta la escena en planos. Cada plano tiene sujeto, distancia (general, medio, primer plano) y ángulo (de
+  frente a lo que hace, de tres cuartos, alternando el lado de un plano a otro). Hay un plano de ubicación, general y
+  alto, con el nombre del lugar y la hora, la primera vez que se llega a cada lugar. Las conversaciones empiezan con el
+  plano de las dos y siguen con plano/contraplano por encima del hombro de quien escucha, siempre del mismo lado de la
+  línea entre ellas. Al caminar hay travelling, con aire delante; al hacer algo, un acercamiento lento. Los planos duran
+  al menos ~2 s; si uno pasa de ~8 s, cambia de ángulo o de distancia. Hay franjas negras, viñeta y un fundido al
+  cambiar de lugar. Con el botón de una persona, el director filma solo a esa persona; ✋ libre (o arrastrar, o la
+  rueda) deja la cámara a mano: arrastrar gira la cámara, la rueda acerca. `?t=segundos&pausa` abre en un momento.
   Cuando un gesto trae su propio mueble (la estufa, el fregadero, la mantequera, la vaca), se dibuja ese, ordenado con el
   cuerpo; la mesa, que es de todos, es la de la escena.
   Ahora: «Una mañana en Tejas Verdes» (`escenas/manana.js`, el día 5 de 5:51 a 8:33, Ana, Marilla y Matthew):
