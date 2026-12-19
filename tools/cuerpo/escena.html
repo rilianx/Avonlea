@@ -505,7 +505,7 @@ function dibujar(){
   const cosas = [];
   for (const m of MUEBLES) { if (!m.cosa || m.dyn?.oculto) continue; const pr = m.prof === 'medio' ? [m.en[0] + Math.cos(m.giro * Math.PI / 180) * m.largo / 2, m.en[1] + Math.sin(m.giro * Math.PI / 180) * m.largo / 2, 0] : m.en;
     D.mueble(g, { ...m, ...m.dyn }, o, cosas, E.hondura(pr)); }
-  if (florero && S >= florero.s) { const me = mueble('cocina', 'mesa'); cosas.push({ d: E.hondura(me.en) + .01, f: () => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en: [me.en[0] + 6, me.en[1] + 2, 25] }, o) }); }
+  if (florero && S >= florero.s) { const me = mueble('cocina', 'mesa'); cosas.push({ d: D.sobreMesa(me, [me.en[0] + 6, me.en[1] + 2, 25], 3), f: () => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en: [me.en[0] + 6, me.en[1] + 2, 25] }, o) }); }
   for (const P of Object.values(PER)) if (P.visible && P.pose) {
     const lift = P.cama ? (E.pantalla([0, 0, P.cama])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
     P.r = D.dibujar(g, P.av, P.pose, { x: sx, y: sy + lift, s, rumbo: P.rumbo, mundo: [P.x, P.y], t: reloj + QS.indexOf(P.q) * 1.3, sombras: true, partes: cosas }); P.lift = lift;   // (la sombra, ya; sus piezas, a la lista)

@@ -41,6 +41,13 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
     por la parte que de verdad está delante (el brazo bajo un tramo de la vaca, sobre otro).
   - Sin costuras: la tabla entera (o el cuerpo entero) se pinta una vez por cuadro en una capa aparte (`enCapa`), y
     cada pieza pega su recorte de esa capa (`recortar`: lo que proyecta su caja), montado un pixel sobre la vecina.
+  - Ordeñar sin meter la cabeza en la vaca: la cabeza es grande (radio 8) y está bajo la panza. `sitioOrdeñe` (gestos.js)
+    busca, para cada cuerpo, la inclinación, la cabeza y la distancia a la vaca con que la cabeza queda apoyada contra
+    el costado —hundida a lo más 2,5: la mejilla— y las manos igual llegan a los pezones (la vaca, como elipsoides).
+  - Lo que está sobre la mesa (el libro, el florero) se ordena después de las baldosas que tiene debajo
+    (`Dibujo.sobreMesa`).
+  - El libro cerrado en la mano es una caja con grosor (tapas, lomo y canto de las hojas): se ve de frente y de canto.
+    Se abre sólo con las dos manos delante del pecho (al leer); al caminar, aunque las manos se acerquen, sigue cerrado.
   - El límite que queda: dentro de una pieza, el orden sigue siendo todo o nada. Para que cualquier cosa tape sólo una
     parte de otra en cualquier caso, haría falta profundidad por pixel (z-buffer, como en WebGL).
   - El cuerpo de la vaca se ordena según de qué lado está quien la ordeña: detrás de ella si la cámara está de su lado,
@@ -169,7 +176,9 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
       él en la mano: leer, dejarlo (en la mesa si está cerca, donde quede la mano; si no, en el suelo) o dárselo
       a la otra persona;
     - la vaca: ordeñarla (desde su costado, en el banquito: la vaca del gesto queda donde estaba la del mundo) o
-      acariciarla;
+      acariciarla. Acariciada, gira la cabeza hacia quien la acaricia, sacude las orejas, cierra los ojos a gusto, mece
+      despacio la cola y dice «muu…» (`ob.caricia`). Ordeñada, cada tanto mira hacia atrás a quien la ordeña, da más
+      coletazos y a veces muge (`ob.ordeñe`, también en la escena);
     - la otra persona: hablarle, pedir perdón, perdonar, darle el libro o pedírselo (la que lo tiene lo lleva en la
       mano; si se va, lo deja en el suelo).
     - Para llegar, rodea lo que haya (`camino`: el mismo A* fino de la escena) y no atraviesa la mesa ni la vaca, salvo

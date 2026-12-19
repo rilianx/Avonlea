@@ -491,7 +491,8 @@ function objeto(c, cosa, r, l, P, s){
     const ex = ap(r.R0, [1, 0, 0]), ey = sum(por(ap(r.R0, [0, 0, 1]), .2), por(ap(r.R0, [0, 1, 0]), .98));   // (lo alto de la hoja, hacia adelante y un poco arriba: las hojas miran a los ojos, y desde arriba se ven)
     const nr = [ex[1] * ey[2] - ex[2] * ey[1], ex[2] * ey[0] - ex[0] * ey[2], ex[0] * ey[1] - ex[1] * ey[0]];
     const nv = punto(nr, [0, 0, 1]) < 0 ? por(nr, -1) : nr, ve = punto(nv, E.VISTA) > 0;   // (nv: hacia donde miran las hojas; ve: la cámara ve las hojas, no la tapa)
-    if (d < r.m.hombros * 1.6) {
+    const fw = ap(r.R0, [0, 1, 0]), delante = p => punto(sum(p, por(r.pecho, -1)), fw) > 4;   // (abierto sólo con las dos manos delante, como al leer: al caminar se acercan, y no se abre)
+    if (d < r.m.hombros * 1.6 && delante(h) && delante(otra)) {
       const W = 4.6, Hh = 3.3, rel = punto(sum(h, por(otra, -1)), ex), f = Math.max(0, Math.min(1, (6 - rel) / 4.4));
       const lo = sum(sum(otra, por(ex, W - .6)), por(nv, .5)), V = a => .9 * Math.abs(a) / W;   // (las hojas suben hacia los bordes)
       const q = (a, b, k = 0) => P(sum(sum(lo, por(ex, a)), sum(por(ey, b), por(nv, k + V(a)))));
@@ -510,9 +511,15 @@ function objeto(c, cosa, r, l, P, s){
         blob(c, recta([q(0, -Hh, .1), qa(-Hh), qa(Hh), q(0, Hh, .1)]), f < .5 ? '#f6f0e0' : '#fbf7ec'); }
     } else {   // (cerrado, en una mano: la tapa, el lomo y el canto de las hojas)
       const lo = sum(h, por(ap(r.R0, [0, 0, 1]), 1.2)), ax = ap(r.R0, [0, 1, 0]), az = [0, 0, 1], q = (a, b, k = 0) => P(sum(sum(lo, por(ax, a)), sum(por(az, b), por(ex, k))));
-      blob(c, recta([q(-2.6, -3.4, -.7), q(2.6, -3.4, -.7), q(2.6, 3.4, -.7), q(-2.6, 3.4, -.7)]), '#7a3a3a');
-      blob(c, recta([q(-2.3, -3.1, .1), q(2.3, -3.1, .1), q(2.3, 3.1, .1), q(-2.3, 3.1, .1)]), '#eee6d0');
-      blob(c, recta([q(-2.6, -3.4, .7), q(2.6, -3.4, .7), q(2.6, 3.4, .7), q(-2.6, 3.4, .7)]), '#8a4444');
+      // (una caja con grosor: se ve de todos lados —de frente, de canto—: el contorno entero, y encima las caras que miran a
+      // la cámara: la tapa de ese lado, el canto de las hojas —adelante y arriba— o el lomo —atrás—)
+      const A = 2.6, B = 3.4, K = .75, Vv = E.VISTA;
+      blob(c, recta(envoltura([-A, A].flatMap(a => [-B, B].flatMap(b => [-K, K].map(k => q(a, b, k)))))), '#7a3a3a');
+      const cara = (n, pts, col, lin) => { if (punto(n, Vv) > .05) blob(c, recta(pts), col, lin); };
+      cara(ex, [q(-A, -B, K), q(A, -B, K), q(A, B, K), q(-A, B, K)], '#8a4444', false); cara(por(ex, -1), [q(-A, -B, -K), q(A, -B, -K), q(A, B, -K), q(-A, B, -K)], '#8a4444', false);
+      cara(ax, [q(A, -B + .3, -K + .2), q(A, B - .3, -K + .2), q(A, B - .3, K - .2), q(A, -B + .3, K - .2)], '#eee6d0', false);
+      cara(az, [q(-A + .5, B, -K + .2), q(A - .2, B, -K + .2), q(A - .2, B, K - .2), q(-A + .5, B, K - .2)], '#eee6d0', false);
+      cara(por(ax, -1), [q(-A, -B, -K), q(-A, B, -K), q(-A, B, K), q(-A, -B, K)], '#5e2a2a', false);
     }
   }
   else if (cosa === 'manzana') { const q = P(sum(h, [0, 0, .4])), rr = 1.25 * s; ell(c, q[0], q[1], rr, rr, '#d2483c', true); linea(c, [[q[0], q[1] - rr * .8], [q[0] + rr * .3, q[1] - rr * 1.5]], '#6b4a2a', 1, 4); ell(c, q[0] + rr * .55, q[1] - rr * 1.3, rr * .45, rr * .22, '#6f9a4a'); }
@@ -590,6 +597,15 @@ function enCapa(c, capa, clave, rect, pintar){
   if (e.capa !== capa) { e.capa = capa; if (e.cv.width < w || e.cv.height < h) { e.cv.width = Math.max(e.cv.width, w); e.cv.height = Math.max(e.cv.height, h); }
     const g2 = e.cv.getContext('2d'); g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, e.cv.width, e.cv.height); g2.setTransform(T.a, 0, 0, T.d, T.e - X0, T.f - Y0); pintar(g2); e.X0 = X0; e.Y0 = Y0; }
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(e.cv, e.X0, e.Y0); c.restore();
+}
+// (la profundidad de algo apoyado en una mesa —en: dónde, en el mundo; r: qué tan ancho—: después de las baldosas que
+// tiene debajo, para que ninguna lo tape)
+function sobreMesa(me, en, r = 4){
+  const g = (me.giro || 0) * RAD, dx = en[0] - me.en[0], dy = en[1] - me.en[1], u = dx * Math.cos(g) + dy * Math.sin(g), v = -dx * Math.sin(g) + dy * Math.cos(g), al = me.alto || 25;
+  const L = (a, b, z) => [me.en[0] + a * Math.cos(g) - b * Math.sin(g), me.en[1] + a * Math.sin(g) + b * Math.cos(g), z];
+  let d = E.hondura(en);
+  for (let k = 0; k < TABLA[0] * TABLA[1]; k++) { const [u0, u1, v0, v1, uc, vc] = baldosa(me, k); if (u + r > u0 && u - r < u1 && v + r > v0 && v - r < v1) d = Math.max(d, E.hondura(L(uc, vc, al))); }
+  return d + .02;
 }
 // (recortar el dibujo a lo que proyecta una caja del mundo —en el marco M de la cosa—: una pieza de algo más grande)
 function recortar(c, M, P, a0, a1, b0, b1, z0, z1){
@@ -749,13 +765,21 @@ function vaca(c, L0, P, s, t, V, ob = {}){
   const br = Math.sin(tt * 1.5) * .35;                                                     // (respira)
   const rumia = ru(tt * .13) > .4 ? Math.sin(tt * 6.5) : 0;                                 // (rumia a ratos)
   const pv = Math.max(0, Math.min(1, (.84 - ru(tt * .08 + 3)) / .1)), pasta = ob.pasta ? pv * pv * (3 - 2 * pv) : 0;   // (pasta: la cabeza abajo; de a ratos, la levanta despacio)
-  const yaw = (ru(tt * .11) - .5) * (56 - 36 * (ob.pasta ? 1 : 0)) + (ob.mira || 0);
-  const pitch = pasta * (-72 + (ru(tt * .4) - .5) * 8) + (1 - pasta) * ((ru(tt * .09 + 7) - .5) * 16 + 4);
-  const cuelloZ = -11 * pasta;
-  const parpado = (tt * .31 % 1) < .035 ? 1 : 0;
-  const oreja = b => { const ph = (tt * (.29 + .07 * b) + b * .4) % 1; return ph < .07 && hs(Math.floor(tt * (.29 + .07 * b)) + b) > .45 ? Math.sin(ph / .07 * Math.PI * 3) : 0; };
-  const ciclo = tt * .21, cn = Math.floor(ciclo), cf = ciclo - cn, golpe = hs(cn * 1.7) > .5 && cf < .14 ? Math.sin(cf / .14 * Math.PI) : 0;
-  const mece = Math.sin(tt * 1.2) * 1.6 * (.4 + ru(tt * .2));
+  // (lo que le hacen: ob.caricia —{a, b, t0}: quien la acaricia, en su marco, y desde cuándo— o ob.ordeñe —{a, b}: quien
+  // la ordeña—. Acariciada, gira la cabeza hacia quien, alza las orejas, entrecierra los ojos a gusto y dice «muu»;
+  // ordeñada, cada tanto mira hacia atrás a quien la ordeña, da más coletazos y a veces muge)
+  const quien = ob.caricia || ob.ordeñe, ec = ob.caricia ? Math.max(0, t - (ob.caricia.t0 ?? t)) : 0;
+  let mira = 0, muu = 0, gusto = 0;
+  if (ob.caricia) { mira = Math.min(1, ec / .7); gusto = Math.max(0, Math.min(1, (ec - 1.6) / .5)); muu = ec > .5 && ec < 2.6 ? Math.min(1, (ec - .5) / .3, (2.6 - ec) / .5) : 0; }
+  else if (ob.ordeñe) { const cv = tt * .12, n = Math.floor(cv), f = cv - n; if (hs(n * 5.1) > .45 && f < .3) { mira = Math.sin(f / .3 * Math.PI); if (hs(n * 9.7) > .55) muu = mira; } }
+  const yawQ = quien ? Math.max(-80, Math.min(80, Math.atan2(quien.b, quien.a - 21) * 180 / Math.PI)) : 0;
+  const yaw = ((ru(tt * .11) - .5) * (56 - 36 * (ob.pasta ? 1 : 0)) + (ob.mira || 0)) * (1 - mira) + yawQ * mira;
+  const pitch = (pasta * (-72 + (ru(tt * .4) - .5) * 8) + (1 - pasta) * ((ru(tt * .09 + 7) - .5) * 16 + 4)) * (1 - mira) + 8 * mira;
+  const cuelloZ = -11 * pasta * (1 - mira);
+  const parpado = gusto > .5 || (tt * .31 % 1) < .035 ? 1 : 0;
+  const oreja = b => { if (ob.caricia && ec < 1.4) return Math.sin(ec * 9 + b) * (1 - ec / 1.4); const ph = (tt * (.29 + .07 * b) + b * .4) % 1; return ph < .07 && hs(Math.floor(tt * (.29 + .07 * b)) + b) > .45 ? Math.sin(ph / .07 * Math.PI * 3) : 0; };
+  const ciclo = tt * (ob.ordeñe ? .34 : .21), cn = Math.floor(ciclo), cf = ciclo - cn, golpe = hs(cn * 1.7) > (ob.ordeñe ? .3 : .5) && cf < .14 ? Math.sin(cf / .14 * Math.PI) : 0;
+  const mece = Math.sin(tt * (ob.caricia ? .7 : 1.2)) * 1.6 * (.4 + ru(tt * .2)) * (1 + gusto * .8);
   const pc = tt * .19, pn = Math.floor(pc), pf = pc - pn, cual = hs(pn * 3.3) > .45 ? Math.floor(hs(pn * 7.7) * 4) : -1;
   const alza = pf < .22 ? Math.sin(pf / .22 * Math.PI) : 0, carga = cual < 0 ? 0 : alza * .4;
   // (el peso se corre a las otras patas: el cuerpo se ladea apenas; la ubre, casi quieta)
@@ -793,8 +817,11 @@ function vaca(c, L0, P, s, t, V, ob = {}){
     for (const b of [-1, 1]) { const n = P(Hd(45.2, b * 1.3 + ch * .4, 31.6)); ell(c, n[0], n[1], .45 * s, .3 * s, '#7a4a40'); }
     blob(c, envoltura(elip(34.5, 0, 39.4, 3, 3.2, 2.2, 10, Hd).map(P)), mancha, false);   // (la mancha de la frente)
     for (const b of [-1, 1]) if (H(Hd(0, b, 0)) - H(Hd(0, 0, 0)) > -.3) { const e = P(Hd(37.8, b * 3.9, 36.8));
-      if (parpado) linea(c, [[e[0] - .7 * s, e[1]], [e[0] + .7 * s, e[1]]], '#2a1a12', 1.2, b);
+      if (parpado && gusto > .5) linea(c, [[e[0] - .8 * s, e[1] - .2 * s], [e[0], e[1] + .3 * s], [e[0] + .8 * s, e[1] - .2 * s]], '#2a1a12', 1.2, b);   // (a gusto: los ojos cerrados, curvos)
+      else if (parpado) linea(c, [[e[0] - .7 * s, e[1]], [e[0] + .7 * s, e[1]]], '#2a1a12', 1.2, b);
       else { ell(c, e[0], e[1], .7 * s, .85 * s, '#2a1a12'); ell(c, e[0] + .25 * s, e[1] - .3 * s, .22 * s, .22 * s, '#fff'); } }
+    if (muu > .02) { const m = P(Hd(48, 0, 39)); c.save(); c.globalAlpha = Math.min(1, muu); c.font = `italic ${Math.max(10, 3.4 * s)}px Georgia`; c.fillStyle = '#5a3a28';
+      c.fillText('muu…', m[0] + (P(Hd(49, 0, 39))[0] < m[0] ? -4.2 * s : .6 * s), m[1] - 1.2 * s); c.restore(); }   // (muge: delante del hocico)
   };
   // la ubre y sus pezones (quietos: ahí ordeñan). Debajo de la panza: antes que el cuerpo, que la tapa por arriba y
   // por los lados; sólo asoma por abajo. Los pezones de más lejos, primero
@@ -841,5 +868,5 @@ function mueble(c, ob, o = {}, partes, d){
   if (pz) for (const [q, parte] of pz) partes.push({ d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, s, o.t || 0, E.VISTA) });
   else partes.push({ d: d ?? E.hondura(w), f: () => suelta(c, ob, L, P, s, o.t || 0, E.VISTA) });
 }
-return { CARAS, dibujar, mueble, papel, sketch, blob, ell, linea, INK };
+return { CARAS, dibujar, mueble, sobreMesa, papel, sketch, blob, ell, linea, INK };
 });

@@ -338,7 +338,7 @@ function conOtra(nombre){
 }
 function acariciarVaca(){
   const V = cosa('vaca'), [u, v] = enCosa(V, yo.x, yo.y), lado = Math.sign(v || 1), uu = Math.max(-14, Math.min(22, u)), p = deCosa(V, uu, lado * (V.huella.h[1] + 15)), q = deCosa(V, uu, 0);
-  irA(p[0], p[1], rumboA({ x: p[0], y: p[1] }, { x: q[0], y: q[1] }), () => accion('tocar algo'), V);
+  irA(p[0], p[1], rumboA({ x: p[0], y: p[1] }, { x: q[0], y: q[1] }), () => { V.caricia = { t0: reloj }; accion('tocar algo'); }, V);
 }
 // (qué se puede hacer con lo que hay cerca: los botones de la barra de encima)
 function opciones(){
@@ -412,6 +412,8 @@ let t0 = performance.now(), reloj = 0;
 function paso(dt){
   const av = yo.av; let q = pedido();
   for (const m of COSAS) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que el gesto le cambia a la cosa: en cada cuadro, de nuevo)
+  { const V = cosa('vaca');   // (acariciada: unos segundos mira a quien la acarició —dónde está ahora, en el marco de la vaca—)
+    if (V.caricia && reloj - V.caricia.t0 < 6) { const [u, v] = enCosa(V, yo.x, yo.y); V.dyn.caricia = { a: u + V.huella.c[0], b: v + V.huella.c[1], t0: V.caricia.t0 }; } else V.caricia = null; }
   if (!yo.ir && !yo.acercarse && yo.modo === 'libre') { yo.medio = null; yo.cosaGesto = null; yo.usa = null; }   // (lo que quedó de algo que no se hizo)
   if (yo.ir) {   // (yendo sola a su sitio: por los puntos del camino; el último, más despacio, y ahí se gira)
     if (q.m >= .12 || yo.modo !== 'libre') yo.ir = null;
@@ -535,7 +537,7 @@ function dibujar(){
   // (todo pieza por pieza en una sola lista —las patas de la mesa, la cabeza de la vaca, cada brazo—, de lo más lejos a lo más cerca)
   const o = { x: sx, y: sy, s, t: reloj }, cosas = [], me = cosa('mesa');
   for (const m of COSAS) { if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
-    const d = m.id === 'libro' && m.donde === 'mesa' ? Math.max(E.hondura(m.en), E.hondura([me.en[0], me.en[1], me.alto || 25]) + .01) : undefined;   // (encima de la mesa: después de la tabla)
+    const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined;   // (encima de la mesa: después de las baldosas de debajo)
     D.mueble(g, { ...m, ...m.dyn }, o, cosas, d); }
   if (otra.on) D.dibujar(g, otra.av, otra.pose || E.POSTURAS.de_pie, { x: sx, y: sy, s, rumbo: otra.rumbo, mundo: [otra.x, otra.y], t: reloj + 1.7, sinRopa, sombras, partes: cosas });
   const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj, sinRopa, cara, sombras, partes: cosas });

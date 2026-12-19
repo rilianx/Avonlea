@@ -25,6 +25,27 @@ function mano(av, pose, l, punto, w = 1){
   const fija = { ...pose, brazos: pose.brazos.map(b => b.slice()) }, a = E.alcanzar(av, fija, l, punto).pose;
   const p = { ...pose, brazos: pose.brazos.map(b => b.slice()) }; p.brazos[l] = pose.brazos[l].map((v, i) => v + (a.brazos[l][i] - v) * w); return p;
 }
+// (dónde sentarse a ordeñar, para cada cuerpo: la cabeza —grande— apoyada contra el costado de la vaca, hundida a lo más
+// lo que cede la mejilla, no metida en ella; y las manos que igual llegan a los pezones. Se busca la inclinación, la
+// cabeza y qué tan lejos va la vaca —D, adelante—: el cuerpo de la vaca, como unos elipsoides —el barril, la panza, el
+// anca y el pecho—, en su marco: a lo largo, a su lado, arriba)
+const VACA_CUERPO = [[[0, 0, 33], [24, 11, 10.5]], [[3, 0, 26], [14, 10.5, 6.5]], [[-19, 0, 34.5], [9.5, 9.5, 10]], [[16, 0, 35], [10, 9.5, 10.5]]];
+const cacheOrdeñe = new Map();
+function sitioOrdeñe(av){
+  const k = [av.nombre, av.escala, av.gordura, JSON.stringify(av.medidas || {})].join('|'); if (cacheOrdeñe.has(k)) return cacheOrdeñe.get(k);
+  const libre = (h, R) => VACA_CUERPO.every(([c, r]) => ((h[0] - c[0]) / (r[0] + R)) ** 2 + ((h[1] - c[1]) / (r[1] + R)) ** 2 + ((h[2] - c[2]) / (r[2] + R)) ** 2 >= 1);
+  let mejor = null;
+  for (let inc = 8; inc <= 36; inc += 4) for (const nod of [-10, 0, 10, 20]) {
+    let p = { ...base('sentada'), inclinar: inc, cabeza: [0, nod], piernas: [[100, 22, 128, null], [100, 22, 128, null]], asiento: 'silla', ancla: 'pies' };
+    const r = E.armar(av, p), ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]), d = [r.cabeza[0] - r.cadera[0], r.cabeza[1] - r.cadera[1], r.cabeza[2]];
+    const h = [d[0] * ex[0] + d[1] * ex[1] + d[2] * ex[2], d[0] * ey[0] + d[1] * ey[1] + d[2] * ey[2], r.cabeza[2]], R = r.m.cabeza - 2.5;   // (la cabeza, en el marco del cuerpo; la mejilla cede 2,5)
+    let D = 12; while (!libre([h[0] - 13, h[1] - D, h[2]], R) && D < 40) D += .25;
+    let err = 0;
+    for (const l of [0, 1]) { const t = delSuelo(r, (l ? 1 : -1) * 2, D - 1.6, 17.6); p = mano(av, p, l, t); const m = E.armar(av, p).mano[l]; err = Math.max(err, Math.hypot(m[0] - t[0], m[1] - t[1], m[2] - t[2])); }
+    const sc = err + Math.abs(inc - 20) * .01;
+    if (!mejor || sc < mejor.sc) mejor = { sc, inc, nod, D }; }
+  cacheOrdeñe.set(k, mejor); return mejor;
+}
 const tramo = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));   // (0 antes de a, 1 después de b)
 const MESA = 25;   // (el alto de la mesa de la cocina, desde el suelo)
 // sentada a la mesa: quien es bajita (Ana, Diana) se sienta en una silla más alta, con los pies colgando, para que el
@@ -107,14 +128,15 @@ const GESTOS = {
   // (en el banquito junto a la vaca, la ubre delante; las manos alternadas, arriba y abajo; el balde entre los pies se
   // va llenando, y al lado, uno lleno)
   ordeñar: { postura: 'banquito', vuelta: 8, repite: true, motor: 'ordeñar', pose(av, t){
-    let p = { ...base('sentada'), inclinar: 22, cabeza: [0, 14], piernas: [[100, 22, 128, null], [100, 22, 128, null]], asiento: 'silla', ancla: 'pies' };
-    const r = E.armar(av, p), fase = t * 16 * Math.PI;
-    for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 2, 13.4, 17.6 - 1.4 * Math.sin(fase + l * Math.PI)));
+    const S = sitioOrdeñe(av);
+    let p = { ...base('sentada'), inclinar: S.inc, cabeza: [0, S.nod], piernas: [[100, 22, 128, null], [100, 22, 128, null]], asiento: 'silla', ancla: 'pies' };
+    const r = E.armar(av, p), fase = t * 16 * Math.PI, y = S.D - 1.6, yb = S.D - 3;
+    for (const l of [0, 1]) p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 2, y, 17.6 - 1.4 * Math.sin(fase + l * Math.PI)));
     p.manos = ['agarra', 'agarra'];
     // (la leche: de cada pezón —bajo la mano— al balde, con fuerza mientras esa mano baja apretando)
-    const de = [0, 1].map(l => { const sn = Math.sin(fase + l * Math.PI); return [(l ? 1 : -1) * 2, 13.4, 17.6 - 1.4 * sn - 2.2, Math.max(0, sn)]; });
-    p.objetos = [{ cosa: 'vaca', en: [13, 15, 0], antes: -4 }, { cosa: 'balde', en: [0, 10.5, 0], lleno: t }, { cosa: 'balde', en: [-9, 5, 0], lleno: 1 },
-      { cosa: 'chorros', en: [0, 0, 0], de, balde: [0, 10.5], lleno: t, prof: [0, 10.5, 7] }];
+    const de = [0, 1].map(l => { const sn = Math.sin(fase + l * Math.PI); return [(l ? 1 : -1) * 2, y, 17.6 - 1.4 * sn - 2.2, Math.max(0, sn)]; });
+    p.objetos = [{ cosa: 'vaca', en: [13, S.D, 0], antes: -4, ordeñe: { a: -13, b: -S.D } }, { cosa: 'balde', en: [0, yb, 0], lleno: t }, { cosa: 'balde', en: [-9, 5, 0], lleno: 1 },
+      { cosa: 'chorros', en: [0, 0, 0], de, balde: [0, yb], lleno: t, prof: [0, yb, 7] }];
     return p; } },
   // (barre andando: sólo los brazos, sobre lo que hagan las piernas; la paja va de un lado a otro en el suelo, delante)
   barrer: { postura: 'de_pie', vuelta: 1.6, repite: true, anda: true, motor: 'barrer', pose(av, t){
