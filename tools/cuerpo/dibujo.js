@@ -295,7 +295,7 @@ function dibujar(c, av, pose, o = {}){
     const w = sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, ob.en)), L = (a, b, z) => sum(w, sum(sum(por(ex, a), por(ey, b)), [0, 0, z]));
     const tapa = ob.cosa === 'vaca' && H(w) > H([r.cadera[0], r.cadera[1], 0]) && typeof document !== 'undefined';   // (la vaca delante: se ve a través)
     if (tapa) meter(H(r.cadera) + 50, () => translucida(c, g2 => suelta(g2, ob, L, P, s, o.t || 0, V), .42));
-    else meter(H(w) + (ob.antes ?? 0), () => suelta(c, ob, L, P, s, o.t || 0, V));
+    else meter((ob.prof ? H(L(...ob.prof)) : H(w)) + (ob.antes ?? 0), () => suelta(c, ob, L, P, s, o.t || 0, V));   // (prof: el punto de la cosa por el que se ordena)
   }
   // ---- la cabeza
   const rad = m.cabeza, hc = r.cabeza, Hf = ap(r.Rh, [0, 1, 0]), Hu = ap(r.Rh, [0, 0, 1]), Hr = ap(r.Rh, [1, 0, 0]);
@@ -539,6 +539,16 @@ function suelta(c, ob, L, P, s, t, V){
     const z0 = al, o0 = ring(0, 0, z0, 4.4), o1 = ring(0, 0, z0 + 5, 4.6);
     blob(c, envoltura([...o0, ...o1].map(P)), '#6d6f75'); blob(c, o1.map(P), '#4a4b50'); blob(c, ring(0, 0, z0 + 4, 3.9).map(P), '#c98a4c', false);
     for (const k of [-1.5, 1.2]) { const ph = t * 1.3 + k; linea(c, [0, 1, 2, 3].map(i => L(k * .8, Math.sin(ph * 3 + i) * .8, z0 + 7 + i * 2.2 + (ph % 1) * 2)).map(P), 'rgba(255,255,255,.55)', 1, k * 5); }
+  } else if (ob.cosa === 'mesa') {   // (la mesa de la cocina: la tabla, con su mantel, y cuatro patas; si tiene, el plato servido)
+    const al = ob.alto || 25, ma = 15, mb = 9, madera = '#a8794a', H = p => punto(p, V);
+    for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]].sort((u, v) => H(L(u[0] * ma, u[1] * mb, 0)) - H(L(v[0] * ma, v[1] * mb, 0))))
+      blob(c, capsula(P(L(a * (ma - 1.2), b * (mb - 1.2), 0)), P(L(a * (ma - 1.2), b * (mb - 1.2), al)), .9 * s, .9 * s), '#8a6038');
+    const tab = (z, e = 0) => { const A = ma + e, B = mb + e, q = [[-A, -B], [A, -B], [A, B], [-A, B]], out = [];   // (con puntos junto a las esquinas: que queden rectas)
+      q.forEach((u, i) => { const v = q[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z)); }); return out; };
+    blob(c, envoltura([...tab(al - 1.4), ...tab(al)].map(P)), madera); blob(c, tab(al).map(P), '#b98a58');
+    blob(c, tab(al + .05, -1.5).map(P), '#efe6d6', false);   // (el mantel)
+    if (ob.plato) { const [a, b] = ob.plato, cen = L(a, b, al + .2), ani = (R, n) => Array.from({ length: n }, (_, k) => sum(cen, [Math.cos(k / n * TAU) * R, Math.sin(k / n * TAU) * R, 0]));
+      blob(c, ani(3.6, 16).map(P), '#f7f4ec'); blob(c, ani(2.3, 12).map(P), '#d9b77a', false); }
   } else if (ob.cosa === 'leña') {   // (la pila de troncos, acostados uno sobre otro)
     const pos = [[-2.2, 0, 1.3], [2.2, 0, 1.3], [0, 0, 3.6]].slice(0, ob.quedan ?? 3);
     for (const [b, _, z] of pos) tronco(c, L(-4, b, z), L(4, b, z), P, s);

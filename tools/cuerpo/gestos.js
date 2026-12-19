@@ -26,6 +26,7 @@ function mano(av, pose, l, punto, w = 1){
   const p = { ...pose, brazos: pose.brazos.map(b => b.slice()) }; p.brazos[l] = pose.brazos[l].map((v, i) => v + (a.brazos[l][i] - v) * w); return p;
 }
 const tramo = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));   // (0 antes de a, 1 después de b)
+const MESA = 25;   // (el alto de la mesa de la cocina, desde el suelo)
 const ida_y_vuelta = (t, a, b, c, d) => Math.min(tramo(t, a, b), 1 - tramo(t, c, d));
 
 // cada gesto: postura de base, cuánto dura una vuelta, si se repite, y la pose a la fracción t (0…1) de la vuelta.
@@ -70,17 +71,20 @@ const GESTOS = {
   comer: { postura: 'sentada', vuelta: 2.6, repite: true, motor: 'comer', pose(av, t){
     let p = base('sentada'); const a = ida_y_vuelta(t, .15, .45, .6, .9);
     p.cabeza = [0, 14 - 16 * a]; let r = E.armar(av, p);
-    const plato = delPecho(r, -1, 8.5, -11.5);
-    p = mano(av, p, 0, sum(plato, ap(r.R0, [-2.2, 0, 1])));
-    r = E.armar(av, p);
-    p = mano(av, p, 1, sum(sum(plato, ap(r.R0, [1.2, 0, 1.2])), por(sum(boca(r), por(sum(plato, ap(r.R0, [1.2, 0, 1.2])), -1)), a)));
-    p.mano = ['plato', 'cuchara']; p.manos = ['agarra', 'agarra']; p.cara = a > .9 ? 'hablando' : 'neutra'; return p; } },
+    const plato = delSuelo(r, 0, 11, MESA + .2);   // (el plato en la mesa, delante)
+    p = mano(av, p, 0, delSuelo(r, -5.5, 9.5, MESA + 1.2));   // (la otra mano, apoyada en la mesa)
+    r = E.armar(av, p); const cu = sum(plato, [0, 0, 1.4]);
+    p = mano(av, p, 1, sum(cu, por(sum(boca(r), por(cu, -1)), a)));
+    p.mano = [null, 'cuchara']; p.manos = ['relajada', 'agarra']; p.cara = a > .9 ? 'hablando' : 'neutra';
+    p.objetos = [{ cosa: 'mesa', en: [0, 17, 0], alto: MESA, plato: [0, -6], prof: [0, -9, MESA] }]; return p; } },
   beber: { postura: 'sentada', vuelta: 3, repite: true, motor: 'tomar té (merendar)', pose(av, t){
     let p = base('sentada'); const a = ida_y_vuelta(t, .1, .4, .65, .95);
     p.cabeza = [0, 6 - 16 * a]; const r = E.armar(av, p);
     const abajo = delPecho(r, 2, 7, -8), arriba = boca(r);
     p = mano(av, p, 1, sum(abajo, por(sum(arriba, por(abajo, -1)), a)));
-    p.mano = [null, 'taza']; p.manos = ['relajada', 'agarra']; p.cara = a > .9 ? 'dormida' : 'neutra'; return p; } },
+    p = mano(av, p, 0, delSuelo(r, -5.5, 9.5, MESA + 1.2));
+    p.mano = [null, 'taza']; p.manos = ['relajada', 'agarra']; p.cara = a > .9 ? 'dormida' : 'neutra';
+    p.objetos = [{ cosa: 'mesa', en: [0, 17, 0], alto: MESA, prof: [0, -9, MESA] }]; return p; } },
   leer: { postura: 'sentada', vuelta: 5, repite: true, motor: 'leer (pasar_la_pagina)', pose(av, t){
     let p = base('sentada'); p.cabeza = [0, 24]; const r = E.armar(av, p), pag = ida_y_vuelta(t, .7, .8, .85, .95);
     p = mano(av, p, 0, delPecho(r, -2.4, 8, -7.5)); p = mano(av, p, 1, delPecho(r, 2.4 - 3.6 * pag, 8.3, -7));
