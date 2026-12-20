@@ -349,3 +349,9 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
 
 Falta: un `revisar.js` que compruebe las poses (pies en el suelo y sin patinar, rangos de las articulaciones,
 la mano llega a lo que toma), y los gestos de cada verbo.
+
+- **la casa en el juego de prueba** (jugar.html): la de Tejas Verdes (casa.js, con el plano de los dos pisos y sus
+  muebles), al norte del patio, con la puerta de la cocina hacia acá. Se entra por esa puerta; los muros y las ventanas no
+  se atraviesan, los muebles tampoco; por la escalera se sube escalón por escalón, y arriba se anda por el pasillo y las
+  piezas (por el hueco de la escalera se vuelve a bajar). Adentro, la cámara se aleja y sube con quien sube. Trazas:
+  jugar_casa_cocina.png, jugar_casa_arriba.png.

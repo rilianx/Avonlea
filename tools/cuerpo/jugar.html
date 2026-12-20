@@ -56,6 +56,8 @@
 <script src="movimientos.js"></script>
 <script src="gestos.js"></script>
 <script src="colisiones.js"></script>
+<script>var ESCENAS = [];</script><script src="escenas/manana.js"></script>   <!-- (de ahí, el plano de la casa) -->
+<script src="casa.js"></script>
 <script>
 const E = Esqueleto, D = Dibujo, A = Avatares, MOV = Movimientos;
 const c = document.getElementById('c'), g = c.getContext('2d');
@@ -257,6 +259,37 @@ const COSAS = [
   { id: 'caballo', cosa: 'caballo', en: [150, 45, 0], giro: 200, paso: 0, anda: 0, arnes: true, nombre: 'el caballo', emoji: '🐴' },
 ];
 const cosa = id => COSAS.find(m => m.id === id);
+// ---- la casa de Tejas Verdes (casa.js, con el plano de los dos pisos): al norte del patio, con la puerta de la cocina
+// mirando hacia acá. Se entra por esa puerta; los muros no se atraviesan (las ventanas tampoco); por la escalera se sube
+// —el suelo sube escalón por escalón— y arriba se anda por el pasillo y las piezas. yo.area: afuera, piso0 o piso1
+const PLANO_TV = ESCENAS[0]?.tablero?.plano, K7 = Casa.K7;
+const CASA = PLANO_TV ? (() => { const ps = Object.values(PLANO_TV.piezas).filter(p => p.piso === 0), W0 = Math.max(...ps.map(p => p.x + p.w)), H0 = Math.max(...ps.map(p => p.y + p.h));
+  return Casa.crear({ plano: PLANO_TV, c: 0, x0: 0, y0: 0, cosas: [{ que: 'casa', x: -W0 / 2, y: -(200 / K7 + H0), w: W0 }] }); })() : null;   // (el frente, a 200 al norte del centro)
+const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.ab).map(({ ab, ...m }) => ({ ...m, ab, area: 'piso' + m.piso, en: [...CASA.enPlano(m.piso, ...m.en), 0], pl: m.en })) : [];
+// (lo que no se atraviesa, por piso, en px del plano: los muros macizos —con las ventanas— y las barandas de la escalera)
+const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
+  for (const M of CASA.muros[piso]) for (const [a, b] of CASA.macizos(M, false)) t.push(M.o === 'h' ? [a, M.k, b, M.k] : [M.k, a, M.k, b]);
+  if (e) { if (piso === 0) t.push([e.x[0], e.y[0], e.x[0], e.y[1] - 16], [e.x[1], e.y[0], e.x[1], e.y[1] - 16]);   // (abajo, los costados de la escalera; se sube por el pie)
+    else t.push([e.x[0], e.y[0], e.x[0], e.y[1]], [e.x[1], e.y[0], e.x[1], e.y[1]], [e.x[0], e.y[1], e.x[1], e.y[1]]); }   // (arriba, la baranda del hueco; se baja por la cabeza)
+  return t; }) : [];
+yo.area = 'afuera';
+function porLaCasa(P, x, y){   // (devuelve dónde queda, y en qué área y a qué altura)
+  if (!CASA) return { x, y, area: 'afuera', z: 0 };
+  let [px, py] = CASA.delPlano(x, y); const R = (RADIO + 1) / K7, piso = P.area === 'piso1' ? 1 : 0;
+  for (const [ax, ay, bx, by] of TRAMOS_CASA[piso]) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)), qx = ax + dx * t, qy = ay + dy * t, d = Math.hypot(px - qx, py - qy);
+    if (d < R) { const ux = d > 1e-6 ? (px - qx) / d : (dx ? 0 : 1), uy = d > 1e-6 ? (py - qy) / d : (dx ? 1 : 0); px = qx + ux * R; py = qy + uy * R; } }
+  if (P.area !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === P.area) {   // (los muebles de adentro: su planta, agrandada por el radio)
+    const ha = m.ab[0] / 2 + R * .6, hb = m.ab[1] / 2 + R * .6, u = px - m.pl[0], v = py - m.pl[1];
+    if (Math.abs(u) < ha && Math.abs(v) < hb) { if (ha - Math.abs(u) < hb - Math.abs(v)) px = m.pl[0] + Math.sign(u || 1) * ha; else py = m.pl[1] + Math.sign(v || 1) * hb; } }
+  let area = P.area; const e = CASA.escalera, dentro = px > 0 && px < CASA.W && py > 0 && py < CASA.H;
+  if (area === 'afuera' && dentro) area = 'piso0'; else if (area === 'piso0' && !dentro) area = 'afuera';
+  if (e && area === 'piso0' && px > e.x[0] && px < e.x[1] && py <= e.y[0] + 1) area = 'piso1';   // (arriba de la escalera: el pasillo)
+  else if (e && area === 'piso1' && px > e.x[0] && px < e.x[1] && py > e.y[0] + 2 && py < e.y[1]) area = 'piso0';   // (por el hueco, de vuelta a los escalones)
+  const [nx, ny] = CASA.enPlano(0, px, py);
+  return { x: nx, y: ny, area, z: area === 'piso1' ? CASA.ALTO : area === 'piso0' ? CASA.zEscalera(px, py) : 0 };
+}
+const piezaEn = P => { if (!CASA || P.area === 'afuera') return null; const [px, py] = CASA.delPlano(P.x, P.y), piso = +P.area.slice(4);
+  return CASA.piezas.find(p => p.piso === piso && px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h) || null; };
 const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], blando: .4 }), vaca: m => ({ c: [7, 0], h: [36, 10], blando: 1.2 }),
   carrito: m => ({ c: [-1, 0], h: [13, 18], blando: .3 }), caballo: m => ({ c: [-2, 0], h: [27, 7.5], blando: .8 }) };
 for (const m of COSAS) { if (HUELLA[m.cosa]) m.huella = HUELLA[m.cosa](m); m.dyn = {}; }
@@ -692,7 +725,8 @@ function paso(dt){
   const r = yo.rumbo * Math.PI / 180;
   yo.x += Math.sin(r) * yo.v * dt; yo.y += Math.cos(r) * yo.v * dt;
   if (yo.modo === 'libre' || yo.modo === 'clip')   // (no atravesar las cosas —salvo la que va a usar o usa—: se desliza por su borde)
-    for (const m of COSAS) if (m.huella && m !== yo.ir?.m && m !== yo.usa?.m) [yo.x, yo.y] = fuera(m, [yo.x, yo.y], RADIO);
+    for (const m of COSAS) if (yo.area === 'afuera' && m.huella && m !== yo.ir?.m && m !== yo.usa?.m) [yo.x, yo.y] = fuera(m, [yo.x, yo.y], RADIO);
+  { const c = porLaCasa(yo, yo.x, yo.y); yo.x = c.x; yo.y = c.y; yo.area = c.area; yo.lift = c.z; }   // (la casa: sus muros, sus muebles, su escalera)
   if ((yo.modo === 'libre' || yo.modo === 'clip') && yo.r && yo.rEn) {   // (y el cuerpo entero —la cabeza, los brazos—, no sólo los pies: si algo se mete en lo sólido, se corre)
     const sol = COSAS.filter(m => Colisiones.FORMAS[m.cosa] && !m.dyn.oculto && m !== yo.ir?.m && m !== yo.usa?.m).map(m => ({ ...m, ...m.dyn }));
     const [ex, ey] = Colisiones.empuje(yo.r, sol, yo.lift || 0, { dx: yo.x - yo.rEn[0], dy: yo.y - yo.rEn[1] }); yo.x += ex; yo.y += ey; }
@@ -765,7 +799,7 @@ function paso(dt){
 // el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function suelo(s){
-  const cel = 60, centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.min(1, (zoom - 1) / 1.2), pc = E.pantalla([CAM.x, CAM.y, ac * 34]);   // (al acercar, se mira a la altura de las manos)
+  const cel = 60, centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.min(1, (zoom - 1) / 1.2), pc = E.pantalla([CAM.x, CAM.y, ac * 34 + (CAM.z || 0)]);   // (al acercar, se mira a la altura de las manos)
   const sx = centro - pc[0] * s, sy = H * (.62 - .14 * ac) - pc[1] * s;
   const rw = Math.min(900, Math.max(W, H) / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180))) * .7);   // (cuánto suelo alrededor se ve)
   const x0 = Math.floor((CAM.x - rw) / cel), x1 = Math.ceil((CAM.x + rw) / cel), y0 = Math.floor((CAM.y - rw) / cel), y1 = Math.ceil((CAM.y + rw) / cel);
@@ -791,17 +825,24 @@ function riendas(cosas, r, s, X, Y, X0, Y0){
 }
 function dibujar(){
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const s = Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom;
+  // (en la casa, la cámara se aleja —que se vea la pieza, no solo un muro— y sube con quien sube la escalera)
+  CAM.k = (CAM.k ?? 1) + ((yo.area !== 'afuera' ? .45 : 1) - (CAM.k ?? 1)) * Math.min(1, ultDt * 3); CAM.z = (CAM.z || 0) + ((yo.area !== 'afuera' ? yo.lift || 0 : 0) - (CAM.z || 0)) * Math.min(1, ultDt * 4);
+  const s = Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom * CAM.k;
   D.papel(g, W, H);
   const [sx, sy] = suelo(s);
   // (todo pieza por pieza en una sola lista —las patas de la mesa, la cabeza de la vaca, cada brazo—, de lo más lejos a lo más cerca)
   const o = { x: sx, y: sy, s, t: reloj }, cosas = [], me = cosa('mesa');
-  for (const m of COSAS) { if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
+  if (CASA) {   // (la casa: afuera, entera y cerrada —si tapa a quien se mueve, se ve a través—; adentro, la casa de muñecas, y los muebles del piso)
+    const vista = yo.area, detras = vista === 'afuera' && Casa.tapa(CASA, E, [yo.x, yo.y, 30]);
+    Casa.dibujar3d(g, CASA, o, cosas, vista, E, { fantasma: detras ? .3 : 1, pieza: piezaEn(yo)?.id });
+    const zA = vista === 'piso1' ? CASA.ALTO : 0, dzA = zA ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
+    if (vista !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === vista) D.mueble(g, m, { ...o, y: sy + dzA }, cosas, E.hondura([m.en[0], m.en[1], zA])); }
+  for (const m of COSAS) { if (yo.area !== 'afuera') continue; if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
     const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined;   // (encima de la mesa: después de las baldosas de debajo)
     D.mueble(g, { ...m, ...m.dyn }, o, cosas, d); }
   // (lo sólido: la mesa y la vaca a la vista, y lo que trae el gesto —la vaca de quien ordeña—; con eso el sombrero se
   // ladea si choca, y el verificador anota lo que se mete en algo)
-  const CO = Colisiones, solidos = COSAS.filter(m => CO.FORMAS[m.cosa] && !m.dyn.oculto).map(m => ({ ...m, ...m.dyn }));
+  const CO = Colisiones, solidos = yo.area !== 'afuera' ? MUEBLES_CASA.filter(m => m.area === yo.area && CO.FORMAS[m.cosa]).map(m => yo.area === 'piso1' ? { ...m, en: [m.en[0], m.en[1], 0] } : m) : COSAS.filter(m => CO.FORMAS[m.cosa] && !m.dyn.oculto).map(m => ({ ...m, ...m.dyn }));
   const deGesto = (r, pose) => r ? (pose?.objetos || []).filter(o => CO.FORMAS[o.cosa]).map(o => ({ ...CO.delGesto(r, o), id: o.cosa + ' (del gesto)' })) : [];
   if (yo.r) { yo.som = sombreroSuave(yo.som, CO.sombrero(yo.r, [...solidos, ...deGesto(yo.r, yo.dibujo.pose)])); if (yo.som) yo.dibujo.pose.sombrero = yo.som; }
   // (las colisiones como restricciones: si la cabeza, el pecho o un brazo se meten en algo, la pose cambia lo menos posible
