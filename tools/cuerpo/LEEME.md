@@ -280,7 +280,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   - la cola se mece y a veces da un coletazo;
   - de vez en cuando levanta una pata y la cambia de lugar.
   Con `pasta: true` baja la cabeza al pasto y cada tanto la levanta despacio; la del corral vecino pasta.
-  La mesa mide 48 × 24, con un puesto de un lado y dos del otro. Quien es bajita (Ana, Diana) come y toma té en una silla
+  La mesa mide 48 × 24 (la de la cocina de Tejas Verdes, 64 × 34: `ma`/`mb`; quien se sienta a una mesa más ancha que
+  la del gesto queda más atrás en lo que sobra, y los dos del mismo lado, a ±18 en vez de ±11), con un puesto de un lado y dos del otro. Quien es bajita (Ana, Diana) come y toma té en una silla
   más alta, con los pies colgando, para que el pecho le quede sobre la tabla como a los grandes (`aLaMesa`, en `gestos.js`).
   **Azar controlado** (`VARIA`): cada uno hace los gestos a su manera. Un gesto que se repite empieza en un punto
   cualquiera de su vuelta y cada vuelta va un poco más rápida o más lenta (± `vel`). Al terminar una vuelta, a veces

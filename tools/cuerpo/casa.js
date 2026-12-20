@@ -50,15 +50,15 @@ const PAISAJE = (() => { let r = 7; const R = () => (r = (r * 16807) % 214748364
    que dibuja el plano. a×b: lo que ocupa en el suelo, en px del plano (para el plano); lo demás es de la escena. */
 const AMUEBLADO = [
   // (la cocina, en el ala: la estufa de hierro contra el muro del vestíbulo, con su tubo a la chimenea; la mesa al medio, con
-  // sus sillas —Ana al sur, Marilla y Matthew al norte, a 21 del medio, donde se sientan—; el fregadero con la bomba, bajo
+  // sus sillas —Ana al sur, Marilla y Matthew al norte, a 27 del medio, donde se sientan—; el fregadero con la bomba, bajo
   // la ventana del oeste, la del patio de atrás; el sofá —«the lounge», donde Matthew dormita— bajo la del este, la del
   // huerto, «greened over by a tangle of vines»; la alacena con repisas; la mantequera; la alfombra trenzada a la puerta)
   { lugar: 'cocina', id: 'estufa', cosa: 'estufa', piso: 0, en: [190, 212], giro: 90, alto: 22, tubo: 80, respaldo: true, frente: 0, lejos: 13 },
-  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [190, 268], giro: 0, alto: 25 },
-  { lugar: 'cocina', id: 'silla_ana', cosa: 'silla', piso: 0, en: [190, 289], giro: 90 },
-  { lugar: 'cocina', id: 'silla_marilla', cosa: 'silla', piso: 0, en: [201, 247], giro: -90 },
-  { lugar: 'cocina', id: 'silla_matthew', cosa: 'silla', piso: 0, en: [179, 247], giro: -90 },
-  { lugar: 'cocina', id: 'silla', cosa: 'silla', piso: 0, en: [157, 268], giro: 0 },
+  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [190, 268], giro: 0, alto: 25, ma: 32, mb: 17 },   // (64 × 34: unos 1,75 × 0,95 m)
+  { lugar: 'cocina', id: 'silla_ana', cosa: 'silla', piso: 0, en: [190, 295], giro: 90 },
+  { lugar: 'cocina', id: 'silla_marilla', cosa: 'silla', piso: 0, en: [208, 241], giro: -90 },
+  { lugar: 'cocina', id: 'silla_matthew', cosa: 'silla', piso: 0, en: [172, 241], giro: -90 },
+  { lugar: 'cocina', id: 'silla', cosa: 'silla', piso: 0, en: [149, 268], giro: 0 },
   { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', piso: 0, alto: 24, en: [127, 300], giro: 90, frente: -90, bomba: true },
   { lugar: 'cocina', id: 'alacena', cosa: 'caja', piso: 0, a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: [247, 205], frente: 0 },
   { lugar: 'cocina', id: 'repisas', cosa: 'estante', piso: 0, a: 26, z0: 50, en: [247, 205], giro: 0 },

@@ -73,7 +73,7 @@ const enCorral = (dx, dy) => { if (!CERCO) return enCelda('c:2,0', dx, dy); cons
 const MUEBLES = [
   // (lo de adentro: casa.js, en px del plano)
   ...Casa.AMUEBLADO.map(({ piso, ab, ...m }) => ({ ...m, en: enPlano(piso, ...m.en),
-    ...(m.id === 'mesa' ? { platos: [], sitios: { ana: { giro: 0, dx: 0 }, marilla: { giro: 180, dx: -11 }, matthew: { giro: 180, dx: 11 } } } : {}) })),
+    ...(m.id === 'mesa' ? { platos: [], sitios: { ana: { giro: 0, dx: 0 }, marilla: { giro: 180, dx: -(m.ma >= 30 ? 18 : 11) }, matthew: { giro: 180, dx: m.ma >= 30 ? 18 : 11 } } } : {}) })),
   { lugar: 'c:2,0', id: 'vacas', cosa: 'vaca', en: enCorral(-25, 25), giro: 0 },
   { lugar: 'c:2,0', id: 'pesebre', cosa: 'pesebre', en: enCorral(-23, 8), giro: 0, lleno: .4 },
   { lugar: 'c:3,0', id: 'vaca2', cosa: 'vaca', en: enCorral(38, -40), giro: 200, pasta: true },
@@ -122,9 +122,11 @@ function sitio(q, e, gesto){
   if (ob) {
     const st = m.sitios?.[q] || { giro: m.giro, dx: 0 }, en = sum(m.en, [st.dx * Math.cos(st.giro * Math.PI / 180), st.dx * Math.sin(st.giro * Math.PI / 180), 0]);
     const rumbo = rumboPara(av, f0, ob, st.giro), r = E.armar(av, f0, { rumbo, x: 0, y: 0 }), p = sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, ob.en));
-    res = { p: [en[0] - p[0], en[1] - p[1]], rumbo, plato: m.cosa === 'mesa' ? sum(en, ap(E.armar(av, f0, { rumbo }).R0, [0, ob.plato?.[1] ?? -10, 0])) : null };
+    // (una mesa más ancha que la del gesto —la de la cocina—: un poco más atrás, y el plato más adentro)
+    const ex = m.cosa === 'mesa' ? (m.mb || 12) - (ob.mb || 12) : 0, dd = [en[0] - p[0] - m.en[0], en[1] - p[1] - m.en[1]], Ld = Math.hypot(dd[0], dd[1]) || 1, u = [dd[0] / Ld * ex, dd[1] / Ld * ex];
+    res = { p: [en[0] - p[0] + u[0], en[1] - p[1] + u[1]], rumbo, plato: m.cosa === 'mesa' ? sum(sum(en, ap(E.armar(av, f0, { rumbo }).R0, [0, ob.plato?.[1] ?? -10, 0])), [u[0] * .5, u[1] * .5, 0]) : null };
   } else {
-    const st = m.sitios?.[q], rumbo = st ? (st.giro === 0 ? 0 : 180) : m.frente ?? 0, d = m.lejos ?? (m.cosa === 'mesa' ? 21 : 10), f = [Math.sin(rumbo * Math.PI / 180), Math.cos(rumbo * Math.PI / 180)];
+    const st = m.sitios?.[q], rumbo = st ? (st.giro === 0 ? 0 : 180) : m.frente ?? 0, d = m.lejos ?? (m.cosa === 'mesa' ? 21 + (m.mb || 12) - 12 : 10), f = [Math.sin(rumbo * Math.PI / 180), Math.cos(rumbo * Math.PI / 180)];
     const en = st ? [m.en[0] + st.dx * (st.giro === 0 ? 1 : -1), m.en[1]] : m.en;
     res = m.acostada && e.cuadro?.postura === 'acostada' ? { p: [m.en[0], m.en[1] - 8], rumbo: 0, cama: m.alto } : { p: [en[0] - f[0] * d, en[1] - f[1] * d], rumbo };
   }

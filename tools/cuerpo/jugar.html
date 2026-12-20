@@ -363,13 +363,14 @@ const cacheSitio = new Map();
 function sitioGesto(m, nombre){
   const av = yo.av, sent = GE.GESTOS[nombre].postura === 'sentada', C = GE.clip(av, nombre), f0 = C.cuadros[0], ob = f0.objetos?.find(o => o.cosa === m.cosa);
   if (!ob) return null;
-  const f = sent ? { ...f0, ancla: 'cadera' } : f0, cands = m.cosa === 'mesa' ? [0, 180].flatMap(G => [-11, 0, 11].map(dx => ({ G: (m.giro || 0) + G, dx }))) : [{ G: m.giro || 0, dx: 0 }];
+  const f = sent ? { ...f0, ancla: 'cadera' } : f0, cands = m.cosa === 'mesa' ? [0, 180].flatMap(G => [-1, 0, 1].map(k => ({ G: (m.giro || 0) + G, dx: k * (m.ma >= 30 ? 18 : 11) }))) : [{ G: m.giro || 0, dx: 0 }];
   let mejor = null;
   for (const { G, dx } of cands) {
     const k = [av.nombre, nombre, m.id, m.en.join(','), G, dx].join('|');
     if (!cacheSitio.has(k)) {
       const rg = G * Math.PI / 180, en = sum(m.en, [dx * Math.cos(rg), dx * Math.sin(rg), 0]), rumbo = rumboPara(av, f, ob, G), r = E.armar(av, f, { rumbo, x: 0, y: 0 }), q = sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, ob.en));
-      const p = [en[0] - q[0], en[1] - q[1]], tr = sent ? E.transicion(av, 'sentarse', E.TRANSICIONES.sentarse.dur, { rumbo, x: 0, y: 0 }) : { x: 0, y: 0 };
+      const ex = m.cosa === 'mesa' ? (m.mb || 12) - (ob.mb || 12) : 0, dd = [en[0] - q[0] - m.en[0], en[1] - q[1] - m.en[1]], Ld = Math.hypot(dd[0], dd[1]) || 1;   // (una mesa más ancha que la del gesto: un poco más atrás)
+      const p = [en[0] - q[0] + dd[0] / Ld * ex, en[1] - q[1] + dd[1] / Ld * ex], tr = sent ? E.transicion(av, 'sentarse', E.TRANSICIONES.sentarse.dur, { rumbo, x: 0, y: 0 }) : { x: 0, y: 0 };
       cacheSitio.set(k, { p, pie: [p[0] - tr.x, p[1] - tr.y], rumbo, G, dx, en, sent, plato: m.cosa === 'mesa' ? sum(en, ap(r.R0, [0, ob.plato?.[1] ?? -10, 0])) : null });
     }
     const s = cacheSitio.get(k), d = Math.hypot(s.pie[0] - yo.x, s.pie[1] - yo.y);
