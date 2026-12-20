@@ -49,6 +49,7 @@
 <div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><label>acercar ×<span id="vZoom">1</span></label><input type="range" id="cZoom" min="1" max="3" step=".1" value="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: de lado la giras, arriba y abajo la subes o la bajas</p></div>
 <script src="estilos_bn.js"></script>
 <script src="acciones_bn.js"></script>
+<script src="bruscos.js"></script>
 <script src="esqueleto.js"></script>
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
@@ -483,7 +484,7 @@ function enCarroDe(P, U, dt, maneja){
     if (U.t >= dS) { U.fase = 'sentada'; U.t = 0; } }
   else if (U.fase === 'sentada') {
     const bote = CA.v > .5 ? Math.abs(Math.sin(Ca.rueda * 3 + U.b)) * .5 : 0;
-    if (maneja) { manejar(dt); const Cl = MOV['llevar las riendas'], f = Cl.cuadros[Math.floor(reloj * Cl.fps) % Cl.cuadros.length];
+    if (maneja) { manejar(dt); const Cl = MOV['llevar las riendas'], f = E.cuadroEn(Cl, reloj, true);
       pose = { ...E.POSTURAS.sentada, ancla: 'cadera', brazos: f.brazos, cabeza: [f.cabeza?.[0] || 0, (f.cabeza?.[1] || 0) - 4], manos: ['puño', 'puño'] }; }
     else pose = { ...E.POSTURAS.sentada, ancla: 'cadera', cabeza: [Math.sin(reloj * .4 + 1) * 18, -2] };
     mundo = asientoDe(U); lift = fin + bote; P.rumbo = R; }
@@ -549,7 +550,7 @@ function sombreroSuave(prev, quiere){   // (de un cuadro al otro, el giro del so
   const v = prev ? prev.eje.map(x => x * prev.ang) : [0, 0, 0], w = quiere ? quiere.eje.map(x => x * quiere.ang) : [0, 0, 0], n = v.map((x, i) => x + (w[i] - x) * .25), a = Math.hypot(...n);
   return a < .3 ? null : { eje: n.map(x => x / a), ang: a };
 }
-const quehace = () => yo.modo === 'gesto' ? yo.g.nombre : yo.modo === 'clip' ? yo.clip.nombre : yo.modo === 'postura' ? yo.postura : yo.v > 2 ? 'camina' : 'de pie';
+const quehace = () => yo.modo === 'gesto' ? yo.g.nombre : yo.modo === 'clip' ? yo.clip.nombre : yo.modo === 'postura' ? yo.postura : yo.v > 2 ? (yo.corre > .5 ? 'corre' : 'camina') : 'de pie';
 function estadoJuego(){ return { reloj: +reloj.toFixed(2), av: claveDe(yo.av), x: +yo.x.toFixed(2), y: +yo.y.toFixed(2), rumbo: +yo.rumbo.toFixed(1), modo: yo.modo, postura: yo.postura,
   gesto: yo.g?.nombre || null, gt: yo.g ? +yo.g.t.toFixed(2) : null, clip: yo.clip?.nombre || null, ct: yo.clip ? +yo.clip.t.toFixed(2) : null, ancla: yo.anclaPostura || null, lleva: yo.lleva || null,
   usa: yo.usa ? { id: yo.usa.m.id, nombre: yo.usa.nombre } : null, pose: JSON.parse(JSON.stringify(yo.dibujo.pose)),
@@ -573,6 +574,16 @@ function volverA(h){   // (volver al estado de una colisión: dónde estaba, qu�
   moverCamara(e.camara.alto, e.camara.giro); CAM.x = e.x; CAM.y = e.y; actualizarBotones();
 }
 const PANEL_C = Colisiones.panel(arriba, REG, h => volverA(h), 'colisiones_juego');
+// (el verificador de movimientos bruscos —bruscos.js—: ⚡ arriba, con su lista, como el de las colisiones; «ir» vuelve
+// al estado de ese momento)
+const VIGIA = Bruscos.vigia(), REGB = Colisiones.Registro('avonlea-bruscos-jugar');
+const PANEL_B = Colisiones.panel(arriba, REGB, h => volverA(h), 'bruscos_juego', { icono: '⚡', titulo: 'movimientos bruscos', en: 'al' });
+let ultDt = 1 / 60;
+function vigilar(){
+  if (!REGB.encendido || !yo.r) return;
+  const que = quehace(), hits = VIGIA.cuadro(yo.r, { dt: ultDt, rumbo: yo.modo === 'libre' || yo.modo === 'clip' ? yo.rumbo : null, v: yo.v, estado: que });
+  if (hits.length) { yo.bruscos = (yo.bruscos || 0) + hits.length; const n = REGB.anotar(hits.map(h => ({ quien: yo.av.nombre, parte: h.parte, con: h.estado, hondo: h.cuanto })), () => estadoJuego(), que); if (n) PANEL_B.contar(); }
+}
 // ---- la manera de andar: cada persona tiene la suya (Ana a saltitos y, corriendo, atolondrada; Marilla tiesa…);
 // aquí se puede cambiar para probar: «según quién» vuelve a la de cada una
 E.bn();   // (las maneras de las capturas de Bandai Namco, si están: «🎞 …»)
@@ -604,7 +615,20 @@ c.addEventListener('pointermove', e => {
 const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) gesto = null; if (dedo && e.pointerId === dedo.id) dedo = null; };
 c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
 c.addEventListener('dblclick', e => e.preventDefault());
-function saltar(){ if (yo.modo === 'libre') { yo.clip = { M: MOV.saltar, t: 0, nombre: 'saltar', anda: true }; yo.modo = 'clip'; } }
+// (el salto del robot sube casi una pierna en un tercio de segundo y cae de golpe: el verificador de bruscos lo marca al
+// caer. En el aire va en parábola, como de verdad, y un poco más bajo —0,6 de pierna—: lo que sube es parejo y la caída
+// se frena en un cuadro, no de un golpe)
+const SALTO = (() => { const M = { ...MOV.saltar, cuadros: MOV.saltar.cuadros.map(c => ({ ...c })) }, C = M.cuadros, aire = C.map((c, i) => (c.subirL || 0) > 0 ? i : -1).filter(i => i >= 0);
+  if (!aire.length) return M; const a = aire[0] - 1, b = aire[aire.length - 1] + 1;
+  for (let i = a + 1; i < b; i++) { const s = (i - a) / (b - a); C[i].subirL = +(4 * .6 * s * (1 - s)).toFixed(3); }
+  // (y las piernas del robot pasan de agachadas a estiradas en un cuadro —la cadera sube de golpe—: se suaviza el clip en
+  // el tiempo, dos pasadas de 1-2-1, y va a 10 cuadros por segundo en vez de 15: el mismo salto, un poco más largo)
+  for (let pasada = 0; pasada < 2; pasada++) { const V = C.map(c => JSON.parse(JSON.stringify(c)));
+    const f = (k, i) => { const x = j => { let v = V[Math.max(0, Math.min(C.length - 1, j))]; for (const q of k) v = v?.[q]; return v; }; return (x(i - 1) + 2 * x(i) + x(i + 1)) / 4; };
+    for (let i = 0; i < C.length; i++) { C[i].inclinar = f(['inclinar'], i); C[i].cabeza = [0, 1].map(n => f(['cabeza', n], i));
+      C[i].brazos = [0, 1].map(l => [0, 1, 2].map(n => f(['brazos', l, n], i))); C[i].piernas = [0, 1].map(l => [0, 1, 2, 3].map(n => V[i].piernas[l][n] == null ? null : f(['piernas', l, n], i))); } }
+  M.fps = 10; return M; })();
+function saltar(){ if (yo.modo === 'libre') { yo.clip = { M: SALTO, t: 0, nombre: 'saltar', anda: true }; yo.modo = 'clip'; } }
 // el teclado (en el computador): flechas o WASD, Mayús corre, espacio salta
 const teclas = new Set();
 addEventListener('keydown', e => { teclas.add(e.key.toLowerCase()); if (e.key === ' ') { saltar(); e.preventDefault(); } });
@@ -661,7 +685,10 @@ function paso(dt){
   const corre = Math.max(0, Math.min(1, (quiere - .62) / .25));
   const vObj = quiere < .12 ? 0 : quiere < .62 ? vw * (.55 + .45 * (quiere - .12) / .5) : vw + (vr - vw) * corre;
   yo.v += (vObj - yo.v) * Math.min(1, dt * 6); if (yo.ir?.vMax != null) yo.v = Math.min(yo.v, yo.ir.vMax); yo.corre += (corre - yo.corre) * Math.min(1, dt * 5);
-  if (quiere >= .12) yo.rumbo = suaveA(yo.rumbo, q.rumbo, Math.min(1, dt * 9));
+  // (el giro: suave, y con tope —nadie se da vuelta corriendo en un instante—: caminando hasta 400°/s, corriendo 240°/s; y si
+  // lo pedido queda muy de lado o atrás, frena mientras gira, como de verdad —el verificador de bruscos lo pedía—)
+  if (quiere >= .12) { const err = ((q.rumbo - yo.rumbo + 540) % 360) - 180, tope = (400 - 160 * yo.corre) * dt, d = Math.max(-tope, Math.min(tope, err * Math.min(1, dt * 9)));
+    yo.rumbo = (yo.rumbo + d + 360) % 360; if (Math.abs(err) > 50) yo.v *= 1 - Math.min(1, dt * 4) * (Math.abs(err) - 50) / 130; }
   const r = yo.rumbo * Math.PI / 180;
   yo.x += Math.sin(r) * yo.v * dt; yo.y += Math.cos(r) * yo.v * dt;
   if (yo.modo === 'libre' || yo.modo === 'clip')   // (no atravesar las cosas —salvo la que va a usar o usa—: se desliza por su borde)
@@ -680,7 +707,7 @@ function paso(dt){
   let mundo = [yo.x, yo.y];
   if (yo.modo === 'clip') {
     const C = yo.clip, dur = C.M.cuadros.length / C.M.fps; C.t += dt;
-    const f = C.M.cuadros[Math.min(C.M.cuadros.length - 1, Math.floor(C.t * C.M.fps))];
+    const f = E.cuadroEn(C.M, C.t, false);
     const k = Math.min(1, C.t / .15, Math.max(0, (dur - C.t) / .2));   // (entra y sale suave)
     pose = E.mezclar(pose, f, k); if (f.subirL) pose.subirL = f.subirL * k;
     if (yo.medio?.nombre === C.nombre && C.t >= dur * yo.medio.f) { const h = yo.medio.hacer; yo.medio = null; h(); }
@@ -699,7 +726,7 @@ function paso(dt){
     let po = { ...E.POSTURAS.de_pie };
     if (otra.g) { const C = otra.g.C; otra.g.t += dt; const dur = C.cuadros.length / C.fps;
       if (!C.repite && otra.g.t >= dur) otra.g = null;
-      else { const f = C.cuadros[Math.floor(otra.g.t * C.fps) % C.cuadros.length], k = Math.min(1, otra.g.t / .25, C.repite ? 1 : Math.max(0, (dur - otra.g.t) / .25)); po = { ...E.mezclar(po, f, k), mano: f.mano, manos: f.manos, cara: f.cara }; if (po.mano && otra.g.cosa) po.mano = po.mano.map(x => x === 'manzana' ? otra.g.cosa : x); } }
+      else { const f = E.cuadroEn(C, otra.g.t, true), k = Math.min(1, otra.g.t / .25, C.repite ? 1 : Math.max(0, (dur - otra.g.t) / .25)); po = { ...E.mezclar(po, f, k), mano: f.mano, manos: f.manos, cara: f.cara }; if (po.mano && otra.g.cosa) po.mano = po.mano.map(x => x === 'manzana' ? otra.g.cosa : x); } }
     if (otra.lleva && !(po.mano || []).some(Boolean)) po.mano = [null, otra.lleva];   // (lo que lleva, en la mano)
     otra.pose = po;
   }
@@ -707,7 +734,7 @@ function paso(dt){
     const G = yo.g, C = G.C, dur = C.cuadros.length / C.fps; G.t += dt;
     if (q.m >= .12 && G.postura === 'de_pie' && !C.anda) { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
     else {
-      const f = C.cuadros[Math.floor(G.t * C.fps) % C.cuadros.length], k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
+      const f = E.cuadroEn(C, G.t, true), k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
       const b = G.postura === 'de_pie' ? pose : { ...E.POSTURAS[G.postura], ancla: 'cadera' };
       const m = E.mezclar(b, f, k);
       pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)
@@ -793,6 +820,7 @@ function dibujar(){
   yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]]; yo.r = cuerpo; yo.rEn = [yo.x, yo.y];
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
   if (REG.encendido) verificar([...solidos, ...deGesto(yo.r, yo.dibujo.pose)]);
+  vigilar();
   if (dedo) {   // (el joystick: donde empezó el dedo y hasta dónde llega)
     const dx = dedo.x - dedo.x0, dy = dedo.y - dedo.y0, d = Math.hypot(dx, dy), k = Math.min(1, R() / (d || 1));
     g.lineWidth = 2; g.strokeStyle = 'rgba(70,42,26,.25)'; g.beginPath(); g.arc(dedo.x0, dedo.y0, R(), 0, Math.PI * 2); g.stroke();
@@ -801,7 +829,7 @@ function dibujar(){
   }
 }
 function tick(){
-  const ahora = performance.now(), dt = Math.min(.05, (ahora - t0) / 1000); t0 = ahora; reloj += dt;
+  const ahora = performance.now(), dt = Math.min(.05, (ahora - t0) / 1000); t0 = ahora; reloj += dt; ultDt = dt;
   requestAnimationFrame(tick);   // (primero: si algo falla en este cuadro, el siguiente igual llega —no se queda pegada—)
   try { paso(dt); dibujar(); ofrecer(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
 }

@@ -80,6 +80,10 @@ function convertir(archivo){
   // (al ir derecho, la cabeza y el tronco miran adelante en promedio: lo que sobre es del calibrado, se quita)
   for (const j of [['cabeza', 0], ['girar']]) { const g = q => j[1] != null ? q[j[0]][j[1]] : q[j[0]], med = cuadros.reduce((t, q) => t + g(q), 0) / cuadros.length;
     for (const q of cuadros) { const v = Math.round((g(q) - med) * 10) / 10; if (j[1] != null) q[j[0]][j[1]] = v; else q[j[0]] = v; } }
+  // (la cabeza de la captura tiembla —el verificador de bruscos lo marcaba—: se suaviza en el ciclo, que da la vuelta, con
+  // dos pasadas de 1-2-1)
+  for (let pasada = 0; pasada < 2; pasada++) { const c0 = cuadros.map(q => q.cabeza.slice()), n = c0.length;
+    cuadros.forEach((q, i) => { q.cabeza = [0, 1].map(k => Math.round((c0[(i + n - 1) % n][k] + 2 * c0[i][k] + c0[(i + 1) % n][k]) / 4 * 10) / 10); }); }
   const p0 = cic[0].Hips.p, pf = en(tb).Hips.p, avanza = Math.hypot(pf[0] - p0[0], pf[2] - p0[2]) / L;
   return { T: +((tb - ta) * B.dt).toFixed(3), avanza: +avanza.toFixed(3), cuadros };
 }

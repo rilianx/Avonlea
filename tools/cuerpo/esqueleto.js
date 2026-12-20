@@ -84,6 +84,14 @@ const RANGOS = { inclinar: [-95, 70], girar: [-40, 40], cabezaGirar: [-80, 80], 
 
 const copiar = p => JSON.parse(JSON.stringify(p));
 // mezclar dos poses (ángulos y alto); lo demás (asiento, mano…) lo pone la más cercana
+// (un clip —{ fps, cuadros }— en el tiempo t, entre dos cuadros: los clips vienen a 15 por segundo y se dibujan a 30 o
+// 60; tomar el cuadro entero anterior los hace ir a saltitos —el verificador de bruscos lo nota: el salto, las acciones—)
+function cuadroEn(C, t, repite = C.repite){
+  const n = C.cuadros.length, x = Math.max(0, t * C.fps), i = Math.floor(x), u = x - i;
+  const ia = repite ? i % n : Math.min(n - 1, i), ib = repite ? (i + 1) % n : Math.min(n - 1, i + 1), a = C.cuadros[ia], b = C.cuadros[ib];
+  if (ia === ib || u < 1e-3) return a;
+  const m = mezclar(a, b, u); if (a.subirL || b.subirL) m.subirL = mezcla(a.subirL || 0, b.subirL || 0, u); return m;
+}
 function mezclar(a, b, t){
   const n = x => x ?? 0, r = copiar(t < .5 ? a : b);
   r.inclinar = mezcla(n(a.inclinar), n(b.inclinar), t); r.girar = mezcla(n(a.girar), n(b.girar), t);
@@ -288,7 +296,7 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
   return { pose: p, falta: best };
 }
 
-return { MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
+return { cuadroEn, MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
   medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, piernaHasta,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });

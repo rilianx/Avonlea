@@ -185,21 +185,22 @@ function Registro(clave, max = 400){
   };
 }
 // ---- el botón ⚠ (cuántos hay) y su lista: volver a cada uno (alIr), descargar el JSON, borrar, pausar el registro
-function panel(barra, reg, alIr, nombre = 'colisiones'){
-  const b = document.createElement('button'); b.title = 'colisiones registradas'; barra.appendChild(b);
+function panel(barra, reg, alIr, nombre = 'colisiones', opc = {}){   // (opc: icono, titulo, en —«mano derecha en la mesa» / «… al correr»—; el de los movimientos bruscos usa el mismo)
+  const icono = opc.icono || '⚠', titulo = opc.titulo || 'colisiones', en = opc.en ?? 'en';
+  const b = document.createElement('button'); b.title = titulo + ' registradas'; barra.appendChild(b);
   const pn = document.createElement('div'); pn.style.cssText = 'position:fixed;right:8px;top:52px;max-width:min(440px,94vw);max-height:62vh;overflow:auto;background:rgba(251,246,234,.97);border:1px solid #b9a27e;border-radius:10px;padding:8px 10px;font:13px Georgia,serif;color:#3a2414;display:none;z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.18)';
   document.body.appendChild(pn);
-  const contar = () => { const n = reg.lista().length; b.textContent = '⚠ ' + n; b.classList.toggle('si', pn.style.display !== 'none'); };
+  const contar = () => { const n = reg.lista().length; b.textContent = icono + ' ' + n; b.classList.toggle('si', pn.style.display !== 'none'); };
   const armar = () => { pn.innerHTML = ''; const L = reg.lista();
     const cab = document.createElement('div'); cab.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center';
-    cab.innerHTML = `<b style="flex:1">${L.length} colisiones</b>`;
+    cab.innerHTML = `<b style="flex:1">${L.length} ${titulo}</b>`;
     const bt = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.style.cssText = 'font:inherit;padding:2px 8px;border-radius:9px;border:1px solid #b9a27e;background:#fbf6ea'; x.onclick = f; cab.appendChild(x); return x; };
     bt('⬇ JSON', () => { reg.guardar(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reg.json()], { type: 'application/json' })); a.download = nombre + '.json'; a.click(); });
     bt(reg.encendido ? '⏸ pausar' : '▶ seguir', () => { reg.encendido = !reg.encendido; armar(); });
-    bt('🗑 borrar', () => { if (confirm('¿Borrar las colisiones registradas?')) { reg.borrar(); armar(); contar(); } });
+    bt('🗑 borrar', () => { if (confirm(`¿Borrar las ${titulo} registradas?`)) { reg.borrar(); armar(); contar(); } });
     pn.appendChild(cab);
     for (const h of L.slice(0, 80)) { const f = document.createElement('div'); f.style.cssText = 'padding:3px 0;border-top:1px solid #e6d9bf;display:flex;gap:6px;align-items:baseline';
-      f.innerHTML = `<span style="flex:1"><b>${h.quien}</b> · ${h.parte} en <b>${h.con}</b>${h.que ? ' · ' + h.que : ''} <span style="color:#8a6a48">(${h.hondo} · ×${h.veces})</span></span>`;
+      f.innerHTML = `<span style="flex:1"><b>${h.quien}</b> · ${h.parte} ${en} <b>${h.con}</b>${h.que ? ' · ' + h.que : ''} <span style="color:#8a6a48">(${h.hondo} · ×${h.veces})</span></span>`;
       if (alIr) { const x = document.createElement('button'); x.textContent = 'ir'; x.style.cssText = 'font:inherit;padding:1px 7px;border-radius:8px;border:1px solid #b9a27e;background:#fbf6ea'; x.onclick = () => alIr(h); f.appendChild(x); }
       pn.appendChild(f); } };
   b.onclick = () => { const ab = pn.style.display === 'none'; pn.style.display = ab ? 'block' : 'none'; if (ab) armar(); contar(); };

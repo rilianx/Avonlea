@@ -157,6 +157,24 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   ajuste y después, y el ángulo más grande que movió: ✔ libre · 🔧 se corrige · ⚠ a la fuerza (lo saca, pero moviendo
   más de 40°: ya es otra acción; mejor hacerla más lejos) · ✘ no se puede (aun ajustada, se mete) · 💥 error. Escribe
   `trazas/acciones_probadas.json` y `.md`.
+- **el verificador de movimientos bruscos** (`bruscos.js`, en jugar.html: ⚡ arriba, con su lista y «ir», como ⚠): en
+  cada cuadro, la aceleración de cada parte —la cadera en el mundo; la cabeza, el pecho, las manos, los codos, las
+  rodillas, los tobillos y los pies, respecto a la cadera pero en los ejes del mundo, así un giro del cuerpo entero
+  también cuenta—, en largos de pierna/s² (vale igual para Ana que para Matthew). Brusco: el tronco y la cabeza, más
+  de 250; los brazos y las piernas, más de 500 (al correr derecho, en todas las maneras, se llega a ~150 y ~280); y
+  girar andando a más de 420°/s. Si la cadera salta más de dos piernas en un cuadro, la pusieron ahí a propósito: no
+  cuenta.
+  - **el probador** (`node tools/cuerpo/probar_bruscos.js`): cada persona con su manera, y Ana con todas las de
+    correr, hace un guion con el teclado —arranca, corre derecho, dobla, se da vuelta corriendo, frena, salta
+    corriendo, pasa a caminar, se da vuelta caminando—; escribe `trazas/bruscos.json` y `.md`.
+  - Lo que encontró y se arregló: (1) los clips (las acciones, los gestos, el salto, las riendas) vienen a 15 cuadros
+    por segundo y se tomaba el cuadro entero anterior: a 30 o 60 por segundo iban a saltitos. Ahora `E.cuadroEn(C, t)`
+    interpola entre dos cuadros. (2) Darse vuelta corriendo: el cuerpo giraba hasta ~1600°/s. Ahora el giro tiene
+    tope —caminando 400°/s, corriendo 240°/s— y, si lo pedido queda muy de lado o atrás, frena mientras gira. (3) El
+    salto: subía casi una pierna en un tercio de segundo y caía de golpe; ahora va en parábola, a 0,6 de pierna.
+    Con eso, de 600 bruscos en el guion se pasó a 32 —y 0 con la manera de cada persona—. (4) La cabeza de los ciclos de las capturas temblaba: `bandai.js` la
+    suaviza en el ciclo. Lo que queda: la cabeza de algunas capturas forzadas en Ana (masculina, cansada, matona…) al
+    arrancar, frenar o doblar, entre 300 y 360.
 - **el sombrero que choca** (`Colisiones.sombrero`, `pose.sombrero`): si el ala o la copa se meten en algo (la panza de
   la vaca al ordeñar, la mesa), el sombrero se ladea hacia el otro lado, como empujado: se prueban giros sobre la cabeza
   y se queda el menor que lo saca. Se acerca a ese giro de a poco, y vuelve cuando deja de chocar.

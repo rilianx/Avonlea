@@ -1,0 +1,392 @@
+[
+ {
+  "persona": "Ana",
+  "estilo": "atolondrada",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Diana",
+  "estilo": "bn_happy",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Marilla",
+  "estilo": "trotecito",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Sra. Lynde",
+  "estilo": "trotecito",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Matthew",
+  "estilo": "bn_old",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Gilbert",
+  "estilo": "bn_active",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "normal",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "atolondrada",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "deportiva",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "trotecito",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "saltando",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_normal",
+  "bruscos": 3,
+  "lista": [
+   {
+    "que": "arranca corriendo",
+    "parte": "mano derecha",
+    "veces": 1,
+    "max": 574
+   },
+   {
+    "que": "frena",
+    "parte": "cabeza",
+    "veces": 2,
+    "max": 346
+   }
+  ],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_happy",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_sad",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_angry",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_proud",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_not-confident",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_masculinity",
+  "bruscos": 3,
+  "lista": [
+   {
+    "que": "se da vuelta corriendo",
+    "parte": "cabeza",
+    "veces": 3,
+    "max": 336
+   }
+  ],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_feminine",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_childish",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_old",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_tired",
+  "bruscos": 4,
+  "lista": [
+   {
+    "que": "corre derecho",
+    "parte": "cabeza",
+    "veces": 2,
+    "max": 321
+   },
+   {
+    "que": "se da vuelta corriendo",
+    "parte": "cabeza",
+    "veces": 1,
+    "max": 304
+   },
+   {
+    "que": "arranca corriendo",
+    "parte": "cabeza",
+    "veces": 1,
+    "max": 265
+   }
+  ],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_active",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_musical",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_giant",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_chimpira",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_happy",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_sad",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_angry",
+  "bruscos": 2,
+  "lista": [
+   {
+    "que": "se da vuelta corriendo",
+    "parte": "cabeza",
+    "veces": 1,
+    "max": 306
+   },
+   {
+    "que": "arranca corriendo",
+    "parte": "cabeza",
+    "veces": 1,
+    "max": 306
+   }
+  ],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_proud",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_not-confident",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_masculinity",
+  "bruscos": 5,
+  "lista": [
+   {
+    "que": "dobla 90°",
+    "parte": "cabeza",
+    "veces": 4,
+    "max": 333
+   },
+   {
+    "que": "corre",
+    "parte": "cabeza",
+    "veces": 1,
+    "max": 327
+   }
+  ],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_feminine",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_childish",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_old",
+  "bruscos": 4,
+  "lista": [
+   {
+    "que": "arranca corriendo",
+    "parte": "mano derecha",
+    "veces": 1,
+    "max": 583
+   },
+   {
+    "que": "frena",
+    "parte": "cabeza",
+    "veces": 3,
+    "max": 355
+   }
+  ],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_tired",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_active",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_musical",
+  "bruscos": 0,
+  "lista": [],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_giant",
+  "bruscos": 1,
+  "lista": [
+   {
+    "que": "arranca corriendo",
+    "parte": "cabeza",
+    "veces": 1,
+    "max": 310
+   }
+  ],
+  "err": []
+ },
+ {
+  "persona": "Ana",
+  "estilo": "bn_dash_chimpira",
+  "bruscos": 10,
+  "lista": [
+   {
+    "que": "arranca corriendo",
+    "parte": "mano izquierda",
+    "veces": 1,
+    "max": 671
+   },
+   {
+    "que": "arranca corriendo",
+    "parte": "cabeza",
+    "veces": 4,
+    "max": 355
+   },
+   {
+    "que": "se da vuelta caminando",
+    "parte": "cabeza",
+    "veces": 2,
+    "max": 351
+   },
+   {
+    "que": "de correr a caminar",
+    "parte": "cabeza",
+    "veces": 3,
+    "max": 318
+   }
+  ],
+  "err": []
+ }
+]
