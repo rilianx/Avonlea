@@ -20,7 +20,7 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   en el navegador y «copiar valores» las da para avatares.js. «Prueba (jeans)»: una mujer con jeans y polera corta,
   para ver bien caderas, cintura y busto.
 - la cámara se puede mover para mirar (`Esqueleto.ponerCamara(alto, giro)`: alto en grados sobre el horizonte, de -40,
-  desde abajo, a 90, desde arriba; giro alrededor). En jugar.html: 🎥, o con dos dedos (de lado gira, arriba y abajo
+  desde abajo, a 90, desde arriba; giro alrededor). En jugar.html: 🎥 → «ajustar altura y giro», o con dos dedos (de lado gira, arriba y abajo
   sube o baja). Al girarla, arrastrar hacia arriba sigue siendo «hacia el fondo».
 - la cola (glúteos) es una medida más, como el busto. Los dos se dibujan como dos esferas cada uno (contorno
   redondo), con sombra abajo (difusa); la cola, vista de atrás o de lado, con cada glúteo como pieza propia (una gota: abajo redonda y llena, arriba se alarga y se funde con
@@ -355,7 +355,7 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   se atraviesan, los muebles tampoco; por la escalera se sube escalón por escalón, y arriba se anda por el pasillo y las
   piezas (por el hueco de la escalera se vuelve a bajar). Los muebles chocan con su huella girada (la de la escena: la
   cama, angosta de costado y larga de pies a cabeza). Adentro, la cámara tiene el ojo en la pieza, con perspectiva
-  (detrás de quien se mueve, sin salir de las paredes); 🎬 la pone justo detrás, a la altura de la cabeza, mirando hacia
+  (detrás de quien se mueve, sin salir de las paredes); 🎥 → «detrás de ella» la pone justo detrás, a la altura de la cabeza, mirando hacia
   donde mira o va —adentro y afuera—, y el joystick va según esa vista (arriba es adelante). Traza: jugar_detras.png. Las puertas guían: quien llega frente a una se centra en el
   vano, en vez de topar con el marco. Adentro, la cámara se aleja y sube con quien sube. Por fuera, los muros que miran
   a la cámara (casa.js: la normal hacia afuera iba al revés, y se dibujaban los de atrás, bajo el techo). Trazas:
@@ -398,7 +398,7 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   está (casa.js), y lo colgado en la pared (D.EN_LA_PARED) se dibuja con la perspectiva del muro, para que calce.
   **Vistas fijas** (casa.js, VISTAS): cámaras puestas como los planos del anime —la cocina desde arriba, la mesa de
   frente y de lado, la puerta del patio, la cocina desde el vestíbulo, el fregadero, la escalera, el pasillo hacia la
-  escalera, la pieza de Ana desde la puerta, su cama—. En jugar.html, 📷 dentro de una pieza las recorre; en el editor
+  escalera, la pieza de Ana desde la puerta, su cama—. En jugar.html están en el menú de 🎥 dentro de una pieza; en el editor
   se eligen («vista fija»), se mueven en el plano (el círculo es el ojo, la cruz lo que mira), se les cambia la altura,
   se agregan (＋) y se exportan. Trazas: casa_vistas_fijas.png, jugar_vistas_fijas.png, escena_desayuno_cocina.png.
 - **La buhardilla de Ana**: `Casa.BUHARDILLAS = { pieza: { lados: ['y0','y1'], bajo: 44, ancho: 55 } }` —en esos lados
@@ -431,6 +431,17 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   vanos abiertos y los vidrios. Quien dibuja pasa `opc.poblar(pieza, área, lista)`, que pone en la lista lo de esa pieza
   (jugar.html, escena.html y el editor lo tienen). Un solo nivel: por la puerta de la pieza de al lado ya no se ve más
   allá. Cuesta: unos 36 → 28 cuadros por segundo en un navegador sin tarjeta de video.
+- **La cámara, en un botón (jugar.html)**: 🎥 abre un menú con las maneras de mirar —cerca (sigue a quien juega),
+  detrás de ella, desde arriba (la casa de muñecas, también adentro), las vistas fijas de la pieza donde está— y, al
+  final, «ajustar altura y giro». El botón muestra la que está puesta.
+- **Lo que se puede hacer, según dónde está (jugar.html)**: en la barra de encima aparecen solas las acciones de la casa
+  (`opsCasa`): afuera, cerca, «entrar a Tejas Verdes»; adentro, «sentarse en la silla (de la mesa)» o «en el sofá» de esa
+  pieza, «mirar por la ventana» (va hasta ella y la cámara mira afuera por encima de su hombro; al echar a andar,
+  vuelve), «subir a la pieza de Ana», «bajar a la cocina», «ir a la cocina», «ir a la sala», «salir al patio». Va sola:
+  `rutaCasa` busca las piezas por las puertas y la escalera (las menos puertas), en el vestíbulo y el pasillo de arriba
+  por el lado libre del hueco, afuera rodeando la casa; el primer trecho y el último, alrededor de los muebles. Para
+  sentarse, de pie donde, al sentarse, la cadera cae en el asiento, mirando a la mesa si hay una cerca. Si un mueble no
+  la deja llegar del todo (la mesa delante de la silla), a menos de 10 llega igual.
 - **El paisaje por las ventanas** (`PAISAJE` en `casa.js`, `C.paisaje`): los árboles de la novela alrededor de la
   casa —los sauces al oeste, junto al patio; la fila de álamos al sur; el huerto de cerezos al este, con la «Reina de las
   Nieves» pegada a la ventana de Ana (cap. 4: «un cerezo enorme, tan cerca que las ramas golpeaban la casa»); los abedules
