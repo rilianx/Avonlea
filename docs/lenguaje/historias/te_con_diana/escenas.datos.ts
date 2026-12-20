@@ -5,26 +5,37 @@ import { camara, defEscena, momento, tras, y } from '../../comun/lenguaje'
 
 export const escenas = {
   td_espera: defEscena(escena.td_espera, {
-    resumen: "Marilla se fue a Carmody; Ana espera a Diana en el vestíbulo.",
-    se_activa: [momento(te_con_diana.encargo.espera, '', 'empieza')],
+    resumen: "Marilla se fue a Carmody; Ana espera a Diana en la ventana del cuarto de estar, nerviosa.",
+    se_activa: [momento(te_con_diana.encargo.espera, 'espera', 'empieza')],
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té. Ana la espera en el vestíbulo, con su segundo mejor vestido.", camara: camara('general', 'ana', 'picado', 'fija') },
+      { q: 'narra', t: "Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té. Con su segundo mejor vestido, la espera en la ventana del cuarto de estar, retorciéndose las manos.", camara: camara('medio', 'ana', 'espalda') },
     ],
   }),
-  td_saludos: defEscena(escena.td_saludos, {
-    resumen: "Diana llega; se saludan muy formales, como dos señoras de visita.",
+  td_llama: defEscena(escena.td_llama, {
+    resumen: "Diana llega a la puerta de adelante; Ana corre a abrirle.",
     se_activa: [momento(te_con_diana.encargo.visita, '', 'cumplido')],
     si: y(),
     hablan: ['narra', 'ana', 'diana'],
     cuerpo: [
-      { q: 'narra', t: "Diana llega, también con su segundo mejor vestido, y Ana le abre la puerta de adelante.", camara: camara('entero', 'diana', 'frente') },
+      { q: 'narra', t: "Por fin, Diana golpeó la puerta de adelante.", camara: camara('medio', 'ana', 'tres_cuartos') },
+      { q: 'ana', t: "¡Ya voy!", camara: camara('entero', 'ana', 'tres_cuartos') },
+      { q: 'diana', t: "(desde afuera) Buenas tardes…" },
+    ],
+  }),
+  td_saludos: defEscena(escena.td_saludos, {
+    resumen: "Diana llega; se saludan muy formales, como dos señoras de visita.",
+    se_activa: [momento(te_con_diana.encargo.abre, '', 'cumplido')],
+    si: y(),
+    hablan: ['narra', 'ana', 'diana'],
+    cuerpo: [
+      { q: 'narra', t: "Diana venía también con su segundo mejor vestido, muy seria.", camara: camara('entero', 'diana', 'frente') },
       { q: 'ana', t: "¿Cómo está su madre?", camara: camara('dos', 'ana', 'diana', 'perfil') },
       { q: 'diana', t: "Muy bien, gracias. ¿Supongo que el Sr. Cuthbert está llevando papas al barco esta tarde?", camara: camara('hombro', 'diana', 'ana') },
-      { q: 'ana', t: "Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también.", camara: camara('dos', 'ana', 'diana', 'tres_cuartos') },
-      { q: 'diana', t: "Bastante buena, gracias." },
-      { q: 'ana', t: "Pase, por favor. Tomaremos el té en el cuarto de estar.", camara: camara('entero', 'ana', 'frente') },
+      { q: 'ana', t: "Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también.", camara: camara('hombro', 'ana', 'diana') },
+      { q: 'diana', t: "Bastante buena, gracias.", camara: camara('hombro', 'diana', 'ana') },
+      { q: 'ana', t: "Pase, por favor. Tomaremos el té en el cuarto de estar.", camara: camara('dos', 'ana', 'diana', 'tres_cuartos') },
     ],
   }),
   td_cuarto: defEscena(escena.td_cuarto, {
@@ -64,7 +75,7 @@ export const escenas = {
     sin_parar: true,
     hablan: ['diana', 'ana'],
     cuerpo: [
-      { q: 'diana', t: "¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico.", camara: camara('primer_plano', 'diana', 'frente', 'acerca') },
+      { q: 'diana', t: "¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico.", camara: camara('hombro', 'diana', 'ana') },
       { q: 'ana', t: "Me alegro mucho de que te guste. Toma todo lo que quieras.", camara: camara('hombro', 'ana', 'diana') },
     ],
   }),
@@ -76,8 +87,8 @@ export const escenas = {
     hablan: ['narra', 'ana', 'diana'],
     cuerpo: [
       { q: 'narra', t: "Diana se sirvió un segundo vaso, y después un tercero. Ana no se daba cuenta: estaba contando lo de la salsa del budín.", camara: camara('dos', 'diana', 'ana', 'tres_cuartos') },
-      { q: 'ana', t: "Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada eché a perder una salsa de budín: se me olvidó taparla, y a la mañana siguiente había un ratón ahogado adentro.", camara: camara('medio', 'ana', 'frente') },
-      { q: 'diana', t: "¡Un ratón!", camara: camara('primer_plano', 'diana', 'contrapicado') },
+      { q: 'ana', t: "Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada eché a perder una salsa de budín: se me olvidó taparla, y a la mañana siguiente había un ratón ahogado adentro.", camara: camara('medio', 'ana', 'tres_cuartos') },
+      { q: 'diana', t: "¡Un ratón!", camara: camara('primer_plano', 'diana', 'tres_cuartos') },
       { q: 'ana', t: "Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de visita la señora Chester Ross.", camara: camara('hombro', 'ana', 'diana') },
     ],
   }),
@@ -88,10 +99,10 @@ export const escenas = {
     sin_parar: true,
     hablan: ['diana', 'ana'],
     cuerpo: [
-      { q: 'diana', t: "Me siento… muy mal. Me tengo que ir a mi casa.", camara: camara('primer_plano', 'diana', 'frente', 'picado') },
+      { q: 'diana', t: "Me siento… muy mal. Me tengo que ir a mi casa.", camara: camara('primer_plano', 'diana', 'tres_cuartos') },
       { q: 'ana', t: "¡Pero si todavía no tomamos el té! Voy a encender el fuego ahora mismo.", camara: camara('hombro', 'ana', 'diana') },
-      { q: 'diana', t: "Me quiero ir a mi casa.", camara: camara('primer_plano', 'diana', 'perfil') },
-      { q: 'ana', t: "Déjame traerte algo, por lo menos. ¿Te duele mucho?", camara: camara('dos', 'ana', 'diana', 'frente') },
+      { q: 'diana', t: "Me quiero ir a mi casa.", camara: camara('hombro', 'diana', 'ana') },
+      { q: 'ana', t: "Déjame traerte algo, por lo menos. ¿Te duele mucho?", camara: camara('hombro', 'ana', 'diana') },
       { q: 'diana', t: "Me voy a mi casa." },
     ],
   }),
@@ -108,9 +119,10 @@ export const escenas = {
     resumen: "En el cerco, Diana sigue sola; Ana se vuelve.",
     se_activa: [momento(te_con_diana.encargo.despide, '', 'cumplido')],
     si: y(),
-    hablan: ['narra'],
+    hablan: ['narra', 'ana'],
     cuerpo: [
       { q: 'narra', t: "En el cerco, Diana siguió sola, tambaleándose, hacia la Cuesta del Huerto.", camara: camara('entero', 'diana', 'espalda', 'fija') },
+      { q: 'ana', t: "Adiós, Diana…", camara: camara('medio', 'ana', 'tres_cuartos') },
     ],
   }),
   td_llanto: defEscena(escena.td_llanto, {

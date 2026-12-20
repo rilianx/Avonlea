@@ -375,12 +375,23 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   el movimiento; el director corta a ese plano al decirse la línea (y pone el letrero si es una pieza nueva). El ojo se
   pone a la distancia del encuadre, del lado pedido, sin salir de la pieza; si ahí lo tapa alguien o la escalera, gira
   lo menos posible; el general, desde el rincón que mejor ve la cara; el contraplano (hombro), detrás y al lado de la
-  otra, a la altura de su cabeza (si no hay lugar, el plano de siempre). Sin etiquetas, el director de siempre.
+  otra, a la altura de su cabeza, con quien habla corrida al otro tercio; el lado se mide sobre la línea entre las dos
+  (en orden), así que plano y contraplano quedan del mismo lado (regla de los 180°), y los demás planos de una de las dos
+  tampoco la cruzan; si no hay lugar detrás (un pasillo), desde el lado de la otra, a la altura de sus ojos. Sin
+  etiquetas, el director de siempre.
   Además: quien se marea (marearse) camina después tambaleándose; adentro nadie lleva sombrero; quien está de pie sin
   nada que hacer mira a quien tiene cerca; quien termina algo y no empieza otra cosa se queda donde está; en el
   vestíbulo se espera junto a la puerta de adelante (no en los escalones), y pasado el último escalón el piso de abajo
-  vuelve a ser el del vestíbulo. La mesa del cuarto de estar es la del té, con dos sillas. `?escena=te`. Traza:
+  vuelve a ser el del vestíbulo. La mesa del cuarto de estar es la del té, con dos sillas; la ventana del frente, para
+  esperar (gesto esperar_nerviosa: se retuerce las manos, se asoma, mira hacia la puerta). `?escena=te`. Traza:
   te_con_diana_tomas.png.
+
+- **el camino dentro de una pieza** (escena.html, caminoEntre): el A* fino ahora cuenta también las sillas (tienen
+  huella; la silla donde una se sienta no la empuja) y los muros de la pieza (no sale de ella, salvo cerca de la puerta
+  por donde entra o sale); la celda de partida y la de llegada quedan libres aunque caigan justo al borde de un mueble
+  (antes, sin camino, iba derecho a través de lo que hubiera); si no hay paso con la holgura de siempre, prueba más
+  justo (rozando) antes de ir derecho. En jugar.html las sillas también tienen huella. El armario del cuarto de estar,
+  más al este (no queda encajonado entre la silla de Ana y la pared).
 
 - **el editor de la casa** (`editor.html`): el plano de Tejas Verdes y lo de adentro, por piso (Abajo / Arriba), en px
   del plano. ✋ mover: tocar elige; se arrastran las piezas (con sus muebles), los muebles y las puertas; los bordes de una

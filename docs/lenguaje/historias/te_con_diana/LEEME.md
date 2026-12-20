@@ -9,8 +9,11 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    (en px del plano de Tejas Verdes), qué hace y **cómo se filma** cada línea: el plano, a quién, desde qué lado, a qué
    altura, desde dónde y si la cámara se mueve.
 2. **La traducción al lenguaje**: [`escenas.yarn`](escenas.yarn) (las líneas, con su etiqueta `#cam:` copiada del guion)
-   e [`historia.ts`](historia.ts) (los encargos que mueven a Ana y a Diana entre escenas: esperar, ir a buscar la
-   botella, servir, tomar, marearse, irse, llorar). Las escenas del cuarto de estar van `sin_parar: si`: Diana sigue
+   e [`historia.ts`](historia.ts) (los encargos que mueven a Ana y a Diana entre escenas: esperar en la ventana, abrir
+   la puerta, ir a buscar la botella, servir, tomar, marearse, irse, llorar). Ana no espera quieta: **esperar en la
+   ventana** es una acción (`esperar_en_la_ventana`, en `comun/verbos.ts`, con el gesto `esperar_nerviosa`): de pie
+   frente a la ventana del frente del cuarto de estar, se retuerce las manos, se asoma y cada tanto mira hacia la
+   puerta, hasta que Diana golpea. Las escenas del cuarto de estar van `sin_parar: si`: Diana sigue
    tomando mientras Ana habla.
 3. **La animación** (`tools/cuerpo/escena.html?escena=te`): el motor la corre y la graba con sus líneas y sus etiquetas
    de cámara; la animación pone a cada una donde va, con sus gestos, y el director de cámara obedece el guion: cada
@@ -30,7 +33,9 @@ Se escribió en tres pasos, cada uno a partir del anterior:
 
 Lo que no se dice lo elige la animación: si el lado pedido queda tapado (por la otra persona o por la escalera) o fuera
 de la pieza, gira lo menos posible hasta encontrar dónde ponerse; si la pieza no da lugar para un contraplano (el
-vestíbulo es angosto), hace el plano de siempre. En una conversación no se cruza la línea entre las dos.
+vestíbulo es angosto), la toma desde el lado de la otra, a la altura de sus ojos. En una conversación no se cruza la
+línea entre las dos: el plano y el contraplano (`hombro:<quien habla>:<quien escucha>`) quedan del mismo lado, con quien
+escucha en el borde del cuadro y quien habla en el otro tercio; los primeros planos de reacción también.
 
 ## Para rehacerla
 
@@ -41,5 +46,5 @@ node tools/mundo/escena.js --situacion te_con_diana --paso 0.05 --salida tools/c
 ```
 
 y se ve en `tools/cuerpo/escena.html?escena=te`. La situación (`tools/mundo/situaciones.json`) pone a Ana en el
-vestíbulo y a Diana en la Cuesta del Huerto, el día 20 a las 15:00. Traza: `trazas/te_con_diana_tomas.png` (una toma
+cuarto de estar y a Diana en la Cuesta del Huerto, el día 20 a las 15:00. Traza: `trazas/te_con_diana_tomas.png` (una toma
 por cada etiqueta de cámara).

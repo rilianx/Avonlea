@@ -278,6 +278,14 @@ const GESTOS = {
     for (const l of [0, 1]) p = mano(av, p, l, sum(r.cabeza, ap(r.Rh, [(l ? 1 : -1) * r.m.cabeza * .45, r.m.cabeza * 1.15, -r.m.cabeza * .1])));
     p.manos = ['abierta', 'abierta']; p.cara = 'llorando';
     p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
+  // (esperar nerviosa frente a la ventana: de pie, se retuerce las manos delante, se asoma; cada tanto se da vuelta a
+  // mirar la puerta, y vuelve a la ventana)
+  esperar_nerviosa: { postura: 'de_pie', vuelta: 5, repite: true, motor: 'esperar (nerviosa, mirando por la ventana)', pose(av, t){
+    let p = base('de_pie'); const w = Math.sin(t * 4 * Math.PI), atras = ida_y_vuelta(t, .55, .63, .74, .82), asoma = ida_y_vuelta(t, .05, .2, .4, .5);
+    p.inclinar = 3 + 5 * asoma; p.cabeza = [-55 * atras + 5 * Math.sin(t * 2 * Math.PI), 4 - 6 * asoma, 3 * w]; let r = E.armar(av, p);
+    p = mano(av, p, 0, delPecho(r, -1.2 + .9 * w, 6.5, -10)); p = mano(av, p, 1, delPecho(r, 1.2 + .9 * w, 6.5, -10.5));   // (las manos juntas, retorciéndose)
+    p.manos = ['agarra', 'agarra']; p.cara = 'pensativa';
+    p.objetos = [{ cosa: 'ventana', en: [0, 14, 0], prof: [0, 0, 0] }]; return p; } },
   // (buscar arriba, en el armario abierto: mira la repisa de arriba, estira la mano, saca la botella y la baja al pecho)
   buscar_arriba: { postura: 'de_pie', vuelta: 4, motor: 'buscar (en la repisa de arriba)', pose(av, t){
     let p = base('de_pie'); const up = ida_y_vuelta(t, .05, .3, .6, .85); p.cabeza = [0, -28 * up + 8 * (1 - up)]; let r = E.armar(av, p);

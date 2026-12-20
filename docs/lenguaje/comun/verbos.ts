@@ -48,6 +48,7 @@ export const gestos_comunes = gestosDe({
   buscar_arriba: { mueve: 'abre el armario, mira la repisa de arriba, estira la mano, saca lo que busca y lo baja al pecho', vuelta: 4, una_vez: true },
   servir: { mueve: 'de pie junto a la mesa, el vaso en una mano; inclina la botella sobre el vaso hasta llenarlo', vuelta: 4 },
   tomar_cordial: { mueve: 'sentada a la mesa, toma el vaso de tres tragos largos, la cabeza atrás; al final lo alarga para que se lo llenen', vuelta: 7 },
+  esperar_nerviosa: { mueve: 'de pie frente a la ventana, se retuerce las manos, se asoma y de vez en cuando mira hacia la puerta', vuelta: 5 },
   marearse_sentada: { mueve: 'sentada a la mesa, una mano en la frente; el cuerpo y la cabeza se le van de un lado al otro', vuelta: 3 },
   llorar_a_la_mesa: { mueve: 'sentada a la mesa, la cabeza gacha y las dos manos en la cara; los hombros le tiemblan con cada sollozo', vuelta: 2.4 },
 })
@@ -226,6 +227,8 @@ export const tomar_cordial = primitivo('tomar_cordial', (_quien: Persona, lugar:
 export const marearse = primitivo('marearse', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, sentada a la mesa', alrededor: 'la mesa; el vaso vacío', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: null, seg: 2 }, mientras: { gesto: 'marearse_sentada' } }, icono: '🥴', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'sentada', dura: '10m' }))
 export const llorar_a_la_mesa = primitivo('llorar_a_la_mesa', (_quien: Persona, lugar: Lugar) => ({ se_ve: { donde: 'en {lugar}, sentada a la mesa', alrededor: 'la mesa, la pieza vacía', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: null, seg: 2 }, mientras: { gesto: 'llorar_a_la_mesa' } }, icono: '😭', donde: lugar, junto_a: 'mesa', postura: 'sentada', dura: '30m' }))
 export const sentarse_a_esperar = receta('sentarse_a_esperar', (quien: Persona, lugar: Lugar, hasta: Cond) => ({ icono: '🪑', pasos: { va: ir_a(quien, lugar), espera: esperar_sentada(quien, lugar, hasta) } }))
+export const esperar_en_la_ventana = primitivo('esperar_en_la_ventana', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, de pie frente a la ventana', alrededor: 'el camino, afuera', mientras: { postura: 'de_pie', mira: 'ventana', mano: null, gesto: 'esperar_nerviosa' } }, icono: '🪟', donde: lugar, junto_a: 'ventana', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
+export const ir_a_esperar_en_la_ventana = receta('ir_a_esperar_en_la_ventana', (quien: Persona, lugar: Lugar, hasta: Cond) => ({ icono: '🪟', pasos: { va: ir_a(quien, lugar), espera: esperar_en_la_ventana(quien, lugar, hasta) } }))
 export const ir_a_sacar = receta('ir_a_sacar', (quien: Persona, lugar: Lugar, cosa: string) => ({ icono: '🍾', pasos: { va: ir_a(quien, lugar), busca: buscar_arriba(quien, lugar, cosa) } }))
 export const volver_a_llorar = receta('volver_a_llorar', (quien: Persona, lugar: Lugar) => ({ icono: '😭', pasos: { va: ir_a(quien, lugar), llora: llorar_a_la_mesa(quien, lugar) } }))
 export const ir_de_visita = receta('ir_de_visita', (quien: Persona, a: Persona, casa: Lugar) => ({ icono: '🫖', pasos: { va: ir_a(quien, casa), toma: tomar_te(quien, a, casa) } }))

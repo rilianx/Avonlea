@@ -308,7 +308,8 @@
         "conversar_de_pie",
         "tomar_cordial",
         "marearse",
-        "volver_a_llorar"
+        "volver_a_llorar",
+        "esperar_en_la_ventana"
       ],
       "historias": [
         "te_con_diana"
@@ -318,7 +319,7 @@
         "diana"
       ],
       "lugares": {
-        "ana": "escalera",
+        "ana": "cuarto_de_estar",
         "diana": "cuesta_del_huerto"
       },
       "hechos": {

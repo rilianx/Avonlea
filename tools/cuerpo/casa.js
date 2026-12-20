@@ -78,12 +78,13 @@ const AMUEBLADO = [
   { lugar: 'sala', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [55, 60], giro: 0, a: 50, b: 34, colores: ['#6a3a4a', '#c9a46a', '#7a8a5a', '#a8644a', '#d8c08a'] },
   { lugar: 'cuarto_de_estar', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [292, 60], giro: -90 },
   // (la mesita del té, con dos sillas: Ana al sur, la visita al norte —donde Diana se toma el cordial, cap. 16—)
+  { lugar: 'cuarto_de_estar', id: 'ventana', cosa: 'ventana', piso: 0, en: [200, 2], giro: 0, frente: 0, lejos: 14 },   // (la del frente: por ahí se ve venir a Diana)
   { lugar: 'cuarto_de_estar', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 13, mb: 10, en: [240, 62], giro: 0 },
   { lugar: 'cuarto_de_estar', id: 'silla_ana', cosa: 'silla', piso: 0, en: [240, 84], giro: 90 },
   { lugar: 'cuarto_de_estar', id: 'silla_visita', cosa: 'silla', piso: 0, en: [240, 40], giro: -90 },
   { lugar: 'cuarto_de_estar', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#6a7a4a', tapa: '#7e8e5c', en: [225, 20], giro: 0 },
   // (el armario —«the sitting-room closet»—, contra el muro de la despensa: en la repisa de arriba, la botella que Ana creyó de cordial)
-  { lugar: 'cuarto_de_estar', id: 'armario', cosa: 'caja', puertas: true, piso: 0, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544', en: [250, 113], giro: 180, frente: 180 },
+  { lugar: 'cuarto_de_estar', id: 'armario', cosa: 'caja', puertas: true, piso: 0, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544', en: [268, 113], giro: 180, frente: 180, lejos: 13 },
   { lugar: 'cuarto_de_estar', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [245, 70], giro: 90, a: 44, b: 30 },
   // (la pieza de Matthew, abajo y chica, cerca de la estufa)
   { lugar: 'pieza_matthew', id: 'cama', cosa: 'cama', piso: 0, largo: 52, cabeza: -1, alto: 14, en: [30, 155], giro: 180, frente: 0, colcha: ['#4a5a6a', '#e9e0d0'] },

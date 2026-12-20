@@ -100,7 +100,7 @@ const mueble = (l, id) => MUEBLES.find(m => m.lugar === l && m.id === id);
 const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir',
-  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', tomar_te: 'beber' };
+  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa' };
 const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const JUNTO = { dar_de_comer: 'pesebre' };
 const MAREA = new Set(['marearse', 'marearse_sentada']);   // (después de estos gestos, se camina mareada)   // (lo que el motor hace sin decir junto a qué: dónde se hace)
@@ -145,7 +145,7 @@ const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], z: [(m.al
   estufa: m => ({ c: [0, 0], h: [5, 8], z: [0, m.alto || 21] }), fregadero: m => ({ c: [0, 0], h: [12, 5.5], z: [0, m.alto || 24] }),
   caja: m => ({ c: [0, 0], h: [m.a / 2, m.b / 2], z: [0, m.alto] }), mantequera: m => ({ c: [0, 0], h: [4.5, 4.5], z: [0, m.alto || 17] }),
   cama: m => ({ c: [0, 0], h: [12, (m.largo || 50) / 2], z: [0, m.alto || 14] }), pesebre: m => ({ c: [0, 0], h: [13, 3.6], z: [0, 9] }),
-  sofa: m => ({ c: [0, 0], h: [(m.largo || 46) / 2, 8], z: [0, 14] }), lavatorio: m => ({ c: [0, 0], h: [6, 5], z: [0, m.alto || 22] }),
+  sofa: m => ({ c: [0, 0], h: [(m.largo || 46) / 2, 8], z: [0, 14] }), silla: m => ({ c: [0, 0], h: [6, 6], z: [0, 12] }), lavatorio: m => ({ c: [0, 0], h: [6, 5], z: [0, m.alto || 22] }),
   vaca: m => ({ c: [7, 0], h: [36, 10], z: [22, 44] }) };
 // (cuánto se deja hundir —al tocar, al apoyarse—: el colchón cede, la piel de la vaca un poco, la madera casi nada)
 const BLANDO = { cama: 2.5, vaca: 1.2, mesa: .4, '*': .3 };
@@ -189,16 +189,24 @@ function caminoEntre(ar, a0, b0, sin = []){
   // (todos los muebles cuentan, también el que usa: si el inicio o el final caen pegados a uno —la cama, la vaca—, primero
   // sale derecho hasta el borde de su huella agrandada, y desde ahí rodea. R deja lugar a los brazos y a lo que lleva)
   const obs = MUEBLES.filter(m => m.huella && m.area === ar), R = RADIO + 2.5;
-  const libre = (x, y) => obs.every(m => { const [u, v] = enMueble(m, x, y); return Math.abs(u) >= m.huella.h[0] + R || Math.abs(v) >= m.huella.h[1] + R; });
+  // (adentro, tampoco se sale de la pieza: los muros no se atraviesan. Cerca de donde parte o adonde llega —una puerta—, se puede rozar el muro)
+  const piso = /^piso\d$/.test(ar) ? +ar.slice(4) : null, enPz = (p, q, m) => q[0] > p.x + m && q[0] < p.x + p.w - m && q[1] > p.y + m && q[1] < p.y + p.h - m;
+  const pzs = piso == null ? [] : CASA.piezas.filter(p => p.piso === piso && [a0, b0].some(q => enPz(p, CASA.delPlano(q[0], q[1]), -3)));
+  const muros = (x, y) => { if (!pzs.length || Math.hypot(x - a0[0], y - a0[1]) < 10 || Math.hypot(x - b0[0], y - b0[1]) < 10) return true; const q = CASA.delPlano(x, y); return pzs.some(p => enPz(p, q, RADIO)); };
+  const libre = (x, y) => muros(x, y) && obs.every(m => { const [u, v] = enMueble(m, x, y); return Math.abs(u) >= m.huella.h[0] + R || Math.abs(v) >= m.huella.h[1] + R; });
   let cama = false;
   const salir = p => { for (let k = 0; k < 3; k++) { let q = p; for (const m of obs) { const [u, v] = enMueble(m, q[0], q[1]), [A, B] = m.huella.h;
-      if (Math.abs(u) < A + R && Math.abs(v) < B + R) { if ((m.cosa === 'cama' && Math.abs(u) < A && Math.abs(v) < B) || (m.cosa === 'mesa' && Math.abs(u) < A + RADIO && Math.abs(v) < B + RADIO)) cama = true; q = (A + R - Math.abs(u)) < (B + R - Math.abs(v)) ? delMueble(m, Math.sign(u || 1) * (A + R + .5), v) : delMueble(m, u, Math.sign(v || 1) * (B + R + .5)); } }
+      if (Math.abs(u) < A + R && Math.abs(v) < B + R) { if ((m.cosa === 'cama' && Math.abs(u) < A && Math.abs(v) < B) || ((m.cosa === 'mesa' || m.cosa === 'silla') && Math.abs(u) < A + RADIO && Math.abs(v) < B + RADIO)) cama = true; q = (A + R - Math.abs(u)) < (B + R - Math.abs(v)) ? delMueble(m, Math.sign(u || 1) * (A + R + .5), v) : delMueble(m, u, Math.sign(v || 1) * (B + R + .5)); } }
       if (q === p) break; p = q; } return p; };
   // (de la cama no se sale caminando a través de ella: se levanta ya al lado —el primer tramo, casi sin tiempo—, y se acuesta igual;
   // lo mismo la silla de la mesa: no anda de pie con las caderas bajo la tabla)
   const a = salir(a0), sale = cama; cama = false; const b = salir(b0), entra = cama;
   const pre = Math.hypot(a[0] - a0[0], a[1] - a0[1]) > .3 ? [a] : [], post = Math.hypot(b[0] - b0[0], b[1] - b0[1]) > .3 ? [b0] : [];
-  return Object.assign([...pre, ...caminoLibre(obs, libre, a, b), ...post], { sale: sale && pre.length, entra: entra && post.length });
+  let medio = caminoLibre(obs, libre, a, b);
+  if (medio.sinCamino) {   // (un paso angosto —entre la silla y el armario—: pasa más justo, rozando, en vez de atravesar)
+    const libre2 = (x, y) => muros(x, y) && obs.every(m => { const [u, v] = enMueble(m, x, y); return Math.abs(u) >= m.huella.h[0] + RADIO || Math.abs(v) >= m.huella.h[1] + RADIO; });
+    medio = caminoLibre(obs, libre2, a, b); }
+  return Object.assign([...pre, ...medio, ...post], { sale: sale && pre.length, entra: entra && post.length });
 }
 function caminoLibre(obs, libre, a, b){
   const cerca = (x, y) => Math.hypot(x - a[0], y - a[1]) < 3 || Math.hypot(x - b[0], y - b[1]) < 3;
@@ -208,7 +216,8 @@ function caminoLibre(obs, libre, a, b){
   y0 = Math.min(a[1], b[1]) - M, nx = Math.ceil((Math.max(a[0], b[0]) + M - x0) / C), ny = Math.ceil((Math.max(a[1], b[1]) + M - y0) / C);
   const pt = k => [x0 + (k % nx + .5) * C, y0 + (Math.floor(k / nx) + .5) * C], celda_ = ([x, y]) => Math.max(0, Math.min(ny - 1, Math.floor((y - y0) / C))) * nx + Math.max(0, Math.min(nx - 1, Math.floor((x - x0) / C)));
   const ocupada = new Uint8Array(nx * ny); for (let k = 0; k < nx * ny; k++) { const [x, y] = pt(k); ocupada[k] = !cerca(x, y) && !libre(x, y) ? 1 : 0; }
-  const ia = celda_(a), ib = celda_(b), g = new Float32Array(nx * ny).fill(Infinity), prev = new Int32Array(nx * ny).fill(-1), cerrado = new Uint8Array(nx * ny);
+  const ia = celda_(a), ib = celda_(b); ocupada[ia] = ocupada[ib] = 0;   // (el inicio y el final quedan justo al borde de lo ocupado: su celda, libre; si no, no hay camino)
+  const g = new Float32Array(nx * ny).fill(Infinity), prev = new Int32Array(nx * ny).fill(-1), cerrado = new Uint8Array(nx * ny);
   const h = k => { const [x, y] = pt(k), [X, Y] = pt(ib), dx = Math.abs(x - X), dy = Math.abs(y - Y); return Math.max(dx, dy) + .414 * Math.min(dx, dy); };
   const abiertos = [[h(ia), ia]]; g[ia] = 0;
   while (abiertos.length) {
@@ -219,7 +228,7 @@ function caminoLibre(obs, libre, a, b){
       const v = Y * nx + X; if (ocupada[v] || cerrado[v] || (dx && dy && (ocupada[cy * nx + X] || ocupada[Y * nx + cx]))) continue;   // (no cortar esquinas)
       const n = g[k] + (dx && dy ? 1.414 : 1) * C; if (n < g[v]) { g[v] = n; prev[v] = k; abiertos.push([n + h(v), v]); } }
   }
-  if (!cerrado[ib]) return [b];   // (no hay por dónde: derecho, y que el empuje haga lo que pueda)
+  if (!cerrado[ib]) return Object.assign([b], { sinCamino: true });   // (no hay por dónde: derecho, y que el empuje haga lo que pueda)
   const celdas = []; for (let k = ib; k !== -1 && k !== ia; k = prev[k]) celdas.unshift(pt(k));
   const pts = [...celdas.slice(0, -1), b], out = []; let p = a, i = 0;
   while (i < pts.length) { let j = pts.length - 1; while (j > i && !ve(p, pts[j])) j--; out.push(pts[j]); p = pts[j]; i = j + 1; }
@@ -462,9 +471,14 @@ function fijarGuion(C, T){
     const ve = e => { const dx = e[0] - P.x, dy = e[1] - P.y, l = Math.hypot(dx, dy) || 1, r = P.rumbo * Math.PI / 180; return (dx * Math.sin(r) + dy * Math.cos(r)) / l + l / 110 - (escalera(e) ? 5 : 0); };   // (le ve la cara, y desde lejos: que entre la pieza)
     T.esq = T.esq || esq.reduce((a, b) => ve(b) > ve(a) ? b : a); ojo = T.esq; }
   else if (T.plano === 'hombro' && T.otro && PER[T.otro]?.x != null) {   // (el contraplano: el ojo detrás del hombro de la otra, a la altura de su cabeza, mirando a quien habla)
+    // (el lado, siempre el mismo para las dos —medido sobre la línea de la primera a la segunda, en orden—: el plano y el
+    // contraplano quedan del mismo lado de la línea, y una mira a la derecha y la otra a la izquierda)
     const O = PER[T.otro], dx = O.x - P.x, dy = O.y - P.y, l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], s = EJE[[P.q, O.q].sort().join()] || 1;
-    const q = dentro([O.x + u[0] * 42 - u[1] * 22 * s, O.y + u[1] * 42 + u[0] * 22 * s]);
-    if (Math.hypot(q[0] - O.x, q[1] - O.y) > 30) ojo = [q[0], q[1], (O.z || 0) + alturaDe(O, 'cabeza') + 4]; }   // (si la pieza no da lugar detrás de la otra —un pasillo—, el plano de siempre)
+    const [A, B] = [P, O].sort((a, b) => a.q < b.q ? -1 : 1), la = Math.hypot(B.x - A.x, B.y - A.y) || 1, n = [-(B.y - A.y) / la * s, (B.x - A.x) / la * s];
+    const q = dentro([O.x + u[0] * 24 + n[0] * 17, O.y + u[1] * 24 + n[1] * 17]);   // (detrás y al lado de la otra: su hombro y su pelo, al borde del cuadro)
+    mira[0] -= n[0] * 7; mira[1] -= n[1] * 7;   // (y quien habla, corrida al otro tercio: la otra queda en el borde)
+    if (Math.hypot(q[0] - O.x, q[1] - O.y) > 20) ojo = [q[0], q[1], (O.z || 0) + alturaDe(O, 'cabeza') + 5];
+    else { const q2 = dentro([O.x + n[0] * 22 + u[0] * 4, O.y + n[1] * 22 + u[1] * 4]); ojo = [q2[0], q2[1], (O.z || 0) + alturaDe(O, 'cabeza')]; } }   // (sin lugar detrás de la otra —un pasillo—: desde su lado, a la altura de sus ojos, sin ella en el cuadro; el mismo lado de la línea)   // (si la pieza no da lugar detrás de la otra —un pasillo—, el plano de siempre)
   if (!ojo) {   // (a la distancia que da el encuadre, a su altura, en la dirección del plano o la más cercana que tenga lugar en la pieza y donde nadie tape)
     const Dh = Q.ancho / (2 * Math.tan(LENTE * Math.PI / 180)) / (C.acerca || 1), al = C.alto * Math.PI / 180;
     const desdeG = off => { const g0 = (C.giro + off) * Math.PI / 180, q = dentro([mira[0] - Math.sin(g0) * Dh * Math.cos(al), mira[1] - Math.cos(g0) * Dh * Math.cos(al)]); return q; };
@@ -472,9 +486,13 @@ function fijarGuion(C, T){
       const tapa = q => Object.values(PER).some(R => { if (R === P || R.x == null || !R.visible || R.area !== P.area) return false;
         const ax = mira[0] - q[0], ay = mira[1] - q[1], L2 = ax * ax + ay * ay || 1, f = ((R.x - q[0]) * ax + (R.y - q[1]) * ay) / L2;
         return f > -.05 && f < .9 && Math.hypot(q[0] + ax * f - R.x, q[1] + ay * f - R.y) < 11; });
+      // (si conversa con alguien —ya hay un lado elegido para las dos—, el ojo no cruza la línea entre ellas)
+      const par = Object.values(PER).find(R => R !== P && R.visible && R.x != null && R.area === P.area && EJE[[P.q, R.q].sort().join()] && Math.hypot(R.x - P.x, R.y - P.y) < 45);
+      const cruza = q => { if (!par) return false; const [A, B] = [P, par].sort((a, b) => a.q < b.q ? -1 : 1), s = EJE[[P.q, par.q].sort().join()];
+        return Math.sign((B.x - A.x) * (q[1] - A.y) - (B.y - A.y) * (q[0] - A.x)) === -s; };
       let mejor = null;
       for (const off of [0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 110, -110, 140, -140, 180]) { const q = desdeG(off), d = Math.hypot(q[0] - mira[0], q[1] - mira[1]);
-        const sc = Math.abs(off) * .35 + Math.max(0, Dh * Math.cos(al) - d) * 1.2 + (tapa(q) ? 60 : 0) + (escalera(q) ? 90 : 0); if (!mejor || sc < mejor.sc) mejor = { sc, off }; }
+        const sc = Math.abs(off) * .35 + Math.max(0, Dh * Math.cos(al) - d) * 1.2 + (tapa(q) ? 60 : 0) + (escalera(q) ? 90 : 0) + (cruza(q) ? 45 : 0); if (!mejor || sc < mejor.sc) mejor = { sc, off }; }
       T.off = mejor.off; }
     const q = desdeG(T.off); ojo = [q[0], q[1], Math.min(z0 + 76, Math.max(z0 + 8, mira[2] + Math.sin(al) * Dh))]; }
   if (T.mov === 'acerca' && (pd || T.plano === 'general')) { const f = Math.min(.45, (reloj - T.desde) * .02); ojo = ojo.map((v, i) => v + (mira[i] - v) * f); }
@@ -564,7 +582,8 @@ function persona(P, dt){
   { const usa = e && !e.va ? mueble(e.lugar, e.junto_a || JUNTO[e.que]) : null, R = RADIO * (P.av.escala || 1);
     let q = [nx, ny];
     // (una cama que no usa: no se queda de pie pegada al colchón —las rodillas adentro—; sale del todo, al lado)
-    for (const m of MUEBLES) if (m !== usa && m.huella && m.area === d.a) q = afuera(m, q, m.cosa === 'cama' ? R + 5.5 : R);
+    const si0 = e && !e.va && e.que ? sitio(P.q, e, gestoDe(e)) : null, suya = m => m.cosa === 'silla' && si0?.p && Math.hypot(m.en[0] - si0.p[0], m.en[1] - si0.p[1]) < 16;   // (la silla donde se sienta no la empuja)
+    for (const m of MUEBLES) if (m !== usa && m.huella && m.area === d.a && !suya(m)) q = afuera(m, q, m.cosa === 'cama' ? R + 5.5 : R);
     for (const O of Object.values(PER)) if (O !== P && O.visible && O.x != null && O.area === d.a) {
       // (entre personas: la ropa cede un poco; si se tocan a propósito —dar, recibir, abrazar al perdonar—, bastante más)
       const toca = ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(e)) || ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(estadoEn(O, S)));
@@ -627,7 +646,7 @@ function persona(P, dt){
   // (las manos no entran en los muebles —salvo en el que usa: la leña dentro de la estufa—: si una queda adentro, sube
   // a la tabla, apoyada)
   if (pose.brazos) { const usa = e && !e.va ? mueble(e.lugar, e.junto_a || JUNTO[e.que]) : null;
-    const cerca = MUEBLES.filter(m => m !== usa && m.huella && m.area === d.a && Math.hypot(m.en[0] - P.x, m.en[1] - P.y) < 90);
+    const cerca = MUEBLES.filter(m => m !== usa && m.huella && m.cosa !== 'silla' && m.area === d.a && Math.hypot(m.en[0] - P.x, m.en[1] - P.y) < 90);
     if (cerca.length) pose = manosAfuera(P.av, pose, P, cerca); }
   // (lo que dice: la cara se mueve)
   const habla = globos.find(x => x.p.q === P.q); pose.cara = habla ? (reloj * 8 % 1 < .5 ? 'hablando' : 'neutra') : e?.que === 'dormir' ? 'dormida' : pose.cara;

@@ -275,7 +275,7 @@ const CASA = PLANO_TV ? (() => { const ps = Object.values(PLANO_TV.piezas).filte
   return Casa.crear({ plano: PLANO_TV, c: 0, x0: 0, y0: 0, origen: [-W0 * K7 / 2, 200 + H0 * K7] }); })() : null;   // (el frente, a 200 al norte del centro)
 const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.cosa).map(({ ab, ...m }) => ({ ...m, ab, area: 'piso' + m.piso, en: [...CASA.enPlano(m.piso, ...m.en), 0], pl: m.en })) : [];
 // (sus huellas, en el mundo y giradas con el mueble —las de la escena—: la cama es angosta de costado y larga de pies a cabeza)
-{ const HC = { cama: m => [12, (m.largo || 50) / 2], mesa: m => [m.ma || 24, m.mb || 12], estufa: () => [5, 8], fregadero: () => [12, 5.5], caja: m => [m.a / 2, m.b / 2], mantequera: () => [4.5, 4.5], sofa: m => [(m.largo || 46) / 2, 8], lavatorio: () => [6, 5] };
+{ const HC = { cama: m => [12, (m.largo || 50) / 2], mesa: m => [m.ma || 24, m.mb || 12], estufa: () => [5, 8], fregadero: () => [12, 5.5], caja: m => [m.a / 2, m.b / 2], mantequera: () => [4.5, 4.5], sofa: m => [(m.largo || 46) / 2, 8], lavatorio: () => [6, 5], silla: () => [6, 6] };
   for (const m of MUEBLES_CASA) if (HC[m.cosa]) m.huella = { c: [0, 0], h: HC[m.cosa](m), blando: m.cosa === 'cama' ? 2.5 : .3 }; }
 // (lo que no se atraviesa, por piso, en px del plano: los muros macizos —con las ventanas— y las barandas de la escalera)
 const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
@@ -289,7 +289,7 @@ const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
 yo.area = 'afuera';
 function porLaCasa(P, x, y){   // (devuelve dónde queda, y en qué área y a qué altura)
   if (!CASA) return { x, y, area: 'afuera', z: 0 };
-  if (P.area !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === P.area && m.huella && m !== P.usa?.m && m !== P.ir?.m) [x, y] = fuera(m, [x, y], RADIO);   // (los muebles de adentro: su huella)
+  if (P.area !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === P.area && m.huella && m !== P.usa?.m && m !== P.ir?.m && m !== P.silla) [x, y] = fuera(m, [x, y], RADIO);   // (los muebles de adentro: su huella)
   let [px, py] = CASA.delPlano(x, y); const R = (RADIO + 1) / K7, piso = P.area === 'piso1' ? 1 : 0;
   // (las puertas guían: quien llega a una —tocando el muro, frente al vano; no quien pasa por al lado— se centra en él, en vez de topar
   // con el marco; así se entra sin apuntar justo)
