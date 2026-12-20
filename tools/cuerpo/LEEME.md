@@ -454,6 +454,10 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   más allá, hacia el Bosque Embrujado; y abetos lejos, al norte y al sur— dibujados como figuras planas de frente a la
   cámara, de lejos a cerca. El granero (rojo, techo a dos aguas) y el corral salen del mapa cuando la casa está en él
   (escena.html); si no (jugar.html), de donde estarían. Solo se ven por las ventanas y las puertas de afuera.
+- **Las sillas, a la medida** (dibujo.js, `ASIENTO_SILLA` = 11.5, `ASIENTO_SOFA` = 12.5): la silla mide 13 × 13 con el
+  respaldo a 32. Quien se sienta en una silla o el sofá de la casa (jugar.html, «sentarse en…») queda con el trasero en
+  el asiento —sin el banquito de la postura—, de a poco al sentarse y al pararse; Ana, de piernas cortas, con los pies
+  colgando.
 - **Los muros tienen grueso** (GRUESO = 5, unos 14 cm; los de afuera ×1.6): con el ojo adentro, en cada vano se ven
   las jambas y el dintel (y en la ventana el alféizar) de madera, y alrededor un marco de moldura.
 - **La casa en L, en `casa.js`**: las alas salen solas del plano (franjas del piso de abajo con el mismo ancho): la más

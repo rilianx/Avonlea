@@ -475,7 +475,7 @@ function sentarseEn(m, gesto){   // (gesto: lo que hace ya sentada —coser, lee
   const pz = CASA.piezas.find(p => p.id === m.lugar && p.piso === m.piso), me = MUEBLES_CASA.find(n => n.cosa === 'mesa' && n.lugar === m.lugar && n.piso === m.piso && Math.hypot(n.pl[0] - m.pl[0], n.pl[1] - m.pl[1]) < 45);
   const mira = me ? me.en : CASA.enPlano(0, pz.x + pz.w / 2, pz.y + pz.h / 2), rumbo = rumboA({ x: m.en[0], y: m.en[1] }, { x: mira[0], y: mira[1] });
   const tr = E.transicion(yo.av, 'sentarse', E.TRANSICIONES.sentarse.dur, { rumbo, x: 0, y: 0 }), pie = CASA.delPlano(m.en[0] - tr.x, m.en[1] - tr.y);
-  irPorLaCasa(m.piso, pie, rumbo, () => { if (gesto) yo.despues = gesto; hacia('sentada'); }, m);
+  irPorLaCasa(m.piso, pie, rumbo, () => { if (gesto) yo.despues = gesto; yo.silla = m; hacia('sentada'); }, m);
 }
 // (mirar por la ventana: hasta ella, de frente; y la cámara, por encima del hombro, afuera)
 function mirarVentana(m){
@@ -921,6 +921,13 @@ function paso(dt){
   const MANOS = { saludar: ['abierta', 'abierta'], 'pulgar arriba': ['pulgar', 'pulgar'], empujar: ['abierta', 'abierta'], 'tocar algo': ['señala', 'señala'], caerse: ['abierta', 'abierta'], 'caerse (robot)': ['abierta', 'abierta'], 'golpe en la cabeza': ['abierta', 'abierta'], 'llevar las riendas': ['puño', 'puño'], conversar: ['abierta', 'relajada'] };
   if (yo.modo === 'clip' && MANOS[yo.clip.nombre]) pose.manos = MANOS[yo.clip.nombre];   // (la forma de las manos, según la acción)
   if (yo.lleva && !(pose.mano || []).some(Boolean)) pose.mano = [null, yo.lleva];   // (lo que lleva, en la mano)
+  /* (sentada en una silla o el sofá de la casa: el trasero en su asiento —sin el banquito de la postura—; al sentarse y al
+     pararse, de a poco. Ana, con las piernas cortas, queda con los pies colgando; antes quedaba debajo del asiento) */
+  if (yo.silla) { const T = yo.trans, en = yo.modo === 'postura' ? yo.postura === 'sentada' : yo.modo === 'gesto' ? yo.g.postura === 'sentada' : yo.modo === 'trans' ? /sentarse|levantarse/.test(T.n) : false;
+    if (!en) { if (yo.modo === 'libre') yo.silla = null; }
+    else { const k = yo.modo === 'trans' ? (T.n === 'sentarse' ? 1 : 0) + (T.n === 'sentarse' ? -1 : 1) * (1 - Math.min(1, T.t / E.TRANSICIONES[T.n].dur)) : 1;
+      const H = yo.silla.cosa === 'sofa' ? D.ASIENTO_SOFA : D.ASIENTO_SILLA, r0 = E.armar(av, pose), sube = Math.max(0, H - (r0.cadera[2] - r0.m.fondo * .95));
+      pose = { ...pose, subir: (pose.subir || 0) + sube * Math.max(0, Math.min(1, k)) }; if (yo.modo !== 'trans' || k > .9) pose.asiento = null; } }
   yo.dibujo = { pose, mundo };
   let [cx, cy] = yo.cadera || [yo.x, yo.y];
   if (otra.on && Math.hypot(otra.x - cx, otra.y - cy) < LEJOS * 1.8) { cx = (cx + otra.x) / 2; cy = (cy + otra.y) / 2; }   // (juntas: la cámara entre las dos)   // (la cámara sigue la cadera: acostada, el cuerpo queda al centro)

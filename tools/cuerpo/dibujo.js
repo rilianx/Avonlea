@@ -769,7 +769,7 @@ function suelta(c, ob, L, P, s, t, V){
     for (const u of V0) if (u !== lej) { const pa = P(L(u[0], u[1], 0)), pb = P(L(u[0], u[1], al)); if (pa[1] > pb[1] + 1) linea(c, [pa, pb], 'rgba(60,40,25,.55)', 1.1, u[0] + u[1]); }
     if (ob.encima) blob(c, [L(-A + 1, -B + 1, al + .1), L(A * .2, -B + 1, al + .1), L(A * .2, B - 1, al + .1), L(-A + 1, B - 1, al + .1)].map(P), ob.encima, false);
   } else if (ob.cosa === 'silla') {   // (la silla de palo: cuatro patas, el asiento y el respaldo de travesaños, atrás —a = −A—; quien se sienta mira hacia +a)
-    const A = 4.5, B = 4.5, as = ob.asiento || 12, al = ob.alto || 30, mad = ob.color || '#5a3a26', cl = ob.tapa || '#7a5236';
+    const A = 6.5, B = 6.5, as = ob.asiento || ASIENTO_SILLA, al = ob.alto || as + 21, mad = ob.color || '#5a3a26', cl = ob.tapa || '#7a5236';   // (unos 36 × 36 cm, el asiento a 32 cm: a la medida de esta gente)
     const tras = () => { for (const b of [-B + .6, B - .6]) blob(c, capsula(P(L(-A + .6, b, as)), P(L(-A + .6, b, al)), .55 * s, .5 * s), mad);
       for (const z of [as + 7, as + 12.5, al - 1]) blob(c, capsula(P(L(-A + .6, -B + .6, z)), P(L(-A + .6, B - .6, z)), .55 * s, .55 * s), mad); };
     const atrasLejos = H(L(-A, 0, 0)) < H(L(A, 0, 0));
@@ -1058,6 +1058,7 @@ function mueble(c, ob, o = {}, partes, d){
   if (pz) for (const [q, parte] of pz) partes.push({ d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, s, o.t || 0, E.VISTA) });
   else partes.push({ d: d ?? E.hondura(w), f: () => suelta(c, ob, L, P, s, o.t || 0, E.VISTA) });
 }
+const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { CARAS, CABALLO_BOCA, CARRO, EN_LA_PARED, dibujar, mueble, sobreMesa, papel, sketch, blob, ell, linea, INK };
+return { CARAS, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, sobreMesa, papel, sketch, blob, ell, linea, INK };
 });
