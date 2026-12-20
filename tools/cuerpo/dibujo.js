@@ -409,6 +409,7 @@ const CARAS = {
   pensativa:   { emoji: '🤔', ojos: 'punto', cejas: [2, -6], boca: 'plana', mira: [10, 6] },
   avergonzada: { emoji: '😳', ojos: 'punto', cejas: [2, 10], boca: 'plana', rubor: .75, mira: [-6, -5] },
   dormida:     { emoji: '😴', ojos: 'cerrados', cejas: [0, 0], boca: 'plana' },
+  mareada:     { emoji: '🥴', ojos: 'punto', ojosK: .7, cejas: [1, 10], boca: 'sonrisa', curva: .15, rubor: .9, mira: [8, 4] },
   hablando:    { emoji: '🗣', ojos: 'punto', cejas: [1, 0], boca: 'o', chica: true, gesto: true },
 };
 function boca(c, X, q, k, s){
@@ -488,6 +489,13 @@ function objeto(c, cosa, r, l, P, s){
     const top = sum(h, [0, 0, -1.8]), bot = sum(h, [0, 0, -6.5]);
     blob(c, envoltura([...anillo(top, E.v.Rz(r.rumbo), 4, 3, 12), ...anillo(bot, E.v.Rz(r.rumbo), 3, 2.3, 12)].map(P)), '#c4945a');
     linea(c, anillo(top, E.v.Rz(r.rumbo), 4, 3, 12).map(P), 'rgba(120,80,40,.9)', .8, 2);
+  } else if (cosa === 'botella' || cosa === 'vaso') {   // (la botella de vidrio oscuro —se inclina con pose.botella, en grados, hacia adelante: servir— y el vaso, con lo rojo hasta pose.vaso)
+    const R0 = r.R0, up = cosa === 'botella' ? (() => { const t = (r.pose?.botella || 0) * RAD; return ap(R0, [0, Math.sin(t), Math.cos(t)]); })() : [0, 0, 1], at = k => sum(h, por(up, k));
+    if (cosa === 'botella') { blob(c, capsula(P(at(-3.4)), P(at(4.2)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(at(4.2)), P(at(7.6)), .75 * s, .7 * s), '#6e1a26');
+      blob(c, capsula(P(at(-1.5)), P(at(2)), 1.15 * s, 1.15 * s), '#e9d9b0'); linea(c, [P(sum(at(-2.6), [.9, 0, 0])), P(sum(at(3.6), [.9, 0, 0]))], 'rgba(255,235,235,.45)', .8, 3); }   // (la etiqueta, y un brillo)
+    else { const lleno = Math.max(0, Math.min(1, r.pose?.vaso ?? .8)); blob(c, capsula(P(at(-1.6)), P(at(2.6)), 1.3 * s, 1.5 * s), 'rgba(225,238,240,.75)');
+      if (lleno > .05) blob(c, capsula(P(at(-1.4)), P(at(-1.4 + 3.8 * lleno)), 1.15 * s, (1.15 + .2 * lleno) * s), '#b3243a');
+      linea(c, [P(at(2.6)), P(at(-1.6))], 'rgba(120,140,150,.6)', .6, 2); }
   } else if (cosa === 'taza') { const q = P(h); blob(c, [[q[0] - 2 * K, q[1] - 2.4 * K], [q[0] + 2 * K, q[1] - 2.4 * K], [q[0] + 1.6 * K, q[1] + 1.4 * K], [q[0] - 1.6 * K, q[1] + 1.4 * K]], '#f4efe4'); }
   else if (cosa === 'libro') {
     // (abierto entre las dos manos: la izquierda sostiene el borde, las hojas se abren en V desde el lomo hacia los ojos;
@@ -767,6 +775,20 @@ function suelta(c, ob, L, P, s, t, V){
     const V0 = [[-A, -B], [A, -B], [A, B], [-A, B]], HQ = ([a, b]) => punto(L(a, b, 0), V);
     const lej = V0.reduce((m, u) => HQ(u) < HQ(m) ? u : m, V0[0]);
     for (const u of V0) if (u !== lej) { const pa = P(L(u[0], u[1], 0)), pb = P(L(u[0], u[1], al)); if (pa[1] > pb[1] + 1) linea(c, [pa, pb], 'rgba(60,40,25,.55)', 1.1, u[0] + u[1]); }
+    if (ob.puertas) {   // (el armario: dos puertas en el frente —b = −B, del lado contrario al muro—; abierto —ob.abierto, de 0 a 1—: adentro, las repisas con sus frascos y, en la de arriba, la botella del cordial —salvo ob.botella === false—)
+      const fr = H(L(0, -B - 1, al / 2)) > H(L(0, 0, al / 2)), z0 = 3, z1 = al - 3, ab = Math.max(0, Math.min(1, +ob.abierto || 0)), th = 105 * RAD * ab, FR = ['#c98a4c', '#6f8f6a', '#d9c9a0', '#5a7a9a'];
+      if (fr && ab > .05) { blob(c, recta([L(-A + 1.4, -B - .05, z0), L(A - 1.4, -B - .05, z0), L(A - 1.4, -B - .05, z1), L(-A + 1.4, -B - .05, z1)].map(P)), '#3b2718', false);
+        for (let k = 0; k < 4; k++) { const z = z0 + (z1 - z0) * k / 4 + .6; linea(c, [P(L(-A + 1.4, -B, z)), P(L(A - 1.4, -B, z))], '#a8794a', 1.4, k);
+          for (let j = 0; j < 4; j++) { if ((j + k) % 3 === 2) continue; const a = -A + 4 + j * (2 * A - 8) / 3; if (k === 3 && j === 3) continue;
+            blob(c, capsula(P(L(a, -B + 2.5, z)), P(L(a, -B + 2.5, z + 3 + (j + k) % 2 * 1.5)), (.9 + (j % 2) * .3) * s * .8, .8 * s * .8), FR[(j + k) % 4], 'rgba(60,40,25,.35)'); }
+          if (k === 3 && ob.botella !== false) { const a = A - 5; blob(c, capsula(P(L(a, -B + 2.5, z)), P(L(a, -B + 2.5, z + 6.8)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(L(a, -B + 2.5, z + 6.8)), P(L(a, -B + 2.5, z + 10)), .75 * s, .7 * s), '#6e1a26');
+            blob(c, capsula(P(L(a, -B + 2.5, z + 1.8)), P(L(a, -B + 2.5, z + 4.6)), 1.15 * s, 1.15 * s), '#e9d9b0'); } } }
+      for (const sg of [-1, 1]) {   // (cada puerta, de su bisagra —en la esquina— hacia el medio; abierta, gira hacia afuera)
+        const hx = sg * (A - .3), dx = -sg * Math.cos(th), dy = -Math.sin(th), W = A - .5, q = [L(hx, -B - .1, z0), L(hx + dx * W, -B - .1 + dy * W, z0), L(hx + dx * W, -B - .1 + dy * W, z1), L(hx, -B - .1, z1)];
+        if (!fr && ab < .05) continue;
+        blob(c, recta(q.map(P)), ab > .05 ? '#6a4630' : ob.color || '#7a5236'); linea(c, [...q, q[0]].map(P), 'rgba(50,30,18,.7)', .9, sg + 3);
+        const pm = L(hx + dx * W * .88, -B - .4 + dy * W * .88, al * .52); ell(c, ...P(pm), .7 * s, .7 * s, '#d9b45a', true); }
+    }
     if (ob.encima) blob(c, [L(-A + 1, -B + 1, al + .1), L(A * .2, -B + 1, al + .1), L(A * .2, B - 1, al + .1), L(-A + 1, B - 1, al + .1)].map(P), ob.encima, false);
   } else if (ob.cosa === 'silla') {   // (la silla de palo: cuatro patas, el asiento y el respaldo de travesaños, atrás —a = −A—; quien se sienta mira hacia +a)
     const A = 6.5, B = 6.5, as = ob.asiento || ASIENTO_SILLA, al = ob.alto || as + 21, mad = ob.color || '#5a3a26', cl = ob.tapa || '#7a5236';   // (unos 36 × 36 cm, el asiento a 32 cm: a la medida de esta gente)

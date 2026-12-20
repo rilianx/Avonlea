@@ -466,3 +466,14 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   lomo llega al alero del cuerpo. `C.alas`, `C.bordes` (los muros de afuera, con su normal), `C.dentro(x, y)` y
   `C.enAla`; la fachada, los techos, la tapa y el suelo de arriba van por alas. Puede haber más de una puerta de afuera
   (`afuera`: la primera es la del patio —ancla la casa al mapa y lleva el porche—; la otra, la de adelante).
+- **Lo del té con Diana (cap. 16)**: gestos nuevos en `gestos.js` —`servir` (de pie: el vaso en la izquierda, la
+  botella en la derecha que se inclina, `pose.botella` en grados, y el vaso que se llena, `pose.vaso` de 0 a 1),
+  `tomar_cordial` (sentada a la mesa: tres tragos largos, el vaso que se vacía y que al final alarga para que se lo
+  vuelvan a llenar), `marearse` / `marearse_sentada` (la mano a la frente, el tronco y la cabeza que se ladean),
+  `llorar_a_la_mesa` (las manos a la cara, los sollozos) y `buscar_arriba` (en el armario abierto, saca la botella de la
+  repisa de arriba)—; las cosas de la mano `botella` y `vaso` (dibujo.js); la cara `mareada`; la manera de caminar
+  `mareada` (esqueleto.js: pasos cortos, los pies abiertos y un tambaleo —`pose.ladear`, el tronco hacia un lado, y el
+  tercer número de `pose.cabeza`, la cabeza—). El armario del cuarto de estar («the sitting-room closet», `casa.js`) es
+  una caja con `puertas: true`: `abierto` (0 a 1) muestra las repisas con sus frascos y, arriba, la botella (salvo
+  `botella: false`). En jugar.html: «ir al cuarto de estar», «buscar la botella en el armario», «tomar cordial»,
+  «marearse a la mesa», «llorar a la mesa», «servir un vaso», «marearse»; y en el menú 🚶, «mareada (tambaleándose)».

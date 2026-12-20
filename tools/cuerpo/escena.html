@@ -98,10 +98,11 @@ const mueble = (l, id) => MUEBLES.find(m => m.lugar === l && m.id === id);
 // ---------------------------------------------------------------- del cuadro al gesto
 const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
-  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir' };
+  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir',
+  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba' };
 const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const JUNTO = { dar_de_comer: 'pesebre' };   // (lo que el motor hace sin decir junto a qué: dónde se hace)
-const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela' };
+const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'cordial': 'vaso' };
 const avDe = q => A[q] || A.ana;
 function gestoDe(e){ if (!e || e.va) return null; const cu = e.cuadro || {};
   return GESTO[cu.gesto] || (cu.gesto ? null : POR_VERBO[e.que]) || null; }

@@ -493,7 +493,7 @@ function conMueble(m, nombre){
 }
 /* (lo que se hace con cada mueble de la pieza —los gestos del motor que lo traen—, y lo de la pieza sin mueble propio) */
 const CON_MUEBLE = { estufa: [['avivar', '🔥 avivar la estufa'], ['revolver', '🥄 revolver la olla']], fregadero: [['fregar', '🧽 lavar la loza']],
-  mantequera: [['batir', '🧈 batir la mantequilla']], mesa: [['comer', '🥣 comer'], ['beber', '☕ tomar té'], ['amasar', '🍞 amasar el pan']],
+  mantequera: [['batir', '🧈 batir la mantequilla']], mesa: [['comer', '🥣 comer'], ['beber', '☕ tomar té'], ['tomar_cordial', '🍷 tomar cordial'], ['marearse_sentada', '🥴 marearse a la mesa'], ['llorar_a_la_mesa', '😭 llorar a la mesa'], ['amasar', '🍞 amasar el pan']],
   cama: [['dormir', '🛏 acostarse en la cama']], ventana: [['soñar', '💭 soñar despierta junto a la ventana']] };
 const MESA_DE_COMER = new Set(['cocina']), PARA_COSER = new Set(['cuarto_de_costura', 'sala', 'cuarto_de_estar', 'cocina']), PARA_LEER = new Set(['sala', 'cuarto_de_estar', 'pieza', 'cuarto_de_costura']), PARA_BARRER = new Set(['cocina', 'escalera', 'despensa', 'sala', 'cuarto_de_estar']);
 function opsPieza(pz){
@@ -504,6 +504,10 @@ function opsPieza(pz){
   if (asiento && PARA_COSER.has(pz.id)) ops.push(['🧵 coser', () => sentarseEn(asiento, 'coser')]);
   if (asiento && PARA_LEER.has(pz.id)) ops.push(['📖 leer', () => sentarseEn(asiento, 'leer')]);
   if (PARA_BARRER.has(pz.id)) ops.push(['🧹 barrer', () => hacerGesto('barrer')]);
+  const armario = cerca(deAqui.filter(m => m.puertas));   // (el armario: buscar arriba —la botella del cordial—)
+  if (armario) ops.push(['🍾 buscar la botella en el armario', () => conMueble(armario, 'buscar_arriba')]);
+  if (deAqui.some(m => m.cosa === 'mesa')) ops.push(['🍷 servir un vaso', () => hacerGesto('servir')]);
+  ops.push(['🥴 marearse', () => hacerGesto('marearse')]);
   return ops;
 }
 function opsCasa(){
@@ -520,6 +524,7 @@ function opsCasa(){
   if (pz.piso === 1) ops.push(['⬇ bajar a la cocina', () => irPorLaCasa(0, cocina)]);
   else if (pz.id !== 'cocina') ops.push(['🍳 ir a la cocina', () => irPorLaCasa(0, cocina)]);
   if (pz.piso === 0 && pz.id !== 'sala') ops.push(['🛋 ir a la sala', () => irPorLaCasa(0, [60, 85])]);
+  if (pz.piso === 0 && pz.id !== 'cuarto_de_estar') ops.push(['🕰 ir al cuarto de estar', () => irPorLaCasa(0, [235, 75])]);
   ops.push(['🌳 salir al patio', () => irPorLaCasa(0, [190, 430])]);
   return ops;
 }
@@ -910,6 +915,7 @@ function paso(dt){
         const m = yo.usa.m, S = yo.usa.S;
         pose.objetos = pose.objetos.filter(o => { if (o.cosa !== m.cosa) return true;
           if (m.cosa === 'cama' || m.cosa === 'ventana') return false;   // (la cama y la ventana de la casa se quedan: las del gesto, no)
+          if (m.puertas) { m.dyn.abierto = o.abierto; if (o.botella === false) m.botella = false; return false; }   // (el armario se queda: el gesto lo abre y saca la botella —ya no vuelve—)
           if (m.cosa !== 'mesa') { m.dyn.oculto = true; return true; }
           const { cosa, en, giro, prof, antes, alto, plato, ...dyn } = o;
           if (dyn.masa) { const rg = (S.G - (m.giro || 0)) * Math.PI / 180, [a, b, f] = dyn.masa; dyn.masa = [a * Math.cos(rg) - b * Math.sin(rg) + S.dx * Math.cos(rg), a * Math.sin(rg) + b * Math.cos(rg), f]; }

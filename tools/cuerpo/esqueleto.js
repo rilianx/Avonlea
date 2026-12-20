@@ -104,7 +104,8 @@ function cuadroEn(C, t, repite = C.repite){
 function mezclar(a, b, t){
   const n = x => x ?? 0, r = copiar(t < .5 ? a : b);
   r.inclinar = mezcla(n(a.inclinar), n(b.inclinar), t); r.girar = mezcla(n(a.girar), n(b.girar), t);
-  r.cabeza = [0, 1].map(i => mezcla(n(a.cabeza?.[i]), n(b.cabeza?.[i]), t));
+  r.cabeza = [0, 1].map(i => mezcla(n(a.cabeza?.[i]), n(b.cabeza?.[i]), t)); if (a.cabeza?.[2] || b.cabeza?.[2]) r.cabeza[2] = mezcla(n(a.cabeza?.[2]), n(b.cabeza?.[2]), t);
+  if (a.ladear || b.ladear) r.ladear = mezcla(n(a.ladear), n(b.ladear), t); else delete r.ladear;
   r.brazos = [0, 1].map(l => [0, 1, 2].map(i => mezcla(a.brazos[l][i], b.brazos[l][i], t)));
   r.piernas = [0, 1].map(l => [0, 1, 2, 3].map(i => i === 3 && (a.piernas[l][3] == null || b.piernas[l][3] == null)
     ? (a.piernas[l][3] == null && b.piernas[l][3] == null ? null : mezcla(a.piernas[l][3] ?? (a.piernas[l][2] - a.piernas[l][0]), b.piernas[l][3] ?? (b.piernas[l][2] - b.piernas[l][0]), t))
@@ -120,8 +121,9 @@ function mezclar(a, b, t){
 function armar(av, pose, { dir = 4, rumbo, x = 0, y = 0 } = {}){
   const m = medidas(av), g = rumbo ?? dir * 45;
   const R0 = Rz(-g);   // (el cuerpo mira al rumbo: 0 norte, 90 este)
-  const Rs = mul(mul(R0, Rx(-(pose.inclinar || 0))), Rz(-(pose.girar || 0)));
-  const Rh = mul(mul(Rs, Rz(-(pose.cabeza?.[0] || 0))), Rx(-(pose.cabeza?.[1] || 0)));
+  // (ladear: el tronco hacia un lado —+ a su derecha—, como quien se tambalea; la cabeza, con su tercer número, igual)
+  const Rs = mul(mul(mul(R0, Ry(pose.ladear || 0)), Rx(-(pose.inclinar || 0))), Rz(-(pose.girar || 0)));
+  const Rh = mul(mul(mul(Rs, Rz(-(pose.cabeza?.[0] || 0))), Rx(-(pose.cabeza?.[1] || 0))), Ry(pose.cabeza?.[2] || 0));
   const O = [0, 0, 0];
   const pecho = ap(Rs, [0, 0, m.tronco]), cuello = sum(pecho, ap(Rs, [0, 0, m.cuello]));
   const cabeza = sum(cuello, ap(Rh, [0, 0, m.cabeza * .82]));
@@ -178,6 +180,9 @@ const ESTILOS = {
     pesada: { T: 1.08, zancada: .48, alzar: .06, brazo: 14, codo: 26, inclinar: -3, abre: 16, piernaAbre: 7, gira: 9, nombre: 'pesada (meneándose)' },
     cansada: { T: 1.2, zancada: .45, alzar: .04, brazo: 6, codo: 8, inclinar: 10, mira: 10, nombre: 'cansada (arrastrando los pies)' },
     apurada: { T: .72, zancada: .6, alzar: .1, brazo: 26, codo: 40, inclinar: 8, gira: 6, nombre: 'apurada' },
+    // (mareada: pasos cortos y lentos, los pies abiertos, los brazos separados para no caerse, el tronco y la cabeza que se
+    // van de un lado al otro —tambaleo, en grados—, un poco más a un lado que al otro)
+    mareada: { T: 1.2, apoyo: .64, zancada: .4, alzar: .05, brazo: 8, codo: 30, inclinar: 7, mira: 4, abre: 20, piernaAbre: 7, gira: 7, tambaleo: 9, nombre: 'mareada (tambaleándose)' },
   },
   correr: {
     normal: { nombre: 'normal' },
@@ -240,8 +245,9 @@ function andar(av, fase, modo = 'caminar', estilo){
   const brazo = s => { const a = P.brazo * s * ida + (P.brazoAtras || 0), va = s * ida;   // (va > 0: este brazo va adelante)
     return [a + (modo === 'correr' ? 8 : 0), (P.abre ?? 7) + (P.aleteo || 0) * (.5 + .5 * Math.sin(TAU * fase * 2 + s)) * (1 - .4 * va), P.codo + (modo === 'correr' ? 8 * va : Math.max(0, a) * .6)]; };
   const reb = (P.rebote || 0) * Math.abs(Math.sin(TAU * fase));
-  return { inclinar: P.inclinar, girar: -(P.gira ?? 5) * ida, cabeza: [5 * ida, -P.inclinar * .7 - (P.mira || 0) + reb * 3], brazos: [brazo(-1), brazo(1)], piernas, alto, ancla: 'cadera',
-    _pies: pies };
+  const tb = P.tambaleo ? P.tambaleo * (Math.sin(TAU * fase) + .35 * Math.cos(2 * TAU * fase) + .25) : 0;   // (el tambaleo: un vaivén por cada dos pasos, desparejo)
+  return { inclinar: P.inclinar, girar: -(P.gira ?? 5) * ida, cabeza: [5 * ida, -P.inclinar * .7 - (P.mira || 0) + reb * 3, ...(tb ? [tb * .5] : [])], brazos: [brazo(-1), brazo(1)], piernas, alto, ancla: 'cadera',
+    ...(tb ? { ladear: tb } : {}), _pies: pies };
 }
 
 // ---- transiciones: poses clave, y el ancla de cada tramo (lo que se queda quieto en el suelo mientras tanto)

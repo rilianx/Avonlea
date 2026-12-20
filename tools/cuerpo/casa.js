@@ -79,6 +79,8 @@ const AMUEBLADO = [
   { lugar: 'cuarto_de_estar', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [292, 60], giro: -90 },
   { lugar: 'cuarto_de_estar', id: 'mesita', cosa: 'mesa', piso: 0, alto: 22, ma: 9, mb: 9, en: [262, 60], giro: 0 },
   { lugar: 'cuarto_de_estar', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#6a7a4a', tapa: '#7e8e5c', en: [225, 20], giro: 0 },
+  // (el armario —«the sitting-room closet»—, contra el muro de la despensa: en la repisa de arriba, la botella que Ana creyó de cordial)
+  { lugar: 'cuarto_de_estar', id: 'armario', cosa: 'caja', puertas: true, piso: 0, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544', en: [250, 113], giro: 180, frente: 180 },
   { lugar: 'cuarto_de_estar', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [245, 70], giro: 90, a: 44, b: 30 },
   // (la pieza de Matthew, abajo y chica, cerca de la estufa)
   { lugar: 'pieza_matthew', id: 'cama', cosa: 'cama', piso: 0, largo: 52, cabeza: -1, alto: 14, en: [30, 155], giro: 180, frente: 0, colcha: ['#4a5a6a', '#e9e0d0'] },
