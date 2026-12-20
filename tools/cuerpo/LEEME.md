@@ -401,4 +401,14 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   escalera, la pieza de Ana desde la puerta, su cama—. En jugar.html, 📷 dentro de una pieza las recorre; en el editor
   se eligen («vista fija»), se mueven en el plano (el círculo es el ojo, la cruz lo que mira), se les cambia la altura,
   se agregan (＋) y se exportan. Trazas: casa_vistas_fijas.png, jugar_vistas_fijas.png, escena_desayuno_cocina.png.
-  Pendiente: el techo inclinado de la pieza de Ana (la buhardilla), el porche de afuera, la baranda de la escalera.
+- **La buhardilla de Ana**: `Casa.BUHARDILLAS = { pieza: { lados: ['y0','y1'], bajo: 44, ancho: 55 } }` —en esos lados
+  el cielo baja hasta 44 del suelo en una franja de 55 px; arriba queda plano—. Adentro se dibujan las faldas con tablas;
+  `CASA.techo(id, x, y)` dice la altura del cielo en un punto (la cámara de adentro no lo atraviesa) y en esos lados no
+  se ponen ventanas solas (la ventana de Ana va en el muro del este, el del hastial). En el editor la franja sale rayada.
+- **El porche**: `Casa.PORCHE = { de, a, fondo, alto }` (px del plano, en el muro del sur, el de la puerta del patio):
+  piso de tablas, escalón frente a la puerta, pilares blancos, baranda con balaustres y un techito verde. La baranda
+  choca (`TRAMOS_CASA`), con el hueco de la puerta abierto. En el editor sale punteado.
+- **La escala**: `K7 = 1` (un px del plano = 1 del mundo; antes 1,4): la casa mide 410 × 240 (≈ 6,8 × 4 personas, unos
+  12 × 7 m), la cocina 250 × 160. El mapa (patio, granero, caminos) sigue a `K_MAPA = 1.4`, y la casa queda anclada
+  para que la puerta del patio no se mueva. Para agrandarla o achicarla basta cambiar `K7` (y reacomodar los muebles).
+  Pendiente: la baranda de la escalera.

@@ -267,7 +267,7 @@ const CASA_ED = (() => { try { return new URLSearchParams(location.search).get('
 if (CASA_ED?.amueblado) Casa.usar(CASA_ED.amueblado, CASA_ED.vistas);
 const PLANO_TV = CASA_ED?.plano || ESCENAS[0]?.tablero?.plano, K7 = Casa.K7;
 const CASA = PLANO_TV ? (() => { const ps = Object.values(PLANO_TV.piezas).filter(p => p.piso === 0), W0 = Math.max(...ps.map(p => p.x + p.w)), H0 = Math.max(...ps.map(p => p.y + p.h));
-  return Casa.crear({ plano: PLANO_TV, c: 0, x0: 0, y0: 0, cosas: [{ que: 'casa', x: -W0 / 2, y: -(200 / K7 + H0), w: W0 }] }); })() : null;   // (el frente, a 200 al norte del centro)
+  return Casa.crear({ plano: PLANO_TV, c: 0, x0: 0, y0: 0, origen: [-W0 * K7 / 2, 200 + H0 * K7] }); })() : null;   // (el frente, a 200 al norte del centro)
 const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.cosa).map(({ ab, ...m }) => ({ ...m, ab, area: 'piso' + m.piso, en: [...CASA.enPlano(m.piso, ...m.en), 0], pl: m.en })) : [];
 // (sus huellas, en el mundo y giradas con el mueble —las de la escena—: la cama es angosta de costado y larga de pies a cabeza)
 { const HC = { cama: m => [12, (m.largo || 50) / 2], mesa: m => [m.ma || 24, m.mb || 12], estufa: () => [5, 8], fregadero: () => [12, 5.5], caja: m => [m.a / 2, m.b / 2], mantequera: () => [4.5, 4.5], sofa: m => [(m.largo || 46) / 2, 8], lavatorio: () => [6, 5] };
@@ -277,6 +277,8 @@ const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
   for (const M of CASA.muros[piso]) for (const [a, b] of CASA.macizos(M, false)) t.push(M.o === 'h' ? [a, M.k, b, M.k] : [M.k, a, M.k, b]);
   if (e) { if (piso === 0) t.push([e.x[0], e.y[0], e.x[0], e.y[1] - 16], [e.x[1], e.y[0], e.x[1], e.y[1] - 16]);   // (abajo, los costados de la escalera; se sube por el pie)
     else t.push([e.x[0], e.y[0], e.x[0], e.y[1]], [e.x[1], e.y[0], e.x[1], e.y[1]], [e.x[0], e.y[1], e.x[1], e.y[1]]); }   // (arriba, la baranda del hueco; se baja por la cabeza)
+  if (piso === 0) { const { de, a, fondo } = Casa.PORCHE, H = CASA.H, y1 = H + fondo - 2, pu = Object.values(CASA.plano.afuera || {})[0]?.en, h = pu ? [pu[0] - Casa.PUERTA / 2 - 2, pu[0] + Casa.PUERTA / 2 + 2] : null;   // (la baranda del porche; se entra por delante de la puerta)
+    t.push([de, H, de, y1], [a, H, a, y1]); if (h) t.push([de, y1, h[0], y1], [h[1], y1, a, y1]); else t.push([de, y1, a, y1]); }
   return t; }) : [];
 yo.area = 'afuera';
 function porLaCasa(P, x, y){   // (devuelve dónde queda, y en qué área y a qué altura)
@@ -867,7 +869,8 @@ function ojoCamara(){
   const gq = DETRAS ? camG : E.camara.giro, r = gq * Math.PI / 180, ad = DETRAS ? 70 : 10, at = DETRAS ? 62 : 75;
   const mira = [yo.x + Math.sin(r) * ad, yo.y + Math.cos(r) * ad, z0 + (DETRAS ? 28 : 30)];
   let ojo = [yo.x - Math.sin(r) * at, yo.y - Math.cos(r) * at, z0 + (DETRAS ? 88 : 82)];
-  if (pz) { const [px, py] = CASA.delPlano(ojo[0], ojo[1]), m = 6; ojo = [...CASA.enPlano(0, Math.max(pz.x + m, Math.min(pz.x + pz.w - m, px)), Math.max(pz.y + m, Math.min(pz.y + pz.h - m, py))), Math.min(ojo[2], (pz.piso + 1) * CASA.ALTO - 4)]; }   // (sin salir de la pieza, ni pasar el cielo)
+  if (pz) { const [px, py] = CASA.delPlano(ojo[0], ojo[1]), m = 6, qx = Math.max(pz.x + m, Math.min(pz.x + pz.w - m, px)), qy = Math.max(pz.y + m, Math.min(pz.y + pz.h - m, py));
+    ojo = [...CASA.enPlano(0, qx, qy), Math.min(ojo[2], pz.piso * CASA.ALTO + CASA.techo(pz.id, qx, qy) - 4)]; }   // (sin salir de la pieza, ni pasar el cielo —en la buhardilla, el inclinado—)
   return { ojo, mira, pz };
 }
 function dibujar(){

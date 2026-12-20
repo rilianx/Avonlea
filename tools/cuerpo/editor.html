@@ -90,7 +90,7 @@
 <script>
 /* ---------- el editor de la casa ----------
    El plano (piezas, puertas, la puerta de afuera) y lo de adentro (los muebles), por piso. Todo en px del plano
-   —× K7 es el mundo; una persona mide unos 60 del mundo, unos 43 px del plano—; el y del plano crece hacia el sur.
+   —× K7 es el mundo; una persona mide unos 60 del mundo, unos 60 px del plano—; el y del plano crece hacia el sur.
    Muros, ventanas y escalera no se dibujan a mano: salen del plano (casa.js), como en el juego.
    Lo editado se guarda solo en este navegador (localStorage 'avonlea-casa'); jugar.html?casa=editor lo usa. */
 const E = Esqueleto, D = Dibujo, K7 = Casa.K7, ALTO = Casa.ALTO, DPR = Math.min(2, devicePixelRatio || 1);
@@ -153,7 +153,7 @@ const piezasDe = n => Object.entries(PL.piezas).filter(([, p]) => p.piso === n);
 function rearmar(){
   for (const m of MU) { const h = HC[m.cosa]?.(m); if (h) m.ab = [Math.round(2 * h[0] / K7), Math.round(2 * h[1] / K7)]; else delete m.ab; }
   try { Casa.usar(MU, VI); const p0 = piezasDe(0).map(([, p]) => p); if (!p0.length) throw Error('abajo no queda ninguna pieza');
-    C = Casa.crear({ plano: PL, c: 0, x0: 0, y0: 0, cosas: [{ que: 'casa', x: 0, y: 0, w: Math.max(...p0.map(p => p.x + p.w)) }] }); ERR = ''; }
+    C = Casa.crear({ plano: PL, c: 0, x0: 0, y0: 0, origen: [0, 0] }); ERR = ''; }
   catch (e) { ERR = e.message; }
   try { localStorage.setItem(CLAVE, JSON.stringify({ v: 2, plano: PL, amueblado: MU, vistas: VI })); } catch (e) {}
   pintar();
@@ -184,6 +184,13 @@ function pintarPlano(){
   for (const [, p] of piezasDe(1 - piso)) g.strokeRect(p.x, p.y, p.w, p.h); g.setLineDash([]);
   // (las piezas)
   for (const [id, p] of piezasDe(piso)) { const es = sel?.t === 'pieza' && sel.id === id; g.fillStyle = es ? 'rgba(230,190,140,.55)' : piso ? 'rgba(246,238,220,.85)' : 'rgba(239,226,198,.85)'; g.fillRect(p.x, p.y, p.w, p.h); }
+  // (las buhardillas: la franja donde el cielo baja —rayada—; abajo, el porche, punteado, afuera del muro del sur)
+  for (const [id, p] of piezasDe(piso)) { const B = Casa.BUHARDILLAS[id]; if (!B) continue; g.save(); g.beginPath(); g.rect(p.x, p.y, p.w, p.h); g.clip(); g.strokeStyle = 'rgba(80,120,120,.35)'; g.lineWidth = lw;
+    for (const l of B.lados) { const r = { y0: [p.x, p.y, p.w, B.ancho], y1: [p.x, p.y + p.h - B.ancho, p.w, B.ancho], x0: [p.x, p.y, B.ancho, p.h], x1: [p.x + p.w - B.ancho, p.y, B.ancho, p.h] }[l];
+      g.save(); g.beginPath(); g.rect(...r); g.clip(); for (let t = -300; t < 900; t += 8) { g.beginPath(); g.moveTo(r[0] + t, r[1]); g.lineTo(r[0] + t - 200, r[1] + 200); g.stroke(); } g.restore();
+      g.fillStyle = 'rgba(60,100,100,.7)'; g.font = `italic ${9 * lw}px Georgia`; g.fillText(`cielo bajo (${B.bajo})`, r[0] + 4 * lw, r[1] + r[3] / 2); } g.restore(); }
+  if (!piso && C) { const { de, a, fondo } = Casa.PORCHE; g.setLineDash([4 * lw, 3 * lw]); g.strokeStyle = 'rgba(122,90,62,.8)'; g.lineWidth = 1.4 * lw; g.strokeRect(de, C.H, a - de, fondo); g.setLineDash([]);
+    g.fillStyle = 'rgba(122,90,62,.8)'; g.font = `italic ${10 * lw}px Georgia`; g.fillText('el porche', de + 4 * lw, C.H + fondo - 5 * lw); }
   if (C) {
     // (la escalera)
     const e = C.escalera; if (e) { g.strokeStyle = 'rgba(90,60,40,.55)'; g.lineWidth = lw; g.fillStyle = piso ? 'rgba(90,70,50,.18)' : 'rgba(196,165,122,.35)'; g.fillRect(e.x[0], e.y[0], e.x[1] - e.x[0], e.y[1] - e.y[0]); g.strokeRect(e.x[0], e.y[0], e.x[1] - e.x[0], e.y[1] - e.y[0]);
@@ -225,7 +232,7 @@ function pintarPlano(){
   if (arr?.tipo === 'nueva') { const [x, y, w, h] = rectNueva(); g.setLineDash([5 * lw, 4 * lw]); g.strokeStyle = '#c0613a'; g.lineWidth = 2 * lw; g.strokeRect(x, y, w, h); g.setLineDash([]); g.fillStyle = '#c0613a'; g.font = `${11 * lw}px Georgia`; g.fillText(`${w}×${h}`, x + 4 * lw, y - 4 * lw); }
   // (la escala: una persona)
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = 'rgba(90,60,40,.6)'; g.font = '11px Georgia';
-  const pp = 60 / K7 * VZ; g.fillRect(12, VH - 16, pp, 2); g.fillText('lo que mide una persona (60 del mundo = 43 px del plano)', 16 + pp, VH - 12);
+  const pp = 60 / K7 * VZ; g.fillRect(12, VH - 16, pp, 2); g.fillText(`lo que mide una persona (60 del mundo = ${Math.round(60 / K7)} px del plano)`, 16 + pp, VH - 12);
   if (ERR) { g.fillStyle = '#8a2a1a'; g.font = '13px Georgia'; g.fillText('⚠ ' + ERR, 12, 20); }
 }
 // (una puerta se ve en el piso de alguna de sus dos piezas)
@@ -336,7 +343,7 @@ function ponerMueble(q){
 // (la ventana con cortinas va contra el muro más cercano, mirando hacia adentro de la pieza)
 function alaPared(m){ let best = null; for (const [id, p] of piezasDe(m.piso)) for (const [lado, a, b] of bordes(p)) { const r = dSeg(m.en, a, b); if (!best || r.d < best.d) best = { ...r, lado, id }; }
   if (!best) return; const ad = { y0: [0, 1], y1: [0, -1], x0: [1, 0], x1: [-1, 0] }[best.lado];
-  m.en = [Math.round(best.p[0] + ad[0] * 4), Math.round(best.p[1] + ad[1] * 4)]; m.giro = Math.round(Math.atan2(ad[0], ad[1]) * 180 / Math.PI); m.lugar = best.id; }
+  m.en = [Math.round(best.p[0] + ad[0] * 5), Math.round(best.p[1] + ad[1] * 5)]; m.giro = Math.round(Math.atan2(ad[0], ad[1]) * 180 / Math.PI); m.lugar = best.id; }
 
 // ---------------------------------------------------------------- herramientas, pisos, teclas
 function herrar(h){ herr = h; nuevo = null; catalogo(); document.querySelectorAll('#herr button').forEach(b => b.classList.toggle('si', b.dataset.h === h));
