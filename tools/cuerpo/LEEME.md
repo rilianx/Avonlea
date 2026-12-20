@@ -372,9 +372,19 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   en qué orden, no a qué hora. Cada acción empieza cuando terminó la anterior de la misma persona y cuando ya empezó lo
   que en el motor pasó antes (de los otros; una línea, cuando ya se dijo; y una línea espera a quien llegó en su mismo
   instante). Una caminata dura lo que se tarda en caminarla en la animación; una línea, lo que se tarda en leerla; algo
-  quieto, lo que dura en el motor, hasta 12 segundos (lo que pasa lejos, hasta 2). Nadie llega antes ni después de lo que
-  espera, ni corre para alcanzar la hora. Cada paso guarda su minuto del motor («m»); el reloj de arriba muestra la hora
-  del motor de lo último que pasó. La narración (narra) sale como letrero abajo. `?escena=rachel` elige la escena.
+  quieto, lo que dura en el motor, hasta 8 segundos (lo que pasa lejos, hasta 2); se leen 16 letras por segundo (2,5 s
+  como mínimo). Nadie llega antes ni después de lo que espera, ni corre para alcanzar la hora. Cada paso guarda su minuto
+  del motor («m»); el reloj de arriba muestra la hora del motor de lo último que pasó. La narración (narra) sale como
+  letrero abajo. `?escena=rachel` elige la escena.
+  - **en paralelo**: lo que el motor hace a la vez, se ve a la vez. En historia.ts, dos encargos de distintas personas
+    con el mismo `tras` (o el mismo momento) empiezan juntos: en el té, `sienta` (Diana se sienta) y `busca` (Ana va al
+    armario), o `vuelve` y `despide`. Lo único que se ordena entre personas es lo que en el motor pasó después, y las
+    líneas, que se dicen de a una.
+  - **las elipsis**: si entre una línea ya leída y la siguiente pasan más de 8 segundos sin que nadie diga nada (Diana
+    que viene caminando desde su casa, Ana que busca en el armario, la caminata hasta el cerco), se ven los primeros 3,5 y
+    los últimos 3, y el medio se corta con un fundido y un plano nuevo (`CORTES`). Antes de la primera línea y después
+    de la última no se corta: una escena sin diálogo (la mañana) se ve entera. `?sin_cortes` muestra todo. El té pasó de
+    315 a 195 segundos.
 
 - **la cámara del guion** (escena.html): una línea con etiqueta `#cam:` (docs/lenguaje/historias/te_con_diana/LEEME.md)
   trae su plano —general, entero, medio, primer_plano, detalle, dos, hombro—, a quién, el lado, la altura, desde dónde y

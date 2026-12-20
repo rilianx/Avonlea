@@ -602,14 +602,17 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
 }
 // (¿queda escondido detrás de la casa cerrada? el punto en la pantalla, dentro de la silueta, y más lejos que la casa)
 function tapa(C, E, p){
-  const pts = [];
-  for (const A of C.alas) for (const [x, y] of [[A.x0, A.y0], [A.x1, A.y0], [A.x1, A.y1], [A.x0, A.y1]]) for (const zz of [0, A.zL]) pts.push(E.pantalla([...C.enPlano(0, x, y), zz]));
-  const q = E.pantalla(p), xs = pts.map(v => v[0]), ys = pts.map(v => v[1]);
-  if (q[0] < Math.min(...xs) || q[0] > Math.max(...xs) || q[1] < Math.min(...ys) || q[1] > Math.max(...ys)) return false;
-  // (detrás: más lejos que el punto del contorno de la casa más cercano a él)
-  const [px, py] = C.delPlano(p[0], p[1]), cs = C.alas.map(A => [Math.max(A.x0, Math.min(A.x1, px)), Math.max(A.y0, Math.min(A.y1, py))]);
-  const [cx, cy] = cs.reduce((m, q) => Math.hypot(q[0] - px, q[1] - py) < Math.hypot(m[0] - px, m[1] - py) ? q : m);
-  return E.hondura(p) < E.hondura([...C.enPlano(0, cx, cy), p[2]]) || C.dentro(px, py);
+  // (cada ala por separado, y también la galería de atrás —su techo tapa a quien pasa detrás—: el punto, dentro de su
+  // silueta en la pantalla y más lejos que el punto de esa caja más cercano a él)
+  const [px, py] = C.delPlano(p[0], p[1]), q = E.pantalla(p);
+  const cajas = [...C.alas, { x0: PORCHE.de, x1: PORCHE.a, y0: C.H, y1: C.H + PORCHE.fondo, zL: PORCHE.alto }];
+  for (const A of cajas) {
+    const pts = []; for (const [x, y] of [[A.x0, A.y0], [A.x1, A.y0], [A.x1, A.y1], [A.x0, A.y1]]) for (const zz of [0, A.zL]) pts.push(E.pantalla([...C.enPlano(0, x, y), zz]));
+    const xs = pts.map(v => v[0]), ys = pts.map(v => v[1]);
+    if (q[0] < Math.min(...xs) || q[0] > Math.max(...xs) || q[1] < Math.min(...ys) || q[1] > Math.max(...ys)) continue;
+    const cx = Math.max(A.x0, Math.min(A.x1, px)), cy = Math.max(A.y0, Math.min(A.y1, py));
+    if (E.hondura(p) < E.hondura([...C.enPlano(0, cx, cy), p[2]])) return true; }
+  return C.dentro(px, py);
 }
 // (otro amueblado —el del editor, editor.html—, en lugar del de arriba: la misma lista, con lo nuevo adentro)
 function usar(lista, vistas){ if (lista) AMUEBLADO.splice(0, AMUEBLADO.length, ...lista.map(m => ({ ...m }))); if (vistas) VISTAS.splice(0, VISTAS.length, ...vistas.map(v => ({ ...v }))); }

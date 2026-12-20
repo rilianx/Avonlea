@@ -253,7 +253,7 @@ const reparto = (q, l) => { const i = QS.indexOf(q); return [(i - 1) * 14, (i % 
 // aquí; una línea, lo que se tarda en leerla; algo que se hace quieto, lo que dura en el motor, hasta TOPE segundos (lo
 // que pasa lejos, hasta TOPE_LEJOS). Así nadie llega antes ni después de lo que espera, ni se salta camino para alcanzar
 // la hora. Cada paso guarda su minuto del motor en «m» y su segundo de la animación en «s».
-const TOPE = 12, TOPE_LEJOS = 2, leer = p => Math.max(3, p.dice.length / 14);
+const TOPE = 8, TOPE_LEJOS = 2, leer = p => Math.max(2.5, p.dice.length / 16);
 const ST = Object.fromEntries(QS.map(q => [q, { recs: [], wp: [], ant: null, libre: 0 }]));
 const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) { if (u[p.q]) sigM.set(u[p.q], p.s); u[p.q] = p; } }   // (en el motor: cuándo cambia de nuevo)
 { let frente = 0, nuevo = 0, mAnt = -1, voz = 0;
@@ -291,6 +291,21 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
     const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va ? 0 : Math.min(gap, dest ? TOPE : TOPE_LEJOS));
   }
   ES.segundos = Math.max(nuevo, voz, ...Object.values(ST).map(P => P.libre)) + 4; }
+/* LAS ELIPSIS: como en el cine, lo largo en que nadie dice nada —Diana que viene caminando desde su casa, Ana que busca
+   en el armario, la caminata hasta el cerco— no se ve entero. Si entre una línea (ya leída) y la siguiente pasan más de
+   HUECO segundos, se ve el comienzo (ANTES) y el final (DESPUES), y el medio se corta con un fundido: el tiempo de la
+   animación se corre hacia atrás desde ahí (los pasos y los recorridos). ?sin_cortes, para ver todo. */
+const HUECO = 8, ANTES = 3.5, DESPUES = 3;
+const CORTES = [];   // (en el tiempo ya cortado: dónde va un fundido)
+if (!new URLSearchParams(location.search).has('sin_cortes')) {
+  const hablas = ES.pasos.filter(e => e.dice).map(e => [e.s, e.s + leer(e)]).sort((u, v) => u[0] - v[0]), quita = [];
+  // (sólo entre una línea y la siguiente: una escena sin diálogo —la mañana— se ve entera, y lo de después de la última línea también)
+  let fin = null; for (const [a, b] of hablas) { if (fin != null && a - fin > HUECO) quita.push([fin + ANTES, a - DESPUES]); fin = Math.max(fin ?? 0, b); }
+  const corre = s => { let d = 0; for (const [a, b] of quita) { if (s >= b) d += b - a; else if (s > a) d += s - a; } return s - d; };
+  for (const e of ES.pasos) e.s = corre(e.s);
+  for (const q of QS) for (const w of ST[q].wp) w.s = corre(w.s);
+  let d = 0; for (const [a, b] of quita) { CORTES.push(a - d); d += b - a; }
+  ES.segundos -= d; }
 ES.pasos.sort((a, b) => a.s - b.s);
 for (const q of QS) PER[q] = { q, av: avDe(q), recs: ST[q].recs, wp: ST[q].wp, x: null, y: null, rumbo: 180, fase: 0, pose: null, g: null, mueve: 0, cara: 'neutra', ultimo: null };
 function dondeEn(P, s){   // (dónde está a esa hora del juego, y en qué área)
@@ -574,7 +589,8 @@ function paso(dt){
   reloj += dt;
   // (el tiempo del juego: un minuto es un minuto; ×10 y ×60 para adelantar)
   if (!pausa) { S = Math.min(FIN, S + dt * vel); rT.value = S / FIN * 1000; }
-  for (const p of ES.pasos) if (p.dice && p.s <= S && p.s > S0 && !globos.find(x => x.p === p)) globos.push({ p, hasta: reloj + Math.max(3, p.dice.length / 14) });
+  for (const p of ES.pasos) if (p.dice && p.s <= S && p.s > S0 && !globos.find(x => x.p === p)) globos.push({ p, hasta: reloj + leer(p) });
+  if (CORTES.some(c => c > S0 && c <= S) && S0 >= 0) { fundido = reloj; TOMA = null; }   // (una elipsis: fundido, y plano nuevo)
   S0 = S;
   for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
   for (const m of MUEBLES) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que los gestos le cambian a cada mueble: en cada cuadro, de nuevo)
