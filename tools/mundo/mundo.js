@@ -27,12 +27,14 @@
     const TB = G.tablero, cen = l => G.puntos[l]?.[0]?.mapa;
     if (TB) {
       for (const [l, x] of Object.entries(G.lugares)) if (x.celda) { coord.set(l, cen(l)); const [i, j] = x.celda;
-        for (const [di, dj] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const v = 'c:' + (i + di) + ',' + (j + dj); if (G.lugares[v]?.celda) une(l, v, { px: Math.hypot(di, dj) * TB.c }); } }
+        for (const [di, dj] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const v = 'c:' + (i + di) + ',' + (j + dj); if (G.lugares[v]?.celda) une(l, v, { px: Math.hypot(di, dj) * TB.c, local: true }); } }
       const PL = TB.plano;
       if (PL) {
+        // (el plano es la casa del mapa a escala: sus px, pasados a px del mapa; la escalera, unos 5 m)
+        const casa = (TB.cosas || []).find(c => c.que === 'casa'), anchoPL = Math.max(...Object.values(PL.piezas).map(x => x.x + x.w)), f = casa ? casa.w / anchoPL : 1;
         const mitad = l => { const x = PL.piezas[l]; return [x.x + x.w / 2, x.y + x.h / 2]; };
-        for (const [a, b] of PL.puertas) une(a, b, { px: PL.piezas[a].piso !== PL.piezas[b].piso ? 140 : Math.hypot(mitad(a)[0] - mitad(b)[0], mitad(a)[1] - mitad(b)[1]) });
-        for (const [k, o] of Object.entries(PL.afuera)) { une(k, o.celda, { px: 60 }); for (const l of Object.keys(PL.piezas)) coord.set(l, cen(o.celda)); }
+        for (const [a, b] of PL.puertas) une(a, b, { px: PL.piezas[a].piso !== PL.piezas[b].piso ? 5 * (TB.metro || 15) : Math.hypot(mitad(a)[0] - mitad(b)[0], mitad(a)[1] - mitad(b)[1]) * f, local: true });
+        for (const [k, o] of Object.entries(PL.afuera)) { une(k, o.celda, { px: 60, local: true }); for (const l of Object.keys(PL.piezas)) coord.set(l, cen(o.celda)); }
       }
     }
     // (un lugar se empieza o se termina, no se cruza —uno con dos puntos, la orilla, no es un atajo entre ellos—; los
@@ -75,10 +77,12 @@
     // puerta; al tablero se entra por donde llega el camino
     const R = armarGrafo(G), cache = new Map();
     const vel = como => (G.velocidades[como] || G.velocidades.pie) * G.minuto_de_juego_s;   // (px por minuto de juego)
-    const costo = (c, como) => (c.min ? c.min[como] ?? c.min.pie : (c.px || 0) / vel(como)) + (c.m || 0);
+    // (en el tablero, a paso de verdad: sus metros por minuto, en px; quien va más ligera —Ana—, en proporción)
+    const velLocal = como => (G.tablero?.paso || 78) * (G.tablero?.metro || 14.7) * (G.velocidades[como] || G.velocidades.pie) / G.velocidades.pie;
+    const costo = (c, como) => (c.min ? c.min[como] ?? c.min.pie : (c.px || 0) / (c.local ? velLocal(como) : vel(como))) + (c.m || 0);
     function ruta(a, b, como){
       const clave = a + '|' + b + '|' + como; if (cache.has(clave)) return cache.get(clave);
-      const r = buscar(R, a, b, c => costo(c, como), Math.max(...Object.values(G.velocidades)) * G.minuto_de_juego_s);
+      const r = buscar(R, a, b, c => costo(c, como), Math.max(...Object.values(G.velocidades)) * Math.max(G.minuto_de_juego_s, (G.tablero?.paso || 78) * (G.tablero?.metro || 14.7) / G.velocidades.pie));   // (la cota: lo más rápido que se puede ir, también en el tablero)
       cache.set(clave, r); return r;
     }
     // (los minutos entre dos lugares, como se va; uno al que no se llega: 10, y se avisa)

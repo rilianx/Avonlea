@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano de Tejas Verdes</title>
+<style>
+  :root { --papel: #fbf6ea; --tinta: #3a2414; --suave: #8a6a4a; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 15px/1.45 Georgia, serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1 { font-weight: normal; font-style: italic; margin: 0 0 4px; font-size: 28px; }
+  p.nota { color: var(--suave); margin: 0 0 14px; max-width: 70ch; }
+  .hoja { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .hoja > figure { margin: 0; background: #fffdf6; border: 1px solid #e2d4b8; border-radius: 8px; padding: 10px; }
+  .hoja > figure.ancho { grid-column: 1 / -1; }
+  figcaption { font-style: italic; color: var(--suave); margin-bottom: 6px; }
+  canvas { width: 100%; display: block; }
+  @media (max-width: 760px) { .hoja { grid-template-columns: 1fr; } }
+</style></head><body>
+<main>
+  <h1>Tejas Verdes, en planta</h1>
+  <p class="nota">El sitio sale del mapa del juego (los cuadrantes, el granero, el corral, los caminos, la casa); la casa, del plano
+  del lenguaje, a la misma escala: sus piezas llenan el rectángulo de la casa en el mapa. Muros, puertas, ventanas y
+  escalera se arman solos del plano (casa.js).</p>
+  <div class="hoja">
+    <figure class="ancho"><figcaption>El sitio: los cuadrantes del tablero y lo que hay en el mapa</figcaption><canvas id="sitio"></canvas></figure>
+    <figure><figcaption>Abajo: cocina, sala, despensa y la escalera</figcaption><canvas id="p0"></canvas></figure>
+    <figure><figcaption>Arriba: el pasillo y las piezas</figcaption><canvas id="p1"></canvas></figure>
+  </div>
+</main>
+<script src="casa.js"></script>
+<script>const ESCENAS = [];</script>
+<script src="escenas/manana.js"></script>
+<script>
+const ES = ESCENAS[0], TB = ES.tablero, C = Casa.crear(TB), DPR = Math.min(2, devicePixelRatio || 1);
+const TINTA = '#3a2414', SUAVE = 'rgba(90,60,40,.55)';
+function lienzo(id, w, h){ const c = document.getElementById(id), g = c.getContext('2d'), ancho = c.clientWidth || 500, k = ancho / w;
+  c.width = ancho * DPR; c.height = h * k * DPR; c.style.height = h * k + 'px'; g.setTransform(DPR * k, 0, 0, DPR * k, 0, 0); return { g, k }; }
+
+// ---------------------------------------------------------------- el sitio (px del mapa)
+{ const M = 30, x0 = TB.x0, y0 = TB.y0, W = TB.cols * TB.c, H = TB.filas * TB.c;
+  // (lo que se ve: el tablero, y lo que asoma de él —el granero queda medio afuera—)
+  const bx0 = Math.min(x0, ...(TB.cosas || []).map(o => o.x)), by0 = Math.min(y0, ...(TB.cosas || []).map(o => o.y)) - 14;
+  const { g, k } = lienzo('sitio', x0 + W - bx0 + 2 * M, y0 + H - by0 + 2 * M + 10);
+  g.translate(M - bx0, M - by0);
+  g.fillStyle = '#eef0dc'; g.fillRect(x0, y0, W, H);
+  g.strokeStyle = 'rgba(120,150,90,.35)'; g.lineWidth = 1 / k;
+  for (let i = 0; i <= TB.cols; i++) { g.beginPath(); g.moveTo(x0 + i * TB.c, y0); g.lineTo(x0 + i * TB.c, y0 + H); g.stroke(); }
+  for (let j = 0; j <= TB.filas; j++) { g.beginPath(); g.moveTo(x0, y0 + j * TB.c); g.lineTo(x0 + W, y0 + j * TB.c); g.stroke(); }
+  g.font = `${11 / k}px Georgia`; g.fillStyle = 'rgba(90,110,60,.6)';
+  for (let i = 0; i < TB.cols; i++) for (let j = 0; j < TB.filas; j++) g.fillText(`c:${i},${j}`, x0 + i * TB.c + 4, y0 + j * TB.c + 13 / k);
+  // (los caminos)
+  g.strokeStyle = '#d9c39a'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 10;
+  for (const r of TB.caminos || []) { g.beginPath(); r.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+  // (lo que hay: el granero, el cerco del corral; la casa con su plano de abajo adentro)
+  for (const o of TB.cosas || []) {
+    if (o.que === 'cerco') { g.setLineDash([6, 4]); g.strokeStyle = '#8a6a4a'; g.lineWidth = 2; g.strokeRect(o.x, o.y, o.w, o.h); g.setLineDash([]); }
+    else if (o.que === 'casa') { const f = o.w / C.W; g.save(); g.translate(o.x, o.y); g.scale(f, f); planta(g, 0, 1 / f, true); g.restore(); }
+    else { g.fillStyle = '#c98f78'; g.strokeStyle = '#6e3a2e'; g.lineWidth = 1.5; g.fillRect(o.x, o.y, o.w, o.h); g.strokeRect(o.x, o.y, o.w, o.h); }
+    g.fillStyle = TINTA; g.font = `italic ${13 / k}px Georgia`; g.fillText(o.nombre, o.x + 4, o.y - 5); }
+  // (los lugares de la escena que son cuadrantes)
+  g.font = `${12 / k}px Georgia`;
+  for (const [id, l] of Object.entries(ES.lugares)) { if (!l.celda) continue; const [i, j] = Array.isArray(l.celda) ? l.celda : String(l.celda).split(',').map(Number), x = x0 + (i + .5) * TB.c, y = y0 + (j + .5) * TB.c;
+    g.fillStyle = '#5f8f5a'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); g.fillStyle = 'rgba(60,90,50,.85)';
+    const n = (l.nombre || id).replace(/\s*\(.*\)/, ''); g.fillText(n.length > 26 ? n.slice(0, 25) + '…' : n, x + 5, y + 4); }
+  // (la escala)
+  g.fillStyle = TINTA; g.font = `${11 / k}px Georgia`; g.fillText(`un cuadrante: ${TB.c} px del mapa = ${C.CEL.toFixed(0)} del mundo · la casa: ${C.casa?.w}×${C.casa?.h} px = el plano ${C.W}×${C.H} × ${(C.casa?.w / C.W).toFixed(3)}`, x0, y0 + H + 20 / k);
+}
+
+// ---------------------------------------------------------------- un piso (px del plano)
+function planta(g, piso, lw, chico){
+  const ps = C.piezas.filter(p => p.piso === piso);
+  // (el contorno de la casa, por si el piso no la llena: arriba, lo que queda es el entretecho)
+  g.fillStyle = piso ? '#ece3cf' : '#f3ead6'; g.fillRect(0, 0, C.W, C.H);
+  for (const p of ps) { g.fillStyle = piso ? '#f6eedc' : '#efe2c6'; g.fillRect(p.x, p.y, p.w, p.h); }
+  if (piso && !chico) { g.save(); g.beginPath(); g.rect(0, 0, C.W, C.H); g.clip(); g.strokeStyle = 'rgba(120,100,70,.25)'; g.lineWidth = lw; for (let t = -C.H; t < C.W; t += 12) { g.beginPath(); g.moveTo(t, C.H); g.lineTo(t + C.H, 0); g.stroke(); } g.restore();
+    for (const p of ps) { g.fillStyle = '#f6eedc'; g.fillRect(p.x, p.y, p.w, p.h); } }
+  // (la escalera: los escalones y la flecha de subida; arriba, el hueco con su baranda)
+  const e = C.escalera;
+  if (e && !piso) { g.strokeStyle = SUAVE; g.lineWidth = lw; g.strokeRect(e.x[0], e.y[0], e.x[1] - e.x[0], e.y[1] - e.y[0]);
+    for (let i = 1; i < e.pasos; i++) { const y = e.y[1] - (e.y[1] - e.y[0]) * i / e.pasos; g.beginPath(); g.moveTo(e.x[0], y); g.lineTo(e.x[1], y); g.stroke(); }
+    if (!chico) flecha(g, [(e.x[0] + e.x[1]) / 2, e.y[1] - 4], [(e.x[0] + e.x[1]) / 2, e.y[0] + 6], lw, 'sube'); }
+  if (e && piso) { g.fillStyle = 'rgba(90,70,50,.18)'; g.fillRect(e.x[0], e.y[0], e.x[1] - e.x[0], e.y[1] - e.y[0]);
+    g.strokeStyle = '#7a5a3e'; g.lineWidth = 1.6 * lw; g.beginPath(); g.moveTo(e.x[0], e.y[0]); g.lineTo(e.x[0], e.y[1]); g.lineTo(e.x[1], e.y[1]); g.lineTo(e.x[1], e.y[0]); g.stroke();
+    if (!chico) flecha(g, [(e.x[0] + e.x[1]) / 2, e.y[0] + 6], [(e.x[0] + e.x[1]) / 2, e.y[1] - 4], lw, 'baja'); }
+  // (los muebles)
+  if (!chico) for (const m of Casa.AMUEBLADO.filter(m => m.piso === piso && m.ab)) { const [a, b] = m.ab, rot = (m.giro || 0) % 180 !== 0;
+    const w = rot ? b : a, h = rot ? a : b; g.fillStyle = '#e3cfa6'; g.strokeStyle = '#9a7a58'; g.lineWidth = lw;
+    if (m.cosa === 'mantequera') { g.beginPath(); g.arc(m.en[0], m.en[1], a / 2, 0, 7); g.fill(); g.stroke(); }
+    else { g.fillRect(m.en[0] - w / 2, m.en[1] - h / 2, w, h); g.strokeRect(m.en[0] - w / 2, m.en[1] - h / 2, w, h);
+      if (m.cosa === 'cama') { const cab = m.en[0] + (m.cabeza || -1) * (w / 2 - 7) * ((m.giro || 0) === 180 ? -1 : 1); g.fillStyle = '#fff'; g.fillRect(cab - 5, m.en[1] - h / 2 + 4, 10, h - 8); g.strokeRect(cab - 5, m.en[1] - h / 2 + 4, 10, h - 8); } }
+    g.fillStyle = 'rgba(90,60,40,.75)'; g.font = `${9 * lw}px Georgia`; g.textAlign = 'center'; g.fillText(m.id, m.en[0], m.en[1] + 3 * lw); g.textAlign = 'left'; }
+  // (los muros: lo macizo, grueso; afuera, más)
+  g.lineCap = 'butt';
+  for (const M of C.muros[piso]) { g.strokeStyle = TINTA; g.lineWidth = (M.ext ? 5 : 3) * (chico ? .8 : 1);
+    for (const [t0, t1] of C.macizos(M)) { g.beginPath(); if (M.o === 'h') { g.moveTo(t0, M.k); g.lineTo(t1, M.k); } else { g.moveTo(M.k, t0); g.lineTo(M.k, t1); } g.stroke(); }
+    // (las ventanas: el hueco con el vidrio, dos rayas finas)
+    for (const h of M.huecos.filter(h => h.tipo === 'ventana')) { g.save(); g.strokeStyle = '#fffdf6'; g.lineWidth = 4; g.beginPath();
+      if (M.o === 'h') { g.moveTo(h.t0, M.k); g.lineTo(h.t1, M.k); } else { g.moveTo(M.k, h.t0); g.lineTo(M.k, h.t1); } g.stroke();
+      g.strokeStyle = '#5a8aa0'; g.lineWidth = lw; for (const d of [-1.3, 1.3]) { g.beginPath(); if (M.o === 'h') { g.moveTo(h.t0, M.k + d); g.lineTo(h.t1, M.k + d); } else { g.moveTo(M.k + d, h.t0); g.lineTo(M.k + d, h.t1); } g.stroke(); } g.restore(); }
+    // (las puertas: la hoja abierta y su barrido)
+    if (!chico) for (const h of M.huecos.filter(h => h.tipo !== 'ventana')) { const L = h.t1 - h.t0, gz = h.tipo === 'afuera' ? '#8a5a3a' : '#9a7a58';
+      const piv = M.o === 'h' ? [h.t0, M.k] : [M.k, h.t0], ang = M.o === 'h' ? (M.k === 0 ? Math.PI / 2 : -Math.PI / 2) : (M.k === 0 ? 0 : Math.PI);
+      const ab = M.o === 'h' ? 0 : Math.PI / 2;   // (la dirección del muro)
+      const lado = (M.o === 'h' && M.k >= C.H) || (M.o === 'v' && M.k >= C.W) ? -1 : 1;
+      g.strokeStyle = gz; g.lineWidth = 1.4 * lw; g.beginPath(); g.moveTo(...piv); g.lineTo(piv[0] + Math.cos(ab + lado * Math.PI / 2) * L, piv[1] + Math.sin(ab + lado * Math.PI / 2) * L); g.stroke();
+      g.lineWidth = .8 * lw; g.setLineDash([3, 3]); g.beginPath(); g.arc(piv[0], piv[1], L, Math.min(ab, ab + lado * Math.PI / 2), Math.max(ab, ab + lado * Math.PI / 2)); g.stroke(); g.setLineDash([]); void ang; }
+  }
+  // (los nombres)
+  if (!chico) { g.fillStyle = TINTA; g.font = `italic ${12 * lw}px Georgia`;
+    for (const p of ps) g.fillText(p.id === 'pieza' ? 'pieza de Ana' : p.id.replace('_', ' de ').replace('marilla', 'Marilla').replace('matthew', 'Matthew'), p.x + 7, p.y + 17 * lw);
+    const af = Object.values(C.plano.afuera || {})[0]; if (af && !piso) { g.font = `${10 * lw}px Georgia`; g.fillStyle = SUAVE; g.fillText('al patio', af.en[0] - 16, af.en[1] + 16 * lw); } }
+}
+function flecha(g, a, b, lw, txt){ g.save(); g.strokeStyle = '#7a5a3e'; g.fillStyle = '#7a5a3e'; g.lineWidth = 1.2 * lw; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+  const an = Math.atan2(b[1] - a[1], b[0] - a[0]); g.beginPath(); g.moveTo(...b); g.lineTo(b[0] - 7 * Math.cos(an - .4), b[1] - 7 * Math.sin(an - .4)); g.lineTo(b[0] - 7 * Math.cos(an + .4), b[1] - 7 * Math.sin(an + .4)); g.fill();
+  g.font = `${9 * lw}px Georgia`; g.fillText(txt, a[0] + 4, a[1] - 4); g.restore(); }
+for (const piso of [0, 1]) { const M = 26, { g } = lienzo('p' + piso, C.W + 2 * M, C.H + 2 * M + 24); g.translate(M, M); planta(g, piso, 1, false);
+  g.fillStyle = SUAVE; g.font = '10px Georgia'; g.fillText(`${C.W}×${C.H} px del plano · ${(C.W * C.K7).toFixed(0)}×${(C.H * C.K7).toFixed(0)} del mundo · el norte, arriba`, 0, C.H + 34); }
+</script>
+</body></html>

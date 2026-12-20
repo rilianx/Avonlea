@@ -231,10 +231,27 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   frazada de retazos que sube y baja con la respiración; de vez en cuando gira la cabeza; las z suben) y soñar despierta
   (sentada frente a la ventana, el mentón en la mano, mirando afuera; suspira y ladea la cabeza; una nube con lo que
   imagina).
+- `casa.js` · `plano.html` — **la casa en el mapa real**. El plano de Tejas Verdes (`docs/lenguaje/comun/mundo.ts`,
+  `planos`) es la casa del mapa a escala: sus piezas llenan el rectángulo de la casa en el mapa del juego (224×130 px →
+  el plano 410×240). De ahí una sola escala: el plano × 1.4 = el mundo (la cocina, 350×224; una persona mide unos 60); el mapa × 2.56 = el mundo (un cuadrante, 307). El tablero sabe sus metros (`mundo.ts`: `metro` 14.7 px del mapa por metro, `paso` 78 m por minuto): el motor cruza los cuadrantes y las piezas a paso de verdad —no al del mapa de Avonlea, que está apretado— y la escena camina a ese mismo paso (`VJ`, unas 49 unidades por segundo).
+  El granero, el cerco del corral, los caminos y la puerta de la casa quedan donde están en el mapa (`exportar.js` los
+  deja en `tablero.cosas` y `tablero.caminos`; `escena.js` los pasa a la escena). Del plano se arma todo solo: los muros
+  (los bordes de las piezas, unidos; los de afuera, más gruesos), las puertas (las de entre piezas y la del patio), las
+  ventanas (en lo que da afuera, una o dos por pieza, lejos de las puertas), la escalera (recta, de la puerta de la
+  cocina a la del pasillo; quien va por ella sube de escalón en escalón: `zEscalera`) y el techo a dos aguas. La
+  escalera está en un vestíbulo entre la cocina y la sala; la despensa, al lado. `plano.html` dibuja el sitio y los dos
+  pisos en planta (con los muebles de `Casa.AMUEBLADO`, que es también lo que usa la escena).
+  En la escena, los dos pisos van uno encima del otro (arriba, a `ALTO` = 80): se ve el piso de quien sigue la cámara,
+  como casa de muñecas (sin techo, los muros cortados a 20); arriba, el de abajo queda bajo el entablado y la escalera
+  es un hueco con baranda. Desde afuera la casa está cerrada (muros hasta el techo, ventanas, puerta, chimenea) y quien
+  está adentro no se ve; si la persona que sigue la cámara queda detrás, la casa se ve a través. Todo va en trozos a
+  la lista del pintor (muros, escalones, celdas del techo), así nadie queda delante o detrás de la casa entera. Cada
+  piso tiene lo suyo para el verificador (la cama de arriba no choca con quien está en la cocina), y afuera se camina
+  rodeando la casa y el granero. Las vacas, dentro del cerco del mapa.
 - `escena.html` — **el traductor**: una escena que el motor lógico vivió, dibujada sola. `node tools/mundo/escena.js`
   vive unas horas del mundo (las vidas de Tejas Verdes, o una situación) y anota lo que se ve de cada uno: dónde está,
   por dónde va, qué hace, su cuadro (postura, mirada, mano, gesto) y lo que dice; queda en `escenas/`. La página lo
-  convierte en cuerpos: los cuadrantes y las piezas de la casa en el suelo (por las puertas y la escalera, de un salto),
+  convierte en cuerpos: los cuadrantes y la casa en el mapa (ver `casa.js`: por las puertas, y arriba por la escalera),
   los muebles fijos (la estufa, la mesa, la vaca, las camas…), cada cuadro en un gesto de `gestos.js` (echar al fuego →
   avivar, revolver, ordeñar, comer, recoger, entregar, recibir, dejar…) o, si no hay, en su postura con lo que tiene en
   la mano; quien hace algo junto a un mueble se pone donde su gesto lo necesita. Lo que dicen sale en globos. El tiempo

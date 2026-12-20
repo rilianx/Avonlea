@@ -54,9 +54,12 @@ export type Lugar = keyof typeof lugares
 // juego, a menos de 120 px: están juntos). Cada cuadrante es de una zona —un lugar—: la que tiene un cerco en el juego
 // (el corral), lo que cubre; los demás, la zona más cerca. El nombre de la zona es su cuadrante principal. Lo mide
 // tools/mundo/exportar.js sobre el mapa del juego. «origen»: la esquina de arriba a la izquierda, en px del mapa
-export type Tablero = { readonly origen: readonly [number, number]; readonly cols: number; readonly filas: number; readonly zonas: readonly Lugar[] }
+// «metro»: cuántos px del mapa mide un metro aquí (la casa del mapa, 224 px, mide unos 15 m); «paso»: los metros por
+// minuto a pie, a paso de verdad. Adentro del tablero —los cuadrantes y las piezas— se va a ese paso, no al del mapa de
+// Avonlea (que está apretado: el pueblo se cruza en minutos)
+export type Tablero = { readonly origen: readonly [number, number]; readonly cols: number; readonly filas: number; readonly zonas: readonly Lugar[]; readonly metro: number; readonly paso: number }
 export const tableros = {
-  tejas_verdes: { origen: [1220, 4900], cols: 8, filas: 4, zonas: ['granero', 'gallinero', 'corral', 'arbustos', 'tejas_verdes', 'huerta'] },
+  tejas_verdes: { origen: [1220, 4900], cols: 8, filas: 4, metro: 14.7, paso: 78, zonas: ['granero', 'gallinero', 'corral', 'arbustos', 'tejas_verdes', 'huerta'] },
 } as const satisfies Record<string, Tablero>
 
 // LOS PLANOS: una casa por dentro, sus piezas (en px, como el mapa: una pieza es del tamaño de una conversación, o poco
@@ -74,14 +77,14 @@ export const planos = {
   tejas_verdes: {
     pisos: ['abajo', 'arriba'],
     piezas: {
-      despensa: { piso: 0, en: [0, 0, 110, 80] }, escalera: { piso: 0, en: [110, 0, 90, 80] },
+      despensa: { piso: 0, en: [0, 0, 140, 80] }, escalera: { piso: 0, en: [140, 0, 110, 80] },   // (la escalera: el vestíbulo, entre la cocina y la sala)
       cocina: { piso: 0, en: [0, 80, 250, 160] }, sala: { piso: 0, en: [250, 0, 160, 240] },
       pieza_marilla: { piso: 1, en: [0, 0, 140, 110] }, pieza_matthew: { piso: 1, en: [0, 110, 140, 130] },
       pasillo: { piso: 1, en: [140, 0, 90, 240] }, pieza: { piso: 1, en: [230, 0, 160, 150] },
     },
-    puertas: [['cocina', 'despensa', [55, 80]], ['cocina', 'escalera', [155, 80]], ['cocina', 'sala', [250, 160]], ['escalera', 'pasillo', [185, 20]],
+    puertas: [['cocina', 'despensa', [55, 80]], ['cocina', 'escalera', [185, 80]], ['cocina', 'sala', [250, 160]], ['escalera', 'sala', [250, 40]], ['escalera', 'pasillo', [185, 20]],
       ['pasillo', 'pieza_marilla', [140, 55]], ['pasillo', 'pieza_matthew', [140, 175]], ['pasillo', 'pieza', [230, 75]]],
-    afuera: { cocina: { a: 'tejas_verdes', en: [125, 240] } },
+    afuera: { cocina: { a: 'tejas_verdes', en: [205, 240] } },   // (la puerta del mapa: el plano es la casa del mapa, a escala)
   },
 } as const satisfies Record<string, Plano>
 

@@ -48,7 +48,7 @@ for (let m = t0; m <= t0 + HORAS * 60 + 1e-9; m = Math.round((m + PASO) * 600) /
 const usados = new Set(); for (const p of pasos) { if (p.lugar) usados.add(p.lugar); for (const l of p.va?.pasos || []) usados.add(l); if (p.va?.a) usados.add(p.va.a); }
 const lugares = Object.fromEntries([...usados].map(l => [l, { nombre: W.nombre(l), celda: cosaDe(l).celda || null, pieza: G.tablero.plano.piezas[l] ? l : null }]));
 const salida = { titulo: arg('titulo', SIT ? SIT.titulo : `Tejas Verdes, día ${DIA}, desde las ${HORA}`), dia: DIA, hora: HORA, segundos: HORAS * 3600,
-  quienes: Object.fromEntries(QUIENES.map(q => [q, D.personas[q] || q])), lugares, tablero: { c: G.tablero.c, cols: G.tablero.cols, filas: G.tablero.filas, plano: G.tablero.plano }, pasos };
+  quienes: Object.fromEntries(QUIENES.map(q => [q, D.personas[q] || q])), lugares, tablero: { c: G.tablero.c, cols: G.tablero.cols, filas: G.tablero.filas, metro: G.tablero.metro, paso: G.tablero.paso, x0: G.tablero.x0, y0: G.tablero.y0, plano: G.tablero.plano, cosas: G.tablero.cosas, caminos: G.tablero.caminos }, pasos };
 const ARCH = path.resolve(RAIZ, arg('salida', 'tools/cuerpo/escenas/escena.js'));
 fs.mkdirSync(path.dirname(ARCH), { recursive: true });
 fs.writeFileSync(ARCH, '// generado por node tools/mundo/escena.js (no se edita)\nESCENAS.push(' + JSON.stringify(salida) + ');\n');

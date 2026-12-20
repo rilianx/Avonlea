@@ -1,9 +1,10 @@
 # a pie por el mapa real: de Tejas Verdes a la escuela (cruzando el tablero de la casa), y a la playa de White Sands (el camino de la costa)
 nueva 3 09:00
 ir escuela
+# (sale por la puerta y cruza el tablero de cuadrante en cuadrante, a paso de verdad: en un minuto ya va por el borde,
+# hacia la escuela; el tablero tiene sus metros —mundo.ts: metro, paso—, el resto del mapa de Avonlea va apretado)
 avanzar 1m
-espera mundo.ana.lugar=tejas_verdes
-# (sale por la puerta y cruza el tablero de cuadrante en cuadrante; a los 5 minutos va saliendo por el borde hacia la escuela)
+espera mundo.ana.lugar=huerta
 avanzar 4m
 espera mundo.ana.lugar=huerta
 avanzar 10m

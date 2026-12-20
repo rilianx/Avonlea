@@ -47,7 +47,7 @@ const MEDIR = `(() => {
   if (Object.keys(TBs).length > 1) throw new Error('por ahora, un tablero');
   let tablero = null;
   for (const [casa, Td] of Object.entries(TBs)) {
-    const TB = { x0: Td.origen[0], y0: Td.origen[1], cols: Td.cols, filas: Td.filas, c: LADO };
+    const TB = { x0: Td.origen[0], y0: Td.origen[1], cols: Td.cols, filas: Td.filas, c: LADO, metro: Td.metro, paso: Td.paso };
     const celdaDe = (x, y) => [Math.floor((x - TB.x0) / TB.c), Math.floor((y - TB.y0) / TB.c)], cid = ([i, j]) => 'c:' + i + ',' + j;
     const ZONAS = Td.zonas, ancla = {}, punto = z => P[alias[z] || z]?.[0]?.mapa;
     for (const z of ZONAS) { if (!punto(z)) throw new Error('el tablero: «' + z + '» no está en el mapa'); ancla[z] = celdaDe(...punto(z)); const otra = ZONAS.find(y => y !== z && ancla[y] && cid(ancla[y]) === cid(ancla[z])); if (otra) throw new Error('el tablero: ' + z + ' y ' + otra + ' caen en el mismo cuadrante'); }
