@@ -507,7 +507,9 @@ marilla: Hay que ver la de cosas que caben en esa cabeza. #piensa
 | `se_activa` | el momento (§9.2); varios con `\|` | obligatorio |
 | `si` | condiciones (§5), separadas por comas: todas | ninguna |
 | `repetir` | `una_vez`, `dia`, `siempre` | `una_vez` |
-| `en_marcha` | `si`: se dice mientras los encargos siguen (una charla en la calesa, que no la detiene) | la escena detiene a quienes participan |
+| `en_marcha` | `si`: se dice mientras todo sigue, también la rutina (una charla en la calesa, que no la detiene) | la rutina de quienes participan espera |
+| `sin_parar` | `si`: quienes hablan siguen con lo que hacen, también su rutina | la rutina de quienes participan espera |
+| `detiene` | `si`: los encargos de la historia de quienes participan esperan a que termine | hablar no impide hacer: los encargos siguen mientras se dice (Ana abre el armario mientras dice que no está en la segunda repisa) |
 | `interrumpe` | `si`: no espera a que termine la escena que se está diciendo; la corta (queda a medias, sin `tras`), salvo que sea de su misma historia: esa la deja terminar. Adentro, `interrumpio` dice si cortó algo | espera su turno |
 | `punto` | un punto para volver, antes de empezar | |
 | `con` | quienes participan sin hablar | los que hablan |

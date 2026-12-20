@@ -39,12 +39,20 @@ export const escenas = {
     ],
   }),
   td_cuarto: defEscena(escena.td_cuarto, {
-    resumen: "En el cuarto de estar, Diana se sienta; Ana va al armario a buscar el cordial.",
-    se_activa: [momento(te_con_diana.encargo.busca, 'va', 'cumplido')],
+    resumen: "Pasan al cuarto de estar: Diana se sienta; Ana va derecho al armario a buscar el cordial.",
+    se_activa: [momento(te_con_diana.encargo.busca, '', 'empieza')],
     si: y(),
-    hablan: ['narra', 'ana'],
+    hablan: ['narra'],
     cuerpo: [
       { q: 'narra', t: "Marilla le había dicho que en la segunda repisa del armario del cuarto de estar había media botella de cordial de frambuesa.", camara: camara('general', 'ana', 'desde_puerta') },
+    ],
+  }),
+  td_repisa: defEscena(escena.td_repisa, {
+    resumen: "Ana abre el armario y busca en la segunda repisa: no está.",
+    se_activa: [momento(te_con_diana.encargo.busca, 'busca', 'empieza')],
+    si: y(),
+    hablan: ['ana'],
+    cuerpo: [
       { q: 'ana', t: "En la segunda repisa no está…", camara: camara('entero', 'ana', 'espalda', 'desde_sofa') },
     ],
   }),

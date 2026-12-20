@@ -1,9 +1,10 @@
 // Las escenas de «Diana viene a tomar el té, con resultados trágicos» (capítulo 16), en Yarn Spinner (docs/LENGUAJE.md
 // §9), traducidas del guion (GUION.md). Las líneas siguen el libro, acortadas. La etiqueta #cam: de una línea es el plano
 // que empieza con ella (encuadre, a quién mira, lado, altura, desde dónde, movimiento) y sigue hasta el próximo.
-// «sin_parar: si»: quienes hablan siguen con lo que hacen (Diana toma mientras conversan). Los momentos son los de los
-// encargos de historia.ts: espera.espera (Ana, en la ventana), visita (Diana llegó a la puerta), abre (Ana llegó a abrirle), busca.va (Ana llegó al cuarto
-// de estar), busca.busca (sacó la botella), sirve, bebe (Diana toma tres vasos, un cuarto de hora), bebe.marea (al terminar, se marea), despide (Ana la acompaña al cerco) y
+// Hablar no detiene: los encargos siguen mientras se dice (Ana abre el armario mientras habla). «sin_parar: si»: también
+// su rutina. Los momentos son los de los
+// encargos de historia.ts: espera.espera (Ana, en la ventana), visita (Diana llegó a la puerta), abre (Ana llegó a abrirle), busca (Ana va al cuarto
+// de estar), busca.busca (abre el armario; al terminar, sacó la botella), sirve, bebe (Diana toma tres vasos, un cuarto de hora), bebe.marea (al terminar, se marea), despide (Ana la acompaña al cerco) y
 // llora.llora (Ana, de vuelta en la cocina, se pone a llorar).
 
 title: td_espera
@@ -35,10 +36,16 @@ ana: Pase, por favor. Tomaremos el té en el cuarto de estar. #cam:dos:ana:diana
 ===
 
 title: td_cuarto
-resumen: En el cuarto de estar, Diana se sienta; Ana va al armario a buscar el cordial.
-se_activa: busca.va cumplido
+resumen: Pasan al cuarto de estar: Diana se sienta; Ana va derecho al armario a buscar el cordial.
+se_activa: busca empieza
 ---
 narra: Marilla le había dicho que en la segunda repisa del armario del cuarto de estar había media botella de cordial de frambuesa. #cam:general:ana:desde_puerta
+===
+
+title: td_repisa
+resumen: Ana abre el armario y busca en la segunda repisa: no está.
+se_activa: busca.busca empieza
+---
 ana: En la segunda repisa no está… #cam:entero:ana:espalda:desde_sofa
 ===
 

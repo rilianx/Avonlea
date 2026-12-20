@@ -77,10 +77,13 @@ Diana se sienta en la silla de la visita; Ana va derecho al armario.
 | Diana | silla de la visita [240, 40] | sentada, espera con las manos en la falda |
 | Ana | frente al armario [268, 99] | abre, busca en la segunda repisa, no está; la encuentra en la de arriba |
 
-4. **Plano general del cuarto, desde la puerta.** NARRA: «Marilla le había dicho que en la segunda repisa del armario
-   del cuarto de estar había media botella de cordial de frambuesa.»
-5. **Ana en el armario.** Plano entero de Ana, de espalda, desde el sofá.
-   - ANA: «En la segunda repisa no está… ¡Aquí está! En la de arriba.»
+4. **Plano general del cuarto, desde la puerta**, mientras entran: Diana va a sentarse y Ana va derecho al armario.
+   NARRA: «Marilla le había dicho que en la segunda repisa del armario del cuarto de estar había media botella de
+   cordial de frambuesa.»
+5. **Ana en el armario.** Plano entero de Ana, de espalda, desde el sofá. Sin pausa: llega, abre y busca mientras
+   habla (hablar no detiene lo que hace).
+   - ANA (abre el armario y busca): «En la segunda repisa no está…»
+   - ANA (saca la botella de la repisa de arriba): «¡Aquí está! En la de arriba.»
 6. **Ana trae la botella y sirve**, de pie junto a la mesita, al sur. Plano detalle de las manos (la botella sobre
    el vaso), de perfil.
    - ANA: «Sírvete, Diana, por favor. Yo creo que ahora no voy a tomar: no tengo ganas, después de tantas manzanas.»

@@ -6,8 +6,8 @@
 // Todo lo que el motor recuerda son datos: los verbos en curso no son código suspendido sino una pila de marcos (qué
 // verbo, en qué paso, qué intento), así que una partida se guarda (guardar) y se vuelve a cargar (Motor.cargar) en
 // cualquier momento, aun a mitad de un viaje.
-// Cada línea de una escena dura un minuto. Mientras una escena se dice, los encargos de quienes participan se
-// detienen, salvo que la escena vaya «en marcha» (las charlas de la calesa) o «sin parar» (siguen con lo que hacen). El planificador de las búsquedas es de un
+// Cada línea de una escena dura lo que se tarda en decirla. Mientras una escena se dice, la rutina de quienes participan
+// se detiene (los encargos de la historia siguen: hablar no impide hacer, salvo una escena que «detiene»), salvo que la escena vaya «en marcha» (las charlas de la calesa) o «sin parar» (siguen con lo que hacen). El planificador de las búsquedas es de un
 // paso: entre los verbos de su «con» que logran el objetivo, el más barato; si falla, vuelve a planificar.
 (function (raiz) {
   function Motor(D, escenario = {}, Mundo = null, guardado = null) {
@@ -712,7 +712,7 @@
       else delete S['escena.interrumpio'];
       const [h, id] = mejor.escena.split('.'); set([h, 'dichas', id], dia());
       nota(`🎬 ${id}: ${mejor.resumen}`, 'escena');
-      escena = { id: mejor.escena, pila: [[...mejor.cuerpo]], acc: null, en_marcha: !!mejor.en_marcha, sin_parar: !!mejor.sin_parar, participan: [...mejor.hablan], ops: null };
+      escena = { id: mejor.escena, pila: [[...mejor.cuerpo]], acc: null, en_marcha: !!mejor.en_marcha, sin_parar: !!mejor.sin_parar, detiene: !!mejor.detiene, participan: [...mejor.hablan], ops: null };
       mundo.escena?.('empieza', escena.id);
       return true;
     }
@@ -861,7 +861,10 @@
     let tope = null;
     function avanzar(limite = escenario.paso || 5000){
       // (los encargos de quienes están en una escena que no va en marcha, esperan a que termine)
-      const detenida = T => (escena && !escena.en_marcha && !escena.sin_parar && escena.participan.includes(T.quien)) || charlas.some(C => C.quienes.includes(T.quien) && C.tarea !== T.id);   // (y los que escuchan una charla: se detienen —la lleva la tarea de quien la empezó—)
+      // (hablar no impide hacer: los encargos de una historia siguen mientras se dice la escena —Ana abre el armario mientras
+      // cuenta que no está en la segunda repisa—, salvo que la escena «detiene». La rutina de cada día sí espera: quien
+      // conversa no se va a hacer otra cosa)
+      const detenida = T => (escena && !escena.en_marcha && !escena.sin_parar && escena.participan.includes(T.quien) && (!T.encargo || escena.detiene)) || charlas.some(C => C.quienes.includes(T.quien) && C.tarea !== T.id);   // (y los que escuchan una charla: se detienen —la lleva la tarea de quien la empezó—)
       for (let vuelta = 0; vuelta < limite; vuelta++) {
         if (pregunta) return estadoUI();
         if (escena && !escena.ops) seguirEscena();   // (con opciones pendientes, la escena espera a que la jugadora elija)

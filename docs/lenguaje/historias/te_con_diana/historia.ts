@@ -36,7 +36,7 @@ export const te_con_diana = historia('te_con_diana', {
     llora: { quien: 'ana', tras: [escena.td_cerco], hace: volver_a_llorar('ana', 'cocina') },
   },
 
-  orden: [escena.td_llanto, escena.td_cerco, escena.td_salen, escena.td_mareo, escena.td_raton, escena.td_prueba, escena.td_sirve, escena.td_armario, escena.td_cuarto, escena.td_saludos, escena.td_llama, escena.td_espera],
+  orden: [escena.td_llanto, escena.td_cerco, escena.td_salen, escena.td_mareo, escena.td_raton, escena.td_prueba, escena.td_sirve, escena.td_armario, escena.td_repisa, escena.td_cuarto, escena.td_saludos, escena.td_llama, escena.td_espera],
 
   // (sin «termina»: la escena se acaba con Ana llorando a la mesa —la situación dura lo justo—)
   deja: [],

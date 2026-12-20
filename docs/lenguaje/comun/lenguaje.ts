@@ -390,6 +390,7 @@ export type DefEscena = {
   readonly repetir?: 'una_vez' | 'dia' | 'siempre'
   readonly en_marcha?: true   // (se dice mientras los encargos siguen: una charla en la calesa, que no la detiene)
   readonly sin_parar?: true   // (quienes hablan siguen con lo que hacen —tomar, servir, llorar— mientras la dicen; cada línea dura lo que se tarda en decirla)
+  readonly detiene?: true   // (hablar no detiene los encargos de la historia: buscar, servir, caminar siguen mientras se dice. Con esto, sí: esperan a que termine)
   readonly interrumpe?: true  // (no espera a que termine la escena que se está diciendo: la corta)
   readonly punto?: string
   readonly hablan: readonly (Persona | 'narra')[]
