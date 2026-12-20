@@ -103,6 +103,41 @@ function empuje(r, cosas, dz = 0, opc = {}){
     if (!mx) break; tot = [tot[0] + mx.d[0] * (mx.h + .1), tot[1] + mx.d[1] * (mx.h + .1)]; }
   const l = Math.hypot(...tot), max = opc.max ?? 8; return l > max ? tot.map(v => v * max / l) : tot;
 }
+// ---- las colisiones como restricciones: después de armar la pose, si alguna parte de arriba (la cabeza, el pecho, la
+// espalda, los brazos, las manos) se mete en algo sólido más de lo que cede, se busca el cambio más chico de la pose —el
+// tronco que se inclina o gira, la cabeza, cada brazo en sus tres ángulos— que la saca: se minimiza lo que se mete (al
+// cuadrado, pesa mucho) más lo que se aparta de la pose pedida (pesa poco), bajando de a un ángulo, con pasos de 16°,
+// 8°, 4° y 2°. Las piernas y el trasero no: los ponen el suelo, la silla o el carrito, y no hay qué cambiar arriba.
+// armar: pose → el cuerpo (Esqueleto.armar con su rumbo y su lugar). opc.prev: el ajuste del cuadro anterior —se parte
+// de él, un poco aflojado, para que no salte de un cuadro al otro y vuelva solo a la pose pedida cuando ya no choca—.
+// Devuelve { pose, d (el ajuste), antes y despues: { peor, quien, total } }
+const AJUSTA = [['inclinar'], ['girar'], ['cabeza', 0], ['cabeza', 1], ['brazos', 0, 0], ['brazos', 0, 1], ['brazos', 0, 2], ['brazos', 1, 0], ['brazos', 1, 1], ['brazos', 1, 2]];
+const PESO_AJ = { inclinar: 3, girar: 2, cabeza: 1, brazos: .5 }, ARRIBA = /^(cabeza|pecho|espalda|brazo|antebrazo|codo|mano)$/;
+function meterse(r, cosas, dz = 0){
+  let total = 0, peor = 0, quien = null;
+  for (const [p, rr, q] of partes(r, dz)) { if (!ARRIBA.test(q)) continue;
+    for (const ob of cosas) { const h = hondura(ob, p, rr) - ((BLANDO[ob.cosa] ?? BLANDO['*']) + HOLGURA + cede(q) + (EXTRA[q] || 0) + (EXTRA[q + '|' + ob.cosa] || 0));
+      if (h > 0) { total += h * h; if (h > peor) { peor = h; quien = q + ' en ' + (ob.id || ob.cosa); } } } }
+  return { total, peor: +peor.toFixed(2), quien };
+}
+function ajustar(armar, pose, cosas, opc = {}){
+  const dz = opc.dz || 0, r0 = armar(pose), cad = r0.cadera, cerca = cosas.filter(ob => FORMAS[ob.cosa] && Math.hypot(ob.en[0] - cad[0], ob.en[1] - cad[1]) < 90);
+  const antes = meterse(r0, cerca, dz), n = AJUSTA.length;
+  const tiene = AJUSTA.map(v => { let x = pose; for (const k of v) x = x?.[k]; return typeof x === 'number' || (v.length === 1 && x == null); });
+  const con = d => { if (d.every(x => !x)) return pose; const p = JSON.parse(JSON.stringify(pose));
+    AJUSTA.forEach((v, i) => { if (!d[i] || !tiene[i]) return; let o = p; for (const k of v.slice(0, -1)) o = o[k]; const k = v[v.length - 1]; o[k] = (o[k] || 0) + d[i]; }); return p; };
+  let d = (opc.prev && opc.prev.length === n ? opc.prev : Array(n).fill(0)).map(x => Math.abs(x) < .5 ? 0 : x * .85);
+  if (!cerca.length) return { pose, d: Array(n).fill(0), antes, despues: antes };
+  let evals = 0; const costo = d => { evals++; const m = meterse(armar(con(d)), cerca, dz); return { c: m.total * 100 + d.reduce((t, x, i) => t + PESO_AJ[AJUSTA[i][0]] * x * x, 0) / 100, m }; };
+  let cur = costo(d);
+  if (cur.m.peor > 0) for (const paso of [16, 8, 4, 2]) { let mejoro = true;
+    while (mejoro && evals < (opc.max || 160)) { mejoro = false;
+      for (let i = 0; i < n; i++) { if (!tiene[i]) continue;
+        for (const sg of [1, -1]) { const e = d.slice(); e[i] = Math.max(-70, Math.min(70, e[i] + sg * paso)); if (e[i] === d[i]) continue;
+          const c = costo(e); if (c.c < cur.c - 1e-6) { d = e; cur = c; mejoro = true; break; } } } }
+  }   // (aunque ya salga con el paso grande, se sigue con los chicos: así queda el cambio más chico que la saca)
+  return { pose: con(d), d, antes, despues: cur.m, evals };
+}
 // ---- el sombrero que choca: si el ala o la copa se meten en algo (la panza de la vaca al ordeñar, la mesa), se ladea
 // hacia el otro lado, como empujado. Se prueban giros alrededor de ejes horizontales —de a 8°, hasta 48°— y se queda
 // con el menor que lo saca (o, si ninguno, con el que menos se mete). Devuelve { eje, ang } (en el mundo; ang en
@@ -170,5 +205,5 @@ function panel(barra, reg, alIr, nombre = 'colisiones'){
   b.onclick = () => { const ab = pn.style.display === 'none'; pn.style.display = ab ? 'block' : 'none'; if (ab) armar(); contar(); };
   contar(); return { contar, armar };
 }
-return { FORMAS, BLANDO, CEDE, partes, hondura, revisar, empuje, delGesto, sombrero, rot, Registro, panel };
+return { FORMAS, BLANDO, CEDE, partes, hondura, revisar, empuje, meterse, ajustar, delGesto, sombrero, rot, Registro, panel };
 });

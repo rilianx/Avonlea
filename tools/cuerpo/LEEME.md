@@ -140,6 +140,23 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   - **El caballo en piezas** (como la vaca): cada pata, cuatro tramos del cuerpo (pintados una vez en su capa y
     recortados), la cabeza con el cuello, la cola y la sombra; quien pasa cerca queda tapado sólo por lo que de verdad
     está delante.
+- **las colisiones como restricciones** (`Colisiones.ajustar`, en jugar.html; ⛓ arriba lo apaga para comparar): después
+  de armar la pose, si alguna parte de arriba —cabeza, pecho, espalda, brazos, antebrazos, codos, manos— se mete en
+  algo sólido más de lo que cede (la misma cuenta del verificador), se busca el cambio más chico de la pose que la
+  saca: el tronco (inclinar, girar), la cabeza (de lado y arriba/abajo) y cada brazo en sus tres ángulos. Se minimiza lo
+  que se mete (al cuadrado, ×100) más lo que se aparta de la pose pedida (poco: el tronco pesa más que la cabeza, y
+  ésta más que los brazos), bajando de a un ángulo con pasos de 16°, 8°, 4° y 2° (a lo más ±70°, unas 160 pruebas: ~8
+  ms, y sólo cuando algo choca). Se parte del ajuste del cuadro anterior, aflojado (×0,85): no salta de un cuadro al
+  otro y, cuando ya no choca, vuelve sola a la pose pedida. Las piernas y el trasero no cuentan: los ponen el suelo,
+  la silla o el carrito. Vale para quien juega y para la otra; sin reglas por cosa ni por acción.
+- **el probador de acciones** (`node tools/cuerpo/probar_acciones.js [personas]`, con Playwright): para cada persona
+  (Ana, Matthew y la Sra. Lynde, si no se dice otra cosa) y cada cosa (la mesa, la vaca, el carrito, el caballo), la
+  pone pegada a la cosa, mirándola, y prueba lo que el juego ofrece ahí (comer, ordeñar, enganchar…) y las acciones
+  sueltas (reverencia, ¡hurra!, tocar, empujar, arreglar, saltar…). Corre el juego cuadro por cuadro sin esperar al
+  reloj, de a varias pruebas a la vez, hasta que la acción termina, y anota lo más hondo que se metió algo antes del
+  ajuste y después, y el ángulo más grande que movió: ✔ libre · 🔧 se corrige · ⚠ a la fuerza (lo saca, pero moviendo
+  más de 40°: ya es otra acción; mejor hacerla más lejos) · ✘ no se puede (aun ajustada, se mete) · 💥 error. Escribe
+  `trazas/acciones_probadas.json` y `.md`.
 - **el sombrero que choca** (`Colisiones.sombrero`, `pose.sombrero`): si el ala o la copa se meten en algo (la panza de
   la vaca al ordeñar, la mesa), el sombrero se ladea hacia el otro lado, como empujado: se prueban giros sobre la cabeza
   y se queda el menor que lo saca. Se acerca a ese giro de a poco, y vuelve cuando deja de chocar.

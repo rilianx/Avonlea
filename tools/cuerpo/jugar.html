@@ -92,6 +92,8 @@ bOtra.onclick = () => {
   if (otra.on) { otra.av = yo.av === A.diana ? A.ana : A.diana; const a = (E.camara.giro + 90) * Math.PI / 180; otra.x = yo.x + Math.sin(a) * LEJOS * 1.5; otra.y = yo.y + Math.cos(a) * LEJOS * 1.5; otra.rumbo = (E.camara.giro + 270) % 360; }
 };
 arriba.prepend(bOtra);
+let RESTR = true; const bRestr = document.createElement('button'); bRestr.textContent = '⛓'; bRestr.title = 'colisiones como restricciones (la pose se corrige para no meterse en las cosas)'; bRestr.classList.add('si');
+bRestr.onclick = () => { RESTR = !RESTR; bRestr.classList.toggle('si', RESTR); yo.ajuste = null; otra.ajuste = null; }; arriba.prepend(bRestr);
 const rumboA = (de, a) => (Math.atan2(a.x - de.x, a.y - de.y) * 180 / Math.PI + 360) % 360;
 // cómo se ven las dos: qué tan lejos, cuánto más alto tiene la otra el pecho, cuánto baja la cabeza para mirarla
 function conQuien(av, av2){
@@ -775,6 +777,13 @@ function dibujar(){
   const CO = Colisiones, solidos = COSAS.filter(m => CO.FORMAS[m.cosa] && !m.dyn.oculto).map(m => ({ ...m, ...m.dyn }));
   const deGesto = (r, pose) => r ? (pose?.objetos || []).filter(o => CO.FORMAS[o.cosa]).map(o => ({ ...CO.delGesto(r, o), id: o.cosa + ' (del gesto)' })) : [];
   if (yo.r) { yo.som = sombreroSuave(yo.som, CO.sombrero(yo.r, [...solidos, ...deGesto(yo.r, yo.dibujo.pose)])); if (yo.som) yo.dibujo.pose.sombrero = yo.som; }
+  // (las colisiones como restricciones: si la cabeza, el pecho o un brazo se meten en algo, la pose cambia lo menos posible
+  // para sacarlos —el tronco, la cabeza, los brazos—; ⛓ arriba lo apaga, para comparar)
+  const restringir = (P, pose, mundo, dz, sol) => { if (!RESTR || !pose) return pose;
+    const op = { dir: 4, rumbo: P.rumbo, x: mundo[0], y: mundo[1] }, A0 = CO.ajustar(p => E.armar(P.av, p, op), pose, sol, { dz, prev: P.ajuste });
+    P.ajuste = A0.d; P.restr = A0; return A0.pose; };
+  yo.dibujo.pose = restringir(yo, yo.dibujo.pose, yo.dibujo.mundo, yo.lift || 0, [...solidos, ...deGesto(yo.r, yo.dibujo.pose)]);
+  if (otra.on && otra.pose) otra.pose = restringir(otra, otra.pose, otra.carro ? otra.mundo : [otra.x, otra.y], otra.carro ? otra.lift : 0, solidos);
   if (otra.on && otra.r && otra.pose) { otra.som = sombreroSuave(otra.som, CO.sombrero(otra.r, solidos)); if (otra.som) otra.pose.sombrero = otra.som; }
   const alza = z => z ? (E.pantalla([0, 0, z])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;   // (arriba del carrito: más alto)
   otra.r = otra.on ? D.dibujar(g, otra.av, otra.pose || E.POSTURAS.de_pie, { x: sx, y: sy + alza(otra.carro ? otra.lift : 0), dz: otra.carro ? otra.lift : 0, s, rumbo: otra.rumbo, mundo: otra.carro ? otra.mundo : [otra.x, otra.y], t: reloj + 1.7, sinRopa, sombras: sombras && !(otra.carro && otra.lift), partes: cosas }) : null;
