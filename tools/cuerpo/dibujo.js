@@ -7,7 +7,7 @@
 const { sum, res, por, punto, largo, ap } = E.v, TAU = Math.PI * 2, RAD = Math.PI / 180;
 const INK = 'rgba(70,42,26,.78)';
 const rng = seed => { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-let K = 1, boil = 0;   // (el grosor del lápiz, según la escala; y el temblor, que cambia unas veces por segundo)
+let K = 1, KL = 1, boil = 0;   // (el grosor del lápiz, según la escala; y el temblor, que cambia unas veces por segundo)
 // el trazo redondeado: curvas que pasan por el medio de cada lado (así los contornos de puntos salen redondos)
 function traza(c, q, dx = 0, dy = 0, cerrado = true){
   const n = q.length; if (!n) return;
@@ -19,13 +19,15 @@ function traza(c, q, dx = 0, dy = 0, cerrado = true){
 }
 function sketch(c, pts, closed, seed, col = INK, w = 1){
   for (let pass = 0; pass < 2; pass++) {
-    const r = rng(seed * 31 + pass * 977 + boil * 7919), amp = (.45 + pass * .2) * K;
+    const r = rng(seed * 31 + pass * 977 + boil * 7919), amp = (.45 + pass * .2) * KL;
     c.beginPath();
     traza(c, pts.map(([x, y]) => [x + (r() - .5) * amp * 2, y + (r() - .5) * amp * 2]), 0, 0, closed);
     if (closed) c.closePath();
-    c.strokeStyle = col; c.lineWidth = w * K * (pass ? .6 : 1); c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+    c.strokeStyle = col; c.lineWidth = w * KL * (pass ? .6 : 1); c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
   }
 }
+// (el grosor del lápiz: crece con la escala, pero de cerca mucho menos —en un primer plano, una línea fina, no un trapo—)
+const trazo = k => k <= 1.4 ? k : 1.4 + (k - 1.4) * .3;
 const semilla = (...v) => v.reduce((h, x) => Math.imul(h ^ Math.round(x * 4), 0x9E3779B1) >>> 0, 7);
 let SOMBREAR = true, LP = [-.78, -.62];   // (hacia dónde queda la luz en la pantalla)
 // el lado que no da a la luz (la luz viene de arriba a la izquierda), con una mano de acuarela más oscura: lo que queda
@@ -105,7 +107,7 @@ const unit = a => por(a, 1 / (largo(a) || 1));
 // dibujar a alguien: c, el avatar, la pose; o: { x, y (dónde queda en la pantalla el origen del mundo), s (escala),
 // dir o rumbo, mundo: [x, y] (dónde está en el mundo), t (segundos: el temblor del lápiz), sombra }
 function dibujar(c, av, pose, o = {}){
-  const s = o.s || 2; K = s / 2; boil = Math.floor((o.t || 0) * 6);
+  const s = o.s || 2; K = s / 2; KL = trazo(K); boil = Math.floor((o.t || 0) * 6);
   const r = E.armar(av, pose, { dir: o.dir ?? 4, rumbo: o.rumbo, x: o.mundo?.[0] || 0, y: o.mundo?.[1] || 0 });
   const L = o.sinRopa ? MANIQUI : av.look, m = r.m, V = E.VISTA;
   r.apunta = pose.apunta ? sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, pose.apunta)) : null;   // (hacia dónde apunta lo que tiene en la mano: la cuchara, adentro de la olla)
@@ -1069,7 +1071,7 @@ function papel(c, w, h){
 // (con «partes»: no la dibuja, deja sus piezas —o ella entera, con profundidad d— en la lista, para ordenarlas con las
 // de las personas)
 function mueble(c, ob, o = {}, partes, d){
-  const s = o.s || 2; K = s / 2; boil = Math.floor((o.t || 0) * 6);
+  const s = o.s || 2; K = s / 2; KL = trazo(K); boil = Math.floor((o.t || 0) * 6);
   const P = p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; };
   const g = (ob.giro || 0) * RAD, ex = [Math.cos(g), Math.sin(g), 0], ey = [-Math.sin(g), Math.cos(g), 0], w = ob.en;
   const L = (a, b, z) => sum(w, sum(sum(por(ex, a), por(ey, b)), [0, 0, z]));

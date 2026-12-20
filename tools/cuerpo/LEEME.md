@@ -7,7 +7,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   caminar y correr (los pies se apoyan quietos y las piernas salen de ahí), transiciones con el ancla fija
   (sentarse, levantarse, agacharse, acostarse…), mirar (cabeza, luego tronco) y alcanzar con la mano.
 - `avatares.js` — Ana, Diana, Marilla, la Sra. Lynde, Matthew, Gilbert: medidas, pelo, ropa, colores.
-- `dibujo.js` — el dibujo a mano (lápiz doble que tiembla, acuarela), como el de antes.
+- `dibujo.js` — el dibujo a mano (lápiz doble que tiembla, acuarela), como el de antes. El grosor del lápiz crece con el
+  zoom sólo hasta ×1,4; de ahí en más, apenas (`trazo`): de cerca los trazos no se ven gruesos.
 - `cc0.js` → `movimientos.js` — movimientos libres (CC0) pasados al esqueleto: la Universal Animation Library
   (Standard) de Quaternius (caminar, trotar, correr, agachada, tomar de la mesa, tocar algo, arreglar de rodillas,
   empujar, conversar, sentarse, rodar, nadar, llevar las riendas…; se baja sola de itch.io la primera vez) y el robot
@@ -134,7 +135,9 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
     ceden la cosa y esa parte, la persona se corre en el suelo hacia afuera (la dirección: por dónde sale antes de esa
     forma). Sirve para todo lo que tenga forma, sin reglas por cosa ni por acción; lo que se mete de arriba (la mano
     apoyada en la mesa) no empuja de lado. En el juego, al andar o en una acción; en la escena, a quien camina
-    (también contra lo que va a usar: todavía camina). Con esto, el recorrido de la escena: 24 choques, suma 26,9.
+    (también contra lo que va a usar mientras todavía camina; ya llegando —a menos de 8—, ese mueble no la empuja: si no,
+    se queda andando en el lugar frente al armario). Los ajustes chicos —menos de 2,5— se hacen deslizando, sin pasos
+    ni giro. Con esto, el recorrido de la escena: 24 choques, suma 26,9.
   - **Más formas sólidas**: la vaca entera (el cuello, la cabeza y las patas, no sólo el cuerpo), el caballo (barril,
     pecho, anca, cuello, cabeza, patas) y el carrito (la caja, el banco, las ruedas).
   - **El caballo en piezas** (como la vaca): cada pata, cuatro tramos del cuerpo (pintados una vez en su capa y
@@ -248,7 +251,10 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   piezas, no. Dos maneras (🎥): «fija» —el ojo en la esquina de la pieza que mejor le ve la cara a quien se filma, quieto
   mientras siga ahí— o «sigue» —de frente y un poco de lado, sin salir de la pieza—. Con ✋ libre, la vista de siempre
   (desde lejos: los muros del fondo). Desde afuera la casa está cerrada (muros, ventanas, puerta, chimenea) y quien está
-  adentro no se ve; si quien sigue la cámara queda detrás, la casa se ve a través. Cada piso tiene lo suyo para el
+  adentro no se ve; la casa nunca se vuelve transparente: si taparía a quien se sigue, la cámara gira lo menos posible
+  (y si hace falta sube un poco) hasta un ángulo libre (`giroLibre`). La puerta de afuera sale hacia el lado del muro
+  donde está (la de adelante, al norte; la de la cocina, al sur), y afuera el camino rodea la planta real de la casa
+  (`CASA.alas`): nadie la atraviesa ni se queda parado dentro de ella. Cada piso tiene lo suyo para el
   verificador (la cama de arriba no choca con quien está en la cocina), y afuera se camina
   rodeando la casa y el granero. Las vacas, dentro del cerco del mapa.
 - `escena.html` — **el traductor**: una escena que el motor lógico vivió, dibujada sola. `node tools/mundo/escena.js`

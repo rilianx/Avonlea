@@ -55,7 +55,7 @@ se_activa: sirve empieza
 sin_parar: si
 ---
 narra: (Ana pone la botella en la mesita y le sirve a Diana un vaso lleno.) #cam:detalle:ana:perfil
-ana: Sírvete, Diana, por favor. Yo creo que ahora no voy a tomar: no tengo ganas, después de tantas manzanas. #cam:medio:ana:tres_cuartos
+ana: Sírvete, Diana, por favor. Yo creo que ahora no voy a tomar: no tengo ganas, después de tantas manzanas. #cam:medio:ana:perfil
 ===
 
 title: td_prueba

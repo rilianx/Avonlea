@@ -251,9 +251,11 @@ const GESTOS = {
   // (servir: de pie, el vaso en la izquierda, delante; la botella en la derecha, que se inclina sobre el vaso —pose.botella,
   // en grados— y el vaso se llena —pose.vaso, de 0 a 1—)
   servir: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'servir (el cordial, el té)', pose(av, t){
-    let p = base('de_pie'); p.cabeza = [0, 24]; p.inclinar = 5; let r = E.armar(av, p);
-    const vaso = delPecho(r, -2, 12, -9.5); p = mano(av, p, 0, vaso); r = E.armar(av, p);
-    const inc = ida_y_vuelta(t, .12, .32, .72, .9), quieta = delPecho(r, 4, 7, -8), echa = sum(r.mano[0], ap(r.R0, [.6, -6.9, 6.8]));
+    // (inclinada sobre la mesa: el vaso, bajo, casi apoyado en la tabla; la botella llega desde el costado y se inclina
+    // sobre él —las manos por debajo del pecho: nada le cruza la cara—)
+    let p = base('de_pie'); p.cabeza = [0, 16]; p.inclinar = 11; let r = E.armar(av, p);
+    const vaso = delSuelo(r, -2, 13, MESA + 3.5); p = mano(av, p, 0, vaso); r = E.armar(av, p);
+    const inc = ida_y_vuelta(t, .12, .32, .72, .9), quieta = delSuelo(r, 6, 9, MESA + 6), echa = sum(r.mano[0], ap(r.R0, [3.2, -1.2, 7.2]));
     p = mano(av, p, 1, sum(quieta, por(sum(echa, por(quieta, -1)), Math.min(1, inc * 1.4))));
     p.botella = 112 * inc; p.vaso = .05 + .8 * tramo(t, .3, .72);
     p.mano = ['vaso', 'botella']; p.manos = ['agarra', 'agarra']; p.cara = t > .75 ? 'feliz' : 'neutra'; return p; } },

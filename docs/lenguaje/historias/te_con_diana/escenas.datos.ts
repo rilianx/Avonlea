@@ -65,7 +65,7 @@ export const escenas = {
     hablan: ['narra', 'ana'],
     cuerpo: [
       { q: 'narra', t: "(Ana pone la botella en la mesita y le sirve a Diana un vaso lleno.)", camara: camara('detalle', 'ana', 'perfil') },
-      { q: 'ana', t: "Sírvete, Diana, por favor. Yo creo que ahora no voy a tomar: no tengo ganas, después de tantas manzanas.", camara: camara('medio', 'ana', 'tres_cuartos') },
+      { q: 'ana', t: "Sírvete, Diana, por favor. Yo creo que ahora no voy a tomar: no tengo ganas, después de tantas manzanas.", camara: camara('medio', 'ana', 'perfil') },
     ],
   }),
   td_prueba: defEscena(escena.td_prueba, {

@@ -84,7 +84,7 @@ Diana se sienta en la silla de la visita; Ana va derecho al armario.
 6. **Ana trae la botella y sirve**, de pie junto a la mesita, al sur. Plano detalle de las manos (la botella sobre
    el vaso), de perfil.
    - ANA: «Sírvete, Diana, por favor. Yo creo que ahora no voy a tomar: no tengo ganas, después de tantas manzanas.»
-     (*plano medio de Ana, tres cuartos*)
+     (*plano medio de Ana, de perfil: la botella y el vaso se leen claros, sin taparle la cara*)
 
 ## 3. El cuarto de estar — los tres vasos
 
