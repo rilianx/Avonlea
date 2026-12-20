@@ -22,15 +22,59 @@ const PUERTA = 24, VENTANA = 22, ESC_ANCHO = 30, ESC_PASOS = 10;   // (en px del
 /* Lo de adentro (en px del plano, como las piezas): lo que usa la escena —escena.html lo pasa al mundo con enPlano— y lo
    que dibuja el plano. a×b: lo que ocupa en el suelo, en px del plano (para el plano); lo demás es de la escena. */
 const AMUEBLADO = [
-  { lugar: 'cocina', id: 'estufa', cosa: 'estufa', piso: 0, en: [30, 165], giro: 180, alto: 21, ab: [26, 20] },
-  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [140, 172], giro: 0, alto: 25, ab: [70, 36] },
-  { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', piso: 0, alto: 24, en: [225, 92], giro: 0, frente: 0, ab: [34, 16] },
-  { lugar: 'cocina', id: 'alacena', cosa: 'caja', piso: 0, a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: [108, 88], frente: 0, ab: [37, 11] },
-  { lugar: 'cocina', id: 'mantequera', cosa: 'mantequera', piso: 0, alto: 17, palo: 6, en: [62, 222], giro: -90, frente: 90, lejos: 13, ab: [13, 13] },
-  { lugar: 'pieza', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [368, 40], giro: 180, frente: 0, ab: [74, 40] },
+  // (la cocina, el corazón de la casa: la estufa de hierro con su tubo, al lado de la puerta del patio; la mesa al medio, con
+  // sus sillas —Ana al sur, Marilla y Matthew al norte—; el fregadero con la bomba; la alacena con repisas encima; el sofá
+  // bajo la ventana del oeste, la del geranio; la alfombra trenzada a la entrada)
+  { lugar: 'cocina', id: 'estufa', cosa: 'estufa', piso: 0, en: [160, 229], giro: -90, alto: 22, tubo: 80, respaldo: true, frente: 180, lejos: 13 },
+  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [115, 160], giro: 0, alto: 25 },
+  { lugar: 'cocina', id: 'silla_ana', cosa: 'silla', piso: 0, en: [115, 176], giro: 90 },
+  { lugar: 'cocina', id: 'silla_marilla', cosa: 'silla', piso: 0, en: [123, 144], giro: -90 },
+  { lugar: 'cocina', id: 'silla_matthew', cosa: 'silla', piso: 0, en: [107, 144], giro: -90 },
+  { lugar: 'cocina', id: 'silla', cosa: 'silla', piso: 0, en: [91, 160], giro: 0 },
+  { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', piso: 0, alto: 24, en: [225, 92], giro: 0, frente: 0, bomba: true },
+  { lugar: 'cocina', id: 'alacena', cosa: 'caja', piso: 0, a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: [108, 88], frente: 0 },
+  { lugar: 'cocina', id: 'repisas', cosa: 'estante', piso: 0, a: 34, z0: 50, en: [108, 82], giro: 0 },
+  { lugar: 'cocina', id: 'mantequera', cosa: 'mantequera', piso: 0, alto: 17, palo: 6, en: [62, 222], giro: -90, frente: 90, lejos: 13 },
+  { lugar: 'cocina', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [8, 182], giro: 90 },
+  { lugar: 'cocina', id: 'ventana', cosa: 'ventana', piso: 0, en: [4, 182], giro: 90, frente: -90, lejos: 16, maceta: true },
+  { lugar: 'cocina', id: 'ventana_sur', cosa: 'ventana', piso: 0, en: [83, 236], giro: 180, frente: 180, lejos: 16 },
+  { lugar: 'cocina', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [205, 214], giro: 0, a: 34, b: 22 },
+  // (la despensa: repisas; la sala, la de las visitas: el sofá, una mesita, un sillón, la alfombra)
+  { lugar: 'despensa', id: 'repisas', cosa: 'estante', piso: 0, a: 44, z0: 30, repisas: 4, en: [40, 3], giro: 0 },
+  { lugar: 'despensa', id: 'repisas2', cosa: 'estante', piso: 0, a: 44, z0: 30, repisas: 4, en: [100, 3], giro: 0 },
+  { lugar: 'sala', id: 'sofa', cosa: 'sofa', piso: 0, largo: 50, en: [330, 8], giro: 0 },
+  { lugar: 'sala', id: 'mesita', cosa: 'mesa', piso: 0, alto: 22, ma: 9, mb: 9, en: [330, 42], giro: 0 },
+  { lugar: 'sala', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#9a5a4a', tapa: '#b06e5c', en: [285, 45], giro: 0 },
+  { lugar: 'sala', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [330, 120], giro: 90, a: 60, b: 40, colores: ['#6a3a4a', '#c9a46a', '#7a8a5a', '#a8644a', '#d8c08a'] },
+  // (arriba: la pieza de Ana —la buhardilla del este—: la cama con la colcha de cuadros, la silla, el lavatorio, el espejo, la cómoda, la ventana)
+  { lugar: 'pieza', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [368, 40], giro: 180, frente: 0, colcha: true },
   { lugar: 'pieza', id: 'ventana', cosa: 'ventana', piso: 1, en: [283, 4], giro: 0, frente: 0, lejos: 16 },
-  { lugar: 'pieza_marilla', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [40, 40], giro: 180, frente: 0, ab: [74, 40] },
-  { lugar: 'pieza_matthew', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [40, 175], giro: 180, frente: 0, ab: [74, 40] },
+  { lugar: 'pieza', id: 'silla', cosa: 'silla', piso: 1, en: [335, 14], giro: -90 },
+  { lugar: 'pieza', id: 'lavatorio', cosa: 'lavatorio', piso: 1, en: [380, 84], giro: 180 },
+  { lugar: 'pieza', id: 'espejo', cosa: 'espejo', piso: 1, en: [234, 115], giro: 90 },
+  { lugar: 'pieza', id: 'comoda', cosa: 'caja', piso: 1, a: 22, b: 10, alto: 34, color: '#7a6a5a', tapa: '#8e7e6c', en: [262, 142], giro: 0 },
+  { lugar: 'pieza_marilla', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [40, 40], giro: 180, frente: 0, colcha: ['#6a4a5a', '#e9e0d0'] },
+  { lugar: 'pieza_marilla', id: 'silla', cosa: 'silla', piso: 1, en: [100, 18], giro: -90 },
+  { lugar: 'pieza_marilla', id: 'comoda', cosa: 'caja', piso: 1, a: 22, b: 10, alto: 30, color: '#7a5236', tapa: '#8e6544', en: [100, 103], giro: 0 },
+  { lugar: 'pieza_matthew', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [40, 175], giro: 180, frente: 0, colcha: ['#4a5a6a', '#e9e0d0'] },
+  { lugar: 'pieza_matthew', id: 'silla', cosa: 'silla', piso: 1, en: [100, 228], giro: 90 },
+  { lugar: 'pieza_matthew', id: 'comoda', cosa: 'caja', piso: 1, a: 22, b: 10, alto: 30, color: '#7a5236', tapa: '#8e6544', en: [100, 117], giro: 0 },
+];
+
+/* Las vistas fijas: cámaras puestas en una pieza, como los planos del anime —desde arriba de la cocina, la mesa de frente,
+   la puerta del patio, el pasillo hacia la escalera, la pieza de Ana desde la puerta—. En px del plano; z, sobre el
+   suelo de ese piso (el ojo de una persona, a unos 55). En jugar.html, 📷 las recorre; en el editor se mueven. */
+const VISTAS = [
+  { id: 'cocina_arriba', nombre: 'la cocina, desde arriba', piso: 0, pieza: 'cocina', ojo: [238, 92, 78], mira: [115, 165, 8] },
+  { id: 'mesa', nombre: 'la mesa, de frente', piso: 0, pieza: 'cocina', ojo: [115, 232, 52], mira: [115, 150, 26] },
+  { id: 'mesa_lado', nombre: 'la mesa, de lado, con la ventana', piso: 0, pieza: 'cocina', ojo: [238, 165, 48], mira: [40, 170, 32] },
+  { id: 'puerta_patio', nombre: 'la puerta del patio', piso: 0, pieza: 'cocina', ojo: [150, 120, 56], mira: [205, 240, 38] },
+  { id: 'desde_el_vestibulo', nombre: 'la cocina, desde la puerta del vestíbulo', piso: 0, pieza: 'cocina', ojo: [185, 84, 60], mira: [90, 190, 30] },
+  { id: 'fregadero', nombre: 'el fregadero', piso: 0, pieza: 'cocina', ojo: [175, 165, 56], mira: [228, 90, 30] },
+  { id: 'escalera', nombre: 'la escalera, de lado', piso: 0, pieza: 'escalera', ojo: [240, 58, 44], mira: [178, 40, 42] },
+  { id: 'pasillo', nombre: 'el pasillo, hacia la escalera', piso: 1, pieza: 'pasillo', ojo: [185, 234, 60], mira: [185, 40, 30] },
+  { id: 'pieza_ana', nombre: 'la pieza de Ana, desde la puerta', piso: 1, pieza: 'pieza', ojo: [238, 142, 62], mira: [360, 40, 22] },
+  { id: 'cama_ana', nombre: 'la cama de Ana', piso: 1, pieza: 'pieza', ojo: [300, 110, 50], mira: [372, 50, 18] },
 ];
 
 function crear(TB){
@@ -70,8 +114,13 @@ function crear(TB){
       M.huecos.push({ t0: t - PUERTA / 2, t1: t + PUERTA / 2, tipo }); puertas.push({ piso, en: q, o: M.o, tipo, de }); return true; };
     for (const [a, b, q] of PL.puertas) if (PL.piezas[a]?.piso === piso || PL.piezas[b]?.piso === piso) { if (!hueco(q, 'puerta', [a, b])) puertas.push({ piso, en: q, o: null, tipo: 'paso', de: [a, b] }); }
     for (const [pz, af] of Object.entries(PL.afuera || {})) if (PL.piezas[pz]?.piso === piso) hueco(af.en, 'afuera', [pz, af.celda]);
-    // (las ventanas: en lo que da afuera de la casa —el contorno del piso de abajo—, por pieza)
+    // (las ventanas: en lo que da afuera de la casa —el contorno del piso de abajo—, por pieza; primero, las de los muebles
+    // —las con cortinas—: el muro se abre donde están; después, solas, donde no estorban)
     const contorno = M => M.ext && ((M.o === 'h' && (M.k === 0 || M.k === H)) || (M.o === 'v' && (M.k === 0 || M.k === W)));
+    for (const m of AMUEBLADO.filter(m => m.cosa === 'ventana' && m.piso === piso)) {
+      const M = lista.find(M => contorno(M) && Math.abs((M.o === 'h' ? m.en[1] : m.en[0]) - M.k) < 8 && (M.o === 'h' ? m.en[0] : m.en[1]) > M.a + VENTANA / 2 && (M.o === 'h' ? m.en[0] : m.en[1]) < M.b - VENTANA / 2);
+      if (!M) continue; const t = M.o === 'h' ? m.en[0] : m.en[1];
+      M.huecos.push({ t0: t - VENTANA / 2, t1: t + VENTANA / 2, tipo: 'ventana' }); ventanas.push({ piso, en: punto(M, t), o: M.o, pieza: m.lugar, cortinas: true }); }
     for (const p of P.filter(p => p.piso === piso)) for (const [o, k, a, b] of [['h', p.y, p.x, p.x + p.w], ['h', p.y + p.h, p.x, p.x + p.w], ['v', p.x, p.y, p.y + p.h], ['v', p.x + p.w, p.y, p.y + p.h]]) {
       const M = lista.find(M => M.o === o && M.k === k && M.a <= a + .5 && M.b >= b - .5 && contorno(M)); if (!M) continue;
       const largo = b - a, n = largo >= 140 ? 2 : largo >= 50 ? 1 : 0;
@@ -106,8 +155,11 @@ function crear(TB){
    sacan, los muros se cortan a CORTE de alto —se ve por encima—; arriba, el piso de abajo queda debajo del entablado.
    Cada muro va en trozos cortos a la lista (cosas: {d, f}), así una persona queda entre dos trozos, no delante de todo. */
 const CORTE = 20, ZOCALO = 5, DINTEL = 70, GRUESO = 2.2, TROZO = 10;
-const COL = { muro: '#efe9dc', muroSombra: '#d9d0bd', borde: 'rgba(90,60,40,.55)', corte: '#b49a78', techo: '#5f8f5a', techoSombra: '#4c774a', ventana: '#b9d3dc', marco: '#7a5a3e', puerta: '#8a5a3a',
-  suelo: ['#dcc7a2', '#e6d6b8'], entablado: '#cdb48c', escalon: '#c4a57a', baranda: '#7a5a3e' };
+const COL = { muro: '#efe9dc', muroSombra: '#d9d0bd', borde: 'rgba(90,60,40,.55)', corte: '#b49a78', techo: '#5f8f5a', techoSombra: '#4c774a', ventana: '#b9d3dc', marco: '#5f7a42', puerta: '#d9dcc0',
+  suelo: ['#9a5a3c', '#94583c'], entablado: '#cdb48c', escalon: '#c4a57a', baranda: '#7a5a3e', postigo: '#6f8f4a',
+  // (adentro: abajo, papel mural lila con sus dibujitos y el friso de madera abajo; arriba, las paredes lisas, verde azulado)
+  papel: ['#bdb8d8', '#8fb0b2'], dibujito: ['rgba(110,80,130,.55)', null], friso: ['#a3aecb', '#7d9fa2'], cielo: ['#e9e4f0', '#c8dcda'] };
+const FRISO = 26;   // (la altura del friso, sobre el suelo)
 function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   const { x: sx, y: sy, s } = o, Pp = p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; };
   // (con perspectiva —el ojo adentro de la pieza—, lo que queda detrás del ojo se recorta: el polígono, en el mundo, contra
@@ -128,7 +180,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
     for (const p of C.piezas.filter(p => p.piso === piso && (!R || p === R))) {
       poly([[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].map(([a, b]) => W3(piso, a, b, z)), COL.suelo[piso], COL.borde, 1.5);
       // (las tablas del piso, apenas)
-      g.strokeStyle = 'rgba(120,90,60,.13)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(60,30,15,.28)'; g.lineWidth = 1;
       for (let x = p.x + 12; x < p.x + p.w; x += 12) { g.beginPath(); seg(W3(piso, x, p.y, z), W3(piso, x, p.y + p.h, z)); g.stroke(); }
       if (persp) continue;
       const cc = Pp(W3(piso, p.x + 6, p.y + 12, z)); g.fillStyle = 'rgba(90,60,40,.45)'; g.font = `${Math.max(9, s * 2.4)}px Georgia`; g.fillText(p.id.replace('_', ' '), cc[0], cc[1]); } };
@@ -169,12 +221,21 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
      su dintel—, ya, antes que lo de la lista: todo lo de la pieza queda delante de sus muros) */
   function adentro(){
     const c = [R.x + R.w / 2, R.y + R.h / 2], zt = z0 + C.ALTO;
-    poly([[R.x, R.y], [R.x + R.w, R.y], [R.x + R.w, R.y + R.h], [R.x, R.y + R.h]].map(([a, b]) => W3(piso, a, b, zt)), '#f4eddf', COL.borde, 1);
+    poly([[R.x, R.y], [R.x + R.w, R.y], [R.x + R.w, R.y + R.h], [R.x, R.y + R.h]].map(([a, b]) => W3(piso, a, b, zt)), COL.cielo[piso], COL.borde, 1);
     for (const M of C.muros[piso]) { if (!M.piezas.includes(R.id)) continue;
       const gr = (M.ext ? GRUESO * 1.6 : GRUESO) / K7 / 2, sg = M.o === 'h' ? Math.sign(c[1] - M.k) : Math.sign(c[0] - M.k), k = M.k + sg * gr;
       const A = t => M.o === 'h' ? [t, k] : [k, t], ta = Math.max(M.a, M.o === 'h' ? R.x : R.y), tb = Math.min(M.b, M.o === 'h' ? R.x + R.w : R.y + R.h);
       if (tb <= ta) continue;
-      const cara = (t0, t1, z1, z2, col) => poly([W3(piso, ...A(t0), z1), W3(piso, ...A(t1), z1), W3(piso, ...A(t1), z2), W3(piso, ...A(t0), z2)], col, COL.borde, .8);
+      const cara0 = (t0, t1, z1, z2, col) => poly([W3(piso, ...A(t0), z1), W3(piso, ...A(t1), z1), W3(piso, ...A(t1), z2), W3(piso, ...A(t0), z2)], col, COL.borde, .8);
+      // (un pedazo de pared: el friso abajo, el papel arriba —abajo, con sus dibujitos—; lo demás —vidrio, vano—, de su color)
+      const cara = (t0, t1, z1, z2, col) => { if (col !== COL.muro) return cara0(t0, t1, z1, z2, col);
+        const zf = z0 + FRISO; if (z1 < zf) cara0(t0, t1, z1, Math.min(z2, zf), COL.friso[piso]); if (z2 > zf) cara0(t0, t1, Math.max(z1, zf), z2, COL.papel[piso]);
+        if (z1 < zf && z2 > zf) { g.strokeStyle = 'rgba(90,60,40,.55)'; g.lineWidth = 1.6; g.beginPath(); seg(W3(piso, ...A(t0), zf), W3(piso, ...A(t1), zf)); g.stroke();   // (la moldura del friso)
+          g.strokeStyle = 'rgba(60,50,70,.18)'; g.lineWidth = 1; g.beginPath(); for (let t = Math.ceil(t0 / 9) * 9; t < t1; t += 9) seg(W3(piso, ...A(t), z1), W3(piso, ...A(t), zf - 1)); g.stroke(); }   // (las tablas del friso)
+        const dib = COL.dibujito[piso]; if (!dib) return; g.fillStyle = dib;
+        for (let t = Math.ceil(t0 / 8) * 8 + 4; t < t1 - 1; t += 8) for (let z = Math.max(z1, zf) + 6, f = 0; z < z2 - 3; z += 10, f++) { const tt = t + (f % 2) * 4; if (tt >= t1 - 1) continue;
+          const q = W3(piso, ...A(tt), z); if (E.prof(q) < CERCA + 2) continue; const c0 = Pp(q), r = Math.max(.8, s * .9 * (persp ? Math.min(3, 60 / E.prof(q)) : 1));
+          g.beginPath(); g.moveTo(c0[0], c0[1] - r * 1.6); g.lineTo(c0[0] + r, c0[1]); g.lineTo(c0[0], c0[1] + r * 1.6); g.lineTo(c0[0] - r, c0[1]); g.closePath(); g.fill(); } };
       let t = ta;
       for (const h of M.huecos.filter(h => h.t1 > ta && h.t0 < tb)) {
         if (h.t0 > t) cara(t, h.t0, z0, zt, COL.muro);
@@ -235,7 +296,9 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       const q = (u, zz) => W3(0, v.en[0] + d[0] * u + fuera[0] * sal, v.en[1] + d[1] * u + fuera[1] * sal, zz);
       poly([q(-h, z + 30), q(h, z + 30), q(h, z + 64), q(-h, z + 64)], COL.ventana, COL.marco, 1.4);
       g.strokeStyle = COL.marco; g.lineWidth = 1; g.beginPath(); g.moveTo(...Pp(q(0, z + 30))); g.lineTo(...Pp(q(0, z + 64))); g.moveTo(...Pp(q(-h, z + 47))); g.lineTo(...Pp(q(h, z + 47))); g.stroke();
-      poly([q(-h - 4, z + 28), q(h + 4, z + 28), q(h + 4, z + 30), q(-h - 4, z + 30)], '#fff', COL.marco, .8); }
+      poly([q(-h - 4, z + 28), q(h + 4, z + 28), q(h + 4, z + 30), q(-h - 4, z + 30)], '#fff', COL.marco, .8);
+      for (const sg of [-1, 1]) { const u0 = sg * (h + 1), u1 = sg * (h + 8); poly([q(u0, z + 30), q(u1, z + 30), q(u1, z + 64), q(u0, z + 64)], COL.postigo, COL.marco, .8);   // (los postigos verdes)
+        g.strokeStyle = 'rgba(40,60,30,.5)'; g.lineWidth = .8; g.beginPath(); for (let zz = z + 34; zz < z + 62; zz += 4) { g.moveTo(...Pp(q(u0 + sg, zz))); g.lineTo(...Pp(q(u1 - sg, zz))); } g.stroke(); } }
     for (const p of C.puertas) if (p.tipo === 'afuera' && en(p.en)) { const d = p.o === 'h' ? [1, 0] : [0, 1], h = PUERTA / 2 - 2;
       const q = (u, zz) => W3(0, p.en[0] + d[0] * u + fuera[0] * sal, p.en[1] + d[1] * u + fuera[1] * sal, zz);
       poly([q(-h, 0), q(h, 0), q(h, 70), q(-h, 70)], COL.puerta, COL.marco, 1.4);
@@ -295,6 +358,6 @@ function tapa(C, E, p){
   return E.hondura(p) < E.hondura([...C.enPlano(0, cx, cy), p[2]]) || (px >= 0 && px <= C.W && py >= 0 && py <= C.H);
 }
 // (otro amueblado —el del editor, editor.html—, en lugar del de arriba: la misma lista, con lo nuevo adentro)
-function usar(lista){ AMUEBLADO.splice(0, AMUEBLADO.length, ...lista.map(m => ({ ...m }))); }
-return { crear, dibujar3d, tapa, usar, AMUEBLADO, K7, ALTO, PUERTA, VENTANA, CORTE, COL };
+function usar(lista, vistas){ if (lista) AMUEBLADO.splice(0, AMUEBLADO.length, ...lista.map(m => ({ ...m }))); if (vistas) VISTAS.splice(0, VISTAS.length, ...vistas.map(v => ({ ...v }))); }
+return { crear, dibujar3d, tapa, usar, AMUEBLADO, VISTAS, K7, ALTO, PUERTA, VENTANA, CORTE, COL };
 });

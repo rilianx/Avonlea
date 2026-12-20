@@ -624,6 +624,10 @@ function recortar(c, M, P, a0, a1, b0, b1, z0, z1){
 }
 function suelta(c, ob, L, P, s, t, V){
   const ring = (a, b, z, rx, ry = rx, n = 14) => Array.from({ length: n }, (_, k) => L(a + Math.cos(k / n * TAU) * rx, b + Math.sin(k / n * TAU) * ry, z));
+  // (un rectángulo de medias A×B, centrado en a0, b0, a la altura z —con puntos junto a las esquinas: rectas—; un bloque: de z0 a z1)
+  const rq = (A, B, z, a0 = 0, b0 = 0) => { const e = [[-A, -B], [A, -B], [A, B], [-A, B]], out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(a0 + u[0] + (v[0] - u[0]) * f, b0 + u[1] + (v[1] - u[1]) * f, z)); }); return out; };
+  const bloque = (A, B, z0, z1, a0, b0, col, tapa) => { blob(c, recta(envoltura([...rq(A, B, z0, a0, b0), ...rq(A, B, z1, a0, b0)].map(P))), col); blob(c, rq(A, B, z1, a0, b0).map(P), tapa || col); };
+  const H = p => punto(p, V);   // (más grande: más cerca de la cámara)
   if (ob.cosa === 'balde') {
     const al = 6, top = ring(0, 0, al, 3.4), bot = ring(0, 0, 0, 2.8);
     blob(c, envoltura([...top, ...bot].map(P)), '#9db3bf'); blob(c, top.map(P), '#6f828c');
@@ -657,6 +661,8 @@ function suelta(c, ob, L, P, s, t, V){
       blob(c, pf.map(P), '#2a292e');
       const g = 1 + .5 * av; blob(c, [L(-5.05, -2.6, al * .3), L(-5.05, 2.6, al * .3), L(-5.05, 2.6, al * (.3 + .2 * g)), L(-5.05, -2.6, al * (.3 + .2 * g))].map(P), `rgba(240,${fl + 30 * av},50,.85)`, false);
     }
+    if (ob.respaldo) bloque(.8, 8, al, al + 9, 4.2, 0, '#35343a', '#4a4950');   // (atrás, el respaldo con el calientaplatos)
+    if (ob.tubo) blob(c, capsula(P(L(3.2, 4, al)), P(L(3.2, 4, ob.tubo)), 1.4 * s, 1.4 * s), '#2f2e33');   // (el tubo, hasta el cielo)
     const z0 = al, o0 = ring(0, 0, z0, 4.4), o1 = ring(0, 0, z0 + 5, 4.6);
     blob(c, envoltura([...o0, ...o1].map(P)), '#6d6f75'); blob(c, o1.map(P), '#4a4b50'); blob(c, ring(0, 0, z0 + 4, 3.9).map(P), '#c98a4c', false);
     for (const k of [-1.5, 1.2]) { const ph = t * 1.3 + k; linea(c, [0, 1, 2, 3].map(i => L(k * .8, Math.sin(ph * 3 + i) * .8, z0 + 7 + i * 2.2 + (ph % 1) * 2)).map(P), 'rgba(255,255,255,.55)', 1, k * 5); }
@@ -691,6 +697,9 @@ function suelta(c, ob, L, P, s, t, V){
     const al = ob.alto || 24, A = 12, B = 5.5, q = (z, a = A, b = B) => { const e = [[-a, -b], [a, -b], [a, b], [-a, b]], out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z)); }); return out; };
     blob(c, recta(envoltura([...q(0), ...q(al)].map(P))), '#8a8f96'); blob(c, q(al).map(P), '#c9ced4');
     blob(c, q(al + .05, 6, 3.6).map(e => P(sum(e, [-3, 0, 0]))), '#6f8796', false); blob(c, q(al + .1, 5, 2.8).map(e => P(sum(e, [-3, 0, 0]))), '#a9c4d2', false);   // (la batea, con agua)
+    if (ob.bomba) { const a = -A + 2, b = -1.5;   // (la bomba de agua: la columna, el pico sobre la batea y la manivela)
+      blob(c, capsula(P(L(a, b, al)), P(L(a, b, al + 15)), 1.4 * s, 1.2 * s), '#4e6e68'); blob(c, capsula(P(L(a, b, al + 11)), P(L(a + 4, b, al + 10)), .7 * s, .6 * s), '#4e6e68');
+      linea(c, [P(L(a, b, al + 15)), P(L(a - 5, b, al + 19.5))], '#2e3e3a', 1.4, 5); ell(c, ...P(L(a, b, al + 15.5)), 1.5 * s, 1 * s, '#5f807a', true); }
     for (let k = 0; k < 3; k++) { const cen = L(7 + k * 1.3, 0, al + 3.4); blob(c, Array.from({ length: 12 }, (_, i) => P(sum(cen, [0, Math.cos(i / 12 * TAU) * 3.2, Math.sin(i / 12 * TAU) * 3.2]))), '#f7f4ec'); }   // (los platos lavados, parados)
   } else if (ob.cosa === 'mantequera') {   // (la mantequera de palo: un barril angosto, con sus zunchos, la tapa y el palo)
     const al = ob.alto || 17, pa = ob.palo ?? 6, ri = (z, R) => Array.from({ length: 14 }, (_, k) => L(Math.cos(k / 14 * TAU) * R, Math.sin(k / 14 * TAU) * R, z));
@@ -712,7 +721,15 @@ function suelta(c, ob, L, P, s, t, V){
     const q = (z, k = 1) => { const out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L((u[0] + (v[0] - u[0]) * f) * k, (u[1] + (v[1] - u[1]) * f) * k, z)); }); return out; };
     for (const a of [-A + 1.2, A - 1.2]) for (const b of [-B + 1.2, B - 1.2]) blob(c, capsula(P(L(a, b, 0)), P(L(a, b, al - 4)), .9 * s, .9 * s), '#7a5232');
     blob(c, recta(envoltura([...q(al - 5), ...q(al - 3)].map(P))), '#9a6e44'); blob(c, recta(envoltura([...q(al - 3, .97), ...q(al, .97)].map(P))), '#efe6d6'); blob(c, q(al, .97).map(P), '#f7f3ea');
-    const cb = hc * B; blob(c, [L(-A, cb, 0), L(A, cb, 0), L(A, cb, al + 12), L(0, cb, al + 15), L(-A, cb, al + 12)].map(P), '#8a6038');   // (la cabecera)
+    if (ob.colcha) {   // (la colcha de cuadros: de los pies hasta cerca de la almohada; cae por los lados)
+      const [osc, cla] = Array.isArray(ob.colcha) ? ob.colcha : ['#2f2b2b', '#f1ece2'], z = al + .35, b0 = -hc * B, b1 = hc * (B - 11), na = 4, nb = 7;
+      for (const sg of [-1, 1]) blob(c, [L(sg * A, b0, z), L(sg * A, b1, z), L(sg * (A + .6), b1, z - 6), L(sg * (A + .6), b0, z - 6)].map(P), osc, true);
+      blob(c, [L(-A, b0, z), L(A, b0, z), L(A, b1, z), L(-A, b1, z)].map(P), cla, true);
+      for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) if ((i + j) % 2) { const a0 = -A + 2 * A * i / na, a1 = -A + 2 * A * (i + 1) / na, c0 = b0 + (b1 - b0) * j / nb, c1 = b0 + (b1 - b0) * (j + 1) / nb;
+        blob(c, [L(a0, c0, z + .05), L(a1, c0, z + .05), L(a1, c1, z + .05), L(a0, c1, z + .05)].map(P), osc, false); } }
+    const cb = hc * B;   // (la cabecera: dos pilares torneados y la tabla entre ellos)
+    blob(c, recta([L(-A + 1, cb, al - 3), L(A - 1, cb, al - 3), L(A - 1, cb, al + 13), L(-A + 1, cb, al + 13)].map(P)), '#7a4e30');
+    for (const a of [-A, A]) { blob(c, capsula(P(L(a, cb, 0)), P(L(a, cb, al + 17)), 1.1 * s, 1.1 * s), '#6a4228'); ell(c, ...P(L(a, cb, al + 17.5)), 1.4 * s, 1.4 * s, '#7a4e30', true); }
     blob(c, Array.from({ length: 16 }, (_, k) => { const g = k / 16 * TAU; return P(L(Math.cos(g) * 8, hc * (B - 6) + Math.sin(g) * 4, al + 1.4 + Math.max(0, Math.sin(g)) * 1.2)); }), '#fbf8f0');   // (la almohada)
   } else if (ob.cosa === 'frazada') {   // (la frazada de retazos: de «desde» a «hasta» en b, a la altura z, cae por los lados)
     const w = ob.ancho / 2, z = ob.z, a0 = ob.desde, a1 = ob.hasta, n = 10, arriba = [], lado = [];
@@ -723,11 +740,18 @@ function suelta(c, ob, L, P, s, t, V){
     linea(c, [P(L(0, a0, z + .1)), P(L(0, a1, z + .1))], 'rgba(250,235,210,.6)', .8, 9);
   } else if (ob.cosa === 'zzz') {   // (las z que suben, cada vez más grandes y más claras)
     for (let k = 0; k < 3; k++) { const f = ((ob.t || 0) * 2 + k / 3) % 1, q = P(L(2 + 4 * f, 0, 4 + 10 * f)); c.save(); c.globalAlpha = Math.sin(f * Math.PI) * .8; c.fillStyle = '#5a6a8a'; c.font = `italic ${Math.round((2.2 + 2.5 * f) * s)}px Georgia`; c.fillText('z', q[0], q[1]); c.restore(); }
-  } else if (ob.cosa === 'ventana') {   // (la ventana en la pared: el marco, los vidrios con el cielo, el alféizar)
-    const A = 11, z0 = 26, z1 = 52, mar = '#f2ebdc';
-    blob(c, [L(-A - 2, 0, z0 - 2), L(A + 2, 0, z0 - 2), L(A + 2, 0, z1 + 2), L(-A - 2, 0, z1 + 2)].map(P), mar);
-    for (const [a, b] of [[-A, -.6], [.6, A]]) for (const [y0, y1] of [[z0 + 1, (z0 + z1) / 2 - .6], [(z0 + z1) / 2 + .6, z1 - 1]]) blob(c, [L(a, -.1, y0), L(b, -.1, y0), L(b, -.1, y1), L(a, -.1, y1)].map(P), '#b9d3e6', false);
-    blob(c, [L(-A - 3, 0, z0 - 2), L(A + 3, 0, z0 - 2), L(A + 3, -4, z0 - 2.5), L(-A - 3, -4, z0 - 2.5)].map(P), '#d9c9aa');   // (el alféizar)
+  } else if (ob.cosa === 'ventana') {   // (las cortinas de la ventana —el vidrio es del muro: casa.js lo abre ahí—: el alféizar, dos paños recogidos, la cenefa y, si tiene, la maceta con el geranio)
+    const A = 15.4, z0 = 30, z1 = 64, b = 3.3, cor = ob.cortinas || '#e6c96a', osc = 'rgba(150,110,40,.55)';
+    blob(c, [L(-A - 3, b + .3, z0 - 1), L(A + 3, b + .3, z0 - 1), L(A + 3, -1.8, z0 - 1.4), L(-A - 3, -1.8, z0 - 1.4)].map(P), '#ece5d4');   // (el alféizar)
+    for (const sg of [-1, 1]) { const xo = sg * (A + 3), xi = sg * (A - 7), xm = sg * (A - 1);
+      blob(c, [L(xo, b, z1 + 6), L(xi, b, z1 + 6), L(xm, b - .4, z0 + 16), L(xi + sg * 2, b, z0 - 1), L(xo, b, z0 - 1)].map(P), cor);
+      linea(c, [P(L(sg * (A + 1), b - .1, z1 + 5)), P(L(sg * (A + .5), b - .1, z0 + 16)), P(L(sg * (A + 1.4), b - .1, z0))], osc, .8, sg + 3);
+      linea(c, [P(L(xm - sg * 2.5, b - .5, z0 + 15)), P(L(xm + sg * 2, b - .5, z0 + 17))], '#b0893a', 1.2, sg); }   // (el lazo)
+    blob(c, [L(-A - 3.5, b - .2, z1 + 3), L(A + 3.5, b - .2, z1 + 3), L(A + 3.5, b - .2, z1 + 8), L(-A - 3.5, b - .2, z1 + 8)].map(P), cor);   // (la cenefa)
+    if (ob.maceta) { const a0 = ob.maceta === true ? 0 : ob.maceta;   // (la maceta de greda, las hojas y las flores del geranio; maceta: true o dónde, en a)
+      blob(c, envoltura([...ring(a0, .4, z0 - 1, 1.7, 1.5, 10), ...ring(a0, .4, z0 + 4, 2.4, 2.1, 10)].map(P)), '#b5603a'); blob(c, ring(a0, .4, z0 + 4, 2.1, 1.8, 10).map(P), '#6a3a24', false);
+      for (let k = 0; k < 7; k++) { const a = a0 + Math.cos(k * 2.3) * 3, bb = .4 + Math.sin(k * 2.3) * 1.6, z = z0 + 6 + (k % 3) * 1.6; linea(c, [P(L(a0, .4, z0 + 4)), P(L(a * .9 + a0 * .1, bb, z))], '#4f7a3e', .8, k); ell(c, ...P(L(a, bb, z)), 1.5 * s, 1 * s, k % 2 ? '#5f8f4a' : '#6f9f56', true); }
+      for (let k = 0; k < 6; k++) ell(c, ...P(L(a0 + Math.cos(k * 1.9) * 1.6, .4 + Math.sin(k * 1.9) * 1, z0 + 12 + (k % 2) * 1.4)), .95 * s, .95 * s, k % 3 ? '#e0607a' : '#f08aa0', true); }
   } else if (ob.cosa === 'pensamiento') {   // (la nube de lo que imagina: tres burbujas que suben y, en la nube, una flor y una estrella)
     const f = ((ob.t || 0) * 1) % 1, al = .5 + .5 * Math.sin(f * Math.PI * 2);
     c.save(); c.globalAlpha = .55 + .35 * al;
@@ -744,6 +768,45 @@ function suelta(c, ob, L, P, s, t, V){
     const lej = V0.reduce((m, u) => HQ(u) < HQ(m) ? u : m, V0[0]);
     for (const u of V0) if (u !== lej) { const pa = P(L(u[0], u[1], 0)), pb = P(L(u[0], u[1], al)); if (pa[1] > pb[1] + 1) linea(c, [pa, pb], 'rgba(60,40,25,.55)', 1.1, u[0] + u[1]); }
     if (ob.encima) blob(c, [L(-A + 1, -B + 1, al + .1), L(A * .2, -B + 1, al + .1), L(A * .2, B - 1, al + .1), L(-A + 1, B - 1, al + .1)].map(P), ob.encima, false);
+  } else if (ob.cosa === 'silla') {   // (la silla de palo: cuatro patas, el asiento y el respaldo de travesaños, atrás —a = −A—; quien se sienta mira hacia +a)
+    const A = 4.5, B = 4.5, as = ob.asiento || 12, al = ob.alto || 30, mad = ob.color || '#5a3a26', cl = ob.tapa || '#7a5236';
+    const tras = () => { for (const b of [-B + .6, B - .6]) blob(c, capsula(P(L(-A + .6, b, as)), P(L(-A + .6, b, al)), .55 * s, .5 * s), mad);
+      for (const z of [as + 7, as + 12.5, al - 1]) blob(c, capsula(P(L(-A + .6, -B + .6, z)), P(L(-A + .6, B - .6, z)), .55 * s, .55 * s), mad); };
+    const atrasLejos = H(L(-A, 0, 0)) < H(L(A, 0, 0));
+    if (atrasLejos) tras();
+    for (const [a, b] of [[-A, -B], [A, -B], [A, B], [-A, B]].sort((u, v) => H(L(u[0], u[1], 0)) - H(L(v[0], v[1], 0)))) blob(c, capsula(P(L(a * .85, b * .85, 0)), P(L(a * .85, b * .85, as)), .55 * s, .55 * s), mad);
+    bloque(A, B, as - 1.2, as, 0, 0, mad, cl);
+    if (!atrasLejos) tras();
+  } else if (ob.cosa === 'sofa') {   // (el sofá de cuero: la base, el cojín, el respaldo contra la pared —b = +B—, más alto en una punta, y el brazo enrollado)
+    const A = (ob.largo || 46) / 2, B = 8, col = ob.color || '#6e3e2c', cl = ob.tapa || '#8a5238';
+    const curva = Array.from({ length: 9 }, (_, k) => { const a = A - 2 * A * k / 8; return [a, 20 + 9 * Math.pow(1 - (a + A) / (2 * A), 1.6)]; });
+    const resp = () => { blob(c, [L(-A, B - 3, 10), L(A, B - 3, 10), ...curva.map(([a, z]) => L(a, B - 3, z))].map(P), col); linea(c, curva.map(([a, z]) => P(L(a, B - 2, z + .3))), 'rgba(255,220,180,.25)', 1, 4); };
+    const brazo = () => blob(c, capsula(P(L(-A + 2.5, -B + 1, 15)), P(L(-A + 2.5, B - 2, 16)), 3.6 * s, 3.6 * s), col);
+    const respLejos = H(L(0, B, 0)) < H(L(0, -B, 0)), brazoLejos = H(L(-A, 0, 0)) < H(L(A, 0, 0));
+    if (respLejos) resp(); if (brazoLejos) brazo();
+    bloque(A, B, 0, 10, 0, 0, col, cl); bloque(A - 1.5, B - 3.5, 10, 12.5, .5, -1.5, cl, '#9a6244');
+    if (!respLejos) resp(); if (!brazoLejos) brazo();
+  } else if (ob.cosa === 'estante') {   // (las repisas en la pared —contra el muro, hacia +b—, con frascos y botellas)
+    const A = (ob.a || 30) / 2, z0 = ob.z0 ?? 44, n = ob.repisas || 3, col = ob.color || '#8a6038', FR = ['#c98a4c', '#6f8f6a', '#d9c9a0', '#9a5a4a', '#5a7a9a', '#e0d2b0'];
+    const m = Math.max(2, Math.floor(2 * A / 3.4));
+    for (let r = 0; r < n; r++) { const z = z0 + r * 11; bloque(A, 2, z - .9, z, 0, 1.4, col, '#a8794a');
+      for (let k = 0; k < m; k++) { if ((k * 7 + r * 3) % 5 === 4) continue; const a = -A + 2 + k * (2 * A - 4) / (m - 1), h = 3 + ((k * 5 + r) % 3) * 1.3, rr = .9 + ((k + r) % 2) * .4;
+        blob(c, capsula(P(L(a, 1.4, z)), P(L(a, 1.4, z + h)), rr * s * .8, rr * s * .7), FR[(k + r * 2) % FR.length], 'rgba(60,40,25,.35)'); } }
+  } else if (ob.cosa === 'alfombra') {   // (la alfombra trenzada: óvalos de colores, en el suelo —debajo de todo—)
+    const RA = (ob.a || 34) / 2, RB = (ob.b || 22) / 2, COLS = ob.colores || ['#7a3a2e', '#c9a46a', '#5a6a8a', '#a8644a', '#d8c08a', '#7a3a2e'], n = 6;
+    for (let k = 0; k < n; k++) { const f = 1 - k / n; blob(c, ring(0, 0, .15, RA * f, RB * f, 28).map(P), COLS[k % COLS.length], k === 0); }
+  } else if (ob.cosa === 'lavatorio') {   // (el lavatorio: una mesita de palo con la palangana y el jarro)
+    const A = 6, B = 5, al = ob.alto || 22, mad = ob.color || '#5a3a26';
+    for (const [a, b] of [[-A, -B], [A, -B], [A, B], [-A, B]].sort((u, v) => H(L(u[0], u[1], 0)) - H(L(v[0], v[1], 0)))) blob(c, capsula(P(L(a * .85, b * .85, 0)), P(L(a * .85, b * .85, al)), .55 * s, .55 * s), mad);
+    bloque(A, B, al - 1.2, al, 0, 0, mad, '#7a5236');
+    blob(c, envoltura([...ring(-1, 0, al, 2.6, 2.6, 14), ...ring(-1, 0, al + 3, 4.4, 4.4, 14)].map(P)), '#f3f0ea'); blob(c, ring(-1, 0, al + 3, 3.9, 3.9, 14).map(P), '#b9cdd6', false);
+    blob(c, capsula(P(L(A - 1.6, B - 1.6, al)), P(L(A - 1.6, B - 1.6, al + 6.5)), 1.4 * s, 1.1 * s), '#f3f0ea');
+  } else if (ob.cosa === 'espejo') {   // (el espejo colgado en la pared —contra el muro, en +b—: el marco, el vidrio con un brillo y el cordel)
+    const A = (ob.a || 10) / 2, z0 = ob.z0 ?? 40, z1 = z0 + (ob.h || 16), b = 3.3;
+    linea(c, [P(L(-A * .6, b, z1 + 1)), P(L(0, b, z1 + 6)), P(L(A * .6, b, z1 + 1))], '#2e221a', .8, 2);
+    blob(c, [L(-A - 1, b, z0 - 1), L(A + 1, b, z0 - 1), L(A + 1, b, z1 + 1), L(-A - 1, b, z1 + 1)].map(P), '#2e221a');
+    blob(c, [L(-A, b - .1, z0), L(A, b - .1, z0), L(A, b - .1, z1), L(-A, b - .1, z1)].map(P), '#a9c0c8', false);
+    linea(c, [P(L(-A * .5, b - .2, z1 - 2)), P(L(A * .1, b - .2, z0 + 4))], 'rgba(255,255,255,.65)', 1, 3);
   } else if (ob.cosa === 'cerca') {   // (una cerca de palos: de a = 0 a a = largo)
     const n = Math.max(2, Math.round(ob.largo / 12)), pa = k => k / n * ob.largo;
     for (let k = 0; k <= n; k++) blob(c, capsula(P(L(pa(k), 0, 0)), P(L(pa(k), 0, 16)), 1 * s, .9 * s), '#9a7a58');
@@ -989,10 +1052,12 @@ function mueble(c, ob, o = {}, partes, d){
   const g = (ob.giro || 0) * RAD, ex = [Math.cos(g), Math.sin(g), 0], ey = [-Math.sin(g), Math.cos(g), 0], w = ob.en;
   const L = (a, b, z) => sum(w, sum(sum(por(ex, a), por(ey, b)), [0, 0, z]));
   if (!partes) return suelta(c, ob, L, P, s, o.t || 0, E.VISTA);
+  if (ob.cosa === 'alfombra') d = -1e9;   // (en el suelo: antes que todo lo que se para encima)
   const pz = piezas(ob);
   const capa = {};   // (una capa por cosa y por cuadro: la comparten sus piezas)
   if (pz) for (const [q, parte] of pz) partes.push({ d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, s, o.t || 0, E.VISTA) });
   else partes.push({ d: d ?? E.hondura(w), f: () => suelta(c, ob, L, P, s, o.t || 0, E.VISTA) });
 }
-return { CARAS, CABALLO_BOCA, CARRO, dibujar, mueble, sobreMesa, papel, sketch, blob, ell, linea, INK };
+const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
+return { CARAS, CABALLO_BOCA, CARRO, EN_LA_PARED, dibujar, mueble, sobreMesa, papel, sketch, blob, ell, linea, INK };
 });

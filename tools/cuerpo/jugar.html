@@ -264,13 +264,13 @@ const cosa = id => COSAS.find(m => m.id === id);
 // —el suelo sube escalón por escalón— y arriba se anda por el pasillo y las piezas. yo.area: afuera, piso0 o piso1
 // (?casa=editor: la casa como quedó en el editor —editor.html, guardada en este navegador—, en vez de la del juego)
 const CASA_ED = (() => { try { return new URLSearchParams(location.search).get('casa') === 'editor' ? JSON.parse(localStorage.getItem('avonlea-casa')) : null; } catch (e) { return null; } })();
-if (CASA_ED?.amueblado) Casa.usar(CASA_ED.amueblado);
+if (CASA_ED?.amueblado) Casa.usar(CASA_ED.amueblado, CASA_ED.vistas);
 const PLANO_TV = CASA_ED?.plano || ESCENAS[0]?.tablero?.plano, K7 = Casa.K7;
 const CASA = PLANO_TV ? (() => { const ps = Object.values(PLANO_TV.piezas).filter(p => p.piso === 0), W0 = Math.max(...ps.map(p => p.x + p.w)), H0 = Math.max(...ps.map(p => p.y + p.h));
   return Casa.crear({ plano: PLANO_TV, c: 0, x0: 0, y0: 0, cosas: [{ que: 'casa', x: -W0 / 2, y: -(200 / K7 + H0), w: W0 }] }); })() : null;   // (el frente, a 200 al norte del centro)
-const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.ab).map(({ ab, ...m }) => ({ ...m, ab, area: 'piso' + m.piso, en: [...CASA.enPlano(m.piso, ...m.en), 0], pl: m.en })) : [];
+const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.cosa).map(({ ab, ...m }) => ({ ...m, ab, area: 'piso' + m.piso, en: [...CASA.enPlano(m.piso, ...m.en), 0], pl: m.en })) : [];
 // (sus huellas, en el mundo y giradas con el mueble —las de la escena—: la cama es angosta de costado y larga de pies a cabeza)
-{ const HC = { cama: m => [12, (m.largo || 50) / 2], mesa: m => [m.ma || 24, m.mb || 12], estufa: () => [5, 8], fregadero: () => [12, 5.5], caja: m => [m.a / 2, m.b / 2], mantequera: () => [4.5, 4.5] };
+{ const HC = { cama: m => [12, (m.largo || 50) / 2], mesa: m => [m.ma || 24, m.mb || 12], estufa: () => [5, 8], fregadero: () => [12, 5.5], caja: m => [m.a / 2, m.b / 2], mantequera: () => [4.5, 4.5], sofa: m => [(m.largo || 46) / 2, 8], lavatorio: () => [6, 5] };
   for (const m of MUEBLES_CASA) if (HC[m.cosa]) m.huella = { c: [0, 0], h: HC[m.cosa](m), blando: m.cosa === 'cama' ? 2.5 : .3 }; }
 // (lo que no se atraviesa, por piso, en px del plano: los muros macizos —con las ventanas— y las barandas de la escalera)
 const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
@@ -850,8 +850,18 @@ let DETRAS = false, VISTA_GIRO = null, camG = null;
 const LENTE = 38;
 { const b = document.createElement('button'); b.textContent = '🎬'; b.title = 'cámara detrás del personaje (mira hacia donde mira o va)';
   b.onclick = () => { DETRAS = !DETRAS; b.classList.toggle('si', DETRAS); camG = null; }; arriba.prepend(b); }
+/* (las vistas fijas de la pieza —casa.js, VISTAS: como los planos del anime—: 📷 pasa de una a otra, y vuelve a la que
+   sigue; al salir de la pieza, se vuelve a la que sigue) */
+let FIJA = null;
+{ const b = document.createElement('button'); b.textContent = '📷'; b.title = 'vistas fijas de la pieza (como en el anime)';
+  b.onclick = () => { const pz = piezaEn(yo), vs = Casa.VISTAS.filter(v => pz && v.pieza === pz.id && v.piso === pz.piso); if (!vs.length) { FIJA = null; b.classList.remove('si'); return; }
+    const i = FIJA ? vs.indexOf(FIJA) : -1; FIJA = vs[i + 1] || null; b.classList.toggle('si', !!FIJA); b.title = FIJA ? FIJA.nombre : 'vistas fijas de la pieza (como en el anime)'; };
+  arriba.prepend(b); var BFIJA = b; }
 function ojoCamara(){
-  const pz = piezaEn(yo); if (!DETRAS && !pz) return null;
+  const pz = piezaEn(yo);
+  if (FIJA && (!pz || pz.id !== FIJA.pieza || pz.piso !== FIJA.piso)) { FIJA = null; BFIJA.classList.remove('si'); }
+  if (FIJA) { const z = FIJA.piso * CASA.ALTO; return { ojo: [...CASA.enPlano(0, FIJA.ojo[0], FIJA.ojo[1]), z + FIJA.ojo[2]], mira: [...CASA.enPlano(0, FIJA.mira[0], FIJA.mira[1]), z + FIJA.mira[2]], pz }; }
+  if (!DETRAS && !pz) return null;
   const z0 = yo.lift || 0;
   if (DETRAS) camG = camG == null ? yo.rumbo : (camG + (((yo.rumbo - camG + 540) % 360) - 180) * Math.min(1, ultDt * 2.5) + 360) % 360;
   const gq = DETRAS ? camG : E.camara.giro, r = gq * Math.PI / 180, ad = DETRAS ? 70 : 10, at = DETRAS ? 62 : 75;
@@ -893,6 +903,7 @@ function dibujar1(V){
     Casa.dibujar3d(g, CASA, o, cosas, vista, E, { fantasma: detras ? .3 : 1, pieza: piezaEn(yo)?.id });
     const zA = vista === 'piso1' ? CASA.ALTO : 0, dzA = zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0, pz = piezaEn(yo);
     if (vista !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === vista && (!persp || m.lugar === pz?.id)) {   // (con el ojo en la pieza: solo lo de esa pieza)
+      if (persp && D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (E.prof(en3) > 8) D.mueble(g, { ...m, en: en3 }, o, cosas, E.hondura(en3)); continue; }   // (lo colgado en la pared: con perspectiva de verdad, que calce con el muro)
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = cosas.length;
       sinP(() => D.mueble(g, m, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s }, cosas, E.hondura([m.en[0], m.en[1], zA]))); envolver(n0); } }
   for (const m of COSAS) { if (yo.area !== 'afuera') continue; if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;

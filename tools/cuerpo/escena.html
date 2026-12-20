@@ -140,6 +140,7 @@ const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], z: [(m.al
   estufa: m => ({ c: [0, 0], h: [5, 8], z: [0, m.alto || 21] }), fregadero: m => ({ c: [0, 0], h: [12, 5.5], z: [0, m.alto || 24] }),
   caja: m => ({ c: [0, 0], h: [m.a / 2, m.b / 2], z: [0, m.alto] }), mantequera: m => ({ c: [0, 0], h: [4.5, 4.5], z: [0, m.alto || 17] }),
   cama: m => ({ c: [0, 0], h: [12, (m.largo || 50) / 2], z: [0, m.alto || 14] }), pesebre: m => ({ c: [0, 0], h: [13, 3.6], z: [0, 9] }),
+  sofa: m => ({ c: [0, 0], h: [(m.largo || 46) / 2, 8], z: [0, 14] }), lavatorio: m => ({ c: [0, 0], h: [6, 5], z: [0, m.alto || 22] }),
   vaca: m => ({ c: [7, 0], h: [36, 10], z: [22, 44] }) };
 // (cuánto se deja hundir —al tocar, al apoyarse—: el colchón cede, la piel de la vaca un poco, la madera casi nada)
 const BLANDO = { cama: 2.5, vaca: 1.2, mesa: .4, '*': .3 };
@@ -622,7 +623,9 @@ function dibujar1(F, VISTA, PZ, enPersp){
   // la cabeza de la vaca—, las de todos en una sola lista; así una pieza de una persona puede quedar entre dos de un
   // mueble o de otra persona, y no la persona entera delante o detrás de todo el mueble)
   for (const m of MUEBLES) { if (!m.cosa || m.casa || m.dyn?.oculto || !seVe(m.area, m.lugar)) continue; const z = zDe(m.area), pr = m.prof === 'medio' ? [m.en[0] + Math.cos(m.giro * Math.PI / 180) * m.largo / 2, m.en[1] + Math.sin(m.giro * Math.PI / 180) * m.largo / 2, z] : [m.en[0], m.en[1], z];
-    const en = [m.en[0], m.en[1], z], fr = marco(en, en); if (!fr) continue; const n0 = cosas.length;
+    const en = [m.en[0], m.en[1], z];
+    if (enPersp && D.EN_LA_PARED.has(m.cosa)) { if (E.prof(en) > 8) D.mueble(g, { ...m, ...m.dyn, en }, o, cosas, E.hondura(pr)); continue; }   // (lo colgado en la pared: con perspectiva de verdad)
+    const fr = marco(en, en); if (!fr) continue; const n0 = cosas.length;
     sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(z ? { en } : {}) }, { ...o, x: fr.x, y: fr.y, s: fr.s }, cosas, E.hondura(pr))); envolver(n0); }
   if (florero && S >= florero.s && seVe('piso0', 'cocina')) { const me = mueble('cocina', 'mesa'); cosas.push({ d: D.sobreMesa(me, [me.en[0] + 6, me.en[1] + 2, 25], 3), f: () => { const en = [me.en[0] + 6, me.en[1] + 2, 25], fr = marco(en, en); if (fr) sinP(() => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en }, { ...o, x: fr.x, y: fr.y, s: fr.s })); } }); }
   // (lo sólido, para el sombrero que choca y el verificador: los muebles a la vista y lo que traen los gestos —la vaca

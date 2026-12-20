@@ -384,3 +384,21 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   ↺ original vuelve a la casa del juego. Todo se guarda solo en el navegador (localStorage `avonlea-casa`); ▶ probar
   abre `jugar.html?casa=editor`, que usa esa casa (`Casa.usar` cambia el amueblado). ⇪ exportar da el texto para
   mundo.ts (planos.tejas_verdes) y casa.js (AMUEBLADO), y baja o sube un .json. Traza: editor_casa.png.
+
+- **la casa como en el anime** (de las fotos de la serie): abajo, papel mural lila con sus dibujitos y friso de madera;
+  arriba, las paredes lisas verde azulado; el piso de tablas rojizas; por fuera, postigos verdes. La cocina, el corazón
+  de la casa: la estufa de hierro con su tubo hasta el cielo y el calientaplatos, junto a la puerta del patio; la mesa al
+  medio con sus cuatro sillas (Ana al sur, Marilla y Matthew al norte, como se sientan en la escena); el fregadero con la
+  bomba de agua; la alacena con repisas de frascos encima; el sofá de cuero bajo la ventana del oeste, la del geranio;
+  la alfombra trenzada a la entrada. La despensa con repisas; la sala con su sofá, mesita, sillón y alfombra. Arriba, la
+  pieza de Ana: la cama con la colcha de cuadros, la silla, el lavatorio con la palangana y el jarro, el espejo, la
+  cómoda, la ventana con cortinas; las de Marilla y Matthew, con su colcha, silla y cómoda. Muebles nuevos en dibujo.js:
+  silla, sofa, estante, alfombra (siempre debajo de todo), lavatorio, espejo; la estufa con tubo y respaldo, el
+  fregadero con bomba, la cama con colcha, la ventana con cortinas y maceta. Una ventana con cortinas abre el muro donde
+  está (casa.js), y lo colgado en la pared (D.EN_LA_PARED) se dibuja con la perspectiva del muro, para que calce.
+  **Vistas fijas** (casa.js, VISTAS): cámaras puestas como los planos del anime —la cocina desde arriba, la mesa de
+  frente y de lado, la puerta del patio, la cocina desde el vestíbulo, el fregadero, la escalera, el pasillo hacia la
+  escalera, la pieza de Ana desde la puerta, su cama—. En jugar.html, 📷 dentro de una pieza las recorre; en el editor
+  se eligen («vista fija»), se mueven en el plano (el círculo es el ojo, la cruz lo que mira), se les cambia la altura,
+  se agregan (＋) y se exportan. Trazas: casa_vistas_fijas.png, jugar_vistas_fijas.png, escena_desayuno_cocina.png.
+  Pendiente: el techo inclinado de la pieza de Ana (la buhardilla), el porche de afuera, la baranda de la escalera.
