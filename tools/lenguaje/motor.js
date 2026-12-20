@@ -7,7 +7,7 @@
 // verbo, en qué paso, qué intento), así que una partida se guarda (guardar) y se vuelve a cargar (Motor.cargar) en
 // cualquier momento, aun a mitad de un viaje.
 // Cada línea de una escena dura un minuto. Mientras una escena se dice, los encargos de quienes participan se
-// detienen, salvo que la escena vaya «en marcha» (las charlas de la calesa). El planificador de las búsquedas es de un
+// detienen, salvo que la escena vaya «en marcha» (las charlas de la calesa) o «sin parar» (siguen con lo que hacen). El planificador de las búsquedas es de un
 // paso: entre los verbos de su «con» que logran el objetivo, el más barato; si falla, vuelve a planificar.
 (function (raiz) {
   function Motor(D, escenario = {}, Mundo = null, guardado = null) {
@@ -712,7 +712,7 @@
       else delete S['escena.interrumpio'];
       const [h, id] = mejor.escena.split('.'); set([h, 'dichas', id], dia());
       nota(`🎬 ${id}: ${mejor.resumen}`, 'escena');
-      escena = { id: mejor.escena, pila: [[...mejor.cuerpo]], acc: null, en_marcha: !!mejor.en_marcha, participan: [...mejor.hablan], ops: null };
+      escena = { id: mejor.escena, pila: [[...mejor.cuerpo]], acc: null, en_marcha: !!mejor.en_marcha, sin_parar: !!mejor.sin_parar, participan: [...mejor.hablan], ops: null };
       mundo.escena?.('empieza', escena.id);
       return true;
     }
@@ -738,7 +738,7 @@
         }
         top.shift();
         const hace = acc => { escena.acc = acc; mundo.empezar(acc); };
-        if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), ...(it.acto ? { acto: it.acto.verbo, a: it.acto.args?.[1] } : {}) }); hace({ decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa, en_marcha: escena.en_marcha } }); if (it.acto) { const d = def(it.acto); for (const e of d.deja || []) aplicar(e); } }
+        if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), ...(it.acto ? { acto: it.acto.verbo, a: it.acto.args?.[1] } : {}), ...(it.camara ? { camara: it.camara } : {}) }); hace({ decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa, en_marcha: escena.en_marcha } }); if (it.acto) { const d = def(it.acto); for (const e of d.deja || []) aplicar(e); } }
         else if (it.hace && it.hace.e === 'silencio') { registro.push({ tipo: 'silencio', t: it.hace.dura, hora: reloj() }); hace({ silencio: true, dura: aMin(it.hace.dura) }); }
         else if (it.hace && it.hace.e === 'nombrar') hace({ nombrar: it.hace.cosa, pedir: !!it.hace.pedir });
         else if (it.hace) aplicar(it.hace);
@@ -861,7 +861,7 @@
     let tope = null;
     function avanzar(limite = escenario.paso || 5000){
       // (los encargos de quienes están en una escena que no va en marcha, esperan a que termine)
-      const detenida = T => (escena && !escena.en_marcha && escena.participan.includes(T.quien)) || charlas.some(C => C.quienes.includes(T.quien) && C.tarea !== T.id);   // (y los que escuchan una charla: se detienen —la lleva la tarea de quien la empezó—)
+      const detenida = T => (escena && !escena.en_marcha && !escena.sin_parar && escena.participan.includes(T.quien)) || charlas.some(C => C.quienes.includes(T.quien) && C.tarea !== T.id);   // (y los que escuchan una charla: se detienen —la lleva la tarea de quien la empezó—)
       for (let vuelta = 0; vuelta < limite; vuelta++) {
         if (pregunta) return estadoUI();
         if (escena && !escena.ops) seguirEscena();   // (con opciones pendientes, la escena espera a que la jugadora elija)

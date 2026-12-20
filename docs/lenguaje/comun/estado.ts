@@ -29,6 +29,7 @@ export const hechos = hechosDe('comun', {
   llego: 'Ana llegó a Tejas Verdes con Matthew (lo deja la historia de la llegada)',
   primera_noche: 'Ana pasó su primera noche en Tejas Verdes',
   conoce_blewett: 'Ana conoce a la Sra. Blewett',
+  marilla_en_carmody: 'Marilla se fue a Carmody por el día: Ana tiene permiso para invitar a Diana a tomar el té',
 })
 
 export const noticias = {

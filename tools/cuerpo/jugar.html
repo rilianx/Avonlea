@@ -498,8 +498,8 @@ const CON_MUEBLE = { estufa: [['avivar', '🔥 avivar la estufa'], ['revolver', 
 const MESA_DE_COMER = new Set(['cocina']), PARA_COSER = new Set(['cuarto_de_costura', 'sala', 'cuarto_de_estar', 'cocina']), PARA_LEER = new Set(['sala', 'cuarto_de_estar', 'pieza', 'cuarto_de_costura']), PARA_BARRER = new Set(['cocina', 'escalera', 'despensa', 'sala', 'cuarto_de_estar']);
 function opsPieza(pz){
   const ops = [], deAqui = MUEBLES_CASA.filter(m => m.lugar === pz.id && m.piso === pz.piso), cerca = L => L.sort((a, b) => Math.hypot(a.en[0] - yo.x, a.en[1] - yo.y) - Math.hypot(b.en[0] - yo.x, b.en[1] - yo.y))[0];
-  for (const [cosa, gs] of Object.entries(CON_MUEBLE)) { if (cosa === 'mesa' && !MESA_DE_COMER.has(pz.id)) continue;
-    const m = cerca(deAqui.filter(m => m.cosa === cosa)); if (m) for (const [n, txt] of gs) ops.push([txt, () => conMueble(m, n)]); }
+  for (const [cosa, gs] of Object.entries(CON_MUEBLE)) { const deTe = cosa === 'mesa' && !MESA_DE_COMER.has(pz.id);   // (en otra pieza, la mesa es la del té: tomar té o cordial, marearse, llorar)
+    const m = cerca(deAqui.filter(m => m.cosa === cosa)); if (m) for (const [n, txt] of gs) if (!deTe || ['beber', 'tomar_cordial', 'marearse_sentada', 'llorar_a_la_mesa'].includes(n)) ops.push([txt, () => conMueble(m, n)]); }
   const asiento = cerca(deAqui.filter(m => m.cosa === 'silla' || m.cosa === 'sofa'));
   if (asiento && PARA_COSER.has(pz.id)) ops.push(['🧵 coser', () => sentarseEn(asiento, 'coser')]);
   if (asiento && PARA_LEER.has(pz.id)) ops.push(['📖 leer', () => sentarseEn(asiento, 'leer')]);
@@ -935,6 +935,7 @@ function paso(dt){
     else { const k = yo.modo === 'trans' ? (T.n === 'sentarse' ? 1 : 0) + (T.n === 'sentarse' ? -1 : 1) * (1 - Math.min(1, T.t / E.TRANSICIONES[T.n].dur)) : 1;
       const H = yo.silla.cosa === 'sofa' ? D.ASIENTO_SOFA : D.ASIENTO_SILLA, r0 = E.armar(av, pose), sube = Math.max(0, H - (r0.cadera[2] - r0.m.fondo * .95));
       pose = { ...pose, subir: (pose.subir || 0) + sube * Math.max(0, Math.min(1, k)) }; if (yo.modo !== 'trans' || k > .9) pose.asiento = null; } }
+  pose.sinSombrero = yo.area !== 'afuera';   // (adentro de la casa, sin sombrero)
   yo.dibujo = { pose, mundo };
   let [cx, cy] = yo.cadera || [yo.x, yo.y];
   if (otra.on && Math.hypot(otra.x - cx, otra.y - cy) < LEJOS * 1.8) { cx = (cx + otra.x) / 2; cy = (cy + otra.y) / 2; }   // (juntas: la cámara entre las dos)   // (la cámara sigue la cadera: acostada, el cuerpo queda al centro)

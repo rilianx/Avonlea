@@ -296,6 +296,37 @@
       "dia": 16,
       "hora": 15,
       "horas": 0.2
+    },
+    {
+      "id": "te_con_diana",
+      "titulo": "Diana viene a tomar el té, con resultados trágicos (cap. 16): Ana le sirve cordial de frambuesa, que resulta ser vino de grosellas",
+      "verbos": [
+        "quedarse",
+        "sentarse_a_esperar",
+        "ir_a_sacar",
+        "servir",
+        "conversar_de_pie",
+        "tomar_cordial",
+        "marearse",
+        "volver_a_llorar"
+      ],
+      "historias": [
+        "te_con_diana"
+      ],
+      "quienes": [
+        "ana",
+        "diana"
+      ],
+      "lugares": {
+        "ana": "escalera",
+        "diana": "cuesta_del_huerto"
+      },
+      "hechos": {
+        "comun.hechos.marilla_en_carmody": "1h"
+      },
+      "dia": 20,
+      "hora": 15,
+      "horas": 0.5
     }
   ]
 }

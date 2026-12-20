@@ -370,6 +370,18 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   espera, ni corre para alcanzar la hora. Cada paso guarda su minuto del motor («m»); el reloj de arriba muestra la hora
   del motor de lo último que pasó. La narración (narra) sale como letrero abajo. `?escena=rachel` elige la escena.
 
+- **la cámara del guion** (escena.html): una línea con etiqueta `#cam:` (docs/lenguaje/historias/te_con_diana/LEEME.md)
+  trae su plano —general, entero, medio, primer_plano, detalle, dos, hombro—, a quién, el lado, la altura, desde dónde y
+  el movimiento; el director corta a ese plano al decirse la línea (y pone el letrero si es una pieza nueva). El ojo se
+  pone a la distancia del encuadre, del lado pedido, sin salir de la pieza; si ahí lo tapa alguien o la escalera, gira
+  lo menos posible; el general, desde el rincón que mejor ve la cara; el contraplano (hombro), detrás y al lado de la
+  otra, a la altura de su cabeza (si no hay lugar, el plano de siempre). Sin etiquetas, el director de siempre.
+  Además: quien se marea (marearse) camina después tambaleándose; adentro nadie lleva sombrero; quien está de pie sin
+  nada que hacer mira a quien tiene cerca; quien termina algo y no empieza otra cosa se queda donde está; en el
+  vestíbulo se espera junto a la puerta de adelante (no en los escalones), y pasado el último escalón el piso de abajo
+  vuelve a ser el del vestíbulo. La mesa del cuarto de estar es la del té, con dos sillas. `?escena=te`. Traza:
+  te_con_diana_tomas.png.
+
 - **el editor de la casa** (`editor.html`): el plano de Tejas Verdes y lo de adentro, por piso (Abajo / Arriba), en px
   del plano. ✋ mover: tocar elige; se arrastran las piezas (con sus muebles), los muebles y las puertas; los bordes de una
   pieza se estiran; todo se pega a los bordes de las otras piezas (de los dos pisos) o cada 5 px; arrastrar en vacío

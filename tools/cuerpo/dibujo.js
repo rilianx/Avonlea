@@ -367,7 +367,7 @@ function dibujar(c, av, pose, o = {}){
   if (L.estilo === 'rizos') for (const az of [-150, -125, -100, 100, 125, 150]) for (const el of [-20, -45]) { const b = esf(az, el, 1.02); meter(H(b) - .01, () => { const q = P(b); ell(c, q[0], q[1], rad * .26 * s, rad * .24 * s, L.hair, true); }); }
   if (L.bow) { const b = esf(-40, 58, 1.04); meter(H(hc) + .4, () => { if (ve(-40, 58) < -.3) return; const q = P(b); ell(c, q[0] - 1.6 * K, q[1], 2.4 * K, 1.7 * K, L.bow, true); ell(c, q[0] + 1.6 * K, q[1], 2.4 * K, 1.7 * K, L.bow, true); }); }
   // ---- el sombrero
-  if (L.hat && !pose.almohada) meter(H(hc) + rad, () => {
+  if (L.hat && !pose.almohada && !pose.sinSombrero) meter(H(hc) + rad, () => {   // (adentro de una casa, sin sombrero: pose.sinSombrero)
     // (pose.sombrero { eje, ang }: si choca con algo, se ladea —gira sobre la cabeza—; ver Colisiones.sombrero)
     let Hu = ap(r.Rh, [0, 0, 1]), Rh = r.Rh;
     if (pose.sombrero?.ang > .5) { const [x, y, z] = pose.sombrero.eje, a = pose.sombrero.ang * RAD, cs = Math.cos(a), sn = Math.sin(a), t1 = 1 - cs;

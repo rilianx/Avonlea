@@ -364,9 +364,21 @@ export const pasa = (quien: Persona, lugar: Lugar): Activacion => ({ activa: { q
 // (dentro de una escena que «interrumpe»: si cortó otra —había una conversación— o no —estaban en silencio—)
 export const interrumpio: Cond = { c: 'existe', camino: ['escena', 'interrumpio'] }
 
+// LA CÁMARA DEL GUION (en Yarn, la etiqueta #cam:… de una línea): el plano que empieza con esa línea y sigue hasta el
+// próximo; #cam:director le devuelve la cámara al director automático. Primero el plano; después, en cualquier orden,
+// a quién mira (la primera persona; la segunda, en «dos» y «hombro»: por encima del hombro de quién), desde qué lado,
+// a qué altura, desde dónde (un punto de la pieza: la puerta, la ventana, un mueble por su id —desde_armario—) y si se
+// mueve. Los nombres los revisa tsc: un plano mal escrito es un error
+export type Plano = 'director' | 'general' | 'entero' | 'medio' | 'primer_plano' | 'detalle' | 'dos' | 'hombro'
+export type Lado = 'frente' | 'tres_cuartos' | 'perfil' | 'espalda'
+export type Altura = 'picado' | 'normal' | 'contrapicado'
+export type Movimiento = 'fija' | 'sigue' | 'acerca'
+export type Camara = readonly string[]
+export const camara = (plano: Plano, ...mas: readonly (Persona | Lado | Altura | Movimiento | `desde_${string}`)[]): Camara => [plano, ...mas]
+
 // el guion de una escena: líneas (con su acto), comandos, opciones de la jugadora y variaciones (<<if>>)
 export type Item =
-  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[] }   // (vars: lo que va en {0}, {1}… del texto)
+  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea)
   | { readonly hace: Efecto | Llamada }
   | { readonly op: string; readonly propia?: true; readonly cuerpo: readonly Item[] }
   | { readonly si: Cond; readonly cuerpo: readonly Item[]; readonly sino: readonly Item[] }
@@ -376,6 +388,7 @@ export type DefEscena = {
   readonly si: Cond
   readonly repetir?: 'una_vez' | 'dia' | 'siempre'
   readonly en_marcha?: true   // (se dice mientras los encargos siguen: una charla en la calesa, que no la detiene)
+  readonly sin_parar?: true   // (quienes hablan siguen con lo que hacen —tomar, servir, llorar— mientras la dicen; cada línea dura lo que se tarda en decirla)
   readonly interrumpe?: true  // (no espera a que termine la escena que se está diciendo: la corta)
   readonly punto?: string
   readonly hablan: readonly (Persona | 'narra')[]

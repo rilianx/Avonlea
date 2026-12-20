@@ -1,0 +1,105 @@
+// Las escenas de «Diana viene a tomar el té, con resultados trágicos» (capítulo 16), en Yarn Spinner (docs/LENGUAJE.md
+// §9), traducidas del guion (GUION.md). Las líneas siguen el libro, acortadas. La etiqueta #cam: de una línea es el plano
+// que empieza con ella (encuadre, a quién mira, lado, altura, desde dónde, movimiento) y sigue hasta el próximo.
+// «sin_parar: si»: quienes hablan siguen con lo que hacen (Diana toma mientras conversan). Los momentos son los de los
+// encargos de historia.ts: visita (Diana llegó al vestíbulo), busca.va (Ana llegó al cuarto
+// de estar), busca.busca (sacó la botella), sirve, bebe, marea (Diana se marea), despide (Ana la acompaña al cerco) y
+// llora.llora (Ana, de vuelta en la cocina, se pone a llorar).
+
+title: td_espera
+resumen: Marilla se fue a Carmody; Ana espera a Diana en el vestíbulo.
+se_activa: espera empieza
+---
+narra: Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té. Ana la espera en el vestíbulo, con su segundo mejor vestido. #cam:general:ana:picado:fija
+===
+
+title: td_saludos
+resumen: Diana llega; se saludan muy formales, como dos señoras de visita.
+se_activa: visita cumplido
+---
+narra: Diana llega, también con su segundo mejor vestido, y Ana le abre la puerta de adelante. #cam:entero:diana:frente
+ana: ¿Cómo está su madre? #cam:dos:ana:diana:perfil
+diana: Muy bien, gracias. ¿Supongo que el Sr. Cuthbert está llevando papas al barco esta tarde? #cam:hombro:diana:ana
+ana: Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también. #cam:dos:ana:diana:tres_cuartos
+diana: Bastante buena, gracias.
+ana: Pase, por favor. Tomaremos el té en el cuarto de estar. #cam:entero:ana:frente
+===
+
+title: td_cuarto
+resumen: En el cuarto de estar, Diana se sienta; Ana va al armario a buscar el cordial.
+se_activa: busca.va cumplido
+---
+narra: Marilla le había dicho que en la segunda repisa del armario del cuarto de estar había media botella de cordial de frambuesa. #cam:general:ana:desde_puerta
+ana: En la segunda repisa no está… #cam:entero:ana:espalda:desde_sofa
+===
+
+title: td_armario
+resumen: Ana encuentra la botella en la repisa de arriba.
+se_activa: busca.busca cumplido
+---
+ana: ¡Aquí está! En la de arriba. #cam:medio:ana:tres_cuartos
+===
+
+title: td_sirve
+resumen: Ana le sirve un vaso a Diana; ella no toma.
+se_activa: sirve empieza
+sin_parar: si
+---
+narra: (Ana pone la botella en la mesita y le sirve a Diana un vaso lleno.) #cam:detalle:ana:perfil
+ana: Sírvete, Diana, por favor. Yo creo que ahora no voy a tomar: no tengo ganas, después de tantas manzanas. #cam:medio:ana:tres_cuartos
+===
+
+title: td_prueba
+resumen: Diana prueba el cordial y le encanta.
+se_activa: bebe empieza
+sin_parar: si
+---
+diana: ¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico. #cam:primer_plano:diana:frente:acerca
+ana: Me alegro mucho de que te guste. Toma todo lo que quieras. #cam:hombro:ana:diana
+===
+
+title: td_raton
+resumen: Diana se toma tres vasos mientras Ana cuenta lo del ratón en la salsa del budín.
+se_activa: tras td_prueba
+sin_parar: si
+---
+narra: Diana se sirvió un segundo vaso, y después un tercero. Ana no se daba cuenta: estaba contando lo de la salsa del budín. #cam:dos:diana:ana:tres_cuartos
+ana: Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada eché a perder una salsa de budín: se me olvidó taparla, y a la mañana siguiente había un ratón ahogado adentro. #cam:medio:ana:frente
+diana: ¡Un ratón! #cam:primer_plano:diana:contrapicado
+ana: Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de visita la señora Chester Ross. #cam:hombro:ana:diana
+===
+
+title: td_mareo
+resumen: Diana se marea y se quiere ir a su casa; Ana no entiende qué le pasa.
+se_activa: tras td_raton
+sin_parar: si
+---
+diana: Me siento… muy mal. Me tengo que ir a mi casa. #cam:primer_plano:diana:frente:picado
+ana: ¡Pero si todavía no tomamos el té! Voy a encender el fuego ahora mismo. #cam:hombro:ana:diana
+diana: Me quiero ir a mi casa. #cam:primer_plano:diana:perfil
+ana: Déjame traerte algo, por lo menos. ¿Te duele mucho? #cam:dos:ana:diana:frente
+diana: Me voy a mi casa.
+===
+
+title: td_salen
+resumen: Diana se va tambaleándose; Ana la acompaña hasta el cerco.
+se_activa: tras td_mareo
+---
+narra: Ana, con los ojos llenos de lágrimas de desilusión, le trajo el sombrero y la acompañó hasta el cerco de los Barry. #cam:general:diana:picado:sigue
+===
+
+title: td_cerco
+resumen: En el cerco, Diana sigue sola; Ana se vuelve.
+se_activa: despide cumplido
+---
+narra: En el cerco, Diana siguió sola, tambaleándose, hacia la Cuesta del Huerto. #cam:entero:diana:espalda:fija
+===
+
+title: td_llanto
+resumen: Ana vuelve llorando a la cocina.
+se_activa: llora.llora empieza
+sin_parar: si
+---
+narra: Ana lloró todo el camino de vuelta a Tejas Verdes. Guardó lo que quedaba del cordial en la despensa y preparó el té para Matthew y Jerry, sin ninguna alegría. #cam:general:ana:desde_puerta:picado:acerca
+ana: Nunca nada me sale bien. #cam:entero:ana:tres_cuartos
+===

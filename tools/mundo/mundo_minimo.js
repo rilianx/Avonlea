@@ -96,7 +96,7 @@
         W.avanzarHasta(api.ahora()); return !W.persona(acc.quien).viaje;
       },
       terminar(acc){ if (acc.mapa) { contar(); if (MundoMinimo.viajes[acc.quien] === acc) delete MundoMinimo.viajes[acc.quien]; } },
-      cancelar(acc){ if (acc.mapa) { W.parar(acc.quien); if (MundoMinimo.viajes[acc.quien] === acc) delete MundoMinimo.viajes[acc.quien]; } else if (acc.verbo && W.E.personas[acc.quien]?.ocupado) W.dejar(acc.quien, W.E.personas[acc.quien].ocupado.que); },
+      cancelar(acc){ if (acc.mapa) { W.parar(acc.quien); if (MundoMinimo.viajes[acc.quien] === acc) delete MundoMinimo.viajes[acc.quien]; } else { const o = acc.verbo && W.E.personas[acc.quien]?.ocupado; if (o && (o.que === acc.verbo || o.que.startsWith(acc.verbo + ' '))) W.dejar(acc.quien, o.que); } },   // (deja lo que se cancela, no lo que ya hace después)
       // (un viaje se mira de a un minuto: si algo se rompe en el camino, se nota enseguida)
       cuando: acc => (acc.mapa ? Math.min(acc.fin, api.ahora() + 1) : acc.fin),
       parar(acc){ acc.resta = acc.mapa ? W.parar(acc.quien) : acc.fin - api.ahora(); },

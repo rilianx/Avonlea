@@ -43,7 +43,7 @@ for (let m = t0; m <= t0 + HORAS * 60 + 1e-9; m = Math.round((m + PASO) * 600) /
     pasos.push({ s, q, ...e });
   }
   // (lo que se dijo en este instante, después de los movimientos: la escena empezó porque alguien llegó)
-  for (const r of M.registro.slice(reg)) if (r.tipo === 'linea' && (QUIENES.includes(r.q) || r.q === 'narra')) pasos.push({ s, q: r.q, dice: r.t, piensa: r.piensa || undefined, acto: r.acto || undefined, a: r.a || undefined });   // (la narración, como un letrero; el acto, para el cuerpo)
+  for (const r of M.registro.slice(reg)) if (r.tipo === 'linea' && (QUIENES.includes(r.q) || r.q === 'narra')) pasos.push({ s, q: r.q, dice: r.t, piensa: r.piensa || undefined, acto: r.acto || undefined, a: r.a || undefined, camara: r.camara || undefined });   // (la narración, como un letrero; el acto, para el cuerpo; la cámara del guion, para el director)
   reg = M.registro.length;
 }
 // (los lugares que aparecen: su nombre, su cuadrante —afuera— o su pieza —en la casa—)

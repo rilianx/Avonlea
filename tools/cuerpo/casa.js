@@ -77,7 +77,10 @@ const AMUEBLADO = [
   { lugar: 'sala', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#9a5a4a', tapa: '#b06e5c', en: [100, 88], giro: 0 },
   { lugar: 'sala', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [55, 60], giro: 0, a: 50, b: 34, colores: ['#6a3a4a', '#c9a46a', '#7a8a5a', '#a8644a', '#d8c08a'] },
   { lugar: 'cuarto_de_estar', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [292, 60], giro: -90 },
-  { lugar: 'cuarto_de_estar', id: 'mesita', cosa: 'mesa', piso: 0, alto: 22, ma: 9, mb: 9, en: [262, 60], giro: 0 },
+  // (la mesita del té, con dos sillas: Ana al sur, la visita al norte —donde Diana se toma el cordial, cap. 16—)
+  { lugar: 'cuarto_de_estar', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 13, mb: 10, en: [240, 62], giro: 0 },
+  { lugar: 'cuarto_de_estar', id: 'silla_ana', cosa: 'silla', piso: 0, en: [240, 84], giro: 90 },
+  { lugar: 'cuarto_de_estar', id: 'silla_visita', cosa: 'silla', piso: 0, en: [240, 40], giro: -90 },
   { lugar: 'cuarto_de_estar', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#6a7a4a', tapa: '#7e8e5c', en: [225, 20], giro: 0 },
   // (el armario —«the sitting-room closet»—, contra el muro de la despensa: en la repisa de arriba, la botella que Ana creyó de cordial)
   { lugar: 'cuarto_de_estar', id: 'armario', cosa: 'caja', puertas: true, piso: 0, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544', en: [250, 113], giro: 180, frente: 180 },
@@ -200,6 +203,7 @@ function crear(TB){
   // (la altura del suelo en un punto del piso de abajo: en la escalera, el escalón; arriba del tramo, ya el piso de arriba)
   const zEscalera = (px, py) => { const e = escalera; if (!e || px < e.x[0] - 6 || px > e.x[1] + 6 || (py - e.pie) * e.s < -2) return 0;
     const pz = PL.piezas.escalera; if (!pz || px < pz.x || px > pz.x + pz.w || py < pz.y - 1 || py > pz.y + pz.h + 1) return 0;
+    if ((py - e.cabeza) * e.s > 8) return 0;   // (más allá de la cabeza del tramo, abajo, sigue el suelo del vestíbulo: hacia la puerta de adelante)
     const f = Math.max(0, Math.min(1, (py - e.pie) / (e.cabeza - e.pie))); return Math.round(f * e.pasos) / e.pasos * ALTO; };
   // (la altura del suelo en el mundo, según el área: afuera 0; abajo, 0 o la escalera; arriba, un piso)
   const zSuelo = (area, x, y) => area === 'piso1' ? ALTO : area === 'piso0' ? zEscalera(...delPlano(x, y)) : 0;
