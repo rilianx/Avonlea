@@ -44,7 +44,16 @@ function ponerCamara(alto = camara.alto, giro = camara.giro){
   VISTA[0] = -sg * ca; VISTA[1] = -cg * ca; VISTA[2] = sa;   // (girada: la de giro 0, (0, -cos, sen), vuelta hacia atrás)
 }
 ponerCamara();
-const pantalla = p => { const x = cg * p[0] - sg * p[1], y = sg * p[0] + cg * p[1]; return [x, -(p[2] * ca + y * sa)]; };
+const pantalla = p => { if (PERSP) return enPerspectiva(p); const x = cg * p[0] - sg * p[1], y = sg * p[0] + cg * p[1]; return [x, -(p[2] * ca + y * sa)]; };
+/* La perspectiva (para mirar desde adentro de una pieza): un ojo en el mundo y F, la distancia a la que la escala es 1
+   (la de lo que se mira). Sin ella, la vista de siempre: desde lejos, sin perspectiva. prof: lo que está delante del
+   ojo, en la dirección en que mira (lo de detrás, negativo: no se proyecta). */
+let PERSP = null;
+const perspectiva = o => { const a = PERSP; if (o !== undefined) PERSP = o; return a; };
+const prof = p => { const o = PERSP?.ojo || [0, 0, 0], d0 = p[0] - o[0], d1 = p[1] - o[1], d2 = p[2] - o[2], y = sg * d0 + cg * d1; return y * ca - d2 * sa; };
+function enPerspectiva(p){ const o = PERSP.ojo, d0 = p[0] - o[0], d1 = p[1] - o[1], d2 = p[2] - o[2];
+  const x = cg * d0 - sg * d1, y = sg * d0 + cg * d1, hondo = Math.max(.5, y * ca - d2 * sa), u = d2 * ca + y * sa, k = PERSP.F / hondo;
+  return [x * k, -u * k]; }
 const hondura = p => punto(p, VISTA);   // (más grande: más cerca de la cámara; se dibuja después)
 
 // ---- las medidas: un tipo de cuerpo, escalado; la cabeza grande es parte del estilo (dibujo para niños)
@@ -297,6 +306,6 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
 }
 
 return { cuadroEn, MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
-  medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, piernaHasta,
+  medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, perspectiva, prof, piernaHasta,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });

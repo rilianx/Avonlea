@@ -241,12 +241,15 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   cocina a la del pasillo; quien va por ella sube de escalón en escalón: `zEscalera`) y el techo a dos aguas. La
   escalera está en un vestíbulo entre la cocina y la sala; la despensa, al lado. `plano.html` dibuja el sitio y los dos
   pisos en planta (con los muebles de `Casa.AMUEBLADO`, que es también lo que usa la escena).
-  En la escena, los dos pisos van uno encima del otro (arriba, a `ALTO` = 80): se ve el piso de quien sigue la cámara,
-  como casa de muñecas (sin techo, los muros cortados a 20); arriba, el de abajo queda bajo el entablado y la escalera
-  es un hueco con baranda. Desde afuera la casa está cerrada (muros hasta el techo, ventanas, puerta, chimenea) y quien
-  está adentro no se ve; si la persona que sigue la cámara queda detrás, la casa se ve a través. Todo va en trozos a
-  la lista del pintor (muros, escalones, celdas del techo), así nadie queda delante o detrás de la casa entera. Cada
-  piso tiene lo suyo para el verificador (la cama de arriba no choca con quien está en la cocina), y afuera se camina
+  En la escena, los dos pisos van uno encima del otro (arriba, a `ALTO` = 80). Adentro, la cámara está DENTRO de la
+  pieza: un ojo a la altura de los ojos (62), con perspectiva (`E.perspectiva`: los muros, el suelo y el cielo,
+  recortados por el plano del ojo; cada persona y cada mueble, a la escala de su distancia, dibujado en su lugar). Se ve
+  la pieza entera alrededor, con los muros completos, las ventanas y las puertas como vanos oscuros; lo de las otras
+  piezas, no. Dos maneras (🎥): «fija» —el ojo en la esquina de la pieza que mejor le ve la cara a quien se filma, quieto
+  mientras siga ahí— o «sigue» —de frente y un poco de lado, sin salir de la pieza—. Con ✋ libre, la vista de siempre
+  (desde lejos: los muros del fondo). Desde afuera la casa está cerrada (muros, ventanas, puerta, chimenea) y quien está
+  adentro no se ve; si quien sigue la cámara queda detrás, la casa se ve a través. Cada piso tiene lo suyo para el
+  verificador (la cama de arriba no choca con quien está en la cocina), y afuera se camina
   rodeando la casa y el granero. Las vacas, dentro del cerco del mapa.
 - `escena.html` — **el traductor**: una escena que el motor lógico vivió, dibujada sola. `node tools/mundo/escena.js`
   vive unas horas del mundo (las vidas de Tejas Verdes, o una situación) y anota lo que se ve de cada uno: dónde está,

@@ -110,7 +110,15 @@ const COL = { muro: '#efe9dc', muroSombra: '#d9d0bd', borde: 'rgba(90,60,40,.55)
   suelo: ['#dcc7a2', '#e6d6b8'], entablado: '#cdb48c', escalon: '#c4a57a', baranda: '#7a5a3e' };
 function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   const { x: sx, y: sy, s } = o, Pp = p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; };
-  const poly = (pts, fill, stroke, lw = 1) => { g.beginPath(); pts.forEach((p, i) => { const q = Pp(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath();
+  // (con perspectiva —el ojo adentro de la pieza—, lo que queda detrás del ojo se recorta: el polígono, en el mundo, contra
+  // el plano a CERCA del ojo; una línea, igual)
+  const persp = !!E.perspectiva(), CERCA = 4;
+  const recorte = pts => { if (!persp) return pts; const out = [], d = pts.map(E.prof);
+    for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length, a = pts[i], b = pts[j], da = d[i] - CERCA, db = d[j] - CERCA;
+      if (da >= 0) out.push(a); if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); out.push(a.map((v, k) => v + (b[k] - v) * t)); } } return out; };
+  const seg = (a, b) => { if (persp) { const da = E.prof(a) - CERCA, db = E.prof(b) - CERCA; if (da < 0 && db < 0) return; if (da < 0) a = a.map((v, k) => v + (b[k] - v) * da / (da - db)); else if (db < 0) b = b.map((v, k) => v + (a[k] - v) * db / (db - da)); }
+    g.moveTo(...Pp(a)); g.lineTo(...Pp(b)); };
+  const poly = (pts0, fill, stroke, lw = 1) => { const pts = recorte(pts0); if (pts.length < 3) return; g.beginPath(); pts.forEach((p, i) => { const q = Pp(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath();
     if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } };
   const W3 = (piso, px, py, z) => [...C.enPlano(piso, px, py), z];
   const arriba = vista === 'piso1', afuera = vista === 'afuera';
@@ -121,7 +129,8 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       poly([[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].map(([a, b]) => W3(piso, a, b, z)), COL.suelo[piso], COL.borde, 1.5);
       // (las tablas del piso, apenas)
       g.strokeStyle = 'rgba(120,90,60,.13)'; g.lineWidth = 1;
-      for (let x = p.x + 12; x < p.x + p.w; x += 12) { g.beginPath(); g.moveTo(...Pp(W3(piso, x, p.y, z))); g.lineTo(...Pp(W3(piso, x, p.y + p.h, z))); g.stroke(); }
+      for (let x = p.x + 12; x < p.x + p.w; x += 12) { g.beginPath(); seg(W3(piso, x, p.y, z), W3(piso, x, p.y + p.h, z)); g.stroke(); }
+      if (persp) continue;
       const cc = Pp(W3(piso, p.x + 6, p.y + 12, z)); g.fillStyle = 'rgba(90,60,40,.45)'; g.font = `${Math.max(9, s * 2.4)}px Georgia`; g.fillText(p.id.replace('_', ' '), cc[0], cc[1]); } };
   const R = !afuera && opc.pieza ? C.piezas.find(p => p.id === opc.pieza && p.piso === (arriba ? 1 : 0)) : null;
   if (!afuera) { if (arriba && !R) caja(0, C.ALTO); suelos(arriba ? 1 : 0, R); }
@@ -144,6 +153,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
      techo, con ventanas, y las puertas como vanos oscuros con su dintel—; los que quedan detrás de la cámara no; lo de
      las otras piezas, tampoco: está del otro lado de los muros) */
   const piso = arriba ? 1 : 0, z0 = piso * C.ALTO;
+  if (R && persp) return adentro();
   for (const M of C.muros[piso]) {
     const gr = M.ext ? GRUESO * 1.6 : GRUESO, AB = t => M.o === 'h' ? [t, M.k] : [M.k, t];
     if (!R) { for (const [t0, t1] of C.macizos(M)) trozos(AB(t0), AB(t1), piso, z0, z0 + CORTE, false, gr); continue; }   // (sin pieza: la planta, con muros bajos)
@@ -154,6 +164,28 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
     for (const h of M.huecos) if (h.tipo !== 'ventana') { trozos(AB(h.t0), AB(h.t1), piso, z0 + DINTEL, z0 + C.ALTO, false, gr);
       const a = AB(h.t0), b = AB(h.t1);   // (el vano: oscuro, lo de la otra pieza no se ve)
       cosas.push({ d: E.hondura(W3(piso, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z0)) - .01, f: () => poly([W3(piso, ...a, z0), W3(piso, ...b, z0), W3(piso, ...b, z0 + DINTEL), W3(piso, ...a, z0 + DINTEL)], h.tipo === 'afuera' ? '#cfe0c0' : '#4a3626', COL.marco, 1.2) }); }
+  }
+  /* (con el ojo adentro: el cielo, y los cuatro muros de la pieza por su cara de adentro —ventanas, puertas oscuras con
+     su dintel—, ya, antes que lo de la lista: todo lo de la pieza queda delante de sus muros) */
+  function adentro(){
+    const c = [R.x + R.w / 2, R.y + R.h / 2], zt = z0 + C.ALTO;
+    poly([[R.x, R.y], [R.x + R.w, R.y], [R.x + R.w, R.y + R.h], [R.x, R.y + R.h]].map(([a, b]) => W3(piso, a, b, zt)), '#f4eddf', COL.borde, 1);
+    for (const M of C.muros[piso]) { if (!M.piezas.includes(R.id)) continue;
+      const gr = (M.ext ? GRUESO * 1.6 : GRUESO) / K7 / 2, sg = M.o === 'h' ? Math.sign(c[1] - M.k) : Math.sign(c[0] - M.k), k = M.k + sg * gr;
+      const A = t => M.o === 'h' ? [t, k] : [k, t], ta = Math.max(M.a, M.o === 'h' ? R.x : R.y), tb = Math.min(M.b, M.o === 'h' ? R.x + R.w : R.y + R.h);
+      if (tb <= ta) continue;
+      const cara = (t0, t1, z1, z2, col) => poly([W3(piso, ...A(t0), z1), W3(piso, ...A(t1), z1), W3(piso, ...A(t1), z2), W3(piso, ...A(t0), z2)], col, COL.borde, .8);
+      let t = ta;
+      for (const h of M.huecos.filter(h => h.t1 > ta && h.t0 < tb)) {
+        if (h.t0 > t) cara(t, h.t0, z0, zt, COL.muro);
+        const u0 = Math.max(h.t0, ta), u1 = Math.min(h.t1, tb);
+        if (h.tipo === 'ventana') { cara(u0, u1, z0, z0 + 30, COL.muro); cara(u0, u1, z0 + 64, zt, COL.muro); cara(u0, u1, z0 + 30, z0 + 64, COL.ventana);
+          g.strokeStyle = COL.marco; g.lineWidth = 1.2; g.beginPath(); seg(W3(piso, ...A((u0 + u1) / 2), z0 + 30), W3(piso, ...A((u0 + u1) / 2), z0 + 64)); seg(W3(piso, ...A(u0), z0 + 47), W3(piso, ...A(u1), z0 + 47)); g.stroke(); }
+        else { cara(u0, u1, z0 + DINTEL, zt, COL.muro); cara(u0, u1, z0, z0 + DINTEL, h.tipo === 'afuera' ? '#cfe0c0' : '#4a3626'); }
+        t = Math.max(t, h.t1); }
+      if (t < tb) cara(t, tb, z0, zt, COL.muro);
+      // (el zócalo, una línea de madera abajo)
+      g.strokeStyle = 'rgba(122,90,62,.7)'; g.lineWidth = 2; g.beginPath(); seg(W3(piso, ...A(ta), z0 + 3), W3(piso, ...A(tb), z0 + 3)); g.stroke(); }
   }
   // (un muro de a a b —px del plano—, de z1 a z2, en trozos; baranda: un palo fino)
   function trozos(a, b, piso, z1, z2, baranda, gr = GRUESO, M = null){
