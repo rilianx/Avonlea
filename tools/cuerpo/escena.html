@@ -618,7 +618,18 @@ function dibujar1(F, VISTA, PZ, enPersp){
   // (la casa: los suelos ya; los muros, el techo y la escalera, a la lista, trozo por trozo)
   const cosas = [];
   const detras = VISTA === 'afuera' && F?.x != null && F.visible && Casa.tapa(CASA, E, [F.x, F.y, 30]);
-  Casa.dibujar3d(g, CASA, o, cosas, VISTA, E, { fantasma: detras ? .3 : 1, pieza: PZ?.id });   // (si quien sigue la cámara quedó detrás de la casa, la casa se ve a través)
+  /* (lo que hay en otra pieza —o afuera—, para verlo por una puerta, el hueco de la escalera o una ventana: sus muebles y
+     su gente, a la lista que se le da) */
+  const poblar = (pid, area, L) => { const env = n0 => { if (enPersp) for (let i = n0; i < L.length; i++) { const f = L[i].f; L[i].f = () => sinP(f); } };
+    const esa = (a, lugar) => a === area && (area === 'afuera' || lugar === pid);
+    for (const m of MUEBLES) { if (!m.cosa || m.casa || m.dyn?.oculto || !esa(m.area, m.lugar)) continue; const z = zDe(m.area), en = [m.en[0], m.en[1], z];
+      if (D.EN_LA_PARED.has(m.cosa)) { if (E.prof(en) > 8) D.mueble(g, { ...m, ...m.dyn, en }, o, L, E.hondura(en)); continue; }
+      const fr = marco(en, en); if (!fr) continue; const n0 = L.length;
+      sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(z ? { en } : {}) }, { ...o, x: fr.x, y: fr.y, s: fr.s }, L, E.hondura(en))); env(n0); }
+    for (const P of Object.values(PER)) { if (!P.visible || !P.pose || !esa(P.area, piezaDe(P)?.id)) continue;
+      const z = (P.cama || 0) + (P.z || 0), fr = marco([P.x, P.y, 0], [P.x, P.y, z]); if (!fr) continue; const n0 = L.length;
+      sinP(() => D.dibujar(g, P.av, P.pose, { x: fr.x, y: fr.y, s: fr.s, rumbo: P.rumbo, mundo: [P.x, P.y], dz: z, t: reloj + QS.indexOf(P.q) * 1.3, sombras: true, partes: L })); env(n0); } };
+  Casa.dibujar3d(g, CASA, o, cosas, VISTA, E, { fantasma: detras ? .3 : 1, pieza: PZ?.id, poblar });   // (si quien sigue la cámara quedó detrás de la casa, la casa se ve a través)
   // (todo lo que se para en el suelo, de lo más lejos a lo más cerca: pieza por pieza —un brazo, la pata de la mesa,
   // la cabeza de la vaca—, las de todos en una sola lista; así una pieza de una persona puede quedar entre dos de un
   // mueble o de otra persona, y no la persona entera delante o detrás de todo el mueble)

@@ -904,9 +904,20 @@ function dibujar1(V){
   const envolver = n0 => { if (persp) for (let i = n0; i < cosas.length; i++) { const f = cosas[i].f; cosas[i].f = () => sinP(f); } };
   // (todo pieza por pieza en una sola lista —las patas de la mesa, la cabeza de la vaca, cada brazo—, de lo más lejos a lo más cerca)
   const o = { x: sx, y: sy, s, t: reloj }, cosas = [], me = cosa('mesa');
+  /* (lo que hay en una pieza —o afuera—, para verlo por una puerta, el hueco de la escalera o una ventana: sus muebles y,
+     afuera, lo del patio; a la lista que se le da) */
+  const poblar = (pid, area, L) => { const env = n0 => { for (let i = n0; i < L.length; i++) { const f = L[i].f; L[i].f = () => sinP(f); } };
+    if (area === 'afuera') { for (const m of COSAS) { if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
+        const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined, fr = marco([m.en[0], m.en[1], 0], [m.en[0], m.en[1], 0]); if (!fr) continue; const n0 = L.length;
+        sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s }, L, d)); env(n0); } return; }
+    const zA = area === 'piso1' ? CASA.ALTO : 0;
+    for (const m of MUEBLES_CASA) { if (m.area !== area || m.lugar !== pid) continue;
+      if (D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (E.prof(en3) > 8) D.mueble(g, { ...m, en: en3 }, o, L, E.hondura(en3)); continue; }
+      const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = L.length;
+      sinP(() => D.mueble(g, m, { ...o, x: fr.x, y: fr.y, s: fr.s }, L, E.hondura([m.en[0], m.en[1], zA]))); env(n0); } };
   if (CASA) {   // (la casa: afuera, entera y cerrada —si tapa a quien se mueve, se ve a través—; adentro, la casa de muñecas, y los muebles del piso)
     const vista = yo.area, detras = vista === 'afuera' && Casa.tapa(CASA, E, [yo.x, yo.y, 30]);
-    Casa.dibujar3d(g, CASA, o, cosas, vista, E, { fantasma: detras ? .3 : 1, pieza: piezaEn(yo)?.id });
+    Casa.dibujar3d(g, CASA, o, cosas, vista, E, { fantasma: detras ? .3 : 1, pieza: piezaEn(yo)?.id, poblar });
     const zA = vista === 'piso1' ? CASA.ALTO : 0, dzA = zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0, pz = piezaEn(yo);
     if (vista !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === vista && (!persp || m.lugar === pz?.id)) {   // (con el ojo en la pieza: solo lo de esa pieza)
       if (persp && D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (E.prof(en3) > 8) D.mueble(g, { ...m, en: en3 }, o, cosas, E.hondura(en3)); continue; }   // (lo colgado en la pared: con perspectiva de verdad, que calce con el muro)

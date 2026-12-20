@@ -424,6 +424,13 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   escalones contra el muro del este del vestíbulo, del lado de la cocina hacia el frente. La pieza de Ana, amueblada
   como la describe Montgomery (la cama en un rincón, la mesita de tres esquinas con el espejo en el otro, la ventana al
   medio, el lavatorio enfrente, la alfombra redonda trenzada, la silla amarilla).
+- **Ver a través (los portales)**: con el ojo adentro de una pieza, por cada abertura que se ve —una puerta, el hueco de
+  la escalera, una ventana, la puerta de afuera— se dibuja primero lo de detrás, recortado a la abertura en la pantalla:
+  la pieza de al lado o el otro piso (su suelo, sus muros —menos los que le dan la espalda al ojo—, su cielo, sus muebles
+  y su gente), o afuera (el cielo, el pasto hasta el horizonte y lo del patio). Después la pieza, que lo tapa menos en los
+  vanos abiertos y los vidrios. Quien dibuja pasa `opc.poblar(pieza, área, lista)`, que pone en la lista lo de esa pieza
+  (jugar.html, escena.html y el editor lo tienen). Un solo nivel: por la puerta de la pieza de al lado ya no se ve más
+  allá. Cuesta: unos 36 → 28 cuadros por segundo en un navegador sin tarjeta de video.
 - **La casa en L, en `casa.js`**: las alas salen solas del plano (franjas del piso de abajo con el mismo ancho): la más
   grande es el cuerpo, con el lomo a lo largo; las otras, con el lomo hacia afuera y el alero a ALTO + 20, de modo que su
   lomo llega al alero del cuerpo. `C.alas`, `C.bordes` (los muros de afuera, con su normal), `C.dentro(x, y)` y
