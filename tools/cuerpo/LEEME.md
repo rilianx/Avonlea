@@ -437,9 +437,15 @@ la mano llega a lo que toma), y los gestos de cada verbo.
 - **Lo que se puede hacer, según dónde está (jugar.html)**: en la barra de encima aparecen solas las acciones de la casa
   (`opsCasa`): afuera, cerca, «entrar a Tejas Verdes»; adentro, «sentarse en la silla (de la mesa)» o «en el sofá» de esa
   pieza, «mirar por la ventana» (va hasta ella y la cámara mira afuera por encima de su hombro; al echar a andar,
-  vuelve), «subir a la pieza de Ana», «bajar a la cocina», «ir a la cocina», «ir a la sala», «salir al patio». Va sola:
-  `rutaCasa` busca las piezas por las puertas y la escalera (las menos puertas), en el vestíbulo y el pasillo de arriba
-  por el lado libre del hueco, afuera rodeando la casa; el primer trecho y el último, alrededor de los muebles. Para
+  vuelve), «subir a la pieza de Ana», «bajar a la cocina», «ir a la cocina», «ir a la sala», «salir al patio». Y lo de
+  cada pieza (`opsPieza`): con cada mueble, los gestos del motor que lo traen —avivar la estufa y revolver la olla,
+  lavar la loza en el fregadero, batir la mantequilla, comer, tomar té y amasar en la mesa de la cocina, acostarse en la
+  cama, soñar despierta junto a la ventana— (`conMueble`: el sitio del gesto, como con las cosas del patio; la cama y la
+  ventana de la casa se quedan, la estufa o el fregadero del gesto reemplazan a los de la casa mientras dura); y coser,
+  leer (sentada en la silla o el sofá) y barrer donde cuadra. Va sola: `caminoCasa`, un A* en una grilla de 3 px del
+  plano con dos capas —abajo con el patio, arriba— unidas en la cabeza de la escalera; no pasa a menos de un radio de
+  los muros, las barandas y los muebles (un mueble se cruza solo si no queda otra: para bajarse de la cama), y después se
+  estira (de cada punto al más lejano que se ve derecho). Unos 100 ms por camino. Para
   sentarse, de pie donde, al sentarse, la cadera cae en el asiento, mirando a la mesa si hay una cerca. Si un mueble no
   la deja llegar del todo (la mesa delante de la silla), a menos de 10 llega igual.
 - **El paisaje por las ventanas** (`PAISAJE` en `casa.js`, `C.paisaje`): los árboles de la novela alrededor de la
@@ -448,6 +454,8 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   más allá, hacia el Bosque Embrujado; y abetos lejos, al norte y al sur— dibujados como figuras planas de frente a la
   cámara, de lejos a cerca. El granero (rojo, techo a dos aguas) y el corral salen del mapa cuando la casa está en él
   (escena.html); si no (jugar.html), de donde estarían. Solo se ven por las ventanas y las puertas de afuera.
+- **Los muros tienen grueso** (GRUESO = 5, unos 14 cm; los de afuera ×1.6): con el ojo adentro, en cada vano se ven
+  las jambas y el dintel (y en la ventana el alféizar) de madera, y alrededor un marco de moldura.
 - **La casa en L, en `casa.js`**: las alas salen solas del plano (franjas del piso de abajo con el mismo ancho): la más
   grande es el cuerpo, con el lomo a lo largo; las otras, con el lomo hacia afuera y el alero a ALTO + 20, de modo que su
   lomo llega al alero del cuerpo. `C.alas`, `C.bordes` (los muros de afuera, con su normal), `C.dentro(x, y)` y

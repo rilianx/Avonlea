@@ -243,8 +243,8 @@ function crear(TB){
    el techo, con sus ventanas y su puerta, y el techo verde. Adentro, la casa de muñecas: el techo y el piso de arriba se
    sacan, los muros se cortan a CORTE de alto —se ve por encima—; arriba, el piso de abajo queda debajo del entablado.
    Cada muro va en trozos cortos a la lista (cosas: {d, f}), así una persona queda entre dos trozos, no delante de todo. */
-const CORTE = 20, ZOCALO = 5, DINTEL = 70, GRUESO = 2.2, TROZO = 10;
-const COL = { muro: '#efe9dc', muroSombra: '#d9d0bd', borde: 'rgba(90,60,40,.55)', corte: '#b49a78', techo: '#5f8f5a', techoSombra: '#4c774a', ventana: '#b9d3dc', marco: '#5f7a42', puerta: '#d9dcc0',
+const CORTE = 20, ZOCALO = 5, DINTEL = 70, GRUESO = 5, TROZO = 10;   // (GRUESO: el de un tabique, unos 14 cm; los de afuera, ×1.6)
+const COL = { muro: '#efe9dc', jamba: '#b07c4e', marcoMadera: '#8a5a34', muroSombra: '#d9d0bd', borde: 'rgba(90,60,40,.55)', corte: '#b49a78', techo: '#5f8f5a', techoSombra: '#4c774a', ventana: '#b9d3dc', marco: '#5f7a42', puerta: '#d9dcc0',
   suelo: ['#9a5a3c', '#94583c'], entablado: '#cdb48c', escalon: '#c4a57a', baranda: '#7a5a3e', postigo: '#6f8f4a',
   // (adentro: abajo, papel mural lila con sus dibujitos y el friso de madera abajo; arriba, las paredes lisas, verde azulado)
   papel: ['#bdb8d8', '#8fb0b2'], dibujito: ['rgba(110,80,130,.55)', null], friso: ['#a3aecb', '#7d9fa2'], cielo: ['#e9e4f0', '#c8dcda'], falda: ['#dcd6e6', '#a9c4c4'], porche: '#b8956a', pilar: '#f2efe6' };
@@ -361,6 +361,18 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
         if (h.tipo === 'ventana') { cara(u0, u1, z0, z0 + 30, COL.muro); cara(u0, u1, z0 + 64, zt, COL.muro); cara0(u0, u1, z0 + 30, z0 + 64, conPortales ? 'rgba(225,238,245,.22)' : COL.ventana);
           g.strokeStyle = COL.marco; g.lineWidth = 1.2; g.beginPath(); seg(W3(piso, ...A((u0 + u1) / 2), z0 + 30), W3(piso, ...A((u0 + u1) / 2), z0 + 64)); seg(W3(piso, ...A(u0), z0 + 47), W3(piso, ...A(u1), z0 + 47)); g.stroke(); }
         else { cara(u0, u1, z0 + DINTEL, zt, COL.muro); if (conPortales) cara0(u0, u1, z0, z0 + DINTEL, null); else cara(u0, u1, z0, z0 + DINTEL, h.tipo === 'afuera' ? '#cfe0c0' : '#4a3626'); }   // (con portales, el vano abierto: solo su marco)
+        // (el grueso del muro en el vano: los dos lados —la jamba— y, arriba, el dintel; en la ventana, también el alféizar)
+        { const ko = M.k - sg * gr, B = u => M.o === 'h' ? [u, ko] : [ko, u], za = h.tipo === 'ventana' ? z0 + 30 : z0, zb = h.tipo === 'ventana' ? z0 + 64 : z0 + DINTEL;
+          const q4 = (p, col) => poly(p, col, COL.borde, .8);
+          for (const u of [h.t0, h.t1]) if (u > ta && u < tb) q4([W3(piso, ...A(u), za), W3(piso, ...B(u), za), W3(piso, ...B(u), zb), W3(piso, ...A(u), zb)], COL.jamba);
+          q4([W3(piso, ...A(u0), zb), W3(piso, ...A(u1), zb), W3(piso, ...B(u1), zb), W3(piso, ...B(u0), zb)], COL.jamba);
+          if (h.tipo === 'ventana') q4([W3(piso, ...A(u0), za), W3(piso, ...A(u1), za), W3(piso, ...B(u1), za), W3(piso, ...B(u0), za)], COL.jamba);
+          // (el marco: una moldura de madera alrededor del vano, sobre la cara del muro, apenas delante)
+          const kf = k + sg * .3, F = u => M.o === 'h' ? [u, kf] : [kf, u], an = 3.2, pl = (a, b, z1, z2) => q4([W3(piso, ...F(a), z1), W3(piso, ...F(b), z1), W3(piso, ...F(b), z2), W3(piso, ...F(a), z2)], COL.marcoMadera);
+          if (h.t0 > ta) pl(h.t0 - an, h.t0, za - (h.tipo === 'ventana' ? an : 0), zb + an);
+          if (h.t1 < tb) pl(h.t1, h.t1 + an, za - (h.tipo === 'ventana' ? an : 0), zb + an);
+          pl(Math.max(ta, h.t0 - an), Math.min(tb, h.t1 + an), zb, zb + an);
+          if (h.tipo === 'ventana') pl(Math.max(ta, h.t0 - an), Math.min(tb, h.t1 + an), za - an, za); }
         t = Math.max(t, h.t1); }
       if (t < tb) cara(t, tb, z0, zt, COL.muro);
       // (el zócalo, una línea de madera abajo)
