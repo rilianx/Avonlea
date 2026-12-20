@@ -253,12 +253,20 @@ const reparto = (q, l) => { const i = QS.indexOf(q); return [(i - 1) * 14, (i % 
 // aquí; una línea, lo que se tarda en leerla; algo que se hace quieto, lo que dura en el motor, hasta TOPE segundos (lo
 // que pasa lejos, hasta TOPE_LEJOS). Así nadie llega antes ni después de lo que espera, ni se salta camino para alcanzar
 // la hora. Cada paso guarda su minuto del motor en «m» y su segundo de la animación en «s».
-const TOPE = 8, TOPE_LEJOS = 2, leer = p => Math.max(2.5, p.dice.length / 16);
+// (una línea dura lo mismo que en el motor —tools/lenguaje/mundo_simulado.js—: dos segundos y casi medio por palabra)
+// (las elipsis —más abajo—: HUECO, ANTES, DESPUES; y un salto de más de SALTO_M segundos en el motor también es una)
+const HUECO = 8, ANTES = 3.5, DESPUES = 3, SALTO_M = 120;
+const CORTES = [];   // (en el tiempo ya cortado: dónde va un fundido)
+const TOPE = 8, TOPE_LEJOS = 2, leer = p => 2 + .42 * String(p.dice).split(/\s+/).filter(Boolean).length;
 const ST = Object.fromEntries(QS.map(q => [q, { recs: [], wp: [], ant: null, libre: 0 }]));
 const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) { if (u[p.q]) sigM.set(u[p.q], p.s); u[p.q] = p; } }   // (en el motor: cuándo cambia de nuevo)
 { let frente = 0, nuevo = 0, mAnt = -1, voz = 0;
   for (const e of ES.pasos) {
-    if (e.s > mAnt) { frente = Math.max(frente, nuevo); mAnt = e.s; }   // (lo de un mismo instante del motor, a la vez; lo de después, después)
+    if (e.s > mAnt) { frente = Math.max(frente, nuevo);   // (lo de un mismo instante del motor, a la vez; lo de después, después)
+      // (un salto en el motor —Diana se toma tres vasos en un cuarto de hora, sin que nadie diga nada—: se ve un poco lo
+      // que hacen, y fundido: pasó el tiempo)
+      if (mAnt >= 0 && e.s - mAnt > SALTO_M) { frente = Math.max(frente, voz) + ANTES; e.corte = true; }
+      mAnt = e.s; }
     e.m = e.s;
     if (e.dice) { const t = Math.max(frente, voz, nuevo); e.s = t;   // (una línea espera también lo de su mismo instante: quien llegó)
        voz = t + leer(e); nuevo = Math.max(nuevo, voz); continue; }
@@ -295,8 +303,6 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
    en el armario, la caminata hasta el cerco— no se ve entero. Si entre una línea (ya leída) y la siguiente pasan más de
    HUECO segundos, se ve el comienzo (ANTES) y el final (DESPUES), y el medio se corta con un fundido: el tiempo de la
    animación se corre hacia atrás desde ahí (los pasos y los recorridos). ?sin_cortes, para ver todo. */
-const HUECO = 8, ANTES = 3.5, DESPUES = 3;
-const CORTES = [];   // (en el tiempo ya cortado: dónde va un fundido)
 if (!new URLSearchParams(location.search).has('sin_cortes')) {
   const hablas = ES.pasos.filter(e => e.dice).map(e => [e.s, e.s + leer(e)]).sort((u, v) => u[0] - v[0]), quita = [];
   // (sólo entre una línea y la siguiente: una escena sin diálogo —la mañana— se ve entera, y lo de después de la última línea también)
@@ -306,6 +312,8 @@ if (!new URLSearchParams(location.search).has('sin_cortes')) {
   for (const q of QS) for (const w of ST[q].wp) w.s = corre(w.s);
   let d = 0; for (const [a, b] of quita) { CORTES.push(a - d); d += b - a; }
   ES.segundos -= d; }
+for (const e of ES.pasos) if (e.corte && !CORTES.some(c => Math.abs(c - e.s) < 2)) CORTES.push(e.s);   // (los saltos del motor)
+CORTES.sort((a, b) => a - b);
 ES.pasos.sort((a, b) => a.s - b.s);
 for (const q of QS) PER[q] = { q, av: avDe(q), recs: ST[q].recs, wp: ST[q].wp, x: null, y: null, rumbo: 180, fase: 0, pose: null, g: null, mueve: 0, cara: 'neutra', ultimo: null };
 function dondeEn(P, s){   // (dónde está a esa hora del juego, y en qué área)

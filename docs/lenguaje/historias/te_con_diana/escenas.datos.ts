@@ -94,7 +94,7 @@ export const escenas = {
   }),
   td_mareo: defEscena(escena.td_mareo, {
     resumen: "Diana se marea y se quiere ir a su casa; Ana no entiende qué le pasa.",
-    se_activa: [tras(escena.td_raton)],
+    se_activa: [momento(te_con_diana.encargo.bebe, 'marea', 'empieza')],
     si: y(),
     sin_parar: true,
     hablan: ['diana', 'ana'],

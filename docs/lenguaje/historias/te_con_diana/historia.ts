@@ -5,7 +5,7 @@
 // acompaña hasta el cerco y vuelve llorando a la cocina. (Era vino de grosellas: eso lo descubre Marilla en otra historia.)
 import { historia, tiempo, y } from '../../comun/lenguaje'
 import { hechos as comun } from '../../comun/estado'
-import { ir_a, ir_a_esperar_en_la_ventana, ir_a_sacar, marearse, quedarse, sentarse_a_esperar, servir, conversar_de_pie, tomar_cordial, volver_a_llorar } from '../../comun/verbos'
+import { ir_a, ir_a_esperar_en_la_ventana, ir_a_sacar, quedarse, sentarse_a_esperar, servir, conversar_de_pie, tomar_hasta_marearse, volver_a_llorar } from '../../comun/verbos'
 import { dichas, escena } from './escenas.ids'
 
 // Diana viene en la tarde, después del almuerzo, el día que Marilla se fue a Carmody
@@ -27,10 +27,9 @@ export const te_con_diana = historia('te_con_diana', {
     sienta: { quien: 'diana', tras: [escena.td_saludos], hace: sentarse_a_esperar('diana', 'cuarto_de_estar', dichas.td_prueba) },
     busca: { quien: 'ana', tras: [escena.td_saludos], hace: ir_a_sacar('ana', 'cuarto_de_estar', 'botella') },
     sirve: { quien: 'ana', tras: [escena.td_armario], hace: servir('ana', 'diana', 'cuarto_de_estar', 'botella', dichas.td_raton) },
-    // (Diana se toma tres vasos mientras Ana habla de pie junto a la mesa; después se marea)
-    bebe: { quien: 'diana', tras: [escena.td_sirve], hace: tomar_cordial('diana', 'cuarto_de_estar', dichas.td_mareo) },
+    // (Diana se toma tres vasos —un cuarto de hora— mientras Ana habla de pie junto a la mesa; al terminar, se marea)
+    bebe: { quien: 'diana', tras: [escena.td_sirve], hace: tomar_hasta_marearse('diana', 'cuarto_de_estar', dichas.td_mareo, dichas.td_salen) },
     habla: { quien: 'ana', tras: [escena.td_prueba], hace: conversar_de_pie('ana', 'diana', 'cuarto_de_estar', dichas.td_salen) },
-    marea: { quien: 'diana', tras: [escena.td_raton], hace: marearse('diana', 'cuarto_de_estar', dichas.td_salen) },
     // (Diana se va a su casa; Ana la acompaña hasta el cerco del huerto y vuelve llorando a la cocina)
     vuelve: { quien: 'diana', tras: [escena.td_mareo], hace: ir_a('diana', 'cuesta_del_huerto') },
     despide: { quien: 'ana', tras: [escena.td_mareo], hace: ir_a('ana', 'huerta') },

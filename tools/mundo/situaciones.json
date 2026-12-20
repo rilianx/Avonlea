@@ -308,6 +308,7 @@
         "conversar_de_pie",
         "tomar_cordial",
         "marearse",
+        "tomar_hasta_marearse",
         "volver_a_llorar",
         "esperar_en_la_ventana"
       ],
@@ -327,7 +328,7 @@
       },
       "dia": 20,
       "hora": 15,
-      "horas": 0.5
+      "horas": 1
     }
   ]
 }

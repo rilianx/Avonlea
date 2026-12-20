@@ -102,6 +102,8 @@ Diana bebe. Ana, de pie junto a la mesa, habla sin parar.
    - DIANA: «¡Un ratón!» (*primer plano de Diana, colorada, tres cuartos: la reacción*)
    - ANA: «Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de
      visita la señora Chester Ross.» (*hombro: Ana sobre Diana*)
+   - *(Elipsis: Ana sigue hablando y Diana sigue tomando —un cuarto de hora en el motor—; unos segundos de las dos, y
+     fundido.)*
 
 ## 4. El cuarto de estar — Diana se marea
 

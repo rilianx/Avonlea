@@ -3,7 +3,7 @@
 // que empieza con ella (encuadre, a quién mira, lado, altura, desde dónde, movimiento) y sigue hasta el próximo.
 // «sin_parar: si»: quienes hablan siguen con lo que hacen (Diana toma mientras conversan). Los momentos son los de los
 // encargos de historia.ts: espera.espera (Ana, en la ventana), visita (Diana llegó a la puerta), abre (Ana llegó a abrirle), busca.va (Ana llegó al cuarto
-// de estar), busca.busca (sacó la botella), sirve, bebe, marea (Diana se marea), despide (Ana la acompaña al cerco) y
+// de estar), busca.busca (sacó la botella), sirve, bebe (Diana toma tres vasos, un cuarto de hora), bebe.marea (al terminar, se marea), despide (Ana la acompaña al cerco) y
 // llora.llora (Ana, de vuelta en la cocina, se pone a llorar).
 
 title: td_espera
@@ -80,7 +80,7 @@ ana: Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó dec
 
 title: td_mareo
 resumen: Diana se marea y se quiere ir a su casa; Ana no entiende qué le pasa.
-se_activa: tras td_raton
+se_activa: bebe.marea empieza
 sin_parar: si
 ---
 diana: Me siento… muy mal. Me tengo que ir a mi casa. #cam:primer_plano:diana:tres_cuartos

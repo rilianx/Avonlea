@@ -185,7 +185,8 @@ export type SeVe = readonly string[] | Vista
 // hacia dónde mira (un mueble del lugar, o alguien: '{otra}'), qué tiene en la mano (una cosa; null: nada) y el gesto
 // que repite mientras (un ciclo de animación: 'ordeñar', las manos arriba y abajo; null: quieta). Lo que un cuadro no
 // dice lo hereda del anterior; el primero, de la acción (su postura; mira su mueble, junto_a). «empieza» y «termina»
-// duran unos segundos (seg); «mientras», el resto. Las cosas que aparecen o se van son las del verbo (deja), al final.
+// duran unos segundos (seg); «mientras», el resto. Lo que se hace una vez (un gesto una_vez) no necesita «dura»: dura
+// lo que tarda —empieza, una vuelta del gesto y termina— (tools/lenguaje/construir.js). Las cosas que aparecen o se van son las del verbo (deja), al final.
 // El mundo guarda los cuadros con su hora (mundo.cuadro) y los relatos los cuentan: así se valida solo con la traza.
 export type Cuadro = { readonly postura?: Postura; readonly mira?: string | null; readonly mano?: string | null; readonly gesto?: string | null; readonly seg?: number }
 export type Vista = { readonly donde?: string; readonly alrededor?: string; readonly empieza?: Cuadro; readonly mientras: Cuadro; readonly termina?: Cuadro }
