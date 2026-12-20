@@ -431,6 +431,12 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   vanos abiertos y los vidrios. Quien dibuja pasa `opc.poblar(pieza, área, lista)`, que pone en la lista lo de esa pieza
   (jugar.html, escena.html y el editor lo tienen). Un solo nivel: por la puerta de la pieza de al lado ya no se ve más
   allá. Cuesta: unos 36 → 28 cuadros por segundo en un navegador sin tarjeta de video.
+- **El paisaje por las ventanas** (`PAISAJE` en `casa.js`, `C.paisaje`): los árboles de la novela alrededor de la
+  casa —los sauces al oeste, junto al patio; la fila de álamos al sur; el huerto de cerezos al este, con la «Reina de las
+  Nieves» pegada a la ventana de Ana (cap. 4: «un cerezo enorme, tan cerca que las ramas golpeaban la casa»); los abedules
+  más allá, hacia el Bosque Embrujado; y abetos lejos, al norte y al sur— dibujados como figuras planas de frente a la
+  cámara, de lejos a cerca. El granero (rojo, techo a dos aguas) y el corral salen del mapa cuando la casa está en él
+  (escena.html); si no (jugar.html), de donde estarían. Solo se ven por las ventanas y las puertas de afuera.
 - **La casa en L, en `casa.js`**: las alas salen solas del plano (franjas del piso de abajo con el mismo ancho): la más
   grande es el cuerpo, con el lomo a lo largo; las otras, con el lomo hacia afuera y el alero a ALTO + 20, de modo que su
   lomo llega al alero del cuerpo. `C.alas`, `C.bordes` (los muros de afuera, con su normal), `C.dentro(x, y)` y
