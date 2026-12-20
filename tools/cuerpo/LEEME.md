@@ -353,8 +353,10 @@ la mano llega a lo que toma), y los gestos de cada verbo.
 - **la casa en el juego de prueba** (jugar.html): la de Tejas Verdes (casa.js, con el plano de los dos pisos y sus
   muebles), al norte del patio, con la puerta de la cocina hacia acá. Se entra por esa puerta; los muros y las ventanas no
   se atraviesan, los muebles tampoco; por la escalera se sube escalón por escalón, y arriba se anda por el pasillo y las
-  piezas (por el hueco de la escalera se vuelve a bajar). Adentro, la cámara se aleja y sube con quien sube. Trazas:
-  jugar_casa_cocina.png, jugar_casa_arriba.png.
+  piezas (por el hueco de la escalera se vuelve a bajar). Las puertas guían: quien llega frente a una se centra en el
+  vano, en vez de topar con el marco. Adentro, la cámara se aleja y sube con quien sube. Por fuera, los muros que miran
+  a la cámara (casa.js: la normal hacia afuera iba al revés, y se dibujaban los de atrás, bajo el techo). Trazas:
+  jugar_casa_afuera.png, jugar_casa_cocina.png, jugar_casa_arriba.png.
 
 - **la escena es una secuencia de acciones con tiempos relativos** (escena.html): del motor se toma qué hace cada uno y
   en qué orden, no a qué hora. Cada acción empieza cuando terminó la anterior de la misma persona y cuando ya empezó lo

@@ -215,7 +215,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   function caja(z1, z2, adornos){
     const esq = [[0, 0], [C.W, 0], [C.W, C.H], [0, C.H]];
     for (let i = 0; i < 4; i++) { const a = esq[i], b = esq[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) * K7, n = Math.max(1, Math.ceil(L / TROZO));
-      const fuera = [(a[1] - b[1]), (b[0] - a[0])].map(v => v / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1));   // (la normal hacia afuera, en px del plano)
+      const fuera = [(b[1] - a[1]), (a[0] - b[0])].map(v => v / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1));   // (la normal hacia afuera, en px del plano: las esquinas van al revés del reloj en el plano, que tiene la y hacia el sur)
       // (solo las caras que miran a la cámara: la casa es una caja, las de atrás quedan tapadas)
       const ve = E.hondura(W3(0, (a[0] + b[0]) / 2 + fuera[0] * 10, (a[1] + b[1]) / 2 + fuera[1] * 10, z1)) > E.hondura(W3(0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z1));
       if (!ve) continue;
@@ -251,7 +251,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
     const con = f => () => { g.save(); g.globalAlpha = alfa; f(); g.restore(); };
     const esq = [[0, 0], [C.W, 0], [C.W, C.H], [0, C.H]];
     for (let i = 0; i < 4; i++) { const a = esq[i], b = esq[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L * K7 / TROZO));
-      const fuera = [(a[1] - b[1]) / L, (b[0] - a[0]) / L], punta = a[0] === b[0];   // (las puntas: los muros de x fijo, bajo el hastial)
+      const fuera = [(b[1] - a[1]) / L, (a[0] - b[0]) / L], punta = a[0] === b[0];   // (las puntas: los muros de x fijo, bajo el hastial)
       const ve = E.hondura(W3(0, (a[0] + b[0]) / 2 + fuera[0] * 10, (a[1] + b[1]) / 2 + fuera[1] * 10, 0)) > E.hondura(W3(0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0));
       if (!ve) continue;
       for (let k = 0; k < n; k++) { const p0 = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n], p1 = [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n];

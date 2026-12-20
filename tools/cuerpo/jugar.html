@@ -276,6 +276,10 @@ yo.area = 'afuera';
 function porLaCasa(P, x, y){   // (devuelve dónde queda, y en qué área y a qué altura)
   if (!CASA) return { x, y, area: 'afuera', z: 0 };
   let [px, py] = CASA.delPlano(x, y); const R = (RADIO + 1) / K7, piso = P.area === 'piso1' ? 1 : 0;
+  // (las puertas guían: quien llega a una —a menos de un paso del muro, frente al vano— se centra en él, en vez de topar
+  // con el marco; así se entra sin apuntar justo)
+  for (const pu of CASA.puertas) if (pu.piso === piso && pu.o) { const al = pu.o === 'h' ? 0 : 1, pe = 1 - al, q = [px, py], hv = Casa.PUERTA / 2 - R;
+    if (Math.abs(q[pe] - pu.en[pe]) < R + 6 && Math.abs(q[al] - pu.en[al]) < Casa.PUERTA / 2 + R) { q[al] = Math.max(pu.en[al] - hv, Math.min(pu.en[al] + hv, q[al])); [px, py] = q; } }
   for (const [ax, ay, bx, by] of TRAMOS_CASA[piso]) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)), qx = ax + dx * t, qy = ay + dy * t, d = Math.hypot(px - qx, py - qy);
     if (d < R) { const ux = d > 1e-6 ? (px - qx) / d : (dx ? 0 : 1), uy = d > 1e-6 ? (py - qy) / d : (dx ? 1 : 0); px = qx + ux * R; py = qy + uy * R; } }
   if (P.area !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === P.area) {   // (los muebles de adentro: su planta, agrandada por el radio)
