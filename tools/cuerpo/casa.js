@@ -34,13 +34,14 @@ const PORCHE = { de: 120, a: 260, fondo: 34, alto: 64 };
    y el corral —con el mapa, de donde los pone el mapa; sin él, donde quedan respecto de la puerta del patio— y los
    árboles de la novela: «great patriarchal willows» a un lado del patio de atrás y «prim Lombardies» al otro; el huerto
    de cerezos que se ve por la ventana del este de la cocina; los abedules de la hondonada del arroyo; la Reina de las
-   Nieves, el cerezo frente a la ventana de Ana; y los abetos del bosque, detrás. */
+   Nieves, el cerezo frente a la ventana de Ana; y los abetos del bosque, detrás. Lejos de las ventanas —a 5 m o más—,
+   menos la Reina de las Nieves: de cerca, un tronco tapa toda la ventana. */
 const PAISAJE = (() => { let r = 7; const R = () => (r = (r * 16807) % 2147483647) / 2147483647, A = [];
-  for (const [x, y] of [[-25, 300], [-40, 375], [-15, 450], [55, 485]]) A.push({ que: 'sauce', x, y, s: 1.1 + R() * .2 });
-  for (let x = 120; x <= 340; x += 44) A.push({ que: 'alamo', x: x + R() * 8, y: 530 + R() * 10, s: .95 + R() * .15 });
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) A.push({ que: 'cerezo', x: 365 + i * 50 + (j % 2) * 22, y: 150 + j * 50, s: .9 + R() * .2 });
+  for (const [x, y] of [[-120, 330], [-150, 420], [-90, 500], [10, 560]]) A.push({ que: 'sauce', x, y, s: 1.1 + R() * .2 });
+  for (let x = 120; x <= 340; x += 44) A.push({ que: 'alamo', x: x + R() * 8, y: 610 + R() * 10, s: .95 + R() * .15 });
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) A.push({ que: 'cerezo', x: 470 + i * 55 + (j % 2) * 24, y: 140 + j * 55, s: .9 + R() * .2 });
   A.push({ que: 'cerezo', x: 395, y: 25, s: 1.35 });
-  for (let k = 0; k < 9; k++) A.push({ que: 'abedul', x: 660 + R() * 140, y: 230 + R() * 220, s: .85 + R() * .3 });
+  for (let k = 0; k < 9; k++) A.push({ que: 'abedul', x: 800 + R() * 140, y: 230 + R() * 220, s: .85 + R() * .3 });
   for (let x = -520; x <= 900; x += 48) for (let f = 0; f < 2; f++) A.push({ que: 'abeto', x: x + R() * 30, y: -300 - f * 55 - R() * 40, s: 1 + R() * .35 });
   for (let x = -420; x <= 800; x += 60) A.push({ que: 'abeto', x: x + R() * 30, y: 1050 + R() * 60, s: 1.1 + R() * .3 });
   return { granero: { x: -935, y: -105, w: 300, h: 206 }, corral: { x: -271, y: -4, w: 228, h: 240 }, arboles: A }; })();
@@ -387,8 +388,9 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       const A = t => M.o === 'h' ? [t, k] : [k, t], ta = Math.max(M.a, M.o === 'h' ? R.x : R.y), tb = Math.min(M.b, M.o === 'h' ? R.x + R.w : R.y + R.h);
       for (const h of M.huecos) { const u0 = Math.max(h.t0, ta), u1 = Math.min(h.t1, tb); if (u1 <= u0) continue;
         const q = (z1, z2) => [W3(piso, ...A(u0), z1), W3(piso, ...A(u1), z1), W3(piso, ...A(u1), z2), W3(piso, ...A(u0), z2)];
-        if (h.tipo === 'ventana') lista.push({ pts: q(z0 + 30, z0 + 64), a: null });
-        else if (h.tipo === 'afuera') lista.push({ pts: q(z0, z0 + DINTEL), a: null });
+        const fuera = { o: M.o, k: M.k, sg: -sg };   // (lo de afuera que se ve por ahí: solo lo del otro lado del muro)
+        if (h.tipo === 'ventana') lista.push({ pts: q(z0 + 30, z0 + 64), a: null, fuera });
+        else if (h.tipo === 'afuera') lista.push({ pts: q(z0, z0 + DINTEL), a: null, fuera });
         else { const otra = M.piezas.find(id => id !== R.id); if (otra) lista.push({ pts: q(z0, z0 + DINTEL), a: otra, piso }); } } }
     if (hueco && dentroDe(R, hueco)) { const otro = 1 - piso, P2 = C.piezas.find(p => p.piso === otro && dentroDe(p, hueco));
       if (P2) lista.push({ pts: hueco.map(([a, b]) => W3(0, a, b, C.ALTO)), a: P2.id, piso: otro }); }
@@ -397,19 +399,24 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       const sub = [];
       if (!P.a) { g.fillStyle = '#cfe2ea'; g.fillRect(-1e4, -1e4, 2e4, 2e4);
         const L = 6000; poly([[-L, -L], [L, -L], [L, L], [-L, L]].map(([a, b]) => W3(0, a, b, 0)), '#b4c98c', null);
-        paisaje(sub); opc.poblar(null, 'afuera', sub); }
+        paisaje(sub, P.fuera); opc.poblar(null, 'afuera', sub); }
       else { const v2 = P.piso ? 'piso1' : 'piso0'; g.fillStyle = '#2a1d14'; g.fillRect(-1e4, -1e4, 2e4, 2e4);
         dibujar3d(g, C, o, sub, v2, E, { pieza: P.a, nivel: 1 }); opc.poblar(P.a, v2, sub); }
       sub.sort((x, y) => x.d - y.d).forEach(x => x.f()); g.restore(); }
   }
   /* (el paisaje, para verlo por una ventana: los árboles —de frente a la cámara, a la escala de su distancia—, el granero
      —una caja roja con su techo a dos aguas— y el cerco del corral; cada uno con la hondura de su pie) */
-  function paisaje(L){ const P = C.paisaje; if (!P) return;
-    const pie = (x, y) => W3(0, x, y, 0), ve = q => E.prof(q) > CERCA + 2;
+  function paisaje(L, F){ const P = C.paisaje; if (!P) return;
+    /* (solo lo que está del otro lado del muro de la ventana: un árbol que está al lado del ojo, fuera de la casa pero no
+       detrás de la ventana, saldría enorme —a la escala de su poca hondura— y taparía la ventana entera) */
+    const pie = (x, y) => W3(0, x, y, 0), ve = q => E.prof(q) > CERCA + 2, afuera = (x, y) => !F || ((F.o === 'h' ? y : x) - F.k) * F.sg > 0;
     const FORMA = { sauce: { h: 240, r: 105, c: 150, col: '#a3c46e', os: '#7f9e54' }, alamo: { h: 290, r: 26, c: 165, col: '#5f8a4a', os: '#4a7038' },
       cerezo: { h: 150, r: 62, c: 100, col: '#f3ecee', os: '#e3c9d2' }, abedul: { h: 210, r: 46, c: 150, col: '#b9d48a', os: '#94b468' }, abeto: { h: 250, r: 58, c: 0, col: '#3f6a4a', os: '#2f5238' } };
-    for (const t of P.arboles) { const F = FORMA[t.que], b = pie(t.x, t.y); if (!F || !ve(b)) continue;
-      L.push({ d: E.hondura(b), f: () => { const pb = Pp(b), pt = Pp(W3(0, t.x, t.y, F.h * t.s)), k = (pb[1] - pt[1]) / (F.h * t.s); if (!(k > 0)) return;
+    for (const t of P.arboles) { const F = FORMA[t.que], b = pie(t.x, t.y); if (!F || !afuera(t.x, t.y) || !ve(b)) continue;
+      L.push({ d: E.hondura(b), f: () => { const pb = Pp(b), pt = Pp(W3(0, t.x, t.y, F.h * t.s)), k0 = (pb[1] - pt[1]) / (F.h * t.s); if (!(k0 > 0)) return;
+        /* (la figura plana mira a la pantalla; a un lado del ojo, a la escala de su hondura, saldría enorme: a la de su
+           distancia —como si mirara al ojo—) */
+        const k = ojoP ? k0 * Math.min(1, E.prof(b) / (Math.hypot(t.x - ojoP[0], t.y - ojoP[1]) * K7 || 1)) : k0;
         const tronco = t.que === 'abedul' ? '#ece8df' : '#6a4a32', w = Math.max(1, (t.que === 'sauce' ? 9 : 5) * t.s * k);
         if (t.que === 'abeto') { g.fillStyle = tronco; g.fillRect(pb[0] - w / 2, pb[1] - 30 * t.s * k, w, 30 * t.s * k);
           for (let i = 0; i < 4; i++) { const y0 = pb[1] - (25 + i * 50) * t.s * k, y1 = pb[1] - (F.h - i * 18) * t.s * k * (i === 3 ? 1 : .55 + i * .15), rr = F.r * t.s * k * (1 - i * .2);
@@ -425,7 +432,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
         if (t.que === 'cerezo') { g.fillStyle = '#e8b4c6'; for (let i = 0; i < 9; i++) { const a = i * 2.4; g.beginPath(); g.arc(pb[0] + Math.cos(a) * rr * .55, yc - .1 * rr + Math.sin(a) * rr * .4, Math.max(.6, rr * .06), 0, 7); g.fill(); } } } });
     }
     // (el granero: los muros que miran al ojo, el techo a dos aguas —el lomo de este a oeste— y los hastiales)
-    const G = P.granero; if (G) { const zA = 120, zL = 190, x0 = G.x, x1 = G.x + G.w, y0 = G.y, y1 = G.y + G.h, ym = (y0 + y1) / 2;
+    const G = P.granero; if (G && afuera(G.x + G.w / 2, G.y + G.h / 2)) { const zA = 120, zL = 190, x0 = G.x, x1 = G.x + G.w, y0 = G.y, y1 = G.y + G.h, ym = (y0 + y1) / 2;
       const Q = (x, y, z) => W3(0, x, y, z), cara = (pts, col, m) => { const c = m; if (!ve(Q(...c, 0)) && pts.every(p => E.prof(p) < CERCA)) return; L.push({ d: E.hondura(Q(...c, 0)) - .2, f: () => poly(pts, col, COL.borde, 1) }); };
       const ojo = ojoP || [0, 0, 0];
       if (ojo[1] > y1) cara([Q(x0, y1, 0), Q(x1, y1, 0), Q(x1, y1, zA), Q(x0, y1, zA)], '#a8503c', [(x0 + x1) / 2, y1]);
@@ -439,7 +446,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
     const K = P.corral; if (K) { const esq = [[K.x, K.y], [K.x + K.w, K.y], [K.x + K.w, K.y + K.h], [K.x, K.y + K.h]];
       for (let i = 0; i < 4; i++) { const a = esq[i], b = esq[(i + 1) % 4], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 30));
         for (let j = 0; j < n; j++) { const p0 = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n], p1 = [a[0] + (b[0] - a[0]) * (j + 1) / n, a[1] + (b[1] - a[1]) * (j + 1) / n], m = W3(0, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 0);
-          if (!ve(m)) continue;
+          if (!ve(m) || !afuera(p0[0], p0[1])) continue;
           L.push({ d: E.hondura(m), f: () => { g.strokeStyle = '#8a6a48'; g.lineCap = 'round'; g.lineWidth = 2; g.beginPath(); seg(W3(0, ...p0, 0), W3(0, ...p0, 34)); for (const z of [14, 30]) seg(W3(0, ...p0, z), W3(0, ...p1, z)); g.stroke(); } }); } } }
   }
   // (un muro de a a b —px del plano—, de z1 a z2, en trozos; baranda: un palo fino)
