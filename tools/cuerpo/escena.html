@@ -28,7 +28,7 @@
 <script src="colisiones.js"></script>
 <script src="casa.js"></script>
 <script>const ESCENAS = [];</script>
-<script src="escenas/manana.js"></script>
+<script>{ const e = new URLSearchParams(location.search).get('escena') || 'manana'; if (/^[a-z_]+$/.test(e)) document.write('<script src="escenas/' + e + '.js"><\/script>'); }</script>   <!-- (?escena=rachel: cuál; si no, la mañana) -->
 <script>
 /* El traductor: lo que el motor lógico dice que pasa (tools/mundo/escena.js: dónde está cada uno, qué hace, su cuadro
    —postura, mirada, lo que tiene en la mano, el gesto— y lo que dice) hecho cuerpos que se mueven:

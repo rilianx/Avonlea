@@ -10,11 +10,12 @@ export const personas = {
   blewett: 'la Sra. Peter Blewett',
   srapye: 'la Sra. Pye',
   diana: 'Diana',
+  lynde: 'la Sra. Rachel Lynde',
 } as const
 export type Persona = keyof typeof personas
 // cómo se ve cada uno en un dibujo (el tablero): su color
 export const aspecto = {
-  ana: { color: '#b8442f' }, marilla: { color: '#4f5d7a' }, matthew: { color: '#557a43' }, diana: { color: '#7a4f86' },
+  ana: { color: '#b8442f' }, marilla: { color: '#4f5d7a' }, matthew: { color: '#557a43' }, diana: { color: '#7a4f86' }, lynde: { color: '#6a5a3c' },
 } as const satisfies { readonly [P in Persona]?: { readonly color: string } }
 
 export const lugares = {

@@ -259,7 +259,7 @@
             for (const e of d.si_se_deja || []) aplicar(e);
             nota(`✘ ${ll.verbo}: ya no (${nombre(q)})`); return { vale: false };
           }
-          if (!mundo.listo(F.acc)) return { espera: { accion: F.acc, ...(d.juntos ? { cada: 0.1 } : d.mientras ? { cada: 1 } : {}) } };   // (de a dos: si la otra se va, lo deja enseguida —cada 6 segundos se fija—)
+          if (!mundo.listo(F.acc)) return { espera: { accion: F.acc, ...(d.juntos ? { cada: 0.1 } : d.mientras ? { cada: 0.1 } : {}) } };   // (de a dos: si la otra se va, lo deja enseguida —cada 6 segundos se fija—)
           mundo.terminar?.(F.acc); F.fase = 3; return;
         }
         if (F.fase === 2) return cumple(d.pide) ? { vale: true } : { espera: { hasta: d.pide } };   // (despertó a mirar otra cosa: si no, sigue esperando)
@@ -738,7 +738,7 @@
         }
         top.shift();
         const hace = acc => { escena.acc = acc; mundo.empezar(acc); };
-        if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj() }); hace({ decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa } }); if (it.acto) { const d = def(it.acto); for (const e of d.deja || []) aplicar(e); } }
+        if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), ...(it.acto ? { acto: it.acto.verbo, a: it.acto.args?.[1] } : {}) }); hace({ decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa, en_marcha: escena.en_marcha } }); if (it.acto) { const d = def(it.acto); for (const e of d.deja || []) aplicar(e); } }
         else if (it.hace && it.hace.e === 'silencio') { registro.push({ tipo: 'silencio', t: it.hace.dura, hora: reloj() }); hace({ silencio: true, dura: aMin(it.hace.dura) }); }
         else if (it.hace && it.hace.e === 'nombrar') hace({ nombrar: it.hace.cosa, pedir: !!it.hace.pedir });
         else if (it.hace) aplicar(it.hace);

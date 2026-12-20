@@ -34,4 +34,10 @@ export const disculparse = acto('disculparse', (quien: Persona, a: Persona) => (
   deja: [cualidad(a, 'afecto', quien).suma(0.5)],
 }))
 
+// (lo que se dice con el cuerpo entero: escandalizarse —las manos al pecho—, reprochar —un dedo que apunta—, negarse
+// —la cara en la almohada, que no—. No dejan nada más que la voz: lo que dejan lo dicen las escenas)
+export const escandalizarse = acto('escandalizarse', (_quien: Persona, _a: Persona) => ({}))
+export const reprochar = acto('reprochar', (_quien: Persona, _a: Persona) => ({}))
+export const negarse = acto('negarse', (_quien: Persona, _a: Persona) => ({}))
+
 export const comentar = acto('comentar', (_quien: Persona) => ({}))

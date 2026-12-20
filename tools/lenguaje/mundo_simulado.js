@@ -35,6 +35,8 @@
   function MundoSimulado(api){
     const { D, get } = api;
     const lugarDe = p => get(['mundo', p, 'lugar']);
+    // (una línea dura lo que se tarda en decirla: dos segundos y casi medio por palabra; la narración entre paréntesis no)
+    const decirDura = t => { const n = String(t || '').replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(Boolean).length; return (2 + .42 * n) / 60; };
     function minutos(a, b){
       if (a === b) return 0;
       for (const r of Object.values(D.rutas)) { const i = r.indexOf(a), j = r.indexOf(b); if (i >= 0 && j >= 0) return 15 * Math.abs(i - j); }
@@ -59,7 +61,7 @@
         return i <= j ? r.slice(i + 1, j + 1) : r.slice(j, i).reverse();
       },
       funciones: { ve: juntos, oye: juntos, sola: p => Object.keys(D.personas).every(q => q === p || !juntos(p, q)) },
-      empezar(acc){ acc.fin = api.ahora() + (acc.ya ? 0 : acc.mapa ? minutos(lugarDe(acc.quien), acc.a) : acc.decir ? 1 : acc.dura || 0); if (acc.nombrar) acc.nombre = D.nombrables[acc.nombrar].libro; },
+      empezar(acc){ acc.fin = api.ahora() + (acc.ya ? 0 : acc.mapa ? minutos(lugarDe(acc.quien), acc.a) : acc.decir ? (acc.decir.en_marcha ? 1 : decirDura(acc.decir.t)) : acc.dura || 0); if (acc.nombrar) acc.nombre = D.nombrables[acc.nombrar].libro; },
       listo: acc => api.ahora() >= acc.fin,
       terminar(acc){ if (acc.mapa) mover(acc.quien, acc.a); },
       // (un viaje se mira de a un minuto: si algo se rompe en el camino, se nota enseguida)

@@ -42,6 +42,9 @@ export const gestos_comunes = gestosDe({
   entregar: { mueve: 'estira los brazos con lo que lleva y lo pone en las manos de la otra, que lo recibe', vuelta: 3, una_vez: true },
   perdonar: { mueve: 'baja la mirada un momento, después la mira, sonríe y le toma las manos', vuelta: 4, una_vez: true },
   pedir_perdon: { mueve: 'las manos juntas por delante, la cabeza un poco gacha; habla bajito y levanta la vista para mirarla', vuelta: 4 },
+  tomar_te: { mueve: 'sentada a la mesa, levanta la taza con las dos manos, toma un sorbo y la deja en el platillo; conversa', vuelta: 6 },
+  echarse_en_la_cama: { mueve: 'se tira de bruces sobre la cama, la cara hundida en la almohada', vuelta: 2, una_vez: true },
+  sollozar: { mueve: 'boca abajo, la cara en la almohada; los hombros le tiemblan con cada sollozo', vuelta: 3 },
 })
 export const seguir = primitivo('seguir', (quien: Persona, otro: Persona) => ({ se_ve: { donde: 'donde está {otro}', alrededor: '{otro}, a unos pasos', mientras: { postura: 'de_pie', mira: '{otro}', mano: null, gesto: 'asentir' } },
   deja: [mundo(quien).sigue.vale(otro)],
@@ -199,6 +202,18 @@ export const llevar_a = receta('llevar_a', (quien: Persona, otro: Persona, a: Lu
   mantiene: { si: mundo(otro).en.es(m), desde: 'arriba', hasta: 'camino', si_se_rompe: 'cerca' },
   cumplido: mundo(otro).lugar.es(a),
 }))
+
+// LA VISITA: tomar té, sentadas a la mesa, conversando (quien visita y quien la recibe)
+// (de a dos —juntos—: si la otra se va, lo deja)
+export const tomar_te = primitivo('tomar_te', (_quien: Persona, con: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, sentada a la mesa', alrededor: 'la tetera y dos tazas; la otra, al frente', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: null, seg: 10 }, mientras: { mano: 'taza', gesto: 'tomar_te' } }, de_conversar: true, icono: '🫖', juntos: con, donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['taza'], dura: '30m' }))
+// (juntar flores en un lugar, hasta que pase algo)
+export const juntar_flores = primitivo('juntar_flores', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, entre las flores', alrededor: 'las flores, el cerco de la huerta', empieza: { postura: 'de_pie', mira: 'flores', mano: null, gesto: null, seg: 5 }, mientras: { postura: 'agachada', mano: 'flores', gesto: 'recoger' } }, icono: '💐', donde: lugar, mientras: no(hasta), postura: 'agachada', dura: '1h' }))
+// (llorar en la cama, boca abajo: lo que hace Ana cuando la hieren)
+export const llorar_en_la_cama = primitivo('llorar_en_la_cama', (_quien: Persona, pieza: Lugar) => ({ se_ve: { donde: 'en {pieza}, en la cama', alrededor: 'la pieza, la puerta abierta', empieza: { postura: 'acostada', mira: 'almohada', mano: null, gesto: 'echarse_en_la_cama', seg: 5 }, mientras: { gesto: 'sollozar' } }, icono: '😭', donde: pieza, junto_a: 'cama', postura: 'acostada', dura: '1h' }))
+// (ir de visita: ir hasta la casa, y tomar té con quien vive ahí)
+export const ir_de_visita = receta('ir_de_visita', (quien: Persona, a: Persona, casa: Lugar) => ({ icono: '🫖', pasos: { va: ir_a(quien, casa), toma: tomar_te(quien, a, casa) } }))
+// (salir corriendo a la pieza, y echarse a llorar)
+export const huir_a_llorar = receta('huir_a_llorar', (quien: Persona, pieza: Lugar) => ({ icono: '😭', pasos: { va: correr_a(quien, pieza), llora: llorar_en_la_cama(quien, pieza) } }))
 
 // (ir a contarle algo a alguien: ir adonde está, y charlar con él)
 export const ir_a_hablar_con = receta('ir_a_hablar_con', (quien: Persona, otro: Persona) => ({ se_ve: ['{quien} va hasta donde está {otro}', 'llega a su mismo lugar', 'conversan'], icono: '💬', pasos: { va: ir_a(quien, mundo(otro).lugar), habla: charlar(quien, otro) } }))

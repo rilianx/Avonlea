@@ -79,7 +79,7 @@
             const x = xs.find(c => T[c].es !== 'libro') || xs.find(c => c === get(['usa', acc.quien, 'libro'])) || xs[0]; if (v && x) v.mano = x; }   // (lo de trabajo primero —la leche—; de los libros, el que está leyendo)   // (lo que lleva a la vista: se ve en la mano mientras camina)
           MundoMinimo.viajes[acc.quien] = acc;
         } else {
-          acc.fin = api.ahora() + (acc.ya ? 0 : acc.decir ? 1 : acc.dura || 0);
+          acc.fin = api.ahora() + (acc.ya ? 0 : acc.decir ? (acc.decir.en_marcha ? 1 : MundoMinimo.decirDura(acc.decir.t)) : acc.dura || 0);   // (una línea dura lo que se tarda en decirla)
           // (junto a un mueble que tiene su cuadrante —la cerca del corral—: unos pasos, hasta ahí)
           { const c = acc.junto_a && acc.donde && G.tablero?.muebles[acc.donde + '.' + acc.junto_a], p = W.E.personas[acc.quien];
             if (c && p && p.lugar !== c && G.lugares[p.lugar]?.zona === G.lugares[c].zona && !acc.ya) W.poner(acc.quien, c); }
@@ -126,6 +126,10 @@
   // (quién va de camino ahora, para mirarlo —la consola, la página—: la acción de cada uno; no se guarda, es solo para ver)
   MundoMinimo.viajes = {};
   MundoMinimo.cosas_t = {};
+  // (cuánto dura decir una línea, en minutos de juego: dos segundos para empezar y casi medio segundo por palabra —unas
+  // 140 por minuto, sin apuro—; lo que va entre paréntesis es narración, no se dice. De viaje —una escena en_marcha— se habla
+  // con pausas: un minuto por línea, para que la charla dure el camino)
+  MundoMinimo.decirDura = t => { const n = String(t || '').replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(Boolean).length; return (2 + .42 * n) / 60; };
   MundoMinimo.mundo = null;
   MundoMinimo.inicio = (enNode ? require('../lenguaje/mundo_simulado.js').MundoSimulado : raiz.MundoSimulado).inicio;
   MundoMinimo.geografia = () => Mundo.geografia();
