@@ -266,6 +266,9 @@ const PLANO_TV = ESCENAS[0]?.tablero?.plano, K7 = Casa.K7;
 const CASA = PLANO_TV ? (() => { const ps = Object.values(PLANO_TV.piezas).filter(p => p.piso === 0), W0 = Math.max(...ps.map(p => p.x + p.w)), H0 = Math.max(...ps.map(p => p.y + p.h));
   return Casa.crear({ plano: PLANO_TV, c: 0, x0: 0, y0: 0, cosas: [{ que: 'casa', x: -W0 / 2, y: -(200 / K7 + H0), w: W0 }] }); })() : null;   // (el frente, a 200 al norte del centro)
 const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.ab).map(({ ab, ...m }) => ({ ...m, ab, area: 'piso' + m.piso, en: [...CASA.enPlano(m.piso, ...m.en), 0], pl: m.en })) : [];
+// (sus huellas, en el mundo y giradas con el mueble —las de la escena—: la cama es angosta de costado y larga de pies a cabeza)
+{ const HC = { cama: m => [12, (m.largo || 50) / 2], mesa: m => [m.ma || 24, m.mb || 12], estufa: () => [5, 8], fregadero: () => [12, 5.5], caja: m => [m.a / 2, m.b / 2], mantequera: () => [4.5, 4.5] };
+  for (const m of MUEBLES_CASA) if (HC[m.cosa]) m.huella = { c: [0, 0], h: HC[m.cosa](m), blando: m.cosa === 'cama' ? 2.5 : .3 }; }
 // (lo que no se atraviesa, por piso, en px del plano: los muros macizos —con las ventanas— y las barandas de la escalera)
 const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
   for (const M of CASA.muros[piso]) for (const [a, b] of CASA.macizos(M, false)) t.push(M.o === 'h' ? [a, M.k, b, M.k] : [M.k, a, M.k, b]);
@@ -275,6 +278,7 @@ const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
 yo.area = 'afuera';
 function porLaCasa(P, x, y){   // (devuelve dónde queda, y en qué área y a qué altura)
   if (!CASA) return { x, y, area: 'afuera', z: 0 };
+  if (P.area !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === P.area && m.huella) [x, y] = fuera(m, [x, y], RADIO);   // (los muebles de adentro: su huella)
   let [px, py] = CASA.delPlano(x, y); const R = (RADIO + 1) / K7, piso = P.area === 'piso1' ? 1 : 0;
   // (las puertas guían: quien llega a una —a menos de un paso del muro, frente al vano— se centra en él, en vez de topar
   // con el marco; así se entra sin apuntar justo)
@@ -282,9 +286,6 @@ function porLaCasa(P, x, y){   // (devuelve dónde queda, y en qué área y a qu
     if (Math.abs(q[pe] - pu.en[pe]) < R + 6 && Math.abs(q[al] - pu.en[al]) < Casa.PUERTA / 2 + R) { q[al] = Math.max(pu.en[al] - hv, Math.min(pu.en[al] + hv, q[al])); [px, py] = q; } }
   for (const [ax, ay, bx, by] of TRAMOS_CASA[piso]) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)), qx = ax + dx * t, qy = ay + dy * t, d = Math.hypot(px - qx, py - qy);
     if (d < R) { const ux = d > 1e-6 ? (px - qx) / d : (dx ? 0 : 1), uy = d > 1e-6 ? (py - qy) / d : (dx ? 1 : 0); px = qx + ux * R; py = qy + uy * R; } }
-  if (P.area !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === P.area) {   // (los muebles de adentro: su planta, agrandada por el radio)
-    const ha = m.ab[0] / 2 + R * .6, hb = m.ab[1] / 2 + R * .6, u = px - m.pl[0], v = py - m.pl[1];
-    if (Math.abs(u) < ha && Math.abs(v) < hb) { if (ha - Math.abs(u) < hb - Math.abs(v)) px = m.pl[0] + Math.sign(u || 1) * ha; else py = m.pl[1] + Math.sign(v || 1) * hb; } }
   let area = P.area; const e = CASA.escalera, dentro = px > 0 && px < CASA.W && py > 0 && py < CASA.H;
   if (area === 'afuera' && dentro) area = 'piso0'; else if (area === 'piso0' && !dentro) area = 'afuera';
   if (e && area === 'piso0' && px > e.x[0] && px < e.x[1] && py <= e.y[0] + 1) area = 'piso1';   // (arriba de la escalera: el pasillo)
@@ -679,7 +680,7 @@ function pedido(){
     dx = k('arrowright') + k('d') - k('arrowleft') - k('a'); dy = k('arrowdown') + k('s') - k('arrowup') - k('w');
     if (dx || dy) m = teclas.has('shift') ? 1 : .45;
   }
-  return { m, rumbo: (Math.atan2(dx, -dy) * 180 / Math.PI + E.camara.giro + 360) % 360 };   // (arriba en la pantalla: lo que la cámara tiene al fondo)
+  return { m, rumbo: (Math.atan2(dx, -dy) * 180 / Math.PI + (VISTA_GIRO ?? E.camara.giro) + 360) % 360 };   // (arriba en la pantalla: lo que la cámara tiene al fondo)
 }
 
 // ---- cada cuadro
@@ -818,6 +819,17 @@ function suelo(s){
   }
   return [sx, sy];
 }
+// (el pasto, con el ojo en el mundo: lo que está delante del ojo, más chico más lejos)
+function pastoEnPerspectiva(sx, sy, s){
+  const cel = 40, rw = 420;
+  for (let i = Math.floor((yo.x - rw) / cel); i <= Math.ceil((yo.x + rw) / cel); i++) for (let j = Math.floor((yo.y - rw) / cel); j <= Math.ceil((yo.y + rw) / cel); j++) {
+    const r = rng(((i * 73856093) ^ (j * 19349663)) & 0x7fffffff || 1);
+    for (let n = 0; n < 2; n++) { const p = [(i + r()) * cel, (j + r()) * cel, 0], tipo = r(); if (E.prof(p) < 8) continue;
+      const q = E.pantalla(p), X = sx + q[0] * s, Y = sy + q[1] * s; if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue;
+      const k = Math.min(3, 60 / E.prof(p));
+      if (tipo < .7) D.linea(g, [[X - 3 * k, Y], [X - k, Y - 6 * k], [X, Y], [X + 2 * k, Y - 7 * k], [X + 3 * k, Y]], 'rgba(90,130,70,.55)', .9, i * 7 + j);
+      else D.ell(g, X, Y - 2 * k, 2.4 * k, 2.4 * k, tipo < .85 ? '#e8b4c0' : '#f2dc8a', true); } }
+}
 // (las riendas: de cada mano —arriba del carrito— al bocado del caballo, de su lado; caen un poco en el medio)
 function riendas(cosas, r, s, X, Y, X0, Y0){
   const Cb = cosa('caballo'), gg = Cb.giro * RADg, B = D.CABALLO_BOCA, P = (p, z0) => { const q = E.pantalla(p); return [(z0 ? X : X0) + q[0] * s, (z0 ? Y : Y0) + q[1] * s]; };
@@ -827,23 +839,63 @@ function riendas(cosas, r, s, X, Y, X0, Y0){
     const pa = P(mano, true), pb = P(boca, false), mid = [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2 + 2.5 * s];
     cosas.push({ d: E.hondura(boca) + 2, f: () => D.linea(g, [pa, [(pa[0] + mid[0]) / 2, (pa[1] + mid[1]) / 2 + .8 * s], mid, pb], '#3a2416', 1.3, l + 30) }); }
 }
+// ---- la cámara con el ojo en el mundo (perspectiva, como en la escena): adentro de la casa, el ojo está en la pieza —detrás
+// de quien se mueve, con el giro de la cámara del juego, sin salir de las paredes—; con 🎬 (detrás), justo detrás de ella,
+// a la altura de la cabeza, mirando hacia donde mira o va (adentro y afuera). Entonces el joystick va según esa vista:
+// arriba es adelante. Si no, la cámara de siempre, de lejos.
+let DETRAS = false, VISTA_GIRO = null, camG = null;
+const LENTE = 38;
+{ const b = document.createElement('button'); b.textContent = '🎬'; b.title = 'cámara detrás del personaje (mira hacia donde mira o va)';
+  b.onclick = () => { DETRAS = !DETRAS; b.classList.toggle('si', DETRAS); camG = null; }; arriba.prepend(b); }
+function ojoCamara(){
+  const pz = piezaEn(yo); if (!DETRAS && !pz) return null;
+  const z0 = yo.lift || 0;
+  if (DETRAS) camG = camG == null ? yo.rumbo : (camG + (((yo.rumbo - camG + 540) % 360) - 180) * Math.min(1, ultDt * 2.5) + 360) % 360;
+  const gq = DETRAS ? camG : E.camara.giro, r = gq * Math.PI / 180, ad = DETRAS ? 70 : 10, at = DETRAS ? 62 : 75;
+  const mira = [yo.x + Math.sin(r) * ad, yo.y + Math.cos(r) * ad, z0 + (DETRAS ? 28 : 30)];
+  let ojo = [yo.x - Math.sin(r) * at, yo.y - Math.cos(r) * at, z0 + (DETRAS ? 88 : 82)];
+  if (pz) { const [px, py] = CASA.delPlano(ojo[0], ojo[1]), m = 6; ojo = [...CASA.enPlano(0, Math.max(pz.x + m, Math.min(pz.x + pz.w - m, px)), Math.max(pz.y + m, Math.min(pz.y + pz.h - m, py))), Math.min(ojo[2], (pz.piso + 1) * CASA.ALTO - 4)]; }   // (sin salir de la pieza, ni pasar el cielo)
+  return { ojo, mira, pz };
+}
 function dibujar(){
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  // (en la casa, la cámara se aleja —que se vea la pieza, no solo un muro— y sube con quien sube la escalera)
+  const V = ojoCamara(), antes = { alto: E.camara.alto, giro: E.camara.giro };
+  if (!V) { VISTA_GIRO = null; dibujar1(null); return; }
+  const dx = V.ojo[0] - V.mira[0], dy = V.ojo[1] - V.mira[1], dz = V.ojo[2] - V.mira[2], h = Math.hypot(dx, dy) || 1, Dd = Math.hypot(h, dz);
+  E.ponerCamara(Math.atan2(dz, h) * 180 / Math.PI, Math.atan2(-dx, -dy) * 180 / Math.PI); VISTA_GIRO = E.camara.giro;
+  E.perspectiva({ ojo: V.ojo, F: Dd });
+  try { dibujar1({ ...V, F: Dd, s: (W / 2) / (Math.tan(LENTE * Math.PI / 180) * Dd) }); }
+  finally { E.perspectiva(null); E.ponerCamara(antes.alto, antes.giro); }
+}
+function dibujar1(V){
+  const persp = !!V;
+  // (en la casa, la cámara de lejos se aleja —que se vea la pieza— y sube con quien sube la escalera)
   CAM.k = (CAM.k ?? 1) + ((yo.area !== 'afuera' ? .45 : 1) - (CAM.k ?? 1)) * Math.min(1, ultDt * 3); CAM.z = (CAM.z || 0) + ((yo.area !== 'afuera' ? yo.lift || 0 : 0) - (CAM.z || 0)) * Math.min(1, ultDt * 4);
-  const s = Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom * CAM.k;
+  const s = persp ? V.s : Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom * CAM.k;
   D.papel(g, W, H);
-  const [sx, sy] = suelo(s);
+  let sx, sy;
+  if (persp) { const pc = E.pantalla(V.mira); sx = W / 2 - pc[0] * s; sy = H * .5 - pc[1] * s;
+    if (V.pz) { g.fillStyle = '#2a1d14'; g.fillRect(0, 0, W, H); } else pastoEnPerspectiva(sx, sy, s); }
+  else [sx, sy] = suelo(s);
+  // (con perspectiva, cada persona y cada mueble va a la escala de su distancia, donde cae: marco; sinP lo dibuja así)
+  const sinP = f => { const a = E.perspectiva(null); try { return f(); } finally { E.perspectiva(a); } };
+  const Ppt = p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; };
+  const marco = (base, ancla) => { if (!persp) return { x: sx, y: sy, s }; const d = E.prof(ancla); if (d < 8) return null;
+    const k = V.F / d, pp = Ppt(ancla), qo = sinP(() => E.pantalla(base)); return { x: pp[0] - qo[0] * s * k, y: pp[1] - qo[1] * s * k, s: s * k }; };
+  const envolver = n0 => { if (persp) for (let i = n0; i < cosas.length; i++) { const f = cosas[i].f; cosas[i].f = () => sinP(f); } };
   // (todo pieza por pieza en una sola lista —las patas de la mesa, la cabeza de la vaca, cada brazo—, de lo más lejos a lo más cerca)
   const o = { x: sx, y: sy, s, t: reloj }, cosas = [], me = cosa('mesa');
   if (CASA) {   // (la casa: afuera, entera y cerrada —si tapa a quien se mueve, se ve a través—; adentro, la casa de muñecas, y los muebles del piso)
     const vista = yo.area, detras = vista === 'afuera' && Casa.tapa(CASA, E, [yo.x, yo.y, 30]);
     Casa.dibujar3d(g, CASA, o, cosas, vista, E, { fantasma: detras ? .3 : 1, pieza: piezaEn(yo)?.id });
-    const zA = vista === 'piso1' ? CASA.ALTO : 0, dzA = zA ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
-    if (vista !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === vista) D.mueble(g, m, { ...o, y: sy + dzA }, cosas, E.hondura([m.en[0], m.en[1], zA])); }
+    const zA = vista === 'piso1' ? CASA.ALTO : 0, dzA = zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0, pz = piezaEn(yo);
+    if (vista !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === vista && (!persp || m.lugar === pz?.id)) {   // (con el ojo en la pieza: solo lo de esa pieza)
+      const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = cosas.length;
+      sinP(() => D.mueble(g, m, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s }, cosas, E.hondura([m.en[0], m.en[1], zA]))); envolver(n0); } }
   for (const m of COSAS) { if (yo.area !== 'afuera') continue; if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
     const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined;   // (encima de la mesa: después de las baldosas de debajo)
-    D.mueble(g, { ...m, ...m.dyn }, o, cosas, d); }
+    const fr = marco([m.en[0], m.en[1], 0], [m.en[0], m.en[1], 0]); if (!fr) continue; const n0 = cosas.length;
+    sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s }, cosas, d)); envolver(n0); }
   // (lo sólido: la mesa y la vaca a la vista, y lo que trae el gesto —la vaca de quien ordeña—; con eso el sombrero se
   // ladea si choca, y el verificador anota lo que se mete en algo)
   const CO = Colisiones, solidos = yo.area !== 'afuera' ? MUEBLES_CASA.filter(m => m.area === yo.area && CO.FORMAS[m.cosa]).map(m => yo.area === 'piso1' ? { ...m, en: [m.en[0], m.en[1], 0] } : m) : COSAS.filter(m => CO.FORMAS[m.cosa] && !m.dyn.oculto).map(m => ({ ...m, ...m.dyn }));
@@ -857,11 +909,12 @@ function dibujar(){
   yo.dibujo.pose = restringir(yo, yo.dibujo.pose, yo.dibujo.mundo, yo.lift || 0, [...solidos, ...deGesto(yo.r, yo.dibujo.pose)]);
   if (otra.on && otra.pose) otra.pose = restringir(otra, otra.pose, otra.carro ? otra.mundo : [otra.x, otra.y], otra.carro ? otra.lift : 0, solidos);
   if (otra.on && otra.r && otra.pose) { otra.som = sombreroSuave(otra.som, CO.sombrero(otra.r, solidos)); if (otra.som) otra.pose.sombrero = otra.som; }
-  const alza = z => z ? (E.pantalla([0, 0, z])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;   // (arriba del carrito: más alto)
-  otra.r = otra.on ? D.dibujar(g, otra.av, otra.pose || E.POSTURAS.de_pie, { x: sx, y: sy + alza(otra.carro ? otra.lift : 0), dz: otra.carro ? otra.lift : 0, s, rumbo: otra.rumbo, mundo: otra.carro ? otra.mundo : [otra.x, otra.y], t: reloj + 1.7, sinRopa, sombras: sombras && !(otra.carro && otra.lift), partes: cosas }) : null;
-  const lift = alza(yo.lift);
-  const cuerpo = D.dibujar(g, yo.av, yo.dibujo.pose, { x: sx, y: sy + lift, dz: yo.lift || 0, s, rumbo: yo.rumbo, mundo: yo.dibujo.mundo, t: reloj, sinRopa, cara, sombras: sombras && !yo.lift, partes: cosas });
-  if (yo.modo === 'carro' && CA.arriba?.fase === 'sentada' && CA.estado === 'enganchado') riendas(cosas, cuerpo, s, sx, sy + lift, sx, sy);
+  const alza = z => z && !persp ? (E.pantalla([0, 0, z])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;   // (arriba del carrito: más alto; con perspectiva, lo pone el marco)
+  { const oz = otra.carro ? otra.lift || 0 : 0, om = otra.carro ? otra.mundo : [otra.x, otra.y], fr = otra.on && yo.area === 'afuera' ? marco([om[0], om[1], 0], [om[0], om[1], oz]) : null, n0 = cosas.length;
+    otra.r = fr ? sinP(() => D.dibujar(g, otra.av, otra.pose || E.POSTURAS.de_pie, { x: fr.x, y: fr.y + alza(oz), dz: oz, s: fr.s, rumbo: otra.rumbo, mundo: om, t: reloj + 1.7, sinRopa, sombras: sombras && !(otra.carro && otra.lift), partes: cosas })) : null; envolver(n0); }
+  const lift = alza(yo.lift), wm = yo.dibujo.mundo, frY = marco([wm[0], wm[1], 0], [wm[0], wm[1], yo.lift || 0]) || { x: sx, y: sy, s }, nY = cosas.length;
+  const cuerpo = sinP(() => D.dibujar(g, yo.av, yo.dibujo.pose, { x: frY.x, y: frY.y + lift, dz: yo.lift || 0, s: frY.s, rumbo: yo.rumbo, mundo: wm, t: reloj, sinRopa, cara, sombras: sombras && (!yo.lift || yo.area !== 'afuera'), partes: cosas })); envolver(nY);
+  if (!persp && yo.modo === 'carro' && CA.arriba?.fase === 'sentada' && CA.estado === 'enganchado') riendas(cosas, cuerpo, s, sx, sy + lift, sx, sy);
   yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]]; yo.r = cuerpo; yo.rEn = [yo.x, yo.y];
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
   if (REG.encendido) verificar([...solidos, ...deGesto(yo.r, yo.dibujo.pose)]);

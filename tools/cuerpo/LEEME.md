@@ -353,7 +353,10 @@ la mano llega a lo que toma), y los gestos de cada verbo.
 - **la casa en el juego de prueba** (jugar.html): la de Tejas Verdes (casa.js, con el plano de los dos pisos y sus
   muebles), al norte del patio, con la puerta de la cocina hacia acá. Se entra por esa puerta; los muros y las ventanas no
   se atraviesan, los muebles tampoco; por la escalera se sube escalón por escalón, y arriba se anda por el pasillo y las
-  piezas (por el hueco de la escalera se vuelve a bajar). Las puertas guían: quien llega frente a una se centra en el
+  piezas (por el hueco de la escalera se vuelve a bajar). Los muebles chocan con su huella girada (la de la escena: la
+  cama, angosta de costado y larga de pies a cabeza). Adentro, la cámara tiene el ojo en la pieza, con perspectiva
+  (detrás de quien se mueve, sin salir de las paredes); 🎬 la pone justo detrás, a la altura de la cabeza, mirando hacia
+  donde mira o va —adentro y afuera—, y el joystick va según esa vista (arriba es adelante). Traza: jugar_detras.png. Las puertas guían: quien llega frente a una se centra en el
   vano, en vez de topar con el marco. Adentro, la cámara se aleja y sube con quien sube. Por fuera, los muros que miran
   a la cámara (casa.js: la normal hacia afuera iba al revés, y se dibujaban los de atrás, bajo el techo). Trazas:
   jugar_casa_afuera.png, jugar_casa_cocina.png, jugar_casa_arriba.png.
