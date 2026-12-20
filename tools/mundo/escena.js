@@ -34,8 +34,6 @@ for (let m = t0; m <= t0 + HORAS * 60 + 1e-9; m = Math.round((m + PASO) * 600) /
   if (SIT?.corta && !cortada && m >= t0 + aMin(SIT.corta.a)) { cortada = true; M.alTiempo(m); for (const [c, h] of Object.entries(SIT.corta.hechos || {})) { const t = m - aMin(h), [a, ...r] = c.split('.'); M.vale(c.split('.'), Math.floor(t / 1440) + 1); M.vale([a + '_t', ...r], t); } if (SIT.corta.hace) { const [v, ...x] = SIT.corta.hace; M.hacer(v, x); } }
   M.alTiempo(m); W.avanzarHasta(m);
   const s = Math.round((m - t0) * 60);
-  for (const r of M.registro.slice(reg)) if (r.tipo === 'linea' && (QUIENES.includes(r.q) || r.q === 'narra')) pasos.push({ s, q: r.q, dice: r.t, piensa: r.piensa || undefined, acto: r.acto || undefined, a: r.a || undefined });   // (la narración, como un letrero; el acto, para el cuerpo)
-  reg = M.registro.length;
   for (const q of QUIENES) {
     const p = W.E.personas[q]; if (!p) continue;
     const v = p.viaje, o = p.ocupado, cu = W.cuadro(q);
@@ -44,6 +42,9 @@ for (let m = t0; m <= t0 + HORAS * 60 + 1e-9; m = Math.round((m + PASO) * 600) /
     const k = JSON.stringify(e); if (k === antes[q]) continue; antes[q] = k;
     pasos.push({ s, q, ...e });
   }
+  // (lo que se dijo en este instante, después de los movimientos: la escena empezó porque alguien llegó)
+  for (const r of M.registro.slice(reg)) if (r.tipo === 'linea' && (QUIENES.includes(r.q) || r.q === 'narra')) pasos.push({ s, q: r.q, dice: r.t, piensa: r.piensa || undefined, acto: r.acto || undefined, a: r.a || undefined });   // (la narración, como un letrero; el acto, para el cuerpo)
+  reg = M.registro.length;
 }
 // (los lugares que aparecen: su nombre, su cuadrante —afuera— o su pieza —en la casa—)
 const usados = new Set(); for (const p of pasos) { if (p.lugar) usados.add(p.lugar); for (const l of p.va?.pasos || []) usados.add(l); if (p.va?.a) usados.add(p.va.a); }

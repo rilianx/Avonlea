@@ -355,3 +355,11 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   se atraviesan, los muebles tampoco; por la escalera se sube escalón por escalón, y arriba se anda por el pasillo y las
   piezas (por el hueco de la escalera se vuelve a bajar). Adentro, la cámara se aleja y sube con quien sube. Trazas:
   jugar_casa_cocina.png, jugar_casa_arriba.png.
+
+- **la escena es una secuencia de acciones con tiempos relativos** (escena.html): del motor se toma qué hace cada uno y
+  en qué orden, no a qué hora. Cada acción empieza cuando terminó la anterior de la misma persona y cuando ya empezó lo
+  que en el motor pasó antes (de los otros; una línea, cuando ya se dijo; y una línea espera a quien llegó en su mismo
+  instante). Una caminata dura lo que se tarda en caminarla en la animación; una línea, lo que se tarda en leerla; algo
+  quieto, lo que dura en el motor, hasta 12 segundos (lo que pasa lejos, hasta 2). Nadie llega antes ni después de lo que
+  espera, ni corre para alcanzar la hora. Cada paso guarda su minuto del motor («m»); el reloj de arriba muestra la hora
+  del motor de lo último que pasó. La narración (narra) sale como letrero abajo. `?escena=rachel` elige la escena.

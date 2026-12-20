@@ -224,38 +224,50 @@ function caminoLibre(obs, libre, a, b){
 const QS = Object.keys(ES.quienes), PER = {};
 const VJ = (ES.tablero.paso || 78) / 60 * CASA.KM * (ES.tablero.metro || 14.7);   // (lo que camina en un segundo: el paso del motor en el tablero —sus metros por minuto—, en el mundo; unos 49)
 const reparto = (q, l) => { const i = QS.indexOf(q); return [(i - 1) * 9, (i % 2) * 6 - 3]; };   // (en un lugar sin mueble, no todos en el mismo punto)
-for (const q of QS) {
-  const recs = ES.pasos.filter(p => p.q === q && !p.dice), wp = [];
-  let ant = null;
-  const poner = (s, p, a, salto) => { const u = wp[wp.length - 1]; if (u && u.s > s) s = u.s; wp.push({ s, p, a, salto }); };
-  // (ir de a hasta b dentro de un lugar, rodeando los muebles: desde el tiempo s, al paso de VJ; o repartido en [s, s1])
-  const ir = (s, a, b, ar, sin, s1) => { const cam = caminoEntre(ar, a, b, sin), L = [a, ...cam].reduce((t, p, i, A) => i ? t + Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) : 0, 0);
-    let t = s, ant = a; cam.forEach((p, i) => { const d = Math.hypot(p[0] - ant[0], p[1] - ant[1]), salto = (i === 0 && cam.sale) || (i === cam.length - 1 && cam.entra);
-      t += salto ? .3 : s1 != null ? (s1 - s) * d / (L || 1) : d / VJ; poner(t, p, ar, salto); ant = p; }); };
-  const usa = e => e && !e.va ? mueble(e.lugar, e.junto_a || JUNTO[e.que]) : null;
-  for (const e of recs) {
+// LA ESCENA ES UNA SECUENCIA DE ACCIONES, CON TIEMPOS RELATIVOS: del motor se toma qué hace cada uno y en qué orden; los
+// tiempos los pone la animación. Cada acción empieza cuando terminó la anterior de la misma persona y cuando ya empezó lo
+// que en el motor pasó antes (de los otros; una línea, cuando ya se dijo). Una caminata dura lo que se tarda en caminarla
+// aquí; una línea, lo que se tarda en leerla; algo que se hace quieto, lo que dura en el motor, hasta TOPE segundos (lo
+// que pasa lejos, hasta TOPE_LEJOS). Así nadie llega antes ni después de lo que espera, ni se salta camino para alcanzar
+// la hora. Cada paso guarda su minuto del motor en «m» y su segundo de la animación en «s».
+const TOPE = 12, TOPE_LEJOS = 2, leer = p => Math.max(3, p.dice.length / 14);
+const ST = Object.fromEntries(QS.map(q => [q, { recs: [], wp: [], ant: null, libre: 0 }]));
+const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) { if (u[p.q]) sigM.set(u[p.q], p.s); u[p.q] = p; } }   // (en el motor: cuándo cambia de nuevo)
+{ let frente = 0, nuevo = 0, mAnt = -1, voz = 0;
+  for (const e of ES.pasos) {
+    if (e.s > mAnt) { frente = Math.max(frente, nuevo); mAnt = e.s; }   // (lo de un mismo instante del motor, a la vez; lo de después, después)
+    e.m = e.s;
+    if (e.dice) { const t = Math.max(frente, voz, nuevo); e.s = t;   // (una línea espera también lo de su mismo instante: quien llegó)
+       voz = t + leer(e); nuevo = Math.max(nuevo, voz); continue; }
+    const P = ST[e.q]; if (!P) continue;
+    const wp = P.wp, q = e.q, ant = P.ant;
+    const poner = (s, p, a, salto) => { const u = wp[wp.length - 1]; if (u && u.s > s) s = u.s; wp.push({ s, p, a, salto }); return s; };
+    // (ir de a hasta b dentro de un lugar, rodeando los muebles, al paso de VJ: devuelve cuándo llega)
+    const ir = (s, a, b, ar, sin) => { const cam = caminoEntre(ar, a, b, sin);
+      let t = s, pa = a; cam.forEach((p, i) => { const d = Math.hypot(p[0] - pa[0], p[1] - pa[1]), salto = (i === 0 && cam.sale) || (i === cam.length - 1 && cam.entra);
+        t += salto ? .3 : d / VJ; t = poner(t, p, ar, salto); pa = p; }); return t; };
+    const usa = x => x && !x.va ? mueble(x.lugar, x.junto_a || JUNTO[x.que]) : null;
     const gesto = gestoDe(e), si = !e.va && e.que ? sitio(q, e, gesto) : null;
     // (en un lugar sin mueble —el potrero—: el centro, repartido, pero no dentro de una vaca)
     const dest = si ? si.p : (() => { const cc = centro(e.lugar); return cc ? librar(area(e.lugar), sum(cc, reparto(q, e.lugar))) : null; })();
-    if (!dest) { ant = e; poner(e.s, null, null); continue; }   // (lejos: no se ve)
-    const aD = area(e.lugar);
-    if (!ant || !wp.length || !wp[wp.length - 1].p) { poner(e.s, dest, aD); ant = e; continue; }
-    const u = wp[wp.length - 1];
-    if (ant.lugar !== e.lugar) {   // (pasó a otro lugar: por la puerta, o de un salto si es otro piso o afuera)
-      const pu = puerta(ant.lugar, e.lugar) || salida(ant.lugar, e.lugar);
-      if (pu && pu[0] && pu[1]) { if (u.a === area(ant.lugar)) { const cam = caminoEntre(u.a, u.p, pu[0], [usa(ant)]), L = [u.p, ...cam].reduce((t, p, i, A) => i ? t + Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) : 0, 0), s0 = Math.max(u.s, e.s - L / VJ);
-          poner(s0, u.p, u.a); ir(s0, u.p, pu[0], u.a, [usa(ant)], e.s); }   // (espera en su sitio, y sale a tiempo para llegar a la puerta)
-        else poner(e.s, pu[0], u.a);
-        poner(e.s + .05, pu[1], aD); ir(e.s + .05, pu[1], dest, aD, [usa(e)]); }
-      else if (u.a === aD && aD === 'afuera') ir(u.s, u.p, dest, aD, [usa(ant), usa(e)], e.s);   // (de un cuadrante a otro: rodeando la casa, el granero)
-      else poner(e.s, dest, aD);
-    } else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) {
-      poner(e.s, u.p, u.a); ir(e.s, u.p, dest, aD, [usa(ant), usa(e)]);
+    let t = Math.max(frente, P.libre);
+    if (!dest) t = poner(t, null, null);   // (lejos: no se ve)
+    else { const aD = area(e.lugar), u = wp[wp.length - 1];
+      if (!ant || !u || !u.p) t = poner(t, dest, aD);
+      else if (ant.lugar !== e.lugar) {   // (pasó a otro lugar: por la puerta, o de un salto si es otro piso o afuera)
+        const pu = puerta(ant.lugar, e.lugar) || salida(ant.lugar, e.lugar);
+        if (pu && pu[0] && pu[1]) { if (u.a === area(ant.lugar)) { poner(t, u.p, u.a); t = ir(t, u.p, pu[0], u.a, [usa(ant)]); } else t = poner(t, pu[0], u.a);
+          t = poner(t + .05, pu[1], aD); t = ir(t, pu[1], dest, aD, [usa(e)]); }
+        else if (u.a === aD && aD === 'afuera') { poner(t, u.p, u.a); t = ir(t, u.p, dest, aD, [usa(ant), usa(e)]); }   // (de un cuadrante a otro: rodeando la casa, el granero)
+        else t = poner(t, dest, aD);
+      } else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) { poner(t, u.p, u.a); t = ir(t, u.p, dest, aD, [usa(ant), usa(e)]); }
     }
-    ant = e;
+    e.s = t; P.ant = e; P.recs.push(e); nuevo = Math.max(nuevo, t);
+    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va ? 0 : Math.min(gap, dest ? TOPE : TOPE_LEJOS));
   }
-  PER[q] = { q, av: avDe(q), recs, wp, x: null, y: null, rumbo: 180, fase: 0, pose: null, g: null, mueve: 0, cara: 'neutra', ultimo: null };
-}
+  ES.segundos = Math.max(nuevo, voz, ...Object.values(ST).map(P => P.libre)) + 4; }
+ES.pasos.sort((a, b) => a.s - b.s);
+for (const q of QS) PER[q] = { q, av: avDe(q), recs: ST[q].recs, wp: ST[q].wp, x: null, y: null, rumbo: 180, fase: 0, pose: null, g: null, mueve: 0, cara: 'neutra', ultimo: null };
 function dondeEn(P, s){   // (dónde está a esa hora del juego, y en qué área)
   const w = P.wp; if (!w.length || s < w[0].s) return w[0] ? { p: w[0].p, a: w[0].a } : null;
   for (let i = 0; i < w.length - 1; i++) if (s < w[i + 1].s) { const A0 = w[i], B = w[i + 1];
@@ -285,7 +297,8 @@ const BOT = {}, elegir = k => { sigue = k; for (const x of Object.values(BOT)) x
   PANEL = Colisiones.panel(ar, REG, h => irA(h), 'colisiones_escena');
   BOT.director.classList.add('si'); }
 const globos = [];
-const hhmm = s => { const m = T0 + s / 60; return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0'); };
+const hhmm = s0 => { let s = 0; for (const p of ES.pasos) { if (p.s > s0) break; s = p.m ?? p.s; } const m = T0 + s / 60;   // (la hora del motor de lo último que pasó: la animación lleva su propio tiempo)
+   return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0'); };
 
 // ---------------------------------------------------------------- la cámara (arrastrar: girar; rueda o dos dedos: acercar)
 E.ponerCamara(34, 0);
@@ -637,6 +650,11 @@ function dibujar1(F, VISTA, PZ, enPersp){
     g.beginPath(); g.moveTo(Math.min(Math.max(x, bx + 10), bx + w - 10) - 6, by + h); g.lineTo(x, y - 4); g.lineTo(Math.min(Math.max(x, bx + 10), bx + w - 10) + 6, by + h); g.fill();
     g.fillStyle = '#4a2e1c'; lin.forEach((t, i) => g.fillText(t, bx + 8, by + 20 + i * 18));
     g.font = 'italic 11px Georgia'; g.fillStyle = '#8a6a4a'; g.fillText(ES.quienes[gl.p.q], bx + 8, by - 3); g.font = '14px Georgia'; }
+  { const nr = globos.filter(x => x.p.q === 'narra').sort((a, b) => b.p.s - a.p.s)[0];   // (la narración: un letrero abajo, en cursiva)
+    if (nr) { g.font = 'italic 14px Georgia'; const pal = nr.p.dice.split(' '), lin = []; let l = ''; for (const w of pal) { if (g.measureText(l + ' ' + w).width > Math.min(620, W - 60) && l) { lin.push(l); l = w; } else l = l ? l + ' ' + w : w; } lin.push(l);
+      const w = Math.max(...lin.map(t => g.measureText(t).width)) + 24, h = lin.length * 19 + 12, bx = (W - w) / 2, by = H - h - 70;
+      g.fillStyle = 'rgba(40,26,16,.78)'; g.beginPath(); g.roundRect(bx, by, w, h, 6); g.fill();
+      g.fillStyle = '#f6efdf'; lin.forEach((t, i) => g.fillText(t, bx + 12, by + 20 + i * 19)); g.font = '14px Georgia'; } }
   pelicula();
 }
 // (lo de cine: las franjas negras —en la pantalla ancha—, la viñeta, el fundido al cambiar de lugar y el letrero)
