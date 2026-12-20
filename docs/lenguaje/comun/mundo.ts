@@ -78,13 +78,13 @@ export const planos = {
   tejas_verdes: {
     pisos: ['abajo', 'arriba'],
     piezas: {
-      despensa: { piso: 0, en: [0, 0, 140, 80] }, escalera: { piso: 0, en: [140, 0, 110, 80] },   // (la escalera: el vestíbulo, entre la cocina y la sala)
+      despensa: { piso: 0, en: [0, 0, 140, 80] }, escalera: { piso: 0, en: [140, 0, 110, 80] },   // (la escalera: el vestíbulo, entre la cocina y la sala; como en las casas de campo de la época, un tramo recto, empinado y corto, pegado al muro, que llega al pasillo de arriba —el rombo, arriba del último escalón—)
       cocina: { piso: 0, en: [0, 80, 250, 160] }, sala: { piso: 0, en: [250, 0, 160, 240] },
       pieza_marilla: { piso: 1, en: [0, 0, 140, 110] }, pieza_matthew: { piso: 1, en: [0, 110, 140, 130] },
       pasillo: { piso: 1, en: [140, 0, 90, 240] }, pieza: { piso: 1, en: [230, 0, 180, 150] },
     },
-    puertas: [['cocina', 'despensa', [55, 80]], ['cocina', 'escalera', [185, 80]], ['cocina', 'sala', [250, 160]], ['escalera', 'sala', [250, 40]], ['escalera', 'pasillo', [185, 20]],
-      ['pasillo', 'pieza_marilla', [140, 55]], ['pasillo', 'pieza_matthew', [140, 175]], ['pasillo', 'pieza', [230, 75]]],
+    puertas: [['cocina', 'despensa', [55, 80]], ['cocina', 'escalera', [195, 80]], ['cocina', 'sala', [250, 160]], ['escalera', 'sala', [250, 40]], ['escalera', 'pasillo', [157, 78]],
+      ['pasillo', 'pieza_marilla', [140, 92]], ['pasillo', 'pieza_matthew', [140, 175]], ['pasillo', 'pieza', [230, 75]]],
     afuera: { cocina: { a: 'tejas_verdes', en: [205, 240] } },   // (la puerta del mapa: el plano es la casa del mapa, a escala)
   },
 } as const satisfies Record<string, Plano>

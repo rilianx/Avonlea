@@ -237,8 +237,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   El granero, el cerco del corral, los caminos y la puerta de la casa quedan donde están en el mapa (`exportar.js` los
   deja en `tablero.cosas` y `tablero.caminos`; `escena.js` los pasa a la escena). Del plano se arma todo solo: los muros
   (los bordes de las piezas, unidos; los de afuera, más gruesos), las puertas (las de entre piezas y la del patio), las
-  ventanas (en lo que da afuera, una o dos por pieza, lejos de las puertas), la escalera (recta, de la puerta de la
-  cocina a la del pasillo; quien va por ella sube de escalón en escalón: `zEscalera`) y el techo a dos aguas. La
+  ventanas (en lo que da afuera, una o dos por pieza, lejos de las puertas), la escalera (recta, pegada al muro del
+  vestíbulo, del muro de enfrente hasta la puerta del pasillo; quien va por ella sube de escalón en escalón: `zEscalera`) y el techo a dos aguas. La
   escalera está en un vestíbulo entre la cocina y la sala; la despensa, al lado. `plano.html` dibuja el sitio y los dos
   pisos en planta (con los muebles de `Casa.AMUEBLADO`, que es también lo que usa la escena).
   En la escena, los dos pisos van uno encima del otro (arriba, a `ALTO` = 80). Adentro, la cámara está DENTRO de la
@@ -374,8 +374,8 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   pieza se estiran; todo se pega a los bordes de las otras piezas (de los dos pisos) o cada 5 px; arrastrar en vacío
   corre el plano, la rueda o dos dedos acercan. ▭ pieza: se dibuja un rectángulo y se le pone nombre (el del lugar en
   mundo.ts; renombrar arregla puertas y muebles). 🚪 puerta: tocar un muro entre dos piezas abre una puerta; abajo, un
-  muro de afuera cambia la puerta al patio (hay una). La escalera sale de las puertas cocina–escalera y escalera–pasillo
-  (el rombo): moviéndolas se mueve. Muros, ventanas y escalera no se dibujan: salen del plano (casa.js), como en el
+  muro de afuera cambia la puerta al patio (hay una). La escalera llega a la puerta escalera–pasillo
+  (el rombo, su último escalón) desde el muro de enfrente del vestíbulo: moviendo el rombo se mueve. Muros, ventanas y escalera no se dibujan: salen del plano (casa.js), como en el
   juego. Muebles: un catálogo (estufa, mesa, mesita, fregadero, alacena, armario, cómoda, baúl, sillón, mantequera,
   cama, ventana con cortinas —se pega al muro mirando adentro—, balde, flores); cada uno con su huella girada (la del
   juego), giro (botones o R), alto, medidas y color; duplicar, borrar. En 3D: la casa de muñecas del piso (arrastrar
@@ -411,4 +411,10 @@ la mano llega a lo que toma), y los gestos de cada verbo.
 - **La escala**: `K7 = 1` (un px del plano = 1 del mundo; antes 1,4): la casa mide 410 × 240 (≈ 6,8 × 4 personas, unos
   12 × 7 m), la cocina 250 × 160. El mapa (patio, granero, caminos) sigue a `K_MAPA = 1.4`, y la casa queda anclada
   para que la puerta del patio no se mueva. Para agrandarla o achicarla basta cambiar `K7` (y reacomodar los muebles).
-  Pendiente: la baranda de la escalera.
+- **La escalera, como en la época**: en las casas de campo de entonces (el plano de «A Cheap Farm House», *Canada
+  Farmer* 1864; Green Gables, en Cavendish, cuyas escaleras Parks Canada describe como «empinadas pero cortas, con
+  baranda») la escalera es un tramo recto pegado a un muro del vestíbulo, y el pasillo de arriba queda encima del de
+  abajo. Aquí: contra el muro del oeste del vestíbulo (al lado de la despensa), 12 escalones, sube hacia el sur —se
+  entra por el pie, junto al muro del norte— y llega al pasillo de arriba, que sigue hacia las piezas. Arriba, el hueco
+  tiene baranda por el lado abierto (los lados pegados a un muro no la llevan). La puerta de la cocina al vestíbulo
+  quedó en x 195, fuera del tramo.

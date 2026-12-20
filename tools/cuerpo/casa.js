@@ -19,7 +19,7 @@ const K7 = 1.0;          // (px del plano → mundo: la cocina, 250×160 —una 
 const K_MAPA = 1.4;      // (la escala del mapa —el patio, el granero, los caminos—: la de antes; la casa, más chica, se
                          // pone en su rectángulo del mapa con la puerta del patio donde estaba)
 const ALTO = 80;         // (un piso, en el mundo: del suelo al suelo de arriba)
-const PUERTA = 30, VENTANA = 22, ESC_ANCHO = 30, ESC_PASOS = 10;   // (en px del plano)
+const PUERTA = 30, VENTANA = 22, ESC_ANCHO = 30, ESC_PASOS = 12;   // (en px del plano)
 
 /* Las buhardillas: piezas de arriba bajo el techo de la casa. El cielo baja hacia los lados —lados: los muros más bajos,
    de «bajo» de alto; el cielo llega a lo alto a «ancho» px de ellos—. La pieza de Ana es la del hastial del este: la
@@ -81,9 +81,9 @@ const VISTAS = [
   { id: 'mesa', nombre: 'la mesa, de frente', piso: 0, pieza: 'cocina', ojo: [115, 232, 52], mira: [115, 150, 26] },
   { id: 'mesa_lado', nombre: 'la mesa, de lado, con la ventana', piso: 0, pieza: 'cocina', ojo: [238, 165, 48], mira: [40, 170, 32] },
   { id: 'puerta_patio', nombre: 'la puerta del patio', piso: 0, pieza: 'cocina', ojo: [140, 115, 56], mira: [205, 240, 38] },
-  { id: 'desde_el_vestibulo', nombre: 'la cocina, desde la puerta del vestíbulo', piso: 0, pieza: 'cocina', ojo: [185, 84, 60], mira: [90, 190, 30] },
+  { id: 'desde_el_vestibulo', nombre: 'la cocina, desde la puerta del vestíbulo', piso: 0, pieza: 'cocina', ojo: [195, 84, 60], mira: [90, 190, 30] },
   { id: 'fregadero', nombre: 'el fregadero', piso: 0, pieza: 'cocina', ojo: [175, 165, 56], mira: [228, 88, 30] },
-  { id: 'escalera', nombre: 'la escalera, de lado', piso: 0, pieza: 'escalera', ojo: [242, 62, 44], mira: [178, 40, 42] },
+  { id: 'escalera', nombre: 'la escalera, de lado', piso: 0, pieza: 'escalera', ojo: [244, 30, 46], mira: [150, 46, 40] },
   { id: 'pasillo', nombre: 'el pasillo, hacia la escalera', piso: 1, pieza: 'pasillo', ojo: [185, 234, 60], mira: [185, 40, 30] },
   { id: 'pieza_ana', nombre: 'la pieza de Ana, desde la puerta', piso: 1, pieza: 'pieza', ojo: [238, 120, 58], mira: [400, 60, 34] },
   { id: 'ventana_ana', nombre: 'la ventana de Ana, con el cielo inclinado', piso: 1, pieza: 'pieza', ojo: [240, 75, 56], mira: [410, 75, 42] },
@@ -152,21 +152,28 @@ function crear(TB){
     for (const h of M.huecos) { if (h.tipo === 'ventana' && !conVentanas) continue; if (h.t0 > t) r.push([t, h.t0]); t = Math.max(t, h.t1); }
     if (t < M.b) r.push([t, M.b]); return r; };
 
-  // (la escalera: de la puerta de la cocina, derecho hasta la del pasillo; sube de abajo —z 0— a arriba —z ALTO—)
-  const pA = PL.puertas.find(([a, b]) => [a, b].includes('escalera') && PL.piezas[a === 'escalera' ? b : a]?.piso === 0);
-  const pB = PL.puertas.find(([a, b]) => [a, b].includes('escalera') && PL.piezas[a === 'escalera' ? b : a]?.piso === 1);
-  const escalera = pA && pB ? { x: [pB[2][0] - ESC_ANCHO / 2, pB[2][0] + ESC_ANCHO / 2], y: [pB[2][1], pA[2][1] - 4], pasos: ESC_PASOS } : null;
+  /* (la escalera, como en las casas de campo de la época —un tramo recto, empinado y corto, pegado a un muro del
+     vestíbulo—: su cabeza es la puerta escalera–pasillo —el rombo—; su pie, el muro de enfrente del vestíbulo. Sube de
+     z 0 a z ALTO. y: [el menor, el mayor]; pie y cabeza, en y; s, hacia dónde sube) */
+  const pB = PL.puertas.find(([a, b]) => [a, b].includes('escalera') && PL.piezas[a === 'escalera' ? b : a]?.piso === 1), pzE = PL.piezas.escalera;
+  const escalera = pB && pzE ? (() => { const [cx, cab] = pB[2], arr = Math.abs(cab - pzE.y) > Math.abs(pzE.y + pzE.h - cab), pie = arr ? pzE.y + 4 : pzE.y + pzE.h - 4;
+    return { x: [cx - ESC_ANCHO / 2, cx + ESC_ANCHO / 2], y: [Math.min(pie, cab), Math.max(pie, cab)], pie, cabeza: cab, s: Math.sign(cab - pie), pasos: ESC_PASOS }; })() : null;
   // (la altura del suelo en un punto del piso de abajo: en la escalera, el escalón; arriba del tramo, ya el piso de arriba)
-  const zEscalera = (px, py) => { const e = escalera; if (!e || px < e.x[0] - 6 || px > e.x[1] + 6 || py > e.y[1] + 2) return 0;
-    const pz = PL.piezas.escalera; if (!pz || px < pz.x || px > pz.x + pz.w || py < pz.y || py > pz.y + pz.h) return 0;
-    const f = Math.max(0, Math.min(1, (e.y[1] - py) / (e.y[1] - e.y[0]))); return Math.round(f * e.pasos) / e.pasos * ALTO; };
+  const zEscalera = (px, py) => { const e = escalera; if (!e || px < e.x[0] - 6 || px > e.x[1] + 6 || (py - e.pie) * e.s < -2) return 0;
+    const pz = PL.piezas.escalera; if (!pz || px < pz.x || px > pz.x + pz.w || py < pz.y - 1 || py > pz.y + pz.h + 1) return 0;
+    const f = Math.max(0, Math.min(1, (py - e.pie) / (e.cabeza - e.pie))); return Math.round(f * e.pasos) / e.pasos * ALTO; };
   // (la altura del suelo en el mundo, según el área: afuera 0; abajo, 0 o la escalera; arriba, un piso)
   const zSuelo = (area, x, y) => area === 'piso1' ? ALTO : area === 'piso0' ? zEscalera(...delPlano(x, y)) : 0;
   // (el alto del cielo, sobre el suelo de su piso, en un punto de una pieza: ALTO, o menos en una buhardilla)
   const techo = (id, px, py) => { const B = BUHARDILLAS[id], p = PL.piezas[id]; if (!B || !p) return ALTO;
     const d = Math.min(...B.lados.map(l => ({ y0: py - p.y, y1: p.y + p.h - py, x0: px - p.x, x1: p.x + p.w - px })[l]));
     return B.bajo + (ALTO - B.bajo) * Math.max(0, Math.min(1, d / B.ancho)); };
-  return { K7, KM, CEL, ALTO, W, H, O, casa, mapa, enPlano, delPlano, techo, muros, macizos, ventanas, puertas, escalera, zEscalera, zSuelo, piezas: P, plano: PL };
+  // (la baranda del hueco, arriba: sus lados —menos la cabeza, por donde se baja, y los que van pegados a un muro—)
+  const baranda = () => { const e = escalera; if (!e) return []; const x0 = e.x[0], x1 = e.x[1];
+    const lados = [[[x0, e.y[0]], [x0, e.y[1]]], [[x1, e.y[0]], [x1, e.y[1]]], [[x0, e.pie], [x1, e.pie]]];
+    const pegado = ([a, b]) => PL.piezas && Object.values(PL.piezas).some(p => p.piso === 1 && (a[0] === b[0] ? Math.abs(a[0] - p.x) < 5 || Math.abs(a[0] - p.x - p.w) < 5 : Math.abs(a[1] - p.y) < 5 || Math.abs(a[1] - p.y - p.h) < 5) && a[0] >= p.x - 5 && a[0] <= p.x + p.w + 5 && a[1] >= p.y - 5 && a[1] <= p.y + p.h + 5);
+    return lados.filter(l => !pegado(l)); };
+  return { K7, KM, CEL, ALTO, W, H, O, casa, mapa, enPlano, delPlano, techo, muros, macizos, ventanas, puertas, escalera, baranda, zEscalera, zSuelo, piezas: P, plano: PL };
 }
 
 /* ---------- en la escena: la casa en 3D, pieza por pieza en la lista del pintor ----------
@@ -209,16 +216,26 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   // (la escalera: abajo, los escalones —cada uno, un trozo—; arriba, el hueco y la baranda)
   const e = C.escalera;
   if (e && vista === 'piso0' && (!R || R.id === 'escalera')) for (let i = 0; i < e.pasos; i++) {
-    const y1 = e.y[1] - (e.y[1] - e.y[0]) * i / e.pasos, y2 = e.y[1] - (e.y[1] - e.y[0]) * (i + 1) / e.pasos, z = C.ALTO * (i + 1) / e.pasos;
+    const y1 = e.pie + (e.cabeza - e.pie) * i / e.pasos, y2 = e.pie + (e.cabeza - e.pie) * (i + 1) / e.pasos, z = C.ALTO * (i + 1) / e.pasos;
     const pts = (a, b, zz) => [W3(0, e.x[0], a, zz), W3(0, e.x[1], a, zz), W3(0, e.x[1], b, zz), W3(0, e.x[0], b, zz)];
     cosas.push({ d: E.hondura(W3(0, (e.x[0] + e.x[1]) / 2, y1, 0)) - .5, f: () => {
       poly([W3(0, e.x[0], y1, 0), W3(0, e.x[1], y1, 0), W3(0, e.x[1], y1, z), W3(0, e.x[0], y1, z)], COL.muroSombra, COL.borde);   // (la contrahuella)
       for (const x of e.x) poly([W3(0, x, y1, 0), W3(0, x, y2, 0), W3(0, x, y2, z), W3(0, x, y1, z)], COL.muroSombra, COL.borde);
       poly(pts(y1, y2, z), COL.escalon, COL.borde); } });
   }
+  // (abajo, del lado abierto del tramo —el que no va contra un muro—, la baranda: un balaustre por escalón y el
+  // pasamanos, que sube con la escalera; al pie, el pilar)
+  const pzE = C.plano.piezas.escalera;
+  if (e && pzE && vista === 'piso0' && (!R || R.id === 'escalera')) for (const xb of e.x.filter(x => Math.abs(x - pzE.x) > 5 && Math.abs(x - pzE.x - pzE.w) > 5)) {
+    const PAS = 26, yA = i => e.pie + (e.cabeza - e.pie) * (i + .5) / e.pasos, zA = i => C.ALTO * (i + 1) / e.pasos;
+    for (let i = 0; i < e.pasos; i++) cosas.push({ d: E.hondura(W3(0, xb, yA(i), 0)) - .6, f: () => {
+      g.beginPath(); seg(W3(0, xb, yA(i), zA(i)), W3(0, xb, yA(i), zA(i) + PAS)); g.strokeStyle = COL.borde; g.lineWidth = 1.6; g.stroke();
+      if (i < e.pasos - 1) { g.beginPath(); seg(W3(0, xb, yA(i), zA(i) + PAS), W3(0, xb, yA(i + 1), zA(i + 1) + PAS)); g.strokeStyle = '#6a4a30'; g.lineWidth = 3; g.stroke(); }
+      if (i === 0) { const y0 = e.pie + (e.cabeza - e.pie) * .2 / e.pasos; poly([W3(0, xb - 2, y0, 0), W3(0, xb + 2, y0, 0), W3(0, xb + 2, y0, PAS + 12), W3(0, xb - 2, y0, PAS + 12)], '#7a5638', COL.borde);
+        g.beginPath(); seg(W3(0, xb, y0, PAS + 10), W3(0, xb, yA(0), zA(0) + PAS)); g.strokeStyle = '#6a4a30'; g.lineWidth = 3; g.stroke(); } } });
+  }
   if (e && arriba && (!R || R.id === 'pasillo')) { poly([[e.x[0], e.y[0]], [e.x[1], e.y[0]], [e.x[1], e.y[1]], [e.x[0], e.y[1]]].map(([a, b]) => W3(1, a, b, C.ALTO)), '#5a4634', COL.borde, 1.5);
-    for (const [a, b] of [[[e.x[0], e.y[0]], [e.x[0], e.y[1]]], [[e.x[0], e.y[1]], [e.x[1], e.y[1]]], [[e.x[1], e.y[1]], [e.x[1], e.y[0]]]])
-      trozos(a, b, 1, C.ALTO, C.ALTO + 14, true); }
+    for (const [a, b] of C.baranda()) trozos(a, b, 1, C.ALTO, C.ALTO + 14, true); }
   // (los muros)
   if (afuera) { fachada(opc.fantasma ?? 1); return; }
   /* (adentro: la cámara está dentro de la pieza donde está quien filma. Se ven sus muros del fondo, enteros —hasta el
