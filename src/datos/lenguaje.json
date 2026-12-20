@@ -2065,40 +2065,58 @@
     "arriba"
    ],
    "piezas": {
-    "despensa": {
+    "sala": {
      "piso": 0,
      "en": [
       0,
       0,
-      140,
-      80
+      120,
+      110
+     ]
+    },
+    "pieza_matthew": {
+     "piso": 0,
+     "en": [
+      0,
+      110,
+      120,
+      90
      ]
     },
     "escalera": {
      "piso": 0,
      "en": [
-      140,
+      120,
       0,
-      110,
+      60,
+      200
+     ]
+    },
+    "cuarto_de_estar": {
+     "piso": 0,
+     "en": [
+      180,
+      0,
+      120,
+      120
+     ]
+    },
+    "despensa": {
+     "piso": 0,
+     "en": [
+      180,
+      120,
+      120,
       80
      ]
     },
     "cocina": {
      "piso": 0,
      "en": [
-      0,
-      80,
-      250,
-      160
-     ]
-    },
-    "sala": {
-     "piso": 0,
-     "en": [
-      250,
-      0,
-      160,
-      240
+      120,
+      200,
+      140,
+      130
      ]
     },
     "pieza_marilla": {
@@ -2106,101 +2124,143 @@
      "en": [
       0,
       0,
-      140,
+      120,
       110
      ]
     },
-    "pieza_matthew": {
+    "cuarto_de_huespedes": {
      "piso": 1,
      "en": [
       0,
       110,
-      140,
-      130
+      120,
+      90
      ]
     },
     "pasillo": {
      "piso": 1,
      "en": [
-      140,
+      120,
       0,
-      90,
-      240
+      60,
+      200
      ]
     },
     "pieza": {
      "piso": 1,
      "en": [
-      230,
-      0,
       180,
-      150
+      0,
+      120,
+      110
+     ]
+    },
+    "cuarto_de_costura": {
+     "piso": 1,
+     "en": [
+      180,
+      110,
+      120,
+      90
+     ]
+    },
+    "cuarto_de_la_cocina": {
+     "piso": 1,
+     "en": [
+      120,
+      200,
+      140,
+      130
      ]
     }
    },
    "puertas": [
     [
+     "escalera",
+     "sala",
+     [
+      120,
+      55
+     ]
+    ],
+    [
+     "escalera",
+     "pieza_matthew",
+     [
+      120,
+      155
+     ]
+    ],
+    [
+     "escalera",
+     "cuarto_de_estar",
+     [
+      180,
+      55
+     ]
+    ],
+    [
+     "escalera",
+     "cocina",
+     [
+      137,
+      200
+     ]
+    ],
+    [
      "cocina",
      "despensa",
      [
-      55,
-      80
-     ]
-    ],
-    [
-     "cocina",
-     "escalera",
-     [
-      195,
-      80
-     ]
-    ],
-    [
-     "cocina",
-     "sala",
-     [
-      250,
-      160
-     ]
-    ],
-    [
-     "escalera",
-     "sala",
-     [
-      250,
-      40
+      218,
+      200
      ]
     ],
     [
      "escalera",
      "pasillo",
      [
-      157,
-      78
+      165,
+      100
      ]
     ],
     [
      "pasillo",
      "pieza_marilla",
      [
-      140,
-      92
-     ]
-    ],
-    [
-     "pasillo",
-     "pieza_matthew",
-     [
-      140,
-      175
+      120,
+      55
      ]
     ],
     [
      "pasillo",
      "pieza",
      [
-      230,
-      75
+      180,
+      55
+     ]
+    ],
+    [
+     "pasillo",
+     "cuarto_de_huespedes",
+     [
+      120,
+      155
+     ]
+    ],
+    [
+     "pasillo",
+     "cuarto_de_la_cocina",
+     [
+      137,
+      200
+     ]
+    ],
+    [
+     "cuarto_de_la_cocina",
+     "cuarto_de_costura",
+     [
+      218,
+      200
      ]
     ]
    ],
@@ -2208,8 +2268,15 @@
     "cocina": {
      "a": "tejas_verdes",
      "en": [
-      205,
-      240
+      190,
+      330
+     ]
+    },
+    "escalera": {
+     "a": "tejas_verdes",
+     "en": [
+      150,
+      0
      ]
     }
    }
@@ -2315,6 +2382,22 @@
   },
   "estanque_barry": {
    "nombre": "el estanque de los Barry (el Lago de las Aguas Brillantes)"
+  },
+  "cuarto_de_estar": {
+   "nombre": "el cuarto de estar",
+   "dentro": "tejas_verdes"
+  },
+  "cuarto_de_huespedes": {
+   "nombre": "el cuarto de huéspedes",
+   "dentro": "tejas_verdes"
+  },
+  "cuarto_de_costura": {
+   "nombre": "el cuarto de costura",
+   "dentro": "tejas_verdes"
+  },
+  "cuarto_de_la_cocina": {
+   "nombre": "el cuarto de arriba de la cocina",
+   "dentro": "tejas_verdes"
   }
  },
  "rutas": {

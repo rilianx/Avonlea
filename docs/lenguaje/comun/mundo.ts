@@ -27,6 +27,10 @@ export const lugares = {
   pieza_marilla: { nombre: 'la pieza de Marilla', dentro: 'tejas_verdes' },
   pieza_matthew: { nombre: 'la pieza de Matthew', dentro: 'tejas_verdes' },
   sala: { nombre: 'la sala de Tejas Verdes', dentro: 'tejas_verdes' },
+  cuarto_de_estar: { nombre: 'el cuarto de estar', dentro: 'tejas_verdes' },
+  cuarto_de_huespedes: { nombre: 'el cuarto de huéspedes', dentro: 'tejas_verdes' },
+  cuarto_de_costura: { nombre: 'el cuarto de costura', dentro: 'tejas_verdes' },
+  cuarto_de_la_cocina: { nombre: 'el cuarto de arriba de la cocina', dentro: 'tejas_verdes' },
   despensa: { nombre: 'la despensa', dentro: 'tejas_verdes' },
   escalera: { nombre: 'la escalera', dentro: 'tejas_verdes' },
   pasillo: { nombre: 'el pasillo de arriba', dentro: 'tejas_verdes' },
@@ -73,19 +77,34 @@ export type Plano = {
   readonly afuera: { readonly [L in Lugar]?: { readonly a: Lugar; readonly en: readonly [number, number] } }
 }
 export const planos = {
-  // Tejas Verdes: abajo, la cocina —el corazón de la casa; su puerta da al patio—, la sala, la despensa y la escalera;
-  // arriba, el pasillo y las piezas (la de Ana, la buhardilla del este)
+  /* Tejas Verdes, como las casas de campo de la isla (el «Island ell») y como la cuenta la novela: una L. El cuerpo, de
+     dos pisos, con el frente al norte y el lomo de este a oeste —sus hastiales miran al este y al oeste: la pieza de Ana es
+     la del hastial del este—; el ala de la cocina sale al sur, al patio de atrás, y por eso la cocina tiene ventanas al
+     este (el huerto) y al oeste (el patio). Abajo: el vestíbulo con la puerta de adelante y la escalera —un tramo recto,
+     empinado y corto, contra el muro del este, que sube hacia el frente—; a un lado, la sala de las visitas y la pieza
+     chica de Matthew («the little bedroom off the hall»: no sube escaleras); al otro, el cuarto de estar («across the
+     hall») y la despensa, que da a la cocina. Arriba: el pasillo, la pieza de Marilla, la de Ana, el cuarto de
+     huéspedes, el de costura y, bajo el techo del ala, el cuarto de arriba de la cocina («the kitchen chamber», el que
+     era para el muchacho). En px del plano: un metro, unos 36; una persona, 60 */
   tejas_verdes: {
     pisos: ['abajo', 'arriba'],
     piezas: {
-      despensa: { piso: 0, en: [0, 0, 140, 80] }, escalera: { piso: 0, en: [140, 0, 110, 80] },   // (la escalera: el vestíbulo, entre la cocina y la sala; como en las casas de campo de la época, un tramo recto, empinado y corto, pegado al muro, que llega al pasillo de arriba —el rombo, arriba del último escalón—)
-      cocina: { piso: 0, en: [0, 80, 250, 160] }, sala: { piso: 0, en: [250, 0, 160, 240] },
-      pieza_marilla: { piso: 1, en: [0, 0, 140, 110] }, pieza_matthew: { piso: 1, en: [0, 110, 140, 130] },
-      pasillo: { piso: 1, en: [140, 0, 90, 240] }, pieza: { piso: 1, en: [230, 0, 180, 150] },
+      sala: { piso: 0, en: [0, 0, 120, 110] }, pieza_matthew: { piso: 0, en: [0, 110, 120, 90] },
+      escalera: { piso: 0, en: [120, 0, 60, 200] },   // (el vestíbulo: de la puerta de adelante a la de la cocina)
+      cuarto_de_estar: { piso: 0, en: [180, 0, 120, 120] }, despensa: { piso: 0, en: [180, 120, 120, 80] },
+      cocina: { piso: 0, en: [120, 200, 140, 130] },   // (el ala: la pieza más grande de abajo, la más tibia)
+      pieza_marilla: { piso: 1, en: [0, 0, 120, 110] }, cuarto_de_huespedes: { piso: 1, en: [0, 110, 120, 90] },
+      pasillo: { piso: 1, en: [120, 0, 60, 200] },
+      pieza: { piso: 1, en: [180, 0, 120, 110] }, cuarto_de_costura: { piso: 1, en: [180, 110, 120, 90] },
+      cuarto_de_la_cocina: { piso: 1, en: [120, 200, 140, 130] },
     },
-    puertas: [['cocina', 'despensa', [55, 80]], ['cocina', 'escalera', [195, 80]], ['cocina', 'sala', [250, 160]], ['escalera', 'sala', [250, 40]], ['escalera', 'pasillo', [157, 78]],
-      ['pasillo', 'pieza_marilla', [140, 92]], ['pasillo', 'pieza_matthew', [140, 175]], ['pasillo', 'pieza', [230, 75]]],
-    afuera: { cocina: { a: 'tejas_verdes', en: [205, 240] } },   // (la puerta del mapa: el plano es la casa del mapa, a escala)
+    puertas: [['escalera', 'sala', [120, 55]], ['escalera', 'pieza_matthew', [120, 155]], ['escalera', 'cuarto_de_estar', [180, 55]],
+      ['escalera', 'cocina', [137, 200]], ['cocina', 'despensa', [218, 200]],
+      ['escalera', 'pasillo', [165, 100]],   // (el rombo: arriba del último escalón)
+      ['pasillo', 'pieza_marilla', [120, 55]], ['pasillo', 'pieza', [180, 55]], ['pasillo', 'cuarto_de_huespedes', [120, 155]],
+      ['pasillo', 'cuarto_de_la_cocina', [137, 200]], ['cuarto_de_la_cocina', 'cuarto_de_costura', [218, 200]]],
+    // (la puerta de la cocina, al patio —la primera: la del mapa; el plano es la casa del mapa, a escala— y la de adelante)
+    afuera: { cocina: { a: 'tejas_verdes', en: [190, 330] }, escalera: { a: 'tejas_verdes', en: [150, 0] } },
   },
 } as const satisfies Record<string, Plano>
 

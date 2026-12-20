@@ -220,8 +220,8 @@ function pintarPlano(){
   // (las puertas: un punto que se agarra; la de afuera, verde; la de la escalera —de un piso al otro—, un rombo)
   PL.puertas.forEach(([a, b, q], i) => { if (!puertaEn(a, b)) return; const es = sel?.t === 'puerta' && sel.i === i, paso = PL.piezas[a]?.piso !== PL.piezas[b]?.piso;
     g.fillStyle = es ? '#c0613a' : '#8a5a3a'; g.beginPath(); if (paso) { const r = 6 * lw; g.moveTo(q[0], q[1] - r); g.lineTo(q[0] + r, q[1]); g.lineTo(q[0], q[1] + r); g.lineTo(q[0] - r, q[1]); g.closePath(); } else g.arc(q[0], q[1], 5 * lw, 0, 7); g.fill(); });
-  if (!piso) for (const [id, af] of Object.entries(PL.afuera)) { const es = sel?.t === 'afuera'; g.fillStyle = es ? '#c0613a' : '#4f8a4a'; g.beginPath(); g.arc(af.en[0], af.en[1], 6 * lw, 0, 7); g.fill();
-    g.font = `${10 * lw}px Georgia`; g.fillText('al patio', af.en[0] + 8 * lw, af.en[1] + 14 * lw); void id; }
+  if (!piso) for (const [k, [id, af]] of Object.entries(PL.afuera).entries()) { const es = sel?.t === 'afuera' && sel.id === id; g.fillStyle = es ? '#c0613a' : '#4f8a4a'; g.beginPath(); g.arc(af.en[0], af.en[1], 6 * lw, 0, 7); g.fill();
+    g.font = `${10 * lw}px Georgia`; g.fillText(k ? 'afuera' : 'al patio', af.en[0] + 8 * lw, af.en[1] + 14 * lw); }
   // (las vistas fijas: el ojo —un círculo azul—, la línea hasta lo que mira —una cruz—)
   VI.forEach((v, i) => { if (v.piso !== piso) return; const es = sel?.t === 'vista' && sel.i === i, col = es ? '#c0613a' : 'rgba(61,111,138,.85)';
     g.strokeStyle = col; g.lineWidth = lw; g.setLineDash([3 * lw, 3 * lw]); g.beginPath(); g.moveTo(...v.ojo); g.lineTo(...v.mira); g.stroke(); g.setLineDash([]);

@@ -276,7 +276,7 @@ const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.cosa).map(({ ab, ...m }
 const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
   for (const M of CASA.muros[piso]) for (const [a, b] of CASA.macizos(M, false)) t.push(M.o === 'h' ? [a, M.k, b, M.k] : [M.k, a, M.k, b]);
   if (e) { const pie = e.pie + e.s * 22;   // (abajo, los costados de la escalera —abiertos al pie: se entra por el lado o por delante—)
-    if (piso === 0) t.push([e.x[0], pie, e.x[0], e.cabeza], [e.x[1], pie, e.x[1], e.cabeza]);
+    if (piso === 0) t.push([e.x[0], pie, e.x[0], e.cabeza], [e.x[1], pie, e.x[1], e.cabeza], [e.x[0], e.cabeza, e.x[1], e.cabeza]);   // (y la cabeza: por abajo, del otro lado, es el respaldo alto del tramo)
     else for (const [a, b] of [[[e.x[0], e.y[0]], [e.x[0], e.y[1]]], [[e.x[1], e.y[0]], [e.x[1], e.y[1]]], [[e.x[0], e.pie], [e.x[1], e.pie]]]) t.push([...a, ...b]); }   // (arriba, la baranda del hueco; se baja por la cabeza)
   if (piso === 0) { const { de, a, fondo } = Casa.PORCHE, H = CASA.H, y1 = H + fondo - 2, pu = Object.values(CASA.plano.afuera || {})[0]?.en, h = pu ? [pu[0] - Casa.PUERTA / 2 - 2, pu[0] + Casa.PUERTA / 2 + 2] : null;   // (la baranda del porche; se entra por delante de la puerta)
     t.push([de, H, de, y1], [a, H, a, y1]); if (h) t.push([de, y1, h[0], y1], [h[1], y1, a, y1]); else t.push([de, y1, a, y1]); }
@@ -292,11 +292,11 @@ function porLaCasa(P, x, y){   // (devuelve dónde queda, y en qué área y a qu
     if (Math.abs(q[pe] - pu.en[pe]) < R + 1 && Math.abs(q[al] - pu.en[al]) < Casa.PUERTA / 2 + R) { q[al] = Math.max(pu.en[al] - hv, Math.min(pu.en[al] + hv, q[al])); [px, py] = q; } }
   for (const [ax, ay, bx, by] of TRAMOS_CASA[piso]) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)), qx = ax + dx * t, qy = ay + dy * t, d = Math.hypot(px - qx, py - qy);
     if (d < R) { const ux = d > 1e-6 ? (px - qx) / d : (dx ? 0 : 1), uy = d > 1e-6 ? (py - qy) / d : (dx ? 1 : 0); px = qx + ux * R; py = qy + uy * R; } }
-  let area = P.area; const e = CASA.escalera, dentro = px > 0 && px < CASA.W && py > 0 && py < CASA.H;
+  let area = P.area; const e = CASA.escalera, dentro = CASA.dentro(px, py);   // (la casa es una L: adentro de alguna pieza de abajo)
   if (area === 'afuera' && dentro) area = 'piso0'; else if (area === 'piso0' && !dentro) area = 'afuera';
   // (arriba de la escalera —a un paso de la cabeza: más allá está el muro de abajo—, el pasillo; por el hueco, de vuelta a los escalones)
   const enX = e && px > e.x[0] && px < e.x[1], dc = e ? (py - e.cabeza) * e.s : 0;
-  if (enX && area === 'piso0' && dc >= -(R + 3)) area = 'piso1';
+  if (enX && area === 'piso0' && dc >= -(R + 3) && dc <= 0) area = 'piso1';
   else if (enX && area === 'piso1' && dc < -(R + 6) && (py - e.pie) * e.s > 0) area = 'piso0';
   const [nx, ny] = CASA.enPlano(0, px, py);
   return { x: nx, y: ny, area, z: area === 'piso1' ? CASA.ALTO : area === 'piso0' ? CASA.zEscalera(px, py) : 0 };

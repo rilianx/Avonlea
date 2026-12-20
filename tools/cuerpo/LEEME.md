@@ -239,7 +239,7 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   (los bordes de las piezas, unidos; los de afuera, más gruesos), las puertas (las de entre piezas y la del patio), las
   ventanas (en lo que da afuera, una o dos por pieza, lejos de las puertas), la escalera (recta, pegada al muro del
   vestíbulo, del muro de enfrente hasta la puerta del pasillo; quien va por ella sube de escalón en escalón: `zEscalera`) y el techo a dos aguas. La
-  escalera está en un vestíbulo entre la cocina y la sala; la despensa, al lado. `plano.html` dibuja el sitio y los dos
+  escalera está en el vestíbulo, entre la puerta de adelante y la cocina (ver «El plano», más abajo). `plano.html` dibuja el sitio y los dos
   pisos en planta (con los muebles de `Casa.AMUEBLADO`, que es también lo que usa la escena).
   En la escena, los dos pisos van uno encima del otro (arriba, a `ALTO` = 80). Adentro, la cámara está DENTRO de la
   pieza: un ojo a la altura de los ojos (62), con perspectiva (`E.perspectiva`: los muros, el suelo y el cielo,
@@ -408,13 +408,24 @@ la mano llega a lo que toma), y los gestos de cada verbo.
 - **El porche**: `Casa.PORCHE = { de, a, fondo, alto }` (px del plano, en el muro del sur, el de la puerta del patio):
   piso de tablas, escalón frente a la puerta, pilares blancos, baranda con balaustres y un techito verde. La baranda
   choca (`TRAMOS_CASA`), con el hueco de la puerta abierto. En el editor sale punteado.
-- **La escala**: `K7 = 1` (un px del plano = 1 del mundo; antes 1,4): la casa mide 410 × 240 (≈ 6,8 × 4 personas, unos
-  12 × 7 m), la cocina 250 × 160. El mapa (patio, granero, caminos) sigue a `K_MAPA = 1.4`, y la casa queda anclada
+- **La escala**: `K7 = 1` (un px del plano = 1 del mundo; antes 1,4): el cuerpo mide 300 × 200 (unos 8,3 × 5,6 m) y el
+  ala 140 × 130. El mapa (patio, granero, caminos) sigue a `K_MAPA = 1.4`, y la casa queda anclada
   para que la puerta del patio no se mueva. Para agrandarla o achicarla basta cambiar `K7` (y reacomodar los muebles).
-- **La escalera, como en la época**: en las casas de campo de entonces (el plano de «A Cheap Farm House», *Canada
-  Farmer* 1864; Green Gables, en Cavendish, cuyas escaleras Parks Canada describe como «empinadas pero cortas, con
-  baranda») la escalera es un tramo recto pegado a un muro del vestíbulo, y el pasillo de arriba queda encima del de
-  abajo. Aquí: contra el muro del oeste del vestíbulo (al lado de la despensa), 12 escalones, sube hacia el sur —se
-  entra por el pie, junto al muro del norte— y llega al pasillo de arriba, que sigue hacia las piezas. Arriba, el hueco
-  tiene baranda por el lado abierto (los lados pegados a un muro no la llevan). La puerta de la cocina al vestíbulo
-  quedó en x 195, fuera del tramo.
+- **El plano, de la novela y de la casa de Cavendish**: Tejas Verdes es una L, como las casas de campo de la isla (el
+  «Island ell»). Lo que manda: la novela —la cocina con ventanas al este (el huerto, con enredadera) y al oeste (el
+  patio de atrás, por donde llega la Sra. Lynde); Matthew duerme en «the little bedroom off the hall» y no sube nunca; el
+  cuarto de estar queda «across the hall» desde la cocina; arriba, la pieza del hastial del este (Ana), el cuarto de
+  huéspedes y «the kitchen chamber», el que era para el muchacho; la escalera con baranda; la mesa del vestíbulo— y lo que
+  dice Parks Canada de la casa de Cavendish (la escalera sube desde el vestíbulo de la entrada, «empinada pero corta»; la
+  cocina es la pieza más grande y tibia de abajo; la despensa y la lechería dan a ella; hay un cuarto de costura). El
+  cuerpo, de dos pisos, con el frente al norte y el lomo de este a oeste; el ala de la cocina sale al sur, al patio,
+  más baja (su cuarto de arriba queda bajo el techo: `BUHARDILLAS.cuarto_de_la_cocina`). Piezas de 3 a 4 m (un metro,
+  unos 36 px): la cocina 140 × 130, la pieza de Ana 120 × 110, la de Matthew 120 × 90. La escalera: un tramo recto de 12
+  escalones contra el muro del este del vestíbulo, del lado de la cocina hacia el frente. La pieza de Ana, amueblada
+  como la describe Montgomery (la cama en un rincón, la mesita de tres esquinas con el espejo en el otro, la ventana al
+  medio, el lavatorio enfrente, la alfombra redonda trenzada, la silla amarilla).
+- **La casa en L, en `casa.js`**: las alas salen solas del plano (franjas del piso de abajo con el mismo ancho): la más
+  grande es el cuerpo, con el lomo a lo largo; las otras, con el lomo hacia afuera y el alero a ALTO + 20, de modo que su
+  lomo llega al alero del cuerpo. `C.alas`, `C.bordes` (los muros de afuera, con su normal), `C.dentro(x, y)` y
+  `C.enAla`; la fachada, los techos, la tapa y el suelo de arriba van por alas. Puede haber más de una puerta de afuera
+  (`afuera`: la primera es la del patio —ancla la casa al mapa y lleva el porche—; la otra, la de adelante).
