@@ -294,5 +294,7 @@ function tapa(C, E, p){
   const [px, py] = C.delPlano(p[0], p[1]), cx = Math.max(0, Math.min(C.W, px)), cy = Math.max(0, Math.min(C.H, py));
   return E.hondura(p) < E.hondura([...C.enPlano(0, cx, cy), p[2]]) || (px >= 0 && px <= C.W && py >= 0 && py <= C.H);
 }
-return { crear, dibujar3d, tapa, AMUEBLADO, K7, ALTO, PUERTA, VENTANA, CORTE, COL };
+// (otro amueblado —el del editor, editor.html—, en lugar del de arriba: la misma lista, con lo nuevo adentro)
+function usar(lista){ AMUEBLADO.splice(0, AMUEBLADO.length, ...lista.map(m => ({ ...m }))); }
+return { crear, dibujar3d, tapa, usar, AMUEBLADO, K7, ALTO, PUERTA, VENTANA, CORTE, COL };
 });

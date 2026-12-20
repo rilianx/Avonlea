@@ -368,3 +368,19 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   quieto, lo que dura en el motor, hasta 12 segundos (lo que pasa lejos, hasta 2). Nadie llega antes ni después de lo que
   espera, ni corre para alcanzar la hora. Cada paso guarda su minuto del motor («m»); el reloj de arriba muestra la hora
   del motor de lo último que pasó. La narración (narra) sale como letrero abajo. `?escena=rachel` elige la escena.
+
+- **el editor de la casa** (`editor.html`): el plano de Tejas Verdes y lo de adentro, por piso (Abajo / Arriba), en px
+  del plano. ✋ mover: tocar elige; se arrastran las piezas (con sus muebles), los muebles y las puertas; los bordes de una
+  pieza se estiran; todo se pega a los bordes de las otras piezas (de los dos pisos) o cada 5 px; arrastrar en vacío
+  corre el plano, la rueda o dos dedos acercan. ▭ pieza: se dibuja un rectángulo y se le pone nombre (el del lugar en
+  mundo.ts; renombrar arregla puertas y muebles). 🚪 puerta: tocar un muro entre dos piezas abre una puerta; abajo, un
+  muro de afuera cambia la puerta al patio (hay una). La escalera sale de las puertas cocina–escalera y escalera–pasillo
+  (el rombo): moviéndolas se mueve. Muros, ventanas y escalera no se dibujan: salen del plano (casa.js), como en el
+  juego. Muebles: un catálogo (estufa, mesa, mesita, fregadero, alacena, armario, cómoda, baúl, sillón, mantequera,
+  cama, ventana con cortinas —se pega al muro mirando adentro—, balde, flores); cada uno con su huella girada (la del
+  juego), giro (botones o R), alto, medidas y color; duplicar, borrar. En 3D: la casa de muñecas del piso (arrastrar
+  gira) o adentro de la pieza elegida, con perspectiva (como jugar.html). Fotos de referencia: se agregan, se ven grandes
+  y la elegida va de fondo en el plano, con opacidad y tamaño (🖼 la mueve) para calcar. ↶ ↷ deshacer y rehacer;
+  ↺ original vuelve a la casa del juego. Todo se guarda solo en el navegador (localStorage `avonlea-casa`); ▶ probar
+  abre `jugar.html?casa=editor`, que usa esa casa (`Casa.usar` cambia el amueblado). ⇪ exportar da el texto para
+  mundo.ts (planos.tejas_verdes) y casa.js (AMUEBLADO), y baja o sube un .json. Traza: editor_casa.png.

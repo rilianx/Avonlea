@@ -262,7 +262,10 @@ const cosa = id => COSAS.find(m => m.id === id);
 // ---- la casa de Tejas Verdes (casa.js, con el plano de los dos pisos): al norte del patio, con la puerta de la cocina
 // mirando hacia acá. Se entra por esa puerta; los muros no se atraviesan (las ventanas tampoco); por la escalera se sube
 // —el suelo sube escalón por escalón— y arriba se anda por el pasillo y las piezas. yo.area: afuera, piso0 o piso1
-const PLANO_TV = ESCENAS[0]?.tablero?.plano, K7 = Casa.K7;
+// (?casa=editor: la casa como quedó en el editor —editor.html, guardada en este navegador—, en vez de la del juego)
+const CASA_ED = (() => { try { return new URLSearchParams(location.search).get('casa') === 'editor' ? JSON.parse(localStorage.getItem('avonlea-casa')) : null; } catch (e) { return null; } })();
+if (CASA_ED?.amueblado) Casa.usar(CASA_ED.amueblado);
+const PLANO_TV = CASA_ED?.plano || ESCENAS[0]?.tablero?.plano, K7 = Casa.K7;
 const CASA = PLANO_TV ? (() => { const ps = Object.values(PLANO_TV.piezas).filter(p => p.piso === 0), W0 = Math.max(...ps.map(p => p.x + p.w)), H0 = Math.max(...ps.map(p => p.y + p.h));
   return Casa.crear({ plano: PLANO_TV, c: 0, x0: 0, y0: 0, cosas: [{ que: 'casa', x: -W0 / 2, y: -(200 / K7 + H0), w: W0 }] }); })() : null;   // (el frente, a 200 al norte del centro)
 const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.ab).map(({ ab, ...m }) => ({ ...m, ab, area: 'piso' + m.piso, en: [...CASA.enPlano(m.piso, ...m.en), 0], pl: m.en })) : [];

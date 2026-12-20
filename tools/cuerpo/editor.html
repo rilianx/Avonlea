@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor de la casa</title>
+<style>
+  :root { --papel: #fbf6ea; --tinta: #3a2414; --suave: #8a6a4a; --borde: #e2d4b8; --hoja: #fffdf6; --sel: #c0613a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--papel); color: var(--tinta); font: 14px/1.4 Georgia, serif; }
+  header { padding: 8px 12px 4px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border-bottom: 1px solid var(--borde); }
+  h1 { font-weight: normal; font-style: italic; font-size: 20px; margin: 0 8px 0 0; }
+  .grupo { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  button, select, input, label.boton { font: inherit; color: var(--tinta); }
+  button, label.boton { background: var(--hoja); border: 1px solid #cdb895; border-radius: 6px; padding: 5px 9px; min-height: 32px; cursor: pointer; }
+  button:hover, label.boton:hover { background: #f4ead6; }
+  button.si { background: #e9d6b4; border-color: #9a7a58; }
+  button.peligro { color: #8a2a1a; }
+  #hoja { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 10px; padding: 10px 12px 20px; }
+  #izq { min-width: 0; }
+  #plano { width: 100%; height: calc(100vh - 150px); min-height: 360px; display: block; background: var(--hoja); border: 1px solid var(--borde); border-radius: 8px; touch-action: none; }
+  #ayuda { color: var(--suave); font-style: italic; margin-top: 4px; min-height: 1.4em; }
+  aside { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .caja { background: var(--hoja); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 10px; }
+  .caja h2 { font-size: 15px; font-weight: normal; font-style: italic; margin: 0 0 6px; color: var(--suave); }
+  #v3 { width: 100%; height: 300px; display: block; border-radius: 6px; touch-action: none; background: #f6efe0; }
+  .fila { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
+  .fila > span:first-child { min-width: 64px; color: var(--suave); }
+  .fila input[type=number] { width: 70px; padding: 3px 4px; }
+  .fila input[type=text] { width: 150px; padding: 3px 4px; }
+  .aviso { color: #8a2a1a; }
+  .nota { color: var(--suave); font-size: 13px; }
+  #catalogo { display: flex; flex-wrap: wrap; gap: 4px; }
+  #catalogo button { padding: 4px 7px; min-height: 30px; font-size: 13px; }
+  #fotos { display: flex; gap: 6px; flex-wrap: wrap; }
+  #fotos figure { margin: 0; position: relative; }
+  #fotos img { height: 70px; border-radius: 4px; border: 2px solid transparent; cursor: pointer; display: block; }
+  #fotos img.si { border-color: var(--sel); }
+  dialog { border: 1px solid var(--borde); border-radius: 10px; background: var(--hoja); color: var(--tinta); max-width: min(900px, 94vw); width: 94vw; }
+  dialog textarea { width: 100%; height: 40vh; font: 12px/1.35 ui-monospace, Menlo, monospace; }
+  #grande img { max-width: 100%; max-height: 80vh; display: block; margin: 0 auto; }
+  @media (max-width: 860px) { #hoja { grid-template-columns: 1fr; } #plano { height: 62vh; } }
+</style></head><body>
+<header>
+  <h1>Tejas Verdes · editor de la casa</h1>
+  <div class="grupo" id="pisos"><button data-piso="0" class="si">Abajo</button><button data-piso="1">Arriba</button></div>
+  <div class="grupo" id="herr">
+    <button data-h="mover" class="si" title="elegir, mover, estirar los bordes de una pieza">✋ mover</button>
+    <button data-h="pieza" title="arrastra para dibujar una pieza nueva">▭ pieza</button>
+    <button data-h="puerta" title="toca un muro entre dos piezas (o el de afuera, abajo)">🚪 puerta</button>
+    <button data-h="foto" title="mover la foto de fondo">🖼 mover foto</button>
+  </div>
+  <div class="grupo">
+    <button id="bDeshacer" title="deshacer (ctrl+z)">↶</button><button id="bRehacer" title="rehacer">↷</button>
+    <button id="bAjustar" title="ver la casa entera">⤢</button>
+    <button id="bExportar">⇪ exportar</button>
+    <button id="bProbar">▶ probar en el juego</button>
+    <button id="bOriginal" class="peligro" title="volver a la casa del juego (borra lo editado)">↺ original</button>
+  </div>
+</header>
+<div id="hoja">
+  <section id="izq"><canvas id="plano"></canvas><div id="ayuda"></div></section>
+  <aside>
+    <div class="caja"><h2 id="tProps">Nada elegido</h2><div id="props"></div></div>
+    <div class="caja"><h2>Agregar un mueble <span class="nota">(elige y toca el plano)</span></h2><div id="catalogo"></div></div>
+    <div class="caja"><h2>En 3D <span class="nota">(arrastra para girar)</span></h2>
+      <div class="fila"><button id="b3Muñecas" class="si">casa de muñecas</button><button id="b3Adentro">adentro de la pieza</button></div>
+      <canvas id="v3"></canvas></div>
+    <div class="caja"><h2>Fotos de referencia</h2>
+      <div class="fila"><label class="boton">＋ agregar fotos<input id="fFotos" type="file" accept="image/*" multiple hidden></label>
+        <label><input type="checkbox" id="cFotoVer" checked> de fondo en el plano</label></div>
+      <div id="fotos"></div>
+      <div class="fila" id="fotoCtl"><span>opacidad</span><input type="range" id="rOp" min="5" max="100" value="45"><span>tamaño</span><input type="range" id="rEsc" min="10" max="400" value="100"></div>
+      <div class="nota">Toca una foto para verla grande; la elegida va de fondo en el plano (con 🖼 la mueves) para calcar encima.</div></div>
+  </aside>
+</div>
+<dialog id="dExport">
+  <h2 style="font-weight:normal;font-style:italic;margin:0 0 6px">Exportar</h2>
+  <p class="nota">Para pasarla al juego para siempre: el plano va en <code>docs/lenguaje/comun/mundo.ts</code> (planos.tejas_verdes) y los muebles en
+  <code>tools/cuerpo/casa.js</code> (AMUEBLADO). O descarga el archivo y mándamelo.</p>
+  <textarea id="tExport" readonly></textarea>
+  <div class="fila"><button id="bCopiar">copiar</button><button id="bBajar">descargar .json</button>
+    <label class="boton">subir .json<input id="fJson" type="file" accept=".json,application/json" hidden></label><button id="bCerrar">cerrar</button></div>
+</dialog>
+<dialog id="grande"><img id="imgGrande" alt="foto de referencia"><div class="fila"><button onclick="this.closest('dialog').close()">cerrar</button></div></dialog>
+
+<script src="esqueleto.js"></script>
+<script src="dibujo.js"></script>
+<script src="casa.js"></script>
+<script>var ESCENAS = [];</script>
+<script src="escenas/manana.js"></script>
+<script>
+/* ---------- el editor de la casa ----------
+   El plano (piezas, puertas, la puerta de afuera) y lo de adentro (los muebles), por piso. Todo en px del plano
+   —× K7 es el mundo; una persona mide unos 60 del mundo, unos 43 px del plano—; el y del plano crece hacia el sur.
+   Muros, ventanas y escalera no se dibujan a mano: salen del plano (casa.js), como en el juego.
+   Lo editado se guarda solo en este navegador (localStorage 'avonlea-casa'); jugar.html?casa=editor lo usa. */
+const E = Esqueleto, D = Dibujo, K7 = Casa.K7, ALTO = Casa.ALTO, DPR = Math.min(2, devicePixelRatio || 1);
+const $ = id => document.getElementById(id), clon = o => JSON.parse(JSON.stringify(o));
+const ESC = ESCENAS[0], CLAVE = 'avonlea-casa', CLAVE_FOTOS = 'avonlea-casa-fotos';
+const ORIG = { plano: clon(ESC.tablero.plano), amueblado: clon(Casa.AMUEBLADO) };
+const LUGARES = Object.keys(ESC.lugares || {}).filter(k => !/^c:/.test(k));
+
+let PL, MU, cargado = false;
+try { const o = JSON.parse(localStorage.getItem(CLAVE)); if (o?.plano?.piezas && Array.isArray(o.amueblado)) { PL = o.plano; MU = o.amueblado; cargado = true; } } catch (e) {}
+if (!PL) { PL = clon(ORIG.plano); MU = clon(ORIG.amueblado); }
+PL.puertas ??= []; PL.afuera ??= {}; PL.pisos ??= ['abajo', 'arriba'];
+
+let piso = 0, herr = 'mover', sel = null, nuevo = null, C = null, ERR = '';
+// (sel: {t:'pieza', id} | {t:'puerta', i} | {t:'afuera', id} | {t:'mueble', i}; nuevo: el mueble del catálogo por poner)
+
+// ---------------------------------------------------------------- deshacer
+const PILA = [], REHACER = [], estado = () => JSON.stringify({ plano: PL, amueblado: MU });
+function marcar(antes){ PILA.push(antes ?? estado()); if (PILA.length > 100) PILA.shift(); REHACER.length = 0; }
+function volverA(txt){ const o = JSON.parse(txt); PL = o.plano; MU = o.amueblado; sel = null; rearmar(); props(); }
+$('bDeshacer').onclick = () => { if (!PILA.length) return; REHACER.push(estado()); volverA(PILA.pop()); };
+$('bRehacer').onclick = () => { if (!REHACER.length) return; PILA.push(estado()); volverA(REHACER.pop()); };
+
+// ---------------------------------------------------------------- la huella de cada mueble (la del juego: medias, en el mundo, giradas)
+const HC = { cama: m => [12, (m.largo || 50) / 2], mesa: m => [m.ma || 24, m.mb || 12], estufa: () => [5, 8], fregadero: () => [12, 5.5], caja: m => [(m.a || 20) / 2, (m.b || 10) / 2], mantequera: () => [4.5, 4.5] };
+// (los ejes del mueble en el plano: ex, ey del mundo con el y dado vuelta)
+const ejes = m => { const r = (m.giro || 0) * Math.PI / 180; return [[Math.cos(r), -Math.sin(r)], [-Math.sin(r), -Math.cos(r)]]; };
+function esquinas(m){ const h = HC[m.cosa]?.(m); if (!h) return null; const [ex, ey] = ejes(m), hx = h[0] / K7, hy = h[1] / K7;
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [m.en[0] + ex[0] * hx * u + ey[0] * hy * v, m.en[1] + ex[1] * hx * u + ey[1] * hy * v]); }
+
+const CATALOGO = [
+  ['estufa', { cosa: 'estufa', alto: 21, giro: 0 }],
+  ['mesa', { cosa: 'mesa', alto: 25, giro: 0 }],
+  ['mesita', { cosa: 'mesa', alto: 22, ma: 9, mb: 9, giro: 0 }],
+  ['fregadero', { cosa: 'fregadero', alto: 24, giro: 0, frente: 0 }],
+  ['alacena', { cosa: 'caja', a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', frente: 0 }],
+  ['armario', { cosa: 'caja', a: 24, b: 12, alto: 58, color: '#7a5236', tapa: '#8e6544', frente: 0 }],
+  ['cómoda', { cosa: 'caja', a: 22, b: 10, alto: 26, color: '#8a5e3c', tapa: '#a5764f', frente: 0 }],
+  ['baúl', { cosa: 'caja', a: 18, b: 10, alto: 12, color: '#6e4a30', tapa: '#8a5e3c', frente: 0 }],
+  ['sillón', { cosa: 'caja', a: 14, b: 14, alto: 12, color: '#9a5a4a', tapa: '#b06e5c', frente: 0 }],
+  ['mantequera', { cosa: 'mantequera', alto: 17, palo: 6, giro: 0, frente: 90, lejos: 13 }],
+  ['cama', { cosa: 'cama', largo: 52, cabeza: -1, alto: 14, giro: 180, frente: 0 }],
+  ['ventana (cortinas)', { cosa: 'ventana', giro: 0, frente: 0, lejos: 16 }],
+  ['balde', { cosa: 'balde', giro: 0 }],
+  ['flores', { cosa: 'flores', florero: true, giro: 0 }],
+];
+
+// ---------------------------------------------------------------- la casa, armada del plano
+const piezasDe = n => Object.entries(PL.piezas).filter(([, p]) => p.piso === n);
+function rearmar(){
+  for (const m of MU) { const h = HC[m.cosa]?.(m); if (h) m.ab = [Math.round(2 * h[0] / K7), Math.round(2 * h[1] / K7)]; else delete m.ab; }
+  try { Casa.usar(MU); const p0 = piezasDe(0).map(([, p]) => p); if (!p0.length) throw Error('abajo no queda ninguna pieza');
+    C = Casa.crear({ plano: PL, c: 0, x0: 0, y0: 0, cosas: [{ que: 'casa', x: 0, y: 0, w: Math.max(...p0.map(p => p.x + p.w)) }] }); ERR = ''; }
+  catch (e) { ERR = e.message; }
+  try { localStorage.setItem(CLAVE, JSON.stringify({ v: 1, plano: PL, amueblado: MU })); } catch (e) {}
+  pintar();
+}
+const lugarDe = (n, q) => { const ps = piezasDe(n).filter(([, p]) => q[0] >= p.x - .5 && q[0] <= p.x + p.w + .5 && q[1] >= p.y - .5 && q[1] <= p.y + p.h + .5).sort((a, b) => a[1].w * a[1].h - b[1].w * b[1].h); return ps[0]?.[0] || null; };
+
+// ---------------------------------------------------------------- el plano: la vista
+const cv = $('plano'), g = cv.getContext('2d');
+let VW = 0, VH = 0, VZ = 1, VX = 0, VY = 0, ajustado = false;
+function medir(){ VW = cv.clientWidth; VH = cv.clientHeight; cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); if (!ajustado) ajustar(); }
+function ajustar(){ const ps = Object.values(PL.piezas), W = Math.max(100, ...ps.map(p => p.x + p.w)), H = Math.max(100, ...ps.map(p => p.y + p.h));
+  VZ = Math.min((VW - 50) / W, (VH - 50) / H); VX = (VW - W * VZ) / 2; VY = (VH - H * VZ) / 2; ajustado = true; }
+const aPl = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - VX) / VZ, (e.clientY - r.top - VY) / VZ]; };
+$('bAjustar').onclick = () => { ajustado = false; medir(); pintar(); };
+
+let FOTOS = [], FOTO = -1;   // (las fotos: {src, img, x, y, esc, op})
+function pintarPlano(){
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#fffdf6'; g.fillRect(0, 0, VW, VH);
+  g.setTransform(DPR * VZ, 0, 0, DPR * VZ, DPR * VX, DPR * VY); const lw = 1 / VZ;
+  // (la cuadrícula: cada 10 px del plano, más marcada cada 50)
+  const [a0, b0] = [(0 - VX) / VZ, (0 - VY) / VZ], [a1, b1] = [(VW - VX) / VZ, (VH - VY) / VZ];
+  for (let x = Math.floor(a0 / 10) * 10; x < a1; x += 10) { g.strokeStyle = x % 50 ? 'rgba(150,130,100,.08)' : 'rgba(150,130,100,.2)'; g.lineWidth = lw; g.beginPath(); g.moveTo(x, b0); g.lineTo(x, b1); g.stroke(); }
+  for (let y = Math.floor(b0 / 10) * 10; y < b1; y += 10) { g.strokeStyle = y % 50 ? 'rgba(150,130,100,.08)' : 'rgba(150,130,100,.2)'; g.lineWidth = lw; g.beginPath(); g.moveTo(a0, y); g.lineTo(a1, y); g.stroke(); }
+  // (la foto de fondo)
+  const F = FOTOS[FOTO]; if (F?.img && $('cFotoVer').checked) { g.globalAlpha = F.op; g.drawImage(F.img, F.x, F.y, F.img.width * F.esc, F.img.height * F.esc); g.globalAlpha = 1; }
+  // (el otro piso, apenas: para alinear)
+  g.setLineDash([4 * lw, 4 * lw]); g.strokeStyle = 'rgba(90,60,40,.35)'; g.lineWidth = lw;
+  for (const [, p] of piezasDe(1 - piso)) g.strokeRect(p.x, p.y, p.w, p.h); g.setLineDash([]);
+  // (las piezas)
+  for (const [id, p] of piezasDe(piso)) { const es = sel?.t === 'pieza' && sel.id === id; g.fillStyle = es ? 'rgba(230,190,140,.55)' : piso ? 'rgba(246,238,220,.85)' : 'rgba(239,226,198,.85)'; g.fillRect(p.x, p.y, p.w, p.h); }
+  if (C) {
+    // (la escalera)
+    const e = C.escalera; if (e) { g.strokeStyle = 'rgba(90,60,40,.55)'; g.lineWidth = lw; g.fillStyle = piso ? 'rgba(90,70,50,.18)' : 'rgba(196,165,122,.35)'; g.fillRect(e.x[0], e.y[0], e.x[1] - e.x[0], e.y[1] - e.y[0]); g.strokeRect(e.x[0], e.y[0], e.x[1] - e.x[0], e.y[1] - e.y[0]);
+      if (!piso) for (let i = 1; i < e.pasos; i++) { const y = e.y[1] - (e.y[1] - e.y[0]) * i / e.pasos; g.beginPath(); g.moveTo(e.x[0], y); g.lineTo(e.x[1], y); g.stroke(); }
+      g.fillStyle = 'rgba(90,60,40,.7)'; g.font = `${10 * lw}px Georgia`; g.textAlign = 'center'; g.fillText(piso ? 'baja' : 'sube ↑', (e.x[0] + e.x[1]) / 2, (e.y[0] + e.y[1]) / 2); g.textAlign = 'left'; }
+  }
+  // (los muebles)
+  MU.forEach((m, i) => { if (m.piso !== piso) return; const es = sel?.t === 'mueble' && sel.i === i, q = esquinas(m), [ex, ey] = ejes(m);
+    g.lineWidth = (es ? 2 : 1) * lw; g.strokeStyle = es ? '#c0613a' : '#9a7a58';
+    if (m.cosa === 'ventana') { g.strokeStyle = es ? '#c0613a' : '#3d6f8a'; g.lineWidth = 4 * lw; g.beginPath(); g.moveTo(m.en[0] - ex[0] * 11 / K7 * 1.4, m.en[1] - ex[1] * 11 / K7 * 1.4); g.lineTo(m.en[0] + ex[0] * 11 / K7 * 1.4, m.en[1] + ex[1] * 11 / K7 * 1.4); g.stroke(); }
+    else if (q) { g.fillStyle = m.cosa === 'caja' ? (m.color || '#a8794a') + 'aa' : 'rgba(227,207,166,.9)'; g.beginPath(); q.forEach((p, k) => k ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); g.stroke();
+      if (m.cosa === 'cama') { const hy = HC.cama(m)[1] / K7, hc = m.cabeza || -1, c0 = [m.en[0] + ey[0] * hy * hc * .78, m.en[1] + ey[1] * hy * hc * .78]; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(c0[0], c0[1], 6, 3.2, Math.atan2(ex[1], ex[0]), 0, 7); g.fill(); g.stroke(); } }
+    else { g.fillStyle = 'rgba(227,207,166,.9)'; g.beginPath(); g.arc(m.en[0], m.en[1], 4, 0, 7); g.fill(); g.stroke(); }
+    g.fillStyle = 'rgba(90,60,40,.85)'; g.font = `${9 * lw}px Georgia`; g.textAlign = 'center'; g.fillText(m.id, m.en[0], m.en[1] + (m.cosa === 'ventana' ? 12 : 3) * lw); g.textAlign = 'left'; });
+  // (los muros: lo macizo, grueso —los de afuera, más—; las ventanas, el vidrio; las puertas, el vano)
+  if (C) { g.lineCap = 'butt';
+    for (const M of C.muros[piso] || []) { g.strokeStyle = '#3a2414'; g.lineWidth = M.ext ? 5 : 3;
+      for (const [t0, t1] of C.macizos(M)) { g.beginPath(); if (M.o === 'h') { g.moveTo(t0, M.k); g.lineTo(t1, M.k); } else { g.moveTo(M.k, t0); g.lineTo(M.k, t1); } g.stroke(); }
+      for (const h of M.huecos.filter(h => h.tipo === 'ventana')) { g.strokeStyle = '#fffdf6'; g.lineWidth = 3.6; g.beginPath(); if (M.o === 'h') { g.moveTo(h.t0, M.k); g.lineTo(h.t1, M.k); } else { g.moveTo(M.k, h.t0); g.lineTo(M.k, h.t1); } g.stroke();
+        g.strokeStyle = '#5a8aa0'; g.lineWidth = lw; for (const d of [-1.3, 1.3]) { g.beginPath(); if (M.o === 'h') { g.moveTo(h.t0, M.k + d); g.lineTo(h.t1, M.k + d); } else { g.moveTo(M.k + d, h.t0); g.lineTo(M.k + d, h.t1); } g.stroke(); } } } }
+  // (los nombres de las piezas)
+  g.font = `italic ${12 * lw}px Georgia`;
+  for (const [id, p] of piezasDe(piso)) { g.fillStyle = '#3a2414'; g.fillText(id, p.x + 6 * lw, p.y + 15 * lw); g.fillStyle = 'rgba(90,60,40,.5)'; g.font = `${9 * lw}px Georgia`; g.fillText(`${p.w}×${p.h}`, p.x + 6 * lw, p.y + 27 * lw); g.font = `italic ${12 * lw}px Georgia`; }
+  // (las puertas: un punto que se agarra; la de afuera, verde; la de la escalera —de un piso al otro—, un rombo)
+  PL.puertas.forEach(([a, b, q], i) => { if (!puertaEn(a, b)) return; const es = sel?.t === 'puerta' && sel.i === i, paso = PL.piezas[a]?.piso !== PL.piezas[b]?.piso;
+    g.fillStyle = es ? '#c0613a' : '#8a5a3a'; g.beginPath(); if (paso) { const r = 6 * lw; g.moveTo(q[0], q[1] - r); g.lineTo(q[0] + r, q[1]); g.lineTo(q[0], q[1] + r); g.lineTo(q[0] - r, q[1]); g.closePath(); } else g.arc(q[0], q[1], 5 * lw, 0, 7); g.fill(); });
+  if (!piso) for (const [id, af] of Object.entries(PL.afuera)) { const es = sel?.t === 'afuera'; g.fillStyle = es ? '#c0613a' : '#4f8a4a'; g.beginPath(); g.arc(af.en[0], af.en[1], 6 * lw, 0, 7); g.fill();
+    g.font = `${10 * lw}px Georgia`; g.fillText('al patio', af.en[0] + 8 * lw, af.en[1] + 14 * lw); void id; }
+  // (lo que se está dibujando: la pieza nueva)
+  if (arr?.tipo === 'nueva') { const [x, y, w, h] = rectNueva(); g.setLineDash([5 * lw, 4 * lw]); g.strokeStyle = '#c0613a'; g.lineWidth = 2 * lw; g.strokeRect(x, y, w, h); g.setLineDash([]); g.fillStyle = '#c0613a'; g.font = `${11 * lw}px Georgia`; g.fillText(`${w}×${h}`, x + 4 * lw, y - 4 * lw); }
+  // (la escala: una persona)
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = 'rgba(90,60,40,.6)'; g.font = '11px Georgia';
+  const pp = 60 / K7 * VZ; g.fillRect(12, VH - 16, pp, 2); g.fillText('lo que mide una persona (60 del mundo = 43 px del plano)', 16 + pp, VH - 12);
+  if (ERR) { g.fillStyle = '#8a2a1a'; g.font = '13px Georgia'; g.fillText('⚠ ' + ERR, 12, 20); }
+}
+// (una puerta se ve en el piso de alguna de sus dos piezas)
+const puertaEn = (a, b) => PL.piezas[a]?.piso === piso || PL.piezas[b]?.piso === piso;
+
+// ---------------------------------------------------------------- tocar
+const dSeg = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L)), p = [a[0] + dx * t, a[1] + dy * t]; return { d: Math.hypot(q[0] - p[0], q[1] - p[1]), p }; };
+const enPoli = (q, P) => { let s = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) s = !s; return s; };
+const bordes = p => [['y0', [p.x, p.y], [p.x + p.w, p.y]], ['y1', [p.x, p.y + p.h], [p.x + p.w, p.y + p.h]], ['x0', [p.x, p.y], [p.x, p.y + p.h]], ['x1', [p.x + p.w, p.y], [p.x + p.w, p.y + p.h]]];
+function tocarMueble(q){ const tol = 8 / VZ; let mejor = -1, md = 1e9;
+  MU.forEach((m, i) => { if (m.piso !== piso) return; const es = esquinas(m), d = Math.hypot(q[0] - m.en[0], q[1] - m.en[1]); if ((es && enPoli(q, es)) || d < tol + 3) { if (d < md) { md = d; mejor = i; } } }); return mejor; }
+function tocarPuerta(q){ const tol = 10 / VZ; let r = null, md = tol;
+  PL.puertas.forEach(([a, b, p], i) => { if (!puertaEn(a, b)) return; const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < md) { md = d; r = { t: 'puerta', i }; } });
+  if (!piso) for (const [id, af] of Object.entries(PL.afuera)) { const d = Math.hypot(q[0] - af.en[0], q[1] - af.en[1]); if (d < md) { md = d; r = { t: 'afuera', id }; } } return r; }
+function tocarBorde(q){ const tol = 7 / VZ; let r = null, md = tol;
+  for (const [id, p] of piezasDe(piso)) for (const [lado, a, b] of bordes(p)) { let d = dSeg(q, a, b).d; if (sel?.t === 'pieza' && sel.id === id) d -= 2 / VZ; if (d < md) { md = d; r = { id, lado }; } } return r; }
+
+// (al soltar un borde o mover una pieza: se pega a los bordes de las otras —de los dos pisos— si está cerca; si no, cada 5 px)
+function pegar(v, eje, fuera){ const tol = 7 / VZ; let best = Math.round(v / 5) * 5, md = tol;
+  for (const [id, p] of Object.entries(PL.piezas)) { if (id === fuera) continue; for (const k of eje === 'x' ? [p.x, p.x + p.w] : [p.y, p.y + p.h]) { const d = Math.abs(v - k); if (d < md) { md = d; best = k; } } } return best; }
+// (una puerta: sobre el borde de una de sus piezas, el más cercano)
+function alMuro(q, ids){ let best = null, md = 1e9;
+  for (const id of ids) { const p = PL.piezas[id]; if (!p || p.piso !== piso) continue; for (const [, a, b] of bordes(p)) { const r = dSeg(q, a, b); if (r.d < md) { md = r.d; best = r.p; } } }
+  return best ? [Math.round(best[0]), Math.round(best[1])] : [Math.round(q[0]), Math.round(q[1])]; }
+
+// ---------------------------------------------------------------- arrastrar
+let arr = null; const dedos = new Map();
+function rectNueva(){ const [a, b] = [arr.q0, arr.q]; const x = pegar(Math.min(a[0], b[0]), 'x'), y = pegar(Math.min(a[1], b[1]), 'y'), x1 = pegar(Math.max(a[0], b[0]), 'x'), y1 = pegar(Math.max(a[1], b[1]), 'y'); return [x, y, x1 - x, y1 - y]; }
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]);
+  if (dedos.size === 2) { const [p1, p2] = [...dedos.values()]; arr = { tipo: 'pinza', d0: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), z0: VZ, c: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2], X: VX, Y: VY }; return; }
+  const q = aPl(e), antes = estado();
+  if (nuevo) { ponerMueble(q); return; }
+  if (herr === 'pieza') { arr = { tipo: 'nueva', q0: q, q }; return; }
+  if (herr === 'puerta') { ponerPuerta(q); return; }
+  if (herr === 'foto' && FOTOS[FOTO]) { const F = FOTOS[FOTO]; arr = { tipo: 'foto', q0: q, x: F.x, y: F.y }; return; }
+  // (mover: un mueble, una puerta, el borde de una pieza, la pieza; si no hay nada, se corre el plano)
+  const pu = tocarPuerta(q); if (pu) { sel = pu; arr = { tipo: pu.t, antes }; props(); pintar(); return; }
+  const mi = tocarMueble(q); if (mi >= 0) { sel = { t: 'mueble', i: mi }; arr = { tipo: 'mueble', antes, off: [q[0] - MU[mi].en[0], q[1] - MU[mi].en[1]] }; props(); pintar(); return; }
+  const bo = tocarBorde(q); if (bo) { sel = { t: 'pieza', id: bo.id }; arr = { tipo: 'borde', antes, ...bo }; props(); pintar(); return; }
+  const pz = lugarDe(piso, q); if (pz) { const p = PL.piezas[pz]; sel = { t: 'pieza', id: pz }; arr = { tipo: 'pieza', antes, q0: q, p0: { x: p.x, y: p.y }, mus: MU.map((m, i) => m.lugar === pz && m.piso === piso ? [i, [...m.en]] : null).filter(Boolean) }; props(); pintar(); return; }
+  sel = null; props(); arr = { tipo: 'correr', s0: [e.clientX, e.clientY], X: VX, Y: VY }; pintar();
+});
+cv.addEventListener('pointermove', e => {
+  if (dedos.has(e.pointerId)) dedos.set(e.pointerId, [e.clientX, e.clientY]);
+  if (!arr) { cursor(e); return; }
+  const q = aPl(e);
+  if (arr.tipo === 'pinza') { if (dedos.size < 2) return; const [p1, p2] = [...dedos.values()], k = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) / arr.d0, r = cv.getBoundingClientRect(), cx = arr.c[0] - r.left, cy = arr.c[1] - r.top;
+    VZ = Math.max(.3, Math.min(12, arr.z0 * k)); VX = cx - (cx - arr.X) * VZ / arr.z0; VY = cy - (cy - arr.Y) * VZ / arr.z0; pintar(); return; }
+  if (arr.tipo === 'correr') { VX = arr.X + e.clientX - arr.s0[0]; VY = arr.Y + e.clientY - arr.s0[1]; pintar(); return; }
+  if (arr.tipo === 'nueva') { arr.q = q; pintar(); return; }
+  if (arr.tipo === 'foto') { const F = FOTOS[FOTO]; F.x = arr.x + q[0] - arr.q0[0]; F.y = arr.y + q[1] - arr.q0[1]; pintar(); return; }
+  if (!arr.cambio) { marcar(arr.antes); arr.cambio = true; }
+  if (arr.tipo === 'mueble') { const m = MU[sel.i]; m.en = [Math.round(q[0] - arr.off[0]), Math.round(q[1] - arr.off[1])]; if (m.cosa === 'ventana') alaPared(m); }
+  else if (arr.tipo === 'puerta') { const pu = PL.puertas[sel.i], paso = PL.piezas[pu[0]]?.piso !== PL.piezas[pu[1]]?.piso; pu[2] = paso ? [Math.round(q[0] / 5) * 5, Math.round(q[1] / 5) * 5] : alMuro(q, [pu[0], pu[1]]); }
+  else if (arr.tipo === 'afuera') { PL.afuera[sel.id].en = alMuro(q, [sel.id]); }
+  else if (arr.tipo === 'borde') { const p = PL.piezas[arr.id], x1 = p.x + p.w, y1 = p.y + p.h;
+    if (arr.lado === 'x0') { const v = Math.min(pegar(q[0], 'x', arr.id), x1 - 20); p.x = v; p.w = x1 - v; }
+    if (arr.lado === 'x1') { p.w = Math.max(20, pegar(q[0], 'x', arr.id) - p.x); }
+    if (arr.lado === 'y0') { const v = Math.min(pegar(q[1], 'y', arr.id), y1 - 20); p.y = v; p.h = y1 - v; }
+    if (arr.lado === 'y1') { p.h = Math.max(20, pegar(q[1], 'y', arr.id) - p.y); } }
+  else if (arr.tipo === 'pieza') { const p = PL.piezas[sel.id], dx0 = q[0] - arr.q0[0], dy0 = q[1] - arr.q0[1];
+    let x = pegar(arr.p0.x + dx0, 'x', sel.id); const x2 = pegar(arr.p0.x + dx0 + p.w, 'x', sel.id) - p.w; if (Math.abs(x2 - (arr.p0.x + dx0)) < Math.abs(x - (arr.p0.x + dx0))) x = x2;
+    let y = pegar(arr.p0.y + dy0, 'y', sel.id); const y2 = pegar(arr.p0.y + dy0 + p.h, 'y', sel.id) - p.h; if (Math.abs(y2 - (arr.p0.y + dy0)) < Math.abs(y - (arr.p0.y + dy0))) y = y2;
+    const dx = x - p.x, dy = y - p.y; p.x = x; p.y = y; for (const [i] of arr.mus) { MU[i].en = [MU[i].en[0] + dx, MU[i].en[1] + dy]; } }
+  rearmar(); if (arr.tipo !== 'mueble') props(true);
+});
+function soltar(e){
+  dedos.delete(e.pointerId); if (!arr) return;
+  if (arr.tipo === 'nueva') { const [x, y, w, h] = rectNueva(); arr = null;
+    if (w >= 20 && h >= 20) { let id = prompt('¿Cómo se llama la pieza? (el mismo nombre que el lugar en mundo.ts, p.ej. sala, despensa, pieza_ana)', ''); id = (id || '').trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_ñáéíóú]/g, '');
+      if (id) { if (PL.piezas[id]) alert('Ya hay una pieza «' + id + '».'); else { marcar(); PL.piezas[id] = { piso, x, y, w, h }; sel = { t: 'pieza', id }; herrar('mover'); rearmar(); props(); } } }
+    pintar(); return; }
+  if (arr.tipo === 'foto') guardarFotos();
+  if (arr.tipo === 'mueble' && arr.cambio) { const m = MU[sel.i], l = lugarDe(m.piso, m.en); if (l) m.lugar = l; rearmar(); props(); }
+  if (arr.tipo === 'pinza' && dedos.size) { arr = null; return; }
+  arr = null;
+}
+cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top, z0 = VZ;
+  VZ = Math.max(.3, Math.min(12, VZ * Math.exp(-e.deltaY * .0015))); VX = cx - (cx - VX) * VZ / z0; VY = cy - (cy - VY) * VZ / z0; pintar(); }, { passive: false });
+function cursor(e){ if (herr !== 'mover' || nuevo) { cv.style.cursor = 'crosshair'; return; } const q = aPl(e);
+  const b = !tocarPuerta(q) && tocarMueble(q) < 0 && tocarBorde(q); cv.style.cursor = b ? (b.lado[0] === 'x' ? 'ew-resize' : 'ns-resize') : 'default'; }
+
+// ---------------------------------------------------------------- poner
+function ponerPuerta(q){
+  const tol = 10 / VZ, cerca = [];
+  for (const [id, p] of piezasDe(piso)) for (const [lado, a, b] of bordes(p)) { const r = dSeg(q, a, b); if (r.d < tol) cerca.push({ id, lado, p: r.p, d: r.d }); }
+  if (!cerca.length) { ayuda('Toca justo sobre un muro.'); return; }
+  cerca.sort((a, b) => a.d - b.d); const k = cerca[0], par = cerca.find(c => c.id !== k.id && Math.abs((k.lado[0] === 'x' ? c.p[0] - k.p[0] : c.p[1] - k.p[1])) < 1 && c.lado[0] === k.lado[0]);
+  const en = [Math.round(k.p[0]), Math.round(k.p[1])];
+  if (par) { marcar(); PL.puertas.push([k.id, par.id, en]); sel = { t: 'puerta', i: PL.puertas.length - 1 }; ayuda(`Puerta entre ${k.id} y ${par.id}.`); }
+  else if (!piso) { const celda = Object.values(PL.afuera)[0]?.celda; marcar(); PL.afuera = { [k.id]: { ...(celda ? { celda } : {}), en } }; sel = { t: 'afuera', id: k.id }; ayuda(`La puerta de afuera, ahora en ${k.id} (hay una sola: la de antes se quitó).`); }
+  else { ayuda('Arriba no hay puertas hacia afuera: toca un muro entre dos piezas.'); return; }
+  rearmar(); props();
+}
+function ponerMueble(q){
+  const [nombre, base] = nuevo, l = lugarDe(piso, q); if (!l) { ayuda('Pon el mueble dentro de una pieza.'); return; }
+  let id = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ')[0], n = 2; while (MU.some(m => m.lugar === l && m.id === id)) id = id.replace(/\d+$/, '') + n++;
+  marcar(); const m = { lugar: l, id, ...clon(base), piso, en: [Math.round(q[0]), Math.round(q[1])] }; if (m.cosa === 'ventana') alaPared(m);
+  MU.push(m); sel = { t: 'mueble', i: MU.length - 1 }; nuevo = null; catalogo(); rearmar(); props(); ayuda(`${nombre} en ${l}. Arrástralo; gíralo con los botones (o la tecla R).`);
+}
+// (la ventana con cortinas va contra el muro más cercano, mirando hacia adentro de la pieza)
+function alaPared(m){ let best = null; for (const [id, p] of piezasDe(m.piso)) for (const [lado, a, b] of bordes(p)) { const r = dSeg(m.en, a, b); if (!best || r.d < best.d) best = { ...r, lado, id }; }
+  if (!best) return; const ad = { y0: [0, 1], y1: [0, -1], x0: [1, 0], x1: [-1, 0] }[best.lado];
+  m.en = [Math.round(best.p[0] + ad[0] * 4), Math.round(best.p[1] + ad[1] * 4)]; m.giro = Math.round(Math.atan2(ad[0], ad[1]) * 180 / Math.PI); m.lugar = best.id; }
+
+// ---------------------------------------------------------------- herramientas, pisos, teclas
+function herrar(h){ herr = h; nuevo = null; catalogo(); document.querySelectorAll('#herr button').forEach(b => b.classList.toggle('si', b.dataset.h === h));
+  ayuda({ mover: 'Toca para elegir. Arrastra una pieza, un mueble o una puerta; los bordes de una pieza se estiran. Arrastrar en vacío corre el plano; la rueda (o dos dedos) acerca.',
+    pieza: 'Arrastra un rectángulo para una pieza nueva; se pega a los bordes de las otras.', puerta: 'Toca un muro entre dos piezas para abrir una puerta (abajo, un muro de afuera mueve la puerta al patio).',
+    foto: 'Arrastra la foto de fondo para calzarla con el plano; el tamaño, abajo a la derecha.' }[h]); pintar(); }
+document.querySelectorAll('#herr button').forEach(b => b.onclick = () => herrar(b.dataset.h));
+document.querySelectorAll('#pisos button').forEach(b => b.onclick = () => { piso = +b.dataset.piso; sel = null; document.querySelectorAll('#pisos button').forEach(x => x.classList.toggle('si', x === b)); props(); pintar(); });
+const ayuda = t => { $('ayuda').textContent = t; };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); (e.shiftKey ? $('bRehacer') : $('bDeshacer')).click(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { borrar(); e.preventDefault(); }
+  if ((e.key === 'r' || e.key === 'R') && sel?.t === 'mueble') girar(e.shiftKey ? -90 : 90);
+  if (e.key === 'Escape') { nuevo = null; sel = null; catalogo(); props(); pintar(); } });
+
+// ---------------------------------------------------------------- lo elegido: sus datos
+function girar(d){ const m = MU[sel.i]; marcar(); m.giro = (((m.giro || 0) + d) % 360 + 540) % 360 - 180; rearmar(); props(); }
+function borrar(){ if (!sel) return; marcar();
+  if (sel.t === 'mueble') MU.splice(sel.i, 1);
+  if (sel.t === 'puerta') PL.puertas.splice(sel.i, 1);
+  if (sel.t === 'afuera') delete PL.afuera[sel.id];
+  if (sel.t === 'pieza') { if (piezasDe(0).length === 1 && PL.piezas[sel.id].piso === 0) { PILA.pop(); alert('Abajo tiene que quedar al menos una pieza.'); return; }
+    const id = sel.id; delete PL.piezas[id]; PL.puertas = PL.puertas.filter(([a, b]) => a !== id && b !== id); delete PL.afuera[id]; MU = MU.filter(m => !(m.lugar === id && m.piso === piso)); }
+  sel = null; rearmar(); props(); }
+function renombrar(viejo, nuevoId){ nuevoId = nuevoId.trim().toLowerCase().replace(/\s+/g, '_'); if (!nuevoId || nuevoId === viejo) return; if (PL.piezas[nuevoId]) { alert('Ya hay una pieza «' + nuevoId + '».'); props(); return; }
+  marcar(); const ps = {}; for (const [k, v] of Object.entries(PL.piezas)) ps[k === viejo ? nuevoId : k] = v; PL.piezas = ps;
+  PL.puertas = PL.puertas.map(([a, b, q]) => [a === viejo ? nuevoId : a, b === viejo ? nuevoId : b, q]);
+  if (PL.afuera[viejo]) { PL.afuera[nuevoId] = PL.afuera[viejo]; delete PL.afuera[viejo]; }
+  for (const m of MU) if (m.lugar === viejo) m.lugar = nuevoId; sel = { t: 'pieza', id: nuevoId }; rearmar(); props(); }
+
+const NUM = { alto: 'alto', largo: 'largo', a: 'ancho', b: 'fondo', ma: 'medio ancho', mb: 'medio fondo', cabeza: 'cabecera (−1/1)', palo: 'palo', lejos: 'de lejos', frente: 'frente (°)' };
+function props(soloNumeros){
+  const P = $('props'), T = $('tProps');
+  if (soloNumeros && sel?.t === 'pieza') { const p = PL.piezas[sel.id]; for (const k of ['x', 'y', 'w', 'h']) { const i = P.querySelector(`[data-k="${k}"]`); if (i) i.value = p[k]; } return; }
+  if (soloNumeros) return;
+  P.innerHTML = ''; const fila = (et, ...hijos) => { const d = document.createElement('div'); d.className = 'fila'; const s = document.createElement('span'); s.textContent = et; d.append(s, ...hijos); P.append(d); return d; };
+  const boton = (t, f, cl) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; if (cl) b.className = cl; return b; };
+  const num = (obj, k, alCambiar, paso = 1) => { const i = document.createElement('input'); i.type = 'number'; i.step = paso; i.value = obj[k] ?? ''; i.dataset.k = k;
+    i.onchange = () => { const v = parseFloat(i.value); if (!isFinite(v)) return; marcar(); obj[k] = v; alCambiar?.(); rearmar(); props(); }; return i; };
+  const nota = t => { const d = document.createElement('div'); d.className = 'nota'; d.textContent = t; P.append(d); };
+  if (!sel) { T.textContent = 'Nada elegido';
+    nota(`${piezasDe(0).length} piezas abajo, ${piezasDe(1).length} arriba · ${PL.puertas.length} puertas · ${MU.length} muebles.`);
+    nota('Las piezas se llaman como los lugares del juego (mundo.ts): así las historias saben dónde pasa cada cosa. La escalera sube de la puerta cocina–escalera a la de escalera–pasillo (el rombo): moviéndolas, se mueve.');
+    if (cargado) nota('(Se cargó lo que tenías guardado en este navegador.)'); return; }
+  if (sel.t === 'pieza') { const p = PL.piezas[sel.id]; if (!p) { sel = null; props(); return; } T.textContent = 'Pieza: ' + sel.id;
+    const i = document.createElement('input'); i.type = 'text'; i.value = sel.id; i.setAttribute('list', 'dlLugares'); i.onchange = () => renombrar(sel.id, i.value); fila('nombre', i);
+    if (sel.id !== 'escalera' && !LUGARES.includes(sel.id) && !Object.keys(ORIG.plano.piezas).includes(sel.id)) { const a = document.createElement('span'); a.className = 'aviso'; a.textContent = 'no es un lugar del juego todavía (hay que agregarlo en mundo.ts)'; fila('', a); }
+    fila('x, y', num(p, 'x', null, 5), num(p, 'y', null, 5)); fila('ancho, alto', num(p, 'w', null, 5), num(p, 'h', null, 5));
+    nota(`${(p.w * K7 / 60).toFixed(1)} × ${(p.h * K7 / 60).toFixed(1)} personas de largo · ${MU.filter(m => m.lugar === sel.id).length} muebles · ${PL.puertas.filter(([a, b]) => a === sel.id || b === sel.id).length} puertas`);
+    const s = document.createElement('select'); for (const n of [0, 1]) { const o = document.createElement('option'); o.value = n; o.textContent = n ? 'arriba' : 'abajo'; if (p.piso === n) o.selected = true; s.append(o); }
+    s.onchange = () => { marcar(); p.piso = +s.value; for (const m of MU) if (m.lugar === sel.id) m.piso = p.piso; piso = p.piso; document.querySelectorAll('#pisos button').forEach(x => x.classList.toggle('si', +x.dataset.piso === piso)); rearmar(); props(); }; fila('piso', s);
+    fila('', boton('borrar la pieza', borrar, 'peligro')); return; }
+  if (sel.t === 'puerta') { const pu = PL.puertas[sel.i]; if (!pu) { sel = null; props(); return; } T.textContent = 'Puerta';
+    nota(`Entre ${pu[0]} y ${pu[1]}, en [${pu[2].join(', ')}].` + (PL.piezas[pu[0]]?.piso !== PL.piezas[pu[1]]?.piso ? ' Es el paso de un piso al otro: arriba de la escalera.' : ''));
+    fila('', boton('quitar la puerta', borrar, 'peligro')); return; }
+  if (sel.t === 'afuera') { const af = PL.afuera[sel.id]; T.textContent = 'La puerta de afuera'; nota(`De ${sel.id} al patio, en [${af.en.join(', ')}]. Para cambiarla de pieza: herramienta 🚪 y toca otro muro de afuera.`); return; }
+  if (sel.t === 'mueble') { const m = MU[sel.i]; if (!m) { sel = null; props(); return; } T.textContent = `Mueble: ${m.id} (${m.cosa})`;
+    const i = document.createElement('input'); i.type = 'text'; i.value = m.id; i.onchange = () => { marcar(); m.id = i.value.trim() || m.id; rearmar(); props(); }; fila('nombre', i);
+    nota(`En ${m.lugar}${lugarDe(m.piso, m.en) ? '' : ' — ⚠ quedó fuera de las piezas'} · [${m.en.join(', ')}]`);
+    fila('giro', num(m, 'giro', null, 15), boton('⟲ 90', () => girar(90)), boton('⟳ 90', () => girar(-90)), boton('15°', () => girar(15)));
+    for (const k of Object.keys(NUM)) if (k in m) fila(NUM[k], num(m, k));
+    for (const k of ['color', 'tapa']) if (k in m) { const c = document.createElement('input'); c.type = 'color'; c.value = m[k]; c.onchange = () => { marcar(); m[k] = c.value; rearmar(); }; fila(k === 'tapa' ? 'tapa' : 'color', c); }
+    fila('', boton('duplicar', () => { marcar(); const c = clon(m); c.en = [c.en[0] + 12, c.en[1] + 12]; let n = 2; while (MU.some(x => x.lugar === c.lugar && x.id === c.id)) c.id = m.id.replace(/\d+$/, '') + n++; MU.push(c); sel = { t: 'mueble', i: MU.length - 1 }; rearmar(); props(); }), boton('borrar', borrar, 'peligro'));
+    if (m.cosa === 'ventana') nota('La ventana con cortinas va pegada al muro; las otras ventanas salen solas en los muros de afuera.'); }
+}
+
+// ---------------------------------------------------------------- el catálogo
+function catalogo(){ const K = $('catalogo'); K.innerHTML = '';
+  for (const it of CATALOGO) { const b = document.createElement('button'); b.textContent = it[0]; if (nuevo?.[0] === it[0]) b.className = 'si';
+    b.onclick = () => { nuevo = nuevo?.[0] === it[0] ? null : it; catalogo(); ayuda(nuevo ? `Toca dentro de una pieza para poner: ${it[0]}.` : ''); pintar(); }; K.append(b); } }
+
+// ---------------------------------------------------------------- en 3D: la casa de muñecas (sin perspectiva) o adentro de la pieza
+const v3 = $('v3'), g3 = v3.getContext('2d'); let modo3 = 'muñecas', cam3 = { alto: 38, giro: 20, zoom: 1 }, arr3 = null;
+$('b3Muñecas').onclick = () => { modo3 = 'muñecas'; $('b3Muñecas').classList.add('si'); $('b3Adentro').classList.remove('si'); pintar(); };
+$('b3Adentro').onclick = () => { modo3 = 'adentro'; $('b3Adentro').classList.add('si'); $('b3Muñecas').classList.remove('si'); pintar(); };
+v3.addEventListener('pointerdown', e => { v3.setPointerCapture(e.pointerId); arr3 = [e.clientX, e.clientY]; });
+v3.addEventListener('pointermove', e => { if (!arr3) return; cam3.giro -= (e.clientX - arr3[0]) * .5; if (modo3 === 'muñecas') cam3.alto = Math.max(8, Math.min(85, cam3.alto + (e.clientY - arr3[1]) * .3)); arr3 = [e.clientX, e.clientY]; pintar(); });
+v3.addEventListener('pointerup', () => { arr3 = null; });
+v3.addEventListener('wheel', e => { e.preventDefault(); cam3.zoom = Math.max(.4, Math.min(4, cam3.zoom * Math.exp(-e.deltaY * .0015))); pintar(); }, { passive: false });
+// (la pieza de la vista de adentro: la elegida, o la del mueble elegido, o la primera del piso)
+const piezaVista = () => { const id = sel?.t === 'pieza' ? sel.id : sel?.t === 'mueble' ? MU[sel.i]?.lugar : null; const r = C?.piezas.find(p => p.id === id && p.piso === piso); return r || C?.piezas.find(p => p.piso === piso); };
+function pintar3(){
+  const W = v3.clientWidth, H = v3.clientHeight; if (v3.width !== Math.round(W * DPR)) { v3.width = Math.round(W * DPR); v3.height = Math.round(H * DPR); }
+  g3.setTransform(DPR, 0, 0, DPR, 0, 0); D.papel(g3, W, H); if (!C) return;
+  const vista = 'piso' + piso, zA = piso ? ALTO : 0, antes = { alto: E.camara.alto, giro: E.camara.giro }, pz = modo3 === 'adentro' ? piezaVista() : null;
+  let V = null;
+  if (pz) { // (el ojo, a la altura de una persona, en la pieza, del lado contrario a donde mira; mira al medio de la pieza)
+    const r = cam3.giro * Math.PI / 180, c = [pz.x + pz.w / 2, pz.y + pz.h / 2], m = 6, lejos = Math.max(pz.w, pz.h);
+    const ojoP = [Math.max(pz.x + m, Math.min(pz.x + pz.w - m, c[0] - Math.sin(r) * lejos)), Math.max(pz.y + m, Math.min(pz.y + pz.h - m, c[1] + Math.cos(r) * lejos))];
+    const ojo = [...C.enPlano(piso, ...ojoP), zA + 60], mira = [...C.enPlano(piso, ...c), zA + 26];
+    const dx = ojo[0] - mira[0], dy = ojo[1] - mira[1], dz = ojo[2] - mira[2], h = Math.hypot(dx, dy) || 1, Dd = Math.hypot(h, dz);
+    E.ponerCamara(Math.atan2(dz, h) * 180 / Math.PI, Math.atan2(-dx, -dy) * 180 / Math.PI); E.perspectiva({ ojo, F: Dd });
+    V = { ojo, mira, F: Dd, s: (W / 2) / (Math.tan(42 * Math.PI / 180) * Dd) * cam3.zoom };
+  } else E.ponerCamara(cam3.alto, cam3.giro);
+  try {
+    const persp = !!V; let s, sx, sy;
+    if (persp) { s = V.s; const pc = E.pantalla(V.mira); sx = W / 2 - pc[0] * s; sy = H * .5 - pc[1] * s; g3.fillStyle = '#2a1d14'; g3.fillRect(0, 0, W, H); }
+    else { s = Math.min(W, H) / (Math.hypot(C.W, C.H) * K7) * 1.45 * cam3.zoom; const pc = E.pantalla([...C.enPlano(piso, C.W / 2, C.H / 2), zA]); sx = W / 2 - pc[0] * s; sy = H / 2 - pc[1] * s; }
+    const sinP = f => { const a = E.perspectiva(null); try { return f(); } finally { E.perspectiva(a); } };
+    const Ppt = p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; };
+    const marco = (base, ancla) => { if (!persp) return { x: sx, y: sy, s }; const d = E.prof(ancla); if (d < 8) return null;
+      const k = V.F / d, pp = Ppt(ancla), qo = sinP(() => E.pantalla(base)); return { x: pp[0] - qo[0] * s * k, y: pp[1] - qo[1] * s * k, s: s * k }; };
+    const envolver = n0 => { if (persp) for (let i = n0; i < cosas.length; i++) { const f = cosas[i].f; cosas[i].f = () => sinP(f); } };
+    const o = { x: sx, y: sy, s, t: 0 }, cosas = [];
+    Casa.dibujar3d(g3, C, o, cosas, vista, E, { pieza: pz?.id });
+    const dzA = zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
+    for (const m of MU) { if (m.piso !== piso || !m.cosa || (pz && m.lugar !== pz.id)) continue;
+      const en = [...C.enPlano(m.piso, ...m.en), 0], fr = marco(en, [en[0], en[1], zA]); if (!fr) continue; const n0 = cosas.length;
+      try { sinP(() => D.mueble(g3, { ...m, en }, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s }, cosas, E.hondura([en[0], en[1], zA]))); } catch (err) { console.warn(m.cosa, err); }
+      envolver(n0); }
+    cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
+    g3.setTransform(DPR, 0, 0, DPR, 0, 0); g3.font = 'italic 12px Georgia'; const et = pz ? `adentro de ${pz.id} (elige otra pieza en el plano)` : (piso ? 'arriba' : 'abajo');
+    g3.fillStyle = 'rgba(255,250,235,.85)'; g3.fillRect(4, 4, g3.measureText(et).width + 10, 18); g3.fillStyle = 'rgba(90,60,40,.85)'; g3.fillText(et, 9, 17);
+  } finally { E.perspectiva(null); E.ponerCamara(antes.alto, antes.giro); }
+}
+
+// ---------------------------------------------------------------- pintar (una vez por cuadro)
+let pend = false; function pintar(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; try { pintarPlano(); } catch (e) { console.error(e); } try { pintar3(); } catch (e) { console.error(e); } }); }
+addEventListener('resize', () => { medir(); pintar(); });
+
+// ---------------------------------------------------------------- las fotos de referencia
+function guardarFotos(){ try { localStorage.setItem(CLAVE_FOTOS, JSON.stringify({ sel: FOTO, fotos: FOTOS.map(({ img, ...f }) => f) })); } catch (e) { ayuda('(Las fotos no caben en la memoria del navegador: se verán hasta que cierres la página.)'); } }
+function fotos(){ const K = $('fotos'); K.innerHTML = '';
+  FOTOS.forEach((F, i) => { const f = document.createElement('figure'), im = document.createElement('img'); im.src = F.src; if (i === FOTO) im.className = 'si';
+    im.onclick = () => { if (FOTO === i) { $('imgGrande').src = F.src; $('grande').showModal(); } FOTO = i; fotos(); guardarFotos(); pintar(); };
+    const x = document.createElement('button'); x.textContent = '×'; x.title = 'quitar'; x.style.cssText = 'position:absolute;top:-6px;right:-6px;min-height:0;padding:0 5px;border-radius:9px';
+    x.onclick = () => { FOTOS.splice(i, 1); FOTO = Math.min(FOTO, FOTOS.length - 1); fotos(); guardarFotos(); pintar(); };
+    f.append(im, x); K.append(f); });
+  const F = FOTOS[FOTO]; $('fotoCtl').style.display = F ? '' : 'none'; if (F) { $('rOp').value = Math.round(F.op * 100); $('rEsc').value = Math.round(F.esc * 100 / F.base); } }
+function cargarFoto(F){ return new Promise(ok => { const im = new Image(); im.onload = () => { F.img = im; F.base ??= 410 / im.width; F.esc ??= F.base; ok(F); }; im.onerror = () => ok(null); im.src = F.src; }); }
+$('fFotos').onchange = async e => { for (const fi of e.target.files) { const src = await achicar(fi); const F = await cargarFoto({ src, x: 0, y: 0, op: .45 }); if (F) { FOTOS.push(F); FOTO = FOTOS.length - 1; } }
+  e.target.value = ''; fotos(); guardarFotos(); pintar(); };
+// (las fotos, a lo más 1400 px: que quepan en la memoria del navegador)
+function achicar(fi){ return new Promise(ok => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+  c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .82)); }; im.src = r.result; }; r.readAsDataURL(fi); }); }
+$('rOp').oninput = () => { const F = FOTOS[FOTO]; if (F) { F.op = $('rOp').value / 100; pintar(); } }; $('rOp').onchange = guardarFotos;
+$('rEsc').oninput = () => { const F = FOTOS[FOTO]; if (F) { F.esc = F.base * $('rEsc').value / 100; pintar(); } }; $('rEsc').onchange = guardarFotos;
+$('cFotoVer').onchange = pintar;
+(async () => { try { const o = JSON.parse(localStorage.getItem(CLAVE_FOTOS)); if (o?.fotos?.length) { FOTOS = (await Promise.all(o.fotos.map(cargarFoto))).filter(Boolean); FOTO = Math.min(o.sel ?? 0, FOTOS.length - 1); } } catch (e) {} fotos(); pintar(); })();
+
+// ---------------------------------------------------------------- exportar, probar, volver al original
+const lit = v => typeof v === 'string' ? `'${v}'` : Array.isArray(v) ? `[${v.map(lit).join(', ')}]` : typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v);
+function textoMundo(){
+  const ps = Object.entries(PL.piezas).map(([id, p]) => `${id}: { piso: ${p.piso}, en: [${p.x}, ${p.y}, ${p.w}, ${p.h}] }`);
+  const af = Object.entries(PL.afuera).map(([k, v]) => `${k}: { a: 'tejas_verdes', en: ${lit(v.en)} }`);
+  return `  tejas_verdes: {\n    pisos: ['abajo', 'arriba'],\n    piezas: {\n      ${ps.join(',\n      ')},\n    },\n    puertas: [${PL.puertas.map(([a, b, q]) => `['${a}', '${b}', ${lit(q)}]`).join(',\n      ')}],\n    afuera: { ${af.join(', ')} },\n  },`; }
+const ORDEN = ['lugar', 'id', 'cosa', 'piso'];
+function textoMuebles(){ return 'const AMUEBLADO = [\n' + MU.map(m => '  { ' + [...ORDEN.filter(k => k in m), ...Object.keys(m).filter(k => !ORDEN.includes(k))].map(k => `${k}: ${lit(m[k])}`).join(', ') + ' },').join('\n') + '\n];'; }
+$('bExportar').onclick = () => { $('tExport').value = '// docs/lenguaje/comun/mundo.ts — dentro de planos:\n' + textoMundo() + '\n\n// tools/cuerpo/casa.js:\n' + textoMuebles() + '\n'; $('dExport').showModal(); };
+$('bCerrar').onclick = () => $('dExport').close();
+$('bCopiar').onclick = async () => { try { await navigator.clipboard.writeText($('tExport').value); $('bCopiar').textContent = 'copiado ✓'; } catch (e) { $('tExport').select(); document.execCommand('copy'); } setTimeout(() => { $('bCopiar').textContent = 'copiar'; }, 1500); };
+$('bBajar').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ v: 1, plano: PL, amueblado: MU }, null, 1)], { type: 'application/json' })); a.download = 'casa_tejas_verdes.json'; a.click(); };
+$('fJson').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o.plano?.piezas || !Array.isArray(o.amueblado)) throw Error('no es una casa'); marcar(); PL = o.plano; MU = o.amueblado; sel = null; ajustado = false; medir(); rearmar(); props(); $('dExport').close(); } catch (err) { alert('No se pudo leer: ' + err.message); } e.target.value = ''; };
+$('bProbar').onclick = () => { rearmar(); open('jugar.html?casa=editor', '_blank'); };
+$('bOriginal').onclick = () => { if (!confirm('¿Volver a la casa del juego? Lo editado se pierde (puedes deshacer con ↶).')) return; marcar(); PL = clon(ORIG.plano); MU = clon(ORIG.amueblado); sel = null; ajustado = false; medir(); rearmar(); props(); };
+
+// ---------------------------------------------------------------- empezar
+{ const dl = document.createElement('datalist'); dl.id = 'dlLugares'; for (const k of new Set([...LUGARES, ...Object.keys(ORIG.plano.piezas)])) { const o = document.createElement('option'); o.value = k; dl.append(o); } document.body.append(dl); }
+medir(); catalogo(); rearmar(); props(); herrar('mover');
+</script>
+</body></html>
