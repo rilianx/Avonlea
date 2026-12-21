@@ -34,7 +34,8 @@
         const casa = (TB.cosas || []).find(c => c.que === 'casa'), anchoPL = Math.max(...Object.values(PL.piezas).map(x => x.x + x.w)), f = casa ? casa.w / anchoPL : 1;
         const mitad = l => { const x = PL.piezas[l]; return [x.x + x.w / 2, x.y + x.h / 2]; };
         for (const [a, b] of PL.puertas) une(a, b, { px: PL.piezas[a].piso !== PL.piezas[b].piso ? 5 * (TB.metro || 15) : Math.hypot(mitad(a)[0] - mitad(b)[0], mitad(a)[1] - mitad(b)[1]) * f, local: true });
-        for (const [k, o] of Object.entries(PL.afuera)) { une(k, o.celda, { px: 60, local: true }); for (const l of Object.keys(PL.piezas)) coord.set(l, cen(o.celda)); }
+        for (const [k, o] of Object.entries(PL.afuera)) { une(k, o.celda, { px: Math.hypot(mitad(k)[0] - o.en[0], mitad(k)[1] - o.en[1]) * f + 30, local: true });   // (salir: lo que se camina hasta la puerta, y un poco más; así de una pieza a otra no conviene dar la vuelta por afuera)
+        for (const l of Object.keys(PL.piezas)) coord.set(l, cen(o.celda)); }
       }
     }
     // (un lugar se empieza o se termina, no se cruza —uno con dos puntos, la orilla, no es un atajo entre ellos—; los
