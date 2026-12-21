@@ -303,14 +303,29 @@
       "verbos": [
         "quedarse",
         "sentarse_a_esperar",
+        "esperar_paseandose",
+        "llegar_de_visita",
+        "atender_con_te",
+        "poner_el_te",
         "ir_a_sacar",
-        "servir",
-        "conversar_de_pie",
-        "tomar_cordial",
+        "servir_un_vaso",
+        "esperar_el_te",
+        "hacer_el_te",
+        "servir_el_te",
+        "tomar_te_sentada",
+        "tomar_tres_vasos",
+        "tomar_a_sorbos",
+        "conversar_sentada",
+        "servirse_un_vaso",
+        "tomar_de_un_trago",
+        "tomar_despacio",
         "marearse",
-        "tomar_hasta_marearse",
-        "volver_a_llorar",
-        "esperar_en_la_ventana"
+        "irse_tambaleando",
+        "levantarse_mareada",
+        "caer_en_el_sofa",
+        "despedir_en_la_puerta",
+        "acudir",
+        "mirar_desde_la_puerta"
       ],
       "historias": [
         "te_con_diana"
@@ -328,7 +343,7 @@
       },
       "dia": 20,
       "hora": 15,
-      "horas": 1
+      "horas": 0.47
     }
   ]
 }

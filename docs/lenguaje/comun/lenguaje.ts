@@ -188,7 +188,9 @@ export type SeVe = readonly string[] | Vista
 // duran unos segundos (seg); «mientras», el resto. Lo que se hace una vez (un gesto una_vez) no necesita «dura»: dura
 // lo que tarda —empieza, una vuelta del gesto y termina— (tools/lenguaje/construir.js). Las cosas que aparecen o se van son las del verbo (deja), al final.
 // El mundo guarda los cuadros con su hora (mundo.cuadro) y los relatos los cuentan: así se valida solo con la traza.
-export type Cuadro = { readonly postura?: Postura; readonly mira?: string | null; readonly mano?: string | null; readonly gesto?: string | null; readonly seg?: number }
+// (cara: la expresión mientras dura el cuadro —preocupada, triste—; queda: lo que deja sobre su mueble al terminar y ahí
+// se queda —la botella y el vaso en la mesa—)
+export type Cuadro = { readonly postura?: Postura; readonly mira?: string | null; readonly mano?: string | null; readonly gesto?: string | null; readonly seg?: number; readonly cara?: Cara | null; readonly queda?: readonly string[] }
 export type Vista = { readonly donde?: string; readonly alrededor?: string; readonly empieza?: Cuadro; readonly mientras: Cuadro; readonly termina?: Cuadro }
 // LOS GESTOS: cada movimiento se define una vez —qué se mueve, cómo, y cuánto dura una vuelta— y lo usan los verbos por su
 // nombre (gesto: 'ordeñar'). Uno «una_vez» se hace una sola vez (tomar algo); si no, se repite mientras dure el cuadro
@@ -377,9 +379,18 @@ export type Movimiento = 'fija' | 'sigue' | 'acerca'
 export type Camara = readonly string[]
 export const camara = (plano: Plano, ...mas: readonly (Persona | Lado | Altura | Movimiento | `desde_${string}`)[]): Camara => [plano, ...mas]
 
+// EL CUERPO MIENTRAS SE DICE UNA LÍNEA (en Yarn, la etiqueta #cuerpo:<quién>:<gesto o cara>, una o varias, también de
+// quien escucha): el lenguaje corporal —indica con la mano, asiente, se inclina hacia la otra, pone cara de
+// preocupación—. Dura lo que dura la línea; si quien lo hace está sentada, el gesto se hace sentada
+export type GestoDeLinea = 'indicar' | 'ofrecer_asiento' | 'reverencia' | 'asentir' | 'negar' | 'manos_juntas' | 'inclinarse' | 'cabeza_gacha'
+  | 'mano_en_la_boca' | 'mano_en_la_frente' | 'asomarse' | 'alzar_la_voz' | 'contar'
+export type Cara = 'neutra' | 'feliz' | 'triste' | 'llorando' | 'enojada' | 'sorprendida' | 'asustada' | 'pensativa' | 'avergonzada' | 'preocupada' | 'mareada'
+export type Cuerpo = readonly [Persona, GestoDeLinea | Cara]
+export const cuerpo = (quien: Persona, que: GestoDeLinea | Cara): Cuerpo => [quien, que]
+
 // el guion de una escena: líneas (con su acto), comandos, opciones de la jugadora y variaciones (<<if>>)
 export type Item =
-  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea)
+  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly cuerpo?: readonly Cuerpo[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; cuerpo: el lenguaje corporal mientras se dice)
   | { readonly hace: Efecto | Llamada }
   | { readonly op: string; readonly propia?: true; readonly cuerpo: readonly Item[] }
   | { readonly si: Cond; readonly cuerpo: readonly Item[]; readonly sino: readonly Item[] }

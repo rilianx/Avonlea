@@ -153,7 +153,7 @@
       cuadro(k){ const p = persona(k); if (p.viaje) return { postura: 'caminando', mira: 'adelante', mano: p.viaje.mano || null, gesto: null };
         const o = p.ocupado; if (!o) return { postura: 'de_pie', mira: null, mano: null, gesto: null };
         const c = o.cuadros && (o.cuadros.find(c => E.t >= c.desde && E.t < c.hasta) || o.cuadros[o.cuadros.length - 1]);
-        return c ? { cual: c.cual, postura: c.postura, mira: c.mira, mano: c.mano, gesto: c.gesto } : { postura: o.postura || 'de_pie', mira: o.junto_a || null, mano: null, gesto: null }; },
+        return c ? { cual: c.cual, postura: c.postura, mira: c.mira, mano: c.mano, gesto: c.gesto, ...(c.cara ? { cara: c.cara } : {}), ...(c.queda ? { queda: c.queda } : {}) } : { postura: o.postura || 'de_pie', mira: o.junto_a || null, mano: null, gesto: null }; },
       dejar(k, que){ const p = persona(k); if (p.ocupado && p.ocupado.que === que) { nota(`${k} deja: ${que}`); p.ocupado = null; } },
       // dos en el mismo lugar (o uno dentro del otro, para las historias: la cocina es de Tejas Verdes). Afuera, en el
       // tablero de Tejas Verdes: en el mismo cuadrante —el tamaño en que dos se ponen a conversar—; la casa, por dentro, es aparte

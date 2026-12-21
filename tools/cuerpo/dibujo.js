@@ -411,6 +411,7 @@ const CARAS = {
   pensativa:   { emoji: '🤔', ojos: 'punto', cejas: [2, -6], boca: 'plana', mira: [10, 6] },
   avergonzada: { emoji: '😳', ojos: 'punto', cejas: [2, 10], boca: 'plana', rubor: .75, mira: [-6, -5] },
   dormida:     { emoji: '😴', ojos: 'cerrados', cejas: [0, 0], boca: 'plana' },
+  preocupada:  { emoji: '😟', ojos: 'punto', cejas: [2, 13], boca: 'sonrisa', curva: -.45, mira: [0, -2] },
   mareada:     { emoji: '🥴', ojos: 'punto', ojosK: .7, cejas: [1, 10], boca: 'sonrisa', curva: .15, rubor: .9, mira: [8, 4] },
   hablando:    { emoji: '🗣', ojos: 'punto', cejas: [1, 0], boca: 'o', chica: true, gesto: true },
 };
@@ -485,6 +486,19 @@ function sombraProyectada(c, r, P, s){
 // sin ropa, para mirar el cuerpo: un maniquí de un color, sin pelo ni sombrero
 const MANIQUI = { skin: '#efdfca', hair: '#e2ceb4', hairD: '#c8b294', dress: '#e2ceb4', dressD: '#d4bea2', estilo: 'calvo', zapatos: '#c8b294', mangas: 'largas', medias: '#e2ceb4' };
 // lo que lleva en la mano
+// (una cosa apoyada en un mueble, parada: la botella, el vaso, la taza, la tetera)
+function encima(c, cosa, b, P, s){
+  const at = z => sum(b, [0, 0, z]);
+  if (cosa === 'botella') { blob(c, capsula(P(at(1.7)), P(at(8)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(at(8)), P(at(11.4)), .75 * s, .7 * s), '#6e1a26'); blob(c, capsula(P(at(3.5)), P(at(6.5)), 1.15 * s, 1.15 * s), '#e9d9b0'); }
+  else if (cosa === 'vaso') { blob(c, capsula(P(at(1.2)), P(at(4.6)), 1.3 * s, 1.5 * s), 'rgba(225,238,240,.75)'); blob(c, capsula(P(at(1.3)), P(at(2.6)), 1.15 * s, 1.2 * s), '#b3243a'); }
+  else if (cosa === 'taza') { blob(c, capsula(P(at(1)), P(at(2.6)), 1.8 * s, 2 * s), '#f4efe4'); ell(c, ...P(at(2.8)), 1.5 * s, .6 * s, '#9a6a3a'); }
+  else if (cosa === 'tetera') tetera(c, at(3.2), P, s);
+}
+function tetera(c, h, P, s){   // (la tetera de loza: el cuerpo redondo, la tapa y el pico)
+  const q = P(h); blob(c, capsula(P(sum(h, [-2.6, 0, 0])), P(sum(h, [2.6, 0, 0])), 2.8 * s, 2.8 * s), '#e8e2d4');
+  linea(c, [P(sum(h, [2.6, 0, .4])), P(sum(h, [5, 0, 2.4]))], '#e8e2d4', 1.1 * s, 6); ell(c, q[0], q[1] - 2.8 * s, 1.2 * s, .7 * s, '#c9b99a');
+  linea(c, [P(sum(h, [-3.6, 0, 1.6])), P(sum(h, [-4.4, 0, -.6]))], '#c9b99a', .6 * s, 4);
+}
 function objeto(c, cosa, r, l, P, s){
   const h = r.mano[l];
   if (cosa === 'cesta') {
@@ -498,7 +512,8 @@ function objeto(c, cosa, r, l, P, s){
     else { const lleno = Math.max(0, Math.min(1, r.pose?.vaso ?? .8)); blob(c, capsula(P(at(-1.6)), P(at(2.6)), 1.3 * s, 1.5 * s), 'rgba(225,238,240,.75)');
       if (lleno > .05) blob(c, capsula(P(at(-1.4)), P(at(-1.4 + 3.8 * lleno)), 1.15 * s, (1.15 + .2 * lleno) * s), '#b3243a');
       linea(c, [P(at(2.6)), P(at(-1.6))], 'rgba(120,140,150,.6)', .6, 2); }
-  } else if (cosa === 'taza') { const q = P(h); blob(c, [[q[0] - 2 * K, q[1] - 2.4 * K], [q[0] + 2 * K, q[1] - 2.4 * K], [q[0] + 1.6 * K, q[1] + 1.4 * K], [q[0] - 1.6 * K, q[1] + 1.4 * K]], '#f4efe4'); }
+  } else if (cosa === 'tetera') tetera(c, sum(r.mano[l], [0, 0, -2.5]), P, s);
+  else if (cosa === 'taza') { const q = P(h); blob(c, [[q[0] - 2 * K, q[1] - 2.4 * K], [q[0] + 2 * K, q[1] - 2.4 * K], [q[0] + 1.6 * K, q[1] + 1.4 * K], [q[0] - 1.6 * K, q[1] + 1.4 * K]], '#f4efe4'); }
   else if (cosa === 'libro') {
     // (abierto entre las dos manos: la izquierda sostiene el borde, las hojas se abren en V desde el lomo hacia los ojos;
     // cuando la derecha se va hacia la izquierda, da vuelta una hoja. Lejos de la otra mano: cerrado, de canto)
@@ -690,6 +705,7 @@ function suelta(c, ob, L, P, s, t, V){
     if (ob.masa) { const [a, b, f] = ob.masa, cen = L(a, b, al + .7); blob(c, Array.from({ length: 14 }, (_, k) => P(sum(cen, [Math.cos(k / 14 * TAU) * 3.6 * f, Math.sin(k / 14 * TAU) * 3 / Math.sqrt(f), Math.max(0, Math.sin(k / 14 * TAU)) * .6]))), '#f0d9a8');
       for (let k = 0; k < 6; k++) ell(c, ...P(L(a + Math.cos(k * 2.1) * 6, b + Math.sin(k * 3.3) * 4, al + .1)), .5 * s, .4 * s, 'rgba(255,255,255,.8)'); }   // (la harina)
     for (const pl of ob.platos || []) suelta(c, { cosa: 'plato', en: pl }, L, P, s, t, V);
+    for (const [a, b, cosa] of ob.cosas || []) encima(c, cosa, L(a, b, al + .1), P, s);   // (lo que quedó en la mesa: la botella, el vaso, la tetera)
     if (ob.plato) { const [a, b] = ob.plato, cen = L(a, b, al + .2), ani = (R, n) => Array.from({ length: n }, (_, k) => sum(cen, [Math.cos(k / n * TAU) * R, Math.sin(k / n * TAU) * R, 0]));
       blob(c, ani(3.6, 16).map(P), '#f7f4ec'); blob(c, ani(2.3, 12).map(P), '#d9b77a', false); }
     };

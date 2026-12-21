@@ -1,23 +1,31 @@
 # Diana viene a tomar el té
 
 El capítulo 16 de *Ana de las Tejas Verdes*: Marilla se fue a Carmody, Ana invita a Diana a tomar el té y, en vez del
-cordial de frambuesa, le sirve el vino de grosellas de Marilla. Diana se marea y se va a su casa; Ana se queda llorando.
+cordial de frambuesa, le sirve el vino de grosellas de Marilla. Diana se toma tres vasos, se marea y se va a su casa
+tambaleándose; Ana la mira irse desde la puerta de la cocina.
 
 Se escribió en tres pasos, cada uno a partir del anterior:
 
-1. **El guion** ([`GUION.md`](GUION.md)): las seis partes y los trece momentos de la escena, con dónde está cada una
-   (en px del plano de Tejas Verdes), qué hace y **cómo se filma** cada línea: el plano, a quién, desde qué lado, a qué
-   altura, desde dónde y si la cámara se mueve.
-2. **La traducción al lenguaje**: [`escenas.yarn`](escenas.yarn) (las líneas, con su etiqueta `#cam:` copiada del guion)
-   e [`historia.ts`](historia.ts) (los encargos que mueven a Ana y a Diana entre escenas: esperar en la ventana, abrir
-   la puerta, ir a buscar la botella, servir, tomar, marearse, irse, llorar). Ana no espera quieta: **esperar en la
-   ventana** es una acción (`esperar_en_la_ventana`, en `comun/verbos.ts`, con el gesto `esperar_nerviosa`): de pie
-   frente a la ventana del frente del cuarto de estar, se retuerce las manos, se asoma y cada tanto mira hacia la
-   puerta, hasta que Diana golpea. Las escenas del cuarto de estar van `sin_parar: si`: Diana sigue
-   tomando mientras Ana habla.
-3. **La animación** (`tools/cuerpo/escena.html?escena=te`): el motor la corre y la graba con sus líneas y sus etiquetas
-   de cámara; la animación pone a cada una donde va, con sus gestos, y el director de cámara obedece el guion: cada
-   línea con `#cam:` corta a ese plano.
+1. **El guion** ([`GUION.md`](GUION.md)): las siete partes de la escena, con dónde está cada una (en px del plano de
+   Tejas Verdes), qué hace, su lenguaje corporal y **cómo se filma** cada línea: el plano, a quién, desde qué lado, a
+   qué altura, desde dónde y si la cámara se mueve.
+2. **La traducción al lenguaje**: [`escenas.yarn`](escenas.yarn) (las líneas, con sus etiquetas `#cam:` y `#cuerpo:`
+   copiadas del guion) e [`historia.ts`](historia.ts) (los encargos). Todo está en el lenguaje, con verbos de
+   `comun/verbos.ts`: Ana espera **paseándose** (`esperar_paseandose`: de la ventana al medio de la pieza y de vuelta);
+   Diana **llega de visita** (`llegar_de_visita`: aparece en la huerta —Ana la ve— y va a la puerta de adelante); Ana
+   **atiende con té** (`atender_con_te`: pone la tetera, ofrece el cordial y espera el sí, lo va a buscar al armario
+   del cuarto de estar, sirve un vaso y deja la botella en la mesa, conversa mientras se hace el té, lo hace, lo sirve y
+   lo toma); Diana **toma tres vasos** (`tomar_tres_vasos`: a sorbos, de unos tragos largos, despacio, con dos minutos
+   de conversación entre uno y otro y sirviéndose ella misma; después se marea); se **va tambaleándose**
+   (`irse_tambaleando`: se levanta, cae en el sofá, se vuelve a levantar y se va) y Ana la **despide en la puerta**
+   (`despedir_en_la_puerta`: corre a su lado, preocupada, y después se queda en el umbral, triste). Lo que pasa a la
+   vez son encargos de cada una que corren juntos; se encuentran por las escenas (`tras: [escena…]`, `se_activa:
+   te.hace empieza`) y por lo dicho (`quedarse('ana', dichas.td_acepta)`: Ana espera el «Bueno, gracias»).
+3. **La animación** (`tools/cuerpo/escena.html?escena=te`): el motor la corre y la graba con sus líneas y sus etiquetas;
+   la animación pone a cada una donde va, con sus gestos (los de los verbos, y los de `#cuerpo` mientras se dice la
+   línea), lo que queda en la mesa (la botella, la tetera, las tazas), y el director de cámara obedece el guion: cada
+   línea con `#cam:` corta a ese plano. Lo largo en que nadie habla (Diana que viene desde su casa, los minutos entre
+   vaso y vaso) se corta con un fundido; lo corto que alguien hace (caer en el sofá) no.
 
 ## La etiqueta de cámara
 
@@ -46,5 +54,5 @@ node tools/mundo/escena.js --situacion te_con_diana --paso 0.05 --salida tools/c
 ```
 
 y se ve en `tools/cuerpo/escena.html?escena=te`. La situación (`tools/mundo/situaciones.json`) pone a Ana en el
-cuarto de estar y a Diana en la Cuesta del Huerto, el día 20 a las 15:00. Traza: `trazas/te_con_diana_tomas.png` (una toma
+cuarto de estar y a Diana en la Cuesta del Huerto, el día 20 a las 15:00, por media hora. Traza: `trazas/te_con_diana_tomas.png` (una toma
 por cada etiqueta de cámara).

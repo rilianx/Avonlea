@@ -1,11 +1,12 @@
 // Diana viene a tomar el té, con resultados trágicos (capítulo 16), en el lenguaje de docs/LENGUAJE.md (§10): un grafo
-// de escenas (escenas.yarn, traducidas de GUION.md, con sus planos de cámara) y encargos. Marilla se fue a Carmody y Ana
-// invita a Diana a tomar el té. Se saludan en el vestíbulo; en el cuarto de estar, Ana busca el cordial en el armario y
-// le sirve a Diana, que se toma tres vasos mientras Ana habla; Diana se marea y se va a su casa tambaleándose; Ana la
-// acompaña hasta el cerco y vuelve llorando a la cocina. (Era vino de grosellas: eso lo descubre Marilla en otra historia.)
+// de escenas (escenas.yarn, traducidas de GUION.md, con sus planos de cámara y su lenguaje corporal) y encargos. Marilla
+// se fue a Carmody y Ana invita a Diana a tomar el té. Ana la espera paseándose en el cuarto de estar; la ve venir por la
+// ventana y le abre; se saludan en el vestíbulo y pasan a la cocina. Ana pone el té al fuego, va por el cordial al cuarto
+// de estar y se lo sirve; mientras se hace el té, Diana se toma tres vasos. Se marea y se va tambaleándose, y Ana la mira
+// irse desde la puerta de la cocina. (Era vino de grosellas: eso lo descubre Marilla en otra historia.)
 import { historia, tiempo, y } from '../../comun/lenguaje'
 import { hechos as comun } from '../../comun/estado'
-import { ir_a, ir_a_esperar_en_la_ventana, ir_a_sacar, quedarse, sentarse_a_esperar, servir, conversar_de_pie, tomar_hasta_marearse, volver_a_llorar } from '../../comun/verbos'
+import { atender_con_te, despedir_en_la_puerta, esperar_paseandose, ir_a, irse_tambaleando, llegar_de_visita, sentarse_a_esperar, tomar_tres_vasos } from '../../comun/verbos'
 import { dichas, escena } from './escenas.ids'
 
 // Diana viene en la tarde, después del almuerzo, el día que Marilla se fue a Carmody
@@ -16,29 +17,28 @@ export const te_con_diana = historia('te_con_diana', {
   empieza: y(comun.marilla_en_carmody.hoy, hora_del_te),
 
   encarga: {
-    // (Ana espera nerviosa en la ventana del cuarto de estar; Diana viene de su casa y llega a la puerta de adelante; Ana
-    // corre a abrirle)
-    espera: { quien: 'ana', hace: ir_a_esperar_en_la_ventana('ana', 'cuarto_de_estar', dichas.td_llama) },
-    visita: { quien: 'diana', hace: ir_a('diana', 'escalera') },
-    abre: { quien: 'ana', tras: [escena.td_llama], hace: ir_a('ana', 'escalera') },
-    golpea: { quien: 'diana', tras: [escena.td_llama], hace: quedarse('diana', dichas.td_saludos) },   // (Diana espera en la puerta a que le abran)
-    // (en el cuarto de estar: Diana se sienta a esperar; Ana saca el cordial del armario y le sirve. Cada cosa dura hasta
-    // que empieza la escena de la siguiente, para que no queden huecos: quien no hace nada, se para o se va)
-    sienta: { quien: 'diana', tras: [escena.td_saludos], hace: sentarse_a_esperar('diana', 'cuarto_de_estar', dichas.td_prueba) },
-    busca: { quien: 'ana', tras: [escena.td_saludos], hace: ir_a_sacar('ana', 'cuarto_de_estar', 'botella') },
-    sirve: { quien: 'ana', tras: [escena.td_armario], hace: servir('ana', 'diana', 'cuarto_de_estar', 'botella', dichas.td_raton) },
-    // (Diana se toma tres vasos —un cuarto de hora— mientras Ana habla de pie junto a la mesa; al terminar, se marea)
-    bebe: { quien: 'diana', tras: [escena.td_sirve], hace: tomar_hasta_marearse('diana', 'cuarto_de_estar', dichas.td_mareo, dichas.td_salen) },
-    habla: { quien: 'ana', tras: [escena.td_prueba], hace: conversar_de_pie('ana', 'diana', 'cuarto_de_estar', dichas.td_salen) },
-    // (Diana se va a su casa; Ana la acompaña hasta el cerco del huerto y vuelve llorando a la cocina)
-    vuelve: { quien: 'diana', tras: [escena.td_mareo], hace: ir_a('diana', 'cuesta_del_huerto') },
-    despide: { quien: 'ana', tras: [escena.td_mareo], hace: ir_a('ana', 'huerta') },
-    llora: { quien: 'ana', tras: [escena.td_cerco], hace: volver_a_llorar('ana', 'cocina') },
+    // (Ana espera paseándose entre la ventana del cuarto de estar y el medio de la pieza; Diana viene de su casa, aparece
+    // en la huerta —Ana la ve— y llega a la puerta de adelante, donde espera que le abran)
+    espera: { quien: 'ana', hace: esperar_paseandose('ana', 'cuarto_de_estar', dichas.td_ve) },
+    visita: { quien: 'diana', hace: llegar_de_visita('diana', 'huerta', 'escalera', dichas.td_saludos) },
+    abre: { quien: 'ana', tras: [escena.td_ve], hace: ir_a('ana', 'escalera') },
+    // (en la cocina: Diana se sienta a esperar; Ana pone el té, le ofrece cordial, va a buscarlo al cuarto de estar, se
+    // lo sirve, conversa mientras se hace el té, lo hace, lo sirve y se lo toma hasta que Diana se marea)
+    sienta: { quien: 'diana', tras: [escena.td_saludos], hace: sentarse_a_esperar('diana', 'cocina', dichas.td_prueba) },
+    te: { quien: 'ana', tras: [escena.td_saludos], hace: atender_con_te('ana', 'diana', 'cocina', 'cuarto_de_estar', 'botella', dichas.td_acepta, dichas.td_cae) },
+    // (Diana se toma tres vasos —uno a sorbos, uno de unos tragos, uno despacio— con dos minutos de conversación entre
+    // uno y otro; al terminar, se marea)
+    bebe: { quien: 'diana', tras: [escena.td_sirve], hace: tomar_tres_vasos('diana', 'ana', 'cocina', 'botella', dichas.td_cae) },
+    // (Diana se va tambaleándose —se levanta, cae en el sofá, se vuelve a levantar— hacia su casa; Ana corre a su lado y
+    // después se queda en la puerta de la cocina, mirándola irse)
+    se_va: { quien: 'diana', tras: [escena.td_mareo], hace: irse_tambaleando('diana', 'cocina', 'cuesta_del_huerto') },
+    despide: { quien: 'ana', tras: [escena.td_mareo], hace: despedir_en_la_puerta('ana', 'diana', 'cocina') },
   },
 
-  orden: [escena.td_llanto, escena.td_cerco, escena.td_salen, escena.td_mareo, escena.td_raton, escena.td_prueba, escena.td_sirve, escena.td_armario, escena.td_repisa, escena.td_cuarto, escena.td_saludos, escena.td_llama, escena.td_espera],
+  orden: [escena.td_final, escena.td_cae, escena.td_mareo, escena.td_tercero, escena.td_te, escena.td_segundo, escena.td_raton, escena.td_prueba, escena.td_sirve,
+    escena.td_armario, escena.td_repisa, escena.td_acepta, escena.td_ofrece, escena.td_cocina, escena.td_saludos, escena.td_ve, escena.td_espera],
 
-  // (sin «termina»: la escena se acaba con Ana llorando a la mesa —la situación dura lo justo—)
+  // (sin «termina»: la escena se acaba con Ana en la puerta —la situación dura lo justo—)
   deja: [],
   punto: 'te_con_diana | Diana viene a tomar el té',
 })

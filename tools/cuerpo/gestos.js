@@ -297,18 +297,90 @@ const GESTOS = {
     if (t < .4) p = mano(av, p, 0, delSuelo(r, -6, 8, ARMARIO.alto * .5), ida_y_vuelta(t, .05, .2, .3, .4));   // (la otra mano, abriendo la puerta)
     const tiene = t > .48; p.mano = [null, tiene ? 'botella' : null]; p.manos = ['abierta', tiene ? 'agarra' : 'abierta']; p.cara = t > .6 ? 'feliz' : 'pensativa';
     p.objetos = [{ ...ARMARIO, en: [0, 15, 0], abierto: tramo(t, .05, .25), botella: !tiene }]; return p; } },
+  // (los tres vasos de la visita del té, cada uno distinto: a sorbos chicos, con las dos manos; de unos tragos largos
+  // —tomar_cordial—; despacio, un trago largo y lento, mirando por encima del vaso, con los ojos que se le achican)
+  beber_a_sorbos: { postura: 'sentada', vuelta: 8, repite: true, motor: 'tomar a sorbos (el primer vaso)', pose(av, t){
+    let p = aLaMesa(av, base('sentada')); const a = Math.max(ida_y_vuelta(t, .08, .2, .3, .42), ida_y_vuelta(t, .55, .67, .75, .87));
+    p.cabeza = [0, 8 - 12 * a]; const r = E.armar(av, p), abajo = delPecho(r, 0, 9, -9), arriba = boca(r), v = sum(abajo, por(sum(arriba, por(abajo, -1)), a));
+    p = mano(av, p, 1, sum(v, ap(r.R0, [1.2, 0, 0]))); p = mano(av, p, 0, sum(v, ap(r.R0, [-1.6, 0, -.6])));
+    p.vaso = .85 - .25 * t; p.mano = [null, 'vaso']; p.manos = ['agarra', 'agarra']; p.cara = a > .6 ? 'neutra' : 'feliz';
+    p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
+  beber_despacio: { postura: 'sentada', vuelta: 10, repite: true, motor: 'tomar despacio (el tercer vaso)', pose(av, t){
+    let p = aLaMesa(av, base('sentada')); const a = ida_y_vuelta(t, .1, .3, .6, .75);
+    p.cabeza = [0, 6 - 14 * a]; p.ladear = 3 * Math.sin(t * 2 * Math.PI); const r = E.armar(av, p), abajo = delPecho(r, 2, 8, -8), arriba = boca(r);
+    p = mano(av, p, 1, sum(abajo, por(sum(arriba, por(abajo, -1)), a))); p = mano(av, p, 0, delSuelo(r, -5.5, 9.5, MESA + 1.2));
+    p.vaso = .85 - .6 * tramo(t, .3, .6); p.mano = [null, 'vaso']; p.manos = ['relajada', 'agarra']; p.cara = t > .7 ? 'mareada' : 'neutra';
+    p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
+  // (servirse, sentada a la mesa: el vaso en la izquierda, sobre la tabla; la botella en la derecha, que se inclina)
+  servirse: { postura: 'sentada', vuelta: 5, motor: 'servirse un vaso (sentada)', pose(av, t){
+    let p = aLaMesa(av, base('sentada')); p.cabeza = [0, 16]; let r = E.armar(av, p);
+    p = mano(av, p, 0, delSuelo(r, -2, 12, MESA + 3)); r = E.armar(av, p);
+    const inc = ida_y_vuelta(t, .15, .35, .7, .88), quieta = delSuelo(r, 7, 12, MESA + 5), echa = sum(r.mano[0], ap(r.R0, [3.2, -1.2, 7.2]));
+    p = mano(av, p, 1, sum(quieta, por(sum(echa, por(quieta, -1)), inc)));
+    p.botella = 110 * inc; p.vaso = .1 + .75 * tramo(t, .3, .72); p.mano = ['vaso', 'botella']; p.manos = ['agarra', 'agarra']; p.cara = t > .8 ? 'feliz' : 'neutra';
+    p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
+  // (servir y alcanzar: de pie junto a la mesa, llena el vaso —como servir—, se lo alarga a la otra y deja la botella)
+  servir_y_dar: { postura: 'de_pie', vuelta: 7, motor: 'servir un vaso y darlo', pose(av, t){
+    if (t < .55) { const p = GESTOS.servir.pose(av, t / .55); p.cara = 'feliz'; return p; }
+    let p = base('de_pie'); p.cabeza = [0, 8]; p.inclinar = 6; const r = E.armar(av, p), da = ida_y_vuelta(t, .55, .72, .85, 1);
+    p = mano(av, p, 0, sum(delPecho(r, -2, 7, -10), por(sum(delPecho(r, -1, 17, -5), por(delPecho(r, -2, 7, -10), -1)), da)), Math.max(da, .2));
+    p = mano(av, p, 1, delSuelo(r, 6, 10, MESA + 5), 1 - tramo(t, .6, .75));
+    p.vaso = .85; p.mano = [t < .9 ? 'vaso' : null, t < .65 ? 'botella' : null]; p.manos = ['agarra', 'relajada']; p.cara = 'feliz'; return p; } },
+  // (servir el té: como servir, con la tetera y la taza)
+  servir_te: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'servir el té', pose(av, t){ const p = GESTOS.servir.pose(av, t); p.mano = ['taza', 'tetera']; delete p.vaso; return p; } },
+  // (conversar sentada a la mesa: una mano apoyada, la otra que acompaña lo que dice; la cabeza que asiente)
+  conversar_sentada: { postura: 'sentada', vuelta: 4, repite: true, motor: 'conversar (sentada a la mesa)', pose(av, t){
+    let p = aLaMesa(av, base('sentada')); const g = ida_y_vuelta(t, .1, .25, .45, .6), n = Math.sin(t * 4 * Math.PI);
+    p.cabeza = [6 * Math.sin(t * 2 * Math.PI), 6 + 4 * n]; const r = E.armar(av, p);
+    p = mano(av, p, 0, delSuelo(r, -5.5, 9.5, MESA + 1.2)); p = mano(av, p, 1, sum(delSuelo(r, 4, 9, MESA + 1.2), ap(r.R0, [2 * g, 3 * g, 8 * g])));
+    p.manos = ['relajada', g > .3 ? 'abierta' : 'relajada']; p.cara = t > .5 && t < .7 ? 'feliz' : 'neutra';
+    p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
+  // (mareada en el sofá: sentada, sin mesa, la mano en la frente, se balancea)
+  mareada_en_el_sofa: { postura: 'sentada', vuelta: 3, repite: true, motor: 'caer en el sofá (mareada)', pose(av, t){ const p = mareo(av, t, true, true); p.ladear *= 1.6; return p; } },
+  // (acudir: inclinada sobre la otra —sentada—, una mano hacia su hombro, la otra abierta, preocupada)
+  acudir_preocupada: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'acudir (preocupada)', pose(av, t){
+    let p = base('de_pie'); const w = Math.sin(t * 2 * Math.PI); p.inclinar = 16 + 2 * w; p.cabeza = [0, 18]; const r = E.armar(av, p);
+    p = mano(av, p, 1, delPecho(r, 3, 15, -12 + w)); p = mano(av, p, 0, delPecho(r, -6, 10, -8), .6);
+    p.manos = ['abierta', 'abierta']; p.cara = 'preocupada'; return p; } },
+  // (mirar desde la puerta: en el umbral, una mano en el marco; cada tanto levanta la otra, despidiéndose)
+  mirar_desde_la_puerta: { postura: 'de_pie', vuelta: 6, repite: true, motor: 'mirar desde la puerta (a alguien que se va)', pose(av, t){
+    let p = base('de_pie'); p.cabeza = [0, 2]; const r = E.armar(av, p), sube = ida_y_vuelta(t, .45, .55, .8, .9);
+    p = mano(av, p, 0, delPecho(r, -12, 2, -1)); p = mano(av, p, 1, sum(delPecho(r, 6, 6, 10), ap(r.R0, [2 * Math.sin(t * 6 * Math.PI) * sube, 0, 0])), sube);
+    p.manos = ['abierta', 'abierta']; p.cara = 'triste'; return p; } },
 };
 // (el armario del cuarto de estar —«the sitting-room closet»—, como lo trae el gesto de buscar)
 const ARMARIO = { cosa: 'caja', puertas: true, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544' };
-function mareo(av, t, sent){
-  let p = sent ? aLaMesa(av, base('sentada')) : base('de_pie'); const w = Math.sin(t * 2 * Math.PI);
+function mareo(av, t, sent, sofa){
+  let p = sent && !sofa ? aLaMesa(av, base('sentada')) : sent ? base('sentada') : base('de_pie'); const w = Math.sin(t * 2 * Math.PI);
   p.ladear = 6 * w; p.cabeza = [3 * w, 10, 9 * Math.sin(t * 2 * Math.PI + .7)]; if (!sent) p.brazos[0][1] += 14;
   const r = E.armar(av, p); p = mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .25, r.m.cabeza * 1.05, r.m.cabeza * .4])));
-  if (sent) p = mano(av, p, 0, delSuelo(r, -5.5, 9.5, MESA + 1.2));
+  if (sent) p = mano(av, p, 0, sofa ? delSuelo(r, -8, 2, r.cadera[2] - 2) : delSuelo(r, -5.5, 9.5, MESA + 1.2));
   p.manos = ['relajada', 'abierta']; p.cara = 'mareada';
-  if (sent) p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }];
+  if (sent && !sofa) p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }];
   return p;
 }
+
+// LOS GESTOS DE LAS LÍNEAS: el lenguaje corporal mientras se dice algo (#cuerpo:<quién>:<gesto> en el .yarn), sobre lo
+// que esté haciendo: «linea_<gesto>» de pie y «linea_<gesto>_sentada» a la mesa. w: cuánto (sube, se queda, baja)
+const LINEA = {
+  indicar: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [30 * w, 0]; return mano(av, p, 1, delPecho(r, 15, 9, -1), w); }, manos: ['relajada', 'abierta'] },
+  ofrecer_asiento: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 6 * w; p.cabeza = [10 * w, 8]; return mano(av, p, 1, delPecho(r, 9, 13, -11), w); }, manos: ['relajada', 'abierta'] },
+  reverencia: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 18 * w; p.cabeza = [0, 14 * w]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1, 5, -12)); return p; }, manos: ['relajada', 'relajada'] },
+  asentir: { vuelta: 1.6, f(av, p, r, t){ p.cabeza = [0, claves([[0, 0], [.2, 16], [.4, -2], [.6, 13], [.8, 0]], t)]; return p; } },
+  negar: { vuelta: 1.6, f(av, p, r, t){ p.cabeza = [claves([[0, 0], [.2, -22], [.45, 22], [.7, -16], [.9, 0]], t), 4]; return p; } },
+  manos_juntas: { vuelta: 3, repite: true, f(av, p, r, t){ const w = Math.sin(t * 2 * Math.PI); p.cabeza = [3 * w, 6]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.1 + .6 * w, 6.5, -9)); return p; }, manos: ['agarra', 'agarra'] },
+  inclinarse: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 14 * w; p.cabeza = [0, 10 * w]; return p; } },
+  cabeza_gacha: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 5 * w; p.cabeza = [0, 30 * w]; return p; } },
+  mano_en_la_boca: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [0, -4 * w]; return mano(av, p, 1, sum(boca(r), ap(r.Rh, [0, r.m.cabeza * .35, 0])), w); }, manos: ['relajada', 'abierta'] },
+  mano_en_la_frente: { vuelta: 3, repite: true, f(av, p, r, t){ const w = Math.sin(t * 2 * Math.PI); p.ladear = 5 * w; p.cabeza = [3 * w, 12]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .25, r.m.cabeza * 1.05, r.m.cabeza * .4]))); }, manos: ['relajada', 'abierta'] },
+  asomarse: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 10 * w; p.cabeza = [0, -6 * w]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 7, 9, -12), w); return p; }, manos: ['abierta', 'abierta'] },
+  alzar_la_voz: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [-20 * w, -10 * w]; return mano(av, p, 1, sum(boca(r), ap(r.Rh, [r.m.cabeza * .5, r.m.cabeza * .2, 0])), w); }, manos: ['relajada', 'abierta'] },
+  contar: { vuelta: 3, repite: true, f(av, p, r, t){ const a = Math.sin(t * 2 * Math.PI), b = Math.sin(t * 4 * Math.PI + 1); p.cabeza = [6 * a, 4 + 3 * b];
+    p = mano(av, p, 1, delPecho(r, 5 + 2 * a, 11, -5 + 3 * b)); return mano(av, p, 0, delPecho(r, -5 + 1.5 * b, 10, -7 + 2 * a), .7); }, manos: ['abierta', 'abierta'] },
+};
+for (const [n, L] of Object.entries(LINEA)) for (const sent of [false, true]) GESTOS['linea_' + n + (sent ? '_sentada' : '')] = { postura: sent ? 'sentada' : 'de_pie', vuelta: L.vuelta, repite: !!L.repite, motor: '(línea) ' + n, pose(av, t){
+  let p = sent ? aLaMesa(av, base('sentada')) : base('de_pie'); const w = L.repite ? 1 : ida_y_vuelta(t, 0, .2, .8, 1);
+  p = L.f(av, p, E.armar(av, p), t, w); if (L.manos) p.manos = L.manos; return p; } };
 
 // el clip de un gesto para un avatar (cuadros a FPS; se guarda, porque alcanzar hace muchas cuentas)
 const hechos = new Map();
@@ -323,5 +395,5 @@ function clip(av, nombre, x = {}){
   const c = { fps: FPS, cuadros, postura: G.postura, repite: !!G.repite, anda: !!G.anda, fuente: 'gestos' };
   hechos.set(k, c); return c;
 }
-return { GESTOS, clip, FPS, ARMARIO };
+return { GESTOS, clip, FPS, ARMARIO, LINEA };
 });

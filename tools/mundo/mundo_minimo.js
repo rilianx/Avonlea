@@ -23,12 +23,12 @@
     const vista = q => { const l = (W.E.personas[q] || W.E.medios[q])?.lugar; return l == null ? null : D.lugares[l] ? l : D.lugares[inv[l]] ? inv[l] : G.lugares[l]?.vista ?? l; };
     const juntos = (a, b) => W.juntos(a, b, dentro);   // (afuera, en el tablero de Tejas Verdes: el mismo cuadrante)
     // (los cuadros de una acción que dice cómo se ve —empieza, mientras, termina—: cada uno hereda lo que no dice; con su
-    // hora, desde ahora hasta que termina. '{param}' en mira o mano: el valor de ese parámetro —a quién mira—)
+    // hora, desde ahora hasta que termina. '{param}' en mira, mano o queda: el valor de ese parámetro —a quién mira—)
     // (dónde se guarda la cosa de una acción —poner huevos—, en el lugar donde está quien la hace: el mueble —«{guarda}»—)
     function guardaDe(acc){ const d = D.verbos[acc.verbo], i = d?.params?.indexOf('cosa'); if (i == null || i < 0) return null; return D.cosas?.tipos?.[acc.args[i]]?.guarda?.[vista(acc.quien)] ?? null; }
     function cuadros(acc){
       const d = D.verbos[acc.verbo], V = d?.se_ve; if (!V || Array.isArray(V) || !acc.dura) return undefined;
-      const t0 = api.ahora(), t1 = t0 + acc.dura, arg = x => (typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (_, p) => p === 'guarda' ? guardaDe(acc) ?? 'su sitio' : acc.args[d.params.indexOf(p)] ?? p) : x);
+      const t0 = api.ahora(), t1 = t0 + acc.dura, arg = x => (Array.isArray(x) ? x.map(y => arg(y)) : typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (_, p) => p === 'guarda' ? guardaDe(acc) ?? 'su sitio' : acc.args[d.params.indexOf(p)] ?? p) : x);
       const sin = ({ seg, ...c }) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, arg(v)]));
       let e = Math.min((V.empieza?.seg || 0) / 60, acc.dura / 3), f = Math.min((V.termina?.seg || 0) / 60, acc.dura / 3);
       const c0 = { postura: acc.postura || 'de_pie', mira: acc.junto_a || null, mano: null, gesto: null, ...sin(V.empieza || {}) }, c1 = { ...c0, ...sin(V.mientras || {}) }, c2 = { ...c1, ...sin(V.termina || {}) };

@@ -738,7 +738,7 @@
         }
         top.shift();
         const hace = acc => { escena.acc = acc; mundo.empezar(acc); };
-        if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), ...(it.acto ? { acto: it.acto.verbo, a: it.acto.args?.[1] } : {}), ...(it.camara ? { camara: it.camara } : {}) }); hace({ decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa, en_marcha: escena.en_marcha } }); if (it.acto) { const d = def(it.acto); for (const e of d.deja || []) aplicar(e); } }
+        if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), ...(it.acto ? { acto: it.acto.verbo, a: it.acto.args?.[1] } : {}), ...(it.camara ? { camara: it.camara } : {}), ...(it.cuerpo ? { cuerpo: it.cuerpo } : {}) }); hace({ decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa, en_marcha: escena.en_marcha } }); if (it.acto) { const d = def(it.acto); for (const e of d.deja || []) aplicar(e); } }
         else if (it.hace && it.hace.e === 'silencio') { registro.push({ tipo: 'silencio', t: it.hace.dura, hora: reloj() }); hace({ silencio: true, dura: aMin(it.hace.dura) }); }
         else if (it.hace && it.hace.e === 'nombrar') hace({ nombrar: it.hace.cosa, pedir: !!it.hace.pedir });
         else if (it.hace) aplicar(it.hace);

@@ -349,7 +349,8 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
 - **Lo que se ve, para animarlo** (`se_ve` como `Vista`: las acciones atómicas que duran —ordeñar, comer, cocinar,
   tomar, poner, leer, jugar…—; esperar, quedarse y charlar, que no tienen duración fija, todavía en texto): una acción atómica dice dónde, qué hay
   alrededor y tres cuadros —al empezar, mientras, al terminar— con postura, hacia dónde mira, qué tiene en la mano y el
-  gesto; lo que un cuadro no dice lo hereda. Los gestos se definen una vez (`gestosDe`: qué se mueve y cuánto dura una
+  gesto; lo que un cuadro no dice lo hereda. Un cuadro puede decir también la `cara` (preocupada, triste, mareada) y
+  lo que `queda` sobre el mueble al terminar (`queda: ['{cosa}']`: la botella en la mesa, desde ahí en adelante). Los gestos se definen una vez (`gestosDe`: qué se mueve y cuánto dura una
   vuelta) y los nombran los verbos. Las cosas `en_la_mano` (los baldes de leche) se ven en la mano al caminar. El mundo
   guarda los cuadros con su hora (`cuadro`), y los relatos los cuentan al segundo: se valida solo con la traza.
 - **Dónde se guarda cada cosa: `guarda`.** En cada lugar, junto a qué mueble va (`huevos: { guarda: { cocina:
@@ -535,6 +536,13 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
 - Etiquetas al final de la línea:
   - `#piensa`: lo que alguien piensa (una nube).
   - `#<acto>:<a quién>`: la línea es ese acto (`#ofender:ana`, `#informar:spencer:equivocacion`).
+  - `#cam:<plano>:<persona>[:…]`: el plano de cámara que empieza con la línea (ver
+    `historias/te_con_diana/LEEME.md`).
+  - `#cuerpo:<quién>:<gesto o cara>`: el lenguaje corporal mientras se dice, de quien habla o de quien escucha (puede
+    haber varias). Gestos (`GestoDeLinea`): `indicar`, `ofrecer_asiento`, `reverencia`, `asentir`, `negar`,
+    `manos_juntas`, `inclinarse`, `cabeza_gacha`, `mano_en_la_boca`, `mano_en_la_frente`, `asomarse`, `alzar_la_voz`,
+    `contar`; caras (`Cara`): `feliz`, `triste`, `preocupada`, `sorprendida`… El gesto va sobre lo que esté haciendo
+    (de pie o sentada a la mesa); la cara, sobre la del cuadro.
 - `-> texto`: una opción de la jugadora. Su cuerpo va con sangría. `#propia` marca lo que Ana haría sola.
 - `<<comando>>`: un efecto o un verbo.
   - `<<deja(hechos.ws_corrio)>>`, `<<suma(cualidad('marilla', 'afecto', 'ana'), 1)>>`, `<<log('…')>>`
