@@ -30,6 +30,18 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    vaso y vaso) se corta con un fundido; lo corto que alguien hace (caer en el sofá) no. Quien bebe deja la taza o el vaso
    abajo mientras dice su línea: lo dicen los gestos de beber (`al_hablar: 'para'`, en `comun/verbos.ts`).
 
+## Para revisarla: la vista fija y la hoja de revisión
+
+`escena.html?escena=te&vista=fija` (o el botón 🏠 *vista fija*) muestra la escena sin cine: siempre desde el mismo
+ángulo, alto, con la pieza entera donde está quien habla (si nadie habla, a quien pide el guion). Es para revisar las
+acciones —quién está dónde, qué hace, qué tiene en la mano, qué queda en la mesa— sin que la cámara confunda.
+
+[`trazas/te_con_diana_revision.webp`](../../../../trazas/te_con_diana_revision.webp) es la escena entera en esa vista, un
+cuadro cada 4 segundos, con lo que hace cada una debajo; los cuadros en que nada cambió desde el anterior van
+marcados *nada nuevo* (las pausas de más), y ✂ donde hubo una elipsis. Se rehace con
+
+    node tools/cuerpo/hoja_revision.js te --salida trazas/te_con_diana_revision.webp
+
 ## La etiqueta de cámara
 
 `#cam:<plano>:<persona>[:<otra>][:<lado>][:<altura>][:desde_<algo>][:<movimiento>]`

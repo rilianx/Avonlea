@@ -352,11 +352,11 @@ document.getElementById('bPausa').onclick = e => { pausa = !pausa; e.target.text
 document.getElementById('bVel').onclick = e => { vel = VEL[(VEL.indexOf(vel) + 1) % VEL.length]; e.target.textContent = '×' + vel; };
 const rT = document.getElementById('tiempo'); rT.oninput = () => { S = rT.value / 1000 * FIN; S0 = S; for (const P of Object.values(PER)) { P.x = null; P.g = null; } globos.length = 0; };
 // (quién manda la cámara: el director; o él mismo, pero siempre con una persona; o nadie —libre: se gira a mano—)
-let sigue = 'director', foco = QS[0], ESTILO = 'fija', FIJA = null;   // (ESTILO: adentro, cámaras fijas o que siguen —ver fijar—)
+let sigue = new URLSearchParams(location.search).get('vista') === 'fija' ? 'casa' : 'director', foco = QS[0], ESTILO = 'fija', FIJA = null, CASA_V = null;   // (ESTILO: adentro, cámaras fijas o que siguen —ver fijar—; ?vista=fija: la vista fija —ver dirigirCasa—)
 const REG = Colisiones.Registro('avonlea-colisiones-escena'); let PANEL = null;   // (el verificador de colisiones: más abajo)
-const BOT = {}, elegir = k => { sigue = k; for (const x of Object.values(BOT)) x.classList.remove('si'); BOT[k]?.classList.add('si'); if (k !== 'libre') TOMA = null; };
+const BOT = {}, elegir = k => { sigue = k; for (const x of Object.values(BOT)) x.classList.remove('si'); BOT[k]?.classList.add('si'); if (k !== 'libre') TOMA = null; CASA_V = null; };
 { const ar = document.getElementById('arriba');
-  for (const k of ['director', ...QS, 'libre']) { const b = document.createElement('button'); b.textContent = k === 'director' ? '🎬 director' : k === 'libre' ? '✋ libre' : ES.quienes[k]; b.onclick = () => elegir(k); ar.appendChild(b); BOT[k] = b; }
+  for (const k of ['director', 'casa', ...QS, 'libre']) { const b = document.createElement('button'); b.textContent = k === 'director' ? '🎬 director' : k === 'casa' ? '🏠 vista fija' : k === 'libre' ? '✋ libre' : ES.quienes[k]; if (k === 'casa') b.title = 'la pieza entera, siempre desde el mismo ángulo: para revisar las acciones'; b.onclick = () => elegir(k); ar.appendChild(b); BOT[k] = b; }
   { const b = document.createElement('button'), pon = () => { b.textContent = ESTILO === 'fija' ? '🎥 fija' : '🎥 sigue'; b.title = ESTILO === 'fija' ? 'adentro: cámaras fijas en las esquinas de cada pieza' : 'adentro: la cámara sigue al personaje'; };
     b.onclick = () => { ESTILO = ESTILO === 'fija' ? 'sigue' : 'fija'; FIJA = null; pon(); }; pon(); ar.appendChild(b); }
   PANEL = Colisiones.panel(ar, REG, h => irA(h), 'colisiones_escena');
@@ -578,7 +578,41 @@ function dirigirGuion(G, dt){
   E.ponerCamara(E.camara.alto + (C.alto - E.camara.alto) * k, suaveA(E.camara.giro, C.giro, k)); CAM.dist = C.dist || 0;
   return true;
 }
+/* LA VISTA FIJA (?vista=fija, o el botón 🏠): para revisar las acciones, no para verlas como película. La cámara mira
+   siempre desde el mismo ángulo —alto, como una casa de muñecas sin la pared de adelante— y encuadra la pieza entera
+   donde está quien importa ahora: quien habla; si nadie habla, a quien pide el guion; si no, la misma de antes. Al
+   cambiar de pieza, corta; afuera, la acompaña. Así todas las imágenes se ven igual y se comparan de un vistazo. */
+const ALTO_CASA = 42, GIRO_CASA = 200;
+function focoCasa(){
+  const ve = q => q && PER[q]?.visible && PER[q].x != null;
+  const habla = globos.filter(x => x.p.q !== 'narra' && ve(x.p.q)).sort((a, b) => b.p.s - a.p.s)[0];
+  if (habla) return habla.p.q;
+  const G = camGuion(), c = G && leerCam(G.c); if (c && ve(c.quienes[0])) return c.quienes[0];
+  if (ve(CASA_V?.q)) return CASA_V.q;
+  return QS.find(ve) || null; }
+function dirigirCasa(dt){
+  const q = focoCasa(); if (!q) return; const P = PER[q]; foco = q; CAM.dist = 0;
+  E.ponerCamara(ALTO_CASA, GIRO_CASA);
+  const pz = piezaDe(P), donde = pz ? pz.id : 'afuera', corte = !CASA_V || CASA_V.donde !== donde;
+  const lugar = estadoEn(P, S)?.lugar; if (lugar && !visto.has(lugar)) { visto.add(lugar); letrero = { txt: (ES.lugares[lugar]?.nombre || lugar), hora: hhmm(S), desde: reloj }; }
+  if (corte && CASA_V) fundido = reloj;
+  let x, y, z, zm;
+  if (pz) {   // (la pieza entera, con un poco de sus muros: el centro de lo que se ve, al centro de la pantalla)
+    const z0 = pz.piso ? ALTO : 0, esq = [];
+    for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const w = enPlano(pz.piso, pz.x + a * pz.w, pz.y + b * pz.h); esq.push([w[0], w[1], z0], [w[0], w[1], z0 + ALTO * .3]); }
+    const pr = esq.map(p => E.pantalla(p)), bx = [Math.min(...pr.map(p => p[0])), Math.max(...pr.map(p => p[0]))], by = [Math.min(...pr.map(p => p[1])), Math.max(...pr.map(p => p[1]))];
+    const s0 = Math.min(W, H) / 150, abajo = document.getElementById('abajo').offsetHeight, alto = H - abajo - 50;
+    zm = Math.max(.5, Math.min(2.6, Math.min(W * .94 / ((bx[1] - bx[0]) * s0), alto * .94 / ((by[1] - by[0]) * s0))));
+    x = esq.reduce((a, p) => a + p[0], 0) / esq.length; y = esq.reduce((a, p) => a + p[1], 0) / esq.length;
+    const c0 = E.pantalla([x, y, z0]), uz = E.pantalla([x, y, z0 + 1])[1] - c0[1], quiero = (by[0] + by[1]) / 2 + ((50 + alto / 2) - H * .55) / (s0 * zm);
+    z = z0 + (quiero - c0[1]) / (uz || -1);
+  } else { x = P.x; y = P.y; z = 22 + (P.z || 0); zm = .9; }   // (afuera: un buen trozo alrededor —la casa, el camino—)
+  const k = corte ? 1 : Math.min(1, dt * (pz ? 4 : 2.5));
+  CAM.x += (x - CAM.x) * k; CAM.y += (y - CAM.y) * k; CAM.z += (z - CAM.z) * k; zoom += (zm - zoom) * k;
+  CASA_V = { q, donde };
+}
 function dirigir(dt){
+  if (sigue === 'casa') { dirigirCasa(dt); return; }
   if (sigue === 'director') { const G = camGuion(); if (G && dirigirGuion(G, dt)) return; }
   if (sigue === 'libre') { CAM.dist = 0; const F = PER[foco]; if (F?.x != null) { CAM.x += (F.x - CAM.x) * Math.min(1, dt * 3); CAM.y += (F.y - CAM.y) * Math.min(1, dt * 3); CAM.z += (22 + (F.z || 0) - CAM.z) * Math.min(1, dt * 3); } return; }
   const q = quiereDirector(); if (!q) return;
@@ -880,10 +914,11 @@ function dibujar1(F, VISTA, PZ, enPersp){
 function pelicula(){
   document.body.classList.toggle('cine', sigue !== 'libre');
   if (sigue === 'libre') return;
-  const vi = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .6);
+  const casa = sigue === 'casa';   // (en la vista fija, sin franjas ni viñeta: el fundido y el letrero, sí)
+  const f = casa ? document.getElementById('abajo').offsetHeight : Math.max(W > H ? (H - W / 2.2) / 2 : H * .06, 40, document.getElementById('abajo').offsetHeight);
+  if (!casa) { const vi = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .6);
   vi.addColorStop(0, 'rgba(60,35,20,0)'); vi.addColorStop(1, 'rgba(60,35,20,.28)'); g.fillStyle = vi; g.fillRect(0, 0, W, H);
-  const f = Math.max(W > H ? (H - W / 2.2) / 2 : H * .06, 40, document.getElementById('abajo').offsetHeight);
-  g.fillStyle = '#120c08'; g.fillRect(0, 0, W, f); g.fillRect(0, H - f, W, f);
+  g.fillStyle = '#120c08'; g.fillRect(0, 0, W, f); g.fillRect(0, H - f, W, f); }
   const fu = 1 - (reloj - fundido) / .6; if (fu > 0) { g.fillStyle = `rgba(18,12,8,${Math.min(1, fu * 1.2)})`; g.fillRect(0, 0, W, H); }
   if (letrero) { const t = reloj - letrero.desde, a = Math.max(0, Math.min(1, t / .5, (3.6 - t) / .6));
     if (t > 3.6) letrero = null;
