@@ -42,7 +42,7 @@ export const gestos_comunes = gestosDe({
   entregar: { mueve: 'estira los brazos con lo que lleva y lo pone en las manos de la otra, que lo recibe', vuelta: 3, una_vez: true },
   perdonar: { mueve: 'baja la mirada un momento, después la mira, sonríe y le toma las manos', vuelta: 4, una_vez: true },
   pedir_perdon: { mueve: 'las manos juntas por delante, la cabeza un poco gacha; habla bajito y levanta la vista para mirarla', vuelta: 4 },
-  tomar_te: { mueve: 'sentada a la mesa, levanta la taza con las dos manos, toma un sorbo y la deja en el platillo; conversa', vuelta: 6 },
+  tomar_te: { mueve: 'sentada a la mesa, levanta la taza con las dos manos, toma un sorbo y la deja en el platillo; conversa', vuelta: 6, al_hablar: 'para' },
   echarse_en_la_cama: { mueve: 'se tira de bruces sobre la cama, la cara hundida en la almohada', vuelta: 2, una_vez: true },
   sollozar: { mueve: 'boca abajo, la cara en la almohada; los hombros le tiemblan con cada sollozo', vuelta: 3 },
   buscar_arriba: { mueve: 'abre el armario, mira la repisa de arriba, estira la mano, saca lo que busca y lo baja al pecho', vuelta: 4, una_vez: true },
@@ -55,9 +55,9 @@ export const gestos_comunes = gestosDe({
   poner_tetera: { mueve: 'frente a la estufa: abre la puertita, aviva el fuego y pone la tetera encima', vuelta: 6, una_vez: true },
   servir_y_dar: { mueve: 'de pie junto a la mesa: llena el vaso con la botella, se lo alcanza a la otra y deja la botella en la mesa', vuelta: 7, una_vez: true },
   conversar_sentada: { mueve: 'sentada a la mesa, conversa: mueve las manos, se ríe, apoya un codo', vuelta: 4 },
-  beber_a_sorbos: { mueve: 'sentada a la mesa, el vaso con las dos manos: sorbos chicos, y lo baja; mira a la otra', vuelta: 8 },
-  beber_largo: { mueve: 'sentada a la mesa, unos tragos largos, la cabeza atrás; deja el vaso con un golpecito', vuelta: 6 },
-  beber_despacio: { mueve: 'sentada a la mesa, toma despacio, mirando a la otra por encima del vaso; los ojos se le achican', vuelta: 10 },
+  beber_a_sorbos: { mueve: 'sentada a la mesa, el vaso con las dos manos: sorbos chicos, y lo baja; mira a la otra', vuelta: 8, al_hablar: 'para' },
+  beber_largo: { mueve: 'sentada a la mesa, unos tragos largos, la cabeza atrás; deja el vaso con un golpecito', vuelta: 6, al_hablar: 'para' },
+  beber_despacio: { mueve: 'sentada a la mesa, toma despacio, mirando a la otra por encima del vaso; los ojos se le achican', vuelta: 10, al_hablar: 'para' },
   servirse: { mueve: 'sentada a la mesa, toma la botella, se llena el vaso y la vuelve a dejar', vuelta: 5, una_vez: true },
   hacer_te: { mueve: 'en la estufa: echa el agua hirviendo de la tetera en la tetera de loza y la tapa', vuelta: 8, una_vez: true },
   servir_te: { mueve: 'de pie junto a la mesa: pone las tazas y sirve el té de la tetera, una y otra', vuelta: 7, una_vez: true },
@@ -234,7 +234,7 @@ export const llorar_en_la_cama = primitivo('llorar_en_la_cama', (_quien: Persona
 // (lo del té con Diana, cap. 16: esperar sentada a la mesa, buscar algo en la repisa de arriba del armario, servir, tomar
 // el cordial, marearse, llorar a la mesa; quien se mareó camina después tambaleándose —eso lo pone la animación—)
 export const esperar_sentada = primitivo('esperar_sentada', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, sentada a la mesa', alrededor: 'la mesa, la pieza', mientras: { postura: 'sentada', mira: 'mesa', mano: null, gesto: null } }, icono: '🪑', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'sentada', dura: '1h' }))
-export const buscar_arriba = primitivo('buscar_arriba', (_quien: Persona, lugar: Lugar, _cosa: string) => ({ se_ve: { donde: 'en {lugar}, frente al armario abierto', alrededor: 'las repisas, con frascos; {cosa}, en la de arriba', mientras: { postura: 'de_pie', mira: 'armario', mano: null, gesto: 'buscar_arriba' }, termina: { mano: '{cosa}', gesto: null, seg: 1 } }, icono: '🍾', deja: [hay(_quien, _cosa).suma(1)], donde: lugar, junto_a: 'armario', postura: 'de_pie' }))
+export const buscar_arriba = primitivo('buscar_arriba', (_quien: Persona, lugar: Lugar, _cosa: string) => ({ se_ve: { donde: 'en {lugar}, frente al armario abierto', alrededor: 'las repisas, con frascos; {cosa}, en la de arriba', mientras: { postura: 'de_pie', mira: 'armario', mano: null, gesto: 'buscar_arriba' }, termina: { mano: '{cosa}', gesto: null, seg: 1 } }, icono: '🍾', deja: [hay(_quien, _cosa).suma(1)], donde: lugar, junto_a: 'armario', postura: 'de_pie', dura: '9s' }))   // (busca un rato: no está en una repisa, sí en la otra)
 export const servir = primitivo('servir', (_quien: Persona, _a: Persona, lugar: Lugar, _cosa: string, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, de pie junto a la mesa', alrededor: '{a}, sentada al otro lado', empieza: { postura: 'de_pie', mira: 'mesa', mano: '{cosa}', gesto: null, seg: 2 }, mientras: { mano: '{cosa}', gesto: 'servir' }, termina: { mano: null, gesto: null, seg: 2 } }, icono: '🍷', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'de_pie', dura: '5m' }))
 export const conversar_de_pie = primitivo('conversar_de_pie', (_quien: Persona, con: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, de pie junto a la mesa', alrededor: '{con}, sentada', mientras: { postura: 'de_pie', mira: '{con}', mano: null, gesto: null } }, icono: '💬', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
 export const tomar_cordial = primitivo('tomar_cordial', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, sentada a la mesa', alrededor: 'la botella y el vaso; quien le sirve, al frente', mientras: { postura: 'sentada', mira: 'mesa', mano: 'vaso', gesto: 'tomar_cordial' } }, icono: '🍷', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'sentada', dura: '15m' }))

@@ -194,7 +194,7 @@ export type Cuadro = { readonly postura?: Postura; readonly mira?: string | null
 export type Vista = { readonly donde?: string; readonly alrededor?: string; readonly empieza?: Cuadro; readonly mientras: Cuadro; readonly termina?: Cuadro }
 // LOS GESTOS: cada movimiento se define una vez —qué se mueve, cómo, y cuánto dura una vuelta— y lo usan los verbos por su
 // nombre (gesto: 'ordeñar'). Uno «una_vez» se hace una sola vez (tomar algo); si no, se repite mientras dure el cuadro
-export type DefGesto = { readonly mueve: string; readonly vuelta: number; readonly una_vez?: true }   // (vuelta: segundos)
+export type DefGesto = { readonly mueve: string; readonly vuelta: number; readonly una_vez?: true; readonly al_hablar?: 'para' }   // (vuelta: segundos)   // (al_hablar 'para': mientras dice algo, lo deja —la taza abajo— y sigue después)
 export const gestosDe = (g: { readonly [gesto: string]: DefGesto }) => ({ _gestos: g })
 // (las operaciones del motor: lo que un primitivo hace que no es durar ni cambiar el estado —esperar algo; hacer lo
 // que está en una lista, un recado; decirse una charla entre varios—. Lo demás se escribe con efectos y recetas)

@@ -351,7 +351,8 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   alrededor y tres cuadros —al empezar, mientras, al terminar— con postura, hacia dónde mira, qué tiene en la mano y el
   gesto; lo que un cuadro no dice lo hereda. Un cuadro puede decir también la `cara` (preocupada, triste, mareada) y
   lo que `queda` sobre el mueble al terminar (`queda: ['{cosa}']`: la botella en la mesa, desde ahí en adelante). Los gestos se definen una vez (`gestosDe`: qué se mueve y cuánto dura una
-  vuelta) y los nombran los verbos. Las cosas `en_la_mano` (los baldes de leche) se ven en la mano al caminar. El mundo
+  vuelta; `una_vez` si no se repite; `al_hablar: 'para'` si se deja mientras se dice algo —beber: la taza abajo, que no
+  tape la cara—) y los nombran los verbos. Las cosas `en_la_mano` (los baldes de leche) se ven en la mano al caminar. El mundo
   guarda los cuadros con su hora (`cuadro`), y los relatos los cuentan al segundo: se valida solo con la traza.
 - **Dónde se guarda cada cosa: `guarda`.** En cada lugar, junto a qué mueble va (`huevos: { guarda: { cocina:
   'alacena' } }`; la leña, en la leñera de la cocina o en la pila del granero; los libros, en el estante). Quien la pone

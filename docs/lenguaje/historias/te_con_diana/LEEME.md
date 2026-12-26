@@ -28,7 +28,7 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    línea), lo que queda en la mesa (la botella, la tetera, las tazas), y el director de cámara obedece el guion: cada
    línea con `#cam:` corta a ese plano. Lo largo en que nadie habla (Diana que viene desde su casa, los minutos entre
    vaso y vaso) se corta con un fundido; lo corto que alguien hace (caer en el sofá) no. Quien bebe deja la taza o el vaso
-   abajo mientras dice su línea (si no, se tapa la cara).
+   abajo mientras dice su línea: lo dicen los gestos de beber (`al_hablar: 'para'`, en `comun/verbos.ts`).
 
 ## La etiqueta de cámara
 

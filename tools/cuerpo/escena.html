@@ -109,7 +109,6 @@ const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'orde�
 const PASEA = new Set(['pasearse_nerviosa']);   // (gestos que van y vienen: del sitio —la ventana— hacia el medio de la pieza, y de vuelta)
 const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const JUNTO = { dar_de_comer: 'pesebre' };
-const BEBE = new Set(['beber', 'beber_a_sorbos', 'beber_despacio', 'tomar_cordial']);   // (gestos de beber: se dejan mientras se habla)
 const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa']);   // (después de estos gestos, se camina mareada)   // (lo que el motor hace sin decir junto a qué: dónde se hace)
 const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'cordial': 'vaso', 'tetera': 'tetera' };
 const avDe = q => A[q] || A.ana;
@@ -309,8 +308,7 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
       } else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) { poner(t, u.p, u.a); t = ir(t, u.p, dest, aD, [usa(ant), usa(e)]); }
     }
     e.s = t; P.ant = e; P.recs.push(e); nuevo = Math.max(nuevo, t);
-    const gap = (sigM.get(e) ?? e.m) - e.m; const G1 = gesto && dest && GE.GESTOS[gesto], vuelta1 = G1 && !G1.repite ? G1.vuelta : 0;   // (un gesto que se hace una vez —buscar en el armario— se ve entero, aunque el motor lo cuente más corto)
-    P.libre = t + (e.va || (!e.que && dest) ? 0 : Math.max(vuelta1, Math.min(gap, dest ? TOPE : TOPE_LEJOS)));   // (quedarse parada sin hacer nada no se muestra entero: no retiene)
+    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : Math.min(gap, dest ? TOPE : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
   }
   ES.segundos = Math.max(nuevo, voz, ...Object.values(ST).map(P => P.libre)) + 4; }
 /* LAS ELIPSIS: como en el cine, lo largo en que nadie dice nada —Diana que viene caminando desde su casa, Ana que busca
@@ -697,8 +695,8 @@ function persona(P, dt){
     // (el gesto: si cambia, empieza de nuevo; uno que no se repite termina antes de pasar al siguiente)
     if (gesto !== P.g?.nombre && !(P.g && !P.g.C.repite && P.g.t < P.g.C.cuadros.length / P.g.C.fps)) P.g = gesto ? nuevoGesto(P, gesto, e) : null;
     if (P.g) { const G = P.g, C = G.C, n = C.cuadros.length; variar(G, dt);
-      // (mientras dice algo, no bebe: deja la taza o el vaso abajo —si no, se lo tapa a la cara— y sigue después)
-      const deja = BEBE.has(G.nombre) && C.repite && globos.some(x => x.p.q === P.q);
+      // (el gesto que el lenguaje dice que se deja al hablar —al_hablar: 'para', beber—: mientras dice algo, quieto en su comienzo —la taza abajo— y sigue después)
+      const deja = ES.gestos?.[e?.cuadro?.gesto]?.al_hablar === 'para' && C.repite && globos.some(x => x.p.q === P.q);
       const f = C.cuadros[deja ? 0 : C.repite ? Math.floor(G.t * C.fps) % n : Math.min(n - 1, Math.floor(G.t * C.fps))];
       pose = JSON.parse(JSON.stringify(f));
       if (G.pausa > 0 && G.mira && pose.cabeza) { const k = Math.min(1, G.pausa / .3, (G.pausa0 - G.pausa) / .3); pose.cabeza = [pose.cabeza[0] + G.mira * k, pose.cabeza[1] * (1 - .7 * k)]; }   // (en la pausa, levanta la vista hacia un lado)
