@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avonlea · vista aérea</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2a1d14; font-family: Georgia, serif; overflow: hidden; }
+  #juego { position: absolute; inset: 0; }
+  .barra { position: absolute; left: 0; right: 0; display: flex; gap: 8px; align-items: center; padding: 6px 10px; color: #f6efdf; background: rgba(30,20,12,.82); font-size: 14px; z-index: 2; }
+  #arriba { top: 0; } #abajo { bottom: 0; flex-direction: column; align-items: stretch; gap: 3px; font-size: 13px; }
+  .barra button { font: inherit; background: #f6efdf; color: #3a2414; border: 0; border-radius: 12px; padding: 2px 10px; cursor: pointer; }
+  .barra button.si { background: #d9a441; }
+  #reloj { font-weight: bold; min-width: 9em; }
+  #titulo { opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+  #quehacen div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tiempo { width: 100%; }
+</style></head>
+<body>
+<div id="juego"></div>
+<div class="barra" id="arriba"><span id="reloj">--:--</span><button id="bPausa">⏸</button><button id="bVel">×1</button><button id="bVista">🏠 pieza</button><button id="bNombres">🏷</button><span id="titulo"></span></div>
+<div class="barra" id="abajo"><div id="quehacen"></div><input type="range" id="tiempo" min="0" max="1000" value="0"></div>
+<script src="../vendor/phaser.min.js"></script>
+<script src="../vendor/GridEngine.min.js"></script>
+<script src="../cuerpo/casa.js"></script>
+<script>const ESCENAS = [];</script>
+<script>{ const e = new URLSearchParams(location.search).get('escena') || 'te'; if (/^[a-z_]+$/.test(e)) document.write('<script src="../cuerpo/escenas/' + e + '.js"><\/script>'); }</script>
+<script src="aerea.js"></script>
+</body></html>
