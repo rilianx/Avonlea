@@ -109,6 +109,7 @@ const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'orde�
 const PASEA = new Set(['pasearse_nerviosa']);   // (gestos que van y vienen: del sitio —la ventana— hacia el medio de la pieza, y de vuelta)
 const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const JUNTO = { dar_de_comer: 'pesebre' };
+const BEBE = new Set(['beber', 'beber_a_sorbos', 'beber_despacio', 'tomar_cordial']);   // (gestos de beber: se dejan mientras se habla)
 const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa']);   // (después de estos gestos, se camina mareada)   // (lo que el motor hace sin decir junto a qué: dónde se hace)
 const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'cordial': 'vaso', 'tetera': 'tetera' };
 const avDe = q => A[q] || A.ana;
@@ -126,9 +127,9 @@ function rumboPara(av, cuadro, ob, G){   // (el rumbo con que la cosa del gesto 
 function sitio(q, e, gesto){
   const id = e.junto_a || JUNTO[e.que], m = mueble(e.lugar, id), k = q + '|' + e.lugar + '|' + id + '|' + gesto + '|' + (e.cuadro?.postura || '');
   if (cacheSitio.has(k)) return cacheSitio.get(k);
-  // (junto a la puerta: la que da afuera, en el umbral por dentro, mirando hacia afuera)
+  // (junto a la puerta: la que da afuera, un paso adentro del umbral —que quepa la cámara a su lado—, mirando hacia afuera)
   if (!m && id === 'puerta' && PLANO.afuera?.[e.lugar]) { const [de, fu] = salida(e.lugar, PLANO.afuera[e.lugar].celda), d = [de[0] - fu[0], de[1] - fu[1]], l = Math.hypot(d[0], d[1]) || 1;
-    const res = { p: [de[0] + d[0] / l * 4, de[1] + d[1] / l * 4], rumbo: Math.atan2(-d[0], -d[1]) * 180 / Math.PI }; cacheSitio.set(k, res); return res; }
+    const res = { p: [de[0] + d[0] / l * 12, de[1] + d[1] / l * 12], rumbo: Math.atan2(-d[0], -d[1]) * 180 / Math.PI }; cacheSitio.set(k, res); return res; }
   if (!m) return null;
   // (sentada en el sofá: encima, mirando hacia la pieza)
   if (m.cosa === 'sofa' && e.cuadro?.postura === 'sentada') { const cc = centro(e.lugar), d = [cc[0] - m.en[0], cc[1] - m.en[1]], ax = Math.abs(d[0]) > Math.abs(d[1]) ? [Math.sign(d[0]), 0] : [0, Math.sign(d[1])];
@@ -308,7 +309,8 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
       } else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) { poner(t, u.p, u.a); t = ir(t, u.p, dest, aD, [usa(ant), usa(e)]); }
     }
     e.s = t; P.ant = e; P.recs.push(e); nuevo = Math.max(nuevo, t);
-    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va ? 0 : Math.min(gap, dest ? TOPE : TOPE_LEJOS));
+    const gap = (sigM.get(e) ?? e.m) - e.m; const G1 = gesto && dest && GE.GESTOS[gesto], vuelta1 = G1 && !G1.repite ? G1.vuelta : 0;   // (un gesto que se hace una vez —buscar en el armario— se ve entero, aunque el motor lo cuente más corto)
+    P.libre = t + (e.va || (!e.que && dest) ? 0 : Math.max(vuelta1, Math.min(gap, dest ? TOPE : TOPE_LEJOS)));   // (quedarse parada sin hacer nada no se muestra entero: no retiene)
   }
   ES.segundos = Math.max(nuevo, voz, ...Object.values(ST).map(P => P.libre)) + 4; }
 /* LAS ELIPSIS: como en el cine, lo largo en que nadie dice nada —Diana que viene caminando desde su casa, Ana que busca
@@ -525,7 +527,10 @@ function fijarGuion(C, T){
     const [A, B] = [P, O].sort((a, b) => a.q < b.q ? -1 : 1), la = Math.hypot(B.x - A.x, B.y - A.y) || 1, n = [-(B.y - A.y) / la * s, (B.x - A.x) / la * s];
     const q = dentro([O.x + u[0] * 24 + n[0] * 17, O.y + u[1] * 24 + n[1] * 17]);   // (detrás y al lado de la otra: su hombro y su pelo, al borde del cuadro)
     mira[0] -= n[0] * 7; mira[1] -= n[1] * 7;   // (y quien habla, corrida al otro tercio: la otra queda en el borde)
-    if (Math.hypot(q[0] - O.x, q[1] - O.y) > 20) ojo = [q[0], q[1], (O.z || 0) + alturaDe(O, 'cabeza') + 5];
+    // (y si desde ahí la cabeza de la otra tapa a quien habla —la pieza es angosta y el ojo quedó casi en la línea—, tampoco)
+    const tapaO = (() => { const vp = [P.x - q[0], P.y - q[1]], vo = [O.x - q[0], O.y - q[1]], dp = Math.hypot(...vp) || 1, dO = Math.hypot(...vo) || 1;
+      const ang = Math.acos(Math.max(-1, Math.min(1, (vp[0] * vo[0] + vp[1] * vo[1]) / (dp * dO)))); return dO < dp && ang < Math.asin(Math.min(1, 11 / dO)) * 1.25; })();
+    if (Math.hypot(q[0] - O.x, q[1] - O.y) > 20 && !tapaO) ojo = [q[0], q[1], (O.z || 0) + alturaDe(O, 'cabeza') + 5];
     else { const q2 = dentro([O.x + n[0] * 22 + u[0] * 4, O.y + n[1] * 22 + u[1] * 4]); ojo = [q2[0], q2[1], (O.z || 0) + alturaDe(O, 'cabeza')]; } }   // (sin lugar detrás de la otra —un pasillo—: desde su lado, a la altura de sus ojos, sin ella en el cuadro; el mismo lado de la línea)   // (si la pieza no da lugar detrás de la otra —un pasillo—, el plano de siempre)
   if (!ojo) {   // (a la distancia que da el encuadre, a su altura, en la dirección del plano o la más cercana que tenga lugar en la pieza y donde nadie tape)
     const Dh = Q.ancho / (2 * Math.tan(LENTE * Math.PI / 180)) / (C.acerca || 1), al = C.alto * Math.PI / 180;
@@ -656,11 +661,13 @@ function persona(P, dt){
       // (entre personas: la ropa cede un poco; si se tocan a propósito —dar, recibir, abrazar al perdonar—, bastante más)
       const toca = ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(e)) || ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(estadoEn(O, S)));
       const dx = q[0] - O.x, dy = q[1] - O.y, l = Math.hypot(dx, dy), min = R + RADIO * (O.av.escala || 1) - (toca ? 5 : 1.5);
-      if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [1, 0], k = (min - l) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; }
+      // (quien está sentada no se corre: la que pasa la rodea entera)
+      const sent = X => estadoEn(X, S)?.cuadro?.postura === 'sentada' && !estadoEn(X, S)?.va;
+      if (l < min && !sent(P)) { const u = l > .01 ? [dx / l, dy / l] : [1, 0], k = (min - l) / (sent(O) ? 1 : 2); q = [q[0] + u[0] * k, q[1] + u[1] * k]; }
       // (y arriba: la cabeza y el pecho —con lo que se inclinan, del cuadro anterior— tampoco se meten en los del otro; el busto y la ropa ceden algo)
       if (P.r && O.r && !toca) for (const [pa, ra] of [[P.r.cabeza, P.r.m.cabeza], [P.r.pecho, P.r.m.hombros * .8]]) for (const [pb, rb] of [[O.r.cabeza, O.r.m.cabeza], [O.r.pecho, O.r.m.hombros * .8]]) {
         if (Math.abs(pa[2] - pb[2]) > ra + rb) continue; const ex = pa[0] - P.x + q[0] - pb[0], ey = pa[1] - P.y + q[1] - pb[1], d2 = Math.hypot(ex, ey), mn = Math.sqrt(Math.max(0, (ra + rb) ** 2 - (pa[2] - pb[2]) ** 2)) - 1;
-        if (d2 < mn) { const u = d2 > .01 ? [ex / d2, ey / d2] : [1, 0], k = (mn - d2) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; } } }
+        if (d2 < mn && !sent(P)) { const u = d2 > .01 ? [ex / d2, ey / d2] : [1, 0], k = (mn - d2) / 2; q = [q[0] + u[0] * k, q[1] + u[1] * k]; } } }
     // (quien camina: el cuerpo entero —la cabeza, los brazos, el balde— tampoco se mete en lo sólido, ni en lo que va a
     // usar —todavía camina—; se corre)
     // (ya llegando a su sitio —a menos de unos pasos—, el mueble que usa no la empuja: si no, los brazos la echan atrás, vuelve
@@ -690,7 +697,9 @@ function persona(P, dt){
     // (el gesto: si cambia, empieza de nuevo; uno que no se repite termina antes de pasar al siguiente)
     if (gesto !== P.g?.nombre && !(P.g && !P.g.C.repite && P.g.t < P.g.C.cuadros.length / P.g.C.fps)) P.g = gesto ? nuevoGesto(P, gesto, e) : null;
     if (P.g) { const G = P.g, C = G.C, n = C.cuadros.length; variar(G, dt);
-      const f = C.cuadros[C.repite ? Math.floor(G.t * C.fps) % n : Math.min(n - 1, Math.floor(G.t * C.fps))];
+      // (mientras dice algo, no bebe: deja la taza o el vaso abajo —si no, se lo tapa a la cara— y sigue después)
+      const deja = BEBE.has(G.nombre) && C.repite && globos.some(x => x.p.q === P.q);
+      const f = C.cuadros[deja ? 0 : C.repite ? Math.floor(G.t * C.fps) % n : Math.min(n - 1, Math.floor(G.t * C.fps))];
       pose = JSON.parse(JSON.stringify(f));
       if (G.pausa > 0 && G.mira && pose.cabeza) { const k = Math.min(1, G.pausa / .3, (G.pausa0 - G.pausa) / .3); pose.cabeza = [pose.cabeza[0] + G.mira * k, pose.cabeza[1] * (1 - .7 * k)]; }   // (en la pausa, levanta la vista hacia un lado)
       const cosa = MANO[e?.cuadro?.mano] || (otro && MANO[estadoEn(otro, S)?.cuadro?.mano]) || 'manzana';   // (lo que da, recibe o recoge: lo que dice el motor)

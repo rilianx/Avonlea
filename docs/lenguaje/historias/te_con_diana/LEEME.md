@@ -18,14 +18,17 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    lo toma); Diana **toma tres vasos** (`tomar_tres_vasos`: a sorbos, de unos tragos largos, despacio, con dos minutos
    de conversación entre uno y otro y sirviéndose ella misma; después se marea); se **va tambaleándose**
    (`irse_tambaleando`: se levanta, cae en el sofá, se vuelve a levantar y se va) y Ana la **despide en la puerta**
-   (`despedir_en_la_puerta`: corre a su lado, preocupada, y después se queda en el umbral, triste). Lo que pasa a la
+   (`despedir_en_la_puerta`: corre a su lado, preocupada, se queda con ella hasta que se va y después la mira irse desde el umbral, triste). La botella
+   es una cosa que se lleva en la mano (`en_la_mano`, en `vidas/tejas_verdes.ts`): Ana vuelve del armario con ella y, al
+   servir, la deja en la mesa. Lo que pasa a la
    vez son encargos de cada una que corren juntos; se encuentran por las escenas (`tras: [escena…]`, `se_activa:
    te.hace empieza`) y por lo dicho (`quedarse('ana', dichas.td_acepta)`: Ana espera el «Bueno, gracias»).
 3. **La animación** (`tools/cuerpo/escena.html?escena=te`): el motor la corre y la graba con sus líneas y sus etiquetas;
    la animación pone a cada una donde va, con sus gestos (los de los verbos, y los de `#cuerpo` mientras se dice la
    línea), lo que queda en la mesa (la botella, la tetera, las tazas), y el director de cámara obedece el guion: cada
    línea con `#cam:` corta a ese plano. Lo largo en que nadie habla (Diana que viene desde su casa, los minutos entre
-   vaso y vaso) se corta con un fundido; lo corto que alguien hace (caer en el sofá) no.
+   vaso y vaso) se corta con un fundido; lo corto que alguien hace (caer en el sofá) no. Quien bebe deja la taza o el vaso
+   abajo mientras dice su línea (si no, se tapa la cara).
 
 ## La etiqueta de cámara
 

@@ -139,7 +139,7 @@ export const escenas = {
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana.", camara: camara('primer_plano', 'diana', 'tres_cuartos') },
+      { q: 'narra', t: "Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana.", camara: camara('medio', 'diana', 'tres_cuartos') },
     ],
   }),
   td_mareo: defEscena(escena.td_mareo, {
@@ -153,7 +153,7 @@ export const escenas = {
       { q: 'diana', t: "Me quiero ir a mi casa.", camara: camara('hombro', 'diana', 'ana'), cuerpo: [cuerpo('ana', 'preocupada')] },
       { q: 'ana', t: "Déjame traerte algo, por lo menos. ¿Te duele mucho?", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'manos_juntas'), cuerpo('ana', 'preocupada')] },
       { q: 'diana', t: "Me voy a mi casa.", camara: camara('hombro', 'diana', 'ana'), cuerpo: [cuerpo('diana', 'negar')] },
-      { q: 'ana', t: "Bueno…", camara: camara('primer_plano', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'cabeza_gacha'), cuerpo('ana', 'triste')] },
+      { q: 'ana', t: "Bueno…", camara: camara('medio', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'cabeza_gacha'), cuerpo('ana', 'triste')] },
     ],
   }),
   td_cae: defEscena(escena.td_cae, {

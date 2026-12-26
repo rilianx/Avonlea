@@ -114,7 +114,7 @@ title: td_tercero
 resumen: El tercer vaso: Diana se lo toma despacio, mirando a Ana; los ojos se le achican.
 se_activa: bebe.tres empieza
 ---
-narra: Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana. #cam:primer_plano:diana:tres_cuartos
+narra: Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana. #cam:medio:diana:tres_cuartos
 ===
 
 title: td_mareo
@@ -126,7 +126,7 @@ ana: ¡Pero si todavía no tomamos el té! #cam:hombro:ana:diana #cuerpo:ana:inc
 diana: Me quiero ir a mi casa. #cam:hombro:diana:ana #cuerpo:ana:preocupada
 ana: Déjame traerte algo, por lo menos. ¿Te duele mucho? #cam:hombro:ana:diana #cuerpo:ana:manos_juntas #cuerpo:ana:preocupada
 diana: Me voy a mi casa. #cam:hombro:diana:ana #cuerpo:diana:negar
-ana: Bueno… #cam:primer_plano:ana:tres_cuartos #cuerpo:ana:cabeza_gacha #cuerpo:ana:triste
+ana: Bueno… #cam:medio:ana:tres_cuartos #cuerpo:ana:cabeza_gacha #cuerpo:ana:triste
 ===
 
 title: td_cae

@@ -46,6 +46,7 @@ export const cosas = cosasDe({
   leche: { titulo: 'baldes de leche', en_la_mano: true, manos: 2, guarda: { cocina: 'alacena' } },   // (un balde en cada mano)
   mantequilla: { titulo: 'panes de mantequilla', guarda: { cocina: 'alacena', cuesta_del_huerto: 'alacena' } },
   huevos: { titulo: 'huevos', en_la_mano: true, guarda: { cocina: 'alacena' } },
+  botella: { titulo: 'la botella de cordial', en_la_mano: true, guarda: { cuarto_de_estar: 'armario' } },   // (la de la repisa de arriba: quien la saca, la lleva en la mano)
   platos_sucios: { titulo: 'platos sucios', guarda: { cocina: 'fregadero', cuesta_del_huerto: 'fregadero' } },
   ropa_sucia: { titulo: 'prendas de ropa sucia', guarda: { cocina: 'canasto' } },
   polvo: { titulo: 'el polvo y la tierra del piso' },   // (se ve: barrer es porque hay)
