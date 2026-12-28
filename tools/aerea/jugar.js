@@ -13,8 +13,9 @@
    - Abajo, siempre: las posturas (sentarse en el suelo, agacharse, acostarse —con sus transiciones—), saltar, las
      acciones del 3D (saludar, sí, no, tocar, arreglar, empujar, conversar, bailar, caerse…; 🎞 las de Bandai Namco) y
      los gestos del motor; qué tiene en la mano.
-   - Arriba: quién (Ana, Diana…; las que entran se quedan), 🔁 cambiar a la otra, 🎨 el dibujo del juego en vez de las
-     fotos (para comparar), ⚙ la cámara, la nitidez, el acercamiento y la estación. */
+   - La vaca, el caballo y el carrito son también los del 3D (dibujo.js), vistos con la misma cámara.
+   - Arriba: quién (Ana, Diana…; las que entran se quedan), 🔁 cambiar a la otra, 🎨 el dibujo del juego en vez de lo
+     del 3D (para comparar), ⚙ la cámara, la nitidez, el acercamiento y la estación. */
 'use strict';
 const E = Esqueleto, D = Dibujo, A = Avatares, GE = Gestos, MOV = Movimientos;
 const $ = id => document.getElementById(id);
@@ -44,7 +45,7 @@ const existe = g => g.startsWith('p:') || !!GE.GESTOS[g];
 const NOMBRE_COSA = { botella: 'la botella', vaso: 'el vaso', taza: 'la taza', tetera: 'la tetera', libro: 'el libro', flores: 'las flores', balde: 'el balde' };
 
 // ---------------------------------------------------------------- las personas
-const QUIENES = Object.keys(A).filter(k => k !== 'prueba');
+const QUIENES = Object.keys(A);
 function nueva(q, pz, x, y){ return { q, av: A[q], pieza: pz, x, y, ang: 180, fase: 0, mov: false, corre: false, cola: [], luego: null, post: null, sentadaEn: null, trans: null, tcola: [], g: null, clip: null, mano: null, carro: null, p: { look: q, x, y, dir: 2, walk: 0, moving: false, sit: false, blink: 0 } }; }
 const GENTE = [nueva('ana', 'afuera', GG.x - 64, GG.y + 64), nueva('diana', 'afuera', GG.x - 14, GG.y + 70)].filter(P => P.av);
 let YO = GENTE[0]; GENTE[1].ang = 270;
@@ -59,25 +60,53 @@ const dirJuego = ang => ((Math.round(ang / 90) % 4) + 4) % 4;
 
 // ---------------------------------------------------------------- los animales, el carrito y lo que hay en el suelo
 const rnd = (a, b) => a + Math.random() * (b - a), CORRAL = O.AREAS.corral;
-const VACA = { x: CORRAL.x + CORRAL.w / 2, y: CORRAL.y + CORRAL.h / 2 + 10, dir: 1, walk: 0, moving: false, munch: 0, ph: 0, tx: 0, ty: 0, espera: 2, quieta: 0, area: { x: CORRAL.x + 22, y: CORRAL.y + 26, w: CORRAL.w - 44, h: CORRAL.h - 40 } };
+const VACA = { x: CORRAL.x + CORRAL.w / 2, y: CORRAL.y + CORRAL.h / 2 + 10, dir: 1, ang: 90, paso: 0, anda: 0, plan: [], walk: 0, moving: false, munch: 0, ph: 0, tx: 0, ty: 0, espera: 2, quieta: 0, area: { x: CORRAL.x + 22, y: CORRAL.y + 26, w: CORRAL.w - 44, h: CORRAL.h - 40 } };
 const PATIO = { x: BARN.x + 70, y: BARN.y + 96, w: 150, h: 70 };   // (delante del granero: el carrito, el caballo suelto, las gallinas)
-const CARRO = { x: BARN.x + 96, y: BARN.y + 128, c8: 2, walk: 0, moving: false, enganchado: false, meta: null, ruta: null };
-const CABALLO = { x: BARN.x + 196, y: BARN.y + 150, dir: 3, walk: 0, moving: false, munch: 0, coat: '#7a4a2a', tx: 0, ty: 0, espera: 3, quieta: 0, area: { x: BARN.x + 170, y: BARN.y + 120, w: 90, h: 60 }, meta: null, alLlegar: null };
+const CARRO = { x: BARN.x + 96, y: BARN.y + 128, c8: 2, ang: 90, v: 0, varas: 0, rueda: 0, walk: 0, moving: false, enganchado: false, meta: null, ruta: null };
+const CABALLO = { x: BARN.x + 196, y: BARN.y + 150, dir: 3, ang: 270, paso: 0, anda: 0, plan: [], walk: 0, moving: false, munch: 0, coat: '#7a4a2a', tx: 0, ty: 0, espera: 3, quieta: 0, area: { x: BARN.x + 170, y: BARN.y + 120, w: 90, h: 60 }, alLlegar: null };
 const GALLINAS = Array.from({ length: 6 }, (_, k) => ({ x: BARN.x + 40 + k * 26, y: BARN.y + 178 + (k % 2) * 16, dir: k % 2 ? 1 : 3, walk: 0, moving: false, ph: rnd(0, 6), tx: 0, ty: 0, espera: rnd(0, 3), quieta: 0, rooster: k === 0, white: k % 3 === 1, area: { x: BARN.x + 20, y: BARN.y + 170, w: 180, h: 50 } }));
 const GATA = { x: GG.x - 100, y: GG.y + 46, dir: 1, walk: 0, moving: false, ph: 0, c: '#e09a4c', tx: 0, ty: 0, espera: 4, quieta: 0, area: { x: GG.x - 160, y: GG.y + 30, w: 120, h: 60 } };
 const SUELO = [{ k: 'libro', pieza: 'afuera', x: GG.x + 92, y: GG.y + 150 }];
 function vagar(a, dt, vel){   // (los animales: de a ratos van a otro punto de su lugar, despacio; si alguien los atiende, quietos)
   a.ph += dt;
   if (a.quieta > 0) { a.quieta -= dt; a.moving = false; return; }
-  if (a.meta) { const dx = a.meta[0] - a.x, dy = a.meta[1] - a.y, d = Math.hypot(dx, dy), v = 28 * dt; a.moving = true; a.dir = dx < 0 ? 3 : 1; a.walk = (a.walk + dt * 1.2) % 1;
-    if (d <= v) { a.x = a.meta[0]; a.y = a.meta[1]; a.meta = null; a.moving = false; const f = a.alLlegar; a.alLlegar = null; if (f) f(); } else { a.x += dx / d * v; a.y += dy / d * v; } return; }
   if (!a.moving) { a.espera -= dt; a.munch = (Math.sin(a.ph * .9) + 1) / 2; if (a.espera <= 0) { a.tx = rnd(a.area.x, a.area.x + a.area.w); a.ty = rnd(a.area.y, a.area.y + a.area.h); a.moving = true; } return; }
   const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), v = vel * dt; a.dir = dx < 0 ? 3 : 1; a.walk = (a.walk + dt * vel / 18) % 1;
   if (d <= v) { a.moving = false; a.espera = rnd(2, 7); } else { a.x += dx / d * v; a.y += dy / d * v; } }
-// (el carrito: dónde se engancha el caballo —delante—, los asientos, y por dónde se sube)
-const enganche = () => { const { A: Ax } = O.cartAxes(CARRO.c8); return [CARRO.x + Ax[0] * 46, CARRO.y + Ax[1] * 46 * 1.8]; };
-const asiento = k => O.cartSeat(CARRO.x, CARRO.y, CARRO.c8, k);
-const subida = k => { const { B } = O.cartAxes(CARRO.c8), s = k ? 1 : -1; let p = [CARRO.x + B[0] * 34 * s, CARRO.y + B[1] * 34 * s + 6]; if (!libreA(p[0], p[1])) p = [CARRO.x - B[0] * 34 * s, CARRO.y - B[1] * 34 * s + 6]; if (!libreA(p[0], p[1])) p = [CARRO.x, CARRO.y + 24]; return p; };
+// (la vaca y el caballo: caminan hacia donde miran, doblando de a poco, sin pasar por encima de nadie; plan: lo que se le
+// pide al caballo —ir, girar en el lugar, retroceder—)
+function andaBicho(a, h, dt, vel){
+  a.ph += dt; let v = 0, an = 0; const k = escalaBase(), st = a.plan[0];
+  const hacia = (x, y, rapido) => { const dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy), q = (Math.atan2(dx, -dy) / RADg + 360) % 360; if (d < 1.2) return true;
+    const err = difA(q, a.ang); a.ang = giroA(a.ang, q, 100 * dt); v = err > 50 ? 0 : Math.min(rapido, d * 3); an = v ? 1 : .55; if (!v) a.paso += dt * .6;
+    const nx = a.x + dx / d * Math.min(d, v * dt), ny = a.y + dy / d * Math.min(d, v * dt);
+    if (!st && GENTE.some(P => P.pieza === 'afuera' && P.carro == null && pisa({ ...a, x: nx, y: ny }, h, P.x, P.y) && !pisa(a, h, P.x, P.y))) { v = an = 0; return true; }
+    a.x = nx; a.y = ny; return false; };
+  if (st) { a.moving = true;
+    if (st.t === 'ir') { if (hacia(...st.p, 30)) a.plan.shift(); }
+    else if (st.t === 'girar') { a.ang = giroA(a.ang, st.ang, 80 * dt); an = .55; a.paso += dt * .6; if (difA(a.ang, st.ang) < .5) a.plan.shift(); }
+    else { const dx = st.p[0] - a.x, dy = st.p[1] - a.y, d = Math.hypot(dx, dy), p = Math.min(d, 20 * dt); an = .8; a.paso -= p / k / 14; if (d < .6) { [a.x, a.y] = st.p; a.plan.shift(); } else { a.x += dx / d * p; a.y += dy / d * p; } }
+    if (!a.plan.length) { a.moving = false; const f = a.alLlegar; a.alLlegar = null; if (f) f(); } }
+  else if (a.quieta > 0) { a.quieta -= dt; a.moving = false; }
+  else if (!a.moving) { a.espera -= dt; a.munch = (Math.sin(a.ph * .9) + 1) / 2; if (a.espera <= 0) { a.tx = rnd(a.area.x, a.area.x + a.area.w); a.ty = rnd(a.area.y, a.area.y + a.area.h); a.moving = true; } }
+  else if (hacia(a.tx, a.ty, vel)) { a.moving = false; a.espera = rnd(2, 7); }
+  if (v) a.paso += Math.min(v / k / 17, 1.9) * dt;
+  a.anda += (an - a.anda) * Math.min(1, dt * 5); a.paso = (a.paso % 1 + 1) % 1; a.walk = a.paso; a.dir = a.ang > 180 ? 3 : 1; }
+// (la vaca, el caballo y el carrito, en 3D: cada uno tiene su marco —a: hacia adelante, b: hacia su izquierda, z: arriba,
+// en las medidas del 3D—; de ahí a los puntos del mapa como los ve la cámara, y de vuelta)
+const RADg = Math.PI / 180, giroA = (g, quiere, max) => { const d = ((quiere - g + 540) % 360) - 180; return (g + Math.max(-max, Math.min(max, d)) + 360) % 360; };
+const difA = (a, b) => Math.abs(((a - b + 540) % 360) - 180), suave = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+const rotar = (ang, a, b) => { const g = (90 - ang) * RADg; return [a * Math.cos(g) - b * Math.sin(g), a * Math.sin(g) + b * Math.cos(g)]; };
+const puntoDe = (m, a, b, z = 0) => { const [u, v] = rotar(m.ang, a, b), k = escalaBase(); return [m.x + u * k, m.y - v * k * Math.sin(ALTO * RADg) - z * k * Math.cos(ALTO * RADg)]; };
+const marcoDe = (m, x, y) => { const k = escalaBase(), u = (x - m.x) / k, v = -(y - m.y) / (k * Math.sin(ALTO * RADg)), g = (90 - m.ang) * RADg; return [u * Math.cos(g) + v * Math.sin(g), -u * Math.sin(g) + v * Math.cos(g)]; };
+// (lo que ocupan en el suelo —[de, hasta, a cada lado], con el ancho de quien camina—)
+const HUELLA = { vaca: [-35, 48, 15], caballo: [-34, 34, 12], carro: [-18, 16, 23], tirando: [-18, 76, 12] };
+const pisa = (m, h, x, y) => { const [a, b] = marcoDe(m, x, y); return a > h[0] && a < h[1] && Math.abs(b) < h[2]; };
+const ENGANCHE = 40;   // (dónde va el caballo enganchado: en el marco del carrito)
+const enganche = () => puntoDe(CARRO, ENGANCHE, 0);
+const asiento = k => O.cartSeat(CARRO.x, CARRO.y, CARRO.c8, k);   // (solo para el dibujo del juego)
+const ASIENTO_A = -3.5, AFUERA = D.CARRO.ruedas + 10.5, ladoDe = k => k ? -1 : 1;
+const subida = k => { for (const l of [ladoDe(k), -ladoDe(k)]) { const p = puntoDe(CARRO, ASIENTO_A, l * AFUERA); if (libreA(p[0], p[1])) return p; } return puntoDe(CARRO, -34, 0); };
 const quienVaEn = k => GENTE.find(P => P.carro === k);
 
 // ---------------------------------------------------------------- por dónde se camina
@@ -86,10 +115,9 @@ const dentroDe = (b, x, y, m = 5) => x > b.x0 - m && x < b.x1 + m && y > b.y0 - 
 function bloqueadoMapa(x, y){ return x < 16 || y < 40 || x > O.WW - 16 || y > O.WH - 8 || O.inLake(x, y, 6) || O.inBrook(x, y, 2) || O.inSea(x, y, 4) || O.inHouses(x, y, 2) || O.nearFence(x, y) || O.treesNear(x, y).some(t => Math.hypot(t.x - x, (t.y - y) * 1.6) < 11 * t.s) || Math.hypot(x - PUMP.x, y - PUMP.y) < 9; }
 function libreA(x, y, sinCarro){
   if (bloqueadoMapa(x, y)) return false;
-  if (!sinCarro && Math.hypot(x - CARRO.x, (y - CARRO.y) * 1.4) < 26) return false;
-  if (!sinCarro && CARRO.enganchado) { const [hx, hy] = enganche(); if (Math.hypot(x - hx, (y - hy) * 1.6) < 16) return false; }
-  if (!CARRO.enganchado && Math.hypot(x - CABALLO.x, (y - CABALLO.y) * 2) < 18) return false;
-  return Math.hypot(x - VACA.x, (y - VACA.y) * 2) >= 18; }
+  if (!sinCarro && (pisa(CARRO, HUELLA.carro, x, y) || (CARRO.enganchado && pisa(CARRO, HUELLA.tirando, x, y)))) return false;
+  if (!CARRO.enganchado && pisa(CABALLO, HUELLA.caballo, x, y)) return false;
+  return !pisa(VACA, HUELLA.vaca, x, y); }
 const libre = (pz, x, y) => pz === 'afuera' ? libreA(x, y) : x > 8 && x < W - 8 && y > MURO + 6 && y < H - 6 && !PIEZAS[pz].obst.some(b => dentroDe(b, x, y));
 const ve = (pz, a, b, lib = (x, y) => libre(pz, x, y)) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4); for (let k = 1; k < n; k++) if (!lib(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; return true; };
 // (afuera, el camino: A* en una grilla —de 8 px, o 16 si es lejos— alrededor de las dos puntas; luego, recto donde se ve)
@@ -134,7 +162,6 @@ function ponerPostura(P, post, luego){
   P.tcola = cola; P.tdest = post || null; P.tfin = luego || null; P.post = null; P.trans = { n: P.tcola.shift(), t: 0, de }; P.cola = []; P.mov = false; }
 function transAvanza(P, dt){
   const T = P.trans; if (!T) return; T.t += dt;
-  if (P.carro != null) { if (T.t >= E.TRANSICIONES[T.n].dur) P.trans = null; return; }
   if (T.t < E.TRANSICIONES[T.n].dur) return;
   if (P.tcola.length) { P.trans = { n: P.tcola.shift(), t: 0, de: T.de }; return; }
   P.trans = null; P.post = P.tdest;
@@ -177,7 +204,7 @@ function flechas(dt){
   const v = VEL * dt, nx = P.x + dx / l * v, ny = P.y + dy / l * v;
   P.ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; P.mov = true; P.corre = false; P.fase = (P.fase + dt / E.marcha(P.av, 'caminar').T) % 1;
   for (const [a, d] of Object.entries(PIEZAS[P.pieza].puertas)) if (Math.hypot(nx - d.en[0], ny - d.en[1]) < 12 && Math.hypot(nx - d.fuera[0], ny - d.fuera[1]) < Math.hypot(d.en[0] - d.fuera[0], d.en[1] - d.fuera[1]) + 2) { cruzar(P, P.pieza === 'afuera' ? 'cocina' : a); return true; }
-  if (libre(P.pieza, nx, ny)) { P.x = nx; P.y = ny; } else if (libre(P.pieza, nx, P.y)) P.x = nx; else if (libre(P.pieza, P.x, ny)) P.y = ny;
+  if (libre(P.pieza, nx, ny) || (P.pieza === 'afuera' && !libreA(P.x, P.y) && !bloqueadoMapa(nx, ny))) { P.x = nx; P.y = ny; } else if (libre(P.pieza, nx, P.y)) P.x = nx; else if (libre(P.pieza, P.x, ny)) P.y = ny;
   return true; }
 
 // ---------------------------------------------------------------- hacer algo: gestos del motor, acciones del 3D, saltar
@@ -231,34 +258,79 @@ function recogerDelSuelo(P, it){ ir(P, it.x, it.y + 8, () => { P.ang = 0; hacer(
 function junto(P, a, dx, dy, mira, luego){   // (ir al lado de un animal —que se quede quieto un rato— y mirarlo)
   a.quieta = 6; a.moving = false; let x = a.x + dx, y = a.y + dy; if (!libreA(x, y)) { x = a.x - dx; }
   ir(P, x, y, () => { P.ang = mira ?? angA(P, a); a.quieta = 4; luego(); }); }
-function ordeñar(P){ const d = VACA.dir === 3 ? -1 : 1; junto(P, VACA, -2 * d, 16, 0, () => { VACA.quieta = 1e9; hacer(P, 'ordeñar', null, { alCortar: t => { VACA.quieta = 1; if (t > 4 && !P.mano) { P.mano = 'balde'; avisar('El balde quedó lleno de leche.'); } } }); }); }
-function acariciar(P, a, dx){ junto(P, a, dx, 8, null, () => accion(P, 'tocar algo')); }
-function darHeno(P, a, dx){ junto(P, a, dx, 12, null, () => { a.quieta = 1e9; a.munch = 1; hacer(P, 'dar_de_comer', null, { alCortar: () => { a.quieta = 3; } }); }); }
+// (al lado de un animal grande: en el punto [a, lado] de su marco, del lado en que ya está; y lo mira)
+function alLado(P, m, a, b, luego){
+  m.quieta = 1e9; m.moving = false; const l0 = Math.sign(marcoDe(m, P.x, P.y)[1]) || -1;
+  const l = [l0, -l0].find(l => libreA(...puntoDe(m, a, l * b))) || l0, p = puntoDe(m, a, l * b);
+  ir(P, p[0], p[1], () => { P.ang = (m.ang + (l > 0 ? 90 : -90) + 360) % 360; m.quieta = 5; luego(l); }); }
+// (ordeñar: la vaca se pone de costado y ella en el banquito de este lado, donde dice el gesto; se dibujan juntas)
+function ordeñar(P){
+  const V = GE.clip(P.av, 'ordeñar').cuadros[0].objetos.find(o => o.cosa === 'vaca').en;
+  VACA.plan = [{ t: 'girar', ang: 90 }]; VACA.quieta = 1e9; VACA.moving = false;
+  VACA.alLlegar = () => { const p = puntoDe(VACA, -V[0], -V[1]); VACA.quieta = 1e9; ir(P, p[0], p[1], () => { P.ang = 0; VACA.quieta = 1e9;
+    hacer(P, 'ordeñar', null, { alCortar: t => { VACA.quieta = 1; VACA.con = null; if (t > 4 && !P.mano) { P.mano = 'balde'; avisar('El balde quedó lleno de leche.'); } } }); VACA.con = P; }); }; }
+function acariciar(P, a){ alLado(P, a, a === VACA ? 14 : 20, a === VACA ? 23 : 19, l => { a.caricia = { a: a === VACA ? 14 : 20, b: l * 23, t0: reloj }; accion(P, 'tocar algo', { fin: () => { a.caricia = null; a.quieta = 1; } }); }); }
+function darHeno(P, a){ alLado(P, a, a === VACA ? 30 : 28, 24, () => { a.quieta = 1e9; a.munch = 1; a.come = true; hacer(P, 'dar_de_comer', null, { alCortar: () => { a.quieta = 3; a.come = false; } }); }); }
+// (el caballo: va delante del carrito —rodeándolo si está detrás—, se da vuelta y retrocede entre las varas, que suben)
 function engancharCaballo(P){
-  junto(P, CABALLO, (CABALLO.dir === 3 ? -1 : 1) * 22, 10, null, () => accion(P, 'tocar algo', { fin: () => {
-    avisar('El caballo va hasta el carrito…'); CABALLO.quieta = 0; CABALLO.meta = enganche(); CABALLO.alLlegar = () => { CARRO.enganchado = true; avisar('Enganchado.'); }; } })); }
+  alLado(P, CABALLO, 20, 19, () => accion(P, 'tocar algo', { fin: () => {
+    avisar('El caballo va hasta el carrito…'); const [a, b] = marcoDe(CARRO, CABALLO.x, CABALLO.y), l = Math.sign(b) || 1;
+    CABALLO.plan = [...(a < 30 ? [{ t: 'ir', p: puntoDe(CARRO, Math.min(a, -10), l * 48) }, { t: 'ir', p: puntoDe(CARRO, 50, l * 48) }] : []), { t: 'ir', p: puntoDe(CARRO, ENGANCHE + 42, 0) }, { t: 'girar', ang: CARRO.ang }, { t: 'atras', p: enganche() }];
+    CABALLO.alLlegar = () => { CABALLO.ang = CARRO.ang; CARRO.enganchado = true; avisar('Enganchado.'); }; } })); }
 function desengancharCaballo(P){
-  const [hx, hy] = enganche(); ir(P, hx, hy + 18, () => { P.ang = 0; accion(P, 'tocar algo', { fin: () => {
-    const { B } = O.cartAxes(CARRO.c8); CARRO.enganchado = false; CABALLO.x = hx + B[0] * 36; CABALLO.y = hy + Math.abs(B[1]) * 0 + 22; CABALLO.dir = hx > CARRO.x ? 1 : 3; CABALLO.espera = 3; CABALLO.quieta = 2;
-    CABALLO.area = { x: CABALLO.x - 40, y: CABALLO.y - 20, w: 80, h: 40 }; } }); }); }
+  const l = Math.sign(marcoDe(CARRO, P.x, P.y)[1]) || -1, p = puntoDe(CARRO, ENGANCHE + 8, l * 20);
+  ir(P, p[0], p[1], () => { P.ang = (CARRO.ang + (l > 0 ? 90 : -90) + 360) % 360; accion(P, 'tocar algo', { fin: () => {
+    if (quienVaEn(0) || quienVaEn(1)) return; const h = enganche(), q = puntoDe(CARRO, ENGANCHE + 50, 0); CARRO.enganchado = false; Object.assign(CABALLO, { x: h[0], y: h[1], ang: CARRO.ang, espera: 3, quieta: 0, moving: false });
+    CABALLO.plan = bloqueadoMapa(...q) ? [] : [{ t: 'ir', p: q }];
+    CABALLO.area = { x: q[0] - 40, y: q[1] - 20, w: 80, h: 40 }; } }); }); }
+// (subirse: un pie arriba, al piso del carrito, y a sentarse en el banco; bajarse, al revés. P.U: en qué va; todo en el
+// marco del carrito, así que da lo mismo hacia dónde apunte)
 function subirse(P, k){
-  const s = subida(k); ir(P, s[0], s[1], () => { if (quienVaEn(k)) return; P.carro = k; P.cola = []; cortar(P);
-    P.trans = { n: 'sentarse', t: 0 }; P.tcola = []; P.tdest = null; P.tfin = null; }); }
+  const s = subida(k); ir(P, s[0], s[1], () => { if (quienVaEn(k)) return; cortar(P); P.cola = []; P.carro = k;
+    P.U = { fase: 'sube', t: 0, de: marcoDe(CARRO, P.x, P.y), r0: (P.ang - CARRO.ang + 450) % 360 }; }); }
 function bajarse(P, luego){
   if (P.carro == null) return luego?.();
-  const k = P.carro, s = subida(k); if (k === 0) CARRO.meta = null;
-  P.carro = null; P.trans = null; P.x = s[0]; P.y = s[1]; P.post = null; if (luego) luego(); }
+  if (P.carro === 0) { CARRO.meta = null; CARRO.ruta = null; }
+  P.U.luego = luego || null; if (P.U.fase === 'sentada') { P.U.fase = 'para'; P.U.t = 0; } }
+const SUBE = .9;
+function enCarro(P, dt){   // (cada cuadro: pasa de una cosa a la otra)
+  const U = P.U; U.t += dt;
+  const dur = { sube: SUBE, sienta: E.TRANSICIONES.sentarse.dur, sentada: 1e9, para: E.TRANSICIONES.levantarse.dur, baja: SUBE }[U.fase]; if (U.fase === 'sentada' && U.luego !== undefined) { U.fase = 'para'; U.t = 0; return; }
+  if (U.t < dur) return; U.t = 0;
+  if (U.fase === 'sube') U.fase = 'sienta'; else if (U.fase === 'sienta') U.fase = 'sentada';
+  else if (U.fase === 'para') { U.fase = 'baja'; U.a = marcoDe(CARRO, ...subida(P.carro)); }
+  else { const p = puntoDe(CARRO, ...U.a), f = U.luego; P.ang = (CARRO.ang + (U.a[1] > 0 ? -90 : 90) + 360) % 360; P.x = p[0]; P.y = p[1]; P.carro = null; P.U = null; P.post = null; if (f) f(); } }
+const traseroSentada = av => { const r = E.armar(av, { ...E.POSTURAS.sentada, ancla: 'cadera' }), t = r.esferas.find(e => e[2] === 'trasero'); return t[0][2] - t[1]; };
+const ALTO_CARRO = new Map(), altoCarro = P => { if (!ALTO_CARRO.has(P.q)) ALTO_CARRO.set(P.q, D.CARRO.banco + .3 - traseroSentada(P.av)); return ALTO_CARRO.get(P.q); };
+// (la pose de quien va en el carrito, dónde —a, b, y a qué altura— y hacia dónde mira —90: adelante—)
+function poseCarro(P){
+  const U = P.U, PISO = D.CARRO.piso, fin = altoCarro(P), as = [ASIENTO_A, ladoDe(P.carro) * D.CARRO.asientos[2]], T = E.TRANSICIONES;
+  const de = (n, t) => { const s = E.transicion(P.av, n, Math.min(t, T[n].dur), { rumbo: 90, x: 0, y: 0 }); return s; }, tr = de('sentarse', 99), pie = [as[0] - tr.x, as[1] - tr.y];
+  const paso = (k, p, q, r0, r1) => { const w = Math.sin(Math.PI * Math.min(1, k * 1.25)), m = E.mezclar(E.POSTURAS.de_pie, E.POSTURAS.sentada, w * .8), f = suave((k - .1) / .7);
+    return { pose: { ...E.POSTURAS.de_pie, piernas: [m.piernas[0], E.POSTURAS.de_pie.piernas[1]], inclinar: 8 * w, brazos: [[20 + 30 * w, 14, 40], [10, 10, 20]] }, en: [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], rumbo: giroA(r0, r1, 180 * suave((k - .3) / .7)) }; };
+  if (U.fase === 'sube') { const k = U.t / SUBE; return { ...paso(k, U.de, pie, U.r0, 90), lift: PISO * suave((k - .15) / .5) }; }
+  if (U.fase === 'sienta') { const s = de('sentarse', U.t); return { pose: s.pose, en: [pie[0] + s.x, pie[1] + s.y], rumbo: 90, lift: PISO + (fin - PISO) * suave(U.t / T.sentarse.dur) }; }
+  if (U.fase === 'para') { const s = de('levantarse', U.t); return { pose: s.pose, en: [pie[0] + s.x, pie[1] + s.y], rumbo: 90, lift: fin + (PISO - fin) * suave(U.t / T.levantarse.dur) }; }
+  if (U.fase === 'baja') { const k = U.t / SUBE; return { ...paso(k, pie, U.a, 90, U.a[1] > 0 ? 0 : 180), lift: PISO * (1 - suave((k - .3) / .5)) }; }
+  const lift = fin + (CARRO.moving ? Math.abs(Math.sin(CARRO.rueda * 3 + as[1])) * .5 : 0);
+  if (P.carro === 0) { const f = E.cuadroEn(MOV['llevar las riendas'], reloj, true); return { pose: { ...E.POSTURAS.sentada, ancla: 'cadera', brazos: f.brazos, cabeza: [f.cabeza?.[0] || 0, (f.cabeza?.[1] || 0) - 4], manos: ['puño', 'puño'] }, en: as, rumbo: 90, lift, riendas: true }; }
+  return { pose: { ...E.POSTURAS.sentada, ancla: 'cadera', cabeza: [Math.sin(reloj * .4 + 1) * 18, -2] }, en: as, rumbo: 90, lift }; }
 // (por dónde pasa el carrito: más ancho que una persona —el cajón, las ruedas—)
 const libreCarro = (x, y) => !bloqueadoMapa(x, y) && !bloqueadoMapa(x - 16, y) && !bloqueadoMapa(x + 16, y) && !bloqueadoMapa(x, y - 10) && !bloqueadoMapa(x, y + 10) && Math.hypot(x - VACA.x, (y - VACA.y) * 2) > 30;
 function llevarCarro(x, y){ CARRO.meta = [x, y]; CARRO.ruta = caminoAfuera([CARRO.x, CARRO.y], [x, y], libreCarro); }
 function manejar(dt){   // (quien maneja lleva el carrito hasta donde tocó, por un camino por donde quepa; el caballo, adelante)
-  CARRO.moving = false; if (!CARRO.meta || !CARRO.enganchado || !quienVaEn(0)) { CARRO.meta = null; CARRO.ruta = null; return; }
+  CARRO.varas += Math.max(-dt / 1.2, Math.min(dt / 1.2, (CARRO.enganchado ? 1 : 0) - CARRO.varas)); CARRO.moving = false;
+  const quieto = () => { CARRO.meta = null; CARRO.ruta = null; CARRO.v = 0; };
+  if (CARRO.enganchado) { const h = enganche(); CABALLO.x = h[0]; CABALLO.y = h[1]; CABALLO.ang = CARRO.ang; CABALLO.anda += ((CARRO.meta ? 1 : 0) - CABALLO.anda) * Math.min(1, dt * 5); }
+  if (!CARRO.meta || !CARRO.enganchado || quienVaEn(0)?.U.fase !== 'sentada') { if (quienVaEn(0)?.U.fase !== 'sienta' && quienVaEn(0)?.U.fase !== 'sube') quieto(); return; }
   if (!CARRO.ruta) llevarCarro(...CARRO.meta);
-  const w = CARRO.ruta[0]; if (!w) { CARRO.meta = null; CARRO.ruta = null; return; }
-  const dx = w[0] - CARRO.x, dy = w[1] - CARRO.y, d = Math.hypot(dx, dy), v = 62 * dt;
-  if (d > .5) CARRO.c8 = Math.round(((Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360) / 45) % 8;
+  const w = CARRO.ruta[0]; if (!w) return quieto();
+  const dx = w[0] - CARRO.x, dy = w[1] - CARRO.y, d = Math.hypot(dx, dy), q = (Math.atan2(dx, -dy) / RADg + 360) % 360, err = d > .5 ? difA(q, CARRO.ang) : 0;
+  CARRO.v += ((err > 70 ? 8 : err > 30 ? 30 : 62) - CARRO.v) * Math.min(1, dt * 4); const v = CARRO.v * dt;
+  if (d > .5) { CARRO.ang = giroA(CARRO.ang, q, 130 * dt); CARRO.c8 = Math.round(CARRO.ang / 45) % 8; }
   if (d <= v) { CARRO.x = w[0]; CARRO.y = w[1]; CARRO.ruta.shift(); } else { CARRO.x += dx / d * v; CARRO.y += dy / d * v; }
-  CARRO.moving = true; CARRO.walk = (CARRO.walk + dt * 1.4) % 1; }
+  const u = v / escalaBase(); CARRO.moving = true; CARRO.walk = (CARRO.walk + dt * 1.4) % 1; CARRO.rueda = (CARRO.rueda + u / D.CARRO.R) % (Math.PI * 2);
+  CABALLO.paso = (CABALLO.paso + Math.min(u / 17, 1.9 * dt)) % 1; }
 
 // ---------------------------------------------------------------- las fotos (del 3D, al momento, guardadas)
 const FW = 72, FH = 96, PIE = 82, ALTO_ANA = 50, MUEBLE = new Set(['mesa', 'silla', 'sofa', 'estufa', 'fregadero', 'ventana', 'cama', 'caja', 'pesebre', 'mantequera', 'vaca', 'heno']);
@@ -297,6 +369,45 @@ function foto(P, res){
   try { D.dibujar(f.getContext('2d'), P.av, pose, { x: f.width / 2, y: PIE * res, s: escalaBase() * res, dir: d, t: 0, sombras: false, sombra: P.carro == null }); } catch (e) { console.warn(e); }
   FOTOS.set(clave, f); return f; }
 
+// ---------------------------------------------------------------- los animales y el carrito, en 3D
+// (cada uno en su lienzo, que se vuelve a pintar unas 15 veces por segundo mientras se ve: así la vaca mueve la cabeza y la
+// cola, y el caballo camina, como en el 3D. El carrito, el caballo enganchado y quienes van arriba, juntos en una sola
+// lista de piezas, de lo más lejos a lo más cerca: nadie queda pintada encima de quien va adelante)
+const LIENZOS = {}, CAJA = { vaca: [82, 74, 40], caballo: [66, 78, 40], carro: [112, 116, 74] };   // ([a cada lado, arriba, abajo] del punto donde está, en px del mapa)
+function lienzo(id, clave, res, pintar){
+  const [lx, ar, ab] = CAJA[id], c = LIENZOS[id] ||= document.createElement('canvas'), w = Math.ceil(2 * lx * res), h = Math.ceil((ar + ab) * res), k = [clave, res, ALTO, Math.floor(reloj * 15)].join('|');
+  if (c.k !== k) { c.k = k; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const G = c.getContext('2d'); G.setTransform(1, 0, 0, 1, 0, 0); G.clearRect(0, 0, w, h);
+    E.ponerCamara(ALTO, 0); const cosas = [], o = { x: lx * res, y: ar * res, s: escalaBase() * res, t: reloj };
+    try { pintar(G, o, cosas); cosas.sort((a, b) => a.d - b.d).forEach(x => x.f()); } catch (e) { console.warn(e); } }
+  return c; }
+const pegar = (c, id, x, y, f) => { const [lx, ar, ab] = CAJA[id]; c.drawImage(f, x - lx, y - ar, 2 * lx, ar + ab); };
+const sombraDe = (G, o, m, partes) => { const k = Math.sin(ALTO * RADg); for (const [a, b, ra, rb] of partes) { const [u, v] = rotar(m.ang, a, b); G.save(); G.translate(o.x + u * o.s, o.y - v * o.s * k); G.scale(1, k); G.rotate((m.ang - 90) * RADg); G.fillStyle = 'rgba(30,40,20,.2)'; G.beginPath(); G.ellipse(0, 0, ra * o.s, rb * o.s, 0, 0, 7); G.fill(); G.restore(); } };
+function dibujarVaca(c, res){
+  const P = VACA.con;
+  if (P) { const V = GE.clip(P.av, 'ordeñar').cuadros[0].objetos.find(o => o.cosa === 'vaca').en;   // (ordeñándola: el gesto trae a la vaca, el banquito y los baldes)
+    const f = lienzo('vaca', P.q, res, (G, o) => { const [u, v] = rotar(90, -V[0], -V[1]), y = o.y - v * o.s * Math.sin(ALTO * RADg); sombraDe(G, o, { ang: 90 }, [[0, 0, 28, 13]]);
+      D.dibujar(G, P.av, { ...copia(E.cuadroEn(P.g.C, P.g.t, true)), objetos: copia(P.g.C.cuadros[Math.floor(P.g.t * P.g.C.fps) % P.g.C.cuadros.length].objetos) }, { x: o.x + u * o.s, y, s: o.s, dir: 0, t: reloj, sombras: false }); });
+    return pegar(c, 'vaca', VACA.x, VACA.y, f); }
+  pegar(c, 'vaca', VACA.x, VACA.y, lienzo('vaca', '', res, (G, o, cosas) => { sombraDe(G, o, VACA, [[0, 0, 28, 13]]);
+    D.mueble(G, { cosa: 'vaca', en: [0, 0, 0], giro: 90 - VACA.ang, paso: VACA.paso, anda: VACA.anda, pasta: !VACA.moving && !VACA.caricia, caricia: VACA.caricia }, o, cosas); })); }
+const caballo3D = (G, o, cosas, en) => D.mueble(G, { cosa: 'caballo', en, giro: 90 - CABALLO.ang, paso: CABALLO.paso, anda: CABALLO.anda, arnes: true, atento: CARRO.enganchado || CABALLO.plan.length > 0 || !!CABALLO.caricia }, o, cosas);
+function dibujarCaballo(c, res){ pegar(c, 'caballo', CABALLO.x, CABALLO.y, lienzo('caballo', '', res, (G, o, cosas) => { sombraDe(G, o, CABALLO, [[-1, 0, 26, 10]]); caballo3D(G, o, cosas, [0, 0, 0]); })); }
+// (las riendas: de cada mano al bocado, de su lado, un poco flojas)
+function riendas(G, o, cosas, r, lift, en){
+  const B = D.CABALLO_BOCA, C = CABALLO, bob = Math.sin(C.paso * Math.PI * 4) * 1.1 * C.anda * .35, pitch = Math.sin(C.paso * Math.PI * 4 + 1) * 5 * C.anda * RADg, P = p => { const q = E.pantalla(p); return [o.x + q[0] * o.s, o.y + q[1] * o.s]; };
+  for (const l of [0, 1]) { const x = B[0] - 18, w = B[2] - 47, [u, v] = rotar(C.ang, 18 + x * Math.cos(pitch) - w * Math.sin(pitch), (l ? -1 : 1) * 2.5), boca = [en[0] + u, en[1] + v, 47 + x * Math.sin(pitch) + w * Math.cos(pitch) + bob], m = r.mano[l];
+    const pa = P([m[0], m[1], m[2] + lift]), pb = P(boca), mid = [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2 + 2.5 * o.s];
+    cosas.push({ d: E.hondura(boca) + 2, f: () => D.linea(G, [pa, [(pa[0] + mid[0]) / 2, (pa[1] + mid[1]) / 2 + .8 * o.s], mid, pb], '#3a2416', 1.3, l + 30) }); } }
+function dibujarCarro(c, res){
+  const van = GENTE.filter(P => P.carro != null && P.pieza === 'afuera');
+  pegar(c, 'carro', CARRO.x, CARRO.y, lienzo('carro', van.map(P => P.q + P.carro).join() + CARRO.enganchado, res, (G, o, cosas) => {
+    const h = [...rotar(CARRO.ang, ENGANCHE, 0), 0]; sombraDe(G, o, CARRO, [[0, 0, 17, 19], ...(CARRO.enganchado ? [[ENGANCHE - 1, 0, 26, 10]] : [])]);
+    D.mueble(G, { cosa: 'carrito', en: [0, 0, 0], giro: 90 - CARRO.ang, varas: suave(CARRO.varas), rueda: CARRO.rueda }, o, cosas);
+    if (CARRO.enganchado) caballo3D(G, o, cosas, h);
+    for (const P of van) { const p = poseCarro(P), pose = copia(p.pose); pose.asiento = null; if (P.mano && !p.riendas) pose.mano = [null, MANO[P.mano]];
+      const r = D.dibujar(G, P.av, pose, { x: o.x, y: o.y - p.lift * o.s * Math.cos(ALTO * RADg), dz: p.lift, s: o.s, rumbo: (p.rumbo - 90 + CARRO.ang + 720) % 360, mundo: rotar(CARRO.ang, ...p.en), t: reloj, sombras: false, sombra: false, partes: cosas });
+      if (p.riendas && CARRO.enganchado) riendas(G, o, cosas, r, p.lift, h); } })); }
+
 // ---------------------------------------------------------------- el dibujo
 const cv = $('c'), g = cv.getContext('2d');
 let ORIGINAL_ON = false, VISTA_PZ = YO.pieza, CAMBIO = -9, MSG = null, reloj = 0, ultimo = performance.now(), ESC = 1, OX = 0, OY = 0, ESTACION = 1;
@@ -317,8 +428,8 @@ function dibujarPersona(c, P, res){
   if (ORIGINAL_ON && O.LOOKS[P.q]) { Object.assign(P.p, { x, y, dir: P.carro != null ? O.c8Dir(CARRO.c8) : dirJuego(P.ang), moving: P.mov, sit: P.post === 'sentada' || P.carro != null || (P.g && GE.GESTOS[P.g.nombre]?.postura === 'sentada'), walk: P.fase * 2 });
     O.drawPerson(c, P.p, reloj); if (P.mano) { const l = P.p.dir === 3 ? -1 : 1; cosaSuelo(c, P.mano, x + l * 8, y - 10 + (P.p.sit ? 9 : 0)); } return; }
   const f = foto(P, res); c.drawImage(f, x - FW / 2, y - PIE + bajaDe(P), FW, FH); }
-function flechita(c, P){ const x = P.carro != null ? asiento(P.carro)[0] : P.x, y = (P.carro != null ? asiento(P.carro)[1] : P.y) - 66 + bajaDe(P) + (P.post === 'acostada' ? 44 : P.post ? 20 : 0); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); }
-function personas(L, pz, res){ for (const P of GENTE) if (P.pieza === pz) L.push({ y: P.carro != null ? asiento(P.carro)[1] + 2 : P.y + (P.post === 'sentada' ? 6 : 0), d: () => dibujarPersona(g, P, res) }); }
+function flechita(c, P){ if (P.carro != null && !ORIGINAL_ON) { const p = poseCarro(P), [x, y] = puntoDe(CARRO, ...p.en, p.lift + 64); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); return; } const x = P.carro != null ? asiento(P.carro)[0] : P.x, y = (P.carro != null ? asiento(P.carro)[1] : P.y) - 66 + bajaDe(P) + (P.post === 'acostada' ? 44 : P.post ? 20 : 0); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); }
+function personas(L, pz, res){ for (const P of GENTE) if (P.pieza === pz && (ORIGINAL_ON || (P.carro == null && VACA.con !== P))) L.push({ y: P.carro != null ? asiento(P.carro)[1] + 2 : P.y + (P.post === 'sentada' ? 6 : 0), d: () => dibujarPersona(g, P, res) }); }
 const CW_ = () => innerWidth, ARRIBA = 66, ABAJO = 92;
 function cuadroAfuera(dpr, CW, CH){
   O.otroCuadro(); O.estacion(ESTACION); O.afuera(true);
@@ -331,19 +442,20 @@ function cuadroAfuera(dpr, CW, CH){
   O.sueloPintar(g, ox, oy, vw, vh, reloj, { baldosas: true, fijo: true, vivo: true });
   const enVista = (x, y, m = 80) => x > ox - m && x < ox + vw + m && y > oy - m && y < oy + vh + m * 2, L = [];
   for (const o of [...O.props, ...O.trees, ...O.bushes]) if (enVista(o.x, o.y, 170)) L.push({ y: o.y, d: () => O.drawProp(g, o, reloj, 0) });
-  if (enVista(VACA.x, VACA.y)) L.push({ y: VACA.y, d: () => O.drawCow(g, VACA, reloj) });
+  const res = Math.max(1, Math.round(Z * dpr * NIT * 2) / 2);
+  if (enVista(VACA.x, VACA.y, 90)) L.push({ y: VACA.y, d: () => ORIGINAL_ON ? O.drawCow(g, VACA, reloj) : dibujarVaca(g, res) });
   for (const h of GALLINAS) if (enVista(h.x, h.y)) L.push({ y: h.y, d: () => O.drawHen(g, h, reloj) });
   if (enVista(GATA.x, GATA.y)) L.push({ y: GATA.y, d: () => { g.save(); g.translate(GATA.x, GATA.y); g.scale(1.6, 1.6); O.drawCat(g, { ...GATA, x: 0, y: 0 }, reloj); g.restore(); } });
-  if (!CARRO.enganchado && enVista(CABALLO.x, CABALLO.y)) L.push({ y: CABALLO.y, d: () => O.drawHorse(g, CABALLO, reloj) });
-  if (enVista(CARRO.x, CARRO.y, 140)) { const p = { x: CARRO.x, y: CARRO.y, c8: CARRO.c8, walk: CARRO.walk, moving: CARRO.moving }, { A: Ax } = O.cartAxes(CARRO.c8);
+  if (!CARRO.enganchado && enVista(CABALLO.x, CABALLO.y)) L.push({ y: CABALLO.y, d: () => ORIGINAL_ON ? O.drawHorse(g, CABALLO, reloj) : dibujarCaballo(g, res) });
+  if (!ORIGINAL_ON && enVista(CARRO.x, CARRO.y, 140)) L.push({ y: CARRO.y, d: () => dibujarCarro(g, res) });
+  if (ORIGINAL_ON && enVista(CARRO.x, CARRO.y, 140)) { const p = { x: CARRO.x, y: CARRO.y, c8: CARRO.c8, walk: CARRO.walk, moving: CARRO.moving }, { A: Ax } = O.cartAxes(CARRO.c8);
     L.push({ y: CARRO.y - 40, d: () => O.drawCartBody(g, p, reloj, 'fondo') }, { y: CARRO.y + 1, d: () => O.drawCartBody(g, p, reloj, 'frente') });
     if (CARRO.enganchado) L.push({ y: CARRO.y + Ax[1] * 46 * 1.8 + 1, d: () => O.drawCartHorse(g, p, reloj) }); }
   for (const s of SUELO) if (s.pieza === 'afuera' && enVista(s.x, s.y)) L.push({ y: s.y - 1, d: () => cosaSuelo(g, s.k, s.x, s.y) });
-  const res = Math.max(1, Math.round(Z * dpr * NIT * 2) / 2);
   personas(L, 'afuera', res);
   L.sort((a, b) => a.y - b.y).forEach(o => o.d());
   // (un árbol delante deja verla un poco)
-  for (const P of GENTE) if (P.pieza === 'afuera' && O.treesNear(P.x, P.y + 60).some(tr => tr.y > P.y + 4 && Math.abs(tr.x - P.x) < 34 * tr.s && tr.y - P.y < 90 * tr.s)) { g.save(); g.globalAlpha = .5; dibujarPersona(g, P, res); g.restore(); }
+  for (const P of GENTE) if (P.pieza === 'afuera' && O.treesNear(P.x, P.y + 60).some(tr => tr.y > P.y + 4 && Math.abs(tr.x - P.x) < 34 * tr.s && tr.y - P.y < 90 * tr.s)) { g.save(); g.globalAlpha = .5; if (P.carro != null && !ORIGINAL_ON) { if (P.carro === 0) dibujarCarro(g, res); } else if (VACA.con === P && !ORIGINAL_ON) dibujarVaca(g, res); else dibujarPersona(g, P, res); g.restore(); }
   marca(); flechita(g, YO);
   g.globalAlpha = .55; g.fillStyle = g.createPattern(O.paper, 'repeat'); g.fillRect(ox, oy, vw, vh); g.globalAlpha = 1;
   return 'Avonlea · ' + (Math.hypot(YO.x - GG.x, YO.y - GG.y) < 600 ? 'Tejas Verdes' : 'el campo'); }
@@ -366,8 +478,8 @@ function cuadroPieza(dpr, CW, CH, pz){
 function cuadro(ahora){
   const dt = Math.max(0, Math.min(.1, (ahora - ultimo) / 1000)); ultimo = ahora; reloj += dt;
   if (!flechas(dt)) paso(YO, dt);
-  for (const P of GENTE) { if (P !== YO) paso(P, dt); transAvanza(P, dt); avanzaHacer(P, dt); }
-  vagar(VACA, dt, 7); GALLINAS.forEach(h => vagar(h, dt, 14)); vagar(GATA, dt, 16); if (!CARRO.enganchado) vagar(CABALLO, dt, 9);
+  for (const P of GENTE) { if (P !== YO) paso(P, dt); transAvanza(P, dt); if (P.carro != null) enCarro(P, dt); avanzaHacer(P, dt); }
+  andaBicho(VACA, HUELLA.vaca, dt, 9); GALLINAS.forEach(h => vagar(h, dt, 14)); vagar(GATA, dt, 16); if (!CARRO.enganchado) andaBicho(CABALLO, HUELLA.caballo, dt, 12);
   manejar(dt); for (const P of GENTE) if (P.carro != null) { P.x = CARRO.x; P.y = CARRO.y + 2; }   // (en el carrito, va donde va el carrito)
   if (YO.pieza !== VISTA_PZ) { VISTA_PZ = YO.pieza; CAMBIO = ahora; opciones(); }
   const dpr = window.devicePixelRatio || 1, CW = innerWidth, CH = innerHeight;
@@ -411,12 +523,12 @@ function opsAfuera(P){
     if (P.carro === 0) ops.push(['🏠 a la puerta de Tejas Verdes', () => llevarCarro(GG.x - 30, GG.y + 70)], ['🌾 al granero', () => llevarCarro(BARN.x + 96, BARN.y + 128)], ['🍎 a La Cuesta del Huerto (los Barry)', () => llevarCarro(O.OS.x - 40, O.OS.y + 80)]);
     return ops; }
   if (Math.hypot(P.x - PUERTA_GG[0], P.y - PUERTA_GG[1]) < 170) ops.push(['🏠 entrar a la cocina', () => irPuerta(P, 'cocina')]);
-  if (cerca(VACA, 130)) { const d = VACA.dir === 3 ? -1 : 1; ops.push(['🐄 ordeñar', () => ordeñar(P)], ['✋ acariciar a la vaca', () => acariciar(P, VACA, 26 * d)], ['🌾 darle heno a la vaca', () => darHeno(P, VACA, 30 * d)]); }
-  if (!CARRO.enganchado && cerca(CABALLO, 120)) { const d = CABALLO.dir === 3 ? -1 : 1; ops.push(['🐴 enganchar el caballo al carrito', () => engancharCaballo(P)], ['✋ acariciar al caballo', () => acariciar(P, CABALLO, 26 * d)], ['🌾 darle heno al caballo', () => darHeno(P, CABALLO, 30 * d)]); }
+  if (cerca(VACA, 130)) { ops.push(['🐄 ordeñar', () => ordeñar(P)], ['✋ acariciar a la vaca', () => acariciar(P, VACA)], ['🌾 darle heno a la vaca', () => darHeno(P, VACA)]); }
+  if (!CARRO.enganchado && !CABALLO.plan.length && cerca(CABALLO, 120)) { ops.push(['🐴 enganchar el caballo al carrito', () => engancharCaballo(P)], ['✋ acariciar al caballo', () => acariciar(P, CABALLO)], ['🌾 darle heno al caballo', () => darHeno(P, CABALLO)]); }
   if (cerca(CARRO, CARRO.enganchado ? 220 : 120)) {
     if (CARRO.enganchado) { if (!quienVaEn(0)) ops.push(['🪜 subirse a manejar', () => subirse(P, 0)]); else if (!quienVaEn(1)) ops.push(['🪜 subirse al lado', () => subirse(P, 1)]);
       if (!quienVaEn(0) && !quienVaEn(1)) ops.push(['🔓 desenganchar el caballo', () => desengancharCaballo(P)]); }
-    else if (!cerca(CABALLO, 120)) ops.push(['🐴 traer el caballo', () => engancharCaballo(P)]); }
+    else if (!CABALLO.plan.length && !cerca(CABALLO, 120)) ops.push(['🐴 traer el caballo', () => engancharCaballo(P)]); }
   if (GALLINAS.some(h => cerca(h, 110))) ops.push(['🌾 echarles maíz a las gallinas', () => { const h = GALLINAS.reduce((a, b) => Math.hypot(a.x - P.x, a.y - P.y) < Math.hypot(b.x - P.x, b.y - P.y) ? a : b); ir(P, h.x, h.y - 26 > P.y ? h.y - 26 : h.y + 26, () => { P.ang = angA(P, h); accion(P, 'lanzar'); }); }]);
   if (cerca(GATA, 90)) ops.push(['🐈 acariciar a Pelusa', () => junto(P, GATA, 16, 6, null, () => ponerPostura(P, 'agachada', () => accion(P, 'tocar algo')))]);
   const cantero = O.BEDS.find(b => Math.hypot(b.x - P.x, b.y - P.y) < 70);
@@ -456,7 +568,7 @@ function barraArriba(){
   sel.onchange = () => { const q = sel.value, P = GENTE.find(P => P.q === q); if (P) YO = P; else { const N = nueva(q, YO.pieza, YO.x + 24, YO.y); if (!libre(N.pieza, N.x, N.y)) N.x -= 48; GENTE.push(N); YO = N; } VISTA_PZ = null; opciones(); barraArriba(); };
   arriba.appendChild(sel);
   const otra = GENTE[(GENTE.indexOf(YO) + 1) % GENTE.length]; if (otra !== YO) boton(arriba, `🔁 ahora ${A[otra.q].nombre}`, () => { YO = otra; VISTA_PZ = null; barraArriba(); });
-  const bO = boton(arriba, '🎨 dibujo del juego', () => { ORIGINAL_ON = !ORIGINAL_ON; bO.classList.toggle('si', ORIGINAL_ON); }); bO.classList.toggle('si', ORIGINAL_ON); bO.title = 'las personas con el dibujo del juego original en vez de las fotos del 3D (para comparar)';
+  const bO = boton(arriba, '🎨 dibujo del juego', () => { ORIGINAL_ON = !ORIGINAL_ON; bO.classList.toggle('si', ORIGINAL_ON); }); bO.classList.toggle('si', ORIGINAL_ON); bO.title = 'las personas, la vaca, el caballo y el carrito con el dibujo del juego original en vez del 3D (para comparar)';
   boton(arriba, '⚙', () => $('ajustes').classList.toggle('abierto')); }
 $('alto').oninput = () => { ALTO = +$('alto').value; $('vAlto').textContent = ALTO; FOTOS = new Map(); ESCALA = null; };
 $('nit').oninput = () => { NIT = +$('nit').value; $('vNit').textContent = NIT; };
@@ -465,7 +577,7 @@ $('estacion').onchange = () => { ESTACION = +$('estacion').value; };
 $('vAlto').textContent = ALTO; $('vNit').textContent = NIT; $('vAcercar').textContent = ACERCAR;
 barraArriba(); opciones();
 // (lo que se puede hacer cambia con dónde está, lo que tiene en la mano, lo que hay cerca: se revisa a cada rato)
-setInterval(() => { const P = YO, k = [P.q, P.pieza, P.mano, P.post, P.carro, CARRO.enganchado, Math.round(P.x / 30), Math.round(P.y / 30), JSON.stringify(ESTADO_PIEZAS.mesa[P.pieza] || []), SUELO.length, GENTE.map(o => o.pieza + Math.round(o.x / 40) + Math.round(o.y / 40) + o.mano).join()].join('|'); if (k !== opciones.k) { opciones.k = k; opciones(); } }, 300);
+setInterval(() => { const P = YO, k = [P.q, P.pieza, P.mano, P.post, P.carro, CARRO.enganchado, CABALLO.plan.length > 0, Math.round(P.x / 30), Math.round(P.y / 30), JSON.stringify(ESTADO_PIEZAS.mesa[P.pieza] || []), SUELO.length, GENTE.map(o => o.pieza + Math.round(o.x / 40) + Math.round(o.y / 40) + o.mano).join()].join('|'); if (k !== opciones.k) { opciones.k = k; opciones(); } }, 300);
 window.JUGAR = { GENTE, yo: () => YO, ponerYo: q => { YO = GENTE.find(P => P.q === q) || YO; barraArriba(); opciones(); }, hacer: (g, j) => hacer(YO, g, j), ir: (x, y) => ir(YO, x, y), irPuerta: a => irPuerta(YO, a), fotos: () => FOTOS.size,
   ops: () => [...barraCerca.querySelectorAll('button')].map(b => b.textContent), tocar: txt => [...document.querySelectorAll('button')].find(b => b.textContent.startsWith(txt))?.click(),
   VACA, CABALLO, CARRO, SUELO, GG, BARN, accion: n => accion(YO, n), postura: p => ponerPostura(YO, p) };

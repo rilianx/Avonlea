@@ -905,7 +905,11 @@ function vaca(c, L0, P, s, t, V, ob = {}){
   const Hd = (a, b, z) => { let x = a - N[0], y = b, w = z - N[2]; [x, w] = [x * cp - w * sp, x * sp + w * cp]; [x, y] = [x * cy - y * sy, x * sy + y * cy]; return L(N[0] + x, y, N[2] + w + cuelloZ); };
   // --- las patas: [a, b, delantera]
   const patas = [[17, 6, 1], [17, -6, 1], [-18, 6, 0], [-18, -6, 0]];
-  const pata = (q, k) => () => { const [a, b, del] = q, up = k === cual ? alza : 0, fw = up * 2.5;
+  // (si camina —ob.anda, ob.paso, como el caballo—: las cuatro, en el orden del paso)
+  const an = Math.max(0, Math.min(1, ob.anda || 0));
+  const pata = (q, k) => () => { const [a, b, del] = q; let up = k === cual ? alza : 0, fw = up * 2.5;
+    if (an > .02) { const ph = (((ob.paso || 0) + [.25, .75, 0, .5][k]) % 1 + 1) % 1, A = 5 * an, vuela = ph < .35, u = vuela ? ph / .35 : (ph - .35) / .65;
+      up = up * (1 - an) + (vuela ? Math.sin(u * Math.PI) * .9 * an : 0); fw = fw * (1 - an) + (vuela ? -A + 2 * A * (u * u * (3 - 2 * u)) : A - 2 * A * u); }
     const pts = del ? [L(a, b, 31), L(a - 1.2, b, 21), L(a + .6 + fw * .6, b, 11 + up * 3), L(a + fw, b, 2.2 + up * 4)]
                     : [L(a, b, 33), L(a + 2.2, b, 22), L(a - 2.6 + fw * .5, b, 12.5 + up * 3.5), L(a - 1 + fw, b, 2.2 + up * 4)];
     blob(c, tubo(pts.map(P), del ? [3.6 * s, 2.4 * s, 1.9 * s, 1.7 * s] : [4.6 * s, 2.8 * s, 1.9 * s, 1.7 * s]), blanco);

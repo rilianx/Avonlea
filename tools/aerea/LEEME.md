@@ -63,11 +63,16 @@ con la cámara del juego y guardadas: cada pose, dirección y cuadro, una vez).
   - con la otra, si está cerca: hablarle (ella escucha), darle o pedirle lo que tiene, pedirle perdón, perdonarla;
   - adentro, lo de cada pieza: sentarse a la mesa o en el sofá, tomar té o cordial, servir, avivar la estufa, buscar la
     botella en el armario, esperar junto a la ventana…
+- **La vaca, el caballo y el carrito** son los del 3D (`tools/cuerpo/dibujo.js`) con la misma cámara, pintados de nuevo
+  unas 15 veces por segundo mientras se ven: la vaca camina, pasta, mira a quien la acaricia y se deja ordeñar (se pone
+  de costado); el caballo va delante del carrito, se da vuelta y retrocede entre las varas, que suben. El carrito, el
+  caballo enganchado y quienes van arriba se dibujan juntos, pieza por pieza, así que se tapan como corresponde en
+  cualquier dirección; subirse y bajarse es con el pie al piso y sentándose en el banco, y quien maneja lleva las riendas.
 - Abajo, siempre: las posturas (sentarse en el suelo, agacharse, acostarse, con sus transiciones), saltar, las acciones
   del 3D (`movimientos.js`: saludar, sí, no, tocar, arreglar, empujar, conversar, bailar, caerse, lanzar; 🎞 las de
   Bandai Namco: reverencia, adiós, llamar, ¡hurra!…), los gestos del motor y qué tiene en la mano.
-- Arriba: quién juega (Ana, Diana, Marilla…; las que entran se quedan), 🔁 cambiar a la otra, 🎨 el dibujo del juego
-  en vez de las fotos (para comparar), ⚙ la altura de la cámara, la nitidez de las fotos, el acercamiento y la estación.
+- Arriba: quién juega (Ana, Diana, Marilla…, y «Prueba (jeans)»; las que entran se quedan), 🔁 cambiar a la otra, 🎨 el dibujo del juego
+  en vez del 3D (para comparar), ⚙ la altura de la cámara, la nitidez de las fotos, el acercamiento y la estación.
 
 Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el camino) están en `piezas.js`, compartidas con
 `aerea.html`.
