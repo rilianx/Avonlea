@@ -39,3 +39,20 @@ en ocho direcciones, sin dibujar cada gesto a mano.
   altura de la cámara, el tamaño de la foto (×1 a ×4 de los px del juego), cuántos cuadros por pose, 8 o 4
   direcciones, la sombra, y si van los muebles del gesto (la mesa y la silla del 3D; por omisión no: la pieza ya
   tiene los suyos).
+
+## Probar en la vista del juego (`jugar.html`)
+
+Como `tools/cuerpo/jugar.html`, pero en las piezas de Tejas Verdes como en el juego, con las personas hechas de fotos
+del 3D (sacadas al momento con la cámara del juego y guardadas: cada pose, dirección y cuadro, una vez).
+
+- Caminar: tocar el suelo (va rodeando los muebles) o las flechas / WASD. Por las puertas se pasa a la pieza de al
+  lado; la escalera de la cocina baja al vestíbulo.
+- Encima de la barra de abajo, lo que se puede hacer en la pieza: sentarse a la mesa o en el sofá, tomar té o cordial,
+  servir, avivar la estufa, lavar la loza, buscar la botella en el armario (queda en la mano; se deja en la mesa y se
+  vuelve a tomar), esperar junto a la ventana o en la puerta…: va hasta el mueble y hace el gesto del motor.
+- Abajo, gestos de siempre (hablar, sí, no, marearse, preocupada) y qué tiene en la mano.
+- Arriba: quién juega (Ana, Diana, Marilla…; las que ya entraron se quedan en la casa), 🔁 cambiar a la otra,
+  🎨 el dibujo del juego en vez de las fotos (para comparar), ⚙ la altura de la cámara y la nitidez de las fotos.
+
+Las piezas (dibujo, puertas, sitios, por dónde no se camina, el camino) están ahora en `piezas.js`, compartidas con
+`aerea.html`.
