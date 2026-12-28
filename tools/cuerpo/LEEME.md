@@ -526,3 +526,11 @@ la mano llega a lo que toma), y los gestos de cada verbo.
 dobladas) y el «no» más marcado; `lanzar` tiene impulso, paso y tiro (era solo un brazo estirado); `echar` es nuevo (un
 puñado, de abajo: el maíz de las gallinas); y quien se cae se levanta en vez de aparecer de pie. Recoger y dejar en el
 suelo se hacen doblándose por la cintura, con las rodillas derechas.
+
+## Lo que sigue hasta hacer otra cosa
+
+Bailar, conversar, empujar y arreglar no tienen final (`Gestos.seguir`): son una lista de pedazos elegidos al azar —nunca
+el mismo dos veces seguidas— que se funden uno en otro. Los pasos de baile están en `Gestos.PASOS` (mecerse, palmas,
+giro, patadas, brazos arriba, saltitos, twist) y se suma el baile grabado; para agregar uno basta otra función de `u` (de
+0 a 1: cuatro tiempos, dos segundos). Al acostarse en el suelo, el sombrero queda al lado de la cabeza; la almohada es
+solo de la cama.

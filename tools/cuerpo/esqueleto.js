@@ -16,6 +16,7 @@
      alto         la cadera a esa altura (si no, el cuerpo baja hasta apoyarse en lo más bajo: pies, rodillas, trasero…)
      ancla        'pies' (el punto entre los pies queda donde está la persona) o 'cadera'
      asiento      'silla': se sienta en un taburete (se dibuja)
+     vuelta       el cuerpo entero girado, además de su rumbo (un giro al bailar)
      almohada     acostada en la cama: la cabeza se hunde en la almohada
      mano         [izq, der]: lo que lleva en cada mano ('cesta', 'taza', 'libro', 'balde')
    Los movimientos (caminar, correr) y las transiciones (sentarse, levantarse…) producen poses; revisar.js comprueba
@@ -84,7 +85,7 @@ const POSTURAS = {
   sentada:       { inclinar: 4,   cabeza: [0, 2],   brazos: [[22, 12, 62], [22, 12, 62]], piernas: [[90, 6, 90, null], [90, 6, 90, null]], asiento: 'silla' },
   sentada_suelo: { inclinar: 2,   cabeza: [0, 6],   brazos: [[34, 14, 40], [34, 14, 40]], piernas: [[86, 8, 6, 0], [86, 8, 6, 0]] },
   agachada:      { inclinar: 38,  cabeza: [0, -28], brazos: [[48, 12, 34], [48, 12, 34]], piernas: [[112, 16, 140, null], [112, 16, 140, null]] },
-  acostada:      { inclinar: -90, cabeza: [0, -6],  brazos: [[0, 12, 8], [0, 12, 8]],     piernas: [[90, 4, 4, 0], [90, 4, 4, 0]], almohada: true, ancla: 'cadera' },
+  acostada:      { inclinar: -82, cabeza: [0, -4],  brazos: [[0, 12, 8], [0, 12, 8]],     piernas: [[90, 4, 4, 0], [90, 4, 4, 0]], ancla: 'cadera' },
   sosteniendo:   { inclinar: 0,   cabeza: [0, 8],   brazos: [[2, 8, 10], [16, 6, 78]],    piernas: [[0, 3, 0, null], [0, 3, 0, null]], mano: [null, 'cesta'] },
 };
 // los rangos de cada articulación (los revisa revisar.js)
@@ -105,6 +106,7 @@ function mezclar(a, b, t){
   const n = x => x ?? 0, r = copiar(t < .5 ? a : b);
   r.inclinar = mezcla(n(a.inclinar), n(b.inclinar), t); r.girar = mezcla(n(a.girar), n(b.girar), t);
   r.cabeza = [0, 1].map(i => mezcla(n(a.cabeza?.[i]), n(b.cabeza?.[i]), t)); if (a.cabeza?.[2] || b.cabeza?.[2]) r.cabeza[2] = mezcla(n(a.cabeza?.[2]), n(b.cabeza?.[2]), t);
+  if (a.vuelta || b.vuelta) r.vuelta = n(a.vuelta) + (((n(b.vuelta) - n(a.vuelta) + 540) % 360 + 360) % 360 - 180) * t; else delete r.vuelta;   // (por el lado más corto)
   if (a.ladear || b.ladear) r.ladear = mezcla(n(a.ladear), n(b.ladear), t); else delete r.ladear;
   r.brazos = [0, 1].map(l => [0, 1, 2].map(i => mezcla(a.brazos[l][i], b.brazos[l][i], t)));
   r.piernas = [0, 1].map(l => [0, 1, 2, 3].map(i => i === 3 && (a.piernas[l][3] == null || b.piernas[l][3] == null)
@@ -119,7 +121,7 @@ function mezclar(a, b, t){
 // ---- cinemática: de los ángulos a los puntos del cuerpo (en el mundo)
 // dir: 0..7 (o un ángulo en grados con {rumbo}); x, y: dónde está la persona (su ancla)
 function armar(av, pose, { dir = 4, rumbo, x = 0, y = 0 } = {}){
-  const m = medidas(av), g = rumbo ?? dir * 45;
+  const m = medidas(av), g = (rumbo ?? dir * 45) + (pose.vuelta || 0);   // (vuelta: girada entera, en grados —bailando—)
   const R0 = Rz(-g);   // (el cuerpo mira al rumbo: 0 norte, 90 este)
   // (ladear: el tronco hacia un lado —+ a su derecha—, como quien se tambalea; la cabeza, con su tercer número, igual)
   const Rs = mul(mul(mul(R0, Ry(pose.ladear || 0)), Rx(-(pose.inclinar || 0))), Rz(-(pose.girar || 0)));

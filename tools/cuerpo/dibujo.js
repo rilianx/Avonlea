@@ -100,6 +100,7 @@ function tubo(Q, R){
   const ini = Array.from({ length: 7 }, (_, k) => { const g = th0 - Math.PI / 2 - k / 6 * Math.PI; return [Q[0][0] + Math.cos(g) * R[0], Q[0][1] + Math.sin(g) * R[0]]; });
   return [...izq, ...fin, ...der.reverse(), ...ini];
 }
+const suaveK = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 const anillo = (centro, R, rx, ry, n = 14) => Array.from({ length: n }, (_, k) => sum(centro, ap(R, [Math.cos(k / n * TAU) * rx, Math.sin(k / n * TAU) * ry, 0])));
 const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = a => por(a, 1 / (largo(a) || 1));
@@ -370,12 +371,16 @@ function dibujar(c, av, pose, o = {}){
   if (L.estilo === 'rizos') for (const az of [-150, -125, -100, 100, 125, 150]) for (const el of [-20, -45]) { const b = esf(az, el, 1.02); meter(H(b) - .01, () => { const q = P(b); ell(c, q[0], q[1], rad * .26 * s, rad * .24 * s, L.hair, true); }); }
   if (L.bow) { const b = esf(-40, 58, 1.04); meter(H(hc) + .4, () => { if (ve(-40, 58) < -.3) return; const q = P(b); ell(c, q[0] - 1.6 * K, q[1], 2.4 * K, 1.7 * K, L.bow, true); ell(c, q[0] + 1.6 * K, q[1], 2.4 * K, 1.7 * K, L.bow, true); }); }
   // ---- el sombrero
-  if (L.hat && !pose.almohada && !pose.sinSombrero) meter(H(hc) + rad, () => {   // (adentro de una casa, sin sombrero: pose.sinSombrero)
+  const hc0 = hc, saca = suaveK(((-(pose.inclinar || 0)) - 38) / 36), junto = sum(hc0, por(ap(r.R0, [1, 0, 0]), rad * 2.35));
+  if (L.hat && !pose.almohada && !pose.sinSombrero) meter(saca > .5 ? H([junto[0], junto[1], 1]) : H(hc) + rad, () => {   // (adentro de una casa, sin sombrero: pose.sinSombrero)
     // (pose.sombrero { eje, ang }: si choca con algo, se ladea —gira sobre la cabeza—; ver Colisiones.sombrero)
     let Hu = ap(r.Rh, [0, 0, 1]), Rh = r.Rh;
     if (pose.sombrero?.ang > .5) { const [x, y, z] = pose.sombrero.eje, a = pose.sombrero.ang * RAD, cs = Math.cos(a), sn = Math.sin(a), t1 = 1 - cs;
       const M = [t1 * x * x + cs, t1 * x * y - sn * z, t1 * x * z + sn * y, t1 * x * y + sn * z, t1 * y * y + cs, t1 * y * z - sn * x, t1 * x * z - sn * y, t1 * y * z + sn * x, t1 * z * z + cs];
       Rh = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => M[i * 3] * r.Rh[j] + M[i * 3 + 1] * r.Rh[3 + j] + M[i * 3 + 2] * r.Rh[6 + j])); Hu = ap(Rh, [0, 0, 1]); }
+    // (acostada de espaldas en el suelo: se lo saca y lo deja al lado de la cabeza; de a poco, según cuánto se recuesta)
+    let hc = hc0; if (saca > 0) { const [zx, zy] = [ap(r.R0, [1, 0, 0]), [0, 0, 1]], Hz = unit(sum(por(Hu, 1 - saca), por(zy, saca))), x0 = sum(por([Rh[0], Rh[3], Rh[6]], 1 - saca), por(zx, saca)), Hx = unit(sum(x0, por(Hz, -punto(x0, Hz)))), Hy = cruz(Hz, Hx);
+      Rh = [0, 1, 2].flatMap(i => [Hx[i], Hy[i], Hz[i]]); Hu = Hz; const al = sum(hc0, por(zx, rad * 2.35)); hc = sum(por(hc0, 1 - saca), por([al[0], al[1], .5 - rad * .9], saca)); hc = sum(hc, [0, 0, Math.sin(saca * Math.PI) * rad * .5]); }
     if (L.hat === 'oscuro') {
       blob(c, anillo(sum(hc, por(Hu, rad * .92)), Rh, rad * 1.08, rad * 1.08, 18).map(P), '#2f2b30');
       blob(c, envoltura([...anillo(sum(hc, por(Hu, rad * .94)), Rh, rad * .68, rad * .68), ...anillo(sum(hc, por(Hu, rad * 1.5)), Rh, rad * .6, rad * .6)].map(P)), '#3a353c');

@@ -231,7 +231,7 @@ function hacer(P, nombre, junto, op = {}){
 function accion(P, nombre, op = {}){   // (una acción del 3D —movimientos.js—: de pie)
   if (P.carro != null) return bajarse(P, () => accion(P, nombre, op));
   if (P.post || P.trans) return ponerPostura(P, null, () => accion(P, nombre, op));
-  const M = MOV[nombre]; if (!M) return; cortar(P); P.cola = []; P.clip = { M, t: 0, nombre, fin: op.fin }; }
+  const M = MOV[nombre]; if (!M) return; cortar(P); P.cola = []; P.clip = { M, t: 0, nombre, fin: op.fin, S: op.fin ? null : GE.seguir(nombre, P.av, MOV) }; }   // (S: bailar, conversar… siguen hasta que haga otra cosa)
 const BN_PARECIDO = { happy: 'childish', 'not-confident': 'old', proud: 'normal', tired: 'old' };
 function accionBN(P, nombre){   // (las de Bandai Namco, en el estilo de quien las hace —o el más parecido, o el normal—)
   const AB = window.AccionesBN; if (!AB) return;
@@ -239,9 +239,10 @@ function accionBN(P, nombre){   // (las de Bandai Namco, en el estilo de quien l
   const clave = nombre + ' 🎞 ' + e; MOV[clave] ||= { ...AB[nombre + '|' + e] }; accion(P, clave); }
 function saltar(P){ if (!P.post && !P.trans && P.carro == null && MOV.saltar) { cortar(P); P.clip = { M: MOV.saltar, t: 0, nombre: 'saltar' }; } }
 function avanzaHacer(P, dt){
+  if (P.g?.par && P.g.par.g?.nombre !== PAR[P.g.nombre] && P.g.C.repite) P.g = null;   // (la otra se puso a hacer otra cosa: no sigue hablando sola)
   if (P.g) { P.g.t += dt; const C = P.g.C; if (P.g.medio && P.g.t >= P.g.medio[0] * C.cuadros.length / C.fps) { const f = P.g.medio[1]; P.g.medio = null; f(); }   // (a mitad del gesto: la cosa pasa de un lado al otro)
     if ((!C.repite && P.g.t >= C.cuadros.length / C.fps) || (P.g.dur && P.g.t >= P.g.dur)) { const f = P.g.fin; P.g = null; if (f) f(); } }
-  if (P.clip) { P.clip.t += dt; const M = P.clip.M; if (P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }
+  if (P.clip) { P.clip.t += dt; const M = P.clip.M; if (!P.clip.S && P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }
 // (con la otra: ir a su lado, mirarse, y cada una su parte —hablar / escuchar, entregar / recibir, pedir perdón / perdonar—)
 function conQuien(av, av2){ const a = E.armar(av, E.POSTURAS.de_pie), b = E.armar(av2, E.POSTURAS.de_pie); return { lejos: 25, dz: b.pecho[2] - a.pecho[2], mira: Math.atan2(a.cabeza[2] - b.cabeza[2], 25) * 180 / Math.PI }; }
 function conOtra(P, nombre, fin){
@@ -249,7 +250,7 @@ function conOtra(P, nombre, fin){
   const lado = P.x < Q.x ? -1 : 1, cand = [[Q.x + lado * 24, Q.y], [Q.x - lado * 24, Q.y], [Q.x, Q.y + 18]].find(([x, y]) => libre(P.pieza, x, y)) || [P.x, P.y];
   const empezar = () => { if (Q.post || Q.trans) return ponerPostura(Q, null, empezar); cortar(Q); Q.cola = [];
     P.ang = angA(P, Q); Q.ang = angA(Q, P);
-    gesto(P, nombre, { con: conQuien(P.av, Q.av), dur: 5, par: Q, medio: fin && [.55, () => fin(Q)], fin: () => { if (Q.g?.nombre === PAR[nombre]) Q.g = null; } }); if (PAR[nombre]) gesto(Q, PAR[nombre], { con: conQuien(Q.av, P.av) }); };
+    gesto(P, nombre, { con: conQuien(P.av, Q.av), dur: nombre === 'hablar' ? 0 : 5, par: Q, medio: fin && [.55, () => fin(Q)], fin: () => { if (Q.g?.nombre === PAR[nombre]) Q.g = null; } }); if (PAR[nombre]) gesto(Q, PAR[nombre], { con: conQuien(Q.av, P.av) }); };
   ir(P, cand[0], cand[1], empezar); }
 // (dejar en el suelo lo que tiene en la mano, recoger algo del suelo)
 function dejar(P){ const k = P.mano; if (!k) return; hacer(P, 'dejar', null, { medio: [.5, () => { if (P.mano === k) { const a = P.ang * Math.PI / 180; SUELO.push({ k, pieza: P.pieza, x: P.x + Math.sin(a) * 11, y: P.y - Math.cos(a) * 6 + 1 }); P.mano = null; } }] }); }
@@ -352,6 +353,7 @@ function poseDe(P){
   if (P.trans) { const T = P.trans, dur = E.TRANSICIONES[T.n].dur, q = Math.min(10, Math.floor(T.t / dur * 10)); p = copia(E.transicion(P.av, T.n, q / 10 * dur, { dir: 4 }).pose); k = T.n + q; }
   else if (P.carro != null) { p = copia(E.POSTURAS.sentada); p.ancla = 'cadera'; k = 'carro';
     if (P.carro === 0 && MOV['llevar las riendas']) { const M = MOV['llevar las riendas'], q = Math.floor(reloj * 5) % 4, f = E.cuadroEn(M, q / 5, true); p.brazos = copia(f.brazos); if (f.cabeza) p.cabeza = copia(f.cabeza); k = 'riendas' + q; } }
+  else if (P.clip?.S) { const c = P.clip.S.cuadro(Math.floor(P.clip.t * 12) / 12); p = copia(c.pose); k = P.clip.nombre + c.clave; }
   else if (P.clip) { const M = P.clip.M, q = Math.floor(P.clip.t * 10); p = copia(E.cuadroEn(M, q / 10, false)); k = P.clip.nombre + q; }
   else if (P.g) { const C = P.g.C, n = C.cuadros.length, j = C.repite ? Math.floor(P.g.t * C.fps) % n : Math.min(n - 1, Math.floor(P.g.t * C.fps)), q = j - j % 2; p = copia(C.cuadros[q]); k = P.g.nombre + q; }
   else if (P.mov) { const i = Math.floor(P.fase * 8) % 8, m = P.corre ? 'correr' : 'caminar'; p = E.andar(P.av, i / 8, m); k = m + i; }
@@ -371,7 +373,7 @@ function foto(P, res){
   let f = FOTOS.get(clave); if (f) return f;
   if (FOTOS.size > 3000) FOTOS = new Map();
   E.ponerCamara(ALTO, 0);
-  f = document.createElement('canvas'); f.ancho = /caerse|acost|incorpor|rodar|🎞/.test(k) ? 150 : FW; f.width = Math.ceil(f.ancho * res); f.height = Math.ceil(FH * res);
+  f = document.createElement('canvas'); f.ancho = /caerse|acost|incorpor|rodar|🎞/.test(k) ? 150 : FW; f.width = Math.ceil(f.ancho * res); f.alto = f.ancho > FW ? FH + 34 : FH; f.height = Math.ceil(f.alto * res);
   try { D.dibujar(f.getContext('2d'), P.av, pose, { x: f.width / 2, y: PIE * res, s: escalaBase() * res, dir: d, t: 0, sombras: false, sombra: P.carro == null }); } catch (e) { console.warn(e); }
   FOTOS.set(clave, f); return f; }
 
@@ -433,7 +435,7 @@ function dibujarPersona(c, P, res){
   const x = P.carro != null ? asiento(P.carro)[0] : P.x, y = P.carro != null ? asiento(P.carro)[1] : P.y;
   if (ORIGINAL_ON && O.LOOKS[P.q]) { Object.assign(P.p, { x, y, dir: P.carro != null ? O.c8Dir(CARRO.c8) : dirJuego(P.ang), moving: P.mov, sit: P.post === 'sentada' || P.carro != null || (P.g && GE.GESTOS[P.g.nombre]?.postura === 'sentada'), walk: P.fase * 2 });
     O.drawPerson(c, P.p, reloj); if (P.mano) { const l = P.p.dir === 3 ? -1 : 1; cosaSuelo(c, P.mano, x + l * 8, y - 10 + (P.p.sit ? 9 : 0)); } return; }
-  const f = foto(P, res); c.drawImage(f, x - f.ancho / 2, y - PIE + bajaDe(P), f.ancho, FH); }   // (tendida en el suelo: la foto es más ancha)
+  const f = foto(P, res); c.drawImage(f, x - f.ancho / 2, y - PIE + bajaDe(P), f.ancho, f.alto); }   // (tendida en el suelo: la foto es más ancha)
 function flechita(c, P){ if (P.carro != null && !ORIGINAL_ON) { const p = poseCarro(P), [x, y] = puntoDe(CARRO, ...p.en, p.lift + 64); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); return; } const x = P.carro != null ? asiento(P.carro)[0] : P.x, y = (P.carro != null ? asiento(P.carro)[1] : P.y) - 66 + bajaDe(P) + (P.post === 'acostada' ? 44 : P.post ? 20 : 0); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); }
 function personas(L, pz, res){ for (const P of GENTE) if (P.pieza === pz && (ORIGINAL_ON || (P.carro == null && VACA.con !== P))) L.push({ y: P.carro != null ? asiento(P.carro)[1] + 2 : P.y + (P.post === 'sentada' ? 6 : 0), d: () => dibujarPersona(g, P, res) }); }
 const CW_ = () => innerWidth, ARRIBA = 66, ABAJO = 92;

@@ -195,7 +195,7 @@ const GESTOS = {
     return p; } },
   // (acostada en la cama, tapada hasta el pecho: respira —la frazada sube y baja—; de vez en cuando se acomoda; las z)
   dormir: { postura: 'de_pie', vuelta: 8, repite: true, motor: 'dormir (respirar_dormida, acomodarse)', pose(av, t){
-    let p = base('acostada'); const r0 = E.armar(av, p), CAMA = 14, se = ida_y_vuelta(t, .55, .62, .7, .78);
+    let p = { ...base('acostada'), inclinar: -90, cabeza: [0, -6], almohada: true }; const r0 = E.armar(av, p), CAMA = 14, se = ida_y_vuelta(t, .55, .62, .7, .78);
     p.alto = r0.cadera[2] + CAMA; p.cabeza = [14 * se, -6];
     const r = E.armar(av, p), base0 = [r.cadera[0], r.cadera[1], 0], ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]);
     const loc = q => { const d = sum(q, por(base0, -1)); return [d[0] * ex[0] + d[1] * ex[1], d[0] * ey[0] + d[1] * ey[1], q[2]]; };
@@ -428,5 +428,40 @@ function retocar(M){
       ...porClaves([[0, z], [.35, { ...base('sentada_suelo'), inclinar: -14 }], [.5, base('sentada_suelo')], [.78, base('agachada')], [1, base('de_pie')]], 2.6, fps)); }
   return M; }
 retocar(typeof window !== 'undefined' ? window.Movimientos : null);
-return { GESTOS, clip, FPS, ARMARIO, LINEA, retocar };
+// LO QUE SIGUE: las acciones que no tienen un final —bailar, conversar, empujar, arreglar— siguen hasta que se haga otra
+// cosa. Cada una es una lista de pedazos, elegidos al azar (nunca el mismo dos veces seguidas), que se funden uno en otro.
+// Los pasos de baile: u, de 0 a 1 en cada vuelta del paso (4 tiempos, de .5 s)
+const ola = (u, n = 1, f = 0) => Math.sin((u * n + f) * 2 * Math.PI), bote = u => Math.abs(Math.sin(u * 4 * Math.PI));   // (bote: uno por tiempo)
+const rod = d => [d * .5, 4, d, null];   // (una rodilla que cede: el pie queda debajo)
+const PASOS = {
+  mecerse: u => { const s = ola(u), b = bote(u); return { ladear: 9 * s, cabeza: [6 * s, 0, -8 * s], brazos: [[28 + 26 * s, 26, 70], [28 - 26 * s, 26, 70]], piernas: [rod(10 + 16 * Math.max(0, s) + 6 * b), rod(10 + 16 * Math.max(0, -s) + 6 * b)], cara: 'feliz' }; },
+  palmas: u => { const b = bote(u), a = Math.cos(u * 8 * Math.PI) * .5 + .5, s = ola(u); return { ladear: 5 * s, inclinar: 3, cabeza: [10 * s, -4], brazos: [[72, 24 * a - 12, 52], [72, 24 * a - 12, 52]], piernas: [rod(8 + 18 * b), rod(8 + 18 * b)], manos: ['abierta', 'abierta'], cara: 'feliz' }; },
+  giro: u => { const w = ida_y_vuelta(u, 0, .15, .85, 1), b = bote(u); return { vuelta: 360 * suave(u), cabeza: [0, -8 * w], brazos: [[20, 12 + 70 * w, 18], [20, 12 + 70 * w, 18]], piernas: [[6 * ola(u, 4), 5, 8 + 8 * b, null], [-6 * ola(u, 4), 5, 8 + 8 * b, null]], cara: 'feliz' }; },
+  patadas: u => { const k = l => Math.max(0, ola(u, 2, l ? .5 : 0)), b = bote(u); return { inclinar: -5, cabeza: [0, 4], brazos: [[-22, 42, 96], [-22, 42, 96]], piernas: [0, 1].map(l => [66 * k(l) + 4, 4, 8 + 22 * k(l) * (1 - k(l)) + 6 * b, null]), subirL: .03 * b, cara: 'feliz' }; },
+  brazos_arriba: u => { const s = ola(u, 2), b = bote(u); return { ladear: 8 * s, cabeza: [0, -10, -6 * s], brazos: [[158, 22 + 12 * s, 24], [158, 22 - 12 * s, 24]], piernas: [rod(8 + 14 * b), rod(8 + 14 * b)], manos: ['abierta', 'abierta'], cara: 'feliz' }; },
+  saltitos: u => { const l = Math.floor(u * 4) % 2, f = (u * 4) % 1, h = Math.sin(f * Math.PI), P = [rod(12), rod(12)]; P[l] = [34 * h + 4, 4, 70 * h + 10, null]; return { ladear: l ? 5 * h : -5 * h, cabeza: [0, -3], brazos: l ? [[42 * h, 14, 40], [-26 * h, 14, 30]] : [[-26 * h, 14, 30], [42 * h, 14, 40]], piernas: P, subirL: .11 * h, cara: 'feliz' }; },
+  twist: u => { const s = ola(u, 2), b = ida_y_vuelta(u, .1, .45, .55, .9); return { girar: 24 * s, vuelta: -14 * s, inclinar: 6 + 6 * b, cabeza: [-14 * s, 0], brazos: [[40 + 18 * s, 16, 88], [40 - 18 * s, 16, 88]], piernas: [rod(22 + 34 * b), rod(22 + 34 * b)], manos: ['puño', 'puño'], cara: 'feliz' }; },
+};
+const deClip = (n, C, de = 0, a = 1, vuelve) => { const L = (C.cuadros.length / C.fps) * (a - de), t0 = (C.cuadros.length / C.fps) * de; return { n, dur: vuelve ? 2 * L : L, pose: t => E.cuadroEn(C, t0 + (vuelve ? L - Math.abs(L - t % (2 * L)) : t), de === 0 && a === 1) }; };
+const paso = n => ({ n, dur: 2, pose: t => ({ ...base('de_pie'), ...PASOS[n]((t / 2) % 1) }) });
+function pedazos(nombre, av, M){
+  const m = (de, a, v) => deClip(nombre, M[nombre], de, a, v), g = (n, x) => deClip(n, clip(av, n, x));
+  if (nombre === 'bailar') return [[m(), 2, 4], ...Object.keys(PASOS).map(n => [paso(n), 1, n === 'giro' ? 1 : 2])];   // ([el pedazo, cuántas vueltas: de, a])
+  if (nombre === 'conversar') return [[m(), 1, 2], [m(), 1, 1], [g('hablar'), 1, 2], [g('linea_contar'), 1, 2], [g('asentir'), 1, 1], [g('linea_ofrecer_asiento'), 1, 1]];
+  if (nombre === 'empujar') return [[m(), 1, 1]];
+  if (nombre === 'arreglar de rodillas') return [[m(.2, .8, true), 1, 1]];
+  return null; }
+// (seguir: null si la acción tiene final. cuadro(t): la pose a los t segundos, y una clave —para guardar su foto—)
+function seguir(nombre, av, M = typeof window !== 'undefined' ? window.Movimientos : null){
+  const L = M?.[nombre] && pedazos(nombre, av, M); if (!L) return null;
+  const T = [], FUNDE = .3; let fin = 0;
+  const otro = () => { const antes = T[T.length - 1]?.p, ops = L.filter(x => x[0] !== antes || L.length === 1), [p, a, b] = ops[Math.floor(Math.random() * ops.length)], n = a + Math.floor(Math.random() * (b - a + 1)); T.push({ p, t0: fin, dur: p.dur * n }); fin += p.dur * n; if (T.length > 3) T.shift(); };
+  const de = (x, t) => { const f = Math.max(0, t - x.t0) % x.p.dur, q = Math.round(f * 12) / 12 % x.p.dur; return [x.p.pose(f), x.p.n + q.toFixed(2)]; };
+  return { cuadro(t){
+    while (t >= fin) otro();
+    let i = T.length - 1; while (i > 0 && t < T[i].t0) i--;
+    const x = T[i], [p, k] = de(x, t), w = (t - x.t0) / FUNDE; if (w >= 1 || !i || T[i - 1].p === x.p) return { pose: p, clave: k };
+    const [p0, k0] = de(T[i - 1], x.t0 - 1e-3), m = E.mezclar(p0, p, suave(Math.max(0, w))); m.subirL = (p.subirL || 0) * w;
+    return { pose: { ...m, manos: p.manos, cara: p.cara, mano: p.mano, objetos: p.objetos }, clave: `${k0}>${k}~${w.toFixed(1)}` }; } }; }
+return { GESTOS, clip, FPS, ARMARIO, LINEA, retocar, PASOS, seguir };
 });

@@ -157,6 +157,7 @@ const ORIG = Object.fromEntries(Object.entries(A).map(([k, a]) => [k, { escala: 
 const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suelo: ['pararse_del_suelo'], acostada: ['incorporarse', 'pararse_del_suelo'] };
 const ENTRAR = { sentada: ['sentarse'], agachada: ['agacharse'], sentada_suelo: ['sentarse_en_el_suelo'], acostada: ['sentarse_en_el_suelo', 'acostarse'] };
 function hacia(postura){
+  dejaClip();
   if (yo.modo === 'trans' || yo.modo === 'clip') return;
   const de = yo.postura, cola = de ? SALIR[de].slice() : [];
   if (postura && postura !== de) cola.push(...ENTRAR[postura]);
@@ -169,7 +170,10 @@ function empezarTrans(){
   const s = yo.cola.shift(); if (!s) { yo.modo = yo.destino ? 'postura' : 'libre'; yo.postura = yo.destino; actualizarBotones(); if (yo.despues) { const n = yo.despues; yo.despues = null; hacerGesto(n); } else if (yo.luego && yo.modo === 'libre') { const f = yo.luego; yo.luego = null; f(); } return; }
   yo.trans = { n: s.n, t: 0, x0: yo.x, y0: yo.y }; yo.modo = 'trans'; yo.v = 0;
 }
-function accion(nombre){ if (yo.modo !== 'libre') { if (yo.modo === 'postura') hacia(null); return; } yo.clip = { M: MOV[nombre], t: 0, nombre }; yo.modo = 'clip'; }
+// (las que siguen —bailar, conversar, empujar, arreglar: GE.seguir— no terminan solas: hasta que haga otra cosa. dejaClip:
+// la deja, y de esa pose pasa de a poco a lo que venga)
+function dejaClip(){ if (yo.modo === 'clip' && yo.clip.S) { yo.sale = { p: yo.dibujo.pose, t: 0 }; yo.clip = null; yo.modo = 'libre'; return true; } return false; }
+function accion(nombre){ if (yo.modo === 'clip' && yo.clip.S) { const era = yo.clip.nombre; dejaClip(); if (era === nombre) return; } if (yo.modo !== 'libre') { if (yo.modo === 'postura') hacia(null); return; } yo.clip = { M: MOV[nombre], t: 0, nombre, S: GE.seguir(nombre, yo.av, MOV) }; yo.modo = 'clip'; }
 // (las acciones de las capturas de Bandai Namco —🎞—: en el estilo de quien las hace, el de su manera de caminar si es
 // de las capturas —Ana, infantil; Diana, alegre; Marilla, orgullosa…—, o el más parecido, o el normal)
 const BN_PARECIDO = { happy: 'childish', 'not-confident': 'old', proud: 'normal', tired: 'old' };
@@ -195,6 +199,7 @@ const ACCIONES = [
 // los gestos de las acciones del motor (gestos.js): si piden otra postura, primero se va a ella
 const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar'], ['🐄 ordeñar', 'ordeñar'], ['🧹 barrer', 'barrer'], ['🍲 revolver', 'revolver'], ['🔥 avivar', 'avivar'], ['🧵 coser', 'coser'], ['🍽 fregar', 'fregar'], ['🍞 amasar', 'amasar'], ['🧈 batir', 'batir'], ['🌾 dar de comer', 'dar_de_comer'], ['💤 dormir', 'dormir'], ['💭 soñar', 'soñar']];
 function hacerGesto(nombre){
+  dejaClip();
   if (yo.modo === 'gesto') { const era = yo.g.nombre; yo.modo = yo.g.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; if (era === nombre) return; }
   if (yo.modo === 'trans' || yo.modo === 'clip') return;
   if (yo.usa && yo.usa.nombre !== nombre) yo.usa = null;
@@ -548,11 +553,12 @@ function opciones(){
 const barraCerca = document.createElement('div'); barraCerca.className = 'barra'; barraCerca.id = 'cerca'; document.body.appendChild(barraCerca);
 let claveCerca = '';
 function ofrecer(){
-  const ops = yo.modo === 'carro' ? (CA.arriba?.fase === 'sentada' ? [...(CA.v < 1 ? [['🚶 bajarse', () => bajarCarrito()]] : []), ...opsOtraCarro()] : []) : yo.ir || yo.modo === 'clip' || yo.modo === 'trans' || CA.guia || CA.estado === 'atando' ? [] : opciones(), k = ops.map(o => o[0]).join('|');
+  const ops = yo.modo === 'carro' ? (CA.arriba?.fase === 'sentada' ? [...(CA.v < 1 ? [['🚶 bajarse', () => bajarCarrito()]] : []), ...opsOtraCarro()] : []) : yo.ir || (yo.modo === 'clip' && !yo.clip.S) || yo.modo === 'trans' || CA.guia || CA.estado === 'atando' ? [] : opciones(), k = ops.map(o => o[0]).join('|');
   barraCerca.style.bottom = (abajo.offsetHeight + 2) + 'px';
   if (k === claveCerca) return; claveCerca = k; barraCerca.innerHTML = '';
   for (const [txt, f] of ops) { const b = document.createElement('button'); b.textContent = txt;
     b.onclick = () => { if (yo.modo === 'carro') { f(); return; } const o = opciones().find(x => x[0] === txt); if (!o) return;   // (lo de ahora, no lo de cuando se armó el botón)
+      dejaClip();
       if (yo.modo === 'gesto') { yo.modo = yo.g.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; yo.usa = null; }
       if (yo.modo === 'postura' && !/leer|dárselo/.test(txt)) { yo.luego = o[1]; hacia(null); return; }   // (sentada: primero se para)
       o[1](); };
@@ -794,7 +800,7 @@ const SALTO = (() => { const M = { ...MOV.saltar, cuadros: MOV.saltar.cuadros.ma
     for (let i = 0; i < C.length; i++) { C[i].inclinar = f(['inclinar'], i); C[i].cabeza = [0, 1].map(n => f(['cabeza', n], i));
       C[i].brazos = [0, 1].map(l => [0, 1, 2].map(n => f(['brazos', l, n], i))); C[i].piernas = [0, 1].map(l => [0, 1, 2, 3].map(n => V[i].piernas[l][n] == null ? null : f(['piernas', l, n], i))); } }
   M.fps = 10; return M; })();
-function saltar(){ if (yo.modo === 'libre') { yo.clip = { M: SALTO, t: 0, nombre: 'saltar', anda: true }; yo.modo = 'clip'; } }
+function saltar(){ dejaClip(); if (yo.modo === 'libre') { yo.clip = { M: SALTO, t: 0, nombre: 'saltar', anda: true }; yo.modo = 'clip'; } }
 // el teclado (en el computador): flechas o WASD, Mayús corre, espacio salta
 const teclas = new Set();
 addEventListener('keydown', e => { teclas.add(e.key.toLowerCase()); if (e.key === ' ') { saltar(); e.preventDefault(); } });
@@ -874,7 +880,10 @@ function paso(dt){
   let pose = E.mezclar(E.andar(av, yo.fase, 'caminar'), E.andar(av, yo.fase, 'correr'), yo.corre);
   pose = E.mezclar(pose, E.POSTURAS.de_pie, yo.quieto);
   let mundo = [yo.x, yo.y];
-  if (yo.modo === 'clip') {
+  if (yo.modo === 'clip' && yo.clip.S && q.m >= .12) dejaClip();   // (si la mueven, deja de bailar)
+  if (yo.sale && yo.modo !== 'clip') { yo.sale.t += dt; const k = yo.sale.t / .25; if (k >= 1 || yo.modo !== 'libre') yo.sale = null; else pose = E.mezclar(yo.sale.p, pose, k); }
+  if (yo.modo === 'clip' && yo.clip.S) { const C = yo.clip; C.t += dt; const f = C.S.cuadro(C.t).pose, k = Math.min(1, C.t / .2); pose = { ...E.mezclar(pose, f, k), manos: f.manos, cara: f.cara }; if (f.subirL) pose.subirL = f.subirL * k; }
+  else if (yo.modo === 'clip') {
     const C = yo.clip, dur = C.M.cuadros.length / C.M.fps; C.t += dt;
     const f = E.cuadroEn(C.M, C.t, false);
     const k = Math.min(1, C.t / .15, Math.max(0, (dur - C.t) / .2));   // (entra y sale suave)
