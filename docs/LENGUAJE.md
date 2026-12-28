@@ -542,7 +542,10 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
   - `#cuerpo:<quién>:<gesto o cara>`: el lenguaje corporal mientras se dice, de quien habla o de quien escucha (puede
     haber varias). Gestos (`GestoDeLinea`): `indicar`, `ofrecer_asiento`, `reverencia`, `asentir`, `negar`,
     `manos_juntas`, `inclinarse`, `cabeza_gacha`, `mano_en_la_boca`, `mano_en_la_frente`, `asomarse`, `alzar_la_voz`,
-    `contar`; caras (`Cara`): `feliz`, `triste`, `preocupada`, `sorprendida`… El gesto va sobre lo que esté haciendo
+    `contar`; maneras de hablar: `preguntar`, `entusiasmarse`, `secretear`, `reirse`, `reprender`, `consolar`, `quejarse`,
+    `mostrar`, `mostrar_izq`, `timidez`; y de escuchar: `atender`, `dudar`, `contagiarse`, `arrimarse`, `aguantar`,
+    `apenarse`, `compadecer`, `mirar_alla`, `mirar_alla_izq`, `enternecerse` (si la línea no pone ninguna, se elige por lo
+    que dice: una pregunta, un secreto, un reto…); caras (`Cara`): `feliz`, `triste`, `preocupada`, `sorprendida`… El gesto va sobre lo que esté haciendo
     (de pie o sentada a la mesa); la cara, sobre la del cuadro.
 - `-> texto`: una opción de la jugadora. Su cuerpo va con sangría. `#propia` marca lo que Ana haría sola.
 - `<<comando>>`: un efecto o un verbo.

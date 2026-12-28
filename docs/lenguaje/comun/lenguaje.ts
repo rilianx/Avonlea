@@ -384,6 +384,9 @@ export const camara = (plano: Plano, ...mas: readonly (Persona | Lado | Altura |
 // preocupación—. Dura lo que dura la línea; si quien lo hace está sentada, el gesto se hace sentada
 export type GestoDeLinea = 'indicar' | 'ofrecer_asiento' | 'reverencia' | 'asentir' | 'negar' | 'manos_juntas' | 'inclinarse' | 'cabeza_gacha'
   | 'mano_en_la_boca' | 'mano_en_la_frente' | 'asomarse' | 'alzar_la_voz' | 'contar'
+  // las maneras de hablarle a alguien, y las de escuchar (si el guion no pone ninguna, se elige por lo que dice la línea)
+  | 'preguntar' | 'entusiasmarse' | 'secretear' | 'reirse' | 'reprender' | 'consolar' | 'quejarse' | 'mostrar' | 'mostrar_izq' | 'timidez'
+  | 'atender' | 'dudar' | 'contagiarse' | 'arrimarse' | 'aguantar' | 'apenarse' | 'compadecer' | 'mirar_alla' | 'mirar_alla_izq' | 'enternecerse'
 export type Cara = 'neutra' | 'feliz' | 'triste' | 'llorando' | 'enojada' | 'sorprendida' | 'asustada' | 'pensativa' | 'avergonzada' | 'preocupada' | 'mareada'
 export type Cuerpo = readonly [Persona, GestoDeLinea | Cara]
 export const cuerpo = (quien: Persona, que: GestoDeLinea | Cara): Cuerpo => [quien, que]

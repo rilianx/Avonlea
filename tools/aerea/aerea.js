@@ -143,6 +143,18 @@ function globo(x, y, texto, ancho){
   g.beginPath(); g.roundRect(bx, by, w, h, 7); g.fill(); g.stroke();
   g.beginPath(); g.moveTo(x - 6, by + h - .5); g.lineTo(x, by + h + 8); g.lineTo(x + 6, by + h - .5); g.fill(); g.beginPath(); g.moveTo(x - 6, by + h); g.lineTo(x, by + h + 8); g.lineTo(x + 6, by + h); g.stroke();
   g.fillStyle = '#3a2414'; g.textAlign = 'center'; g.textBaseline = 'top'; ls.forEach((s, i) => g.fillText(s, bx + w / 2, by + 6 + i * 18)); }
+// (dos dedos —o la rueda—: acercar y alejar; de cerca, un dedo corre la vista; doble toque, entera otra vez)
+const LUPA = { z: 1, x: 0, y: 0 }, dedos = new Map(); let pinza = null, toqueAntes = 0;
+const juntos = () => { const v = [...dedos.values()], n = v.length; return { x: v.reduce((s, q) => s + q[0], 0) / n, y: v.reduce((s, q) => s + q[1], 0) / n, d: n > 1 ? Math.max(20, Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1])) : 1 }; };
+// (x, y: cuánto se corre el centro, en puntos de la pantalla; el punto de debajo de los dedos se queda ahí)
+function lupa(z, cx, cy, dx = 0, dy = 0){ z = Math.max(1, Math.min(4, z)); const CW = cv.clientWidth, CH = cv.clientHeight, mx = cx - CW / 2, my = cy - CH / 2, f = z / LUPA.z, lx = CW * (z - 1) / 2, ly = CH * (z - 1) / 2;
+  LUPA.x = Math.max(-lx, Math.min(lx, mx - (mx - LUPA.x) * f + dx)); LUPA.y = Math.max(-ly, Math.min(ly, my - (my - LUPA.y) * f + dy)); LUPA.z = z; }
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, [e.clientX, e.clientY]); pinza = juntos();
+  if (dedos.size === 1) { const a = performance.now(); if (a - toqueAntes < 300) Object.assign(LUPA, { z: 1, x: 0, y: 0 }); toqueAntes = a; } });
+cv.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]); const j = juntos(); lupa(LUPA.z * j.d / pinza.d, j.x, j.y, j.x - pinza.x, j.y - pinza.y); pinza = j; });
+const soltar = e => { dedos.delete(e.pointerId); pinza = dedos.size ? juntos() : null; };
+cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+cv.addEventListener('wheel', e => { e.preventDefault(); lupa(LUPA.z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
 let ultimo = performance.now(), VISTO_FUNDIDO = -9;
 function cuadro(ahora){
   const dt = Math.min(.1, (ahora - ultimo) / 1000); ultimo = ahora;
@@ -154,8 +166,8 @@ function cuadro(ahora){
   const arriba = 52 * dpr, abajo = 56 * dpr, piezas = VISTA === 'casa' ? ORDEN_CASA : [piezaVista()];
   if (VISTA === 'una' && piezas[0] !== MOSTRADA) { if (MOSTRADA && !PAUSA) CAMBIO = ahora; MOSTRADA = piezas[0]; }
   if (R.fundido !== VISTO_FUNDIDO) { VISTO_FUNDIDO = R.fundido; if (!PAUSA) ELIPSIS_VISTA = ahora; }
-  const sep = 14, AW = piezas.length * W + (piezas.length - 1) * sep, k = Math.min(cv.width / (AW + 20), (cv.height - arriba - abajo) / (H + 10));
-  const ox = (cv.width - AW * k) / 2, oy = arriba + (cv.height - arriba - abajo - H * k) / 2, donde = {};
+  const sep = 14, AW = piezas.length * W + (piezas.length - 1) * sep, k0 = Math.min(cv.width / (AW + 20), (cv.height - arriba - abajo) / (H + 10)), k = k0 * LUPA.z;
+  const ox = (cv.width - AW * k) / 2 + LUPA.x * dpr, oy = cv.height / 2 + (arriba - abajo) / 2 * LUPA.z - H * k / 2 + LUPA.y * dpr, donde = {};
   piezas.forEach((pz, i) => {
     const x0 = ox + i * (W + sep) * k; g.setTransform(k, 0, 0, k, x0, oy);
     g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); dibujarPieza(g, pz, t); g.restore();

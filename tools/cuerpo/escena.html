@@ -368,9 +368,14 @@ const hhmm = s0 => { let s = 0; for (const p of ES.pasos) { if (p.s > s0) break;
 // ---------------------------------------------------------------- la cámara (arrastrar: girar; rueda o dos dedos: acercar)
 E.ponerCamara(34, 0);
 const CAM = { x: 0, y: 0, z: 22 }; let zoom = 1, arr = null;
-c.addEventListener('pointerdown', e => { arr = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); });
-c.addEventListener('pointermove', e => { if (!arr) return; if (sigue !== 'libre') elegir('libre'); E.ponerCamara(E.camara.alto + (e.clientY - arr[1]) * .3, E.camara.giro - (e.clientX - arr[0]) * .4); arr = [e.clientX, e.clientY]; });
-c.addEventListener('pointerup', () => arr = null);
+const dedos = new Map(); let pinza = null; const entre = () => { const [a, b] = [...dedos.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
+  if (dedos.size === 1) arr = [e.clientX, e.clientY]; else { arr = null; if (dedos.size === 2) { if (sigue !== 'libre') elegir('libre'); pinza = { d: entre(), z: zoom }; } } });
+c.addEventListener('pointermove', e => { if (dedos.has(e.pointerId)) dedos.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinza && dedos.size === 2) { zoom = Math.max(.5, Math.min(3, pinza.z * entre() / pinza.d)); return; }
+  if (!arr) return; if (sigue !== 'libre') elegir('libre'); E.ponerCamara(E.camara.alto + (e.clientY - arr[1]) * .3, E.camara.giro - (e.clientX - arr[0]) * .4); arr = [e.clientX, e.clientY]; });
+const soltarDedo = e => { dedos.delete(e.pointerId); arr = null; if (dedos.size < 2) pinza = null; };
+c.addEventListener('pointerup', soltarDedo); c.addEventListener('pointercancel', soltarDedo);
 c.addEventListener('wheel', e => { if (sigue !== 'libre') elegir('libre'); zoom = Math.max(.5, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : .9))); e.preventDefault(); }, { passive: false });
 
 // ---------------------------------------------------------------- el director de cámara
@@ -764,7 +769,13 @@ function persona(P, dt){
   // (el lenguaje corporal de las líneas que se están diciendo —#cuerpo:<quién>:<gesto o cara>, de quien habla o de quien
   // escucha—: el gesto, sobre lo que hace —de pie o sentada a la mesa; caminando, no—; la cara, encima de la del cuadro)
   const cuerpo = globos.flatMap(g => (g.p.cuerpo || []).filter(c => c[0] === P.q).map(c => ({ que: c[1], desde: g.desde })));
-  const lg = cuerpo.find(c => GE.LINEA[c.que]), lcara = cuerpo.find(c => !GE.LINEA[c.que])?.que;
+  // (y si el guion no dice cómo: el tono de la línea —GE.tono: un secreto, una pregunta, un reto…—, si no está ocupada en otra cosa;
+  // quien está con ella y no hace nada, escucha de esa manera)
+  const libreP = q => { const g = gestoDe(estadoEn(PER[q], S)); return !g || g === 'hablar' || g === 'escuchar'; };
+  const suyo = q => globos.some(g => (g.p.cuerpo || []).some(c => c[0] === q && GE.LINEA[c[1]]));
+  const auto = () => { if (P.cama || !libreP(P.q) || suyo(P.q)) return; const yo = globos.find(g => g.p.q === P.q && !g.p.piensa); if (yo) return { que: GE.tono(yo.p.dice), desde: yo.desde };
+    const o = globos.find(g => g.p.q !== P.q && !g.p.piensa && PER[g.p.q]?.visible && PER[g.p.q].area === P.area && Math.hypot(PER[g.p.q].x - P.x, PER[g.p.q].y - P.y) < 60); if (o && !suyo(o.p.q)) return { que: GE.CHARLAS[GE.tono(o.p.dice)].oye, desde: o.desde }; };
+  const lg = cuerpo.find(c => GE.LINEA[c.que]) || auto(), lcara = cuerpo.find(c => !GE.LINEA[c.que])?.que;
   if (lg && !camina && !si?.sofa) { const sent = pose.ancla === 'cadera' || e?.cuadro?.postura === 'sentada', C = GE.clip(P.av, 'linea_' + lg.que + (sent ? '_sentada' : '')), n = C.cuadros.length, i = Math.floor((reloj - lg.desde) * C.fps);
     const f = C.cuadros[C.repite ? i % n : Math.min(n - 1, i)]; pose = { ...JSON.parse(JSON.stringify(f)), objetos: pose.objetos, mano: pose.mano?.some(Boolean) ? pose.mano : f.mano, vaso: pose.vaso, ancla: pose.ancla || f.ancla }; }
   const cara = lcara || e?.cuadro?.cara;

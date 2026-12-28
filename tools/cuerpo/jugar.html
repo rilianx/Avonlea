@@ -48,10 +48,10 @@
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="barra" id="arriba"></div>
-<div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque o ⤴: salta<br><small>Maneras 🎞: Bandai Namco Research Motion Dataset (CC BY-NC 4.0)</small></div>
+<div id="ayuda">Arrastra para caminar (más lejos: corre) · doble toque o ⤴: salta · con dos dedos: acercar, o girar la cámara<br><small>Maneras 🎞: Bandai Namco Research Motion Dataset (CC BY-NC 4.0)</small></div>
 <div class="barra" id="abajo"></div>
 <div id="medidas"></div>
-<div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><label>acercar ×<span id="vZoom">1</span></label><input type="range" id="cZoom" min="1" max="3" step=".1" value="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: de lado la giras, arriba y abajo la subes o la bajas</p></div>
+<div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><label>acercar ×<span id="vZoom">1</span></label><input type="range" id="cZoom" min=".5" max="3" step=".05" value="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: los separas o los juntas y acercas o alejas; los dos juntos de lado la giran, arriba y abajo la suben o la bajan</p></div>
 <script src="estilos_bn.js"></script>
 <script src="acciones_bn.js"></script>
 <script src="bruscos.js"></script>
@@ -146,7 +146,8 @@ function armarPanel(){
 // ---- la cámara
 const pc = document.getElementById('camara'), cAlto = document.getElementById('cAlto'), cGiro = document.getElementById('cGiro');
 function moverCamara(alto, giro){ E.ponerCamara(alto, giro); cAlto.value = E.camara.alto; cGiro.value = E.camara.giro; document.getElementById('vAlto').textContent = Math.round(E.camara.alto); document.getElementById('vGiro').textContent = Math.round(E.camara.giro); }
-let zoom = 1; cZoom.oninput = () => { zoom = +cZoom.value; document.getElementById('vZoom').textContent = zoom.toFixed(1); };
+let zoom = 1; const ponerZoom = z => { zoom = Math.max(.5, Math.min(3, z)); cZoom.value = zoom; document.getElementById('vZoom').textContent = zoom.toFixed(1); };
+cZoom.oninput = () => ponerZoom(+cZoom.value);
 cAlto.oninput = () => moverCamara(+cAlto.value, E.camara.giro); cGiro.oninput = () => moverCamara(E.camara.alto, +cGiro.value);
 document.getElementById('cJuego').onclick = () => moverCamara(E.CAMARA, 0);
 const bCam = document.createElement('button'); bCam.textContent = '🎥'; bCam.title = 'cámara';
@@ -212,10 +213,18 @@ function hacerGesto(nombre){
   if (yo.usa) { const S = yo.usa.S; yo.rumbo = S.rumbo; if (quiere) yo.anclaPostura = S.p; else { yo.x = S.p[0]; yo.y = S.p[1]; } }   // (en su sitio de la cosa del mundo, justo)
   yo.g = { nombre, C: GE.clip(yo.av, nombre), t: 0, postura: quiere || 'de_pie', cosa: yo.cosaGesto }; yo.cosaGesto = null; yo.modo = 'gesto'; yo.v = 0;
 }
+// (el contexto de lo que se dicen —l: 0 yo, 1 la otra—: lo último que hice, lo que lleva cada una, y la vaca o el caballo si están cerca)
+function contextoDe(l){
+  const a = l ? otra : yo, b = l ? yo : otra; let lado = 0;
+  if (yo.area === 'afuera') { const m = ['vaca', 'caballo'].map(cosa).filter(m => m?.en && Math.hypot(m.en[0] - a.x, m.en[1] - a.y) < 110)[0]; if (m) { const s = Math.sin((rumboA(a, { x: m.en[0], y: m.en[1] }) - a.rumbo) * Math.PI / 180); lado = Math.abs(s) > .4 ? Math.sign(s) : 0; } }
+  return { lleva: a.lleva, llevaOtra: b.lleva, lado }; }
 function empezarConOtra(nombre){
   yo.rumbo = rumboA(yo, otra); otra.rumbo = rumboA(otra, yo);
   yo.g = { nombre, C: GE.clip(yo.av, nombre, conQuien(yo.av, otra.av)), t: 0, postura: 'de_pie', cosa: yo.cosaGesto }; yo.cosaGesto = null; yo.modo = 'gesto'; yo.v = 0;
   otra.g = { nombre: PAR[nombre], C: GE.clip(otra.av, PAR[nombre], conQuien(otra.av, yo.av)), t: 0, cosa: yo.g.cosa };
+  if (nombre === 'hablar') { const hace = x => x.hizo && reloj - x.hizo.t < 15 ? x.hizo.n : '', h = [hace(yo), hace(otra)]; yo.hizo = otra.hizo = null;   // (de eso ya hablan ahora: la próxima vez, no)
+    const Ch = GE.charla([yo.av, otra.av], [conQuien(yo.av, otra.av), conQuien(otra.av, yo.av)], l => ({ hizo: h[l], hizoOtra: h[1 - l], ...contextoDe(l) })); yo.g.S = Ch.lado(0); otra.g.S = Ch.lado(1); yo.g.charla = Ch; }   // (de qué manera se hablan, y cómo escucha la otra)
+  else { yo.hizo = { n: nombre, t: reloj }; otra.hizo = { n: PAR[nombre], t: reloj }; }
 }
 const botonesPost = {};
 for (const [txt, f, post] of ACCIONES) { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; abajo.appendChild(b); if (post) botonesPost[post] = b; }
@@ -768,12 +777,14 @@ for (const modo of ['caminar', 'correr']) {
 // ---- el dedo: arrastrar es el joystick; lejos, corre; doble toque, salta
 const R = () => Math.min(W, H) * .16;   // (cuánto hay que arrastrar para correr del todo)
 let dedo = null, ultimoToque = 0;
-// dos dedos: mueven la cámara (de lado la giran alrededor, arriba y abajo la suben o la bajan)
+// dos dedos: si se separan o se juntan, acercan o alejan; si van juntos, mueven la cámara (de lado la giran alrededor, arriba
+// y abajo la suben o la bajan). Lo primero que hacen decide, hasta soltar: así al acercar no se gira sin querer
 const dedos = new Map(); let gesto = null;
+const entre = () => { const v = [...dedos.values()]; return Math.max(20, Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y)); };
 const medio = () => { const v = [...dedos.values()]; return [(v[0].x + v[1].x) / 2, (v[0].y + v[1].y) / 2]; };
 c.addEventListener('pointerdown', e => {
   try { c.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (dedos.size >= 2) { dedo = null; gesto = medio(); return; }
+  if (dedos.size >= 2) { dedo = null; gesto = { m: medio(), d: entre(), z: zoom, que: null }; return; }
   const ahora = performance.now();
   if (ahora - ultimoToque < 300) saltar();
   ultimoToque = ahora;
@@ -781,12 +792,15 @@ c.addEventListener('pointerdown', e => {
 });
 c.addEventListener('pointermove', e => {
   if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (gesto && dedos.size >= 2) { const m = medio(); moverCamara(E.camara.alto + (m[1] - gesto[1]) * .35, E.camara.giro - (m[0] - gesto[0]) * .45); gesto = m; return; }
+  if (gesto && dedos.size >= 2) { const m = medio(), d = entre(), G = gesto;
+    if (!G.que) { const abre = Math.abs(d - G.d), va = Math.hypot(m[0] - G.m[0], m[1] - G.m[1]); if (Math.max(abre, va) < 12) return; G.que = abre > va ? 'zoom' : 'gira'; G.d = d; G.m = m; }
+    if (G.que === 'zoom') ponerZoom(G.z * d / G.d); else { moverCamara(E.camara.alto + (m[1] - G.m[1]) * .35, E.camara.giro - (m[0] - G.m[0]) * .45); G.m = m; } return; }
   if (dedo && e.pointerId === dedo.id) { dedo.x = e.clientX; dedo.y = e.clientY; }
 });
 const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) gesto = null; if (dedo && e.pointerId === dedo.id) dedo = null; };
 c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
 c.addEventListener('dblclick', e => e.preventDefault());
+c.addEventListener('wheel', e => { e.preventDefault(); ponerZoom(zoom * Math.exp(-e.deltaY * .0015)); }, { passive: false });
 // (el salto del robot sube casi una pierna en un tercio de segundo y cae de golpe: el verificador de bruscos lo marca al
 // caer. En el aire va en parábola, como de verdad, y un poco más bajo —0,6 de pierna—: lo que sube es parejo y la caída
 // se frena en un cuadro, no de un golpe)
@@ -880,6 +894,7 @@ function paso(dt){
   let pose = E.mezclar(E.andar(av, yo.fase, 'caminar'), E.andar(av, yo.fase, 'correr'), yo.corre);
   pose = E.mezclar(pose, E.POSTURAS.de_pie, yo.quieto);
   let mundo = [yo.x, yo.y];
+  if (yo.modo === 'clip') yo.hizo = { n: yo.clip.nombre, t: reloj }; else if (yo.modo === 'gesto' && yo.g.nombre !== 'hablar') yo.hizo = { n: yo.g.nombre, t: reloj };   // (lo último que hizo: contexto de lo que conversa)
   if (yo.modo === 'clip' && yo.clip.S && q.m >= .12) dejaClip();   // (si la mueven, deja de bailar)
   if (yo.sale && yo.modo !== 'clip') { yo.sale.t += dt; const k = yo.sale.t / .25; if (k >= 1 || yo.modo !== 'libre') yo.sale = null; else pose = E.mezclar(yo.sale.p, pose, k); }
   if (yo.modo === 'clip' && yo.clip.S) { const C = yo.clip; C.t += dt; const f = C.S.cuadro(C.t).pose, k = Math.min(1, C.t / .2); pose = { ...E.mezclar(pose, f, k), manos: f.manos, cara: f.cara }; if (f.subirL) pose.subirL = f.subirL * k; }
@@ -904,7 +919,7 @@ function paso(dt){
     let po = { ...E.POSTURAS.de_pie };
     if (otra.g) { const C = otra.g.C; otra.g.t += dt; const dur = C.cuadros.length / C.fps;
       if (!C.repite && otra.g.t >= dur) otra.g = null;
-      else { const f = E.cuadroEn(C, otra.g.t, true), k = Math.min(1, otra.g.t / .25, C.repite ? 1 : Math.max(0, (dur - otra.g.t) / .25)); po = { ...E.mezclar(po, f, k), mano: f.mano, manos: f.manos, cara: f.cara }; if (po.mano && otra.g.cosa) po.mano = po.mano.map(x => x === 'manzana' ? otra.g.cosa : x); } }
+      else { const f = otra.g.S ? otra.g.S.cuadro(otra.g.t).pose : E.cuadroEn(C, otra.g.t, true), k = Math.min(1, otra.g.t / .25, C.repite ? 1 : Math.max(0, (dur - otra.g.t) / .25)); po = { ...E.mezclar(po, f, k), mano: f.mano, manos: f.manos, cara: f.cara }; if (po.mano && otra.g.cosa) po.mano = po.mano.map(x => x === 'manzana' ? otra.g.cosa : x); } }
     if (otra.lleva && !(po.mano || []).some(Boolean)) po.mano = [null, otra.lleva];   // (lo que lleva, en la mano)
     otra.pose = po;
   }
@@ -912,7 +927,7 @@ function paso(dt){
     const G = yo.g, C = G.C, dur = C.cuadros.length / C.fps; G.t += dt;
     if (q.m >= .12 && G.postura === 'de_pie' && !C.anda) { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
     else {
-      const f = E.cuadroEn(C, G.t, true), k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
+      const f = G.S ? G.S.cuadro(G.t).pose : E.cuadroEn(C, G.t, true), k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
       const b = G.postura === 'de_pie' ? pose : { ...E.POSTURAS[G.postura], ancla: 'cadera' };
       const m = E.mezclar(b, f, k);
       pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)
@@ -953,7 +968,7 @@ function paso(dt){
 // el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function suelo(s){
-  const cel = 60, centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.min(1, (zoom - 1) / 1.2), pc = E.pantalla([CAM.x, CAM.y, ac * 34 + (CAM.z || 0)]);   // (al acercar, se mira a la altura de las manos)
+  const cel = 60, centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.max(0, Math.min(1, (zoom - 1) / 1.2)), pc = E.pantalla([CAM.x, CAM.y, ac * 34 + (CAM.z || 0)]);   // (al acercar, se mira a la altura de las manos)
   const sx = centro - pc[0] * s, sy = H * (.62 - .14 * ac) - pc[1] * s;
   const rw = Math.min(900, Math.max(W, H) / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180))) * .7);   // (cuánto suelo alrededor se ve)
   const x0 = Math.floor((CAM.x - rw) / cel), x1 = Math.ceil((CAM.x + rw) / cel), y0 = Math.floor((CAM.y - rw) / cel), y1 = Math.ceil((CAM.y + rw) / cel);
@@ -1039,7 +1054,7 @@ function dibujar1(V){
   const persp = !!V;
   // (en la casa, la cámara de lejos se aleja —que se vea la pieza— y sube con quien sube la escalera)
   CAM.k = (CAM.k ?? 1) + ((yo.area !== 'afuera' ? .45 : 1) - (CAM.k ?? 1)) * Math.min(1, ultDt * 3); CAM.z = (CAM.z || 0) + ((yo.area !== 'afuera' ? yo.lift || 0 : 0) - (CAM.z || 0)) * Math.min(1, ultDt * 4);
-  const s = persp ? V.s : Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom * CAM.k;
+  const s = persp ? V.s * zoom : Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom * CAM.k;
   D.papel(g, W, H);
   let sx, sy;
   if (persp) { const pc = E.pantalla(V.mira); sx = W / 2 - pc[0] * s; sy = H * .5 - pc[1] * s;

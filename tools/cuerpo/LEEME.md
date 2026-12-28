@@ -534,3 +534,11 @@ el mismo dos veces seguidas— que se funden uno en otro. Los pasos de baile est
 giro, patadas, brazos arriba, saltitos, twist) y se suma el baile grabado; para agregar uno basta otra función de `u` (de
 0 a 1: cuatro tiempos, dos segundos). Al acostarse en el suelo, el sombrero queda al lado de la cabeza; la almohada es
 solo de la cama.
+
+## Hablar con alguien
+
+`Gestos.CHARLAS` son las maneras de hablarle a alguien (contar, preguntar, entusiasmarse, secretear, reírse, reprender,
+consolar, quejarse, mostrar, timidez), cada una con su manera de escuchar. `Gestos.charla` arma la conversación de dos:
+elige la manera según el contexto (`contexto`: lo que acaban de hacer, lo que llevan, el animal que hay cerca) o, sin
+contexto, una al azar de las que van con ellas (Marilla reta; dos niñas se cuentan secretos), sin repetir la de recién; y a
+veces contesta la otra. En las escenas, si la línea no tiene `#cuerpo`, `Gestos.tono` la elige por lo que dice.

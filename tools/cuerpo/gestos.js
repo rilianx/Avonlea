@@ -371,6 +371,8 @@ function mareo(av, t, sent, sofa){
 
 // LOS GESTOS DE LAS LÍNEAS: el lenguaje corporal mientras se dice algo (#cuerpo:<quién>:<gesto> en el .yarn), sobre lo
 // que esté haciendo: «linea_<gesto>» de pie y «linea_<gesto>_sentada» a la mesa. w: cuánto (sube, se queda, baja)
+const seno = (t, n = 1, f = 0) => Math.sin((t * n + f) * 2 * Math.PI), salta = t => Math.abs(Math.sin(t * 4 * Math.PI));
+const rod = d => [d * .5, 4, d, null];   // (una rodilla que cede: el pie queda debajo)
 const LINEA = {
   indicar: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [30 * w, 0]; return mano(av, p, 1, delPecho(r, 15, 9, -1), w); }, manos: ['relajada', 'abierta'] },
   ofrecer_asiento: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 6 * w; p.cabeza = [16 * w, 8]; return mano(av, p, 1, delPecho(r, 12, 9, -7), w); }, manos: ['relajada', 'abierta'] },
@@ -386,10 +388,36 @@ const LINEA = {
   alzar_la_voz: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [-20 * w, -10 * w]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .55, r.m.cabeza * 1.05, -r.m.cabeza * .45])), w); }, manos: ['relajada', 'abierta'] },
   contar: { vuelta: 3, repite: true, f(av, p, r, t){ const a = Math.sin(t * 2 * Math.PI), b = Math.sin(t * 4 * Math.PI + 1); p.cabeza = [6 * a, 4 + 3 * b];
     p = mano(av, p, 1, delPecho(r, 5 + 2 * a, 11, -5 + 3 * b)); return mano(av, p, 0, delPecho(r, -5 + 1.5 * b, 10, -7 + 2 * a), .7); }, manos: ['abierta', 'abierta'] },
+  // las maneras de hablarle a alguien (CHARLAS, más abajo) y cómo escucha la otra. habla: la boca se mueve; cara: la que
+  // tiene; pie: solo si está de pie (sentada, las piernas quedan como están)
+  preguntar: { vuelta: 2.4, repite: true, habla: true, cara: 'pensativa', manos: ['abierta', 'abierta'], f(av, p, r, t){ const a = seno(t), k = ida_y_vuelta(t, .1, .35, .7, .95); p.cabeza = [5 * a, 2, 11 * k]; p.brazos = [[26 + 8 * k, 14 + 22 * k, 62 + 16 * k], [26 + 8 * k, 14 + 22 * k, 62 + 16 * k]]; return p; } },
+  entusiasmarse: { vuelta: 2, repite: true, habla: true, cara: 'feliz', manos: ['abierta', 'abierta'], pie: t => [rod(6 + 12 * salta(t)), rod(6 + 12 * salta(t))], f(av, p, r, t){ const a = seno(t), b = salta(t); p.cabeza = [8 * a, -5, 5 * a]; p.brazos = [[58 + 26 * b, 24 + 14 * a, 66], [58 + 26 * (1 - b), 24 - 14 * a, 66]]; return p; } },
+  secretear: { vuelta: 2.6, repite: true, habla: true, cara: 'neutra', manos: ['relajada', 'abierta'], f(av, p, r, t){ const a = seno(t), m = ida_y_vuelta(t, .72, .78, .9, .96); p.inclinar = (p.inclinar || 0) + 11 + 2 * a; p.cabeza = [-7 - 34 * m, 3, -5]; const q = E.armar(av, p); return mano(av, p, 1, sum(q.cabeza, ap(q.Rh, [q.m.cabeza * .62, q.m.cabeza * 1.02, -q.m.cabeza * .4]))); } },
+  reirse: { vuelta: 1.8, repite: true, cara: 'feliz', manos: ['abierta', 'relajada'], f(av, p, r, t){ const b = Math.abs(seno(t, 3)), a = seno(t); p.inclinar = (p.inclinar || 0) + 7 + 7 * a; p.cabeza = [4 * a, -9 + 5 * b, 6 * a]; p.brazos = [[30, -8, 88 + 5 * b], [34 + 5 * b, -4, 104]]; return p; } },
+  reprender: { vuelta: 1.8, repite: true, habla: true, cara: 'enojada', manos: ['puño', 'señala'], f(av, p, r, t){ const b = Math.abs(seno(t, 1.5)), a = seno(t); p.inclinar = (p.inclinar || 0) + 5 + 2 * b; p.cabeza = [5 * a, 5 + 4 * b]; p.brazos = [[-22, 42, 96], [70 + 18 * b, 12, 92 - 40 * b]]; return p; } },
+  consolar: { vuelta: 2.8, repite: true, habla: true, cara: 'preocupada', manos: ['relajada', 'abierta'], f(av, p, r, t){ const b = Math.abs(seno(t, 1)), a = seno(t); p.inclinar = (p.inclinar || 0) + 7; p.cabeza = [3 * a, 5, 9]; p.brazos = [[16, 10, 48], [62 + 7 * b, 8, 18]]; return p; } },
+  quejarse: { vuelta: 2.4, repite: true, habla: true, cara: 'preocupada', manos: ['abierta', 'abierta'], f(av, p, r, t){ const k = Math.max(0, seno(t, 2)), a = seno(t); p.cabeza = [15 * a, -6 * k]; p.brazos = [[30 + 34 * k, 20 + 26 * k, 74 - 40 * k], [30 + 34 * k, 20 + 26 * k, 74 - 40 * k]]; return p; } },
+  mostrar: { vuelta: 3, repite: true, habla: true, cara: 'feliz', manos: ['relajada', 'señala'], f: (av, p, r, t) => senalar(p, t, 1) },
+  mostrar_izq: { vuelta: 3, repite: true, habla: true, cara: 'feliz', manos: ['señala', 'relajada'], f: (av, p, r, t) => senalar(p, t, 0) },
+  timidez: { vuelta: 3.2, repite: true, habla: true, cara: 'avergonzada', manos: ['agarra', 'agarra'], f(av, p, r, t){ const a = seno(t); p.girar = 7 * a; p.cabeza = [-9 * a, 13 + 4 * seno(t, 2), 4 * a]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.1, 6, -11)); return p; } },
+  atender: { vuelta: 3, repite: true, cara: 'neutra', f(av, p, r, t){ p.cabeza = [3 * seno(t), claves([[0, 0], [.3, 0], [.38, 12], [.46, 0], [.52, 9], [.6, 0], [1, 0]], t), 3]; return p; } },
+  dudar: { vuelta: 3, repite: true, cara: 'pensativa', manos: ['relajada', 'puño'], f(av, p, r, t){ const a = seno(t); p.cabeza = [7 + 4 * a, 1, 8]; p.brazos[0] = [12, 4, 26]; const q = E.armar(av, p); return mano(av, p, 1, sum(q.cabeza, ap(q.Rh, [q.m.cabeza * .2, q.m.cabeza * .95, -q.m.cabeza * .85]))); } },
+  contagiarse: { vuelta: 2, repite: true, cara: 'feliz', manos: ['agarra', 'agarra'], pie: t => [rod(5 + 9 * salta(t)), rod(5 + 9 * salta(t))], f(av, p, r, t){ p.cabeza = [6 * seno(t), -4, -6 * seno(t)]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.1, 7, -2.5)); return p; } },
+  arrimarse: { vuelta: 2.6, repite: true, cara: 'sorprendida', f(av, p, r, t){ const k = ida_y_vuelta(t, .5, .6, .85, .97); p.inclinar = (p.inclinar || 0) + 8; p.cabeza = [26 - 20 * k, 2, 6]; const q = E.armar(av, p); return mano(av, p, 1, sum(q.cabeza, ap(q.Rh, [q.m.cabeza * .1, q.m.cabeza * 1.02, -q.m.cabeza * .5])), k); }, manos: ['relajada', 'abierta'] },
+  aguantar: { vuelta: 3.2, repite: true, cara: 'avergonzada', manos: ['agarra', 'agarra'], f(av, p, r, t){ p.inclinar = (p.inclinar || 0) + 4; p.cabeza = [6 * seno(t), 22 - 7 * Math.max(0, seno(t, 1, .2))]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.1, 5.5, -11.5)); return p; } },
+  apenarse: { vuelta: 3, repite: true, cara: 'triste', f(av, p, r, t){ p.inclinar = (p.inclinar || 0) + 5; p.cabeza = [-3, 15 + claves([[0, 0], [.4, 0], [.5, 8], [.6, 0], [.7, 7], [.8, 0], [1, 0]], t), -5]; return p; } },
+  compadecer: { vuelta: 2.8, repite: true, cara: 'preocupada', manos: ['relajada', 'abierta'], f(av, p, r, t){ p.cabeza = [claves([[0, 0], [.2, -13], [.45, 13], [.7, -9], [.9, 0], [1, 0]], t), 4, 5]; return mano(av, p, 1, delPecho(r, 2, 5.5, -3)); } },
+  mirar_alla: { vuelta: 3, repite: true, cara: 'sorprendida', f(av, p, r, t){ const k = ida_y_vuelta(t, .12, .28, .75, .92); p.cabeza = [58 * k, -2]; p.girar = 14 * k; return p; } },
+  mirar_alla_izq: { vuelta: 3, repite: true, cara: 'sorprendida', f(av, p, r, t){ const k = ida_y_vuelta(t, .12, .28, .75, .92); p.cabeza = [-58 * k, -2]; p.girar = -14 * k; return p; } },
+  enternecerse: { vuelta: 3, repite: true, cara: 'feliz', manos: ['relajada', 'abierta'], f(av, p, r, t){ p.cabeza = [3 * seno(t), 5, 9 + 2 * seno(t)]; return mano(av, p, 1, delPecho(r, 1, 5.5, -2.5)); } },
 };
-for (const [n, L] of Object.entries(LINEA)) for (const sent of [false, true]) GESTOS['linea_' + n + (sent ? '_sentada' : '')] = { postura: sent ? 'sentada' : 'de_pie', vuelta: L.vuelta, repite: !!L.repite, motor: '(línea) ' + n, pose(av, t){
+// (señalar hacia un lado —l: 1 a su derecha, 0 a su izquierda—: el brazo quieto, y la cabeza va y vuelve a quien escucha)
+function senalar(p, t, l){ const k = ida_y_vuelta(t, .05, .2, .55, .7), s = l ? 1 : -1; p.cabeza = [50 * s * k, -2]; p.girar = 10 * s; p.brazos[l] = [58, 62, 6 + 5 * Math.abs(seno(t, 2))]; p.brazos[1 - l] = [12, 10, 34]; return p; }
+for (const [n, L] of Object.entries(LINEA)) for (const sent of [false, true]) GESTOS['linea_' + n + (sent ? '_sentada' : '')] = { postura: sent ? 'sentada' : 'de_pie', vuelta: L.vuelta, repite: !!L.repite, motor: '(línea) ' + n, pose(av, t, x){
   let p = sent ? aLaMesa(av, base('sentada')) : base('de_pie'); const w = L.repite ? 1 : ida_y_vuelta(t, 0, .2, .8, 1);
-  p = L.f(av, p, E.armar(av, p), t, w); if (L.manos) p.manos = L.manos; return p; } };
+  p = L.f(av, p, E.armar(av, p), t, w); if (L.manos) p.manos = L.manos;
+  if (L.pie && !sent) p.piernas = L.pie(t); if (x?.mira && p.cabeza) p.cabeza[1] += x.mira * .8;   // (mira: a alguien más alto o más bajo)
+  if (L.cara) p.cara = L.habla && t * L.vuelta * 3.2 % 1 < .5 ? 'hablando' : L.cara; return p; } };
 
 // el clip de un gesto para un avatar (cuadros a FPS; se guarda, porque alcanzar hace muchas cuentas)
 const hechos = new Map();
@@ -432,7 +460,6 @@ retocar(typeof window !== 'undefined' ? window.Movimientos : null);
 // cosa. Cada una es una lista de pedazos, elegidos al azar (nunca el mismo dos veces seguidas), que se funden uno en otro.
 // Los pasos de baile: u, de 0 a 1 en cada vuelta del paso (4 tiempos, de .5 s)
 const ola = (u, n = 1, f = 0) => Math.sin((u * n + f) * 2 * Math.PI), bote = u => Math.abs(Math.sin(u * 4 * Math.PI));   // (bote: uno por tiempo)
-const rod = d => [d * .5, 4, d, null];   // (una rodilla que cede: el pie queda debajo)
 const PASOS = {
   mecerse: u => { const s = ola(u), b = bote(u); return { ladear: 9 * s, cabeza: [6 * s, 0, -8 * s], brazos: [[28 + 26 * s, 26, 70], [28 - 26 * s, 26, 70]], piernas: [rod(10 + 16 * Math.max(0, s) + 6 * b), rod(10 + 16 * Math.max(0, -s) + 6 * b)], cara: 'feliz' }; },
   palmas: u => { const b = bote(u), a = Math.cos(u * 8 * Math.PI) * .5 + .5, s = ola(u); return { ladear: 5 * s, inclinar: 3, cabeza: [10 * s, -4], brazos: [[72, 24 * a - 12, 52], [72, 24 * a - 12, 52]], piernas: [rod(8 + 18 * b), rod(8 + 18 * b)], manos: ['abierta', 'abierta'], cara: 'feliz' }; },
@@ -454,14 +481,72 @@ function pedazos(nombre, av, M){
 // (seguir: null si la acción tiene final. cuadro(t): la pose a los t segundos, y una clave —para guardar su foto—)
 function seguir(nombre, av, M = typeof window !== 'undefined' ? window.Movimientos : null){
   const L = M?.[nombre] && pedazos(nombre, av, M); if (!L) return null;
-  const T = [], FUNDE = .3; let fin = 0;
+  const T = []; let fin = 0;
   const otro = () => { const antes = T[T.length - 1]?.p, ops = L.filter(x => x[0] !== antes || L.length === 1), [p, a, b] = ops[Math.floor(Math.random() * ops.length)], n = a + Math.floor(Math.random() * (b - a + 1)); T.push({ p, t0: fin, dur: p.dur * n }); fin += p.dur * n; if (T.length > 3) T.shift(); };
-  const de = (x, t) => { const f = Math.max(0, t - x.t0) % x.p.dur, q = Math.round(f * 12) / 12 % x.p.dur; return [x.p.pose(f), x.p.n + q.toFixed(2)]; };
   return { cuadro(t){
     while (t >= fin) otro();
     let i = T.length - 1; while (i > 0 && t < T[i].t0) i--;
-    const x = T[i], [p, k] = de(x, t), w = (t - x.t0) / FUNDE; if (w >= 1 || !i || T[i - 1].p === x.p) return { pose: p, clave: k };
-    const [p0, k0] = de(T[i - 1], x.t0 - 1e-3), m = E.mezclar(p0, p, suave(Math.max(0, w))); m.subirL = (p.subirL || 0) * w;
-    return { pose: { ...m, manos: p.manos, cara: p.cara, mano: p.mano, objetos: p.objetos }, clave: `${k0}>${k}~${w.toFixed(1)}` }; } }; }
-return { GESTOS, clip, FPS, ARMARIO, LINEA, retocar, PASOS, seguir };
+    return funde(T[i], T[i - 1], t); } }; }
+// (la pose a los t segundos dentro del pedazo x; si recién empieza, fundida con la última del anterior)
+const FUNDE = .3;
+const dePedazo = (x, t) => { const f = Math.max(0, t - x.t0) % x.p.dur, q = Math.round(f * 12) / 12 % x.p.dur; return [x.p.pose(f), x.p.n + q.toFixed(2)]; };
+function funde(x, antes, t){
+  const [p, k] = dePedazo(x, t), w = (t - x.t0) / FUNDE; if (w >= 1 || !antes || antes.p === x.p) return { pose: p, clave: k };
+  const [p0, k0] = dePedazo(antes, x.t0 - 1e-3), m = E.mezclar(p0, p, suave(Math.max(0, w))); m.subirL = (p.subirL || 0) * w;
+  return { pose: { ...m, manos: p.manos, cara: p.cara, mano: p.mano, objetos: p.objetos }, clave: `${k0}>${k}~${w.toFixed(1)}` }; }
+
+// HABLAR CON ALGUIEN: hay muchas maneras, cada una con su manera de escuchar. Cuál, según el contexto —lo que acaba de pasar,
+// lo que tienen en la mano, lo que hay cerca—, que lo sabe quien llama; sin contexto, una al azar de las que van con
+// quienes hablan (dos niñas, una grande con una niña…), sin repetir la de recién. Se turnan: a veces contesta la otra
+const CHARLAS = {
+  contar:        { oye: 'atender',      dice: (a, b) => `${a} le cuenta algo a ${b}` },
+  preguntar:     { oye: 'dudar',        dice: (a, b) => `${a} le pregunta algo a ${b}` },
+  entusiasmarse: { oye: 'contagiarse',  dice: (a, b) => `${a} le habla con entusiasmo a ${b}` },
+  secretear:     { oye: 'arrimarse',    dice: (a, b) => `${a} le cuenta un secreto a ${b}` },
+  reirse:        { oye: 'reirse',       dice: (a, b) => `${a} y ${b} se ríen` },
+  reprender:     { oye: 'aguantar',     dice: (a, b) => `${a} reta a ${b}` },
+  consolar:      { oye: 'apenarse',     dice: (a, b) => `${a} consuela a ${b}` },
+  quejarse:      { oye: 'compadecer',   dice: (a, b) => `${a} se queja con ${b}` },
+  mostrar:       { oye: 'mirar_alla_izq', dice: (a, b) => `${a} le muestra algo a ${b}` },   // (de frente: la derecha de una es la izquierda de la otra)
+  mostrar_izq:   { oye: 'mirar_alla',   dice: (a, b) => `${a} le muestra algo a ${b}` },
+  timidez:       { oye: 'enternecerse', dice: (a, b) => `${a} le habla con timidez a ${b}` },
+};
+const grande = av => av.tipo === 'mujer' || av.tipo === 'hombre';
+function charlasDe(a, b){   // (las que van con quien habla y quien escucha, sin contexto)
+  if (a.nombre === 'Matthew') return ['timidez', 'contar', 'preguntar', 'reirse'];
+  if (grande(a) && !grande(b)) return ['contar', 'preguntar', 'reprender', 'reirse'];
+  if (!grande(a) && grande(b)) return ['contar', 'preguntar', 'entusiasmarse', 'timidez', 'quejarse'];
+  return ['contar', 'preguntar', 'secretear', 'reirse', 'quejarse', ...(grande(a) ? [] : ['entusiasmarse', 'timidez'])]; }
+// el contexto, dicho en general (lo arma cada playground): de quien habla y de la otra, lo último que hicieron (el nombre de la
+// acción o del gesto) y lo que llevan; y hacia qué lado de quien habla hay algo que mostrar (1 derecha, -1 izquierda)
+const TRISTE = /llorar|preocupada|nerviosa|caerse|marea|golpe|cabeza_gacha/, ALEGRE = /bailar|hurra|saltar|saltitos/;
+// (pasó: lo que acaba de pasar manda —con eso empiezan—; hay: lo que llevan o tienen cerca, solo a veces; triste: después de
+// un mal rato no se ríen ni se retan)
+function contexto({ hizo = '', hizoOtra = '', lleva, llevaOtra, lado } = {}){
+  let paso = [], triste = false;
+  if (TRISTE.test(hizoOtra)) { paso = ['consolar']; triste = true; } else if (TRISTE.test(hizo)) { paso = ['quejarse']; triste = true; }
+  else if (hizo === 'pedir_perdon' || hizoOtra === 'perdonar') paso = ['timidez']; else if (hizoOtra === 'pedir_perdon') paso = ['consolar'];
+  else if (ALEGRE.test(hizoOtra + ' ' + hizo)) paso = ['reirse', 'entusiasmarse']; else if (/entregar|recibir/.test(hizo + hizoOtra)) paso = ['entusiasmarse'];
+  else if (hizo === 'leer') paso = ['contar', 'entusiasmarse']; else if (hizoOtra === 'leer') paso = ['preguntar']; else if (hizo === 'soñar') paso = ['secretear', 'contar'];
+  const hay = []; if (lleva === 'botella') hay.push('secretear'); else if (lleva) hay.push('contar'); if (llevaOtra) hay.push('preguntar'); if (lado) hay.push(lado > 0 ? 'mostrar' : 'mostrar_izq');
+  return { paso, hay, triste }; }
+let ultimaCharla = null;
+// avs: las dos (0 empieza hablando); con: [conQuien de la 0, de la 1]; ctx(quién): su contexto ahora
+function charla(avs, con, ctx = () => ({})){
+  const T = [], ya = [false, false]; let fin = 0, seguidas = 0, triste = false;
+  const otra = () => { const u = T[T.length - 1], l = !u ? 0 : seguidas >= 2 || Math.random() < .4 ? 1 - u.l : u.l; seguidas = u && u.l === l ? seguidas + 1 : 1;
+    const c = contexto(ctx(l)), va = L => L.filter(n => n !== ultimaCharla && !(triste && /reirse|entusiasmarse|reprender/.test(n))); triste ||= c.triste;
+    // (lo que acaba de pasar, una vez cada una, y lo primero; lo que hay cerca, una de cada tres; si no, cualquiera)
+    let ops = !ya[l] ? c.paso : []; ya[l] = true; if (!ops.length && Math.random() < .35) ops = va(c.hay); if (!ops.length) ops = va(charlasDe(avs[l], avs[1 - l]));
+    const tipo = ops[Math.floor(Math.random() * ops.length)]; ultimaCharla = tipo;
+    const dur = 3.2 + 2.2 * Math.random(), ped = n => { const C = clip(avs[n], 'linea_' + (n === l ? tipo : CHARLAS[tipo].oye), con?.[n]); return deClip((n === l ? 'h_' : 'o_') + (n === l ? tipo : CHARLAS[tipo].oye), C); };
+    T.push({ tipo, l, t0: fin, dur, de: [0, 1].map(n => ({ p: ped(n), t0: fin })) }); fin += dur; if (T.length > 3) T.shift(); };
+  const en = t => { while (t >= fin) otra(); let i = T.length - 1; while (i > 0 && t < T[i].t0) i--; return i; };
+  return { ahora(t){ const x = T[en(t)]; return { tipo: x.tipo, l: x.l, dice: CHARLAS[x.tipo].dice(avs[x.l].nombre, avs[1 - x.l].nombre) }; },
+    lado: n => ({ cuadro(t){ const i = en(t); return funde(T[i].de[n], T[i - 1]?.de[n], t); } }) }; }   // (lo que hace una de las dos)
+// el tono de una línea escrita, por lo que dice (en las escenas, cuando el guion no pone #cuerpo)
+const TONOS = [[/secreto|no le digas|no se lo digas|chist|shh/i, 'secretear'], [/perd[oó]n|disculp|lo siento/i, 'timidez'], [/no llores|no te preocupes|pobrecita|tranquil/i, 'consolar'], [/\bja,? ?ja|qué risa|gracios[oa]/i, 'reirse'],
+  [/cómo te atreves|qué vergüenza|ana shirley|te prohíb|deberías|no debes/i, 'reprender'], [/\bay\b|qué desgracia|qué horror|me siento mal|estoy harta/i, 'quejarse'], [/\?/, 'preguntar'], [/!/, 'entusiasmarse']];
+const tono = texto => (TONOS.find(([re]) => re.test(texto || '')) || [0, 'contar'])[1];
+return { GESTOS, clip, FPS, ARMARIO, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

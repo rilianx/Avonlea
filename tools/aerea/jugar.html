@@ -19,13 +19,13 @@
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="barra" id="arriba"></div>
-<div id="ayuda">Toca el suelo para caminar (lejos: corre; o las flechas, espacio: salta) · por la puerta de la casa, a la cocina · encima de la barra de abajo, lo que se puede hacer ahí</div>
+<div id="ayuda">Toca el suelo para caminar (lejos: corre; o las flechas, espacio: salta) · con dos dedos, acercar · por la puerta de la casa, a la cocina · encima de la barra de abajo, lo que se puede hacer ahí</div>
 <div class="barra" id="cerca"></div>
 <div class="barra" id="abajo"></div>
 <div id="ajustes">
   <label>Cámara: altura <span id="vAlto"></span>°</label><input type="range" id="alto" min="5" max="70" value="26">
   <label>Tamaño de las fotos (nitidez) ×<span id="vNit"></span></label><input type="range" id="nit" min=".5" max="2" step=".25" value="1">
-  <label>Afuera, acercar ×<span id="vAcercar"></span></label><input type="range" id="acercar" min=".5" max="2" step=".1" value="1">
+  <label>Acercar (o con dos dedos) ×<span id="vAcercar"></span></label><input type="range" id="acercar" min=".5" max="3" step=".05" value="1">
   <label>Estación <select id="estacion"><option value="0">primavera</option><option value="1" selected>verano</option><option value="2">otoño</option><option value="3">invierno</option></select></label>
   <p>Las personas son fotos del 3D (tools/cuerpo), sacadas al momento con la cámara del juego y guardadas: cada pose, dirección y cuadro se fotografía una vez.</p>
   <p id="cache"></p>
