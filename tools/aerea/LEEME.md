@@ -82,3 +82,13 @@ con la cámara del juego y guardadas: cada pose, dirección y cuadro, una vez).
 
 Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el camino) están en `piezas.js`, compartidas con
 `aerea.html`.
+
+## De dónde salen las cosas, y servir
+
+- El vaso y las tazas **se sacan de la alacena** (`sacar_de_la_alacena`) y **se ponen en la mesa** (`poner_en_la_mesa`):
+  juntas, `llevar_a_la_mesa(quien, lugar, 'vaso' | 'tazas')`, en `comun/verbos.ts`. Lo que está en la mesa se queda ahí;
+  mientras alguien lo tiene en la mano no se dibuja en la mesa (`P.enMano`).
+- **Servir** (`verter`, en `tools/cuerpo/gestos.js`): la mano va adonde la boca de la botella —o el pico de la tetera—
+  queda justo sobre el vaso; `pose.botella` (cuánto se inclina), `pose.vuelca` (hacia dónde), `pose.vierte` (el chorro) y
+  `pose.vaso` (lo lleno). `Esqueleto.mezclar` las conserva al pasar de una pose a otra.
+- **De espaldas**, lo que el brazo hace por delante del cuerpo queda detrás de él (`delante`, en `dibujo.js`).

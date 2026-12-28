@@ -64,6 +64,16 @@ function alSuelo(av, r, l){
   const [y, z] = cacheSuelo.get(k); return delSuelo(r, (l ? 1 : -1) * 1.8, y, z); }
 const ida_y_vuelta = (t, a, b, c, d) => Math.min(tramo(t, a, b), 1 - tramo(t, c, d));
 
+// VERTER (la botella o la tetera, en la mano derecha; el vaso o la taza, en la izquierda, en el punto «vaso»): se levanta, se
+// inclina hacia el vaso —de costado y un poco hacia adelante—, con la boca siempre encima de él; cae el chorro, sube el
+// nivel; se endereza y vuelve a «quieta». La mano va donde haga falta para que la boca quede sobre el vaso.
+function verter(av, p, t, vaso, quieta, cosas = ['vaso', 'botella']){
+  p = mano(av, p, 0, vaso); const r = E.armar(av, p), taza = cosas[0] === 'taza', inc = ida_y_vuelta(t, .1, .3, .76, .92), va = Math.min(1, inc * 1.6), lleno = cosas[1] === 'tetera' ? 112 : 108;
+  p.botella = lleno * tramo(inc, .35, 1); p.vuelca = 72; const f = { botella: lleno, vuelca: 72 };
+  const meta = sum(r.mano[0], ap(r.R0, sum([.3, 0, taza ? 3.6 : 4.4], por(E.bocaDe(cosas[1], f), -1)))), alza = [0, 0, 3 * Math.sin(Math.PI * va) * (1 - tramo(inc, .6, 1))];
+  p = mano(av, p, 1, sum(sum(quieta, por(sum(meta, por(quieta, -1)), va)), alza));
+  p.vierte = ida_y_vuelta(t, .31, .36, .7, .75); p.vaso = .88 * tramo(t, .37, .74); p.mano = cosas; p.manos = ['agarra', 'agarra']; return p; }
+
 // cada gesto: postura de base, cuánto dura una vuelta, si se repite, y la pose a la fracción t (0…1) de la vuelta.
 // (desde dónde sale: el verbo del motor que lo usa)
 const GESTOS = {
@@ -257,17 +267,12 @@ const GESTOS = {
     p = mano(av, p, 1, sum(tela, ap(r.R0, [3 + avance + 4.5 * sube, -.5 - 1.5 * sube, .6 + 7 * sube])));
     p.mano = ['tela', 'aguja']; p.manos = ['agarra', 'agarra']; p.cara = 'pensativa';
     return p; } },
-  // (servir: de pie, el vaso en la izquierda, delante; la botella en la derecha, que se inclina sobre el vaso —pose.botella,
-  // en grados— y el vaso se llena —pose.vaso, de 0 a 1—)
+  // (servir: de pie, el vaso en la izquierda, apoyado en la mesa; la botella, en la derecha, se inclina de costado hasta que
+  // la boca queda justo sobre el vaso; cae el chorro —pose.vierte— y el vaso se llena —pose.vaso, de 0 a 1—)
   servir: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'servir (el cordial, el té)', pose(av, t){
-    // (inclinada sobre la mesa: el vaso, bajo, casi apoyado en la tabla; la botella llega desde el costado y se inclina
-    // sobre él —las manos por debajo del pecho: nada le cruza la cara—)
-    let p = base('de_pie'); p.cabeza = [0, 16]; p.inclinar = 11; let r = E.armar(av, p);
-    const vaso = delSuelo(r, -2, 13, MESA + 3.5); p = mano(av, p, 0, vaso); r = E.armar(av, p);
-    const inc = ida_y_vuelta(t, .12, .32, .72, .9), quieta = delSuelo(r, 6, 9, MESA + 6), echa = sum(r.mano[0], ap(r.R0, [3.2, -1.2, 7.2]));
-    p = mano(av, p, 1, sum(quieta, por(sum(echa, por(quieta, -1)), Math.min(1, inc * 1.4))));
-    p.botella = 112 * inc; p.vaso = .05 + .8 * tramo(t, .3, .72);
-    p.mano = ['vaso', 'botella']; p.manos = ['agarra', 'agarra']; p.cara = t > .75 ? 'feliz' : 'neutra'; return p; } },
+    let p = base('de_pie'); p.cabeza = [0, 16]; p.inclinar = 11; const r = E.armar(av, p);
+    p = verter(av, p, t, delSuelo(r, -3.5, 13, MESA + 2.4), delSuelo(r, 7, 10, MESA + 4));
+    p.cara = t > .8 ? 'feliz' : 'neutra'; return p; } },
   // (tomar el cordial, sentada a la mesa: tres tragos largos —la cabeza bien atrás—, el vaso que se vacía; al final, lo
   // alarga al medio de la mesa para que se lo vuelvan a llenar)
   tomar_cordial: { postura: 'sentada', vuelta: 7, repite: true, motor: 'tomar el cordial (el vino de grosellas)', pose(av, t){
@@ -322,21 +327,31 @@ const GESTOS = {
     p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
   // (servirse, sentada a la mesa: el vaso en la izquierda, sobre la tabla; la botella en la derecha, que se inclina)
   servirse: { postura: 'sentada', vuelta: 5, motor: 'servirse un vaso (sentada)', pose(av, t){
-    let p = aLaMesa(av, base('sentada')); p.cabeza = [0, 16]; let r = E.armar(av, p);
-    p = mano(av, p, 0, delSuelo(r, -2, 12, MESA + 3)); r = E.armar(av, p);
-    const inc = ida_y_vuelta(t, .15, .35, .7, .88), quieta = delSuelo(r, 7, 12, MESA + 5), echa = sum(r.mano[0], ap(r.R0, [3.2, -1.2, 7.2]));
-    p = mano(av, p, 1, sum(quieta, por(sum(echa, por(quieta, -1)), inc)));
-    p.botella = 110 * inc; p.vaso = .1 + .75 * tramo(t, .3, .72); p.mano = ['vaso', 'botella']; p.manos = ['agarra', 'agarra']; p.cara = t > .8 ? 'feliz' : 'neutra';
+    let p = aLaMesa(av, base('sentada')); p.cabeza = [0, 16]; const r = E.armar(av, p);
+    p = verter(av, p, t, delSuelo(r, -3, 12, MESA + 2.4), delSuelo(r, 7, 12, MESA + 4)); p.cara = t > .8 ? 'feliz' : 'neutra';
     p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
   // (servir y alcanzar: de pie junto a la mesa, llena el vaso —como servir—, se lo alarga a la otra y deja la botella)
   servir_y_dar: { postura: 'de_pie', vuelta: 7, motor: 'servir un vaso y darlo', pose(av, t){
     if (t < .55) { const p = GESTOS.servir.pose(av, t / .55); p.cara = 'feliz'; return p; }
     let p = base('de_pie'); p.cabeza = [0, 8]; p.inclinar = 6; const r = E.armar(av, p), da = ida_y_vuelta(t, .55, .72, .85, 1);
     p = mano(av, p, 0, sum(delPecho(r, -2, 7, -10), por(sum(delPecho(r, -1, 17, -5), por(delPecho(r, -2, 7, -10), -1)), da)), Math.max(da, .2));
-    p = mano(av, p, 1, delSuelo(r, 6, 10, MESA + 5), 1 - tramo(t, .6, .75));
-    p.vaso = .85; p.mano = [t < .9 ? 'vaso' : null, t < .65 ? 'botella' : null]; p.manos = ['agarra', 'relajada']; p.cara = 'feliz'; return p; } },
+    p = mano(av, p, 1, delSuelo(r, 7, 10, MESA + 4), 1 - tramo(t, .6, .75));
+    p.vaso = .88; p.mano = [t < .9 ? 'vaso' : null, t < .65 ? 'botella' : null]; p.manos = ['agarra', 'relajada']; p.cara = 'feliz'; return p; } },
   // (servir el té: como servir, con la tetera y la taza)
-  servir_te: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'servir el té', pose(av, t){ const p = GESTOS.servir.pose(av, t); p.mano = ['taza', 'tetera']; delete p.vaso; return p; } },
+  servir_te: { postura: 'de_pie', vuelta: 3.5, repite: true, motor: 'servir el té', pose(av, t){
+    let p = base('de_pie'); p.cabeza = [0, 16]; p.inclinar = 11; const r = E.armar(av, p);
+    p = verter(av, p, t, delSuelo(r, -5, 13, MESA + 1.8), delSuelo(r, 8, 10, MESA + 4), ['taza', 'tetera']); p.cara = t > .8 ? 'feliz' : 'neutra'; return p; } },
+  // (sacar algo de la alacena: las dos manos a la repisa, sobre el mueble; vuelve con el vaso en la derecha —o, si son
+  // tazas, una en cada mano—, al pecho. 'manzana' y 'otra': lo que diga el motor, ver enMano)
+  sacar_de_la_alacena: { postura: 'de_pie', vuelta: 3.2, motor: 'sacar de la alacena (un vaso, las tazas)', pose(av, t){
+    let p = base('de_pie'); const up = ida_y_vuelta(t, .05, .32, .5, .85), tiene = t > .42; p.cabeza = [0, -20 * up + 6 * (1 - up)]; const r = E.armar(av, p), w = tiene ? 1 : tramo(t, .03, .3);
+    for (const l of [0, 1]) { const x = l ? 1 : -1, pecho = delPecho(r, 3 * x, 7, -7), repisa = delSuelo(r, 4 * x, 10, r.pecho[2] + 13); p = mano(av, p, l, sum(pecho, por(sum(repisa, por(pecho, -1)), up)), w); }
+    p.mano = tiene ? ['otra', 'manzana'] : [null, null]; p.manos = tiene ? ['agarra', 'agarra'] : ['abierta', 'abierta']; p.vaso = 0; p.cara = 'neutra'; return p; } },
+  // (dejar en la mesa lo que se trae: se inclina, lo apoya y retira las manos)
+  poner_en_la_mesa: { postura: 'de_pie', vuelta: 3, motor: 'poner en la mesa (el vaso, las tazas)', pose(av, t){
+    let p = base('de_pie'); const k = ida_y_vuelta(t, .1, .45, .65, 1), suelta = t > .55; p.inclinar = 12 * k; p.cabeza = [0, 14 * k]; const r = E.armar(av, p);
+    for (const l of [0, 1]) { const x = l ? 1 : -1, pecho = delPecho(r, 3 * x, 7, -7), tabla = delSuelo(r, 3.5 * x, 13, MESA + 2.4); p = mano(av, p, l, sum(pecho, por(sum(tabla, por(pecho, -1)), Math.min(1, k * 1.05))), suelta ? k : 1); }
+    p.mano = suelta ? [null, null] : ['otra', 'manzana']; p.manos = suelta ? ['relajada', 'relajada'] : ['agarra', 'agarra']; p.vaso = 0; p.cara = 'neutra'; return p; } },
   // (conversar sentada a la mesa: una mano apoyada, la otra que acompaña lo que dice; la cabeza que asiente)
   conversar_sentada: { postura: 'sentada', vuelta: 4, repite: true, motor: 'conversar (sentada a la mesa)', pose(av, t){
     let p = aLaMesa(av, base('sentada')); const g = ida_y_vuelta(t, .1, .25, .45, .6), n = Math.sin(t * 4 * Math.PI);
@@ -555,14 +570,28 @@ const tono = texto => (TONOS.find(([re]) => re.test(texto || '')) || [0, 'contar
 const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir',
+  sacar_de_la_alacena: 'sacar_de_la_alacena', poner_en_la_mesa: 'poner_en_la_mesa',
   servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
   pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', beber_a_sorbos: 'beber_a_sorbos',
   beber_largo: 'tomar_cordial', beber_despacio: 'beber_despacio', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
   caer_en_el_sofa: 'mareada_en_el_sofa', acudir_preocupada: 'acudir_preocupada', mirar_desde_la_puerta: 'mirar_desde_la_puerta' };
 const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
-const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'cordial': 'vaso', 'tetera': 'tetera' };
+const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'tazas': 'tazas', 'cordial': 'vaso', 'tetera': 'tetera' };
 const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa']);   // (después de estos gestos, se camina mareada)
-const DEL_MOTOR = { GESTO, POR_VERBO, MANO, MAREA };
+// (lo que un gesto deja en blanco en las manos —'manzana', lo que diga el motor; 'otra', en la otra mano, si son dos—)
+const enMano = (x, cosa) => x === 'manzana' ? (cosa === 'tazas' ? 'taza_vacia' : cosa) : x === 'otra' ? (cosa === 'tazas' ? 'taza_vacia' : null) : x;
+// (lo que lleva quien no está haciendo un gesto con eso: lo de la mesa, con el antebrazo por delante; lo demás, colgando)
+function llevar(av, p, cosa){
+  const dos = cosa === 'tazas'; p.mano = dos ? ['taza_vacia', 'taza_vacia'] : [null, cosa]; if (!/^(vaso|taza|tazas|botella|tetera)$/.test(cosa)) return p;
+  const r = E.armar(av, p); for (const l of dos ? [0, 1] : [1]) p = mano(av, p, l, delPecho(r, 3.4 * (l ? 1 : -1), 6.5, -8)); if (cosa === 'vaso') p.vaso = 0; return p; }
+const enLaMesa = queda => queda.flatMap(q => q === 'tazas' ? ['taza_vacia', 'taza_vacia'] : [q]);   // (lo que el motor dice que queda en la mesa, cosa por cosa)
+// (se agrega a lo que ya hay: servir el té llena las tazas que estaban puestas)
+function dejarEn(L, queda, cosaDe = x => x){ for (const q of enLaMesa(queda)) { const i = q === 'taza' ? L.findIndex(x => cosaDe(x) === 'taza_vacia') : -1; if (i >= 0) L[i] = 'taza'; else L.push(q); } return L; }
+// (en el cuadro i de un gesto que no se repite: ¿lo que dice el motor que tiene en la mano, todavía no lo toma, o ya lo dejó?)
+function soltado(C, i, cosa){
+  if (!C || C.repite || !cosa) return null; const una = enMano('manzana', cosa), tiene = f => f.mano?.some(x => x && enMano(x, cosa) === una); if (tiene(C.cuadros[i])) return null;
+  return C.cuadros.slice(0, i).some(tiene) ? 'dejo' : C.cuadros.slice(i).some(tiene) ? 'todavia_no' : null; }
+const DEL_MOTOR = { soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
 return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

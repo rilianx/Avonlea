@@ -57,6 +57,13 @@ se_activa: tras td_ofrece
 diana: Bueno, gracias. #cam:medio:diana:tres_cuartos #cuerpo:diana:asentir #cuerpo:diana:feliz
 ===
 
+title: td_vaso
+resumen: Ana saca un vaso de la alacena y lo pone en la mesa.
+se_activa: te.vaso.saca empieza
+---
+narra: (Ana saca un vaso de la alacena y lo pone en la mesa.) #cam:entero:ana:espalda
+===
+
 title: td_repisa
 resumen: Ana abre el armario del cuarto de estar y busca en la segunda repisa: no está; Diana le pregunta desde la cocina.
 se_activa: te.busca.busca empieza
@@ -76,7 +83,7 @@ title: td_sirve
 resumen: De vuelta en la cocina, Ana le sirve un vaso a Diana y deja la botella en la mesa; ella no toma.
 se_activa: te.sirve empieza
 ---
-narra: (Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.) #cam:detalle:ana:perfil
+narra: (Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.) #cam:medio:ana:frente
 ana: Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas. #cam:medio:ana:perfil #cuerpo:ana:negar
 ===
 
@@ -98,24 +105,31 @@ diana: ¡Un ratón! #cam:primer_plano:diana:tres_cuartos #cuerpo:diana:mano_en_l
 
 title: td_segundo
 resumen: El segundo vaso: Diana se lo toma de unos tragos largos, mientras Ana sigue contando.
-se_activa: bebe.dos empieza
+se_activa: bebe.sirve empieza
 ---
-narra: Diana se sirvió un segundo vaso. #cam:medio:diana:tres_cuartos
+narra: Diana se sirvió un segundo vaso. #cam:medio:diana:frente
 ana: Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de visita la señora Chester Ross. #cam:hombro:ana:diana #cuerpo:ana:contar
 ===
 
 title: td_te
-resumen: El té está listo: Ana se levanta, lo hace y sirve dos tazas.
-se_activa: te.hace empieza
+resumen: El té está listo: Ana se levanta, saca las tazas, lo hace y lo sirve.
+se_activa: te.tazas.saca empieza
 ---
-narra: La tetera hervía. Ana se levantó, hizo el té y sirvió dos tazas. #cam:general:ana:desde_puerta
+narra: La tetera hervía. Ana se levantó, sacó dos tazas e hizo el té. #cam:entero:ana:espalda
+===
+
+title: td_sirve_te
+resumen: Ana sirve el té, una taza y la otra.
+se_activa: te.sirve_te empieza
+---
+narra: (Ana sirve las dos tazas.) #cam:medio:ana:frente
 ===
 
 title: td_tercero
 resumen: El tercer vaso: Diana se lo toma despacio, mirando a Ana; los ojos se le achican.
-se_activa: bebe.tres empieza
+se_activa: bebe.sirve2 empieza
 ---
-narra: Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana. #cam:medio:diana:tres_cuartos
+narra: Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana. #cam:medio:diana:frente
 ===
 
 title: td_mareo

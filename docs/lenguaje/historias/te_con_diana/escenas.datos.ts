@@ -66,6 +66,15 @@ export const escenas = {
       { q: 'diana', t: "Bueno, gracias.", camara: camara('medio', 'diana', 'tres_cuartos'), cuerpo: [cuerpo('diana', 'asentir'), cuerpo('diana', 'feliz')] },
     ],
   }),
+  td_vaso: defEscena(escena.td_vaso, {
+    resumen: "Ana saca un vaso de la alacena y lo pone en la mesa.",
+    se_activa: [momento(te_con_diana.encargo.te, 'vaso.saca', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "(Ana saca un vaso de la alacena y lo pone en la mesa.)", camara: camara('entero', 'ana', 'espalda') },
+    ],
+  }),
   td_repisa: defEscena(escena.td_repisa, {
     resumen: "Ana abre el armario del cuarto de estar y busca en la segunda repisa: no está; Diana le pregunta desde la cocina.",
     se_activa: [momento(te_con_diana.encargo.te, 'busca.busca', 'empieza')],
@@ -91,7 +100,7 @@ export const escenas = {
     si: y(),
     hablan: ['narra', 'ana'],
     cuerpo: [
-      { q: 'narra', t: "(Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.)", camara: camara('detalle', 'ana', 'perfil') },
+      { q: 'narra', t: "(Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.)", camara: camara('medio', 'ana', 'frente') },
       { q: 'ana', t: "Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas.", camara: camara('medio', 'ana', 'perfil'), cuerpo: [cuerpo('ana', 'negar')] },
     ],
   }),
@@ -117,30 +126,39 @@ export const escenas = {
   }),
   td_segundo: defEscena(escena.td_segundo, {
     resumen: "El segundo vaso: Diana se lo toma de unos tragos largos, mientras Ana sigue contando.",
-    se_activa: [momento(te_con_diana.encargo.bebe, 'dos', 'empieza')],
+    se_activa: [momento(te_con_diana.encargo.bebe, 'sirve', 'empieza')],
     si: y(),
     hablan: ['narra', 'ana'],
     cuerpo: [
-      { q: 'narra', t: "Diana se sirvió un segundo vaso.", camara: camara('medio', 'diana', 'tres_cuartos') },
+      { q: 'narra', t: "Diana se sirvió un segundo vaso.", camara: camara('medio', 'diana', 'frente') },
       { q: 'ana', t: "Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de visita la señora Chester Ross.", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'contar')] },
     ],
   }),
   td_te: defEscena(escena.td_te, {
-    resumen: "El té está listo: Ana se levanta, lo hace y sirve dos tazas.",
-    se_activa: [momento(te_con_diana.encargo.te, 'hace', 'empieza')],
+    resumen: "El té está listo: Ana se levanta, saca las tazas, lo hace y lo sirve.",
+    se_activa: [momento(te_con_diana.encargo.te, 'tazas.saca', 'empieza')],
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "La tetera hervía. Ana se levantó, hizo el té y sirvió dos tazas.", camara: camara('general', 'ana', 'desde_puerta') },
+      { q: 'narra', t: "La tetera hervía. Ana se levantó, sacó dos tazas e hizo el té.", camara: camara('entero', 'ana', 'espalda') },
+    ],
+  }),
+  td_sirve_te: defEscena(escena.td_sirve_te, {
+    resumen: "Ana sirve el té, una taza y la otra.",
+    se_activa: [momento(te_con_diana.encargo.te, 'sirve_te', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "(Ana sirve las dos tazas.)", camara: camara('medio', 'ana', 'frente') },
     ],
   }),
   td_tercero: defEscena(escena.td_tercero, {
     resumen: "El tercer vaso: Diana se lo toma despacio, mirando a Ana; los ojos se le achican.",
-    se_activa: [momento(te_con_diana.encargo.bebe, 'tres', 'empieza')],
+    se_activa: [momento(te_con_diana.encargo.bebe, 'sirve2', 'empieza')],
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana.", camara: camara('medio', 'diana', 'tres_cuartos') },
+      { q: 'narra', t: "Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana.", camara: camara('medio', 'diana', 'frente') },
     ],
   }),
   td_mareo: defEscena(escena.td_mareo, {

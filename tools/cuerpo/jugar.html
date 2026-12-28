@@ -933,7 +933,7 @@ function paso(dt){
       pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)
       Object.assign(pose, { mano: f.mano, manos: f.manos, cara: f.cara, objetos: k > .3 ? f.objetos : undefined, apunta: f.apunta });
       if (G.postura !== 'de_pie') { pose.ancla = 'cadera'; mundo = yo.anclaPostura; }
-      if (pose.mano && G.cosa) pose.mano = pose.mano.map(x => x === 'manzana' ? G.cosa : x);   // (la manzana de los gestos: lo que de verdad se toma o se da)
+      if (pose.mano) pose.mano = pose.mano.map(x => GE.DEL_MOTOR.enMano(x, G.cosa || 'manzana'));   // (la manzana de los gestos: lo que de verdad se toma o se da)
       if (yo.medio?.nombre === G.nombre && G.t >= dur * yo.medio.f) { const h = yo.medio.hacer; yo.medio = null; h(); }
       if (yo.usa?.nombre === G.nombre && pose.objetos) {   // (la cosa del gesto es la del mundo: la mesa se queda —con lo que el gesto le pone—; la vaca, la del gesto)
         const m = yo.usa.m, S = yo.usa.S;

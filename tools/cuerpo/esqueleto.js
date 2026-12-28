@@ -102,6 +102,12 @@ function cuadroEn(C, t, repite = C.repite){
   if (ia === ib || u < 1e-3) return a;
   const m = mezclar(a, b, u); if (a.subirL || b.subirL) m.subirL = mezcla(a.subirL || 0, b.subirL || 0, u); return m;
 }
+// (dónde queda la boca de lo que se vierte, desde la mano que lo tiene, en el marco del cuerpo: la botella o la tetera,
+// inclinada pose.botella grados hacia pose.vuelca —0: adelante; 90: hacia su izquierda, para el vaso que está al lado—)
+const volcada = (g, hacia = 0) => { const t = g * RAD, h = hacia * RAD; return [-Math.sin(h) * Math.sin(t), Math.cos(h) * Math.sin(t), Math.cos(t)]; };
+function bocaDe(cosa, pose){ const g = pose.botella || 0, h = (pose.vuelca || 0) * RAD;
+  if (cosa === 'tetera') { const i = g / 112 * .6, a = 3.4 + 5.2 * Math.cos(i) + 2.3 * Math.sin(i); return [-Math.sin(h) * a, Math.cos(h) * a, -1 + 2.3 * Math.cos(i) - 5.2 * Math.sin(i)]; }
+  return volcada(g, pose.vuelca).map(x => x * 8.2); }
 function mezclar(a, b, t){
   const n = x => x ?? 0, r = copiar(t < .5 ? a : b);
   r.inclinar = mezcla(n(a.inclinar), n(b.inclinar), t); r.girar = mezcla(n(a.girar), n(b.girar), t);
@@ -114,6 +120,9 @@ function mezclar(a, b, t){
     : mezcla(a.piernas[l][i], b.piernas[l][i], t)));
   if (a.alto != null && b.alto != null) r.alto = mezcla(a.alto, b.alto, t); else delete r.alto;
   if (a.asiento && b.asiento) r.asiento = a.asiento; else if (a.asiento || b.asiento) r.asiento = (a.asiento ? t < .85 : t > .15) ? (a.asiento || b.asiento) : undefined;
+  // (lo que se vierte: la inclinación pasa de una a otra; hacia dónde, el chorro y lo lleno del vaso, los de la pose a la que va)
+  if (a.botella || b.botella) r.botella = mezcla(n(a.botella), n(b.botella), t); else delete r.botella;
+  for (const k of ['vuelca', 'vierte', 'vaso']) { const v = b[k] ?? (k === 'vuelca' ? a[k] : undefined); if (v != null) r[k] = v; else delete r[k]; }
   r.almohada = (a.almohada && b.almohada) || (a.almohada ? t < .5 : b.almohada ? t > .5 : false);
   return r;
 }
@@ -318,7 +327,7 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
   return { pose: p, falta: best };
 }
 
-return { cuadroEn, MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
+return { cuadroEn, volcada, bocaDe, MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
   medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, perspectiva, prof, piernaHasta,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });

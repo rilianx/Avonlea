@@ -16,7 +16,7 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    y espera afuera, en el umbral); Ana **corre a abrirle** (`correr_a_abrir`) y conversan ahí, una a cada lado de la puerta,
    hasta que la hace pasar (`hechos.td_pase`, que deja la escena del saludo al terminar); en la cocina, Ana
    **atiende con té** (`atender_con_te`: pone la tetera, ofrece el cordial y espera el sí, lo va a buscar al armario
-   del cuarto de estar, sirve un vaso y deja la botella en la mesa, conversa mientras se hace el té, lo hace, lo sirve y
+   del cuarto de estar (antes saca un vaso de la alacena y lo pone en la mesa), sirve el vaso y deja la botella en la mesa, conversa mientras se hace el té, saca las tazas, lo hace, lo sirve y
    lo toma); Diana **toma tres vasos** (`tomar_tres_vasos`: a sorbos, de unos tragos largos, despacio, con dos minutos
    de conversación entre uno y otro y sirviéndose ella misma; después se marea); se **va tambaleándose**
    (`irse_tambaleando`: se levanta, cae en el sofá, se vuelve a levantar y se va) y Ana la **despide en la puerta**
@@ -24,7 +24,7 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    es una cosa que se lleva en la mano (`en_la_mano`, en `vidas/tejas_verdes.ts`): Ana vuelve del armario con ella y, al
    servir, la deja en la mesa. Lo que pasa a la
    vez son encargos de cada una que corren juntos; se encuentran por las escenas (`tras: [escena…]`, `se_activa:
-   te.hace empieza`) y por lo dicho (`quedarse('ana', dichas.td_acepta)`: Ana espera el «Bueno, gracias»).
+   te.tazas.saca empieza`) y por lo dicho (`quedarse('ana', dichas.td_acepta)`: Ana espera el «Bueno, gracias»).
 3. **La animación** (`tools/cuerpo/escena.html?escena=te`): el motor la corre y la graba con sus líneas y sus etiquetas;
    la animación pone a cada una donde va, con sus gestos (los de los verbos, y los de `#cuerpo` mientras se dice la
    línea), lo que queda en la mesa (la botella, la tetera, las tazas), y el director de cámara obedece el guion: cada

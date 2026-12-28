@@ -287,16 +287,23 @@ function dibujar(c, av, pose, o = {}){
   // ---- los brazos
   for (const l of [0, 1]) {
     const manga = L.dress, ante = L.mangas === 'cortas' ? L.skin : L.dress;
-    // (el brazo entero, de una pieza; la manga corta o abullonada, encima)
-    meter(Math.max(H(por(sum(r.hombro[l], r.codo[l]), .5)) + .6, H(por(sum(r.codo[l], r.muneca[l]), .5)) + .7), () => {
-      const tb = tubo([r.hombro[l], r.codo[l], r.muneca[l]].map(P), [m.gBrazo * 1.15 * s, m.gBrazo * s, m.gBrazo * .85 * s]);
-      blob(c, tb, ante); pliegue(r.hombro[l], r.codo[l], r.muneca[l], m.gBrazo * s, tb);
-      if (ante !== manga || L.globo) blob(c, capsula(P(r.hombro[l]), P(sum(r.hombro[l], por(res(r.codo[l], r.hombro[l]), L.globo ? .7 : .55))), m.gBrazo * (L.globo ? 1.7 : 1.3) * s, m.gBrazo * (L.globo ? 1.4 : 1.15) * s), manga);
-      if (o.dedos === false || m.mano * s < 8) { const h = P(r.mano[l]); ell(c, h[0], h[1], m.mano * s, m.mano * s, L.skin, true); }
-      else mano(c, r, l, pose.manos?.[l] || (pose.mano?.[l] ? 'agarra' : 'relajada'), P, s, L.skin);
-    });
+    // (el brazo entero, de una pieza; la manga corta o abullonada, encima. De espaldas, lo que va por delante del cuerpo
+    // —el antebrazo de quien junta las manos o sirve; el brazo entero, si está estirado hacia adelante— queda detrás de él)
+    const delante = (A, B) => { if (de_frente >= -.25) return false; const M = sum(por(A, .3), por(B, .7)), q = Math.max(0, Math.min(1, (r.pecho[2] - M[2]) / (r.pecho[2] - r.cadera[2] || 1))), d = res(M, sum(r.pecho, por(res(r.cadera, r.pecho), q))), va = punto(d, fw), lado = Math.abs(punto(d, ap(r.R0, [1, 0, 0])));
+      return va > m.fondo * .75 || (va > m.fondo * .3 && lado < m.cadera * .8); };
+    const D_ = [r.hombro[l], r.codo[l], r.muneca[l]];
+    const tras = Math.min(H(r.pecho), H(r.cadera), L.falda ? H([r.cadera[0], r.cadera[1], r.cadera[2] * .5]) - 1 : 99, H(sum(r.pecho, por(res(r.cadera, r.pecho), .4)))) - .3, dA = H(por(sum(D_[0], D_[1]), .5)) + .6, dB = H(por(sum(D_[1], D_[2]), .5)) + .7, fA = delante(D_[0], D_[1]), fB = delante(D_[1], r.mano[l]);
+    const dAb = fB ? Math.min(dB, tras) : null;   // (el antebrazo, aparte)
+    const manga_ = () => { if (ante !== manga || L.globo) blob(c, capsula(P(r.hombro[l]), P(sum(r.hombro[l], por(res(r.codo[l], r.hombro[l]), L.globo ? .7 : .55))), m.gBrazo * (L.globo ? 1.7 : 1.3) * s, m.gBrazo * (L.globo ? 1.4 : 1.15) * s), manga); };
+    const mano_ = () => { if (o.dedos === false || m.mano * s < 8) { const h = P(r.mano[l]); ell(c, h[0], h[1], m.mano * s, m.mano * s, L.skin, true); }
+      else mano(c, r, l, pose.manos?.[l] || (pose.mano?.[l] ? 'agarra' : 'relajada'), P, s, L.skin); };
+    const entero = () => { const tb = tubo(D_.map(P), [m.gBrazo * 1.15 * s, m.gBrazo * s, m.gBrazo * .85 * s]); blob(c, tb, ante); pliegue(D_[0], D_[1], D_[2], m.gBrazo * s, tb); };
+    if (fB && !fA) { meter(dAb, () => { entero(); mano_(); });
+      meter(dA, () => { blob(c, capsula(P(D_[0]), P(D_[1]), m.gBrazo * 1.15 * s, m.gBrazo * s), ante); manga_(); }); }
+    else meter(fB ? dAb : Math.max(dA, dB), () => { entero(); manga_(); mano_(); });
     const cosa = pose.mano?.[l];
-    if (cosa) meter(H(r.mano[l]) + .8, () => objeto(c, cosa, r, l, P, s));
+    if (cosa) meter(fB ? Math.min(H(r.mano[l]) + .8, dAb + .05) : H(r.mano[l]) + .8, () => objeto(c, cosa, r, l, P, s));
+    if (pose.vierte > 0 && /^(botella|tetera)$/.test(cosa) && /^(vaso|taza)/.test(pose.mano[1 - l] || '')) meter(Math.max(H(r.mano[0]), H(r.mano[1])) * (fB ? 0 : 1) + (fB ? dAb + .1 : .85), () => chorro(c, r, l, P, s));   // (lo que cae)
   }
   // ---- las cosas que no van en la mano: en el suelo, junto a quien (pose.objetos: { cosa, en: [x, y, z] desde el
   // suelo bajo la cadera —x a su derecha, y adelante—, giro: hacia dónde mira la cosa, y lo suyo: lleno, alto…)
@@ -499,10 +506,29 @@ const MANIQUI = { skin: '#efdfca', hair: '#e2ceb4', hairD: '#c8b294', dress: '#e
 function encima(c, cosa, b, P, s){
   const at = z => sum(b, [0, 0, z]);
   if (cosa === 'botella') { blob(c, capsula(P(at(1.7)), P(at(8)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(at(8)), P(at(11.4)), .75 * s, .7 * s), '#6e1a26'); blob(c, capsula(P(at(3.5)), P(at(6.5)), 1.15 * s, 1.15 * s), '#e9d9b0'); }
-  else if (cosa === 'vaso') { blob(c, capsula(P(at(1.2)), P(at(4.6)), 1.3 * s, 1.5 * s), 'rgba(225,238,240,.75)'); blob(c, capsula(P(at(1.3)), P(at(2.6)), 1.15 * s, 1.2 * s), '#b3243a'); }
-  else if (cosa === 'taza') { blob(c, capsula(P(at(1)), P(at(2.6)), 1.8 * s, 2 * s), '#f4efe4'); ell(c, ...P(at(2.8)), 1.5 * s, .6 * s, '#9a6a3a'); }
+  else if (/^(vaso|taza)/.test(cosa)) recipiente(c, cosa.replace('_vacia', ''), b, cosa === 'taza' ? .85 : 0, P, s);   // (el vaso que queda en la mesa: ya se lo tomaron, o todavía no se sirve)
   else if (cosa === 'tetera') tetera(c, at(3.2), P, s);
 }
+// EL VASO Y LA TAZA (b: el centro de la base; lleno: de 0 a 1): el vidrio, lo que hay adentro hasta su nivel —con su
+// superficie, que se ve desde arriba— y el borde
+const VASO = { alto: 5, r0: 1.2, r1: 1.75 }, TAZA = { alto: 3.4, r0: 1.2, r1: 2.2 }, PLANA = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+const radioDe = (V, z) => V.r0 + (V.r1 - V.r0) * Math.max(0, Math.min(1, z / V.alto)), nivelDe = (V, lleno) => .35 + (V.alto - .9) * Math.max(0, Math.min(1, lleno));
+function recipiente(c, cosa, b, lleno, P, s){
+  const taza = cosa === 'taza', V = taza ? TAZA : VASO, aro = (z, k = 1) => anillo(sum(b, [0, 0, z]), PLANA, radioDe(V, z) * k, radioDe(V, z) * k, 14).map(P), z1 = nivelDe(V, lleno), liq = taza ? '#9a5a2a' : '#b3243a', luz = taza ? '#b97a45' : '#d2485c';
+  if (taza) { const q = [sum(b, [V.r1 * .8, 0, 2.7]), sum(b, [V.r1 + 1.3, 0, 2.5]), sum(b, [V.r1 + .9, 0, 1.2]), sum(b, [1.5, 0, .9])].map(P); linea(c, q, '#4a3426', 1 * s, 4); linea(c, q, '#f4efe4', .55 * s, 4); }
+  blob(c, envoltura([...aro(0), ...aro(V.alto)]), taza ? '#f4efe4' : 'rgba(225,238,240,.6)');
+  if (taza) { blob(c, aro(V.alto, .9), '#d9d0c0', false); if (lleno > .04) blob(c, anillo(sum(b, [0, 0, V.alto - .3 - .9 * (1 - lleno)]), PLANA, V.r1 * (.6 + .24 * lleno), V.r1 * (.6 + .24 * lleno), 14).map(P), liq, false); }
+  else { if (lleno > .04) { blob(c, envoltura([...aro(.3, .86), ...aro(z1, .88)]), liq, false); blob(c, aro(z1, .88), luz, false); } linea(c, [...aro(V.alto), aro(V.alto)[0]], 'rgba(90,110,120,.75)', .7, 2); linea(c, [sum(b, [-.7, .4, 1]), sum(b, [-.95, .4, 4])].map(P), 'rgba(255,255,255,.8)', .8, 3); }
+}
+// (la mano toma el vaso o la taza por el medio: cuánto más abajo queda la base)
+const BASE_MANO = { vaso: 2.2, taza: 1.6 };
+// EL CHORRO: de la boca de lo que se vierte a la superficie de lo que se llena, donde salpica
+function chorro(c, r, l, P, s){
+  const de = r.pose.mano[l], en = r.pose.mano[1 - l]?.replace('_vacia', ''), V = en === 'taza' ? TAZA : VASO, h = r.mano[1 - l], b = sum(h, [0, 0, -BASE_MANO[en]]), col = de === 'tetera' ? '#9a5a2a' : '#b3243a';
+  const boca = sum(r.mano[l], ap(r.R0, E.bocaDe(de, r.pose))), z = b[2] + (en === 'taza' ? V.alto - .3 - .9 * (1 - (r.pose.vaso || 0)) : nivelDe(V, r.pose.vaso || 0)), k = r.pose.vierte;
+  const Q = [0, .25, .5, .75, 1].map(t => [boca[0] + (b[0] - boca[0]) * Math.sqrt(t), boca[1] + (b[1] - boca[1]) * Math.sqrt(t), boca[2] + (z - boca[2]) * t]).map(P);
+  linea(c, Q, 'rgba(70,20,20,.55)', (.75 * k + .35) * s, 4); linea(c, Q, col, .75 * k * s, 4); linea(c, Q, 'rgba(255,230,220,.45)', .2 * k * s, 5);
+  const q = Q[4]; for (const [x, y] of [[-.8, -.5], [.75, -.7], [.1, -1.1]]) ell(c, q[0] + x * s, q[1] + y * s * k, .22 * s, .22 * s, col); }
 function tetera(c, h, P, s, pico = [1, 0], inc = 0){   // (la tetera de loza: el cuerpo redondo, la tapa y el pico)
   // (pico: hacia dónde sale el pico —en la mano, adelante; en la mesa, a la derecha—; inc: cuánto se inclina al servir)
   const cI = Math.cos(inc), sI = Math.sin(inc), at = (a, z) => P(sum(h, [pico[0] * (a * cI + z * sI), pico[1] * (a * cI + z * sI), z * cI - a * sI])), q = at(0, 0);
@@ -516,15 +542,12 @@ function objeto(c, cosa, r, l, P, s){
     const top = sum(h, [0, 0, -1.8]), bot = sum(h, [0, 0, -6.5]);
     blob(c, envoltura([...anillo(top, E.v.Rz(r.rumbo), 4, 3, 12), ...anillo(bot, E.v.Rz(r.rumbo), 3, 2.3, 12)].map(P)), '#c4945a');
     linea(c, anillo(top, E.v.Rz(r.rumbo), 4, 3, 12).map(P), 'rgba(120,80,40,.9)', .8, 2);
-  } else if (cosa === 'botella' || cosa === 'vaso') {   // (la botella de vidrio oscuro —se inclina con pose.botella, en grados, hacia adelante: servir— y el vaso, con lo rojo hasta pose.vaso)
-    const R0 = r.R0, up = cosa === 'botella' ? (() => { const t = (r.pose?.botella || 0) * RAD; return ap(R0, [0, Math.sin(t), Math.cos(t)]); })() : [0, 0, 1], at = k => sum(h, por(up, k));
-    if (cosa === 'botella') { blob(c, capsula(P(at(-3.4)), P(at(4.2)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(at(4.2)), P(at(7.6)), .75 * s, .7 * s), '#6e1a26');
+  } else if (cosa === 'botella') {   // (la botella de vidrio oscuro —se inclina con pose.botella, en grados, hacia pose.vuelca: servir—)
+    const up = ap(r.R0, E.volcada(r.pose?.botella || 0, r.pose?.vuelca)), at = k => sum(h, por(up, k));
+    { blob(c, capsula(P(at(-3.4)), P(at(4.2)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(at(4.2)), P(at(7.6)), .75 * s, .7 * s), '#6e1a26');
       blob(c, capsula(P(at(-1.5)), P(at(2)), 1.15 * s, 1.15 * s), '#e9d9b0'); linea(c, [P(sum(at(-2.6), [.9, 0, 0])), P(sum(at(3.6), [.9, 0, 0]))], 'rgba(255,235,235,.45)', .8, 3); }   // (la etiqueta, y un brillo)
-    else { const lleno = Math.max(0, Math.min(1, r.pose?.vaso ?? .8)); blob(c, capsula(P(at(-1.6)), P(at(2.6)), 1.3 * s, 1.5 * s), 'rgba(225,238,240,.75)');
-      if (lleno > .05) blob(c, capsula(P(at(-1.4)), P(at(-1.4 + 3.8 * lleno)), 1.15 * s, (1.15 + .2 * lleno) * s), '#b3243a');
-      linea(c, [P(at(2.6)), P(at(-1.6))], 'rgba(120,140,150,.6)', .6, 2); }
-  } else if (cosa === 'tetera') { const f = ap(r.R0, [0, 1, 0]), i = (r.pose?.botella || 0) / 112 * .6; tetera(c, sum(r.mano[l], [f[0] * 3.4, f[1] * 3.4, -1]), P, s, f, i); }   // (la mano, en el asa)
-  else if (cosa === 'taza') { const q = P(h); blob(c, [[q[0] - 2 * K, q[1] - 2.4 * K], [q[0] + 2 * K, q[1] - 2.4 * K], [q[0] + 1.6 * K, q[1] + 1.4 * K], [q[0] - 1.6 * K, q[1] + 1.4 * K]], '#f4efe4'); }
+  } else if (/^(vaso|taza)/.test(cosa)) { const k = cosa.replace('_vacia', ''); recipiente(c, k, sum(h, [0, 0, -BASE_MANO[k]]), cosa === 'taza_vacia' ? 0 : r.pose?.vaso ?? .8, P, s);   // (lleno hasta pose.vaso)
+  } else if (cosa === 'tetera') { const hv = (r.pose?.vuelca || 0) * RAD, f = ap(r.R0, [-Math.sin(hv), Math.cos(hv), 0]), i = (r.pose?.botella || 0) / 112 * .6; tetera(c, sum(r.mano[l], [f[0] * 3.4, f[1] * 3.4, -1]), P, s, f, i); }   // (la mano, en el asa)
   else if (cosa === 'libro') {
     // (abierto entre las dos manos: la izquierda sostiene el borde, las hojas se abren en V desde el lomo hacia los ojos;
     // cuando la derecha se va hacia la izquierda, da vuelta una hoja. Lejos de la otra mano: cerrado, de canto)

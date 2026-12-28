@@ -28,7 +28,7 @@ PIEZAS.afuera = { nombre: 'afuera', afuera: true, puertas: { cocina: { en: PUERT
 // (qué se hace en cada pieza: [botón, gesto, junto a qué]; solo los gestos que existen)
 const QUE = {
   cocina: [['🪑 sentarse a la mesa', 'p:sentada', 'mesa'], ['☕ tomar té', 'beber', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['🥣 comer', 'comer', 'mesa'], ['🥴 marearse a la mesa', 'marearse_sentada', 'mesa'], ['😭 llorar a la mesa', 'llorar_a_la_mesa', 'mesa'],
-    ['🍷 servir un vaso', 'servir', 'mesa'], ['🫖 servir el té', 'servir_te', 'mesa'], ['🔥 avivar la estufa', 'avivar', 'estufa'], ['🥄 revolver la olla', 'revolver', 'estufa'], ['🧽 lavar la loza', 'fregar', 'fregadero'],
+    ['🥛 sacar un vaso de la alacena', 'sacar_de_la_alacena', 'alacena'], ['🍷 servir un vaso', 'servir', 'mesa'], ['🫖 servir el té', 'servir_te', 'mesa'], ['🔥 avivar la estufa', 'avivar', 'estufa'], ['🥄 revolver la olla', 'revolver', 'estufa'], ['🧽 lavar la loza', 'fregar', 'fregadero'],
     ['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['😵 mareada en el sofá', 'mareada_en_el_sofa', 'sofa'], ['🚪 mirar desde la puerta', 'mirar_desde_la_puerta', 'puerta'], ['🧹 barrer', 'barrer', null]],
   escalera: [['🚪 esperar en la puerta', 'esperar_nerviosa', 'puerta']],
   cuarto_de_estar: [['🍾 buscar la botella en el armario', 'buscar_arriba', 'armario'], ['🪟 esperar junto a la ventana', 'esperar_nerviosa', 'ventana'], ['🪑 sentarse a la mesita', 'p:sentada', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['☕ tomar té', 'beber', 'mesa'],
@@ -421,7 +421,7 @@ function poseDe(P){
   if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa));
   if (P.sentadaEn || P.carro != null) p.asiento = null;   // (en la silla, el sofá o el carrito de verdad: sin el banquito del 3D)
   if (P.pieza !== 'afuera') { p.sinSombrero = true; k += 'adentro'; }   // (en la casa, sin sombrero, como en el 3D)
-  const ob = MANO[P.mano]; if (p.mano) p.mano = p.mano.map(x => x === 'manzana' ? (ob || 'manzana') : x); if (ob && !p.mano?.some(Boolean)) p.mano = [null, ob];
+  const ob = MANO[P.mano]; if (p.mano) p.mano = p.mano.map(x => GE.DEL_MOTOR.enMano(x, ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : 'manzana'))); if (ob && !p.mano?.some(Boolean)) p = GE.DEL_MOTOR.llevar(P.av, p, ob);
   if (/marea/.test(P.g?.nombre || '')) p.cara = 'mareada';
   return [p, k + '|' + (P.mano || '')]; }
 function foto(P, res){
@@ -622,7 +622,7 @@ function opsAfuera(P){
 function opciones(){
   barraCerca.innerHTML = ''; abajo.innerHTML = '';
   const P = YO, pz = P.pieza, ops = pz === 'afuera' ? opsAfuera(P) : [];
-  if (pz !== 'afuera') for (const [txt, ge, j] of QUE[pz] || []) if (existe(ge)) ops.push([txt, () => hacer(P, ge, j)]);
+  if (pz !== 'afuera') for (const [txt, ge, j] of QUE[pz] || []) if (existe(ge)) ops.push([txt, () => hacer(P, ge, j, ge === 'sacar_de_la_alacena' ? { medio: [.5, () => { P.mano ||= 'vaso'; }] } : {})]);
   if (P.carro == null) {
     for (const it of SUELO) if (it.pieza === pz && Math.hypot(it.x - P.x, it.y - P.y) < 90 && !P.mano) ops.push([`✋ recoger ${NOMBRE_COSA[it.k] || it.k}`, () => recogerDelSuelo(P, it)]);
     if (P.mano === 'libro') ops.push(['📖 leer', () => hacer(P, 'leer')]);

@@ -106,7 +106,7 @@ caminando desde la Cuesta del Huerto (unos 16 minutos: se corta).
      segunda repisa… no, no está.»
    - Plano medio de Diana, sola en la cocina, mirando hacia la puerta. (Diana alza la voz) DIANA: «¿La encontraste?»
    - Ana saca la botella de la repisa de arriba. ANA: «¡Aquí está! En la de arriba.» (*medio de Ana, tres cuartos*)
-9. **Ana sirve.** Vuelve a la cocina; de pie junto a la mesa, llena un vaso, se lo da a Diana y deja la botella en la
+9. **Ana sirve.** Vuelve a la cocina; de pie junto a la mesa, toma el vaso, lo llena, se lo da a Diana y deja la botella en la
    mesa. Plano detalle de las manos, de perfil.
    - ANA: «Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas.» (*medio de Ana, de perfil*)
 
@@ -118,7 +118,7 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
 | quién | dónde | qué hace |
 | --- | --- | --- |
 | Diana | su silla | **primer vaso**, a sorbos chicos; conversa (2 min) · **se sirve el segundo** y lo toma de unos tragos largos, la cabeza atrás; conversa (2 min) · **se sirve el tercero** y se lo toma despacio, mirando a Ana |
-| Ana | su silla [190, 295] → estufa → mesa → su silla | conversa; cuando el té está listo, se levanta, lo hace en la tetera y sirve dos tazas |
+| Ana | su silla [190, 295] → estufa → mesa → su silla | conversa; cuando el té está listo, se levanta, saca dos tazas de la alacena, las pone en la mesa, hace el té en la tetera y lo sirve |
 
 10. **El primer vaso.** Plano de las dos, tres cuartos.
     - (Diana toma un sorbo y abre los ojos) DIANA: «¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico.»
@@ -133,8 +133,8 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
     - ANA: «Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino
       de visita la señora Chester Ross.» (*hombro: Ana sobre Diana*)
     *(Elipsis.)*
-13. **El té está listo.** Plano general: la tetera hierve; Ana se levanta, hace el té y sirve dos tazas en la mesa.
-    NARRA: «La tetera hervía. Ana hizo el té y sirvió dos tazas; Diana se sirvió un tercer vaso.»
+13. **El té está listo.** Plano general: la tetera hierve; Ana se levanta, saca dos tazas de la alacena, las pone en la mesa, hace el té y lo sirve.
+    NARRA: «La tetera hervía. Ana se levantó, sacó dos tazas, hizo el té y lo sirvió; Diana se sirvió un tercer vaso.»
 14. **El tercer vaso.** Primer plano de Diana, que toma despacio, mirando a Ana; los ojos se le achican.
 
 ## 6. La cocina — Diana se marea (unos 2 min)

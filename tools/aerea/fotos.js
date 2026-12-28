@@ -39,8 +39,8 @@ function poseDe(av, sel, u, aj){
   else if (sel.startsWith('p:')) { p = JSON.parse(JSON.stringify(E.POSTURAS[sel.slice(2)])); if (/sentada/.test(sel)) p.ancla = 'cadera'; }
   else { const C = GE.clip(av, sel.slice(2)); p = JSON.parse(JSON.stringify(C.cuadros[Math.floor((u % 1) * C.cuadros.length)])); }
   const ob = MANO[aj.mano];
-  if (p.mano) p.mano = p.mano.map(x => x === 'manzana' ? (ob || 'manzana') : x);
-  if (ob && !p.mano?.some(Boolean)) p.mano = [null, ob];
+  if (p.mano) p.mano = p.mano.map(x => Gestos.DEL_MOTOR.enMano(x, ob || (/alacena|en_la_mesa/.test(sel) ? 'vaso' : 'manzana')));
+  if (ob && !p.mano?.some(Boolean)) p = Gestos.DEL_MOTOR.llevar(av, p, ob);
   if (!aj.muebles) { if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa)); if (p.asiento === 'silla' || p.asiento === 'sofa') p.asiento = null; }   // (los muebles del gesto —la mesa, la silla, la estufa—, fuera: la pieza ya tiene los suyos)
   p.cara = aj.cara; return p; }
 const MUEBLE = new Set(['mesa', 'silla', 'sofa', 'estufa', 'fregadero', 'ventana', 'cama', 'caja', 'pesebre', 'mantequera', 'vaca', 'heno']);
