@@ -21,7 +21,7 @@ const cv = document.getElementById('cv'), g = cv.getContext('2d');
 const MIN_S = 5;   // (a minute of the game lasts five real seconds: an hour, five minutes; a whole day, two hours)
 const T = 32, K = 2.5, U = T * K, WW = 96 * U, WH = 84 * U, AX = 0, AW = WW, TAU = Math.PI * 2, KK = K * K;   // (U: the unit of distances outdoors; T: the size of things)
 // the interiors, drawn in Tiled (src/mapas/*.tmj, put in here by tools/build.js): where each thing is in each room
-const MAPAS = {"cocina":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":8,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"estufa","type":"","x":96,"y":102.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"mesa","type":"","x":224,"y":166.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"puerta","type":"","x":208,"y":282,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":4,"name":"escalera","type":"","x":384,"y":150.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":5,"name":"aparador","type":"","x":44.8,"y":211.2,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":6,"name":"fregadero","type":"","x":294.4,"y":94.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":7,"name":"silla","type":"","x":232,"y":97.6,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]},"parroquia":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":7,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"puerta","type":"","x":208,"y":282,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"chimenea","type":"","x":96,"y":105.6,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"sillon","type":"","x":150,"y":150,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":4,"name":"te","type":"","x":256,"y":184,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":5,"name":"estante","type":"","x":360,"y":104,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":6,"name":"ventana","type":"","x":224,"y":40,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]},"pieza":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":6,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"ventana","type":"","x":147.2,"y":0,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"cama","type":"","x":296,"y":182.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"escritorio","type":"","x":243.2,"y":118.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":4,"name":"lavatorio","type":"","x":83.2,"y":115.2,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":5,"name":"armario","type":"","x":378,"y":100,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]},"salita":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":4,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"chimenea","type":"","x":326.4,"y":105.6,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"sofa","type":"","x":115.2,"y":144,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"te","type":"","x":236.8,"y":192,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]},"salon":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":8,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"escenario","type":"","x":208,"y":105.6,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"banco","type":"banco","x":108.8,"y":172.8,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"banco","type":"banco","x":307.2,"y":172.8,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":4,"name":"banco","type":"banco","x":108.8,"y":208,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":5,"name":"banco","type":"banco","x":307.2,"y":208,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":6,"name":"banco","type":"banco","x":108.8,"y":243.20000000000002,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":7,"name":"banco","type":"banco","x":307.2,"y":243.20000000000002,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]}};
+const MAPAS = {"avonlea":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":96,"height":84,"tilewidth":80,"tileheight":80,"nextlayerid":7,"nextobjectid":58,"tilesets":[],"layers":[{"id":1,"name":"costa","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"costa","type":"costa","rotation":0,"visible":true,"width":0,"height":0,"x":0,"y":720,"polyline":[{"x":0,"y":0},{"x":960,"y":95.99999999999994},{"x":1760,"y":32.00000000000003},{"x":2400,"y":112.00000000000003},{"x":3200,"y":15.999999999999943},{"x":4000,"y":80},{"x":4800,"y":47.99999999999997},{"x":5280,"y":-80},{"x":5640,"y":47.99999999999997},{"x":5920,"y":360},{"x":6320,"y":680},{"x":6720,"y":1200},{"x":7080,"y":1920},{"x":7360,"y":2720},{"x":7560,"y":3440},{"x":7680,"y":3680}],"properties":[]}]},{"id":2,"name":"caminos","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":2,"name":"estacion","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":752,"y":1232,"polyline":[{"x":0,"y":0},{"x":368,"y":239.99999999999986},{"x":848,"y":608},{"x":1488,"y":879.9999999999999},{"x":2128,"y":1072},{"x":2768,"y":1168}],"properties":[]},{"id":3,"name":"sur","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":3520,"y":2400,"polyline":[{"x":0,"y":0},{"x":-200,"y":400},{"x":-560,"y":800},{"x":-880,"y":1200},{"x":-1120,"y":1648},{"x":-1440,"y":2160},{"x":-1712,"y":2688}],"properties":[]},{"id":4,"name":"escuela","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":3320,"y":2800,"polyline":[{"x":0,"y":0},{"x":200,"y":256.0000000000002},{"x":303.9999999999998,"y":463.9999999999998}],"properties":[]},{"id":5,"name":"hotel","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":3520,"y":2400,"polyline":[{"x":0,"y":0},{"x":-240,"y":-560},{"x":-520,"y":-1120},{"x":-720,"y":-1344}],"properties":[]},{"id":6,"name":"asilo","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":3280,"y":1840,"polyline":[{"x":0,"y":0},{"x":191.9999999999999,"y":-271.9999999999999}],"properties":[]},{"id":7,"name":"iglesia","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":1600,"y":1840,"polyline":[{"x":0,"y":0},{"x":-271.9999999999999,"y":-15.999999999999943}],"properties":[]},{"id":8,"name":"este","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":3520,"y":2400,"polyline":[{"x":0,"y":0},{"x":960,"y":0},{"x":1600,"y":95.99999999999994},{"x":2240,"y":400},{"x":2880,"y":1168},{"x":3440,"y":1840},{"x":4160,"y":2400}],"properties":[]},{"id":9,"name":"faro","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":5120,"y":2496,"polyline":[{"x":0,"y":0},{"x":287.99999999999955,"y":-736},{"x":496.0000000000002,"y":-1488}],"properties":[]},{"id":10,"name":"blanco","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":1808,"y":5152,"polyline":[{"x":0,"y":0},{"x":591.9999999999999,"y":143.99999999999977},{"x":1232,"y":175.9999999999991},{"x":1952,"y":143.99999999999977},{"x":2512,"y":95.99999999999909},{"x":2992,"y":31.999999999999318}],"properties":[]},{"id":11,"name":"lago","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":3200,"y":5312,"polyline":[{"x":0,"y":0},{"x":120,"y":-384.00000000000034}],"properties":[]},{"id":12,"name":"laguna","type":"camino","rotation":0,"visible":true,"width":0,"height":0,"x":2640,"y":3600,"polyline":[{"x":0,"y":0},{"x":200,"y":480},{"x":320,"y":920},{"x":448.0000000000001,"y":1248},{"x":680,"y":1328}],"properties":[]}]},{"id":3,"name":"rios","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":13,"name":"el río","type":"rio","rotation":0,"visible":true,"width":0,"height":0,"x":4840,"y":784,"polyline":[{"x":0,"y":0},{"x":-151.9999999999999,"y":656},{"x":-360,"y":1616},{"x":-631.9999999999999,"y":2096},{"x":-983.9999999999998,"y":2528},{"x":-1208,"y":3056},{"x":-1320,"y":3487.9999999999995}],"properties":[{"name":"orden","type":"float","value":0}]},{"id":14,"name":"puente","type":"puente","rotation":0,"visible":true,"width":0,"height":0,"x":4480,"y":2400,"point":true,"properties":[{"name":"rio","type":"string","value":"el río"},{"name":"techado","type":"bool","value":true}]},{"id":15,"name":"el arroyo","type":"rio","rotation":0,"visible":true,"width":0,"height":0,"x":3680,"y":4912,"polyline":[{"x":0,"y":0},{"x":80,"y":384.00000000000034},{"x":208.0000000000001,"y":1008.0000000000001},{"x":320,"y":1808}],"properties":[{"name":"orden","type":"float","value":1}]},{"id":16,"name":"puente","type":"puente","rotation":0,"visible":true,"width":0,"height":0,"x":3760,"y":5296,"point":true,"properties":[{"name":"rio","type":"string","value":"el arroyo"},{"name":"techado","type":"bool","value":false}]},{"id":56,"name":"piedras de la escuela","type":"puente","rotation":0,"visible":true,"width":0,"height":0,"x":3810,"y":3420,"point":true,"properties":[{"name":"rio","type":"string","value":"el río"},{"name":"piedras","type":"bool","value":true}]},{"id":57,"name":"piedras del lago","type":"puente","rotation":0,"visible":true,"width":0,"height":0,"x":3552,"y":4150,"point":true,"properties":[{"name":"rio","type":"string","value":"el río"},{"name":"piedras","type":"bool","value":true}]}]},{"id":4,"name":"bosques","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":17,"name":"el Bosque Encantado","type":"bosque","rotation":0,"visible":true,"width":1440,"height":880,"x":2320,"y":5480,"ellipse":true,"properties":[{"name":"pinos","type":"float","value":0.85},{"name":"embrujado","type":"bool","value":true}]},{"id":18,"name":"el bosque de Peg Bowen","type":"bosque","rotation":0,"visible":true,"width":1120,"height":960,"x":400,"y":3360,"ellipse":true,"properties":[{"name":"pinos","type":"float","value":0.6}]},{"id":19,"name":"el bosque de los Cuthbert","type":"bosque","rotation":0,"visible":true,"width":560,"height":480,"x":1000,"y":4160,"ellipse":true,"properties":[{"name":"pinos","type":"float","value":0.5}]},{"id":20,"name":"el bosque","type":"bosque","rotation":0,"visible":true,"width":640,"height":560,"x":5760,"y":2920,"ellipse":true,"properties":[{"name":"pinos","type":"float","value":0.5}]},{"id":21,"name":"el bosque","type":"bosque","rotation":0,"visible":true,"width":960,"height":960,"x":6400,"y":5120,"ellipse":true,"properties":[{"name":"pinos","type":"float","value":0.6}]},{"id":22,"name":"lupinos","type":"lupinos","rotation":0,"visible":true,"width":800,"height":416,"x":1360,"y":1280,"ellipse":true,"properties":[]}]},{"id":5,"name":"edificios","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":23,"name":"Hotel White Sands","type":"hotel","rotation":0,"visible":true,"width":0,"height":0,"x":2800,"y":992,"point":true,"properties":[]},{"id":24,"name":"El faro","type":"faro","rotation":0,"visible":true,"width":0,"height":0,"x":5648,"y":944,"point":true,"properties":[]},{"id":25,"name":"Ayuntamiento","type":"salon","rotation":0,"visible":true,"width":0,"height":0,"x":2928,"y":2192,"point":true,"properties":[]},{"id":26,"name":"Casa de los Pettibone","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":2704,"y":2544,"point":true,"properties":[]},{"id":27,"name":"La Crónica de Avonlea","type":"tienda","rotation":0,"visible":true,"width":0,"height":0,"x":3216,"y":2144,"point":true,"properties":[]},{"id":28,"name":"Casa de los Potts","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":3088,"y":2688,"point":true,"properties":[]},{"id":29,"name":"Herrería","type":"herreria","rotation":0,"visible":true,"width":0,"height":0,"x":3840,"y":2672,"point":true,"properties":[]},{"id":30,"name":"Pensión","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":4112,"y":2176,"point":true,"properties":[]},{"id":31,"name":"Fábrica de conservas","type":"galpon","rotation":0,"visible":true,"width":0,"height":0,"x":5312,"y":1568,"point":true,"properties":[]},{"id":32,"name":"Casa de Jasper","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":4832,"y":2160,"point":true,"properties":[]},{"id":33,"name":"Rose Cottage","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":4848,"y":2928,"point":true,"properties":[]},{"id":34,"name":"Granja King","type":"granja","rotation":0,"visible":true,"width":0,"height":0,"x":3072,"y":3120,"point":true,"properties":[]},{"id":35,"name":"Casa de Peg Bowen","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":832,"y":3712,"point":true,"properties":[]},{"id":36,"name":"Casa de los Blythe","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":6560,"y":3712,"point":true,"properties":[]},{"id":37,"name":"El asilo","type":"salon","rotation":0,"visible":true,"width":0,"height":0,"x":3488,"y":1536,"point":true,"properties":[]},{"id":38,"name":"Casa de los Pye","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":3248,"y":3600,"point":true,"properties":[]},{"id":39,"name":"Casa de los Gillis","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":5568,"y":2592,"point":true,"properties":[]},{"id":40,"name":"Granja Andrews","type":"granja","rotation":0,"visible":true,"width":0,"height":0,"x":6128,"y":3088,"point":true,"properties":[]},{"id":41,"name":"Granja Sloane","type":"granja","rotation":0,"visible":true,"width":0,"height":0,"x":1968,"y":1872,"point":true,"properties":[]},{"id":42,"name":"Casa parroquial","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":992,"y":1888,"point":true,"properties":[]},{"id":43,"name":"Casa del farero","type":"casa","rotation":0,"visible":true,"width":0,"height":0,"x":5456,"y":1088,"point":true,"properties":[]}]},{"id":6,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":44,"name":"gg","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":1760,"y":5120,"point":true,"properties":[]},{"id":45,"name":"os","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":4800,"y":5120,"point":true,"properties":[]},{"id":46,"name":"barn","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":1240,"y":5008,"point":true,"properties":[]},{"id":47,"name":"lake","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":3520,"y":4600,"point":true,"properties":[]},{"id":48,"name":"ly","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":2440,"y":3968,"point":true,"properties":[]},{"id":49,"name":"hh","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":840,"y":5760,"point":true,"properties":[]},{"id":50,"name":"avena","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":1008,"y":5328,"point":true,"properties":[]},{"id":51,"name":"station","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":720,"y":1168,"point":true,"properties":[]},{"id":52,"name":"iglesia","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":1280,"y":1776,"point":true,"properties":[]},{"id":53,"name":"escuela","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":3640,"y":3248,"point":true,"properties":[]},{"id":54,"name":"tienda","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":3744,"y":2160,"point":true,"properties":[]},{"id":55,"name":"town","type":"lugar","rotation":0,"visible":true,"width":0,"height":0,"x":7680,"y":4800,"point":true,"properties":[]}]}]},"cocina":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":8,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"estufa","type":"","x":96,"y":102.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"mesa","type":"","x":224,"y":166.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"puerta","type":"","x":208,"y":282,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":4,"name":"escalera","type":"","x":384,"y":150.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":5,"name":"aparador","type":"","x":44.8,"y":211.2,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":6,"name":"fregadero","type":"","x":294.4,"y":94.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":7,"name":"silla","type":"","x":232,"y":97.6,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]},"parroquia":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":7,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"puerta","type":"","x":208,"y":282,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"chimenea","type":"","x":96,"y":105.6,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"sillon","type":"","x":150,"y":150,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":4,"name":"te","type":"","x":256,"y":184,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":5,"name":"estante","type":"","x":360,"y":104,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":6,"name":"ventana","type":"","x":224,"y":40,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]},"pieza":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":6,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"ventana","type":"","x":147.2,"y":0,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"cama","type":"","x":296,"y":182.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"escritorio","type":"","x":243.2,"y":118.4,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":4,"name":"lavatorio","type":"","x":83.2,"y":115.2,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":5,"name":"armario","type":"","x":378,"y":100,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]},"salita":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":4,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"chimenea","type":"","x":326.4,"y":105.6,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"sofa","type":"","x":115.2,"y":144,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"te","type":"","x":236.8,"y":192,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]},"salon":{"type":"map","version":"1.10","tiledversion":"1.10.2","orientation":"orthogonal","renderorder":"right-down","infinite":false,"width":13,"height":9,"tilewidth":32,"tileheight":32,"nextlayerid":2,"nextobjectid":8,"tilesets":[],"properties":[],"layers":[{"id":1,"name":"lugares","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"x":0,"y":0,"objects":[{"id":1,"name":"escenario","type":"","x":208,"y":105.6,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":2,"name":"banco","type":"banco","x":108.8,"y":172.8,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":3,"name":"banco","type":"banco","x":307.2,"y":172.8,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":4,"name":"banco","type":"banco","x":108.8,"y":208,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":5,"name":"banco","type":"banco","x":307.2,"y":208,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":6,"name":"banco","type":"banco","x":108.8,"y":243.20000000000002,"width":0,"height":0,"rotation":0,"point":true,"visible":true},{"id":7,"name":"banco","type":"banco","x":307.2,"y":243.20000000000002,"width":0,"height":0,"rotation":0,"point":true,"visible":true}]}]}};
 const mapaObjs = (mapa, nombre) => (MAPAS[mapa]?.layers || []).flatMap(l => l.objects || []).filter(o => o.name === nombre).map(o => ({ x: o.x, y: o.y }));
 const lugar = (mapa, nombre) => { const o = mapaObjs(mapa, nombre)[0]; if (!o) throw new Error(`el mapa «${mapa}» no tiene «${nombre}»`); return o; };
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -905,12 +905,848 @@ function drawAnaWash(c){
 function anaSays(text){ if (amb.cur) return; bubbles = [{ q: 'ana', text, t: 0, dur: lineDur(text) }]; sfx.blip(); }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
+// ---- src/js/02-mapa-avonlea.js
+/* ---------- THE MAP OF AVONLEA: one local map, described in a few lines (in units U) and drawn by the game, the same
+   every time. Like the old maps of the island: the sea to the north and east, Bright River station and its railway,
+   the lighthouse on the coast (and the signpost of the shore road to White Sands, far away), the village at the crossroads (town hall, store, blacksmith,
+   the newspaper...), the river under the covered bridge running down to the school and the Lake of Shining Waters,
+   a patchwork of fields, the woods, and Green Gables down to the south-west.
+   - COAST: the line where the land ends (the sea lies north and east of it); ROADS: named lines; RIVERS: their lines and
+     bridges; WOODS: ellipses of trees; LUPINS: pink fields; BUILDINGS: houses one does not enter (a style and a name);
+     MOMENTS: someone says something when Ana passes by. The houses one enters are in HOUSES (with their place here).
+   To add anything: draw it in Tiled (see docs/MAPAS.md); a moment: a line here. ---------- */
+// the geometry is drawn in Tiled (src/mapas/avonlea.tmj, 1 tile = 1 unit U): the coast, the roads, the rivers and their
+// bridges, the woods and the lupins, the buildings (their style is the object's type) and the places; here it is read
+// back in units, as it always was. The moments stay here: they are words, not places.
+const MAP = (() => {
+  const M = MAPAS.avonlea, r = v => Math.round(v / U * 1e4) / 1e4, L = n => M.layers.find(l => l.name === n).objects;
+  const pts = o => o.polyline.map(p => [r(o.x + p.x), r(o.y + p.y)]), at = o => [r(o.x), r(o.y)], prop = (o, k) => o.properties?.find(p => p.name === k)?.value;
+  const mid = o => [r(o.x + o.width / 2), r(o.y + o.height / 2)], rad = o => [r(o.width / 2), r(o.height / 2)], rios = L('rios'), bos = L('bosques');
+  return {
+  coast: pts(L('costa')[0]),
+  places: Object.fromEntries(L('lugares').map(o => [o.name, at(o)])),
+  roads: Object.fromEntries(L('caminos').map(o => [o.name, pts(o)])),
+  rivers: rios.filter(o => o.type === 'rio').map(o => ({ name: o.name, pts: pts(o), bridges: rios.filter(b => b.type === 'puente' && prop(b, 'rio') === o.name).map(b => ({ at: at(b), ...(prop(b, 'techado') ? { covered: true } : {}), ...(prop(b, 'piedras') ? { piedras: true } : {}) })) })),   // (a bridge, covered or not, or stepping stones across)
+  woods: bos.filter(o => o.type === 'bosque').map(o => ({ name: o.name, at: mid(o), r: rad(o), pines: prop(o, 'pinos'), ...(prop(o, 'embrujado') ? { haunted: true } : {}) })),
+  lupins: bos.filter(o => o.type === 'lupinos').map(o => ({ at: mid(o), r: rad(o) })),
+  buildings: L('edificios').map(o => ({ style: o.type, at: at(o), name: o.name })),
+  moments: [
+    { at: [22, 19.6], estaciones: [0, 1, 2], lines: [['ana', '¡Señor Matthew! ¡Señor Matthew!'], ['matthew', '¿Qué... qué pasa, Ana?'], ['ana', '¡Mire! ¡Todo el campo se volvió rosado! ¿No le dan ganas de llorar de lo hermoso que es?'], ['matthew', 'Bueno, pues... es muy bonito, sí. Ya lo creo.']] },
+    { at: [56, 30], lines: [['ana', '¡Un puente con techo! Es como cruzar el río por adentro de una caja de música.']] },
+    { at: [12, 16.6], lines: [['ana', '¡El mar! ¡Y la arena es roja! Parece que la isla se hubiera puesto colorada.']] },
+  ],
+  };
+})();
+const mU = ([x, y]) => [x * U, y * U];
+const segDist = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
+// (a quick lookup of segments by neighbourhood: is (x, y) within w of any of them?)
+function segIndex(list, cell = 128){
+  const m = new Map();
+  for (const sg of list) { const [a, b] = sg; for (let cx = Math.floor(Math.min(a[0], b[0]) / cell); cx <= Math.floor(Math.max(a[0], b[0]) / cell); cx++) for (let cy = Math.floor(Math.min(a[1], b[1]) / cell); cy <= Math.floor(Math.max(a[1], b[1]) / cell); cy++) { const k = cx + ',' + cy; if (!m.has(k)) m.set(k, []); m.get(k).push(sg); } }
+  return (x, y, w) => { const cx = Math.floor(x / cell), cy = Math.floor(y / cell), r = Math.ceil(w / cell); for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const L = m.get((cx + i) + ',' + (cy + j)); if (L) for (const [a, b] of L) if (segDist(x, y, a, b) < w) return true; } return false; };
+}
+const PL = Object.fromEntries(Object.entries(MAP.places).map(([k, v]) => [k, mU(v)]));
+const GG = { x: PL.gg[0], y: PL.gg[1], w: 7 * T };          // the front's middle, at the ground
+const OS = { x: PL.os[0], y: PL.os[1], w: 6 * T };
+const BARN = { x: PL.barn[0], y: PL.barn[1], w: 5 * T };
+const LAKE = { x: PL.lake[0], y: PL.lake[1], rx: 15 * T, ry: 7 * T };
+const LY = { x: PL.ly[0], y: PL.ly[1], w: 6 * T };
+const HH = { x: PL.hh[0], y: PL.hh[1], w: 5 * T };   // Mr. Harrison's, the new neighbour
+const STATION = { x: PL.station[0], y: PL.station[1], w: 5 * T };
+const CHURCH = { x: PL.iglesia[0], y: PL.iglesia[1], w: 5 * T }, SCHOOL = { x: PL.escuela[0], y: PL.escuela[1], w: 5 * T }, SHOP = { x: PL.tienda[0], y: PL.tienda[1], w: 4.6 * T };
+const TOWN = [WW - 30, PL.town[1]];   // where the road leaves Avonlea, towards Carmody (and Charlottetown)
+// the sea: north and east of the coast
+const COAST = MAP.coast.map(mU), SEA = [[-50, -50], [-50, COAST[0][1]], ...COAST, [WW + 50, COAST[COAST.length - 1][1]], [WW + 50, -50]];
+function inPoly(P, x, y){ let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+const coastSegs = COAST.slice(1).map((p, i) => [COAST[i], p]), nearCoastI = segIndex(coastSegs, 256);
+const SEAC = 64, seaGrid = new Uint8Array(Math.ceil(WW / SEAC) * Math.ceil(WH / SEAC)), seaCols = Math.ceil(WW / SEAC);   // (0 land, 1 sea, 2 the shore: asked exactly)
+for (let cy = 0; cy * SEAC < WH; cy++) for (let cx = 0; cx < seaCols; cx++) { const x = (cx + .5) * SEAC, y = (cy + .5) * SEAC; seaGrid[cy * seaCols + cx] = nearCoastI(x, y, SEAC) ? 2 : inPoly(SEA, x, y) ? 1 : 0; }
+const seaAt = (x, y) => { if (x < 0 || y < 0 || x >= WW || y >= WH) return y < WH * .2; const v = seaGrid[Math.floor(y / SEAC) * seaCols + Math.floor(x / SEAC)]; return v === 2 ? inPoly(SEA, x, y) : v === 1; };
+const inSea = (x, y, m = 0) => seaAt(x, y) || (m > 0 && nearCoastI(x, y, m) && (seaAt(x, y - m) || seaAt(x + m, y) || seaAt(x, y + m) || seaAt(x - m, y)));
+const nearCoast = (x, y, d) => nearCoastI(x, y, d);
+// rivers and brooks, each with its bridges; the one between Green Gables and Orchard Slope is "the brook"
+const RIVERS = MAP.rivers.map(r => ({ ...r, pts: r.pts.map(mU), bridges: r.bridges.map(b => ({ x: b.at[0] * U, y: b.at[1] * U, covered: !!b.covered, piedras: !!b.piedras })) }));
+const brook = RIVERS[1].pts, BRIDGE = RIVERS[1].bridges[0];
+const HHR = { table: { x: 6.4 * T, y: 5.4 * T }, cage: { x: 10.8 * T, y: 4.6 * T }, stove: { x: 2.4 * T, y: 3.2 * T } };   // (inside his house)
+const PUMP = { x: GG.x + GG.w / 2 + 34, y: GG.y + 56 };
+const BENCH = { x: LAKE.x - 50, y: LAKE.y - LAKE.ry - 30 };
+const STOVE_SPOT = 'stove';
+// the houses: where they stand and how they look from outside, what they are called and how they are described («describe»: kept for the AI to come). Each gets its interior below (HOUSES[id].interior).
+// To add a house: a place in MAP.places, an entry here, its interior with the others, and it shows up in the world and the map.
+const HOUSES = {
+  gg: { at: GG, name: 'Tejas Verdes', depth: 110, roof: '#5f9a58', wall: '#f7f2e6', trim: '#4f7d47', small: false, sign: [-70, 96],
+    enter: 'Entrar a casa', inText: 'en la cocina de Tejas Verdes', arrive: ' entró a la cocina de Tejas Verdes.', place: ['tejas_verdes', 'Tejas Verdes', -60, 76],
+    describe: "Tejas Verdes (la granja de los Cuthbert, casa blanca de tejados verdes, al suroeste de la aldea, con su cocina, su huerta de seis canteros con rosas, girasoles y lilas, la bomba de agua y el granero)" },
+  os: { at: OS, name: 'La Cuesta del Huerto', depth: 100, roof: '#9a5a3c', wall: '#efe0c8', trim: '#7a4a32', small: true, sign: [-90, 70],
+    enter: 'Entrar a La Cuesta del Huerto', inText: 'en la salita de La Cuesta del Huerto', arrive: ' llegó a La Cuesta del Huerto.', place: ['cuesta_del_huerto', 'La Cuesta del Huerto', -50, 64],
+    describe: "La Cuesta del Huerto (la casa de los Barry, al otro lado del arroyo y del lago, con su salita, su chimenea y su huerto de manzanos)" },
+  rl: { at: LY, name: 'La Hondonada de Lynde', depth: 100, roof: '#6a7f96', wall: '#f1ead8', trim: '#4f647a', small: true, sign: [-96, 60], mapLabel: ['Hondonada de Lynde', 38],
+    enter: 'Entrar a la casa de la Sra. Lynde', inText: 'en la casa de la Sra. Lynde', arrive: ' volvió a su casa.', place: ['hondonada_lynde', 'la casa de la Sra. Lynde', 20, 56],
+    path: [[LY.x + 120, LY.y + 40], [LY.x + 24, LY.y + 42], [LY.x, LY.y + 8]],
+    describe: "la Hondonada de Lynde (la casa de la Sra. Rachel Lynde, junto al camino de Tejas Verdes a la aldea, con la ventana desde donde ve pasar a todo el mundo)" },
+  hh: { at: HH, name: 'La granja del Sr. Harrison', depth: 100, roof: '#8a7a5a', wall: '#e6dcc4', trim: '#6a5a3a', small: true, sign: [-80, 60], mapLabel: ['Sr. Harrison', 34],
+    enter: 'Entrar a casa del Sr. Harrison', inText: 'en la casa del Sr. Harrison', arrive: ' entró a la casa del Sr. Harrison.', place: ['granja_harrison', 'la granja del Sr. Harrison', 24, 56],
+    path: [[GG.x - 60, GG.y + 70], [GG.x - 6 * U, GG.y + 5 * U], [HH.x, HH.y + 8]],
+    describe: "la granja del Sr. Harrison (el vecino nuevo, gruñón y desordenado, con su loro Ginger, su potrero y su campo de avena, que linda con Tejas Verdes)" },
+  br: { road: true, at: STATION, name: 'La estación de Bright River', depth: 90, roof: '#7a4a3a', wall: '#d9c6a0', trim: '#6a4630', small: true, sign: [-96, 60], far: true, mapLabel: ['Estación de Bright River', 40],
+    enter: 'Entrar al andén', inText: 'en la estación de Bright River', arrive: ' llegó a la estación de Bright River.', place: ['estacion', 'la estación de Bright River', 30, 56],
+    describe: 'la estación de Bright River (junto al mar, al noroeste, donde llega el tren: donde Matthew fue a buscar a Ana cuando llegó)' },
+  ig: { at: CHURCH, name: 'La iglesia', depth: 100, roof: '#6a5a50', wall: '#f4efe4', trim: '#5a4a40', small: true, style: 'iglesia', sign: [-90, 64], far: true,
+    enter: 'Entrar a la iglesia', inText: 'en la iglesia de Avonlea', arrive: ' entró a la iglesia.', place: ['iglesia', 'la iglesia', 30, 56],
+    describe: 'la iglesia de Avonlea (blanca, con su campanario, camino a Bright River; los domingos va todo el pueblo)' },
+  es: { at: SCHOOL, name: 'La escuela', depth: 96, roof: '#7a3a2e', wall: '#c8574a', trim: '#f2ede2', small: true, style: 'escuela', sign: [-92, 62], far: true,
+    enter: 'Entrar a la escuela', inText: 'en la escuela de Avonlea', arrive: ' entró a la escuela.', place: ['escuela', 'la escuela', 30, 56],
+    describe: 'la escuela de Avonlea (roja, con su campana, junto al río donde los alumnos dejan enfriar sus botellas de leche; allí Ana estudia con Diana, y está Gilbert Blythe)' },
+  tl: { at: SHOP, name: 'Tienda de Lawson', depth: 96, roof: '#8a5a3c', wall: '#e8d6b0', trim: '#5a3a28', small: true, style: 'tienda', sign: [-88, 62], far: true,
+    enter: 'Entrar a la tienda', inText: 'en la tienda de Lawson', arrive: ' entró a la tienda de Lawson.', place: ['tienda_lawson', 'la tienda de Lawson', 30, 56],
+    open: () => { const h = hourNow() % 24; return h >= 8 && h < 18; }, closed: 'La tienda está cerrada (abre de 8 a 18)',
+    describe: 'la tienda de Lawson (en la aldea, con su toldo a rayas: azúcar, harina, hilo, cintas, caramelos de menta; se cambian huevos, fruta y tartas por lo que hace falta, y lo de la casa se anota en la libreta de cada familia)' },
+};
+const HOUSE_SPOTS = Object.values(HOUSES).map(h => h.at);
+// (the White Sands hotel is not in Avonlea: it is at the end of the shore road, src/js/17-camino-bright-river.js; where it
+// is on the map's data, the road leaves Avonlea, by a signpost)
+const HOTEL_WS_AT = (b => ({ x: b.at[0] * U, y: b.at[1] * U, w: 160 }))(MAP.buildings.find(b => b.style === 'hotel'));
+const BUILDINGS = MAP.buildings.filter(b => b.style !== 'hotel').map(b => ({ ...b, x: b.at[0] * U, y: b.at[1] * U, w: b.style === 'hotel' ? 9 * T : b.style === 'galpon' ? 7 * T : b.style === 'faro' ? 44 : 4.6 * T }));
+// the town hall, where the concerts are: one can go in (the building itself is drawn with the others)
+HOUSES.sa = { at: (b => ({ x: b.x, y: b.y, w: b.w }))(BUILDINGS.find(b => b.name === 'Ayuntamiento')), name: 'El salón del pueblo', noProp: true, small: true,
+  enter: 'Entrar al salón del pueblo', inText: 'en el salón del pueblo', arrive: ' entró al salón del pueblo.', place: ['salon_pueblo', 'el salón del pueblo', 30, 56],
+  describe: 'el salón del pueblo de Avonlea (donde se hacen los conciertos: un escenario con telón, bancos y, para las fiestas, guirnaldas de flores)' };
+// the parsonage, where the minister and Mrs. Allan live: one can go in, to tea in the parlour (the house itself is drawn with the others)
+HOUSES.cp = { at: (b => ({ x: b.x, y: b.y, w: b.w }))(BUILDINGS.find(b => b.name === 'Casa parroquial')), name: 'La casa parroquial', noProp: true, small: true,
+  enter: 'Entrar a la casa parroquial', inText: 'en la salita de la casa parroquial', arrive: ' llegó a la casa parroquial.', place: ['casa_parroquial', 'la casa parroquial', 30, 56],
+  describe: 'la casa parroquial (donde viven el reverendo Allan y la Sra. Allan, cerca de la iglesia, con su salita de las visitas: la chimenea, los libros del pastor y la mesita del té)' };
+
+// ---- src/js/03-corrales-y-campos.js
+/* ---------- the fenced places: fields and pens (to add one: an entry here; it gets its fence, its ground, a place
+   on the map and a place the characters and the stories can name). kind: 'oats' or 'pen'; gate: the side with the gate */
+const AREAS = {
+  corral: { name: 'el corral de Tejas Verdes', kind: 'pen', x: GG.x - 2 * T - 3.8 * T - 60, y: GG.y - 4 * T - 40, w: 3.8 * T, h: 4 * T, gate: 'S' },
+  avena: { name: 'el campo de avena del Sr. Harrison', kind: 'oats', x: PL.avena[0], y: PL.avena[1], w: 7 * T, h: 6 * T, gate: 'N' },
+  potrero: { name: 'el potrero del Sr. Harrison', kind: 'pen', x: HH.x - 5 * T - 3.8 * T, y: HH.y + 1.4 * T, w: 3.8 * T, h: 3 * T, gate: 'E' },
+};
+const inArea = (A, x, y, m = 0) => x > A.x - m && x < A.x + A.w + m && y > A.y - m && y < A.y + A.h + m;
+const inAreas = (x, y, m = 0) => Object.values(AREAS).some(A => inArea(A, x, y, m));
+const areaAt = (x, y) => Object.keys(AREAS).find(k => inArea(AREAS[k], x, y));
+const FENCES = [];
+for (const A of Object.values(AREAS)) {
+  const c = [[A.x, A.y], [A.x + A.w, A.y], [A.x + A.w, A.y + A.h], [A.x, A.y + A.h]], sides = { N: [0, 1], E: [1, 2], S: [3, 2], W: [0, 3] };
+  for (const [side, [i, j]] of Object.entries(sides)) {
+    const a = c[i], b = c[j];
+    if (side !== A.gate) { FENCES.push([a, b]); continue; }
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+    FENCES.push([a, [mx - ux * 22, my - uy * 22]], [[mx + ux * 22, my + uy * 22], b]);
+  }
+}
+const nearFence = (x, y, m = 5) => FENCES.some(([a, b]) => segDist(x, y, a, b) < m);
+// the paths: the roads of the map, the little paths to each door
+const ROADS = Object.fromEntries(Object.entries(MAP.roads).map(([k, p]) => [k, p.map(mU)]));
+const paths = [...Object.values(ROADS), [[GG.x - 60, GG.y + 70], [BARN.x + 20, BARN.y + 30]]];
+for (const h of Object.values(HOUSES)) if (h.path) paths.push(h.path);
+// (a path to a door leaves from the front of the house; if the road is behind it, around the house, not through it)
+const entrada = (x, y, w, best) => { const pie = [x, y + 44]; if (best[1] > y - 10 || Math.abs(best[0] - x) > w / 2 + 30) return [[x, y + 8], pie, best];
+  const lado = Math.sign(best[0] - x) || 1, cx = x + lado * (w / 2 + 34); return [[x, y + 8], pie, [cx, y + 44], [cx, best[1]], best]; };
+for (const h of [OS, STATION, CHURCH, SCHOOL, HOTEL_WS_AT]) { let best = null, bd = 1e9; for (const p of Object.values(ROADS)) for (const q of p) { const d = dist(q[0], q[1], h.x, h.y + 40); if (d < bd) { bd = d; best = q; } } if (best && bd > 30) paths.push(entrada(h.x, h.y, h.w || 160, best)); }
+for (const b of BUILDINGS) if (b.style !== 'faro') { let best = null, bd = 1e9; for (const p of Object.values(ROADS)) for (let i = 1; i < p.length; i++) { const [a, c] = [p[i - 1], p[i]], dx = c[0] - a[0], dy = c[1] - a[1], t = clamp(((b.x - a[0]) * dx + (b.y + 40 - a[1]) * dy) / (dx * dx + dy * dy), 0, 1), q = [a[0] + dx * t, a[1] + dy * t], d = dist(q[0], q[1], b.x, b.y + 40); if (d < bd) { bd = d; best = q; } } if (best && bd > 20 && bd < 12 * U) paths.push(entrada(b.x, b.y, b.w || 4.6 * T, best)); }
+paths.push([[TOWN[0], TOWN[1]], [WW - 2, TOWN[1] + 4]]);
+// (no road goes through a house: a point of it inside one goes out in front, by the door; a stretch that crosses one goes
+// around it, by the shorter side, along its front or its sides; the same for every road and every path to a door)
+{ const cajas = [...Object.values(HOUSES).filter(h => !h.road).map(h => [h.at, h.depth]), [BARN, 96], ...BUILDINGS.filter(b => b.style !== 'faro').map(b => [b, 100])].map(([b, d]) => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, y0: b.y - d, y1: b.y }));
+  const dentro = (c, x, y, m) => x > c.x0 - m && x < c.x1 + m && y > c.y0 - m && y < c.y1 + m;
+  const corta = (c, a, b) => { for (let k = 1; k < 40; k++) { const t = k / 40; if (dentro(c, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -4)) return true; } return false; };
+  const largo = q => q.slice(1).reduce((s, v, i) => s + dist(q[i][0], q[i][1], v[0], v[1]), 0);
+  for (const p of paths) for (const c of cajas) {
+    for (const v of p) if (dentro(c, v[0], v[1], 0)) v[1] = c.y1 + 40;
+    const E = [[c.x0 - 34, c.y0 - 34], [c.x1 + 34, c.y0 - 34], [c.x1 + 34, c.y1 + 40], [c.x0 - 34, c.y1 + 40]];
+    for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; if (!corta(c, a, b)) continue;
+      let mejor = null; for (let s = 0; s < 4; s++) for (let e = 0; e < 4; e++) for (const dir of [1, 3]) { if (corta(c, a, E[s]) || corta(c, E[e], b)) continue;
+        const q = [a]; for (let k = s; ; k = (k + dir) % 4) { q.push(E[k]); if (k === e) break; } q.push(b); const L = largo(q); if (!mejor || L < mejor.L) mejor = { L, q }; }
+      if (mejor) { p.splice(i, 0, ...mejor.q.slice(1, -1).map(v => [...v])); i += mejor.q.length - 2; } } } }
+const segs = []; paths.forEach(p => { for (let i = 0; i + 1 < p.length; i++) segs.push([p[i], p[i + 1]]); });
+const nearPathI = segIndex(segs), nearPath = (x, y, w) => nearPathI(x, y, w);
+const brookSegs = []; for (let i = 0; i + 1 < brook.length; i++) brookSegs.push([brook[i], brook[i + 1]]);
+const WATERS = RIVERS.map(r => ({ pts: r.pts, bridge: r.bridges[0], bridges: r.bridges, segs: r.pts.slice(1).map((p, i) => [r.pts[i], p]) }));
+for (const w of WATERS) w.near = segIndex(w.segs);
+const inBrook = (x, y, m = 0) => WATERS.some(w => w.near(x, y, (w.pts === brook ? 14 : 20) + m) && !w.bridges.some(b => Math.abs(x - b.x) < 44 && Math.abs(y - b.y) < 24));
+const inLake = (x, y, m = 0) => ((x - LAKE.x) / (LAKE.rx + m)) ** 2 + ((y - LAKE.y) / (LAKE.ry + m)) ** 2 < 1;
+const inBox = (b, d, x, y, m) => x > b.x - b.w / 2 - m && x < b.x + b.w / 2 + m && y > b.y - d - m && y < b.y + m;
+const HBOX = [...Object.values(HOUSES).map(h => [h.at, h.road ? 12 : h.depth]), [BARN, 96], ...BUILDINGS.map(b => [b, b.style === 'faro' ? 30 : 100])];
+const inHouses = (x, y, m = 0) => HBOX.some(([b, d]) => Math.abs(x - b.x) < b.w / 2 + m + 4 && inBox(b, d, x, y, m));
+const WOODS = MAP.woods.map(w => ({ ...w, x: w.at[0] * U, y: w.at[1] * U, rx: w.r[0] * U, ry: w.r[1] * U }));
+const inWood = (x, y) => WOODS.find(w => ((x - w.x) / w.rx) ** 2 + ((y - w.y) / w.ry) ** 2 < 1);
+const LUPINS = MAP.lupins.map(l => ({ x: l.at[0] * U, y: l.at[1] * U, rx: l.r[0] * U, ry: l.r[1] * U }));
+const inLupins = (x, y) => LUPINS.some(l => ((x - l.x) / l.rx) ** 2 + ((y - l.y) / l.ry) ** 2 < 1);
+// the kitchen garden: six beds by Green Gables, Marilla's flowers (already in leaf: they come back every year); each
+// grows when watered, slowly, night by night (seed, sprout, leaves, flowers: src/js/51-huertito.js)
+const BEDS = []; for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) BEDS.push({ x: GG.x + GG.w / 2 + 80 + k * 46, y: GG.y + 20 + r * 44, stage: 2, wet: 0, grow: 0, dias: 0, kind: (r * 3 + k) % 3 });
+const FLOWER_KINDS = [['#f08aa0', 'rosas'], ['#f2c94c', 'girasoles'], ['#a58ad8', 'lilas'], ['#f08a3a', 'capuchinas']];
+const inBeds = (x, y) => BEDS.some(b => Math.abs(x - b.x) < 24 && Math.abs(y - b.y) < 18);
+const free = (x, y, m) => !inLake(x, y, m) && !inSea(x, y, m + 20) && !inHouses(x, y, m + 24) && !inAreas(x, y, m + 12) && !nearPath(x, y, m + 22) && !inBrook(x, y, m + 10) && !inBeds(x, y) && dist(x, y, PUMP.x, PUMP.y) > 40;
+// the patchwork of fields: plots of wheat, oats, potatoes, hay and ploughed earth, where the land is open
+const FIELDS = [];
+{ const r = rng(1878), cw = 5.2 * U, ch = 3.8 * U;
+  for (let gy = 0; gy * ch < WH; gy++) for (let gx = 0; gx * cw < WW; gx++) {
+    if (r() < .38) continue;
+    const w = cw * (.7 + r() * .25), h = ch * (.7 + r() * .25), x = gx * cw + (cw - w) * r(), y = gy * ch + (ch - h) * r(), crop = Math.floor(r() * 5);
+    const corners = [[x, y], [x + w, y], [x, y + h], [x + w, y + h], [x + w / 2, y + h / 2]];
+    if (corners.some(([a, b]) => inSea(a, b, 60) || inWood(a, b) || inLake(a, b, 60) || nearPath(a, b, 50) || inBrook(a, b, 40) || inHouses(a, b, 90) || inAreas(a, b, 60) || inLupins(a, b) || dist(a, b, GG.x, GG.y) < 6 * U || dist(a, b, OS.x, OS.y) < 5 * U)) continue;
+    FIELDS.push({ x, y, w, h, crop, rows: r() < .5 });
+  } }
+const inFields = (x, y, m = 0) => FIELDS.some(f => x > f.x - m && x < f.x + f.w + m && y > f.y - m && y < f.y + f.h + m);
+// trees: the woods (spruces, pines and a few birches), an orchard at Orchard Slope, cherries along the White Way
+// of Delight, trees along the roads and about the fields; looked up by neighbourhood (there are many)
+const trees = [];
+const TB = 128, treeBins = new Map(), binKey = (x, y) => Math.floor(x / TB) + ',' + Math.floor(y / TB);
+const tree = (x, y, kind, s = .9 + R() * .35) => { const t = { kind, x, y, s, ph: R() * TAU, apples: kind === 'apple' ? 3 : 0, regrow: 0 }; trees.push(t); const k = binKey(x, y); if (!treeBins.has(k)) treeBins.set(k, []); treeBins.get(k).push(t); return t; };
+function treesNear(x, y){ const cx = Math.floor(x / TB), cy = Math.floor(y / TB), out = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const b = treeBins.get((cx + i) + ',' + (cy + j)); if (b) out.push(...b); } return out; }
+const crowded = (x, y, d) => treesNear(x, y).some(t => dist(t.x, t.y, x, y) < d);
+const clearOfBeds = (x, y) => BEDS.every(b => dist(b.x, b.y, x, y) > 70);
+{ const W_ = ROADS.blanco; for (let i = 1; i < W_.length; i++) { const [a, b] = [W_[i - 1], W_[i]], n = Math.floor(dist(a[0], a[1], b[0], b[1]) / 64); for (let k = 0; k < n; k++) for (const side of [-1, 1]) { const x = lerp(a[0], b[0], k / n), y = lerp(a[1], b[1], k / n) + side * 58; if (free(x, y, 18) && clearOfBeds(x, y) && !crowded(x, y, 40)) tree(x, y, 'blossom', .85); } } }
+for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) { const x = OS.x - 100 + k * 70 + (r % 2) * 30, y = OS.y + 130 + r * 70; if (free(x, y, 30)) tree(x, y, 'apple', .9); }
+for (const w of WOODS) { const n = Math.round(Math.PI * w.rx * w.ry / 3600); for (let k = 0; k < n * 3; k++) { const a = R() * TAU, q = Math.sqrt(R()), x = w.x + Math.cos(a) * w.rx * q, y = w.y + Math.sin(a) * w.ry * q; if (!free(x, y, 12) || crowded(x, y, 48)) continue; tree(x, y, R() < w.pines ? 'pine' : 'oak', .9 + R() * .4); } }
+for (let n = 0; n < 9000; n++) {   // trees about: along the field edges and here and there
+  const x = R() * WW, y = R() * WH;
+  if (!free(x, y, 40) || inFields(x, y, 10) || !clearOfBeds(x, y) || crowded(x, y, 110) || inLupins(x, y) || (R() < .7 && !inFields(x, y, 60))) continue;
+  tree(x, y, R() < .25 ? 'pine' : 'oak');
+}
+const bushes = [];
+for (let n = 0; n < 6000 && bushes.length < 140; n++) { const x = R() * WW, y = R() * WH; if (!free(x, y, 24) || inFields(x, y, 6) || crowded(x, y, 56) || bushes.some(b => dist(b.x, b.y, x, y) < 60)) continue; bushes.push({ kind: 'bush', x, y, s: .85 + R() * .4, ph: R() * TAU, berries: 3, regrow: 0 }); }
+// a few near home, so berries are close at hand
+for (const [dx, dy] of [[-190, 150], [-250, 90], [260, 170]]) bushes.push({ kind: 'bush', x: GG.x + dx, y: GG.y + dy, s: 1, ph: R() * TAU, berries: 3, regrow: 0 });
+const props = [
+  { kind: 'barn', x: BARN.x, y: BARN.y },
+  { kind: 'pump', x: PUMP.x, y: PUMP.y },
+  { kind: 'bench', x: BENCH.x, y: BENCH.y },
+  ...WATERS.flatMap(w => w.bridges.map(b => b.piedras ? { kind: 'piedras', x: b.x, y: b.y - 18 } : { kind: b.covered ? 'covered' : 'bridge', x: b.x, y: b.y + 14 })),   // (the stones lie in the water: under whoever crosses)
+  { kind: 'sign', x: LAKE.x - 160, y: LAKE.y - LAKE.ry - 34, text: 'Lago de las Aguas Brillantes' },
+  { kind: 'sign', x: ROADS.blanco[1][0], y: ROADS.blanco[1][1] + 34, text: 'Camino Blanco de las Delicias' },
+  ...WOODS.filter(w => w.haunted).map(w => ({ kind: 'sign', x: w.x, y: w.y - w.ry - 30, text: 'Bosque Encantado' })),
+  { kind: 'sign', x: TOWN[0] - 120, y: TOWN[1] - 34, text: 'A Carmody' },
+  { kind: 'sign', x: ROADS.estacion[3][0], y: ROADS.estacion[3][1] - 34, text: 'A Bright River' },
+  { kind: 'roadsign', x: HOTEL_WS_AT.x, y: HOTEL_WS_AT.y, text: 'White Sands · 6 millas' },   // (the shore road leaves the map here)
+  ...BUILDINGS.map(b => ({ kind: 'edificio', b, x: b.x, y: b.y })), ...BUILDINGS.filter(b => b.style !== 'faro').map(b => ({ kind: 'sign', x: b.x - b.w / 2 - 30, y: b.y + 50, text: b.name })),
+  ...Array.from({ length: Math.ceil((STATION.x + 22 * U) / 28) }, (_, k) => ({ kind: 'rail', x: k * 28, y: STATION.y - 130 })),
+];
+for (const [a, b] of FENCES) { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / 22)); for (let i = 0; i <= n; i++) { const x = lerp(a[0], b[0], i / n), y = lerp(a[1], b[1], i / n); props.push({ kind: 'fpost', x, y, nx: i < n ? lerp(a[0], b[0], (i + 1) / n) : null, ny: i < n ? lerp(a[1], b[1], (i + 1) / n) : null }); } }
+for (const [k, h] of Object.entries(HOUSES)) if (h.noProp) continue; else if (h.road) props.push({ kind: 'roadsign', x: h.at.x, y: h.at.y, text: 'Bright River · 8 millas' }); else props.push({ kind: 'house', h: h.at, roof: h.roof, wall: h.wall, trim: h.trim, x: h.at.x, y: h.at.y, small: h.small, style: h.style }, { kind: 'sign', x: h.at.x + h.sign[0], y: h.at.y + h.sign[1], text: h.name });
+for (let x = GG.x - GG.w / 2 - 40; x < GG.x + GG.w / 2 + 230; x += 24) if (Math.abs(x - GG.x) > 40 && !(x > PUMP.x - 20 && x < PUMP.x + 20)) props.push({ kind: 'post', x, y: GG.y + 120 });
+// the milk bottles of the school, cooling in the river (as in the book)
+const MILK = (() => { const s0 = RIVERS[0].pts; let best = s0[0], bd = 1e9; for (let i = 1; i < s0.length; i++) for (let q = 0; q <= 1; q += .05) { const x = lerp(s0[i - 1][0], s0[i][0], q), y = lerp(s0[i - 1][1], s0[i][1], q), d = dist(x, y, SCHOOL.x + 60, SCHOOL.y + 40); if (d < bd) { bd = d; best = [x, y]; } } return { x: best[0], y: best[1] }; })();
+// the little things on the ground (grass, flowers, lupins, dunes, stones): made by pieces of 512 px, only when looked at
+const FCOLS = ['#fffaf2', '#ffd7e8', '#f7e27a', '#c9a7f2', '#ff9f8a', '#a8d8ff'];
+const DCH = 512, decorCache = new Map();
+function decorAt(cx, cy){
+  const key = cx + ',' + cy; let d = decorCache.get(key); if (d) return d;
+  const r = rng(7919 + cx * 131 + cy * 977), x0 = cx * DCH, y0 = cy * DCH, P = (n, fn) => { for (let k = 0; k < n; k++) fn(x0 + r() * DCH, y0 + r() * DCH); };
+  d = { tufts: [], flowers: [], lupins: [], dunes: [], rocks: [] };
+  const okG = (x, y, m) => !inLake(x, y, 10 + m) && !inSea(x, y, 6) && !inHouses(x, y, 4) && !inAreas(x, y, 4) && !nearPath(x, y, 16 + m) && !inBrook(x, y, 6 + m) && !inBeds(x, y);
+  P(240, (x, y) => { if (okG(x, y, 0) && !inFields(x, y)) d.tufts.push({ x, y, h: 5 + r() * 7, ph: r() * TAU, c: r() }); });
+  P(60, (x, y) => { if (okG(x, y, 2) && !inFields(x, y) && !inWood(x, y)) d.flowers.push({ x, y, c: FCOLS[Math.floor(r() * FCOLS.length)], ph: r() * TAU, s: 1 }); });
+  if (LUPINS.some(l => Math.abs(l.x - x0 - DCH / 2) < l.rx + DCH && Math.abs(l.y - y0 - DCH / 2) < l.ry + DCH)) P(900, (x, y) => { if (inLupins(x, y) && okG(x, y, 0)) d.lupins.push({ x, y, s: .7 + r() * .6, ph: r() * TAU, c: r() }); });
+  if (nearCoast(x0 + DCH / 2, y0 + DCH / 2, DCH)) { P(14, (x, y) => { if (!inSea(x, y, 30) && nearCoast(x, y, 260) && okG(x, y, 10)) d.dunes.push({ x, y, s: .8 + r() * .5, ph: r() * TAU }); }); P(6, (x, y) => { if (!inSea(x, y, 10) && nearCoast(x, y, 200) && okG(x, y, 4)) d.rocks.push({ x, y, s: .7 + r() * .6 }); }); }
+  for (const H of HOUSE_SPOTS) if (H.x > x0 - 200 && H.x < x0 + DCH + 200 && H.y > y0 - 200 && H.y < y0 + DCH + 200) { const rr = rng(Math.round(H.x + H.y)); for (let n = 0; n < 50; n++) { const x = H.x - H.w / 2 + rr() * H.w, y = H.y + 10 + rr() * 34, c = ['#ff9f8a', '#ffd7e8', '#f7e27a', '#fffaf2'][n % 4], ph = rr() * TAU; if (Math.abs(x - H.x) > 26 && x >= x0 && x < x0 + DCH && y >= y0 && y < y0 + DCH) d.flowers.push({ x, y, c, ph, s: 1.1 }); } }
+  decorCache.set(key, d); if (decorCache.size > 160) decorCache.delete(decorCache.keys().next().value);
+  return d;
+}
+const tufts = [], flowers = [], reeds = [], pads = [];   // (kept for the lake's reeds and pads; the grass and flowers are in decorAt)
+for (let n = 0; n < 70; n++) { const a = R() * TAU, k = .96 + R() * .1; reeds.push({ x: LAKE.x + Math.cos(a) * LAKE.rx * k, y: LAKE.y + Math.sin(a) * LAKE.ry * k, h: 14 + R() * 12, ph: R() * TAU }); }
+for (let n = 0; n < 12; n++) { const a = R() * TAU, k = R() * .75; pads.push({ x: LAKE.x + Math.cos(a) * LAKE.rx * k, y: LAKE.y + Math.sin(a) * LAKE.ry * k, r: 7 + R() * 6, a: R() * TAU, bloom: R() < .4 }); }
+
+// ---- src/js/04-suelo-pintado.js
+/* ---------- the ground, painted again each season (watercolour washes, the paths, the brook's bed) ---------- */
+const GS = .6, TILE = 1024, tiles = new Map();   // (the ground by tiles of 1024 px, painted at 60%, the last ones kept)
+let tilesPainted = 0, tileFrame = -1;
+const tilePlain = {};   // (a plain tile of the season's colour, while the real one waits its turn)
+let FRAME = 0;
+// a canvas kept aside that the browser took back (in the background, on a phone): it would draw black
+const perdido = cv => !!cv.getContext('2d').isContextLost?.();
+function tileBudget(){ if (tileFrame !== FRAME) { tileFrame = FRAME; tilesPainted = 0; } if (tilesPainted >= 1) { const k = S; if (!tilePlain[k]) { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); x.fillStyle = GPAL[k].base; x.fillRect(0, 0, 8, 8); tilePlain[k] = c; } return tilePlain[k]; } tilesPainted++; return null; }
+function groundTile(tx, ty){
+  const key = S + ':' + tx + ',' + ty; let cv = tiles.get(key);
+  if (cv && perdido(cv)) { tiles.delete(key); cv = null; }   // (the phone took it back while the game was in the background: painted again)
+  if (cv) { tiles.delete(key); tiles.set(key, cv); return cv; }
+  { const w = tileBudget(); if (w) return w; }
+  cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(TILE * GS); paintTile(cv, S, tx * TILE, ty * TILE); tiles.set(key, cv);
+  if (tiles.size > 40) tiles.delete(tiles.keys().next().value);
+  return cv;
+}
+const GPAL = [
+  { base: '#94c266', wash: ['170,212,110', '120,170,80', '196,218,122'], grass: 'rgba(70,110,40,.18)', path: ['rgba(150,120,70,.3)', '#cdae7a', '#dbbf8d'], bed: '#8a6440', wood: '40,70,40,.45', bank: '120,95,60' },
+  { base: '#86b058', wash: ['150,192,92', '104,148,62', '184,200,102'], grass: 'rgba(60,95,35,.2)', path: ['rgba(150,120,70,.3)', '#cfab72', '#ddbd86'], bed: '#86603c', wood: '36,64,34,.5', bank: '120,95,60' },
+  { base: '#aaa65c', wash: ['204,170,92', '150,146,70', '214,140,70'], grass: 'rgba(110,90,40,.2)', path: ['rgba(150,110,70,.3)', '#c9a676', '#d6b98a'], bed: '#80603e', wood: '90,60,30,.4', bank: '120,90,55' },
+  { base: '#e9eef2', wash: ['255,255,255', '204,216,230', '236,240,247'], grass: 'rgba(150,170,195,.16)', path: ['rgba(150,150,160,.25)', '#d6d3cc', '#e3e0d9'], bed: '#d9d6d2', wood: '120,140,165,.3', bank: '150,160,175' },
+];
+function paintTile(cv, s, X0, Y0){
+  const c = cv.getContext('2d'), P = GPAL[s], D = TILE * TILE / (AW * WH);
+  let r = rng(4242 + X0 * 3 + Y0 * 7 + s * 11); const RX = () => X0 + r() * TILE, RY = () => Y0 + r() * TILE;
+  c.setTransform(GS, 0, 0, GS, -X0 * GS, -Y0 * GS);
+  c.fillStyle = P.base; c.fillRect(X0 - 2, Y0 - 2, TILE + 4, TILE + 4);
+  // watercolour washes (the neighbouring tiles' too, so they meet without seams)
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    const ax = X0 + i * TILE, ay = Y0 + j * TILE, rw = rng(99 + ax * 3 + ay * 7);
+    for (let n = 0; n < 520 * KK * D; n++) {
+      const x = ax + rw() * TILE, y = ay + rw() * TILE, rr = 30 + rw() * 130, cc = rw(), cc2 = rw();
+      if (x + rr < X0 || x - rr > X0 + TILE || y + rr < Y0 || y - rr > Y0 + TILE) continue;
+      const gr = c.createRadialGradient(x, y, 0, x, y, rr), col = cc < .4 ? P.wash[0] : cc2 < .5 ? P.wash[1] : P.wash[2];
+      gr.addColorStop(0, `rgba(${col},.33)`); gr.addColorStop(1, `rgba(${col},0)`); c.fillStyle = gr; c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+    }
+  }
+  // the patchwork of fields: each with its crop and its rows (green, gold, stubble, snow)
+  for (const f of FIELDS) {
+    if (f.x > X0 + TILE || f.x + f.w < X0 || f.y > Y0 + TILE || f.y + f.h < Y0) continue;
+    const CROPS = [['#b8d47e', '#e0c872', '#c8a862', '#eef2f4'], ['#a6c86c', '#cdbb6a', '#b9a066', '#eef2f4'], ['#9a7a54', '#9a7a54', '#8a6a48', '#e6eaee'], ['#c9d98a', '#d8cf86', '#c2b07a', '#f0f3f5'], ['#8fbf62', '#9cc066', '#a89a5a', '#eaeef2']];
+    c.fillStyle = CROPS[f.crop][s]; c.fillRect(f.x, f.y, f.w, f.h);
+    c.strokeStyle = f.crop === 2 && s !== 3 ? 'rgba(70,45,25,.45)' : 'rgba(80,90,40,.22)'; c.lineWidth = f.crop === 2 ? 2 : 1.2;
+    if (f.rows) for (let y = f.y + 8; y < f.y + f.h; y += 10) { c.beginPath(); c.moveTo(f.x + 3, y); c.lineTo(f.x + f.w - 3, y); c.stroke(); } else for (let x = f.x + 8; x < f.x + f.w; x += 10) { c.beginPath(); c.moveTo(x, f.y + 3); c.lineTo(x, f.y + f.h - 3); c.stroke(); }
+    c.strokeStyle = 'rgba(90,70,40,.4)'; c.lineWidth = 1.4; c.strokeRect(f.x, f.y, f.w, f.h);
+  }
+  // the woods are darker
+  for (const w of WOODS) { if (w.x + w.rx * 1.3 < X0 || w.x - w.rx * 1.3 > X0 + TILE || w.y + w.ry * 1.3 < Y0 || w.y - w.ry * 1.3 > Y0 + TILE) continue; c.save(); c.translate(w.x, w.y); c.scale(1, w.ry / w.rx); const hw = c.createRadialGradient(0, 0, 20, 0, 0, w.rx * 1.25); hw.addColorStop(0, `rgba(${P.wood})`); hw.addColorStop(1, `rgba(${P.wood.split(',').slice(0, 3)},0)`); c.fillStyle = hw; c.fillRect(-w.rx * 1.3, -w.rx * 1.3, w.rx * 2.6, w.rx * 2.6); c.restore(); }
+  // the coast: red sand along it, then the sea (painted still; the waves move above)
+  if (SEA.some(([x, y]) => x > X0 - 400 && x < X0 + TILE + 400 && y > Y0 - 400 && y < Y0 + TILE + 400) || inSea(X0 + TILE / 2, Y0 + TILE / 2)) {
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = s === 3 ? '#e6eef2' : '#d9785a'; c.lineWidth = 120; c.beginPath(); COAST.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+    c.strokeStyle = s === 3 ? '#f2f5f7' : '#e8b48a'; c.lineWidth = 60; c.stroke();
+    c.fillStyle = s === 3 ? '#c7dbe6' : '#5c9fc2'; c.beginPath(); SEA.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill();
+  }
+  // pencil strokes of grass over the wash
+  c.strokeStyle = P.grass; c.lineWidth = .8;
+  for (let n = 0; n < 6000 * KK * D; n++) { const x = RX(), y = RY(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1 + r() * 2, y - 2 - r() * 3); c.stroke(); }
+  // autumn: fallen leaves; winter: the snow glitters a little
+  if (s === 2) for (let n = 0; n < 2600 * KK * D; n++) { const x = RX(), y = RY(); c.fillStyle = ['rgba(200,90,50,.55)', 'rgba(220,150,60,.55)', 'rgba(180,60,40,.5)', 'rgba(230,190,80,.5)'][n % 4]; c.beginPath(); c.ellipse(x, y, 2.4 + r() * 1.6, 1.2 + r(), r() * TAU, 0, TAU); c.fill(); }
+  if (s === 3) for (let n = 0; n < 2400 * KK * D; n++) { const x = RX(), y = RY(); c.fillStyle = r() < .5 ? 'rgba(170,190,215,.35)' : 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(x, y, 1 + r() * 2.5, .6 + r(), 0, 0, TAU); c.fill(); }
+  const stroke = (pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } c.lineTo(...pts[pts.length - 1]); c.stroke(); };
+  for (const p of paths) { stroke(p, 54, P.path[0]); stroke(p, 40, P.path[1]); stroke(p, 26, P.path[2]); }
+  // pencil edges of the paths
+  for (const p of paths) for (const side of [-1, 1]) { c.strokeStyle = 'rgba(110,80,50,.35)'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < p.length; i++) { const [x, y] = p[i], [nx, ny] = p[Math.min(i + 1, p.length - 1)], [px, py] = p[Math.max(i - 1, 0)], a = Math.atan2(ny - py, nx - px) + side * Math.PI / 2; const X = x + Math.cos(a) * 19, Y = y + Math.sin(a) * 19; i ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke(); }
+  for (let n = 0; n < 900 * KK * D; n++) { const x = RX(), y = RY(); if (nearPath(x, y, 16)) { c.fillStyle = r() < .5 ? 'rgba(120,95,60,.4)' : 'rgba(245,232,200,.5)'; c.beginPath(); c.ellipse(x, y, 1.5 + r() * 2, 1 + r(), 0, 0, TAU); c.fill(); } }
+  // winter: footprints in the snow along the paths
+  if (s === 3) for (const [a, b] of segs) for (let q = 0; q < 1; q += 18 / Math.hypot(b[0] - a[0], b[1] - a[1])) { const x = lerp(a[0], b[0], q), y = lerp(a[1], b[1], q), o = (Math.round(q * 1000) % 2 ? 4 : -4); c.fillStyle = 'rgba(140,150,170,.35)'; c.beginPath(); c.ellipse(x + o, y + o * .3, 2.2, 1.4, 0, 0, TAU); c.fill(); }
+  // the brook's bed and the lake's shore
+  for (const w of WATERS) stroke(w.pts, 40, `rgba(${P.bank},.45)`);
+  c.save(); c.translate(LAKE.x, LAKE.y); c.scale(1, LAKE.ry / LAKE.rx);
+  const bank = c.createRadialGradient(0, 0, LAKE.rx * .7, 0, 0, LAKE.rx * 1.14); bank.addColorStop(0, `rgba(${P.bank},0)`); bank.addColorStop(.88, `rgba(${P.bank},.5)`); bank.addColorStop(1, `rgba(${P.bank},0)`);
+  c.fillStyle = bank; c.beginPath(); c.arc(0, 0, LAKE.rx * 1.14, 0, TAU); c.fill(); c.restore();
+  for (const H of HOUSE_SPOTS) { c.fillStyle = s === 3 ? 'rgba(150,140,130,.22)' : 'rgba(130,95,55,.3)'; c.beginPath(); c.ellipse(H.x, H.y + 30, H.w / 2 + 6, 26, 0, 0, TAU); c.fill(); }
+  // the fields and the pens: rows of oats (green, gold, stubble, snow), trampled earth with straw
+  for (const A of Object.values(AREAS)) {
+    if (A.kind === 'oats') {
+      c.fillStyle = ['#a9cf72', '#d9c46e', '#c8a862', '#e8edf0'][s]; c.fillRect(A.x, A.y, A.w, A.h);
+      c.strokeStyle = ['rgba(80,130,45,.55)', 'rgba(160,120,35,.6)', 'rgba(130,95,45,.55)', 'rgba(170,180,195,.45)'][s]; c.lineWidth = 1;
+      for (let y = A.y + 6; y < A.y + A.h; y += 7) for (let x = A.x + 4; x < A.x + A.w - 3; x += 5) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1, y - (s === 2 ? 2 : 5) - r() * 3); c.stroke(); }
+    } else {
+      c.fillStyle = s === 3 ? 'rgba(220,225,232,.95)' : 'rgba(150,118,76,.55)'; c.fillRect(A.x, A.y, A.w, A.h);
+      for (let n = 0; n < A.w * A.h / 260; n++) { c.fillStyle = s === 3 ? 'rgba(255,255,255,.8)' : r() < .55 ? 'rgba(225,195,110,.7)' : 'rgba(100,78,48,.4)'; c.fillRect(A.x + r() * A.w, A.y + r() * A.h, 3 + r() * 4, 1); }
+    }
+  }
+  // the garden beds' earth (under snow in winter)
+  for (const b of BEDS) { c.fillStyle = P.bed; c.beginPath(); c.ellipse(b.x, b.y, 21, 14, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(60,40,25,.5)'; c.lineWidth = 1; c.stroke(); c.strokeStyle = s === 3 ? 'rgba(140,130,125,.4)' : 'rgba(60,40,25,.3)'; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(b.x - 15, b.y + k * 5); c.lineTo(b.x + 15, b.y + k * 5); c.stroke(); } }
+}
+
+// ---- src/js/10-arboles-y-casas.js
+/* ---------- trees, houses and the rest ---------- */
+let PH_HUMOS = null;   // (while a house is kept as an image: where its chimneys smoke, to draw the smoke live)
+function drawTree(c, o, t){
+  const s = o.s, sway = Math.sin(t * .9 + o.ph) * 1.6 * s, x = o.x, y = o.y;
+  ell(c, x + 10 * s, y + 2, 30 * s, 10 * s, 'rgba(30,50,20,.22)');
+  if (o.kind === 'pine') {
+    blob(c, [[x - 3 * s, y], [x + 3 * s, y], [x + 2.5 * s, y - 14 * s], [x - 2.5 * s, y - 14 * s]], '#6e4a30');
+    for (let k = 0; k < 3; k++) {
+      const w = (22 - k * 6) * s, yy = y - (12 + k * 17) * s, L = [x - w + sway * k * .3, yy], Rt = [x + w + sway * k * .3, yy], Tp = [x + sway * (k + 1) * .4, yy - 26 * s];
+      blob(c, [L, Rt, Tp], ['#2f5a3c', '#3a6b45', '#4a7d50'][k]);
+      // snow lies on each layer of a pine in winter
+      if (S === 3) blob(c, [[lerp(L[0], Tp[0], .45), lerp(L[1], Tp[1], .45)], Tp, [lerp(Rt[0], Tp[0], .45), lerp(Rt[1], Tp[1], .45)], [Tp[0] + 4 * s, yy - 9 * s], [Tp[0] - 2 * s, yy - 13 * s]], '#f6f8fb');
+    }
+    return;
+  }
+  blob(c, [[x - 5 * s, y], [x + 5 * s, y], [x + 3.5 * s, y - 32 * s], [x - 3.5 * s, y - 32 * s]], '#7a5536');
+  const cx = x + sway, cy = y - 56 * s;
+  if (S === 3) {
+    // winter: bare branches with snow along them
+    const BR = [[-1, -30, -12, -52, -24, -66], [1, -30, 13, -50, 22, -68], [0, -32, -2, -60, 4, -80], [-1, -40, -16, -46, -26, -44], [1, -42, 15, -60, 26, -58]];
+    for (const [a0, b0, a1, b1, a2, b2] of BR) { line(c, [[x + a0 * s, y + b0 * s], [x + a1 * s + sway * .4, y + b1 * s], [x + a2 * s + sway, y + b2 * s]], '#6a4a30', 2.6 * s, a2 + b2); line(c, [[x + a1 * s + sway * .4, y + b1 * s], [x + (a1 + a2) * .5 * s + sway, y + (b1 + b2) * .5 * s - 8 * s]], '#6a4a30', 1.2 * s, a1); }
+    for (const [, , a1, b1, a2, b2] of BR) { ell(c, x + a1 * s + sway * .4, y + b1 * s - 2, 4 * s, 1.6 * s, '#f6f8fb'); ell(c, x + (a1 + a2) / 2 * s + sway * .7, y + (b1 + b2) / 2 * s - 2, 3.4 * s, 1.4 * s, '#f6f8fb'); }
+    return;
+  }
+  const AUT = [['#a8432c', '#c8583a', '#e07b4a', '#f2a66a'], ['#b8682a', '#d8873a', '#eaa84e', '#f6cc7a'], ['#b8962e', '#d4b240', '#e8cc5c', '#f6e48a']];
+  const greens = o.kind === 'manzano' ? (S === 0 ? ['#86b85a', '#eef4e2', '#fafcf4', '#ffffff'] : S === 1 ? ['#4f8a42', '#62a04b', '#86bb5e', '#b0d67e'] : AUT[1])
+    : o.kind === 'blossom' ? (S === 0 ? ['#e8a8b8', '#f4c4cf', '#fbdde3', '#fff1f3'] : S === 1 ? ['#4f8a42', '#62a04b', '#86bb5e', '#b0d67e'] : AUT[0])
+    : o.kind === 'apple' ? (S === 0 ? ['#6a9e4e', '#f0d4dc', '#fbe8ec', '#ffffff'] : S === 1 ? ['#4f8a42', '#62a04b', '#86bb5e', '#b0d67e'] : ['#6a8a3a', '#8aa048', '#b8b05a', '#d8c870'])
+    : S === 0 ? ['#5f9a46', '#74b052', '#98c868', '#c0e08a'] : S === 1 ? ['#4a7d3e', '#5c9446', '#7cb05a', '#a4cc76'] : AUT[Math.floor(o.ph / TAU * 3) % 3];
+  const blobs = [[-16, 8, 20], [16, 8, 19], [0, 12, 21], [-10, -8, 19], [11, -9, 18], [0, -18, 16]];
+  for (const [bx, by, r] of blobs) ell(c, cx + bx * s, cy + by * s + 3, r * s, r * .92 * s, greens[0]);
+  // the crown's outline: one pencil line around all its blobs
+  const pts = []; for (let k = 0; k < 22; k++) { const a = k / 22 * TAU; let best = 0; for (const [bx, by, r] of blobs) { const dx = Math.cos(a), dy = Math.sin(a), px = bx * dx + by * dy, q = bx * bx + by * by - r * r, dd = px + Math.sqrt(Math.max(0, px * px - q)); if (dd > best) best = dd; } pts.push([cx + Math.cos(a) * best * s, cy + Math.sin(a) * best * s * .92 + 3]); }
+  sketch(c, pts, true, seedOf(s, o.kind.length));
+  for (const [bx, by, r] of blobs) ell(c, cx + bx * s - 1, cy + by * s, r * .88 * s, r * .8 * s, greens[1]);
+  for (const [bx, by, r] of blobs.slice(3)) ell(c, cx + bx * s - 3, cy + by * s - 4, r * .55 * s, r * .45 * s, greens[2]);
+  for (const [bx, by, r] of blobs.slice(4)) ell(c, cx + bx * s - 5, cy + by * s - 7, r * .25 * s, r * .2 * s, greens[3]);
+  hatch(c, cx - 4 * s, cy + 8 * s, 24 * s, 14 * s, seedOf(x, y));
+  if (o.kind === 'manzano' && S === 0) for (let k = 0; k < 14; k++) { const a = rh(k, o.ph) * TAU, d = rh(k + 7, o.ph) * 24; ell(c, cx + Math.cos(a) * d * s, cy + Math.sin(a) * d * .8 * s, 2.2 * s, 1.6 * s, k % 3 ? '#9cc870' : '#6f9e48'); }   // (the young leaves among the blossom)
+  if (o.kind === 'apple' && (S === 1 || S === 2)) for (let k = 0; k < o.apples; k++) { const [ax, ay] = [[-12, 2], [10, -4], [2, 10]][k]; ell(c, cx + ax * s, cy + ay * s, 2.6, 2.6, '#d9433b', true); }
+}
+function drawBush(c, o, t){
+  const s = o.s, x = o.x, y = o.y, sw = Math.sin(t * 1.2 + o.ph) * .8;
+  ell(c, x + 4, y + 1, 18 * s, 6 * s, 'rgba(30,50,20,.2)');
+  const BC = [['#4b8540', '#5b9a48', '#7cb85a'], ['#4b8540', '#5b9a48', '#7cb85a'], ['#8a7a3a', '#a8883e', '#c8a24a'], ['#6a7a64', '#7a8a72', '#f6f8fb']][S];
+  for (const [bx, by, r, k] of [[-8, -8, 10, 0], [8, -8, 10, 0], [0, -12, 11, 1], [-3, -15, 6, 2]]) ell(c, x + bx * s + sw, y + by * s, r * s, r * .85 * s, BC[k], r > 8);
+  if (S === 3) { ell(c, x + sw, y - 19 * s, 10 * s, 3.4 * s, '#f6f8fb', true); ell(c, x - 9 * s + sw, y - 15 * s, 6 * s, 2.4 * s, '#f6f8fb'); return; }
+  if (S === 0) for (let k = 0; k < 6; k++) ell(c, x + [-9, -2, 6, 10, -5, 2][k] * s + sw, y + [-11, -16, -14, -7, -5, -9][k] * s, 1.6, 1.6, '#fffaf2', true);
+  if (S === 1 || S === 2) for (let k = 0; k < o.berries; k++) { const [bx, by] = [[-7, -10], [5, -13], [9, -6]][k]; ell(c, x + bx * s + sw, y + by * s, 1.9, 1.9, '#3c4fa8', true); }
+}
+// a steeple (the church) or a bell (the school) on the roof
+function drawSteeple(c, o){
+  const x = o.x, ry = o.y - 56 - 70;
+  if (o.style === 'iglesia') { blob(c, [[x - 12, ry + 30], [x + 12, ry + 30], [x + 12, ry - 30], [x - 12, ry - 30]], o.wall); blob(c, [[x - 15, ry - 28], [x + 15, ry - 28], [x, ry - 74]], o.roof); line(c, [[x, ry - 74], [x, ry - 90]], '#5a4a40', 2, 1); line(c, [[x - 6, ry - 84], [x + 6, ry - 84]], '#5a4a40', 2, 2); blob(c, [[x - 5, ry - 6], [x + 5, ry - 6], [x + 5, ry - 20], [x - 5, ry - 20]], '#3a2a24'); }
+  else if (o.style === 'tienda') { const y = o.y; blob(c, [[x - 46, y - 32], [x + 46, y - 32], [x + 52, y - 18], [x - 52, y - 18]], '#c8463a'); for (let k = -42; k < 46; k += 12) blob(c, [[x + k, y - 32], [x + k + 6, y - 32], [x + k + 7, y - 18], [x + k + 1, y - 18]], '#f2ede2', false); for (const bx of [x - 64, x + 64]) { ell(c, bx, y - 2, 9, 4, 'rgba(30,40,20,.2)'); blob(c, [[bx - 8, y], [bx + 8, y], [bx + 9, y - 18], [bx - 9, y - 18]], '#9a6a3e'); line(c, [[bx - 9, y - 12], [bx + 9, y - 12]], '#5a3a24', 1.2, bx); } }
+  else if (o.style === 'escuela') { blob(c, [[x - 9, ry + 20], [x + 9, ry + 20], [x + 9, ry - 8], [x - 9, ry - 8]], '#f2ede2'); blob(c, [[x - 12, ry - 6], [x + 12, ry - 6], [x, ry - 26]], o.roof); ell(c, x, ry + 8, 4, 5, '#c8a040', true); }
+}
+// the lighthouse: a tall white tower with red bands on the rocks, its gallery and its lantern (lit at night)
+function drawFaro(c, x, y, t, night){
+  ell(c, x + 26, y + 4, 46, 11, 'rgba(30,40,20,.24)');
+  for (const [rx, ry, rs] of [[-30, 4, 1], [26, 6, .8], [-14, 10, .7], [36, -2, .6], [-40, -4, .7]]) ell(c, x + rx, y + ry, 16 * rs, 9 * rs, '#9a8a80', true);
+  const H = 150, bw = 21, tw = 13, wAt = k => lerp(bw, tw, k);
+  blob(c, [[x - bw, y], [x + bw, y], [x + tw, y - H], [x - tw, y - H]], '#f6f2e8');
+  for (let k = 0; k < 4; k++) { const k0 = .14 + k * .22, k1 = k0 + .1; blob(c, [[x - wAt(k0), y - H * k0], [x + wAt(k0), y - H * k0], [x + wAt(k1), y - H * k1], [x - wAt(k1), y - H * k1]], '#c8463a', false); }
+  blob(c, [[x + wAt(0) * .35, y], [x + bw, y], [x + tw, y - H], [x + tw * .35, y - H]], 'rgba(60,50,70,.12)', false);
+  blob(c, [[x - 6, y], [x + 6, y], [x + 6, y - 16], [x - 6, y - 16]], '#5a3a2a');
+  for (const k of [.4, .63]) ell(c, x, y - H * k - 6, 2.4, 3.6, '#3a4a5a', true);
+  blob(c, [[x - 19, y - H], [x + 19, y - H], [x + 19, y - H - 5], [x - 19, y - H - 5]], '#3a3436');
+  for (let k = -18; k <= 18; k += 4) line(c, [[x + k, y - H - 5], [x + k, y - H - 12]], '#3a3436', .9, k);
+  line(c, [[x - 19, y - H - 12], [x + 19, y - H - 12]], '#3a3436', 1.2, 1);
+  const lit = night > .25, glass = lit ? '#fff1b0' : '#cfe0e6';
+  blob(c, [[x - 10, y - H - 5], [x + 10, y - H - 5], [x + 10, y - H - 26], [x - 10, y - H - 26]], glass);
+  if (lit) ell(c, x, y - H - 15, 6, 6, 'rgba(255,240,170,.95)'); else ell(c, x, y - H - 15, 4, 5, '#e8c070', true);
+  for (const k of [-5, 0, 5]) line(c, [[x + k, y - H - 5], [x + k, y - H - 26]], '#3a3436', .8, k + 9);
+  blob(c, [[x - 13, y - H - 26], [x + 13, y - H - 26], [x + 6, y - H - 36], [x - 6, y - H - 36]], '#3a3436');
+  ell(c, x, y - H - 38, 2.6, 2.6, '#3a3436', true); line(c, [[x, y - H - 40], [x, y - H - 50]], '#3a3436', 1.2, 2);
+}
+// the buildings one does not enter: the village, the hotel, the cannery, the lighthouse
+function drawBuilding(c, b, t, night){
+  if (b.style === 'faro') return drawFaro(c, b.x, b.y, t, night);
+  const look = { hotel: ['#f2ede2', '#4f6a7a', '#3a4a56', false], salon: ['#efe4cc', '#6a5a50', '#4a3a30', true], tienda: ['#e8d6b0', '#8a5a3c', '#5a3a28', true], casa: [['#efe4cc', '#e6dcc4', '#f1ead8', '#dcc8b4'][Math.floor(b.x / 7) % 4], ['#8a5a3c', '#5f7a9a', '#7a6a4a', '#9a5a3c'][Math.floor(b.x / 11) % 4], '#6a4a32', true], herreria: ['#b8a890', '#4a4440', '#3a3430', true], galpon: ['#c8b8a0', '#6a6a6a', '#4a4a4a', true], granja: ['#efe4cc', '#8a5a3c', '#6a4a32', true] }[b.style] || ['#efe4cc', '#8a5a3c', '#6a4a32', true];
+  drawHouse(c, { h: { x: b.x, y: b.y, w: b.w }, wall: look[0], roof: look[1], trim: look[2], x: b.x, y: b.y, small: look[3] }, t, night);
+  if (b.style === 'tienda') { blob(c, [[b.x - 40, b.y - 30], [b.x + 40, b.y - 30], [b.x + 46, b.y - 18], [b.x - 46, b.y - 18]], '#c8463a'); for (let k = -36; k < 40; k += 12) blob(c, [[b.x + k, b.y - 30], [b.x + k + 6, b.y - 30], [b.x + k + 7, b.y - 18], [b.x + k + 1, b.y - 18]], '#f2ede2', false); }
+  if (b.style === 'herreria') { blob(c, [[b.x + 40, b.y], [b.x + 58, b.y], [b.x + 58, b.y - 14], [b.x + 40, b.y - 14]], '#3a3436'); ell(c, b.x + 49, b.y - 18, 9, 3, '#5a5a62', true); }
+}
+function drawHouse(c, o, t, night){
+  const H = o.h, x = H.x, y = H.y, w = H.w, h = o.small ? 56 : 66;
+  ell(c, x + 20, y + 4, w / 2 + 30, 14, 'rgba(30,40,20,.24)');
+  // the front: clapboards (lines), a porch roof over the door at Green Gables, windows and the door
+  blob(c, [[x - w / 2, y], [x + w / 2, y], [x + w / 2, y - h], [x - w / 2, y - h]], o.wall);
+  c.strokeStyle = 'rgba(120,100,80,.25)'; c.lineWidth = .8; for (let yy = y - h + 6; yy < y; yy += 6) { c.beginPath(); c.moveTo(x - w / 2 + 1, yy); c.lineTo(x + w / 2 - 1, yy); c.stroke(); }
+  const glow = night > .3;
+  for (const wx of [-w / 2 + 46, -w / 2 + 92, w / 2 - 92, w / 2 - 46]) {
+    if (o.small && Math.abs(wx) < 50) continue;
+    const wy = y - h + 14;
+    blob(c, [[x + wx - 11, wy], [x + wx + 11, wy], [x + wx + 11, wy + 22], [x + wx - 11, wy + 22]], glow ? `rgb(255,${205 + 18 * Math.sin(t * 3 + wx)},130)` : '#a9cbd8');
+    c.strokeStyle = o.trim; c.lineWidth = 2; c.beginPath(); c.moveTo(x + wx, wy); c.lineTo(x + wx, wy + 22); c.moveTo(x + wx - 11, wy + 11); c.lineTo(x + wx + 11, wy + 11); c.stroke();
+    blob(c, [[x + wx - 16, wy - 2], [x + wx - 11, wy - 2], [x + wx - 11, wy + 24], [x + wx - 16, wy + 24]], o.trim, false);
+    blob(c, [[x + wx + 11, wy - 2], [x + wx + 16, wy - 2], [x + wx + 16, wy + 24], [x + wx + 11, wy + 24]], o.trim, false);
+  }
+  blob(c, [[x - 12, y], [x - 12, y - 32], [x, y - 40], [x + 12, y - 32], [x + 12, y]], '#7a4f32'); ell(c, x + 7, y - 16, 1.5, 1.5, '#e8c46a');
+  if (!o.small) { blob(c, [[x - 30, y - 38], [x + 30, y - 38], [x + 24, y - 50], [x - 24, y - 50]], o.roof); c.fillStyle = '#e9e3d6'; c.fillRect(x - 27, y - 38, 3, 38); c.fillRect(x + 24, y - 38, 3, 38); }
+  // the roof, seen from above and in front, with its gables (green at Green Gables!) and a chimney with smoke
+  const ry = y - h, rd = o.small ? 70 : 84;
+  blob(c, [[x - w / 2 - 14, ry + 6], [x + w / 2 + 14, ry + 6], [x + w / 2 - 6, ry - rd], [x - w / 2 + 6, ry - rd]], o.roof);
+  c.strokeStyle = 'rgba(40,60,35,.35)'; c.lineWidth = 1; for (let k = 1; k < 7; k++) { const yy = ry + 6 - (rd + 6) * k / 7, ww = w / 2 + 14 - 20 * k / 7; c.beginPath(); c.moveTo(x - ww, yy); c.lineTo(x + ww, yy); c.stroke(); }
+  hatch(c, x - w / 2, ry - rd + 4, w, rd * .5, seedOf(x, 3), 'rgba(30,40,25,.18)');
+  if (S === 3) { const pts = [[x - w / 2 + 6, ry - rd], [x + w / 2 - 6, ry - rd]]; for (let k = 0; k <= 10; k++) { const f = .2 + Math.sin(k * 1.9 + x) * .05, ww = w / 2 + 14 - 20 * f; pts.push([x + ww - k / 10 * ww * 2, ry + 6 - (rd + 6) * f + (k % 2) * 4]); } blob(c, pts, '#f6f8fb'); }
+  for (const gx of o.small ? [0] : [-w / 2 + 70, w / 2 - 70]) {
+    const gy = ry - rd * .45;
+    blob(c, [[x + gx - 26, ry + 4], [x + gx + 26, ry + 4], [x + gx, gy]], o.roof);
+    if (S === 3) blob(c, [[x + gx - 27, ry + 5], [x + gx, gy - 3], [x + gx + 27, ry + 5], [x + gx + 22, ry + 6], [x + gx, gy + 3], [x + gx - 22, ry + 6]], '#f6f8fb');
+    blob(c, [[x + gx - 18, ry + 2], [x + gx + 18, ry + 2], [x + gx, gy + 10]], o.wall);
+    blob(c, [[x + gx - 6, ry - 14], [x + gx + 6, ry - 14], [x + gx + 6, ry - 2], [x + gx - 6, ry - 2]], glow ? '#ffd27a' : '#a9cbd8');
+  }
+  const chx = x + w / 2 - 34, chy = ry - rd + 18;
+  blob(c, [[chx - 8, chy], [chx + 8, chy], [chx + 8, chy - 30], [chx - 8, chy - 30]], '#a46a50');
+  if (S === 3) ell(c, chx, chy - 31, 9, 3, '#f6f8fb', true);
+  // smoke from the chimney (more of it in autumn and winter, when the fires are lit all day)
+  const sm = S >= 2 ? .6 : .42, nk = S >= 2 ? 9 : 6;
+  if (PH_HUMOS) { PH_HUMOS.push([chx, chy - 36, sm, nk]); return; }   // (keeping it as an image: the smoke is drawn live over it)
+  for (let k = 0; k < nk; k++) { const q = ((t * .22 + k / nk) % 1), sx = chx + Math.sin(q * 6 + k) * 6 + q * 22, sy = chy - 36 - q * 70; ell(c, sx, sy, 5 + q * 12, 4 + q * 9, `rgba(245,245,240,${sm * (1 - q)})`); }
+}
+function drawBarn(c, o){
+  const x = o.x, y = o.y, w = BARN.w, h = 64;
+  ell(c, x + 16, y + 4, w / 2 + 24, 12, 'rgba(30,40,20,.24)');
+  blob(c, [[x - w / 2, y], [x + w / 2, y], [x + w / 2, y - h], [x - w / 2, y - h]], '#b5523c');
+  c.strokeStyle = 'rgba(80,30,20,.3)'; c.lineWidth = 1; for (let xx = x - w / 2 + 8; xx < x + w / 2; xx += 8) { c.beginPath(); c.moveTo(xx, y - h + 2); c.lineTo(xx, y - 1); c.stroke(); }
+  blob(c, [[x - 24, y], [x - 24, y - 44], [x + 24, y - 44], [x + 24, y]], '#8f3f2e');
+  line(c, [[x - 24, y - 44], [x + 24, y]], '#f1e6d4', 2.4); line(c, [[x + 24, y - 44], [x - 24, y]], '#f1e6d4', 2.4);
+  blob(c, [[x - w / 2 - 10, y - h + 4], [x + w / 2 + 10, y - h + 4], [x + w / 2 - 10, y - h - 66], [x - w / 2 + 10, y - h - 66]], '#6f6a66');
+  if (S === 3) blob(c, [[x - w / 2 + 10, y - h - 66], [x + w / 2 - 10, y - h - 66], [x + w / 2 - 2, y - h - 36], [x + 20, y - h - 30], [x - 30, y - h - 34], [x - w / 2 + 2, y - h - 30]], '#f6f8fb');
+}
+function drawProp(c, o, t, night){
+  if (CACHE_ON && c === G0 && !CACHE.dentro && cacheProp(c, o, t, night)) return;   // (kept as an image: see 66-cache-dibujos.js)
+  if (o.kind === 'house') { drawHouse(c, o, t, night); if (o.style) drawSteeple(c, o); }
+  else if (o.kind === 'edificio') drawBuilding(c, o.b, t, night);
+  else if (o.kind === 'covered') { const x = o.x, y = o.y; ell(c, x + 8, y + 2, 60, 10, 'rgba(30,40,20,.22)'); blob(c, [[x - 56, y], [x + 56, y], [x + 56, y - 42], [x - 56, y - 42]], '#a8463a'); blob(c, [[x - 30, y], [x + 30, y], [x + 30, y - 30], [x - 30, y - 30]], '#3a2a24'); blob(c, [[x - 62, y - 40], [x + 62, y - 40], [x + 52, y - 66], [x - 52, y - 66]], '#5a4a44'); for (let k = -50; k <= 50; k += 10) line(c, [[x + k, y - 2], [x + k, y - 40]], 'rgba(60,25,20,.35)', .8, k); }
+  else if (o.kind === 'rail') { line(c, [[o.x - 14, o.y - 6], [o.x + 14, o.y - 6]], '#5a5a62', 1.8, 1); line(c, [[o.x - 14, o.y + 6], [o.x + 14, o.y + 6]], '#5a5a62', 1.8, 2); blob(c, [[o.x - 3, o.y - 10], [o.x + 3, o.y - 10], [o.x + 3, o.y + 10], [o.x - 3, o.y + 10]], '#7a5a3e', false); }
+  else if (o.kind === 'granja') drawHouse(c, { h: { x: o.x, y: o.y, w: 4.4 * T }, roof: ['#8a5a3c', '#5f7a9a', '#7a6a4a'][Math.floor(o.x / 7) % 3], wall: '#efe4cc', trim: '#6a4a32', x: o.x, y: o.y, small: true }, t, night);
+  else if (o.kind === 'faro') { const x = o.x, y = o.y; ell(c, x + 8, y + 2, 20, 6, 'rgba(30,40,20,.22)'); blob(c, [[x - 12, y], [x + 12, y], [x + 7, y - 90], [x - 7, y - 90]], '#f6f2e8'); for (let k = 0; k < 3; k++) blob(c, [[x - 11 + k * 1.6, y - 20 - k * 26], [x + 11 - k * 1.6, y - 20 - k * 26], [x + 10 - k * 1.6, y - 32 - k * 26], [x - 10 + k * 1.6, y - 32 - k * 26]], '#c8463a'); blob(c, [[x - 9, y - 90], [x + 9, y - 90], [x + 9, y - 102], [x - 9, y - 102]], night > .3 ? '#ffe7a8' : '#f5d58a'); blob(c, [[x - 11, y - 102], [x + 11, y - 102], [x, y - 114]], '#3a3436'); }
+  else if (o.kind === 'barn') drawBarn(c, o);
+  else if (o.kind === 'tree' || o.kind === 'oak' || o.kind === 'pine' || o.kind === 'apple' || o.kind === 'blossom' || o.kind === 'manzano') drawTree(c, o, t);
+  else if (o.kind === 'bush') drawBush(c, o, t);
+  else if (o.kind === 'fpost') { ell(c, o.x + 1, o.y + 1, 3.5, 1.5, 'rgba(30,40,20,.2)'); blob(c, [[o.x - 1.8, o.y], [o.x + 1.8, o.y], [o.x + 1.8, o.y - 17], [o.x - 1.8, o.y - 17]], '#9a7a56'); if (o.nx != null) { line(c, [[o.x, o.y - 13], [o.nx, o.ny - 13]], '#8a6a48', 1.8, o.x); line(c, [[o.x, o.y - 7], [o.nx, o.ny - 7]], '#8a6a48', 1.8, o.y); } if (S === 3) ell(c, o.x, o.y - 17.5, 2.4, 1.2, '#f6f8fb'); }
+  else if (o.kind === 'post') { ell(c, o.x + 2, o.y + 1, 5, 2, 'rgba(30,40,20,.2)'); blob(c, [[o.x - 2, o.y], [o.x + 2, o.y], [o.x + 2, o.y - 18], [o.x - 2, o.y - 18]], '#f2ede2'); c.fillStyle = '#f2ede2'; c.fillRect(o.x - 12, o.y - 15, 24, 3); c.fillRect(o.x - 12, o.y - 8, 24, 3); }
+  else if (o.kind === 'pump') {
+    ell(c, o.x + 3, o.y + 1, 9, 3, 'rgba(30,40,20,.22)'); blob(c, [[o.x - 4, o.y], [o.x + 4, o.y], [o.x + 4, o.y - 26], [o.x - 4, o.y - 26]], '#4f7d47');
+    line(c, [[o.x + 4, o.y - 22], [o.x + 12, o.y - 26]], '#3b5e36', 2.4); line(c, [[o.x - 4, o.y - 20], [o.x - 10, o.y - 18]], '#3b5e36', 2.4);
+    if (!game.hasCan && !game.ground.some(it => it.k === 'can')) { blob(c, [[o.x + 8, o.y - 1], [o.x + 17, o.y - 1], [o.x + 16, o.y - 9], [o.x + 9, o.y - 9]], '#9db3bf'); line(c, [[o.x + 17, o.y - 6], [o.x + 22, o.y - 11]], 'rgba(70,90,100,.9)', 1.4); }
+  }
+  else if (o.kind === 'bench') { ell(c, o.x, o.y + 2, 22, 4, 'rgba(30,40,20,.2)'); blob(c, [[o.x - 20, o.y - 12], [o.x + 20, o.y - 12], [o.x + 20, o.y - 7], [o.x - 20, o.y - 7]], '#8a6040'); blob(c, [[o.x - 20, o.y - 22], [o.x + 20, o.y - 22], [o.x + 20, o.y - 18], [o.x - 20, o.y - 18]], '#8a6040'); c.fillStyle = '#6d4a30'; c.fillRect(o.x - 17, o.y - 12, 3, 12); c.fillRect(o.x + 14, o.y - 12, 3, 12); }
+  else if (o.kind === 'bridge') { blob(c, [[o.x - 44, o.y - 30], [o.x + 44, o.y - 30], [o.x + 44, o.y], [o.x - 44, o.y]], '#a8814f'); for (let k = -40; k < 44; k += 10) line(c, [[o.x + k, o.y - 29], [o.x + k, o.y - 1]], 'rgba(90,60,35,.5)', .8, k); c.fillStyle = '#7a5536'; c.fillRect(o.x - 44, o.y - 34, 88, 3); c.fillRect(o.x - 44, o.y - 2, 88, 3); }
+  else if (o.kind === 'piedras') {   // (stepping stones across the river: flat, grey, wet at the edges; snow on top in winter)
+    for (const [dx, dy, r] of [[-38, 22, 9], [-18, 16, 10], [2, 20, 11], [22, 15, 10], [40, 21, 9]]) { const x = o.x + dx, y = o.y + dy;
+      ell(c, x, y + 2, r + 2, r * .45 + 1.5, 'rgba(40,70,90,.35)'); ell(c, x, y, r, r * .5, S === 3 ? '#e8eef2' : '#9a9a94', true); ell(c, x - r * .25, y - r * .15, r * .5, r * .2, S === 3 ? '#ffffff' : '#b8b8b0'); } }
+  else if (o.kind === 'roadsign') {   // (the road to Bright River leaves the map here)
+    ell(c, o.x + 2, o.y + 1, 8, 2.5, 'rgba(30,40,20,.22)'); c.fillStyle = '#6a4630'; c.fillRect(o.x - 2, o.y - 34, 4, 34);
+    c.font = 'italic 8px Georgia, serif'; const tw = c.measureText(o.text).width + 12;
+    blob(c, [[o.x - 6, o.y - 40], [o.x + tw - 10, o.y - 40], [o.x + tw - 2, o.y - 34], [o.x + tw - 10, o.y - 28], [o.x - 6, o.y - 28]], '#e2c896');
+    c.fillStyle = '#4a2f1c'; c.textAlign = 'left'; c.fillText(o.text, o.x - 1, o.y - 31.5);
+  }
+  else if (o.kind === 'sign') {
+    ell(c, o.x + 2, o.y + 1, 6, 2, 'rgba(30,40,20,.2)'); c.fillStyle = '#7a5536'; c.fillRect(o.x - 1.5, o.y - 20, 3, 20);
+    c.font = 'italic 8px Georgia, serif'; const T = conNombres(o.text), tw = c.measureText(T).width + 10;
+    blob(c, [[o.x - tw / 2, o.y - 30], [o.x + tw / 2, o.y - 30], [o.x + tw / 2, o.y - 18], [o.x - tw / 2, o.y - 18]], '#d9bf8f');
+    c.fillStyle = '#4a2f1c'; c.textAlign = 'center'; c.fillText(T, o.x, o.y - 21.5);
+  }
+}
+function drawBed(c, b, t){
+  // the plants of a garden bed: seed, sprout, leaves, flowers; wet earth darker
+  // in winter the garden sleeps under the snow
+  if (b.ana) { ell(c, b.x, b.y, 21, 14, '#7a5a3c', 'rgba(60,40,25,.5)'); for (let k = 0; k < 7; k++) ell(c, b.x - 24 + k * 8, b.y + 13 - Math.abs(k - 3) * 2.4, 3, 2.2, '#b8b0a4', true); }   // (Ana's: its own earth, edged with little stones)
+  if (S === 3) { ell(c, b.x, b.y - 2, 19, 9, '#f6f8fb', 'rgba(140,150,170,.6)'); return; }
+  if (b.wet) { c.fillStyle = 'rgba(60,40,25,.35)'; c.beginPath(); c.ellipse(b.x, b.y, 20, 13, 0, 0, TAU); c.fill(); }
+  const [col] = FLOWER_KINDS[b.kind];
+  if (b.stage < 1) { for (let k = -1; k <= 1; k++) line(c, [[b.x - 14, b.y + k * 6], [b.x + 14, b.y + k * 6]], 'rgba(60,40,25,.45)', 1.2, k + 2); if (b.ana) { line(c, [[b.x + 17, b.y + 2], [b.x + 17, b.y - 14]], '#8a6a4a', 1.4, 1); blob(c, [[b.x + 13, b.y - 18], [b.x + 21, b.y - 18], [b.x + 21, b.y - 10], [b.x + 13, b.y - 10]], '#efe2c4'); ell(c, b.x + 17, b.y - 14, 2, 2, col); } return; }   // (sown: only the furrows; on Ana's, the empty packet on a stick, to know what will come up)
+  for (let k = 0; k < 5; k++) {
+    const px = b.x - 13 + (k % 3) * 13 + (k > 2 ? 6 : 0), py = b.y - 6 + (k > 2 ? 9 : 0), sw = Math.sin(t * 1.6 + k + b.x) * 1;
+    if (b.stage >= 1) line(c, [[px, py], [px + sw, py - 3 - b.stage * 3]], '#4f8a3c', 1.3, k);
+    if (b.stage >= 2) { ell(c, px - 2.4 + sw, py - 3 - b.stage, 2.4, 1.3, '#62a04b', true, -.5); ell(c, px + 2.4 + sw, py - 4 - b.stage, 2.4, 1.3, '#62a04b', true, .5); }
+    if (b.stage >= 3) { for (let q = 0; q < 5; q++) { const a = q / 5 * TAU; ell(c, px + sw + Math.cos(a) * 2.2, py - 13 + Math.sin(a) * 1.6, 1.8, 1.4, col); } ell(c, px + sw, py - 13, 1.1, 1.1, '#f2c14e'); }
+  }
+}
+
+// ---- de src/js/30-animales-vacas.js: drawCow, cartC8, c8Dir, cartAxes, CART_W, cartSeat, cartFromDriver, HORSE, drawCartHorse, drawCartBody, drawCart, pushCart
+function drawCow(c, a, t){
+  const x = a.x, y = a.y, w = Math.sin(a.walk * TAU), d = a.dir === 3 ? -1 : 1, down = !a.moving && (a.munch || 0) > .6, l = a.moving ? w * 2.6 : 0;
+  const [COAT, DARK, LIGHT] = a.coat || ['#c8915a', '#9a6a3e', '#f2e6d0'];
+  ell(c, x, y + 1, 19, 4.6, 'rgba(30,40,20,.25)');
+  c.save(); c.translate(x, y); c.scale(d, 1);
+  c.lineCap = 'round'; c.lineWidth = 3;
+  c.strokeStyle = DARK; c.beginPath(); c.moveTo(-10, -9); c.lineTo(-10 + l, 0); c.moveTo(8, -9); c.lineTo(8 - l, 0); c.stroke();
+  const sw = Math.sin(t * 2.2 + x) * 3; line(c, [[-16, -18], [-19 + sw * .3, -12], [-18 + sw, -6]], DARK, 1.6, 2); ell(c, -18 + sw, -5, 1.6, 2.2, '#4a3424');
+  ell(c, 0, -14, 17, 8.6, COAT, true); ell(c, 2, -9.6, 9.5, 3.4, LIGHT); ell(c, 3, -6.4, 3.4, 2.4, '#f0b8b0');
+  c.strokeStyle = COAT; c.lineWidth = 3; c.beginPath(); c.moveTo(-7, -9); c.lineTo(-7 - l, 0); c.moveTo(11, -9); c.lineTo(11 + l, 0); c.stroke();
+  for (const fx of [-10 + l, 8 - l, -7 - l, 11 + l]) ell(c, fx, .4, 1.8, 1.1, '#3a2a20');
+  const hx = 19, hy = down ? -6 : -20;
+  blob(c, [[11, -20], [16, -22], [hx + 2, hy - 2], [hx, hy + 5], [13, -9]], COAT);
+  ell(c, hx, hy, 6, 5, COAT, true); ell(c, hx + 4.2, hy + 2, 3.4, 2.6, LIGHT, true); ell(c, hx + 5.8, hy + 1.6, .6, .6, '#3a2418');
+  ell(c, hx + 1, hy - 1.6, 1, 1.1, '#2a1a10'); ell(c, hx - 4.6, hy - 3, 2.8, 1.4, DARK, true, -.4);
+  line(c, [[hx - 1, hy - 4.6], [hx - 2.4, hy - 8.6]], '#efe6d2', 1.4, 6); line(c, [[hx + 2, hy - 4.6], [hx + 3, hy - 8.4]], '#efe6d2', 1.4, 7);
+  if (!down) { line(c, [[hx - 2.6, hy + 4], [hx - 3.4, hy + 8]], '#5a4a3a', .8, 8); ell(c, hx - 3.4, hy + 9.6, 2.1, 2.3, '#d9a441', true); }
+  c.restore();
+}
+const cartC8 = p => p.c8 ?? (p.dir === 3 ? 6 : p.dir === 0 ? 0 : p.dir === 2 ? 4 : 2);
+const c8Dir = c8 => c8 === 0 ? 0 : c8 === 4 ? 2 : c8 < 4 ? 1 : 3;   // (how the ones sitting in it face)
+function cartAxes(c8){ const a = (c8 - 2) * Math.PI / 4, hx = Math.round(Math.cos(a) * 1000) / 1000, hy = Math.round(Math.sin(a) * 1000) / 1000; return { hx, hy, A: [hx, hy * .6], B: [-hy, hx * .6] }; }   // (A: along, B: across, the ground seen at a slant)
+const CART_W = 16;   // (half the width of the box: two side by side on the bench)
+function cartSeat(cx, cy, c8, k){ const { A, B } = cartAxes(c8), s = k ? 1 : -1, u = -8 + s * 4, v = s * 8; return [cx + A[0] * u + B[0] * v, cy + A[1] * u + B[1] * v - 16]; }   // (k 0: who drives, 1: beside; on the bench, a little staggered so that from the side both are seen)
+function cartFromDriver(x, y, c8){ const [sx, sy] = cartSeat(0, 0, c8, 0); return [x - sx, y - sy]; }
+const HORSE = '#7a4a2a', HORSE_D = '#3a2418', HORSE_L = '#5a3a24';
+function drawCartHorse(c, p, t){
+  const c8 = cartC8(p), { hx, hy, A } = cartAxes(c8), hxp = p.x + A[0] * 46, hyp = p.y + A[1] * 46 * 1.8, w = Math.sin((p.walk || 0) * TAU), l = p.moving ? w * 3 : 0;
+  // the shafts, from the box to the horse
+  const { B } = cartAxes(c8); for (const s of [-1, 1]) line(c, [[p.x + A[0] * 18 + B[0] * 6 * s, p.y + A[1] * 18 + B[1] * 6 * s - 16], [hxp - A[0] * 10 + B[0] * 4 * s, hyp - A[1] * 10 + B[1] * 4 * s - 18]], '#6a4a30', 1.8, 5 + s);
+  c.save(); c.translate(hxp, hyp);
+  if (c8 === 4) {   // coming towards us: chest, legs, the long face between the ears
+    ell(c, 0, 1, 12, 4, 'rgba(30,40,20,.22)');
+    c.strokeStyle = HORSE_L; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); for (const [lx, s] of [[-6, 1], [6, -1], [-3.5, -1], [3.5, 1]]) { c.moveTo(lx, -12); c.lineTo(lx, l * s * .5); } c.stroke();
+    ell(c, 0, -19, 10, 10, HORSE, true); ell(c, 0, -32, 5, 9, HORSE, true); ell(c, 0, -25, 3.6, 3, '#9a6a4a', true);
+    blob(c, [[-5, -39], [-3, -46], [-1, -39]], HORSE); blob(c, [[1, -39], [3, -46], [5, -39]], HORSE); line(c, [[0, -41], [0, -34]], HORSE_D, 2.4, 3);
+    ell(c, -3, -34, .9, .9, '#1a1a1a'); ell(c, 3, -34, .9, .9, '#1a1a1a');
+  } else if (c8 === 0) {   // going away: the rump and the tail, the ears beyond
+    ell(c, 0, 1, 12, 4, 'rgba(30,40,20,.22)');
+    c.strokeStyle = HORSE_L; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); for (const [lx, s] of [[-6, 1], [6, -1], [-3.5, -1], [3.5, 1]]) { c.moveTo(lx, -12); c.lineTo(lx, l * s * .5); } c.stroke();
+    ell(c, 0, -30, 4.5, 4, HORSE, true); blob(c, [[-4, -32], [-3, -39], [-1, -33]], HORSE); blob(c, [[1, -33], [3, -39], [4, -32]], HORSE);
+    ell(c, 0, -19, 11, 10, HORSE, true); line(c, [[0, -24], [Math.sin(t * 2) * 2, -9]], HORSE_D, 2.8, 4);
+  } else {   // from the side (or at a slant: the same, shortened)
+    const d = hx < 0 ? -1 : 1, k = c8 % 2 ? .74 : 1;
+    c.scale(d * k, 1);
+    ell(c, -2, 1, 20, 4.6, 'rgba(30,40,20,.22)');
+    c.strokeStyle = HORSE_L; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); for (const [lx, s] of [[-12, 1], [-6, -1], [6, 1], [11, -1]]) { c.moveTo(lx, -14); c.lineTo(lx + l * s, 0); } c.stroke();
+    ell(c, 0, -20, 15, 8, HORSE, true); blob(c, [[10, -24], [16, -36], [22, -34], [16, -20]], HORSE); ell(c, 20, -33, 5, 3.6, HORSE, true);
+    line(c, [[11, -26], [15, -36]], HORSE_D, 2.6, 3); line(c, [[-15, -22], [-20, -12 + Math.sin(t * 2) * 2]], HORSE_D, 2.4, 4); ell(c, 21, -34, .8, .8, '#1a1a1a');
+  }
+  c.restore();
+}
+function drawCartBody(c, p, t, part){
+  const c8 = cartC8(p), { hx, A, B } = cartAxes(c8), x = p.x, y = p.y, P = (u, v, h) => [x + A[0] * u + B[0] * v, y + A[1] * u + B[1] * v - h];
+  const wheel = s => { const [wx, wy] = P(-2, CART_W * s, 9), rx = Math.max(1.6, 9 * Math.abs(hx)); ell(c, wx, wy, rx, 9, 'rgba(0,0,0,0)', '#4a3424'); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + (p.moving ? TT * 3 : 0); line(c, [[wx - Math.cos(a) * rx * .9, wy - Math.sin(a) * 8], [wx + Math.cos(a) * rx * .9, wy + Math.sin(a) * 8]], '#4a3424', 1, k); } };
+  const near = B[1] > 0 ? 1 : B[1] < 0 ? -1 : 0, far = -near || -1;
+  const L = 20, Wd = CART_W, fl = [P(-L, -Wd, 12), P(L, -Wd, 12), P(L, Wd, 12), P(-L, Wd, 12)], rim = [P(-L, -Wd, 25), P(L, -Wd, 25), P(L, Wd, 25), P(-L, Wd, 25)];
+  const faces = [0, 1, 2, 3].map(i => { const j = (i + 1) % 4; return { q: [fl[i], fl[j], rim[j], rim[i]], y: (fl[i][1] + fl[j][1]) / 2 }; }).sort((a, b) => a.y - b.y);
+  const face = (f, i) => { blob(c, f.q, i < 2 ? '#7a5434' : '#8a6040'); if (i >= 2) { const [a, b] = [f.q[0], f.q[1]]; for (let k = 1; k < 4; k++) line(c, [[lerp(a[0], b[0], k / 4), lerp(a[1], b[1], k / 4)], [lerp(f.q[3][0], f.q[2][0], k / 4), lerp(f.q[3][1], f.q[2][1], k / 4)]], 'rgba(60,40,25,.4)', .8, k); } };
+  if (part !== 'frente') {
+    ell(c, x, y + 1, 22 + 6 * Math.abs(hx), 7, 'rgba(30,40,20,.22)');
+    wheel(far);
+    blob(c, fl, '#4a3020');   // (the floor, seen from above)
+    faces.slice(0, 2).forEach(face);
+    blob(c, [P(-12, -Wd + 1, 19), P(-4, -Wd + 1, 19), P(-4, Wd - 1, 19), P(-12, Wd - 1, 19)], '#9a7048');   // (the bench)
+  }
+  if (part !== 'fondo') { faces.slice(2).forEach((f, i) => face(f, i + 2)); if (near) wheel(near); else wheel(1); }
+}
+function drawCart(c, p, t){ const { hy } = cartAxes(cartC8(p)); if (hy < -.1) { drawCartHorse(c, p, t); drawCartBody(c, p, t); } else { drawCartBody(c, p, t); drawCartHorse(c, p, t); } }
+function pushCart(list, g, p, t){ const { A } = cartAxes(cartC8(p)); list.push({ y: p.y - 40, draw: () => drawCartBody(g, p, t, 'fondo') }, { y: p.y + 1, draw: () => drawCartBody(g, p, t, 'frente') }, { y: p.y + A[1] * 46 * 1.8 + 1, draw: () => drawCartHorse(g, p, t) }); }
+// ---- de src/js/57-animales-granjas.js: drawSheep, drawHorse, drawHen, drawPig, drawDuck, drawCat
+function drawSheep(c, a, t){
+  const x = a.x, y = a.y, d = a.dir === 3 ? -1 : 1, l = a.moving ? Math.sin(a.walk * TAU) * 2 : 0, wool = a.black ? '#4a4446' : S === 3 ? '#f4f2ee' : '#f2ede2', down = !a.moving && (a.munch || 0) > .55;
+  ell(c, x, y + 1, 13, 3.6, 'rgba(30,40,20,.24)');
+  c.save(); c.translate(x, y); c.scale(d, 1);
+  line(c, [[-6, -6], [-6 + l, 0]], '#3a3436', 2, 1); line(c, [[6, -6], [6 - l, 0]], '#3a3436', 2, 2);
+  for (const [bx, by, r] of [[-6, -10, 6], [0, -12, 7], [6, -10, 6], [-3, -7, 5], [4, -7, 5]]) ell(c, bx, by, r, r * .85, wool, true);
+  const hx = 11, hy = down ? -4 : -12; ell(c, hx, hy, 4, 5, '#3a3436', true); ell(c, hx - 2, hy - 4, 2.6, 1.4, '#3a3436', true); ell(c, hx + 1.5, hy - 1, .8, .8, '#fff');
+  c.restore();
+}
+function drawHorse(c, a, t){
+  const x = a.x, y = a.y, d = a.dir === 3 ? -1 : 1, l = a.moving ? Math.sin(a.walk * TAU) * 3 : 0, down = !a.moving && (a.munch || 0) > .6, col = a.coat;
+  ell(c, x, y + 1, 20, 4.6, 'rgba(30,40,20,.24)');
+  c.save(); c.translate(x, y); c.scale(d, 1);
+  c.strokeStyle = col; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); for (const [lx, s] of [[-11, 1], [-6, -1], [7, 1], [11, -1]]) { c.moveTo(lx, -14); c.lineTo(lx + l * s, 0); } c.stroke();
+  ell(c, 0, -20, 15, 8, col, true);
+  if (down) { blob(c, [[9, -22], [14, -20], [20, -6], [15, -6]], col); ell(c, 18, -5, 5, 3.4, col, true); }
+  else { blob(c, [[9, -24], [15, -36], [21, -34], [15, -20]], col); ell(c, 20, -33, 5, 3.6, col, true); ell(c, 21, -34, .8, .8, '#1a1a1a'); line(c, [[10, -26], [14, -36]], 'rgba(30,20,15,.8)', 2.6, 3); }
+  line(c, [[-15, -22], [-19, -12 + Math.sin(t * 2 + x) * 2]], 'rgba(30,20,15,.8)', 2.4, 4);
+  c.restore();
+}
+function drawHen(c, a, t){
+  const x = a.x, y = a.y, d = a.dir === 3 ? -1 : 1, peck = !a.moving && Math.sin(a.ph * 5) > .4, col = a.white ? '#f4efe4' : '#b8683a';
+  ell(c, x, y + 1, 5, 1.6, 'rgba(30,40,20,.24)');
+  c.save(); c.translate(x, y); c.scale(d, 1);
+  line(c, [[-1, -3], [-1, 0]], '#d8a040', .9, 1); line(c, [[1.5, -3], [1.5, 0]], '#d8a040', .9, 2);
+  ell(c, 0, -5.5, 5, 3.6, col, true); blob(c, [[-4, -6], [-7.5, -10], [-6, -5]], a.rooster ? '#2a4a3a' : col);
+  const hy = peck ? -3 : -9; ell(c, 4, hy, 2.4, 2.4, col, true); ell(c, 4, hy - 2.6, 1.2, 1, '#c8302a', true); blob(c, [[6, hy - .5], [8, hy], [6, hy + .8]], '#d8a040', false); ell(c, 4.6, hy - .4, .45, .45, '#1a1a1a');
+  c.restore();
+}
+function drawPig(c, a, t){
+  const x = a.x, y = a.y, d = a.dir === 3 ? -1 : 1, l = a.moving ? Math.sin(a.walk * TAU) * 1.6 : 0;
+  ell(c, x, y + 1, 11, 3, 'rgba(30,40,20,.24)');
+  c.save(); c.translate(x, y); c.scale(d, 1);
+  line(c, [[-5, -4], [-5 + l, 0]], '#d8908a', 2.2, 1); line(c, [[5, -4], [5 - l, 0]], '#d8908a', 2.2, 2);
+  ell(c, 0, -7, 10, 6, '#f2b0a8', true); ell(c, 10, -8, 3, 3, '#f2b0a8', true); ell(c, 12.6, -7.6, 1.6, 1.6, '#e0908a', true); blob(c, [[7, -12], [9, -15], [10, -11]], '#e0908a');
+  ell(c, 9.6, -9.4, .6, .6, '#1a1a1a'); line(c, [[-10, -8], [-12, -10], [-11, -12]], '#e0908a', 1, 3);
+  c.restore();
+}
+function drawDuck(c, a, t){
+  if (S === 3) return;
+  const x = a.x, y = a.y + Math.sin(t * 2 + a.ph) * .6, d = a.dir === 3 ? -1 : 1;
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .8; c.beginPath(); c.ellipse(x, a.y + 1, 9, 2.4, 0, 0, TAU); c.stroke();
+  c.save(); c.translate(x, y); c.scale(d, 1);
+  ell(c, 0, -2.4, 6.4, 3, a.white ? '#f4f2ee' : '#8a7058', true); ell(c, 4.4, -6.4, 2.4, 2.4, a.white ? '#f4f2ee' : '#2e6a46', true); blob(c, [[6.4, -6.4], [9, -5.8], [6.4, -5.4]], '#e0a040', false); ell(c, 4.8, -7, .45, .45, '#1a1a1a');
+  c.restore();
+}
+function drawCat(c, a, t){
+  const x = a.x, y = a.y, d = a.dir === 3 ? -1 : 1, sw = Math.sin(t * 1.6 + a.ph) * 2;
+  ell(c, x, y + 1, 7, 2, 'rgba(30,40,20,.22)');
+  c.save(); c.translate(x, y); c.scale(d, 1);
+  line(c, [[-5, -2], [-9, -4 + sw * .4], [-10, -9 + sw]], a.c, 1.8, 1);
+  if (a.moving) { ell(c, 0, -5, 7, 3.4, a.c, true); line(c, [[-4, -3], [-4, 0]], a.c, 1.6, 2); line(c, [[4, -3], [4, 0]], a.c, 1.6, 3); ell(c, 7, -8, 3.4, 3, a.c, true); blob(c, [[5, -10], [6, -13.5], [7.6, -10.6]], a.c); blob(c, [[7.6, -10.6], [9.4, -13.4], [10, -9.6]], a.c); }
+  else { ell(c, 0, -5, 5, 5, a.c, true); ell(c, 2, -12, 3.6, 3.2, a.c, true); blob(c, [[0, -14], [.6, -17.6], [2.4, -14.6]], a.c); blob(c, [[2.6, -14.6], [4.4, -17.4], [5, -13.6]], a.c); }
+  c.restore();
+}
+// ---- de src/js/53-bucle.js: sueloPintar
+function sueloPintar(g, ox, oy, vw, vh, t, P){
+  const inView = (x, y, m = 80) => x > ox - m && x < ox + vw + m && y > oy - m && y < oy + vh + m * 2;
+  if (P.baldosas) for (let tx = Math.floor(ox / TILE); tx * TILE < ox + vw; tx++) for (let ty = Math.floor(oy / TILE); ty * TILE < oy + vh; ty++) { const cv = groundTile(tx, ty); g.drawImage(cv, .5, .5, cv.width - 1, cv.height - 1, tx * TILE, ty * TILE, TILE, TILE); }
+  // the sea along the coast: waves coming in (lines along the shore, offset towards the sea)
+  if (P.vivo) if (S !== 3) for (const [a, b] of coastSegs) { if (Math.max(a[0], b[0]) < ox - 100 || Math.min(a[0], b[0]) > ox + vw + 100 || Math.max(a[1], b[1]) < oy - 200 || Math.min(a[1], b[1]) > oy + vh + 100) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / L, ny = -(b[0] - a[0]) / L; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.4; for (let k = 0; k < 4; k++) { const o = 40 + k * 34 + Math.sin(t * 1.2 + k) * 6; g.beginPath(); for (let q = 0; q <= 1; q += .05) { const x = lerp(a[0], b[0], q) + nx * o, y = lerp(a[1], b[1], q) + ny * o + Math.sin(q * 20 + t * 1.5 + k) * 3; q ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } }
+  if (P.fijo) for (const w of WATERS.filter(w => w.pts !== brook)) { g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = S === 3 ? '#cfe2ea' : '#6aa8c4'; g.lineWidth = 40; g.beginPath(); g.moveTo(...w.pts[0]); w.pts.slice(1).forEach(p => g.lineTo(...p)); g.stroke(); }
+  // the brook and the lake: water with the sky's shimmer, lily pads, a fish jumping now and then
+  // (in winter both are frozen: pale ice with cracks, and a glint now and then)
+  const ice = S === 3;
+  if (P.fijo) { g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = ice ? '#cfe2ea' : '#6aa8c4'; g.lineWidth = 28; g.beginPath(); g.moveTo(...brook[0]); brook.slice(1).forEach(p => g.lineTo(...p)); g.stroke(); }
+  if (P.vivo) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.2;
+  if (!ice) for (let k = 0; k < 40; k++) { const s = brookSegs[k % brookSegs.length], q = ((t * .25 + k * .37) % 1), x = lerp(s[0][0], s[1][0], q) + Math.sin(k * 3) * 6, y = lerp(s[0][1], s[1][1], q); if (inView(x, y)) { g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x + 4, y + 1); g.stroke(); } } }
+  if (P.fijo) { line(g, brook.map(([x, y]) => [x - 14, y]), 'rgba(60,90,110,.55)', 1); line(g, brook.map(([x, y]) => [x + 14, y]), 'rgba(60,90,110,.55)', 1, 5); }
+  g.save(); g.beginPath(); g.ellipse(LAKE.x, LAKE.y, LAKE.rx, LAKE.ry, 0, 0, TAU); g.clip();
+  if (P.fijo) { const wg = g.createLinearGradient(0, LAKE.y - LAKE.ry, 0, LAKE.y + LAKE.ry); wg.addColorStop(0, ice ? '#e2eff4' : '#6fb0cc'); wg.addColorStop(1, ice ? '#b9d4e0' : '#4a86a4'); g.fillStyle = wg; g.fillRect(LAKE.x - LAKE.rx, LAKE.y - LAKE.ry, LAKE.rx * 2, LAKE.ry * 2); }
+  if (P.fijo) if (ice) { const r = rng(9); for (let k = 0; k < 14; k++) { let x = LAKE.x + (r() - .5) * LAKE.rx * 1.6, y = LAKE.y + (r() - .5) * LAKE.ry * 1.4; const pts = [[x, y]]; for (let q = 0; q < 4; q++) { x += (r() - .5) * 60; y += (r() - .5) * 24; pts.push([x, y]); } line(g, pts, 'rgba(120,150,170,.45)', .9, k); } }
+  if (P.vivo) { g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.2;
+  if (!ice) for (let k = 0; k < 12; k++) { const yy = LAKE.y - LAKE.ry + (k + .5) * LAKE.ry * 2 / 12, xx = LAKE.x + Math.sin(t * .6 + k * 1.7) * LAKE.rx * .55; g.beginPath(); g.moveTo(xx - 20, yy); g.quadraticCurveTo(xx, yy - 2 + Math.sin(t * 2 + k), xx + 20, yy); g.stroke(); }
+  // sparkles: the Lake of Shining Waters shines
+  for (let k = 0; k < 18; k++) { const a = Math.sin(t * 2 + k * 7.1), sx = LAKE.x + Math.sin(k * 12.9) * LAKE.rx * .8, sy = LAKE.y + Math.cos(k * 7.7) * LAKE.ry * .7; if (a > .6) { g.fillStyle = `rgba(255,255,240,${(a - .6) * 2})`; g.fillRect(sx - 2, sy, 4, 1); g.fillRect(sx, sy - 2, 1, 4); } }
+  const jt = (t % 9) / 9, jx = LAKE.x + Math.sin(Math.floor(t / 9) * 3.1) * LAKE.rx * .5, jy = LAKE.y + Math.cos(Math.floor(t / 9) * 2.3) * LAKE.ry * .4;
+  if (jt < .25 && !ice) for (let k = 0; k < 3; k++) { const r = jt * 4 * 26 + k * 7; g.strokeStyle = `rgba(255,255,255,${.5 * (1 - jt * 4)})`; g.beginPath(); g.ellipse(jx, jy, r, r * .45, 0, 0, TAU); g.stroke(); } }
+  g.restore();
+  if (P.fijo) ell(g, LAKE.x, LAKE.y, LAKE.rx, LAKE.ry, 'rgba(0,0,0,0)', 'rgba(60,90,110,.6)');
+  if (P.fijo) if (!ice) for (const p of pads) { ell(g, p.x, p.y, p.r, p.r * .55, '#5c9a4c', true); if (p.bloom) { ell(g, p.x + 2, p.y - 2, 3, 2.2, '#ffd7e8', true); ell(g, p.x + 2, p.y - 2.5, 1.2, 1, '#f7e27a'); } }
+  if (P.vivo) for (const b of BEDS) if (inView(b.x, b.y)) drawBed(g, b, t);
+  // grass and flowers in the breeze, parting as she walks
+  g.lineCap = 'round';
+  const TC = [['rgba(70,130,45,.85)', 'rgba(110,165,64,.85)'], ['rgba(70,120,45,.85)', 'rgba(96,150,60,.85)'], ['rgba(140,130,60,.85)', 'rgba(175,150,70,.85)'], ['rgba(150,140,110,.7)', 'rgba(150,140,110,.7)']][S];
+  const D_ = []; for (let cx = Math.floor((ox - 20) / DCH); cx * DCH < ox + vw + 20; cx++) for (let cy = Math.floor((oy - 20) / DCH); cy * DCH < oy + vh + 40; cy++) D_.push(decorAt(cx, cy));
+  if (P.vivo) for (const d of D_) for (const s of d.tufts) {
+  if (!inView(s.x, s.y, 20) || (S === 3 && s.c > .25)) continue;
+  let bend = Math.sin(t * 1.6 + s.x * .02 + s.ph * .3) * 2.2;
+  const dx = s.x - ana.x, dy = (s.y - ana.y) * 2, d = Math.hypot(dx, dy); if (d < 22) bend += (dx > 0 ? 1 : -1) * (22 - d) * .35;
+  g.strokeStyle = s.c < .5 ? TC[0] : TC[1]; g.lineWidth = 1.2; g.beginPath();
+  for (const o of [-3, 0, 3]) { g.moveTo(s.x + o, s.y); g.quadraticCurveTo(s.x + o * .6 + bend * .4, s.y - s.h * .6, s.x + o * 1.2 + bend, s.y - s.h); }
+  g.stroke();
+  }
+  // flowers: all of them in spring and summer, a few in autumn, none under the snow
+  if (P.vivo) for (const d of D_) for (let i = 0; i < d.flowers.length; i++) {
+  const f = d.flowers[i];
+  if (S === 3 || (S === 2 && i % 3) || !inView(f.x, f.y, 10)) continue;
+  const b = Math.sin(t * 1.8 + f.ph) * 1.2;
+  g.strokeStyle = '#5e9a3e'; g.lineWidth = 1; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + b, f.y - 6 * f.s); g.stroke();
+  for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + f.ph; ell(g, f.x + b + Math.cos(a) * 1.8 * f.s, f.y - 6 * f.s + Math.sin(a) * 1.3 * f.s, 1.4 * f.s, 1.1 * f.s, f.c); }
+  ell(g, f.x + b, f.y - 6 * f.s, .9 * f.s, .9 * f.s, '#f2c14e');
+  }
+  if (P.vivo) for (const d of D_) for (const o of d.lupins) { if (S === 3 || (S === 2 && o.c > .3) || !inView(o.x, o.y, 20)) continue; const b = Math.sin(t * 1.4 + o.ph) * 1.4, col = ['#e88ab0', '#f2a6c4', '#d46a9c', '#c98ad8'][Math.floor(o.c * 4)], hg = 10 + o.s * 8; g.strokeStyle = '#5e9a3e'; g.lineWidth = 1; g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(o.x + b, o.y - hg); g.stroke(); for (let k = 0; k < 5; k++) ell(g, o.x + b * (1 - k / 6), o.y - hg + k * 2.4, 2.2 - k * .2, 1.6, col); }
+  if (P.fijo) for (const d of D_) for (const o of d.dunes) { if (!inView(o.x, o.y, 40)) continue; ell(g, o.x, o.y, 26 * o.s, 9 * o.s, S === 3 ? '#f2f5f7' : '#e8cf9a', true); for (let k = -2; k <= 2; k++) line(g, [[o.x + k * 6, o.y - 4], [o.x + k * 7 + Math.sin(t + o.ph + k) * 2, o.y - 16 * o.s]], S === 3 ? '#b9c4cc' : '#9aa85a', 1, k); }
+  if (P.fijo) for (const d of D_) for (const o of d.rocks) if (inView(o.x, o.y, 20)) ell(g, o.x, o.y, 9 * o.s, 6 * o.s, '#a8796a', true);
+  if (P.fijo) if (inView(MILK.x, MILK.y) && S !== 3) for (let k = 0; k < 4; k++) { const x = MILK.x - 14 + k * 9, y = MILK.y + Math.sin(t * 2 + k) * 1.2; blob(g, [[x - 2.6, y], [x + 2.6, y], [x + 2.6, y - 9], [x + 1.2, y - 12], [x - 1.2, y - 12], [x - 2.6, y - 9]], 'rgba(250,250,245,.95)'); line(g, [[x - 1.2, y - 13], [x + 1.2, y - 13]], '#7a5536', 1.6, k); }
+  if (P.vivo) for (const r of reeds) { if (!inView(r.x, r.y)) continue; const b = Math.sin(t * 1.2 + r.ph) * 2; line(g, [[r.x, r.y], [r.x + b * .5, r.y - r.h * .6], [r.x + b, r.y - r.h]], S >= 2 ? '#9a8a4a' : '#6b8f3a', 1.5, r.h); ell(g, r.x + b, r.y - r.h + 3, 1.6, 3.6, '#7a5536'); }
+}
+function render(){ const real = game.scene; RENDER_REAL = real; game.scene = viewScene(); try { renderView(); } finally { game.scene = real; } }
+function renderView(){
+  const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const { night, dusk } = light(), t = TT, road = game.scene === 'camino', inside = game.scene !== 'out' && !road;
+  if (viewScene() === 'camino') usarCamino(obsScene() === 'camino' ? caminoDe(OBS) : ana.camino);   // (the road of whoever is watched)
+  drawingOut = !inside;
+  const BOT = W > 600 ? 76 : 0;   // (the column of buttons on the right, on a wide screen: the room fits beside it)
+  const Z = inside ? Math.min((W - BOT) / KIT.w, H / KIT.h) * .94 : clamp(Math.min(W / ((H > W ? 8 : 12) * T), H / (9 * T)), 1.1, 3.2) * (cam.zoom ?? 1) * viewZoom;
+  const vw = W / Z, vh = H / Z;
+  // (inside, the whole room fits on the screen, centered; if some day one does not fit, the view follows Ana there, or
+  // whoever is being watched)
+  let ox, oy;
+  if (inside) {
+    const ob = OBS && wmScene(OBS) === game.scene ? wmBody(OBS) : null, f = ob || ana, sn = view.salaScene !== game.scene;
+    const tx = vw >= KIT.w ? (KIT.w - (W - BOT) / Z) / 2 : clamp(f.x - vw / 2, 0, KIT.w - vw), ty = vh >= KIT.h ? (KIT.h - vh) / 2 : clamp(f.y - vh * .66, 0, KIT.h - vh);   // (Ana low on the screen: the wall, its window and its things, above)
+    view.sx = sn ? tx : lerp(view.sx, tx, .1); view.sy = sn ? ty : lerp(view.sy, ty, .1); view.salaScene = game.scene;
+    ox = view.sx; oy = view.sy;
+  } else { view.salaScene = null; ox = clamp(cam.x - vw / 2, 0, (road ? RW : WW) - vw); oy = clamp(cam.y - vh / 2, 0, (road ? RH : WH) - vh); }
+  view.ox = ox; view.oy = oy; view.Z = Z; view.inside = inside;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#2b2219'; g.fillRect(0, 0, W, H);
+  g.setTransform(dpr * Z, 0, 0, dpr * Z, -ox * dpr * Z, -oy * dpr * Z);
+  const inView = (x, y, m = 80) => x > ox - m && x < ox + vw + m && y > oy - m && y < oy + vh + m * 2;
+  const list = [];
+  if (inside) {
+    const I = ROOMS[game.scene]; I.draw(g, t, night); list.push(...I.items(g, t));
+    for (const k of Object.keys(PEOPLE)) if (sceneOf(k) === game.scene) list.push({ y: PEOPLE[k].y, draw: () => drawPerson(g, PEOPLE[k], t) });
+    for (const f of FOLK) if (f.where === game.scene) list.push({ y: f.y + (f.sit ? 6 : 0), draw: () => drawPerson(g, f, t) });
+    for (const it of game.ground) if (it.scene === game.scene) list.push({ y: it.y, draw: () => drawGround(g, it) });
+  } else if (road) {
+    roadView(g, ox, oy, vw, vh, t, night, list);
+    for (const it of game.ground) if (it.scene === 'camino') list.push({ y: it.y, draw: () => drawGround(g, it) });
+  } else {
+    sueloPintar(g, ox, oy, vw, vh, t, { baldosas: true, fijo: true, vivo: true });
+    for (const o of [...props, ...trees, ...bushes]) if (inView(o.x, o.y, 170)) list.push({ y: o.y, draw: () => drawProp(g, o, t, night) });
+    for (const k of Object.keys(PEOPLE)) if (sceneOf(k) === 'out') { const p = PEOPLE[k]; if (p.buggy) pushDriven(list, g, p, t); else list.push({ y: p.sortY ?? p.y, draw: () => drawPerson(g, p, t) }); if (CH[k].vehicle === 'cart') list.push({ y: p.y - .5, draw: () => drawCart(g, p, t) }); }
+    if (cart.on && !cart.camino && inView(cart.x, cart.y, 120)) pushCart(list, g, cart, t);   // (left by a long road: drawn there)
+    for (const f of FOLK) if (f.where === 'out' && inView(f.x, f.y)) list.push({ y: f.sortY ?? f.y, draw: () => drawPerson(g, f, t) });
+    for (const a of FAUNA) if (inView(a.x, a.y - (a.alt || 0), 60)) list.push({ y: a.fly ? a.y + 1e5 : a.water ? a.y - 40 : a.y, draw: () => FAUNA_DRAW[a.kind](g, a, t) });
+    for (const b of BUGGIES) if (inView(b.x, b.y, 120)) list.push({ y: b.y + 1, draw: () => drawBuggy(g, b, t) });
+    if (dest && inView(dest.x, dest.y)) list.push({ y: dest.y, draw: () => { const w = Math.sin(t * 4) * 2; ell(g, dest.x, dest.y, 8, 3, 'rgba(30,40,20,.25)'); line(g, [[dest.x, dest.y], [dest.x, dest.y - 30]], '#5a3a24', 1.6, 1); blob(g, [[dest.x, dest.y - 30], [dest.x + 16, dest.y - 25 + w * .3], [dest.x, dest.y - 20]], '#d9433b'); } });
+    for (const a of Object.values(ANIM)) if (a.kind === 'cow' && a.where === 'out' && inView(a.x, a.y)) list.push({ y: a.y, draw: () => drawCow(g, a, t) });
+    for (const it of game.ground) if (it.scene === 'out' && inView(it.x, it.y)) list.push({ y: it.y, draw: () => drawGround(g, it) });
+  }
+  const anaHere = RENDER_REAL === game.scene;
+  if (anaHere && sipping()) list.push({ y: ana.y + .2, draw: () => drawCup(g, ana) });
+  if (anaHere && !ana.hidden && ana.sortY != null && ana.llora) list.push({ y: ana.y, draw: () => drawLlorando(g, ana, t, 'espalda') });   // (crying on the table: her back behind it, her arms and head on it)
+  if (anaHere && !ana.hidden) list.push({ y: ana.sortY ?? ana.y + (ana.sit && !inside ? 6 : 0), draw: () => { drawPerson(g, ana, t); if (realR.fact('adorno:ana') && !ana.lie && !ana.sit && LOOKS.ana.hat) ACC_OBJ.sombrero.f(g, ana); } });   // (with the wreath of flowers on her hat, the day she made it)
+  accPush(list, g, t);   // (what each one is doing, with its things)
+  if (toby.where === game.scene) list.push({ y: toby.y, draw: () => { g.save(); g.translate(toby.x, toby.y); g.scale(1.6, 1.6); drawCat(g, { ...toby, x: 0, y: 0 }, t); if (!toby.moving && toby.sleep && toby.mode !== 'ana') { g.fillStyle = 'rgba(70,50,30,.6)'; g.font = 'italic 6px Georgia, serif'; g.fillText('z', 6, -16 - (t * 3 % 4)); } g.restore(); } });
+  if (OBS) { const b = wmBody(OBS); if (b && !b.lie) list.push({ y: 1e9, draw: () => { const hy = b.y - 50 * (LOOKS[b.look]?.h || 1) - 4 + Math.sin(t * 4) * 1.5; blob(g, [[b.x - 5, hy - 7], [b.x + 5, hy - 7], [b.x, hy]], '#e0a030'); } }); }   // (a little arrow over whoever is watched)
+  list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  if (road) roadCanopy(g, ox, oy, vw, vh, t);
+  // a little "!" over whoever has something for Ana: thanks, a present, a delivery, or came looking for her
+  for (const [k, p] of Object.entries(PEOPLE)) {
+    if (sceneOf(k) !== game.scene || (k === 'diana' && diana.follow) || !(p.wantsTalk || game.giftFor[k] || game.tasks.some(t => t.from === k && t.done && !t.thanked) || taskOptions(k).length)) continue;
+    const by = p.y - 62 * LOOKS[p.look].h - Math.abs(Math.sin(t * 3)) * 3;
+    blob(g, [[p.x - 6, by - 14], [p.x + 6, by - 14], [p.x + 6, by], [p.x + 2, by], [p.x, by + 4], [p.x - 2, by], [p.x - 6, by]], '#fbf3df');
+    g.fillStyle = '#c0582e'; g.font = 'bold 12px Georgia, serif'; g.textAlign = 'center'; g.fillText('!', p.x, by - 2.5);
+  }
+  // a tree in front of her lets her show through a little
+  if (!inside && !road && anaHere) for (const tr of trees) if (tr.y > ana.y + 4 && Math.abs(tr.x - ana.x) < 34 * tr.s && tr.y - ana.y < 90 * tr.s) { g.save(); g.globalAlpha = .5; drawPerson(g, ana, t); g.restore(); break; }
+  if (!inside && !road) {
+    if (S < 2) for (const b of butterflies) { if (!inView(b.x, b.y)) continue; const f = Math.abs(Math.sin(b.ph)), y = b.y - 18 + Math.sin(b.ph * .2) * 4; ell(g, b.x, b.y, 2.5, 1, 'rgba(30,40,20,.15)'); ell(g, b.x - 2.5 * f, y, 2.6 * f + .4, 2.2, b.c, true); ell(g, b.x + 2.5 * f, y, 2.6 * f + .4, 2.2, b.c, true); }
+    for (const b of birds) { ell(g, b.x + 30, b.y + 60, 4, 1.5, 'rgba(30,40,20,.18)'); const f = Math.sin(b.ph) * 4; line(g, [[b.x - 6, b.y + f], [b.x - 2, b.y - 2], [b.x, b.y], [b.x + 2, b.y - 2], [b.x + 6, b.y + f]], '#4a4040', 1.4, 2); }
+    for (const c of clouds) { if (!inView(c.x, c.y, c.r)) continue; const gr = g.createRadialGradient(c.x, c.y, c.r * .2, c.x, c.y, c.r); gr.addColorStop(0, `rgba(20,30,40,${.12 * (1 - night)})`); gr.addColorStop(1, 'rgba(20,30,40,0)'); g.fillStyle = gr; g.fillRect(c.x - c.r, c.y - c.r, c.r * 2, c.r * 2); }
+  }
+  // the little effects: words, hearts, drops
+  for (const f of fx) {
+    if (f.t < 0) continue;
+    if (f.kind === 'text') { g.font = 'italic 9px Georgia, serif'; g.textAlign = 'center'; g.fillStyle = `rgba(255,250,235,${1 - f.t / 2})`; g.strokeStyle = `rgba(70,42,26,${.8 * (1 - f.t / 2)})`; g.lineWidth = 2.4; g.strokeText(f.text, f.x, f.y - f.t * 14); g.fillText(f.text, f.x, f.y - f.t * 14); }
+    else if (f.kind === 'heart') { const y = f.y - f.t * 22, s = 3; g.fillStyle = `rgba(230,80,90,${1 - f.t / 1.2})`; g.beginPath(); g.moveTo(f.x, y + s); g.bezierCurveTo(f.x - s * 2, y - s * .5, f.x - s, y - s * 1.8, f.x, y - s * .6); g.bezierCurveTo(f.x + s, y - s * 1.8, f.x + s * 2, y - s * .5, f.x, y + s); g.fill(); }
+    else if (f.kind === 'drop') ell(g, f.x, f.y, 1.2, 2, `rgba(120,180,220,${1 - f.t})`);
+  }
+  // the rope, when she leads a cow
+  { const a = ledCow(); if (a && anaHere && a.where === game.scene) { const hx = ana.x + (ana.dir === 3 ? -7 : 7), hy = ana.y - 14, nx = a.x + (a.dir === 3 ? -14 : 14), ny = a.y - 17; g.strokeStyle = '#8a6a48'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo((hx + nx) / 2, Math.max(hy, ny) + 10, nx, ny); g.stroke(); } }
+  // a little tag over what the pointer is on (or what she could do right here)
+  const hov = hoverAt && anaHere && !menuOpen() && !game.map && $('ajustes').hidden ? targetAt(ox + hoverAt[0] / Z, oy + hoverAt[1] / Z) : null;
+  cv.style.cursor = hov ? 'pointer' : '';
+  // (no labels over things: what can be done is discovered by trying)
+  // the light of the day (indoors a warm lamp at night)
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // snowflakes, falling leaves, petals
+  const nw = inside ? 0 : [22, 0, 30, 110][S];
+  for (let k = 0; k < nw; k++) {
+    const w = weather[k], x = w.x * W, y = w.y * H;
+    if (S === 3) ell(g, x, y, (.8 + w.s) * Math.min(Z, 2.2) * .7, (.8 + w.s) * Math.min(Z, 2.2) * .7, 'rgba(255,255,255,.9)');
+    else ell(g, x, y, 3.2 * w.s * Math.min(Z, 2), 1.5 * w.s * Math.min(Z, 2), S === 2 ? ['#c8583a', '#e08a3a', '#d4b240', '#a8432c'][w.c] : ['#fbdde3', '#f4c4cf', '#fffaf2', '#fbdde3'][w.c], true, w.ph);
+  }
+  if (dusk > 0 && !inside) { g.fillStyle = `rgba(255,150,70,${.2 * dusk})`; g.fillRect(0, 0, W, H); }
+  if (night > 0) {
+    g.fillStyle = inside ? `rgba(60,35,20,${.35 * night})` : `rgba(18,26,60,${.6 * night})`; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    const sc = (x, y) => [(x - ox) * Z, (y - oy) * Z];
+    const glow = (x, y, r, col, a) => { const [sx, sy] = sc(x, y), rr = r * Z, gr = g.createRadialGradient(sx, sy, 0, sx, sy, rr); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(sx - rr, sy - rr, rr * 2, rr * 2); };
+    if (inside) { const [x, y, r, col, al] = ROOMS[game.scene].glow(t); glow(x, y, r, col, al * night); }
+    else if (!road) {
+      for (const H of HOUSE_SPOTS) for (const wx of [-H.w / 2 + 46, H.w / 2 - 46]) glow(H.x + wx, H.y - 30, 90, '255,190,100', .42 * night);
+      if (Math.abs(FARO.x - cam.x) < 2600 && Math.abs(FARO.y - cam.y) < 2200) {   // the lighthouse: its lantern and two beams going round
+        const [sx, sy] = sc(FARO.x, FARO.y - 165), L = 1100 * Z, a0 = t * .6;
+        for (const a of [a0, a0 + Math.PI]) { const gr = g.createRadialGradient(sx, sy, 0, sx, sy, L); gr.addColorStop(0, `rgba(255,240,180,${.42 * night})`); gr.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - .07) * L, sy + Math.sin(a - .07) * L * .55); g.lineTo(sx + Math.cos(a + .07) * L, sy + Math.sin(a + .07) * L * .55); g.closePath(); g.fill(); }
+        glow(FARO.x, FARO.y - 165, 70, '255,235,160', .9 * night);
+      }
+      if (S === 1) for (const f of fireflies) { const fx_ = ox + ((f.x + cam.x - ox) % vw + vw) % vw, fy = oy + ((f.y + cam.y - oy) % vh + vh) % vh, a = Math.max(0, Math.sin(f.ph * 1.7)) * night; if (a > .05) glow(fx_, fy - 14, 7, '230,255,140', a); }
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  // paper grain and a soft vignette, like a page of a sketchbook
+  {
+  g.globalAlpha = .9; g.fillStyle = g.createPattern(paper, 'repeat'); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.max(W, H) * .75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(60,40,20,.3)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
+  // speech bubbles over the heads of whoever is talking (on the screen, over the light of the day, so they read at night)
+  cuadrosY = W < 640 ? 100 : 56;   // (the captions, from the top down: under the hint)
+  const aqui = bubbles.map(b => [personOf(b.q), b]).filter(([p, b]) => p && burbujaAqui(b));
+  for (const [p, b] of aqui) drawBubble(g, p, b, W, H, 'cuadros');   // (the captions first, at the top; the bubbles under them)
+  for (const [p, b] of aqui) drawBubble(g, p, b, W, H);
+  // the little papers: what she has, the hour, what she can do
+  const I = game.inv, bits = [];
+  for (const k of ITEMS) if (I[k]) bits.push(ITEM_DEFS[k].icon + ' ' + (k === 'dolares' ? money(I[k], true) : I[k]));
+  if (game.hasCan) bits.push('💧 ' + game.water + '/6');
+  $('inv').textContent = bits.length ? bits.join('  ') : 'Ana · ' + dondeAna();   // (with nothing in her hands: where she is)
+  const ts = activeTasks(), tl = [...storyOpen().filter(e => !e.played).slice(0, 2).map(e => '📖 ' + e.hora + ':00 · ' + e.pista), ...ts.map(t => '📜 ' + taskText(t) + (t.para !== t.from || t.tipo !== 'traer' ? ' · ' + NAMES[t.from] : ''))].join('\n');
+  if ($('tasks').dataset.t !== tl) { $('tasks').dataset.t = tl; $('tasks').textContent = tl; $('tasks').style.whiteSpace = 'pre-line'; $('tasks').hidden = !tl; }
+  const d = dayT % 1, hh = Math.floor((d * 24 + 6) % 24), mm = Math.floor(((d * 24 + 6) % 1) * 60);
+  $('clock').textContent = SICON[S] + ' ' + SEASONS[S] + ' · ' + ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'][today() % 7] + ' · ' + (night > .5 ? '☾ ' : '') + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  if (game.map) drawMap();
+}
 // ---- lo que el resto del juego les daría (aquí, vacío o fijo)
 var CACHE_ON = false, bubbles = [];
-let game = { inv: {}, table: null, scene: 'gg' }, TT = 0, PEOPLE = {}, ana = {}, diana = {}, toby = {};
-const NAMES = {}, hourNow = () => 15, today = () => 0;
+let game = { inv: {}, table: null, scene: 'gg', ground: [], hasCan: false }, TT = 0, PEOPLE = {}, ana = {}, diana = {}, toby = {};
+const NAMES = {}, hourNow = () => 15, today = () => 0, conNombres = t => t;
 const KX = { aparador: lugar('cocina', 'aparador'), fregadero: lugar('cocina', 'fregadero'), silla: lugar('cocina', 'silla') };
 const LOOKS = { ana: { hair: '#c0582e', hairD: '#8f3b1d', style: 'braids', dress: '#5c8c63', dressD: '#436b4a', collar: '#fbf6ea', hat: true, freckles: true, skin: '#f6d6bb', h: 1, scarf: '#d9433b' }, matthew: {"hair":"#c9c4bb","hairD":"#8e8a82","style":"old","beard":true,"dress":"#4d4a54","dressD":"#37353c","coat":true,"hatDark":true,"skin":"#eac6a8","h":1.22,"scarf":"#9a6a44"}, marilla: {"hair":"#5a4636","hairD":"#3b2d22","style":"bun","dress":"#7a6e7e","dressD":"#5d5361","apron":"#f4efe4","brooch":true,"skin":"#eecaae","h":1.18,"scarf":"#5c8c63"}, diana: {"hair":"#2e2420","hairD":"#16100c","style":"curls","dress":"#d98aa0","dressD":"#b56a82","collar":"#fff4f6","bow":"#f6e7a8","skin":"#f3d0b4","h":1,"scarf":"#f2e3a0"}, barry: {"hair":"#3b2a22","hairD":"#24180f","style":"bun","dress":"#5a6a8e","dressD":"#465474","collar":"#f4efe4","brooch":true,"skin":"#f0cdb0","h":1.18,"scarf":"#a58ad8"}, lynde: {"hair":"#9b948c","hairD":"#6a645d","style":"bun","dress":"#8a5a62","dressD":"#6c444b","collar":"#f4efe4","apron":"#f4efe4","brooch":true,"skin":"#efc8aa","h":1.12,"scarf":"#c0582e"}, harrison: {"hair":"#a8743e","hairD":"#784e26","style":"old","beard":true,"dress":"#6b5636","dressD":"#4f3f26","coat":true,"skin":"#ecbf9c","h":1.12,"scarf":"#7a8a5a"}, shearer: {"hair":"#8e8a84","hairD":"#5e5a54","style":"old","dress":"#4a5a6a","dressD":"#36424e","coat":true,"hatDark":true,"skin":"#e6c0a0","h":1.2,"scarf":"#a8554a"} };
 window.ORIGINAL = { T, KIT, INK, blob, ell, line, hatch, rng, paper, drawPerson, LOOKS, drawKitchen, drawTable, drawAparador, drawFregadero, drawSilla, drawStairsUp, drawParlour, TABLE, STOVE, KDOOR, SEATS, KX, STAIRS,
+  // (afuera)
+  U, WW, WH, GG, OS, BARN, PUMP, LAKE, HOUSES, AREAS, BEDS, FIELDS, props, trees, bushes, drawProp, drawTree, drawCow, drawHorse, drawHen, drawCat, drawSheep, drawPig, drawDuck,
+  sueloPintar, inLake, inBrook, inSea, inHouses, nearFence, treesNear, inAreas, inBeds, cartC8, c8Dir, cartAxes, cartSeat, cartFromDriver, pushCart, drawCart, drawCartHorse, drawCartBody, PUMP_: () => PUMP, otroCuadro: () => { FRAME++; },
+  anaEn: (x, y) => { ana.x = x; ana.y = y; },
   hervir: v => { boil = v; }, estacion: v => { S = v; }, afuera: v => { drawingOut = v; }, cocinando: v => { game.cooking = v; } };
 })();

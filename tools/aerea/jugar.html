@@ -13,26 +13,31 @@
   .sep { align-self: center; font-size: 12px; color: #e8d9bf; padding: 0 2px 0 6px; white-space: nowrap; }
   #arriba { top: 0; } #abajo { bottom: 0; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
   #cerca { bottom: 46px; justify-content: safe center; pointer-events: none; } #cerca button { pointer-events: auto; background: rgba(240,224,180,.97); border-color: #8f6a3a; }
-  #ayuda { position: fixed; top: 42px; left: 0; right: 0; text-align: center; font-size: 12px; color: #e8d9bf; pointer-events: none; transition: opacity 1.5s; text-shadow: 0 1px 2px #000; }
+  #ayuda { position: fixed; top: 70px; left: 0; right: 0; text-align: center; font-size: 12px; color: #e8d9bf; pointer-events: none; transition: opacity 1.5s; text-shadow: 0 1px 2px #000; }
   #ajustes { position: fixed; top: 46px; right: 6px; width: 220px; background: rgba(255,250,240,.96); border: 1px solid var(--borde); border-radius: 10px; padding: 8px 10px; font-size: 12px; display: none; }
   #ajustes.abierto { display: block; } #ajustes input[type=range] { width: 100%; accent-color: #8f6a3a; } #ajustes p { margin: 4px 0; color: #6a4e3a; }
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="barra" id="arriba"></div>
-<div id="ayuda">Toca el suelo para caminar (o las flechas) · por las puertas, a la pieza de al lado · abajo, lo que se puede hacer aquí</div>
+<div id="ayuda">Toca el suelo para caminar (lejos: corre; o las flechas, espacio: salta) · por la puerta de la casa, a la cocina · encima de la barra de abajo, lo que se puede hacer ahí</div>
 <div class="barra" id="cerca"></div>
 <div class="barra" id="abajo"></div>
 <div id="ajustes">
   <label>Cámara: altura <span id="vAlto"></span>°</label><input type="range" id="alto" min="5" max="70" value="26">
   <label>Tamaño de las fotos (nitidez) ×<span id="vNit"></span></label><input type="range" id="nit" min=".5" max="2" step=".25" value="1">
+  <label>Afuera, acercar ×<span id="vAcercar"></span></label><input type="range" id="acercar" min=".5" max="2" step=".1" value="1">
+  <label>Estación <select id="estacion"><option value="0">primavera</option><option value="1" selected>verano</option><option value="2">otoño</option><option value="3">invierno</option></select></label>
   <p>Las personas son fotos del 3D (tools/cuerpo), sacadas al momento con la cámara del juego y guardadas: cada pose, dirección y cuadro se fotografía una vez.</p>
   <p id="cache"></p>
 </div>
 <canvas id="cv" style="display:none"></canvas>
 <script src="../cuerpo/estilos_bn.js"></script>
+<script src="../cuerpo/acciones_bn.js"></script>
+<script src="../cuerpo/bruscos.js"></script>
 <script src="../cuerpo/esqueleto.js"></script>
 <script src="../cuerpo/avatares.js"></script>
 <script src="../cuerpo/dibujo.js"></script>
+<script src="../cuerpo/movimientos.js"></script>
 <script src="../cuerpo/gestos.js"></script>
 <script src="dibujo_original.js"></script>
 <script src="piezas.js"></script>

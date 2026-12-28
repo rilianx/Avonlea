@@ -42,17 +42,32 @@ en ocho direcciones, sin dibujar cada gesto a mano.
 
 ## Probar en la vista del juego (`jugar.html`)
 
-Como `tools/cuerpo/jugar.html`, pero en las piezas de Tejas Verdes como en el juego, con las personas hechas de fotos
-del 3D (sacadas al momento con la cámara del juego y guardadas: cada pose, dirección y cuadro, una vez).
+Como `tools/cuerpo/jugar.html`, pero visto como el juego, con las personas hechas de fotos del 3D (sacadas al momento
+con la cámara del juego y guardadas: cada pose, dirección y cuadro, una vez).
 
-- Caminar: tocar el suelo (va rodeando los muebles) o las flechas / WASD. Por las puertas se pasa a la pieza de al
-  lado; la escalera de la cocina baja al vestíbulo.
-- Encima de la barra de abajo, lo que se puede hacer en la pieza: sentarse a la mesa o en el sofá, tomar té o cordial,
-  servir, avivar la estufa, lavar la loza, buscar la botella en el armario (queda en la mano; se deja en la mesa y se
-  vuelve a tomar), esperar junto a la ventana o en la puerta…: va hasta el mueble y hace el gesto del motor.
-- Abajo, gestos de siempre (hablar, sí, no, marearse, preocupada) y qué tiene en la mano.
-- Arriba: quién juega (Ana, Diana, Marilla…; las que ya entraron se quedan en la casa), 🔁 cambiar a la otra,
-  🎨 el dibujo del juego en vez de las fotos (para comparar), ⚙ la altura de la cámara y la nitidez de las fotos.
+- **Afuera** es el campo del juego original (el mapa de Avonlea, el suelo pintado, los árboles, las casas, el granero,
+  el corral, la huerta, la bomba: `src/js/02`, `03`, `04`, `10` enteros y los dibujos de los animales y del carrito de
+  `30` y `57`, juntados por `construir.js`). Se puede ir por todo Avonlea; la cámara la sigue.
+- Caminar: tocar el suelo (va rodeando lo que haya —A* sobre lo mismo que ataja a Ana en el juego: el agua, las casas,
+  las cercas, los troncos—; lejos, corre) o las flechas / WASD; espacio, salta. Por la puerta de Tejas Verdes, a la
+  cocina; de ahí, al vestíbulo y al cuarto de estar.
+- Encima de la barra de abajo, lo que se puede hacer ahí:
+  - la vaca (en el corral): ordeñar —en el banquito, con el balde; al dejar, queda con el balde de leche—, acariciarla,
+    darle heno;
+  - el caballo y el carrito (delante del granero): enganchar el caballo (va solo hasta el carrito), subirse a manejar
+    —y entonces tocar el suelo lleva el carrito, por un camino por donde quepa; o a la puerta de Tejas Verdes, al
+    granero, a La Cuesta del Huerto—, que la otra suba al lado, bajarse, desenganchar;
+  - las gallinas (echarles maíz), Pelusa (acariciarla), la huerta (cortar flores), la bomba (sacar agua);
+  - lo que hay en el suelo (recogerlo: hay un libro delante de la casa), lo que se tiene en la mano (leer el libro,
+    dejarlo, dárselo a la otra);
+  - con la otra, si está cerca: hablarle (ella escucha), darle o pedirle lo que tiene, pedirle perdón, perdonarla;
+  - adentro, lo de cada pieza: sentarse a la mesa o en el sofá, tomar té o cordial, servir, avivar la estufa, buscar la
+    botella en el armario, esperar junto a la ventana…
+- Abajo, siempre: las posturas (sentarse en el suelo, agacharse, acostarse, con sus transiciones), saltar, las acciones
+  del 3D (`movimientos.js`: saludar, sí, no, tocar, arreglar, empujar, conversar, bailar, caerse, lanzar; 🎞 las de
+  Bandai Namco: reverencia, adiós, llamar, ¡hurra!…), los gestos del motor y qué tiene en la mano.
+- Arriba: quién juega (Ana, Diana, Marilla…; las que entran se quedan), 🔁 cambiar a la otra, 🎨 el dibujo del juego
+  en vez de las fotos (para comparar), ⚙ la altura de la cámara, la nitidez de las fotos, el acercamiento y la estación.
 
-Las piezas (dibujo, puertas, sitios, por dónde no se camina, el camino) están ahora en `piezas.js`, compartidas con
+Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el camino) están en `piezas.js`, compartidas con
 `aerea.html`.
