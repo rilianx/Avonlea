@@ -275,6 +275,11 @@ function transicion(av, nombre, seg, { dir = 4, rumbo, x = 0, y = 0 } = {}){
     if (t <= t1 || i === C.length - 2) {
       const P = mezclar(A, B, suave(Math.max(0, Math.min(1, (t - t0) / (t1 - t0))))), q = suelto(P, anc);
       P.ancla = 'cadera';
+      if (nombre === 'sentarse' || nombre === 'levantarse') {   // (el banquito: quieto en su lugar, de principio a fin —dónde está, desde la cadera, en el marco del cuerpo—)
+        const S = nombre === 'sentarse' ? 1 : 0, ca = [fijo[0] - q[0], fijo[1] - q[1]]; let cf = [x - p0[0], y - p0[1]];
+        if (S) for (let j = 0; j < C.length - 1; j++) { const e = C[j + 1][2] || 'pies', q0 = suelto(poseDe(C[j][1]), e), q1 = suelto(poseDe(C[j + 1][1]), e); cf = [cf[0] + q0[0] - q1[0], cf[1] + q0[1] - q1[1]]; }
+        const R0 = armar(av, P, { dir, rumbo }).R0, ex = ap(R0, [1, 0, 0]), ey = ap(R0, [0, 1, 0]), d = [cf[0] - ca[0], cf[1] - ca[1]];
+        P.asiento = 'silla'; P.asientoEn = [d[0] * ex[0] + d[1] * ex[1], d[0] * ey[0] + d[1] * ey[1]]; }
       return { pose: P, x: fijo[0] - q[0], y: fijo[1] - q[1], dir, rumbo };
     }
     const r1 = suelto(B, anc); cad = [fijo[0] - r1[0], fijo[1] - r1[1]];

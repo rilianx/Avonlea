@@ -148,9 +148,10 @@ const GESTOS = {
     return p; } },
   // (barre andando: sólo los brazos, sobre lo que hagan las piernas; la paja va de un lado a otro en el suelo, delante)
   barrer: { postura: 'de_pie', vuelta: 1.6, repite: true, anda: true, motor: 'barrer', pose(av, t){
-    let p = base('de_pie'); const xb = 4.5 * Math.sin(t * 2 * Math.PI); p.cabeza = [xb * 2, 24]; p.inclinar = 8;
-    const r = E.armar(av, p), arriba = delPecho(r, -2.2, 5.5, -6.5), paja = delSuelo(r, xb, 13, 0);
-    p = mano(av, p, 0, arriba); p = mano(av, p, 1, sum(arriba, por(sum(paja, por(arriba, -1)), .38)));
+    // (el cuerpo acompaña: gira, y las manos llevan el palo de un lado al otro)
+    let p = base('de_pie'); const xb = Math.sin(t * 2 * Math.PI), k = av.escala || 1; p.girar = 12 * xb; p.cabeza = [-4 * xb, 24]; p.inclinar = 8;
+    const r = E.armar(av, p);
+    p = mano(av, p, 0, delPecho(r, (-1.6 - 1.4 * xb) * k, 7, -3.5)); p = mano(av, p, 1, delPecho(r, (2 + 2.6 * xb) * k, 8, -15 * k));
     p.mano = ['escoba', null]; p.manos = ['agarra', 'agarra']; return p; } },
   // (junto a la estufa: la cuchara de palo en círculos dentro de la olla; la otra mano en el asa; de vez en cuando prueba)
   revolver: { postura: 'de_pie', vuelta: 6, repite: true, motor: 'revolver (cocinar)', pose(av, t){
@@ -372,17 +373,17 @@ function mareo(av, t, sent, sofa){
 // que esté haciendo: «linea_<gesto>» de pie y «linea_<gesto>_sentada» a la mesa. w: cuánto (sube, se queda, baja)
 const LINEA = {
   indicar: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [30 * w, 0]; return mano(av, p, 1, delPecho(r, 15, 9, -1), w); }, manos: ['relajada', 'abierta'] },
-  ofrecer_asiento: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 6 * w; p.cabeza = [10 * w, 8]; return mano(av, p, 1, delPecho(r, 9, 13, -11), w); }, manos: ['relajada', 'abierta'] },
+  ofrecer_asiento: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 6 * w; p.cabeza = [16 * w, 8]; return mano(av, p, 1, delPecho(r, 12, 9, -7), w); }, manos: ['relajada', 'abierta'] },
   reverencia: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 18 * w; p.cabeza = [0, 14 * w]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1, 5, -12)); return p; }, manos: ['relajada', 'relajada'] },
   asentir: { vuelta: 1.6, f(av, p, r, t){ p.cabeza = [0, claves([[0, 0], [.2, 16], [.4, -2], [.6, 13], [.8, 0]], t)]; return p; } },
   negar: { vuelta: 1.6, f(av, p, r, t){ p.cabeza = [claves([[0, 0], [.2, -22], [.45, 22], [.7, -16], [.9, 0]], t), 4]; return p; } },
   manos_juntas: { vuelta: 3, repite: true, f(av, p, r, t){ const w = Math.sin(t * 2 * Math.PI); p.cabeza = [3 * w, 6]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.1 + .6 * w, 6.5, -9)); return p; }, manos: ['agarra', 'agarra'] },
   inclinarse: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 14 * w; p.cabeza = [0, 10 * w]; return p; } },
   cabeza_gacha: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 5 * w; p.cabeza = [0, 30 * w]; return p; } },
-  mano_en_la_boca: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [0, -4 * w]; return mano(av, p, 1, sum(boca(r), ap(r.Rh, [0, r.m.cabeza * .35, 0])), w); }, manos: ['relajada', 'abierta'] },
+  mano_en_la_boca: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [0, -4 * w]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .1, r.m.cabeza * 1.02, -r.m.cabeza * .5])), w); }, manos: ['relajada', 'abierta'] },
   mano_en_la_frente: { vuelta: 3, repite: true, f(av, p, r, t){ const w = Math.sin(t * 2 * Math.PI); p.ladear = 5 * w; p.cabeza = [3 * w, 12]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .25, r.m.cabeza * 1.05, r.m.cabeza * .4]))); }, manos: ['relajada', 'abierta'] },
   asomarse: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 10 * w; p.cabeza = [0, -6 * w]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 7, 9, -12), w); return p; }, manos: ['abierta', 'abierta'] },
-  alzar_la_voz: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [-20 * w, -10 * w]; return mano(av, p, 1, sum(boca(r), ap(r.Rh, [r.m.cabeza * .5, r.m.cabeza * .2, 0])), w); }, manos: ['relajada', 'abierta'] },
+  alzar_la_voz: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [-20 * w, -10 * w]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .55, r.m.cabeza * 1.05, -r.m.cabeza * .45])), w); }, manos: ['relajada', 'abierta'] },
   contar: { vuelta: 3, repite: true, f(av, p, r, t){ const a = Math.sin(t * 2 * Math.PI), b = Math.sin(t * 4 * Math.PI + 1); p.cabeza = [6 * a, 4 + 3 * b];
     p = mano(av, p, 1, delPecho(r, 5 + 2 * a, 11, -5 + 3 * b)); return mano(av, p, 0, delPecho(r, -5 + 1.5 * b, 10, -7 + 2 * a), .7); }, manos: ['abierta', 'abierta'] },
 };
@@ -403,5 +404,29 @@ function clip(av, nombre, x = {}){
   const c = { fps: FPS, cuadros, postura: G.postura, repite: !!G.repite, anda: !!G.anda, fuente: 'gestos' };
   hechos.set(k, c); return c;
 }
-return { GESTOS, clip, FPS, ARMARIO, LINEA };
+// RETOQUES a los movimientos grabados (movimientos.js, que no se edita a mano): lo que en estos cuerpos no se veía bien.
+// Lo de brazos y cabeza (saludar, sí, no, pulgar), de pie derecha y con el otro brazo suelto —el robot de donde vienen
+// tiene las rodillas dobladas—; el «no», más marcado; «lanzar» —que solo era el brazo estirado—, con impulso y todo;
+// y quien se cae, después de un momento se levanta (antes aparecía de pie de golpe)
+function retocar(M){
+  if (!M || M.retocado) return M; Object.defineProperty(M, 'retocado', { value: true });
+  const pie = base('de_pie'), n360 = b => [b[0] < -90 ? b[0] + 360 : b[0], b[1], b[2]];
+  for (const [n, los] of [['saludar', [0]], ['pulgar arriba', [0]], ['decir que sí', [0, 1]], ['decir que no', [0, 1]]]) if (M[n]) for (const c of M[n].cuadros) {
+    c.inclinar = 0; c.piernas = base('de_pie').piernas; for (const l of los) c.brazos[l] = pie.brazos[l].slice(); if (n === 'decir que no') c.cabeza = [c.cabeza[0] * 1.9, 3]; }
+  const porClaves = (K, seg, fps = 15) => Array.from({ length: Math.round(seg * fps) }, (_, i) => { const t = i / (Math.round(seg * fps) - 1); let j = 0; while (j < K.length - 2 && t > K[j + 1][0]) j++;
+    return E.mezclar(K[j][1], K[j + 1][1], suave(tramo(t, K[j][0], K[j + 1][0]))); });
+  const P = o => ({ ...base('de_pie'), ...o });
+  // (por arriba: el brazo atrás y alto, el paso adelante, suelta; y echar: de abajo, un puñado que se desparrama)
+  M.lanzar = { fps: 15, fuente: 'a mano', cuadros: porClaves([[0, P({})],
+    [.38, P({ inclinar: -8, girar: -26, cabeza: [16, 0], brazos: [[62, 10, 25], [118, 52, 105]], piernas: [[12, 4, 14, null], [-8, 4, 6, null]] })], [.46, P({ inclinar: -8, girar: -28, cabeza: [18, 0], brazos: [[66, 10, 20], [120, 54, 108]], piernas: [[14, 4, 16, null], [-9, 4, 6, null]] })],
+    [.6, P({ inclinar: 14, girar: 16, cabeza: [-10, -4], brazos: [[-10, 14, 25], [112, 8, 8]], piernas: [[22, 4, 12, null], [-18, 4, 10, null]] })],
+    [.74, P({ inclinar: 20, girar: 26, cabeza: [-16, -8], brazos: [[-22, 16, 25], [34, 0, 14]], piernas: [[22, 4, 14, null], [-20, 4, 14, null]] })], [1, P({})]], 1.5) };
+  M.echar = { fps: 15, fuente: 'a mano', cuadros: porClaves([[0, P({})], [.3, P({ inclinar: 6, girar: -14, cabeza: [6, 12], brazos: [[30, 6, 80], [-24, 14, 20]] })],
+    [.5, P({ inclinar: 10, girar: 14, cabeza: [-4, 14], brazos: [[30, 6, 80], [72, 22, 6]] })], [.65, P({ inclinar: 9, girar: 18, cabeza: [-8, 14], brazos: [[30, 6, 80], [78, 40, 6]] })], [1, P({})]], 1.4) };
+  if (M.caerse) { const u = M.caerse.cuadros, z = JSON.parse(JSON.stringify(u[u.length - 1])), fps = M.caerse.fps; z.brazos = z.brazos.map(n360); z.piernas = z.piernas.map(q => [...q.slice(0, 3), null]);
+    u.push(...Array.from({ length: Math.round(fps * .7) }, () => JSON.parse(JSON.stringify(u[u.length - 1]))),
+      ...porClaves([[0, z], [.35, { ...base('sentada_suelo'), inclinar: -14 }], [.5, base('sentada_suelo')], [.78, base('agachada')], [1, base('de_pie')]], 2.6, fps)); }
+  return M; }
+retocar(typeof window !== 'undefined' ? window.Movimientos : null);
+return { GESTOS, clip, FPS, ARMARIO, LINEA, retocar };
 });

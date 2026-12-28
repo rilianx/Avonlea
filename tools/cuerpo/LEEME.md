@@ -518,3 +518,11 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   una caja con `puertas: true`: `abierto` (0 a 1) muestra las repisas con sus frascos y, arriba, la botella (salvo
   `botella: false`). En jugar.html: «ir al cuarto de estar», «buscar la botella en el armario», «tomar cordial»,
   «marearse a la mesa», «llorar a la mesa», «servir un vaso», «marearse»; y en el menú 🚶, «mareada (tambaleándose)».
+
+## Retoques a los movimientos grabados
+
+`movimientos.js` lo genera `cc0.js` y no se edita a mano; lo que en estos cuerpos no se veía bien se corrige al cargar
+`gestos.js` (función `retocar`): saludar, sí, no y pulgar van de pie derecha (el robot de origen tiene las rodillas
+dobladas) y el «no» más marcado; `lanzar` tiene impulso, paso y tiro (era solo un brazo estirado); `echar` es nuevo (un
+puñado, de abajo: el maíz de las gallinas); y quien se cae se levanta en vez de aparecer de pie. Recoger y dejar en el
+suelo se hacen doblándose por la cintura, con las rodillas derechas.

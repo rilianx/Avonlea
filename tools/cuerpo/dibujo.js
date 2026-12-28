@@ -134,7 +134,8 @@ function dibujar(c, av, pose, o = {}){
   if (o.sombras !== false && E.camara.alto > 2 && typeof document !== 'undefined') sombraProyectada(c, r, P, s);
   else if (o.sombra !== false) { const g = P([r.cadera[0], r.cadera[1], 0]); if (E.camara.alto > 2) ell(c, g[0], g[1], (m.hombros + 3) * s, (m.hombros + 3) * s * Math.sin(E.camara.alto * RAD) * .76, 'rgba(30,40,20,.22)'); }   // (la sombra, aplastada según de cuán arriba se mira)
   if (pose.asiento === 'silla') {   // (la silla: una pieza más, ordenada con las otras; antes que las piernas que se le apoyan)
-    const zt = r.cadera[2] - m.fondo * .95, cen = [r.cadera[0], r.cadera[1], zt], Rh = E.v.Rz(0);
+    const aE = pose.asientoEn ? ap(r.R0, [...pose.asientoEn, 0]) : [0, 0, 0];   // (sentándose o parándose: el banquito, en su lugar y de su alto)
+    const zt = (pose.asientoEn ? E.armar(av, E.POSTURAS.sentada).cadera[2] : r.cadera[2]) - m.fondo * .95, cen = [r.cadera[0] + aE[0], r.cadera[1] + aE[1], zt], Rh = E.v.Rz(0);
     meter(Math.min(H([cen[0], cen[1], 0]), H(r.cadera) - .3), () => {
       const tapa = anillo(cen, Rh, m.cadera + 2.4, m.cadera + 2.4, 16).map(P);
       for (const a of [30, 150, 270]) { const q = sum(cen, [Math.cos(a * RAD) * (m.cadera + 1.4), Math.sin(a * RAD) * (m.cadera + 1.4), 0]); linea(c, [P(q), P([q[0], q[1], 0])], '#8a5a34', 2.2, a); }
@@ -494,10 +495,12 @@ function encima(c, cosa, b, P, s){
   else if (cosa === 'taza') { blob(c, capsula(P(at(1)), P(at(2.6)), 1.8 * s, 2 * s), '#f4efe4'); ell(c, ...P(at(2.8)), 1.5 * s, .6 * s, '#9a6a3a'); }
   else if (cosa === 'tetera') tetera(c, at(3.2), P, s);
 }
-function tetera(c, h, P, s){   // (la tetera de loza: el cuerpo redondo, la tapa y el pico)
-  const q = P(h); blob(c, capsula(P(sum(h, [-2.6, 0, 0])), P(sum(h, [2.6, 0, 0])), 2.8 * s, 2.8 * s), '#e8e2d4');
-  linea(c, [P(sum(h, [2.6, 0, .4])), P(sum(h, [5, 0, 2.4]))], '#e8e2d4', 1.1 * s, 6); ell(c, q[0], q[1] - 2.8 * s, 1.2 * s, .7 * s, '#c9b99a');
-  linea(c, [P(sum(h, [-3.6, 0, 1.6])), P(sum(h, [-4.4, 0, -.6]))], '#c9b99a', .6 * s, 4);
+function tetera(c, h, P, s, pico = [1, 0], inc = 0){   // (la tetera de loza: el cuerpo redondo, la tapa y el pico)
+  // (pico: hacia dónde sale el pico —en la mano, adelante; en la mesa, a la derecha—; inc: cuánto se inclina al servir)
+  const cI = Math.cos(inc), sI = Math.sin(inc), at = (a, z) => P(sum(h, [pico[0] * (a * cI + z * sI), pico[1] * (a * cI + z * sI), z * cI - a * sI])), q = at(0, 0);
+  blob(c, capsula(at(2, .2), at(4.7, 2), .85 * s, .55 * s), '#e8e2d4');
+  const asa = [at(-2, 1.5), at(-4.4, 1.7), at(-4.6, -.6), at(-2.2, -1.2)]; linea(c, asa, '#4a3426', 1.1 * s, 4); linea(c, asa, '#c9b99a', .6 * s, 4);
+  blob(c, capsula(at(0, -.4), at(0, .2), 2.7 * s, 2.5 * s), '#e8e2d4'); blob(c, capsula(at(-.9, 2.3), at(.9, 2.3), .5 * s, .5 * s), '#c9b99a'); blob(c, capsula(at(0, 3.1), at(0, 3.2), .5 * s, .5 * s), '#c9b99a');
 }
 function objeto(c, cosa, r, l, P, s){
   const h = r.mano[l];
@@ -512,7 +515,7 @@ function objeto(c, cosa, r, l, P, s){
     else { const lleno = Math.max(0, Math.min(1, r.pose?.vaso ?? .8)); blob(c, capsula(P(at(-1.6)), P(at(2.6)), 1.3 * s, 1.5 * s), 'rgba(225,238,240,.75)');
       if (lleno > .05) blob(c, capsula(P(at(-1.4)), P(at(-1.4 + 3.8 * lleno)), 1.15 * s, (1.15 + .2 * lleno) * s), '#b3243a');
       linea(c, [P(at(2.6)), P(at(-1.6))], 'rgba(120,140,150,.6)', .6, 2); }
-  } else if (cosa === 'tetera') tetera(c, sum(r.mano[l], [0, 0, -2.5]), P, s);
+  } else if (cosa === 'tetera') { const f = ap(r.R0, [0, 1, 0]), i = (r.pose?.botella || 0) / 112 * .6; tetera(c, sum(r.mano[l], [f[0] * 3.4, f[1] * 3.4, -1]), P, s, f, i); }   // (la mano, en el asa)
   else if (cosa === 'taza') { const q = P(h); blob(c, [[q[0] - 2 * K, q[1] - 2.4 * K], [q[0] + 2 * K, q[1] - 2.4 * K], [q[0] + 1.6 * K, q[1] + 1.4 * K], [q[0] - 1.6 * K, q[1] + 1.4 * K]], '#f4efe4'); }
   else if (cosa === 'libro') {
     // (abierto entre las dos manos: la izquierda sostiene el borde, las hojas se abren en V desde el lomo hacia los ojos;
