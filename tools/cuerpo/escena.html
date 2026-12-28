@@ -662,9 +662,12 @@ function paso(dt){
   for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
   for (const m of MUEBLES) { m.dyn = {}; if (m.cosa === 'mesa') { m.platos = []; m.cosas = []; } }   // (lo que los gestos le cambian a cada mueble: en cada cuadro, de nuevo)
   // (lo que queda sobre un mueble —la botella en la mesa—: desde que termina lo que lo dejó; repartido sobre la tabla)
-  for (const P of Object.values(PER)) P.recs.forEach((r, i) => { const sig = P.recs[i + 1]; if (!r.cuadro?.queda || !sig || sig.s > S) return; const m = mueble(r.lugar, r.junto_a); if (!m) return;
+  for (const P of Object.values(PER)) P.recs.forEach((r, i) => { const sig = P.recs[i + 1]; if (!r.cuadro?.queda || !sig || sig.s > S) return; const an = P.recs[i - 1]; if (an?.cuadro?.queda && an.que === r.que && an.junto_a === r.junto_a) return;   // (la misma acción, que termina: ya lo dejó)
+    const m = mueble(r.lugar, r.junto_a); if (!m) return;
     m.cosas = m.cosas || []; for (const c of r.cuadro.queda) { const k = m.cosas.length; m.cosas.push([[-9, -3], [9, 3], [-3, 5], [4, -5], [0, 0]][k % 5].concat(c)); } });
   for (const P of Object.values(PER)) persona(P, dt);
+  // (lo que alguien tomó de la mesa —la botella, para servirse— está en su mano, no en la mesa)
+  for (const P of Object.values(PER)) if (P.visible && P.pose?.mano) for (const c of P.pose.mano) if (c === 'botella' || c === 'tetera') for (const m of MUEBLES) if (m.cosas?.length && Math.hypot(m.en[0] - P.x, m.en[1] - P.y) < 60) { const k = m.cosas.findIndex(q => q[2] === c); if (k >= 0) m.cosas.splice(k, 1); }
   dirigir(dt);
   const e = estadoEn(PER[foco], S);
   document.getElementById('reloj').textContent = hhmm(S);
@@ -751,8 +754,9 @@ function persona(P, dt){
       if (po === 'sentada') pose.ancla = 'cadera';
     }
     // (los muebles del gesto que ya están en la escena: se usa el de la escena, con lo que el gesto le cambia)
-    if (pose.objetos && e) { const m = mueble(e.lugar, e.junto_a || JUNTO[e.que]);
-      pose.objetos = pose.objetos.filter(o => { if (!m || o.cosa !== m.cosa) return true;
+    if (pose.objetos && e) { const m0 = mueble(e.lugar, e.junto_a || JUNTO[e.que]);
+      pose.objetos = pose.objetos.filter(o => { const m = m0?.cosa === o.cosa ? m0 : MUEBLES.find(q => q.lugar === e.lugar && q.id && q.cosa === o.cosa && !!q.puertas === !!o.puertas && Math.hypot(q.en[0] - P.x, q.en[1] - P.y) < 60);   // (si ya pasó a otra cosa y el gesto de antes está terminando, su mesa es la de la pieza: no trae otra)
+        if (!m || o.cosa !== m.cosa) return true;
         if (m.cosa !== 'mesa') { m.dyn.oculto = true; return true; }   // (uno que usa una sola: el del gesto, que se ordena con el cuerpo —la mantequera entre las rodillas—; el de la escena no se dibuja)
         const { cosa, en, giro, prof, antes, alto, plato, ...dyn } = o;   // (la puerta de la estufa, el palo de la mantequera, la masa…)
         if (dyn.masa) { const st = m.sitios?.[P.q] || { giro: m.giro || 0, dx: 0 }, rg = (st.giro - (m.giro || 0)) * Math.PI / 180, [a, b, f] = dyn.masa;

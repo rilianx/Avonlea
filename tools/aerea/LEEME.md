@@ -45,6 +45,10 @@ en ocho direcciones, sin dibujar cada gesto a mano.
 Como `tools/cuerpo/jugar.html`, pero visto como el juego, con las personas hechas de fotos del 3D (sacadas al momento
 con la cámara del juego y guardadas: cada pose, dirección y cuadro, una vez).
 
+- **Adentro** (`piezas.js`): los muebles son los del 3D (`tools/cuerpo/casa.js`, dibujados por `dibujo.js`), vistos por la
+  cámara de las personas y guardados como fotos; las paredes, con el papel, el friso y el piso del 3D. Están las doce
+  piezas del plano: la cocina, la despensa, el vestíbulo, la sala, el cuarto de estar, la pieza de Matthew y, por la
+  escalera, el pasillo, la pieza de Ana, la de Marilla, la de huéspedes, el cuarto de arriba de la cocina y el de costura.
 - **Afuera** es el campo del juego original (el mapa de Avonlea, el suelo pintado, los árboles, las casas, el granero,
   el corral, la huerta, la bomba: `src/js/02`, `03`, `04`, `10` enteros y los dibujos de los animales y del carrito de
   `30` y `57`, juntados por `construir.js`). Se puede ir por todo Avonlea; la cámara la sigue.

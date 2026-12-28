@@ -50,7 +50,7 @@ function sitioDe(P, r){
   const pz = pieza(r.lugar), S = PIEZAS[pz], sentada = r.cuadro?.postura === 'sentada';
   if (!S) return null;
   const f = r.junto_a && S.sitios[r.junto_a];
-  if (f) { const s = { ...f(P.q, sentada) }; if (sentada) s.sentada = true; if (r.cuadro?.gesto === 'pasearse_nerviosa') s.paseo = [s.x + 110, s.y + 70]; return s; }
+  if (f) { const s = { ...f(P.q, sentada) }; if (sentada) s.sentada = true; if (r.cuadro?.gesto === 'pasearse_nerviosa') s.paseo = [s.x + 90, s.y + 45]; return s; }
   if (P.visible && P.pieza === pz && !P.cola.length) return { x: P.p.x, y: P.p.y, dir: P.p.dir };
   const otros = QS.filter(o => o !== P.q && PER[o].visible && PER[o].pieza === pz).map(o => PER[o].p);
   const l = S.libres.find(([x, y]) => otros.every(o => Math.hypot(o.x - x, o.y - y) > 40)) || S.libres[0];
@@ -114,7 +114,7 @@ function piezaVista(){
 function dibujarPersona(c, P, t){
   const p = P.p, ges = P.gesto || '', mareada = /marea|caer/.test(ges);
   const dx = mareada ? Math.sin(t * 2.6) * 2.2 : 0, alto = /buscar/.test(ges) && !p.moving ? Math.abs(Math.sin(t * 2)) * 3 : 0;
-  const q = { ...p, x: p.x + dx, y: p.y - alto }, base = p.sit ? 9 : 0;
+  const q = { ...p, x: p.x + dx, y: p.y - alto - (p.sit ? 7 : 0) }, base = p.sit ? 9 : 0;
   // (mira a quien le dice el motor, si está de pie y quieta en la misma pieza)
   if (P.mira && PER[P.mira]?.visible && PER[P.mira].pieza === P.pieza && !p.moving && !p.sit) { const o = PER[P.mira].p, ox = o.x - p.x, oy = o.y - p.y; q.dir = Math.abs(ox) > Math.abs(oy) ? (ox > 0 ? 1 : 3) : (oy > 0 ? 2 : 0); }
   const atras = q.dir === 0, lado = q.dir === 3 ? -1 : 1;
@@ -130,7 +130,7 @@ function dibujarPersona(c, P, t){
 function dibujarPieza(c, pz, t){
   const S = PIEZAS[pz]; O.cocinando(pz === 'cocina' && QS.some(q => PER[q].pieza === 'cocina' && /tetera|hacer_te|poner/.test(PER[q].gesto || '')));
   S.dibujar(c, t);
-  const L = S.cosas(c);
+  const L = S.cosas(c, t);
   for (const q of QS) { const P = PER[q]; if (P.visible && P.pieza === pz) L.push({ y: P.p.y + (P.p.sit ? 6 : 0), d: () => dibujarPersona(c, P, t) }); }
   L.sort((a, b) => a.y - b.y).forEach(o => o.d()); }
 // (un globo, en pantalla, sobre la cabeza: como en el juego)

@@ -1,58 +1,123 @@
-/* LAS PIEZAS DE TEJAS VERDES, como en el juego: la cocina original (dibujo_original.js) y el vestíbulo y el cuarto de
-   estar dibujados con el mismo lápiz; sus puertas, sus sitios (junto a la estufa, las sillas de la mesa…), por dónde no
-   se camina, y el camino dentro de una pieza (rodeando los muebles). Las usan aerea.html (la escena del motor) y
-   jugar.html (el playground). Lo que cambia —qué quedó en la mesa, si la botella ya salió del armario— va en
+/* LAS PIEZAS DE TEJAS VERDES, en 2D: los mismos muebles del 3D (tools/cuerpo: casa.js, AMUEBLADO, dibujados por dibujo.js),
+   vistos por la cámara con que se ven las personas, y con sus medidas: un punto del 3D es un punto de aquí. Cada mueble se
+   pinta una vez y queda guardado como una foto (fotoMueble). Las piezas son las del plano, más anchas que en el plano
+   —que se pueda caminar entre los muebles—; las paredes, con el papel, el friso y el piso del 3D.
+   Cada pieza: sus puertas, sus sitios (junto a la estufa, las sillas de la mesa…), por dónde no se camina, y el camino
+   dentro de ella (rodeando los muebles). Las usan aerea.html (la escena del motor) y jugar.html (el playground). Lo que
+   cambia —qué quedó en la mesa, si la botella ya salió del armario, lo que un gesto le hace a un mueble— va en
    ESTADO_PIEZAS, que cada página llena. */
 'use strict';
 const O = ORIGINAL;
-const ESTADO_PIEZAS = { mesa: {}, botellaFuera: () => false };
-const { T, KIT, blob, ell, line } = O, W = KIT.w, H = KIT.h, MURO = 2.4 * T;
+const ESTADO_PIEZAS = { mesa: {}, botellaFuera: () => false, alto: () => 26, escala: () => 1, res: null, gesto: () => null, platos: () => [] };
+const { blob, ell, line } = O, W = 300, H = 208, MURO = 78;
 const caja = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
+
+// ---------------------------------------------------------------- los muebles
+// (uno del 3D, puesto en una pieza: en: dónde, aquí; giro: hacia dónde mira —si no se dice, como en el 3D—)
+const mu = (lugar, id, x, y, cambios = {}) => { const m = Casa.AMUEBLADO.find(m => m.lugar === lugar && m.id === id); return { giro: 0, ...m, ...cambios, x, y }; };
+const EN_PARED = new Set(['ventana', 'estante', 'espejo']), PLANO_ = Math.sin(26 * Math.PI / 180);
+// (lo que ocupa en el suelo: medio ancho y medio fondo, aquí)
+function huella(m){
+  const p = { estufa: [6, 8], mesa: [m.ma, m.mb], caja: [m.a / 2, m.b / 2], silla: [6, 6], sofa: [(m.largo || 46) / 2, 9], cama: [12, (m.largo || 50) / 2], fregadero: [12, 6], mantequera: [5, 5], lavatorio: [6, 5] }[m.cosa]; if (!p) return null;
+  const [a, b] = Math.abs(m.giro) % 180 === 90 ? [p[1], p[0]] : p; return [a, b * PLANO_]; }
+const FOTOS_M = new Map(), CAJA_M = [84, 100, 34];   // (la foto: a cada lado, arriba y abajo de donde está)
+function fotoMueble(c, m, clave, ob, t){
+  const alto = ESTADO_PIEZAS.alto(), esc = ESTADO_PIEZAS.escala(), res = ESTADO_PIEZAS.res || Math.min(10, Math.max(1, Math.round(c.getTransform().a * 2) / 2)), k = [res, alto, esc, JSON.stringify(ob), t].join('|'), [lx, ar, ab] = CAJA_M;
+  let f = FOTOS_M.get(clave); if (!f) FOTOS_M.set(clave, f = document.createElement('canvas'));
+  if (f.k !== k) { f.k = k; f.width = Math.ceil(2 * lx * res); f.height = Math.ceil((ar + ab) * res);
+    Esqueleto.ponerCamara(alto, 0); Dibujo.mueble(f.getContext('2d'), { ...ob, en: [0, 0, 0] }, { x: lx * res, y: ar * res, s: esc * res, t }); }
+  c.drawImage(f, m.x - lx, m.y - ar, 2 * lx, ar + ab); }
+const EN_LA_MESA = [[-9, -3], [9, 3], [-3, 5], [4, -5], [-18, 3], [19, -3], [-24, -4], [25, 4]];   // (dónde queda cada cosa que se deja, en el marco de la mesa)
+const DE_MESA = new Set(['botella', 'vaso', 'taza', 'tetera']);   // (las que el 3D sabe poner sobre una mesa; las otras, dibujadas aquí)
+function dibujarMueble(c, pz, m, t){
+  const { x, y, lugar, id, piso, en, frente, lejos, sentar, ...ob } = m, cambia = ESTADO_PIEZAS.gesto(pz, m) || {}, h = huella(m); let vivo = 0, otras = [];
+  if (h && !EN_PARED.has(m.cosa) && m.cosa !== 'silla') ell(c, x + 2, y + 2, h[0] + 3, h[1] + 3, 'rgba(40,25,15,.2)');
+  if (m.cosa === 'estufa') vivo = Math.floor(t * 6) / 6;   // (el fuego y el vapor)
+  if (m.puertas) ob.botella = !ESTADO_PIEZAS.botellaFuera();
+  if (m.come) { const k = m.ma / 32, L = (ESTADO_PIEZAS.mesa[pz] || []).slice(0, 8).map((q, i) => [EN_LA_MESA[i][0] * k, EN_LA_MESA[i][1] * m.mb / 17 * .9, q]);
+    ob.cosas = L.filter(q => DE_MESA.has(q[2])); otras = L.filter(q => !DE_MESA.has(q[2])); ob.platos = ESTADO_PIEZAS.platos(pz, m); }
+  fotoMueble(c, m, pz + '|' + (id || m.cosa) + '|' + x, { ...ob, ...cambia }, vivo);
+  for (const [a, b, q] of otras) (ESTADO_PIEZAS.cosa || cosa)(c, q, x + a, y - b * PLANO_ - m.alto * .9); }
 
 // ---------------------------------------------------------------- las piezas
 // (dibujar: el fondo; cosas: lo que se dibuja por el pie, con las personas; puertas: hacia cada pieza vecina —en: el
 // umbral, adentro; fuera: donde se deja de ver—; sitios: junto a cada cosa; obst: por donde no se camina)
-const WIN_SALA = { x: 128 }, ARMARIO = { x: 334, y: 116 }, MESITA = { x: 214, y: 196 }, SOFA_SALA = { x: 92, y: 250 }, SOFA_COC = { x: 86, y: 278 }, MESA_VEST = { x: 64, y: 140 };
+const PUERTA_N = x => ({ en: [x, MURO + 14], fuera: [x, MURO - 4], muro: 'n' }), PUERTA_S = x => ({ en: [x, H - 14], fuera: [x, H + 34], muro: 's' });
+const PUERTA_O = y => ({ en: [16, y], fuera: [-34, y], muro: 'o' }), PUERTA_E = y => ({ en: [W - 16, y], fuera: [W + 34, y], muro: 'e' });
+const ESC_DX = W - 416, ESCALON = { en: [O.STAIRS.x - 32 + ESC_DX, O.STAIRS.y + 24], fuera: [O.STAIRS.x - 6 + ESC_DX, O.STAIRS.y - 4], muro: null }, OBST_ESC = caja(352 + ESC_DX, 0, W, 150);
+// (los asientos: el de una silla o un sofá mira hacia donde mira el mueble —la silla, al revés de su respaldo—)
+const sentarse = (x, y, dir, desde, alto) => ({ x, y, dir, desde, alto });   // (alto: el del asiento; si no, el de una silla)
+function hacerPieza(nombre, P){
+  const S = { nombre, sitios: {}, libres: [[150, 176], [110, 182], [200, 182], [150, 120]], piso: 0, ...P };
+  S.obst = [...(P.obst || []), ...S.muebles.map(m => { const h = huella(m); if (!h || m.cosa === 'silla') return null; return m.y - h[1] < MURO + 18 ? caja(m.x - h[0], 0, m.x + h[0], m.y + h[1]) : caja(m.x - h[0], m.y - h[1], m.x + h[0], m.y + h[1]); }).filter(Boolean)];
+  S.dibujar = (c, t) => { fondo(c, S); if (S.extra) S.extra(c, t); for (const m of S.muebles) if (EN_PARED.has(m.cosa) || m.cosa === 'alfombra') { if (m.cosa === 'ventana') vidrio(c, m.x); dibujarMueble(c, S.id, m, t); } };
+  S.cosas = (c, t = 0) => S.muebles.filter(m => !EN_PARED.has(m.cosa) && m.cosa !== 'alfombra').map(m => ({ y: m.y + (m.cosa === 'silla' ? -1 : m.cosa === 'sofa' || m.cosa === 'cama' ? -8 : 0), d: () => dibujarMueble(c, S.id, m, t) }));
+  return S; }
+const silla = (lugar, id, x, y, giro) => mu(lugar, id, x, y, { giro });
+// (junto a una cama: sentarse en el borde, o acostarse —subida: el alto del colchón—)
+const cama = (x, y, m) => (q, sentada, post) => post === 'acostada' ? { x, y: y + 1, dir: 2, desde: [x + 24, y + 8], sube: m.alto * .9 } : sentada ? sentarse(x + 8, y + 4, 1, [x + 24, y + 6], m.alto + 1) : { x: x + 22, y: y + 6, dir: 3 };
 const PIEZAS = {
-  cocina: {
-    nombre: 'la cocina de Tejas Verdes',
-    dibujar: (c, t) => { O.drawKitchen(c, t, 0); O.drawStairsUp(c); },
-    cosas: c => [{ y: O.KX.aparador.y, d: () => O.drawAparador(c) }, { y: O.KX.fregadero.y, d: () => O.drawFregadero(c) }, { y: O.KX.silla.y - 2, d: () => O.drawSilla(c, O.KX.silla.x, O.KX.silla.y) },
-      { y: O.TABLE.y, d: () => { O.drawTable(c); enLaMesa(c, 'cocina'); } }, { y: SOFA_COC.y, d: () => sofa(c, SOFA_COC.x, SOFA_COC.y, 44, '#8a6a9a', '#6a4f7a') }],
-    puertas: { afuera: { en: [O.KDOOR.x, H - 20], fuera: [O.KDOOR.x, H + 34] }, escalera: { en: [O.STAIRS.x - 30, O.STAIRS.y + 22], fuera: [O.STAIRS.x - 4, O.STAIRS.y - 6] } },
+  cocina: hacerPieza('la cocina de Tejas Verdes', {
+    muebles: [mu('cocina', 'estufa', 112, 87), mu('cocina', 'ventana_este', 163, MURO, { giro: 0 }), mu('cocina', 'alacena', 264, 83), mu('cocina', 'repisas', 264, MURO),
+      mu('cocina', 'fregadero', 14, 136), mu('cocina', 'mantequera', 18, 172), mu('cocina', 'mesa', 150, 146, { come: true }),
+      silla('cocina', 'silla_matthew', 132, 135, -90), silla('cocina', 'silla_marilla', 168, 135, -90), silla('cocina', 'silla', 106, 146, 0), silla('cocina', 'silla_ana', 194, 146, 180),
+      mu('cocina', 'sofa', 286, 166), mu('cocina', 'alfombra', 150, 188)],
+    puertas: { escalera: PUERTA_N(40), despensa: PUERTA_N(216), afuera: PUERTA_S(150) },
     sitios: {
-      estufa: () => ({ x: O.STOVE.x + 10, y: O.STOVE.y + 22, dir: 0 }),
-      mesa: (q, sentada) => sentada ? (q === 'ana' ? { x: O.SEATS.ana[0], y: O.SEATS.ana[1], dir: 2 } : { x: O.SEATS.lynde[0], y: O.SEATS.lynde[1], dir: 2 }) : { x: O.TABLE.x + 80, y: O.TABLE.y - 30, dir: 3 },
-      sofa: (q, sentada) => sentada ? { x: SOFA_COC.x, y: SOFA_COC.y - 6, dir: 2 } : { x: SOFA_COC.x + 70, y: SOFA_COC.y - 10, dir: 3 },
-      puerta: () => ({ x: O.KDOOR.x, y: H - 34, dir: 2 }),
+      estufa: () => ({ x: 112, y: 95, dir: 0 }), fregadero: () => ({ x: 28, y: 137, dir: 3 }),
+      mesa: (q, sentada) => sentada ? (q === 'ana' ? sentarse(132, 135, 2, [118, 129]) : sentarse(168, 135, 2, [182, 129])) : { x: 150, y: 132, dir: 2 },
+      sofa: (q, sentada) => sentada ? sentarse(283, q === 'ana' ? 170 : 163, 3, [262, 168], 12.5) : { x: 260, y: 168, dir: 1 },
+      puerta: () => ({ x: 150, y: H - 16, dir: 2 }),
     },
-    libres: [[150, 220], [270, 230], [320, 196], [200, 250]],
-    obst: [caja(O.TABLE.x - 64, O.TABLE.y - 32, O.TABLE.x + 64, O.TABLE.y + 8), caja(O.STOVE.x - 36, 0, O.STOVE.x + 36, O.STOVE.y + 8), caja(O.KX.aparador.x - 34, 0, O.KX.aparador.x + 34, O.KX.aparador.y + 6), caja(O.KX.fregadero.x - 32, 0, O.KX.fregadero.x + 32, O.KX.fregadero.y + 6), caja(352, 0, W, O.STAIRS.y - 4), caja(SOFA_COC.x - 50, SOFA_COC.y - 30, SOFA_COC.x + 50, H)],
-  },
-  escalera: {
-    nombre: 'el vestíbulo, al pie de la escalera',
-    dibujar: (c, t) => { vestibulo(c, t); O.drawStairsUp(c); },
-    cosas: c => [{ y: MESA_VEST.y, d: () => mesita(c, MESA_VEST.x, MESA_VEST.y, true) }],
-    puertas: { afuera: { en: [150, MURO + 16], fuera: [150, MURO - 4] }, cocina: { en: [208, H - 20], fuera: [208, H + 34] }, cuarto_de_estar: { en: [W - 28, 232], fuera: [W + 34, 232] } },
-    sitios: {},
-    libres: [[176, 156], [236, 164], [130, 200], [280, 200]],
-    obst: [caja(MESA_VEST.x - 26, MESA_VEST.y - 20, MESA_VEST.x + 26, MESA_VEST.y + 6), caja(352, 0, W, 152)],
-  },
-  cuarto_de_estar: {
-    nombre: 'el cuarto de estar',
-    dibujar: (c, t) => cuartoDeEstar(c, t),
-    cosas: c => [{ y: ARMARIO.y, d: () => armario(c) }, { y: MESITA.y, d: () => { mesita(c, MESITA.x, MESITA.y, false); enLaMesa(c, 'cuarto_de_estar'); } }, { y: SOFA_SALA.y, d: () => sofa(c, SOFA_SALA.x, SOFA_SALA.y, 50, '#7f9e6e', '#5f7e52') }],
-    puertas: { escalera: { en: [28, 214], fuera: [-34, 214] } },
+    libres: [[80, 180], [220, 180], [70, 125], [230, 130]] }),
+  escalera: hacerPieza('el vestíbulo, al pie de la escalera', {
+    muebles: [mu('escalera', 'mesa', 20, 100), mu('cocina', 'alfombra', 110, 104, { a: 20, b: 14 })],
+    extra: c => { c.translate(ESC_DX, 0); O.drawStairsUp(c); c.translate(-ESC_DX, 0); cuadroPared(c, 190); },
+    puertas: { afuera: { ...PUERTA_N(110), calle: true }, cocina: PUERTA_S(90), cuarto_de_estar: PUERTA_E(182), sala: PUERTA_O(130), pieza_matthew: PUERTA_O(184), pasillo: ESCALON },
+    sitios: { puerta: () => ({ x: 110, y: MURO + 26, dir: 0 }) },
+    libres: [[130, 156], [180, 170], [90, 180], [200, 184]], obst: [OBST_ESC] }),
+  cuarto_de_estar: hacerPieza('el cuarto de estar', {
+    muebles: [mu('cuarto_de_estar', 'ventana', 110, MURO), mu('cuarto_de_estar', 'armario', 226, 87, { giro: 0 }), mu('cuarto_de_estar', 'sillon', 34, 98),
+      mu('cuarto_de_estar', 'alfombra', 150, 152, { giro: 0, a: 66, b: 60 }), mu('cuarto_de_estar', 'mesa', 150, 148, { come: true }), silla('cuarto_de_estar', 'silla_ana', 125, 148, 0), silla('cuarto_de_estar', 'silla_visita', 175, 148, 180), mu('cuarto_de_estar', 'sofa', 286, 166)],
+    puertas: { escalera: PUERTA_O(172) },
     sitios: {
-      ventana: () => ({ x: WIN_SALA.x, y: MURO + 26, dir: 0 }),
-      armario: () => ({ x: ARMARIO.x - 4, y: ARMARIO.y + 22, dir: 0 }),
-      mesa: (q, sentada) => sentada ? { x: MESITA.x + (q === 'ana' ? -30 : 30), y: MESITA.y - 2, dir: q === 'ana' ? 1 : 3 } : { x: MESITA.x + 44, y: MESITA.y + 10, dir: 3 },
-      sofa: (q, sentada) => sentada ? { x: SOFA_SALA.x, y: SOFA_SALA.y - 6, dir: 2 } : { x: SOFA_SALA.x + 76, y: SOFA_SALA.y, dir: 3 },
+      ventana: () => ({ x: 110, y: MURO + 14, dir: 0 }), armario: () => ({ x: 226, y: 97, dir: 0 }),
+      mesa: (q, sentada) => sentada ? (q === 'ana' ? sentarse(127, 148, 1, [118, 157]) : sentarse(173, 148, 3, [182, 157])) : { x: 150, y: 137, dir: 2 },
+      sofa: (q, sentada) => sentada ? sentarse(283, q === 'ana' ? 170 : 163, 3, [262, 168], 12.5) : { x: 260, y: 168, dir: 1 },
     },
-    libres: [[230, 130], [150, 150], [300, 200], [260, 250]],
-    obst: [caja(ARMARIO.x - 36, 0, ARMARIO.x + 36, ARMARIO.y + 6), caja(MESITA.x - 30, MESITA.y - 18, MESITA.x + 30, MESITA.y + 6), caja(SOFA_SALA.x - 58, SOFA_SALA.y - 34, SOFA_SALA.x + 58, H)],
-  },
+    libres: [[80, 130], [220, 130], [90, 185], [215, 185]] }),
+  sala: hacerPieza('la sala de las visitas', {
+    muebles: [mu('cuarto_de_estar', 'ventana', 60, MURO), mu('cuarto_de_estar', 'ventana', 240, MURO), mu('sala', 'sofa', 150, 88), mu('sala', 'alfombra', 150, 150, { a: 100, b: 80 }), mu('sala', 'mesita', 150, 146, { come: true }), mu('sala', 'sillon', 62, 130)],
+    puertas: { escalera: PUERTA_E(170) },
+    sitios: { mesa: () => ({ x: 150, y: 136, dir: 2 }), sofa: (q, sentada) => sentada ? sentarse(q === 'ana' ? 140 : 160, 90, 2, [q === 'ana' ? 140 : 160, 104], 12.5) : { x: 150, y: 104, dir: 0 }, ventana: () => ({ x: 60, y: MURO + 14, dir: 0 }) } }),
+  despensa: hacerPieza('la despensa', {
+    muebles: [mu('despensa', 'repisas', 90, MURO), mu('despensa', 'repisas2', 200, MURO, { giro: 0, a: 44 })],
+    puertas: { cocina: PUERTA_S(150) }, sitios: { repisas: () => ({ x: 90, y: MURO + 12, dir: 0 }) } }),
+  pieza_matthew: hacerPieza('la pieza de Matthew', {
+    muebles: [mu('pieza_matthew', 'cama', 70, 95), mu('cuarto_de_estar', 'ventana', 140, MURO), mu('pieza_matthew', 'comoda', 206, 84), silla('pieza_matthew', 'silla', 106, 92, -90)],
+    puertas: { escalera: PUERTA_E(170) }, sitios: { ventana: () => ({ x: 140, y: MURO + 14, dir: 0 }) } }),
+  pasillo: hacerPieza('el pasillo de arriba', { piso: 1,
+    muebles: [mu('cuarto_de_estar', 'ventana', 60, MURO), mu('cocina', 'alfombra', 130, 170, { a: 60, b: 40 })],
+    extra: c => { c.translate(ESC_DX, 0); O.drawStairsUp(c); c.translate(-ESC_DX, 0); },
+    puertas: { escalera: ESCALON, pieza: PUERTA_N(150), pieza_marilla: PUERTA_O(126), cuarto_de_huespedes: PUERTA_O(182), cuarto_de_la_cocina: PUERTA_S(150) },
+    sitios: { ventana: () => ({ x: 60, y: MURO + 14, dir: 0 }) }, libres: [[150, 150], [110, 170], [190, 185]], obst: [OBST_ESC] }),
+  pieza: hacerPieza('la pieza de Ana', { piso: 1,
+    muebles: [mu('pieza', 'ventana', 150, MURO, { giro: 0 }), mu('pieza', 'cama', 240, 92, { giro: 180 }), mu('pieza', 'mesita', 64, 84), mu('pieza', 'espejo', 64, MURO, { giro: 0 }), mu('pieza', 'lavatorio', 24, 100, { giro: 0 }), silla('pieza', 'silla', 104, 94, -90), mu('pieza', 'alfombra', 150, 146, { a: 60, b: 60 })],
+    puertas: { pasillo: PUERTA_S(90) }, sitios: { ventana: () => ({ x: 150, y: MURO + 14, dir: 0 }), espejo: () => ({ x: 64, y: 95, dir: 0 }), lavatorio: () => ({ x: 24, y: 109, dir: 0 }) } }),
+  pieza_marilla: hacerPieza('la pieza de Marilla', { piso: 1,
+    muebles: [mu('pieza_marilla', 'cama', 70, 95), mu('cuarto_de_estar', 'ventana', 140, MURO), mu('pieza_marilla', 'comoda', 206, 84), silla('pieza_marilla', 'silla', 246, 94, -90)],
+    puertas: { pasillo: PUERTA_E(160) }, sitios: { ventana: () => ({ x: 140, y: MURO + 14, dir: 0 }) } }),
+  cuarto_de_huespedes: hacerPieza('el cuarto de huéspedes', { piso: 1,
+    muebles: [mu('cuarto_de_huespedes', 'cama', 150, 95), mu('cuarto_de_huespedes', 'comoda', 56, 84), mu('cuarto_de_estar', 'ventana', 230, MURO)],
+    puertas: { pasillo: PUERTA_E(160) }, sitios: { ventana: () => ({ x: 230, y: MURO + 14, dir: 0 }) } }),
+  cuarto_de_la_cocina: hacerPieza('el cuarto de arriba de la cocina', { piso: 1,
+    muebles: [mu('cuarto_de_estar', 'ventana', 150, MURO), mu('cuarto_de_la_cocina', 'cama', 100, 95, { giro: 180 }), mu('cuarto_de_la_cocina', 'baul', 40, 90)],
+    puertas: { pasillo: PUERTA_S(90), cuarto_de_costura: PUERTA_N(230) }, sitios: { ventana: () => ({ x: 150, y: MURO + 14, dir: 0 }) } }),
+  cuarto_de_costura: hacerPieza('el cuarto de costura', { piso: 1,
+    muebles: [mu('cuarto_de_estar', 'ventana', 110, MURO), mu('cuarto_de_costura', 'mesa', 110, 134, { come: true }), silla('cuarto_de_costura', 'silla', 110, 126, -90), mu('cuarto_de_costura', 'baul', 220, 86)],
+    puertas: { cuarto_de_la_cocina: PUERTA_S(230) }, sitios: { ventana: () => ({ x: 110, y: MURO + 14, dir: 0 }), mesa: (q, sentada) => sentada ? sentarse(110, 126, 2, [128, 122]) : { x: 110, y: 146, dir: 0 } } }),
 };
+for (const [k, S] of Object.entries(PIEZAS)) { S.id = k; const m = S.muebles.find(m => m.cosa === 'cama'); if (m) S.sitios.cama = cama(m.x, m.y, m); }
 const PZ = Object.keys(PIEZAS), ORDEN_CASA = ['cuarto_de_estar', 'escalera', 'cocina'];
 const pieza = l => PIEZAS[l] ? l : null;   // (null: afuera —el patio, el camino, la otra casa: no se ven—)
 // (de una pieza a otra: las piezas por las que pasa, por sus puertas; 'afuera' cuenta como una más)
@@ -63,61 +128,29 @@ function rutaPiezas(de, a){
   while (cola.length) { const k = cola.shift(); if (k === A) break; for (const v of vecinas(k)) if (!(v in prev)) { prev[v] = k; cola.push(v); } }
   const r = [A]; while (prev[r[0]] != null) r.unshift(prev[r[0]]); return r[0] === D ? r : [D, A]; }
 
-// ---------------------------------------------------------------- lo dibujado aquí, con el lápiz del juego
-function suelo(c, col, raya){ c.fillStyle = col; c.fillRect(0, 0, W, H); c.strokeStyle = raya; c.lineWidth = 1;
-  for (let y = MURO; y < H; y += 14) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = (y / 14 % 2) * 40 + 10; x < W; x += 80) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 14); c.stroke(); } } }
-function ventana(c, x, w){ blob(c, [[x - w, 12], [x + w, 12], [x + w, 54], [x - w, 54]], '#bfe0ea'); c.strokeStyle = '#7a5536'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, 12); c.lineTo(x, 54); c.moveTo(x - w, 33); c.lineTo(x + w, 33); c.stroke();
-  for (const sd of [-1, 1]) blob(c, [[x + sd * (w + 4), 8], [x + sd * (w - 10), 8], [x + sd * (w - 4), 36], [x + sd * (w + 6), 58]], 'rgba(255,252,245,.9)'); }
-// (el vestíbulo: papel verde claro, la puerta de entrada en la pared del fondo, una alfombra larga)
-function vestibulo(c){
-  suelo(c, '#c09466', 'rgba(110,70,40,.33)');
-  blob(c, [[0, 0], [W, 0], [W, MURO], [0, MURO]], '#e2e6cc');
-  c.fillStyle = 'rgba(120,140,100,.18)'; for (let x = 8; x < W; x += 18) c.fillRect(x, 2, 6, MURO - 4);
-  c.fillStyle = '#7a5536'; c.fillRect(0, MURO - 5, W, 5);
-  blob(c, [[150 - 22, 6], [150 + 22, 6], [150 + 22, MURO], [150 - 22, MURO]], '#8a5e3c'); blob(c, [[150 - 14, 12], [150 + 14, 12], [150 + 14, 34], [150 - 14, 34]], '#bfe0ea');
-  blob(c, [[150 - 16, 40], [150 + 16, 40], [150 + 16, MURO - 4], [150 - 16, MURO - 4]], '#7a4f32', false); ell(c, 150 + 14, 54, 1.8, 1.8, '#d9a441', true);
-  blob(c, [[262 - 20, 18], [262 + 20, 18], [262 + 20, 48], [262 - 20, 48]], '#c9a04a'); blob(c, [[262 - 15, 23], [262 + 15, 23], [262 + 15, 43], [262 - 15, 43]], '#9fb8a0');   // (un cuadro)
-  ell(c, 196, 196, 92, 34, '#5c7c8a', true); ell(c, 196, 196, 70, 24, '#d9a441'); ell(c, 196, 196, 44, 13, '#b9655a');   // (una alfombra trenzada)
-  ell(c, 150, MURO + 22, 30, 9, '#a0613a', true);   // (el felpudo)
-  blob(c, [[208 - 18, H], [208 - 18, H - 6], [208 + 18, H - 6], [208 + 18, H]], '#7a4f32');
-  blob(c, [[W - 6, 214], [W, 214], [W, 250], [W - 6, 250]], '#7a4f32');
-}
-// (el cuarto de estar: papel con rositas, la ventana con cortinas de encaje, una alfombra trenzada)
-function cuartoDeEstar(c){
-  suelo(c, '#b7875a', 'rgba(100,60,35,.35)');
-  blob(c, [[0, 0], [W, 0], [W, MURO], [0, MURO]], '#efe2cf');
-  for (let x = 10; x < W; x += 20) for (let y = 10 + (x / 20 % 2) * 11; y < MURO - 6; y += 22) ell(c, x, y, 1.8, 1.8, 'rgba(200,120,130,.45)');
-  c.fillStyle = '#7a5536'; c.fillRect(0, MURO - 6, W, 6);
-  ventana(c, WIN_SALA.x, 32);
-  blob(c, [[236 - 16, 16], [236 + 16, 16], [236 + 16, 50], [236 - 16, 50]], '#c9a04a'); ell(c, 236, 33, 9, 12, '#e8cdb2', true);   // (un retrato)
-  ell(c, 238, 200, 104, 40, '#7a5a8a', true); ell(c, 238, 200, 80, 29, '#d9a441'); ell(c, 238, 200, 50, 17, '#b9655a');
-  blob(c, [[0, 196], [6, 196], [6, 232], [0, 232]], '#7a4f32');
-}
-function armario(c){
-  const { x, y } = ARMARIO; ell(c, x + 4, y + 2, 36, 6, 'rgba(40,25,15,.22)');
-  blob(c, [[x - 32, y], [x + 32, y], [x + 32, y - 92], [x - 32, y - 92]], '#7a5536'); blob(c, [[x - 35, y - 92], [x + 35, y - 92], [x + 33, y - 98], [x - 33, y - 98]], '#8a6040');
-  blob(c, [[x - 28, y - 88], [x - 1, y - 88], [x - 1, y - 6], [x - 28, y - 6]], '#8a6040'); blob(c, [[x + 1, y - 88], [x + 28, y - 88], [x + 28, y - 6], [x + 1, y - 6]], '#8a6040');
-  ell(c, x - 4, y - 46, 1.6, 1.6, '#3a2418'); ell(c, x + 4, y - 46, 1.6, 1.6, '#3a2418');
-  if (!ESTADO_PIEZAS.botellaFuera()) { blob(c, [[x + 14, y - 98], [x + 19, y - 98], [x + 19, y - 110], [x + 17.5, y - 114], [x + 15.5, y - 114], [x + 14, y - 110]], '#c83a4a'); }   // (la botella de cordial, arriba, mientras no la saquen)
-}
-function sofa(c, x, y, a, V, VD){
-  ell(c, x, y + 4, a + 6, 8, 'rgba(40,25,15,.22)');
-  blob(c, [[x - a, y - 22], [x + a, y - 22], [x + a - 4, y - 48], [x - a + 4, y - 48]], V);
-  blob(c, [[x - a + 2, y - 2], [x + a - 2, y - 2], [x + a - 2, y - 22], [x - a + 2, y - 22]], VD);
-  blob(c, [[x - a + 6, y - 18], [x + a - 6, y - 18], [x + a - 8, y - 28], [x - a + 8, y - 28]], V);
-  for (const sd of [-1, 1]) blob(c, [[x + sd * (a - 6), y], [x + sd * (a + 6), y], [x + sd * (a + 6), y - 32], [x + sd * (a - 6), y - 32]], V);
-  c.fillStyle = '#5b3a28'; c.fillRect(x - a - 2, y, 4, 4); c.fillRect(x + a - 2, y, 4, 4);
-}
-function mesita(c, x, y, lampara){
-  ell(c, x, y + 2, 26, 6, 'rgba(40,25,15,.22)'); c.fillStyle = '#6a4a30'; c.fillRect(x - 2, y - 22, 4, 22); c.fillRect(x - 12, y - 2, 24, 3);
-  ell(c, x, y - 24, 26, 9, '#8a6040', true); ell(c, x, y - 26, 24, 8, '#f6efe0', true);
-  if (lampara) { blob(c, [[x - 4, y - 28], [x + 4, y - 28], [x + 3, y - 40], [x - 3, y - 40]], '#d9a441'); ell(c, x, y - 44, 6, 7, 'rgba(255,240,200,.9)', true); }
-}
-// (lo que quedó en la mesa: lo que el motor dice que se deja —cuadro.queda—)
-function enLaMesa(c, pz){
-  const M = pz === 'cocina' ? { x: O.TABLE.x, y: O.TABLE.y - 30 } : { x: MESITA.x, y: MESITA.y - 28 };
-  ESTADO_PIEZAS.mesa[pz]?.forEach((k, i) => cosa(c, k, M.x - 26 + (i % 6) * 11 + (i >= 6 ? 5 : 0), M.y + (i >= 6 ? 5 : 0) + (i % 2) * 2));
-}
+// ---------------------------------------------------------------- las paredes, el piso y las puertas, con los colores del 3D
+const COL_PZ = { piso: '#a5654a', raya: 'rgba(80,40,25,.35)', papel: ['#bdb8d8', '#8fb0b2'], dibujo: 'rgba(110,80,130,.42)', friso: ['#a3aecb', '#7d9fa2'], madera: '#8a5a36', maderaO: '#6e4528' };
+function fondo(c, S){
+  const { piso } = S, zf = MURO - 24;
+  c.fillStyle = COL_PZ.piso; c.fillRect(0, 0, W, H); c.strokeStyle = COL_PZ.raya; c.lineWidth = .8;
+  for (let y = MURO, j = 0; y < H; y += 11, j++) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = (j % 2) * 36 + 12; x < W; x += 72) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 11); c.stroke(); } }
+  c.fillStyle = COL_PZ.papel[piso]; c.fillRect(0, 0, W, zf);
+  if (!piso) { c.fillStyle = COL_PZ.dibujo; for (let j = 0; j < 4; j++) for (let x = 8 + (j % 2) * 9; x < W; x += 18) { const y = 7 + j * 14; c.beginPath(); c.moveTo(x, y - 3.4); c.lineTo(x + 2.2, y); c.lineTo(x, y + 3.4); c.lineTo(x - 2.2, y); c.fill(); } }
+  c.fillStyle = COL_PZ.friso[piso]; c.fillRect(0, zf, W, MURO - zf); c.strokeStyle = 'rgba(60,60,90,.25)'; for (let x = 6; x < W; x += 12) { c.beginPath(); c.moveTo(x, zf + 1); c.lineTo(x, MURO); c.stroke(); }
+  line(c, [[0, zf], [W, zf]], '#6a4a3a', 1, 1); c.fillStyle = COL_PZ.madera; c.fillRect(0, MURO - 3.5, W, 3.5); line(c, [[0, MURO], [W, MURO]], '#4a2e1c', 1, 2);
+  c.fillStyle = 'rgba(40,20,10,.13)'; c.fillRect(0, MURO, W, 4);
+  for (const d of Object.values(S.puertas)) puerta(c, d); }
+function puerta(c, d){
+  const [x, y] = d.en, M = COL_PZ.madera, MO = COL_PZ.maderaO, a = 13, z = 62;
+  if (d.muro === 'n') { blob(c, [[x - a - 3.5, MURO], [x - a - 3.5, MURO - z - 4], [x + a + 3.5, MURO - z - 4], [x + a + 3.5, MURO]], M);
+    if (d.calle) { blob(c, [[x - a, MURO], [x - a, MURO - z], [x + a, MURO - z], [x + a, MURO]], '#6f8f4a'); blob(c, [[x - a + 4, MURO - 30], [x - a + 4, MURO - z + 5], [x + a - 4, MURO - z + 5], [x + a - 4, MURO - 30]], '#cfe6ea'); ell(c, x + a - 3.5, MURO - 24, 1.3, 1.3, '#d9a441', true); }
+    else { blob(c, [[x - a, MURO], [x - a, MURO - z], [x + a, MURO - z], [x + a, MURO]], '#4a3226'); blob(c, [[x - a, MURO], [x - a, MURO - 9], [x + a, MURO - 9], [x + a, MURO]], '#7a4a36', false); } }   // (abierta: el piso de la otra pieza)
+  else if (d.muro === 's') { blob(c, [[x - 17, H], [x - 17, H - 5], [x + 17, H - 5], [x + 17, H]], M); blob(c, [[x - 13, H], [x - 13, H - 4], [x + 13, H - 4], [x + 13, H]], '#4a3226'); }
+  else if (d.muro) { const e = d.muro === 'e', u = q => e ? W - q : q; blob(c, [[u(0), y - 15], [u(6), y - 13], [u(6), y + 13], [u(0), y + 15]], MO); blob(c, [[u(0), y - 11], [u(4), y - 10], [u(4), y + 10], [u(0), y + 11]], '#4a3226'); } }
+// (el vidrio de una ventana, con lo verde afuera; las cortinas son del mueble)
+function vidrio(c, x){ const y0 = MURO - 62, y1 = MURO - 27, a = 15; blob(c, [[x - a, y0], [x + a, y0], [x + a, y1], [x - a, y1]], '#cbe2ec'); c.fillStyle = '#a9c98a'; c.fillRect(x - a + .5, y1 - 10, 2 * a - 1, 9.5); ell(c, x + 6, y1 - 12, 7, 6, '#6f9f5a'); ell(c, x - 8, y1 - 10, 5, 4, '#7fae66');
+  line(c, [[x, y0], [x, y1]], COL_PZ.madera, 1.6, 3); line(c, [[x - a, (y0 + y1) / 2], [x + a, (y0 + y1) / 2]], COL_PZ.madera, 1.6, 4); }
+function cuadroPared(c, x){ blob(c, [[x - 15, 14], [x + 15, 14], [x + 15, 38], [x - 15, 38]], '#c9a04a'); blob(c, [[x - 11.5, 17.5], [x + 11.5, 17.5], [x + 11.5, 34.5], [x - 11.5, 34.5]], '#9fb8a0'); ell(c, x + 3, 30, 6, 3.4, '#6f8f5a'); }
 // (cada cosa, chica, en la mano o en la mesa)
 function cosa(c, k, x, y){
   if (k === 'botella') blob(c, [[x - 2.5, y], [x + 2.5, y], [x + 2.5, y - 10], [x + 1, y - 13], [x - 1, y - 13], [x - 2.5, y - 10]], '#c83a4a');
