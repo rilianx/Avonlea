@@ -433,7 +433,7 @@ for (const [n, L] of Object.entries(LINEA)) for (const sent of [false, true]) GE
   let p = sent ? aLaMesa(av, base('sentada')) : base('de_pie'); const w = L.repite ? 1 : ida_y_vuelta(t, 0, .2, .8, 1);
   p = L.f(av, p, E.armar(av, p), t, w); if (L.manos) p.manos = L.manos;
   if (L.pie && !sent) p.piernas = L.pie(t); if (x?.mira && p.cabeza) p.cabeza[1] += x.mira * .8;   // (mira: a alguien más alto o más bajo)
-  if (L.cara) p.cara = L.habla && t * L.vuelta * 3.2 % 1 < .5 ? 'hablando' : L.cara; return p; } };
+  if (L.cara) p.cara = L.habla ? (t * L.vuelta * 3.2 % 1 < .5 ? 'hablando:' : 'callando:') + L.cara : L.cara; return p; } };
 
 // el clip de un gesto para un avatar (cuadros a FPS; se guarda, porque alcanzar hace muchas cuentas)
 const hechos = new Map();

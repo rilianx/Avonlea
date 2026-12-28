@@ -795,7 +795,7 @@ function persona(P, dt){
     const f = C.cuadros[C.repite ? i % n : Math.min(n - 1, i)]; pose = { ...JSON.parse(JSON.stringify(f)), objetos: pose.objetos, mano: pose.mano?.some(Boolean) ? pose.mano : f.mano, vaso: pose.vaso, ancla: pose.ancla || f.ancla }; }
   const cara = lcara || e?.cuadro?.cara;
   // (lo que dice: la cara se mueve)
-  const habla = globos.find(x => x.p.q === P.q); pose.cara = habla ? (reloj * 8 % 1 < .5 ? 'hablando' : cara || 'neutra') : e?.que === 'dormir' ? 'dormida' : cara || pose.cara;
+  const habla = globos.find(x => x.p.q === P.q); pose.cara = habla ? D.alHablar(cara || pose.cara, reloj * 8 % 1 < .5) : e?.que === 'dormir' ? 'dormida' : cara || pose.cara;
   // (las manos, a lo que toman y a donde lo dejan)
   if (!camina) pose = AGARRES.manos(pose, P.q, S).pose;
   // (de una pose a otra, suave)

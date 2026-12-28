@@ -341,7 +341,7 @@ function dibujar(c, av, pose, o = {}){
     if (nina) for (let az = -66; az <= 66; az += 22) if (ve(az, linPelo(az)) > .1) { const f = P(esf(az, linPelo(az) + 6)); ell(c, f[0], f[1], rad * .26 * s, rad * .2 * s, L.hair); }   // (el flequillo)
     else if (L.estilo !== 'calvo') { const raya = []; for (let az = -70; az <= 70; az += 10) if (ve(az, linPelo(az) + 4) > 0) raya.push(P(esf(az, linPelo(az) + 4))); if (raya.length > 1) linea(c, raya, L.hairD, .8, 4); }
     // la cara: ojos, cejas, mejillas, pecas, nariz, boca (según la expresión)
-    const k = rad / 8, X = CARAS[pose.cara || o.cara] || CARAS.neutra;   // (la del gesto manda: al hablar, la boca)
+    const k = rad / 8, X = caraDe(pose.cara || o.cara);   // (la del gesto manda: al hablar, la boca)
     const parpadea = o.t != null && X.ojos !== 'cerrados' && X.ojos !== 'arco' && ((o.t + (av.nombre.length * .37)) % 3.7) < .13;   // (pestañea de vez en cuando)
     const ojos = parpadea ? 'cerrados' : X.ojos;
     for (const sd of [-1, 1]) {
@@ -414,6 +414,12 @@ function dibujar(c, av, pose, o = {}){
   }
   return r;
 }
+// (hablar mueve solo la boca: 'hablando:triste' —la boca abierta— y 'callando:triste' —entre sílaba y sílaba— tienen los
+// mismos ojos y cejas, los de triste; con los ojos en arco no se habla: abiertos todo el rato)
+const alHablar = (cara, abre) => (abre ? 'hablando:' : 'callando:') + ((cara || '').replace(/^(hablando|callando):?/, '') || 'neutra');
+function caraDe(n){
+  const [m, modo, de] = /^(hablando|callando):(.*)$/.exec(n || '') || []; if (!m) return CARAS[n] || CARAS.neutra;
+  const X = CARAS[de] || CARAS.neutra, Y = { ...X, ojos: X.ojos === 'arco' ? 'punto' : X.ojos }; return modo === 'hablando' ? { ...Y, boca: 'o', chica: true } : Y; }
 // las expresiones: ojos (punto, grandes, arco, cerrados), cejas [alto, inclinación: + el lado de adentro sube (pena),
 // - baja (enojo)], boca (sonrisa / curva con su curvatura, abierta, o, plana), rubor, lágrimas, hacia dónde mira
 const CARAS = {
@@ -429,7 +435,7 @@ const CARAS = {
   dormida:     { emoji: '😴', ojos: 'cerrados', cejas: [0, 0], boca: 'plana' },
   preocupada:  { emoji: '😟', ojos: 'punto', cejas: [2, 13], boca: 'sonrisa', curva: -.45, mira: [0, -2] },
   mareada:     { emoji: '🥴', ojos: 'punto', ojosK: .7, cejas: [1, 10], boca: 'sonrisa', curva: .15, rubor: .9, mira: [8, 4] },
-  hablando:    { emoji: '🗣', ojos: 'punto', cejas: [1, 0], boca: 'o', chica: true, gesto: true },
+  hablando:    { emoji: '🗣', ojos: 'punto', cejas: [0, 0], boca: 'o', chica: true, gesto: true },
 };
 function boca(c, X, q, k, s){
   const ink = '#b5604c';
@@ -1145,5 +1151,5 @@ function mueble(c, ob, o = {}, partes, d){
 }
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { CARAS, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, sobreMesa, papel, sketch, blob, ell, linea, INK };
+return { CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, sobreMesa, papel, sketch, blob, ell, linea, INK };
 });
