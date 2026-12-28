@@ -103,6 +103,7 @@
       return { pasos, total: Math.max(r.costo, .3) };
     }
     // quiénes van con alguien: los que van en su medio (y el medio), y los que lo siguen a pie
+    const CORRE = 1.8;   // (cuánto más rápido se va corriendo —correr_a— que caminando)
     const conEl = k => { const p = persona(k), L = []; if (p.en !== 'nada') { L.push(p.en); for (const [q, o] of Object.entries(E.personas)) if (q !== k && o.en === p.en) L.push(q); }
       for (const [q, o] of Object.entries(E.personas)) if (q !== k && o.sigue === k && o.en === 'nada') L.push(q); return L; };
     const quien = k => E.personas[k] || E.medios[k];
@@ -111,7 +112,8 @@
     function ir(k, a, o = {}){
       const p = persona(k), de = p.lugar, de_ = l => (l == null ? '' : ('de ' + nombre(l)).replace(/^de el /, 'del ')), a_ = l => ('a ' + nombre(l)).replace(/^a el /, 'al '); a = lugarId(a);
       const como = modo(k, p.en), P = o.minutos === 0 ? null : pasosDe(de, a, como);   // (el camino: los minutos, y los lugares que pisa)
-      const m = o.minutos === 0 ? 0 : P ? P.total : minutos(de, a, como), v = { de, a, sale: E.t, llega: E.t + m, como, ...(P && P.pasos.length ? { pasos: P.pasos.map(x => ({ l: x.l, t: E.t + x.t })), i: 0 } : {}) };
+      const r = o.corre && o.minutos == null ? CORRE : 1;   // (corriendo: el mismo camino, en menos tiempo)
+      const m = (o.minutos === 0 ? 0 : P ? P.total : minutos(de, a, como)) / r, v = { de, a, sale: E.t, llega: E.t + m, como, ...(o.corre ? { corre: true } : {}), ...(P && P.pasos.length ? { pasos: P.pasos.map(x => ({ l: x.l, t: E.t + x.t / r })), i: 0 } : {}) };
       for (const q of [k, ...conEl(k)]) { const x = quien(q); x.viaje = { ...v }; }
       if (m > 0) nota(`${k} va ${de_(de)} ${a_(a)} (${como}, ${Math.round(m)} min)`);
       else avanzarHasta(E.t);

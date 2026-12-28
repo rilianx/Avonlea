@@ -1,7 +1,7 @@
 // GENERADO por tools/lenguaje/yarn.js desde historias/te_con_diana/escenas.yarn y voces.yarn: no editar a mano.
-import { te_con_diana } from './historia'
+import { hechos, te_con_diana } from './historia'
 import { escena } from './escenas.ids'
-import { camara, cuerpo, defEscena, momento, tras, y } from '../../comun/lenguaje'
+import { camara, cuerpo, defEscena, deja, momento, tras, y } from '../../comun/lenguaje'
 
 export const escenas = {
   td_espera: defEscena(escena.td_espera, {
@@ -36,6 +36,7 @@ export const escenas = {
       { q: 'ana', t: "Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también.", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'manos_juntas')] },
       { q: 'diana', t: "Bastante buena, gracias.", camara: camara('hombro', 'diana', 'ana'), cuerpo: [cuerpo('diana', 'asentir')] },
       { q: 'ana', t: "Pase, por favor. Tomaremos el té en la cocina.", camara: camara('dos', 'ana', 'diana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'indicar')] },
+      { hace: deja(hechos.td_pase) },
     ],
   }),
   td_cocina: defEscena(escena.td_cocina, {

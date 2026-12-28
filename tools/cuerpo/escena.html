@@ -120,6 +120,9 @@ function sitio(q, e, gesto){
   // (junto a la puerta: la que da afuera, un paso adentro del umbral —que quepa la cámara a su lado—, mirando hacia afuera)
   if (!m && id === 'puerta' && PLANO.afuera?.[e.lugar]) { const [de, fu] = salida(e.lugar, PLANO.afuera[e.lugar].celda), d = [de[0] - fu[0], de[1] - fu[1]], l = Math.hypot(d[0], d[1]) || 1;
     const res = { p: [de[0] + d[0] / l * 12, de[1] + d[1] / l * 12], rumbo: Math.atan2(-d[0], -d[1]) * 180 / Math.PI }; cacheSitio.set(k, res); return res; }
+  // (en el umbral: afuera, del otro lado de esa puerta, mirando hacia adentro)
+  if (!m && id === 'umbral' && PLANO.afuera?.[e.lugar]) { const [de, fu] = salida(e.lugar, PLANO.afuera[e.lugar].celda), d = [de[0] - fu[0], de[1] - fu[1]], l = Math.hypot(d[0], d[1]) || 1;
+    const res = { p: [de[0] - d[0] / l * 12, de[1] - d[1] / l * 12], rumbo: Math.atan2(d[0], d[1]) * 180 / Math.PI }; cacheSitio.set(k, res); return res; }
   if (!m) return null;
   // (sentada en el sofá: encima, mirando hacia la pieza)
   if (m.cosa === 'sofa' && e.cuadro?.postura === 'sentada') { const cc = centro(e.lugar), d = [cc[0] - m.en[0], cc[1] - m.en[1]], ax = Math.abs(d[0]) > Math.abs(d[1]) ? [Math.sign(d[0]), 0] : [0, Math.sign(d[1])];
@@ -278,7 +281,8 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
     // (ir de a hasta b dentro de un lugar, rodeando los muebles, al paso de VJ: devuelve cuándo llega)
     const ir = (s, a, b, ar, sin) => { const cam = caminoEntre(ar, a, b, sin);
       let t = s, pa = a; cam.forEach((p, i) => { const d = Math.hypot(p[0] - pa[0], p[1] - pa[1]), salto = (i === 0 && cam.sale) || (i === cam.length - 1 && cam.entra);
-        t += salto ? .3 : d / VJ; t = poner(t, p, ar, salto); pa = p; }); return t; };
+        t += salto ? .3 : d / (VJ * (ant?.va?.corre || e.va?.corre ? 1.8 : 1));   // (corriendo, si el motor dice que corre)
+         t = poner(t, p, ar, salto); pa = p; }); return t; };
     const usa = x => x && !x.va ? mueble(x.lugar, x.junto_a || JUNTO[x.que]) : null;
     const gesto = gestoDe(e), si = !e.va && e.que ? sitio(q, e, gesto) : null;
     // (en un lugar sin mueble —el potrero—: el centro, repartido, pero no dentro de una vaca)
@@ -286,7 +290,7 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
     // está: no se va al medio)
     const ultimo = wp[wp.length - 1], quieto = !si && !e.va && (!e.que || (!e.junto_a && !JUNTO[e.que] && centro(e.lugar) && !celda(e.lugar))) && ant && !ant.va && ant.lugar === e.lugar && ultimo?.p && ultimo.a === area(e.lugar);
     const dest = si ? si.p : quieto ? ultimo.p : (() => { const cc = centro(e.lugar); return cc ? librar(area(e.lugar), sum(cc, reparto(q, e.lugar))) : null; })();
-    let t = Math.max(frente, P.libre);
+    let t = Math.max(frente, P.libre); e.parte = t;   // (cuándo parte hacia ahí)
     if (!dest) t = poner(t, null, null);   // (lejos: no se ve)
     else { const aD = area(e.lugar), u = wp[wp.length - 1];
       if (!ant || !u || !u.p) t = poner(t, dest, aD);
@@ -312,7 +316,8 @@ if (!new URLSearchParams(location.search).has('sin_cortes')) {
   const corta = []; let fin = null; for (const [a, b] of hablas) { if (fin != null && a - fin > HUECO) corta.push([fin + ANTES, a - DESPUES]); fin = Math.max(fin ?? 0, b); }
   // (y no se corta lo corto que alguien hace —caer en el sofá, servir un vaso: menos de 20 s del motor—: el corte se parte)
   const hace = [], igual = (a, b) => a && b && !a.va && !b.va && a.que === b.que && a.lugar === b.lugar;   // (lo mismo, seguido: una sola acción)
-  for (const q of QS) ST[q].recs.forEach((r, i, R) => { if (!r.que || r.va || igual(R[i - 1], r)) return; let j = i + 1; while (igual(R[j], r)) j++;
+  for (const q of QS) ST[q].recs.forEach((r, i, R) => { if (r.va?.corre && R[i + 1]) hace.push([r.parte - .2, r.s + .2], [R[i + 1].parte - .2, R[i + 1].s + .5]);   // (ni la carrera de quien corre)
+    if (!r.que || r.va || igual(R[i - 1], r)) return; let j = i + 1; while (igual(R[j], r)) j++;
     if (R[j] && R[j].m - r.m <= 20) hace.push([r.s - 1, R[j].s + 1]); });
   for (let [a, b] of corta) { for (const [c, d] of hace.filter(([c, d]) => d > a && c < b).sort((u, v) => u[0] - v[0])) { if (c - a > 2) quita.push([a, c]); a = Math.max(a, d); } if (b - a > 2) quita.push([a, b]); }
   const corre = s => { let d = 0; for (const [a, b] of quita) { if (s >= b) d += b - a; else if (s > a) d += s - a; } return s - d; };
@@ -708,14 +713,14 @@ function persona(P, dt){
       const [ex, ey] = Colisiones.empuje(P.r, sol, P.cama || 0, { dx: q[0] - P.rEn[0], dy: q[1] - P.rEn[1] }); q = [q[0] + ex, q[1] + ey]; }
     if (!salto) { nx = q[0]; ny = q[1]; } }
   P.x = nx; P.y = ny; P.area = d.a; P.z = CASA.zSuelo(d.a, nx, ny);   // (la altura del suelo donde pisa: arriba, un piso; en la escalera, su escalón)
-  const av = P.av, est = P.recs.some(r => r.s <= S && MAREA.has(gestoDe(r))) ? 'mareada' : undefined, vw = E.velocidad(av, 'caminar', est);   // (quien se mareó, camina tambaleándose)
-  P.fase = (P.fase + Math.min(v, vw * 1.6) * dt / (vw * E.marcha(av, 'caminar', est).T)) % 1;
+  const av = P.av, est = P.recs.some(r => r.s <= S && MAREA.has(gestoDe(r))) ? 'mareada' : undefined, modo = !est && (e?.va?.corre || P.recs.find(r => r.s > S)?.va?.corre) ? 'correr' : 'caminar', vw = E.velocidad(av, modo, est);   // (quien se mareó, camina tambaleándose)
+  P.fase = (P.fase + Math.min(v, vw * 1.6) * dt / (vw * E.marcha(av, modo, est).T)) % 1;
   let pose = null;
   const gesto = P.paseo ? null : gestoDe(e), si = e && !e.va && e.que && !P.paseo ? sitio(P.q, e, gestoDe(e)) : null;
   const camina = P.mueve > .5 || (e && !e.va && e.cuadro?.postura === 'caminando' && !gesto);
   if (camina) {
     if (P.mueve <= .5) { P.fase = (P.fase + dt / E.marcha(av, 'caminar', est).T * .7) % 1; P.rumbo = (P.rumbo + dt * 25) % 360; }   // (anda por ahí: dar de comer, jugar en la huerta)
-    pose = E.andar(av, P.fase, 'caminar', est); const ob = MANO[e?.cuadro?.mano]; if (ob) pose.mano = [null, ob];
+    pose = E.andar(av, P.fase, modo, est); const ob = MANO[e?.cuadro?.mano]; if (ob) pose.mano = [null, ob];
     if (gesto && GE.GESTOS[gesto]?.anda) { const C = GE.clip(av, gesto), f = C.cuadros[Math.floor(reloj * C.fps) % C.cuadros.length]; pose = { ...pose, brazos: f.brazos, cabeza: f.cabeza, inclinar: f.inclinar, mano: f.mano, manos: f.manos }; }
     P.g = null;
   } else {

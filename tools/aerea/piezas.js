@@ -8,7 +8,7 @@
    ESTADO_PIEZAS, que cada página llena. */
 'use strict';
 const O = ORIGINAL;
-const ESTADO_PIEZAS = { mesa: {}, botellaFuera: () => false, alto: () => 26, escala: () => 1, res: null, gesto: () => null, platos: () => [], tomado: () => [], soltado: () => [] };
+const ESTADO_PIEZAS = { mesa: {}, botellaFuera: () => false, alto: () => 26, escala: () => 1, res: null, gesto: () => null, platos: () => [], tomado: () => [], soltado: () => [], entrada: () => null };
 const { blob, ell, line } = O, W = 300, H = 208, MURO = 78;
 const caja = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
 
@@ -55,7 +55,7 @@ const sentarse = (x, y, dir, desde, alto) => ({ x, y, dir, desde, alto });   // 
 function hacerPieza(nombre, P){
   const S = { nombre, sitios: {}, libres: [[150, 176], [110, 182], [200, 182], [150, 120]], piso: 0, ...P };
   S.obst = [...(P.obst || []), ...S.muebles.map(m => { const h = huella(m); if (!h || m.cosa === 'silla') return null; return m.y - h[1] < MURO + 18 ? caja(m.x - h[0], 0, m.x + h[0], m.y + h[1]) : caja(m.x - h[0], m.y - h[1], m.x + h[0], m.y + h[1]); }).filter(Boolean)];
-  S.dibujar = (c, t) => { fondo(c, S); if (S.extra) S.extra(c, t); for (const m of S.muebles) if (EN_PARED.has(m.cosa) || m.cosa === 'alfombra') { if (m.cosa === 'ventana') vidrio(c, m.x); dibujarMueble(c, S.id, m, t); } };
+  S.dibujar = (c, t) => { fondo(c, S); if (S.puertas.afuera?.calle) entrada(c, S.puertas.afuera, ESTADO_PIEZAS.entrada(S.id)); if (S.extra) S.extra(c, t); for (const m of S.muebles) if (EN_PARED.has(m.cosa) || m.cosa === 'alfombra') { if (m.cosa === 'ventana') vidrio(c, m.x); dibujarMueble(c, S.id, m, t); } };
   S.cosas = (c, t = 0) => S.muebles.filter(m => !EN_PARED.has(m.cosa) && m.cosa !== 'alfombra').map(m => ({ y: m.y + (m.cosa === 'silla' ? -1 : m.cosa === 'sofa' || m.cosa === 'cama' ? -8 : 0), d: () => dibujarMueble(c, S.id, m, t) }));
   return S; }
 const silla = (lugar, id, x, y, giro) => mu(lugar, id, x, y, { giro });
@@ -70,7 +70,7 @@ const PIEZAS = {
     puertas: { escalera: PUERTA_N(40), despensa: PUERTA_N(216), afuera: PUERTA_S(150) },
     sitios: {
       estufa: () => ({ x: 112, y: 95, dir: 0 }), fregadero: () => ({ x: 28, y: 137, dir: 3 }),
-      mesa: (q, sentada) => sentada ? (q === 'ana' ? sentarse(132, 135, 2, [118, 129]) : sentarse(168, 135, 2, [182, 129])) : { x: 150, y: 132, dir: 2 },
+      mesa: (q, sentada) => sentada ? (q === 'ana' ? sentarse(192, 146, 3, [201, 156]) : sentarse(108, 146, 1, [99, 156])) : { x: 134, y: 132, dir: 2 },   // (sentadas: en las cabeceras, frente a frente)
       sofa: (q, sentada) => sentada ? sentarse(283, q === 'ana' ? 170 : 163, 3, [262, 168], 12.5) : { x: 260, y: 168, dir: 1 },
       puerta: () => ({ x: 150, y: H - 16, dir: 2 }),
     },
@@ -79,7 +79,7 @@ const PIEZAS = {
     muebles: [mu('escalera', 'mesa', 20, 100), mu('cocina', 'alfombra', 110, 104, { a: 20, b: 14 })],
     extra: c => { c.translate(ESC_DX, 0); O.drawStairsUp(c); c.translate(-ESC_DX, 0); cuadroPared(c, 190); },
     puertas: { afuera: { ...PUERTA_N(110), calle: true }, cocina: PUERTA_S(90), cuarto_de_estar: PUERTA_E(182), sala: PUERTA_O(130), pieza_matthew: PUERTA_O(184), pasillo: ESCALON },
-    sitios: { puerta: () => ({ x: 110, y: MURO + 26, dir: 0 }) },
+    sitios: { puerta: () => ({ x: 147, y: MURO + 14, dir: 3 }), umbral: () => ({ x: 110, y: MURO + 1, dir: 1, umbral: true }) },   // (quien abre, al lado; quien llega, afuera)
     libres: [[130, 156], [180, 170], [90, 180], [200, 184]], obst: [OBST_ESC] }),
   cuarto_de_estar: hacerPieza('el cuarto de estar', {
     muebles: [mu('cuarto_de_estar', 'ventana', 110, MURO), mu('cuarto_de_estar', 'armario', 226, 87, { giro: 0 }), mu('cuarto_de_estar', 'sillon', 34, 98),
@@ -152,6 +152,15 @@ function puerta(c, d){
     else { blob(c, [[x - a, MURO], [x - a, MURO - z], [x + a, MURO - z], [x + a, MURO]], '#4a3226'); blob(c, [[x - a, MURO], [x - a, MURO - 9], [x + a, MURO - 9], [x + a, MURO]], '#7a4a36', false); } }   // (abierta: el piso de la otra pieza)
   else if (d.muro === 's') { blob(c, [[x - 17, H], [x - 17, H - 5], [x + 17, H - 5], [x + 17, H]], M); blob(c, [[x - 13, H], [x - 13, H - 4], [x + 13, H - 4], [x + 13, H]], '#4a3226'); }
   else if (d.muro) { const e = d.muro === 'e', u = q => e ? W - q : q; blob(c, [[u(0), y - 15], [u(6), y - 13], [u(6), y + 13], [u(0), y + 15]], MO); blob(c, [[u(0), y - 11], [u(4), y - 10], [u(4), y + 10], [u(0), y + 11]], '#4a3226'); } }
+// (la puerta de adelante, si hay alguien en el umbral: abierta, se ve entero, con lo de afuera detrás; cerrada, por el vidrio)
+function entrada(c, d, u){
+  if (!u) return; const x = d.en[0], a = 17, z = 62, y0 = MURO - z;
+  c.save(); c.beginPath();
+  if (!u.abierta) { c.rect(x - 9, MURO - z + 5, 18, z - 35); c.clip(); u.persona(c); c.fillStyle = 'rgba(207,230,234,.3)'; c.fillRect(x - 9, y0, 18, z); c.restore(); return; }
+  c.restore(); blob(c, [[x - a - 3.5, MURO], [x - a - 3.5, y0 - 4], [x + a + 3.5, y0 - 4], [x + a + 3.5, MURO]], COL_PZ.madera); blob(c, [[x - a, MURO + 1], [x - a, y0], [x + a, y0], [x + a, MURO + 1]], '#cfe6ea');
+  c.save(); c.beginPath(); c.rect(x - a, y0, 2 * a, z + 4); c.clip(); c.fillStyle = '#a9c98a'; c.fillRect(x - a, MURO - 24, 2 * a, 25); ell(c, x + 11, MURO - 27, 9, 8, '#6f9f5a'); ell(c, x - 12, MURO - 25, 7, 6, '#7fae66'); c.fillStyle = '#c9b48a'; c.fillRect(x - a, MURO - 7, 2 * a, 9);
+  u.persona(c); c.restore();
+  blob(c, [[x - a, y0], [x - a - 10, y0 + 6], [x - a - 10, MURO + 9], [x - a, MURO + 1]], '#6f8f4a'); blob(c, [[x - a - 2.5, y0 + 7], [x - a - 8, y0 + 11], [x - a - 8, MURO - 25], [x - a - 2.5, MURO - 30]], '#cfe6ea'); }   // (la hoja, hacia adentro)
 // (el vidrio de una ventana, con lo verde afuera; las cortinas son del mueble)
 function vidrio(c, x){ const y0 = MURO - 62, y1 = MURO - 27, a = 15; blob(c, [[x - a, y0], [x + a, y0], [x + a, y1], [x - a, y1]], '#cbe2ec'); c.fillStyle = '#a9c98a'; c.fillRect(x - a + .5, y1 - 10, 2 * a - 1, 9.5); ell(c, x + 6, y1 - 12, 7, 6, '#6f9f5a'); ell(c, x - 8, y1 - 10, 5, 4, '#7fae66');
   line(c, [[x, y0], [x, y1]], COL_PZ.madera, 1.6, 3); line(c, [[x - a, (y0 + y1) / 2], [x + a, (y0 + y1) / 2]], COL_PZ.madera, 1.6, 4); }

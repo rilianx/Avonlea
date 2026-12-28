@@ -33,6 +33,7 @@ diana: Muy bien, gracias. ¿Supongo que el Sr. Cuthbert está llevando papas al 
 ana: Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también. #cam:hombro:ana:diana #cuerpo:ana:manos_juntas
 diana: Bastante buena, gracias. #cam:hombro:diana:ana #cuerpo:diana:asentir
 ana: Pase, por favor. Tomaremos el té en la cocina. #cam:dos:ana:diana:tres_cuartos #cuerpo:ana:indicar
+<<deja(hechos.td_pase)>>
 ===
 
 title: td_cocina

@@ -15,9 +15,14 @@
   para en cada pieza (las sillas de la mesa, delante de la estufa…) y por dónde camina (rodeando los muebles).
 - **Un gesto que no se repite** (servir, buscar en el armario) se ve entero antes de seguir. Si el gesto ya dejó lo que
   tenía en la mano, eso está en la mesa.
-- **El tiempo**: lo que el motor hace en el mismo instante va junto; lo siguiente empieza cuando se terminaron de
-  decir las líneas, llegaron las que caminaban y pasó un poco (lo que pasa en el motor, hasta 3 s). Un salto largo
-  sin nadie que hable es una elipsis (fundido).
+- **De frente**: en la cocina se sientan en las cabeceras de la mesa, una frente a la otra; de pie, quien no tiene nada
+  entre manos mira a quien habla con ella. Quien llega de visita espera afuera, en el umbral (`esperar_en_el_umbral`): la
+  puerta de adelante, cerrada, la deja ver por el vidrio, y se abre cuando alguien, adentro, se acerca (`atender_la_puerta`).
+- **El tiempo**: lo que el motor hace en el mismo instante va junto. Los mensajes no detienen la acción: una línea espera a
+  la anterior; lo que se hace, solo a que la última empiece a decirse (si en el motor pasa más de 12 s después, a que
+  termine). Lo que alguien hace se ve un rato desde que llega (hasta 3 s; lo que no se repite, entero), y nadie parte
+  antes de haber llegado. La narración va arriba, por su cuenta. Un salto largo sin nadie que hable es una elipsis (fundido).
+  Quien va con `correr_a`, corre.
 - **Botones**: ⏸/▶, ×1/×2/×4, 🏠 una pieza / las tres, 📝 lo que hace cada una, y la barra para saltar.
 - Parámetros: `?escena=te`, `&casa` (las tres piezas), `&pausa`. Para probar: `AEREA.irA(segundos)`, `AEREA.estado()`.
 

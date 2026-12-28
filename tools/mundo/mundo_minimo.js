@@ -60,6 +60,7 @@
     if (!Object.keys(W.E.cosas).length) for (const [d, c] of Object.entries(D.cosas?.inicio || {})) Object.assign(W.cosasDe(d), c);   // (las cosas: dónde hay al empezar)
     contar(true);
     }
+    const corre = acc => D.verbos[acc.verbo]?.paso === 'rapido' || undefined;   // (correr_a)
     const y = f => (...a) => { iniciar(); return f(...a); };   // (cada cosa que pide el motor: primero, iniciar)
     return {
       minutos: y((a, b) => W.minutos(a, b)),
@@ -74,7 +75,7 @@
         if (acc.mapa) {   // (la gente del pueblo aparece: sale ahora y llega ya)
           acc.de = vista(acc.quien); acc.deW = W.persona(acc.quien).lugar; acc.aW = W.lugarId(acc.a); acc.sale = api.ahora();
           { const o = acc.hacia && (W.E.personas[acc.hacia] || W.E.medios[acc.hacia]), l = o && !o.viaje && o.lugar; if (l && G.lugares[l]?.celda && G.lugares[l].vista === acc.a) acc.aW = l; }   // (adonde está alguien, en el tablero: a su cuadrante, no al de su zona)
-          acc.fin = W.ir(acc.quien, acc.aW, acc.ya || G.del_pueblo.includes(acc.quien) ? { minutos: 0 } : {});   // (lo dicho en una escena —correr al mar— es ya, como en el juego, para el motor) acc.como = W.persona(acc.quien).viaje?.como || 'pie';
+          acc.fin = W.ir(acc.quien, acc.aW, acc.ya || G.del_pueblo.includes(acc.quien) ? { minutos: 0 } : { corre: corre(acc) });   // (lo dicho en una escena —correr al mar— es ya, como en el juego, para el motor) acc.como = W.persona(acc.quien).viaje?.como || 'pie';
           { const v = W.persona(acc.quien).viaje, T = D.cosas?.tipos || {}, xs = Object.entries(W.E.cosas[acc.quien] || {}).filter(([c, n]) => n > 0 && T[c]?.en_la_mano).map(([c]) => c);
             const x = xs.find(c => T[c].es !== 'libro') || xs.find(c => c === get(['usa', acc.quien, 'libro'])) || xs[0]; if (v && x) v.mano = x; }   // (lo de trabajo primero —la leche—; de los libros, el que está leyendo)   // (lo que lleva a la vista: se ve en la mano mientras camina)
           MundoMinimo.viajes[acc.quien] = acc;
@@ -92,7 +93,7 @@
         iniciar(); if (!acc.mapa) return api.ahora() >= acc.fin;
         { const o = acc.hacia && W.E.personas[acc.hacia]; if (o && !o.viaje && W.persona(acc.quien).viaje && juntos(acc.quien, acc.hacia)) { W.parar(acc.quien); acc.encontro = true; } }
         if (acc.encontro) return true;   // (iba adonde está alguien y se la encontró antes: ahí llegó)
-        const p = W.persona(acc.quien); if (!p.viaje && p.lugar !== acc.aW && api.ahora() < acc.fin) W.ir(acc.quien, acc.aW, { minutos: acc.fin - api.ahora() });
+        const p = W.persona(acc.quien); if (!p.viaje && p.lugar !== acc.aW && api.ahora() < acc.fin) W.ir(acc.quien, acc.aW, { minutos: acc.fin - api.ahora(), corre: corre(acc) });
         W.avanzarHasta(api.ahora()); return !W.persona(acc.quien).viaje;
       },
       terminar(acc){ if (acc.mapa) { contar(); if (MundoMinimo.viajes[acc.quien] === acc) delete MundoMinimo.viajes[acc.quien]; } },
@@ -100,7 +101,7 @@
       // (un viaje se mira de a un minuto: si algo se rompe en el camino, se nota enseguida)
       cuando: acc => (acc.mapa ? Math.min(acc.fin, api.ahora() + 1) : acc.fin),
       parar(acc){ acc.resta = acc.mapa ? W.parar(acc.quien) : acc.fin - api.ahora(); },
-      seguir(acc){ if (acc.mapa) { W.avanzarHasta(api.ahora()); acc.fin = W.ir(acc.quien, acc.a, { minutos: acc.resta }); acc.sale = api.ahora(); MundoMinimo.viajes[acc.quien] = acc; } else acc.fin = api.ahora() + acc.resta; delete acc.resta; },
+      seguir(acc){ if (acc.mapa) { W.avanzarHasta(api.ahora()); acc.fin = W.ir(acc.quien, acc.a, { minutos: acc.resta, corre: corre(acc) }); acc.sale = api.ahora(); MundoMinimo.viajes[acc.quien] = acc; } else acc.fin = api.ahora() + acc.resta; delete acc.resta; },
       // lo que el motor hace en su estado, el mundo lo hace en el suyo (subir, bajar, seguir, la calesa, los hechos, las
       // cualidades, los estados)
       efecto(e){

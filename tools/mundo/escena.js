@@ -37,7 +37,8 @@ for (let m = t0; m <= t0 + HORAS * 60 + 1e-9; m = Math.round((m + PASO) * 600) /
   for (const q of QUIENES) {
     const p = W.E.personas[q]; if (!p) continue;
     const v = p.viaje, o = p.ocupado, cu = W.cuadro(q);
-    const e = { lugar: p.lugar, va: v ? { pasos: v.pasos, i: v.i || 0, a: v.a, llega: v.llega != null ? Math.round((v.llega - t0) * 60) : null } : null,
+    const e = { lugar: p.lugar, va: v ? { pasos: v.pasos, i: v.i || 0, a: v.a, llega: v.llega != null ? Math.round((v.llega - t0) * 60) : null, corre: v.corre } : null,   // (corre: va corriendo)
+     
       que: o?.que || null, junto_a: o?.junto_a || null, sigue: p.sigue && p.sigue !== 'nadie' ? p.sigue : null, cuadro: cu };
     const k = JSON.stringify(e); if (k === antes[q]) continue; antes[q] = k;
     pasos.push({ s, q, ...e });
