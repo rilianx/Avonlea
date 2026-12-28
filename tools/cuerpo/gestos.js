@@ -549,5 +549,20 @@ function charla(avs, con, ctx = () => ({})){
 const TONOS = [[/secreto|no le digas|no se lo digas|chist|shh/i, 'secretear'], [/perd[oó]n|disculp|lo siento/i, 'timidez'], [/no llores|no te preocupes|pobrecita|tranquil/i, 'consolar'], [/\bja,? ?ja|qué risa|gracios[oa]/i, 'reirse'],
   [/cómo te atreves|qué vergüenza|ana shirley|te prohíb|deberías|no debes/i, 'reprender'], [/\bay\b|qué desgracia|qué horror|me siento mal|estoy harta/i, 'quejarse'], [/\?/, 'preguntar'], [/!/, 'entusiasmarse']];
 const tono = texto => (TONOS.find(([re]) => re.test(texto || '')) || [0, 'contar'])[1];
-return { GESTOS, clip, FPS, ARMARIO, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
+// ---------------------------------------------------------------- del motor al gesto
+// (lo que dice el cuadro del motor —su gesto, o lo que está haciendo; lo que tiene en la mano— → el gesto y la cosa de aquí.
+// Lo usan las dos escenas: la del 3D, escena.html, y la del juego, tools/aerea/aerea.html)
+const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
+  dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
+  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir',
+  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
+  pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', beber_a_sorbos: 'beber_a_sorbos',
+  beber_largo: 'tomar_cordial', beber_despacio: 'beber_despacio', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
+  caer_en_el_sofa: 'mareada_en_el_sofa', acudir_preocupada: 'acudir_preocupada', mirar_desde_la_puerta: 'mirar_desde_la_puerta' };
+const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
+const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'cordial': 'vaso', 'tetera': 'tetera' };
+const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa']);   // (después de estos gestos, se camina mareada)
+const DEL_MOTOR = { GESTO, POR_VERBO, MANO, MAREA };
+
+return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

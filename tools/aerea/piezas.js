@@ -8,7 +8,7 @@
    ESTADO_PIEZAS, que cada página llena. */
 'use strict';
 const O = ORIGINAL;
-const ESTADO_PIEZAS = { mesa: {}, botellaFuera: () => false, alto: () => 26, escala: () => 1, res: null, gesto: () => null, platos: () => [] };
+const ESTADO_PIEZAS = { mesa: {}, botellaFuera: () => false, alto: () => 26, escala: () => 1, res: null, gesto: () => null, platos: () => [], tomado: () => [], soltado: () => [] };
 const { blob, ell, line } = O, W = 300, H = 208, MURO = 78;
 const caja = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
 
@@ -27,6 +27,10 @@ function fotoMueble(c, m, clave, ob, t){
   if (f.k !== k) { f.k = k; f.width = Math.ceil(2 * lx * res); f.height = Math.ceil((ar + ab) * res);
     Esqueleto.ponerCamara(alto, 0); Dibujo.mueble(f.getContext('2d'), { ...ob, en: [0, 0, 0] }, { x: lx * res, y: ar * res, s: esc * res, t }); }
   c.drawImage(f, m.x - lx, m.y - ar, 2 * lx, ar + ab); }
+// (lo que un gesto le hace a la estufa —la puerta, el fuego— o al armario —las puertas, la botella—: objetos, los del gesto)
+function cambioDeGesto(objetos, m){
+  if (m.cosa !== 'estufa' && !m.puertas) return null; const o = objetos?.find(o => o.cosa === m.cosa && !!o.puertas === !!m.puertas), r = (v, n) => Math.round((v || 0) * n) / n;
+  return !o ? null : m.puertas ? { abierto: r(o.abierto, 10), ...(o.botella === false ? { botella: false } : {}) } : { abierta: r(o.abierta, 10), aviva: r(o.aviva, 5) }; }
 const EN_LA_MESA = [[-9, -3], [9, 3], [-3, 5], [4, -5], [-18, 3], [19, -3], [-24, -4], [25, 4]];   // (dónde queda cada cosa que se deja, en el marco de la mesa)
 const DE_MESA = new Set(['botella', 'vaso', 'taza', 'tetera']);   // (las que el 3D sabe poner sobre una mesa; las otras, dibujadas aquí)
 function dibujarMueble(c, pz, m, t){
@@ -34,7 +38,8 @@ function dibujarMueble(c, pz, m, t){
   if (h && !EN_PARED.has(m.cosa) && m.cosa !== 'silla') ell(c, x + 2, y + 2, h[0] + 3, h[1] + 3, 'rgba(40,25,15,.2)');
   if (m.cosa === 'estufa') vivo = Math.floor(t * 6) / 6;   // (el fuego y el vapor)
   if (m.puertas) ob.botella = !ESTADO_PIEZAS.botellaFuera();
-  if (m.come) { const k = m.ma / 32, L = (ESTADO_PIEZAS.mesa[pz] || []).slice(0, 8).map((q, i) => [EN_LA_MESA[i][0] * k, EN_LA_MESA[i][1] * m.mb / 17 * .9, q]);
+  if (m.come) { const k = m.ma / 32, L = [...(ESTADO_PIEZAS.mesa[pz] || []), ...ESTADO_PIEZAS.soltado(pz)].slice(0, 8).map((q, i) => [EN_LA_MESA[i][0] * k, EN_LA_MESA[i][1] * m.mb / 17 * .9, q]);
+    for (const q of ESTADO_PIEZAS.tomado(pz)) { const i = L.findIndex(l => l[2] === q); if (i >= 0) L.splice(i, 1); }   // (lo que alguien tiene en la mano, no está en la mesa)
     ob.cosas = L.filter(q => DE_MESA.has(q[2])); otras = L.filter(q => !DE_MESA.has(q[2])); ob.platos = ESTADO_PIEZAS.platos(pz, m); }
   fotoMueble(c, m, pz + '|' + (id || m.cosa) + '|' + x, { ...ob, ...cambia }, vivo);
   for (const [a, b, q] of otras) (ESTADO_PIEZAS.cosa || cosa)(c, q, x + a, y - b * PLANO_ - m.alto * .9); }

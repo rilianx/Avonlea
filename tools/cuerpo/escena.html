@@ -99,18 +99,9 @@ for (const m of MUEBLES) if (m.en.length === 2) m.en = [...m.en, 0];
 const mueble = (l, id) => MUEBLES.find(m => m.lugar === l && m.id === id);
 
 // ---------------------------------------------------------------- del cuadro al gesto
-const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
-  dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
-  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir',
-  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
-  pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', beber_a_sorbos: 'beber_a_sorbos',
-  beber_largo: 'tomar_cordial', beber_despacio: 'beber_despacio', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
-  caer_en_el_sofa: 'mareada_en_el_sofa', acudir_preocupada: 'acudir_preocupada', mirar_desde_la_puerta: 'mirar_desde_la_puerta' };
+const { GESTO, POR_VERBO, MANO, MAREA } = GE.DEL_MOTOR;   // (del motor al gesto: gestos.js)
 const PASEA = new Set(['pasearse_nerviosa']);   // (gestos que van y vienen: del sitio —la ventana— hacia el medio de la pieza, y de vuelta)
-const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const JUNTO = { dar_de_comer: 'pesebre' };
-const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa']);   // (después de estos gestos, se camina mareada)   // (lo que el motor hace sin decir junto a qué: dónde se hace)
-const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'cordial': 'vaso', 'tetera': 'tetera' };
 const avDe = q => A[q] || A.ana;
 function gestoDe(e){ if (!e || e.va) return null; const cu = e.cuadro || {};
   return GESTO[cu.gesto] || (cu.gesto ? null : POR_VERBO[e.que]) || null; }

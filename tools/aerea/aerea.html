@@ -19,11 +19,15 @@
 <div class="pill" id="reloj">--:--</div>
 <div class="pill" id="quehacen"></div>
 <div class="pill" id="controles"><button id="bPausa">⏸</button><button id="bVel">×1</button><button id="bVista">🏠 una pieza</button><button id="bQue">📝</button><input type="range" id="tiempo" min="0" max="1000" value="0"></div>
+<script src="../cuerpo/estilos_bn.js"></script>
 <script src="../cuerpo/esqueleto.js"></script>
+<script src="../cuerpo/avatares.js"></script>
 <script src="../cuerpo/dibujo.js"></script>
+<script src="../cuerpo/gestos.js"></script>
 <script src="../cuerpo/casa.js"></script>
 <script src="dibujo_original.js"></script>
 <script src="piezas.js"></script>
+<script src="personas.js"></script>
 <script>const ESCENAS = [];</script>
 <script>{ const e = new URLSearchParams(location.search).get('escena') || 'te'; if (/^[a-z_]+$/.test(e)) document.write('<script src="../cuerpo/escenas/' + e + '.js"><\/script>'); }</script>
 <script src="aerea.js"></script>

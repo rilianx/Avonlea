@@ -59,7 +59,7 @@ Object.assign(ESTADO_PIEZAS, { alto: () => ALTO, escala: () => escalaBase() });
 // (lo que el gesto de alguien le hace a un mueble de la pieza —abrir la estufa o el armario—, y el plato de quien come)
 const cuadroGesto = P => { const C = P.g?.C; if (!C) return null; const n = C.cuadros.length, j = Math.floor(P.g.t * C.fps); return C.cuadros[C.repite ? j % n : Math.min(n - 1, j)]; };
 ESTADO_PIEZAS.gesto = (pz, m) => { if (m.cosa !== 'estufa' && !m.puertas) return null;
-  for (const P of GENTE) if (P.pieza === pz) { const o = cuadroGesto(P)?.objetos?.find(o => o.cosa === m.cosa && !!o.puertas === !!m.puertas); if (o) return m.puertas ? { abierto: Math.round((o.abierto || 0) * 10) / 10, ...(o.botella === false ? { botella: false } : {}) } : { abierta: Math.round((o.abierta || 0) * 10) / 10, aviva: Math.round((o.aviva || 0) * 5) / 5 }; }
+  for (const P of GENTE) if (P.pieza === pz) { const c = cambioDeGesto(cuadroGesto(P)?.objetos, m); if (c) return c; }
   return null; };
 ESTADO_PIEZAS.platos = (pz, m) => GENTE.filter(P => P.pieza === pz && P.sentadaEn && P.g && cuadroGesto(P)?.objetos?.some(o => o.cosa === 'mesa' && o.plato)).map(P => { const dx = P.sentadaEn.x - m.x, lado = Math.abs(dx) > m.ma; return lado ? [Math.sign(dx) * (m.ma - 6), 0, m.alto + .2] : [dx, m.mb - 5, m.alto + .2]; });
 ESTADO_PIEZAS.cosa = (c, k, x, y) => cosaSuelo(c, k, x, y);
@@ -67,8 +67,6 @@ ESTADO_PIEZAS.botellaFuera = () => GENTE.some(o => o.mano === 'botella') || Obje
 const angDir = d => [0, 90, 180, 270][d] ?? 180;
 const angA = (a, b) => (Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI + 360) % 360;
 // (la dirección del 3D para un ángulo de pantalla —según hacia qué lado gira el esqueleto—, y la del dibujo del juego)
-const DIR_X = (() => { E.ponerCamara(26, 0); const r = E.armar(A.ana, E.POSTURAS.de_pie, { dir: 2 }), fw = E.v.ap(r.R0, [0, 1, 0]), a = E.pantalla(fw), b = E.pantalla([0, 0, 0]); return Math.sign(a[0] - b[0]) || 1; })();
-const dir3D = ang => ((Math.round((DIR_X > 0 ? ang : 360 - ang) / 45) % 8) + 8) % 8;
 const dirJuego = ang => ((Math.round(ang / 90) % 4) + 4) % 4;
 
 // ---------------------------------------------------------------- los animales, el carrito y lo que hay en el suelo
@@ -396,16 +394,10 @@ function manejar(dt){   // (quien maneja lleva el carrito hasta donde tocó, por
   CABALLO.paso = (CABALLO.paso + Math.min(u / 17, 1.9 * dt)) % 1; }
 
 // ---------------------------------------------------------------- las fotos (del 3D, al momento, guardadas)
-const FW = 72, FH = 96, PIE = 82, ALTO_ANA = 50, MUEBLE = new Set(['mesa', 'silla', 'sofa', 'estufa', 'fregadero', 'ventana', 'cama', 'caja', 'pesebre', 'mantequera', 'vaca', 'heno']);
+// (el tamaño de las fotos, y los muebles que no traen: personas.js)
 const MANO = { botella: 'botella', vaso: 'vaso', taza: 'taza', tetera: 'tetera', libro: 'libro', flores: 'flores', balde: 'balde' };
-let ALTO = 26, NIT = 1, ACERCAR = 1, FOTOS = new Map(), ESCALA = null;
-function escalaBase(){
-  if (ESCALA) return ESCALA;
-  const c = document.createElement('canvas'); c.width = c.height = 300; const g = c.getContext('2d');
-  D.dibujar(g, A.ana, E.POSTURAS.de_pie, { x: 150, y: 260, s: 2, dir: 4, t: 0, sombras: false, sombra: false });
-  const d = g.getImageData(0, 0, 300, 300).data; let y0 = 300, y1 = 0;
-  for (let y = 0; y < 300; y++) for (let x = 0; x < 300; x++) if (d[(y * 300 + x) * 4 + 3] > 40) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  return ESCALA = 2 * ALTO_ANA / Math.max(10, y1 - y0); }
+let ALTO = 26, NIT = 1, ACERCAR = 1, ESCALA = null;
+const escalaBase = () => ESCALA ||= medirEscala();
 const copia = p => JSON.parse(JSON.stringify(p));
 // (la pose de ahora, y su nombre para guardar la foto: el paso —8 cuadros—; la transición, la acción, el gesto —a 10
 // cuadros por segundo—; el carrito —manejando, con las riendas—; o quieta, en su postura)
@@ -433,13 +425,8 @@ function poseDe(P){
   if (/marea/.test(P.g?.nombre || '')) p.cara = 'mareada';
   return [p, k + '|' + (P.mano || '')]; }
 function foto(P, res){
-  const [pose, k] = poseDe(P), d = dir3D(P.carro != null ? CARRO.c8 * 45 : P.ang), clave = `${P.q}|${k}|${d}|${res}`;
-  let f = FOTOS.get(clave); if (f) return f;
-  if (FOTOS.size > 3000) FOTOS = new Map();
-  E.ponerCamara(ALTO, 0);
-  f = document.createElement('canvas'); f.ancho = /caerse|acost|incorpor|rodar|🎞/.test(k) ? 150 : FW; f.width = Math.ceil(f.ancho * res); f.alto = f.ancho > FW ? FH + 34 : FH; f.height = Math.ceil(f.alto * res);
-  try { const r = D.dibujar(f.getContext('2d'), P.av, pose, { x: f.width / 2, y: PIE * res, s: escalaBase() * res, dir: d, t: 0, sombras: false, sombra: P.carro == null }); f.trasero = r.cadera[2] - r.m.fondo * .95; } catch (e) { console.warn(e); }
-  FOTOS.set(clave, f); return f; }
+  const [pose, k] = poseDe(P), d = dir3D(P.carro != null ? CARRO.c8 * 45 : P.ang);
+  return fotoDe(P.av, pose, P.q + '|' + k, d, res, { alto: ALTO, escala: escalaBase(), ancha: /caerse|acost|incorpor|rodar|🎞/.test(k), sombra: P.carro == null }); }
 
 // ---------------------------------------------------------------- los animales y el carrito, en 3D
 // (cada uno en su lienzo, que se vuelve a pintar unas 15 veces por segundo mientras se ve: así la vaca mueve la cabeza y la
