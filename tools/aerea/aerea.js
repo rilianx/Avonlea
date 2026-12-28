@@ -79,7 +79,7 @@ function sitioDe(P, r){
   const pz = pieza(r.lugar), S = PIEZAS[pz], sentada = r.cuadro?.postura === 'sentada';
   if (!S) return null;
   const f = r.junto_a && S.sitios[r.junto_a];
-  if (f) { const s = { ...f(P.q, sentada) }; if (sentada) s.sentada = true; if (r.cuadro?.gesto === 'pasearse_nerviosa') s.paseo = [s.x + 90, s.y + 45]; return s; }
+  if (f) { const s = { ...f(P.q, sentada) }; if (sentada) s.sentada = true; if (r.junto_a === 'mesa' && S.alLado && GE.DEL_MOTOR.ALADO(r)) Object.assign(s, S.alLado); if (r.cuadro?.gesto === 'pasearse_nerviosa') s.paseo = [s.x + 90, s.y + 45]; return s; }
   if (P.visible && P.pieza === pz && !P.cola.length) return P.p.sit && r.cuadro?.postura !== 'sentada' ? { x: P.asiento?.desde?.[0] ?? P.p.x, y: P.asiento?.desde?.[1] ?? P.p.y + 12, dir: 2 } : { x: P.p.x, y: P.p.y, dir: P.p.ang / 90 };
   const otros = QS.filter(o => o !== P.q && PER[o].visible && PER[o].pieza === pz).map(o => PER[o].p);
   const l = S.libres.find(([x, y]) => otros.every(o => Math.hypot(o.x - x, o.y - y) > 40)) || S.libres[0];
@@ -184,7 +184,7 @@ function poseDe(P){
   else if (P.p.sit) { p = copia(E.transicion(P.av, 'sentarse', 99, { dir: 4 }).pose); k = de = 'sentada'; }
   else { p = copia(E.POSTURAS.de_pie); k = de = 'de_pie'; }
   if (L.l && !P.p.moving && !T && P.rec?.junto_a !== 'sofa' && !(P.g && !P.g.C.repite && p.mano?.some(Boolean))) { const n0 = 'linea_' + L.l.que + (P.p.sit ? '_sentada' : ''), C = GE.clip(P.av, n0), n = C.cuadros.length, i = Math.floor((R.t - L.l.desde) * C.fps), q0 = C.repite ? i % n : Math.min(n - 1, i), q = q0 - q0 % 2, f = copia(C.cuadros[q]);
-    p = { ...f, objetos: p.objetos, mano: p.mano?.some(Boolean) ? p.mano : f.mano, vaso: p.vaso, ancla: p.ancla || f.ancla }; k += n0 + q; de += n0; }
+    if (p.mano?.some(x => /^(vaso|taza)/.test(x))) p.cabeza = f.cabeza; else p = { ...f, objetos: p.objetos, mano: p.mano?.some(Boolean) ? p.mano : f.mano, vaso: p.vaso, ancla: p.ancla || f.ancla }; k += n0 + q; de += n0; }
   if (P.de !== de) { P.pasa = P.ultima && !/trans/.test(de + P.de) ? { p: P.ultima, k: P.de, t: R.t } : null; P.de = de; }
   if (P.pasa) { const w = Math.floor((R.t - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano, manos, cara, objetos, apunta, ancla } = p; p = { ...E.mezclar(P.pasa.p, p, w), mano, manos, cara, objetos, apunta, ancla }; k = P.pasa.k + '>' + k + w; } }
   P.ultima = copia(p); P.pose = p;   // (con sus muebles: lo que el gesto les cambia)

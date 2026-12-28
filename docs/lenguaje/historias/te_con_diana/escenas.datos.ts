@@ -110,7 +110,7 @@ export const escenas = {
     si: y(),
     hablan: ['diana', 'ana'],
     cuerpo: [
-      { q: 'diana', t: "¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico.", camara: camara('dos', 'diana', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('diana', 'sorprendida')] },
+      { q: 'diana', t: "¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico.", camara: camara('dos', 'diana', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('diana', 'feliz')] },
       { q: 'ana', t: "Me alegro mucho de que te guste. Toma todo lo que quieras.", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'feliz')] },
     ],
   }),

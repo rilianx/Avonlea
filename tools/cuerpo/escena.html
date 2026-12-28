@@ -77,7 +77,7 @@ const enCorral = (dx, dy) => { if (!CERCO) return enCelda('c:2,0', dx, dy); cons
 const MUEBLES = [
   // (lo de adentro: casa.js, en px del plano)
   ...Casa.AMUEBLADO.map(({ piso, ab, ...m }) => ({ ...m, en: enPlano(piso, ...m.en),
-    ...(m.id === 'mesa' ? { platos: [], sitios: { ana: { giro: 0, dx: 0 }, marilla: { giro: 180, dx: -(m.ma >= 30 ? 18 : 11) }, matthew: { giro: 180, dx: m.ma >= 30 ? 18 : 11 }, diana: { giro: 180, dx: 0 } } } : {}) })),
+    ...(m.id === 'mesa' ? { platos: [], sitios: { ana: { giro: 0, dx: 0 }, marilla: { giro: 180, dx: -(m.ma >= 30 ? 18 : 11) }, matthew: { giro: 180, dx: m.ma >= 30 ? 18 : 11 }, diana: { giro: 180, dx: m.ma >= 30 ? -18 : 0 } } } : {}) })),
   { lugar: 'c:2,0', id: 'vacas', cosa: 'vaca', en: enCorral(-25, 25), giro: 0 },
   { lugar: 'c:2,0', id: 'pesebre', cosa: 'pesebre', en: enCorral(-23, 8), giro: 0, lleno: .4 },
   { lugar: 'c:3,0', id: 'vaca2', cosa: 'vaca', en: enCorral(38, -40), giro: 200, pasta: true },
@@ -115,8 +115,9 @@ function rumboPara(av, cuadro, ob, G){   // (el rumbo con que la cosa del gesto 
     let d = Math.abs(((Math.atan2(v[1], v[0]) * 180 / Math.PI - G) % 360 + 540) % 360 - 180); if (d < err) { err = d; mejor = r; } }
   return mejor;
 }
+const ALADO = GE.DEL_MOTOR.ALADO;
 function sitio(q, e, gesto){
-  const id = e.junto_a || JUNTO[e.que], m = mueble(e.lugar, id), k = q + '|' + e.lugar + '|' + id + '|' + gesto + '|' + (e.cuadro?.postura || '');
+  const id = e.junto_a || JUNTO[e.que], m = mueble(e.lugar, id), k = q + '|' + e.lugar + '|' + id + '|' + gesto + '|' + (e.cuadro?.postura || '') + (ALADO(e) ? '|al lado' : '');
   if (cacheSitio.has(k)) return cacheSitio.get(k);
   // (junto a la puerta: la que da afuera, un paso adentro del umbral —que quepa la cámara a su lado—, mirando hacia afuera)
   if (!m && id === 'puerta' && PLANO.afuera?.[e.lugar]) { const [de, fu] = salida(e.lugar, PLANO.afuera[e.lugar].celda), d = [de[0] - fu[0], de[1] - fu[1]], l = Math.hypot(d[0], d[1]) || 1;
@@ -125,6 +126,9 @@ function sitio(q, e, gesto){
   if (!m && id === 'umbral' && PLANO.afuera?.[e.lugar]) { const [de, fu] = salida(e.lugar, PLANO.afuera[e.lugar].celda), d = [de[0] - fu[0], de[1] - fu[1]], l = Math.hypot(d[0], d[1]) || 1;
     const res = { p: [de[0] - d[0] / l * 12, de[1] - d[1] / l * 12], rumbo: Math.atan2(d[0], d[1]) * 180 / Math.PI }; cacheSitio.set(k, res); return res; }
   if (!m) return null;
+  // (servirle a quien está sentada, y ponerle el vaso: de pie en la punta de la mesa, a su lado)
+  if (id === 'mesa' && ALADO(e)) { const o = QS.find(o => o !== q && m.sitios?.[o]?.dx), l = o ? -Math.sign(m.sitios[o].dx) : 0;
+    if (l) { const res = { p: [m.en[0] + l * (m.ma + 5.6), m.en[1] + (m.sitios[o].giro === 180 ? 5 : -5)], rumbo: -90 * l }; cacheSitio.set(k, res); return res; } }
   // (sentada en el sofá: encima, mirando hacia la pieza)
   if (m.cosa === 'sofa' && e.cuadro?.postura === 'sentada') { const cc = centro(e.lugar), d = [cc[0] - m.en[0], cc[1] - m.en[1]], ax = Math.abs(d[0]) > Math.abs(d[1]) ? [Math.sign(d[0]), 0] : [0, Math.sign(d[1])];
     const res = { p: [m.en[0] + ax[0] * 2, m.en[1] + ax[1] * 2], rumbo: Math.atan2(ax[0], ax[1]) * 180 / Math.PI, sofa: true }; cacheSitio.set(k, res); return res; }
@@ -789,7 +793,7 @@ function persona(P, dt){
   const auto = () => { if (P.cama || !libreP(P.q) || suyo(P.q)) return; const yo = globos.find(g => g.p.q === P.q && !g.p.piensa); if (yo) return { que: GE.tono(yo.p.dice), desde: yo.desde };
     const o = globos.find(g => g.p.q !== P.q && !g.p.piensa && PER[g.p.q]?.visible && PER[g.p.q].area === P.area && Math.hypot(PER[g.p.q].x - P.x, PER[g.p.q].y - P.y) < 60); if (o && !suyo(o.p.q)) return { que: GE.CHARLAS[GE.tono(o.p.dice)].oye, desde: o.desde }; };
   const lg = cuerpo.find(c => GE.LINEA[c.que]) || auto(), lcara = cuerpo.find(c => !GE.LINEA[c.que])?.que;
-  const ocupa = P.g && !P.g.C.repite && pose.mano?.some(Boolean);   // (quien está sirviendo sigue sirviendo mientras habla: solo la cabeza)
+  const ocupa = P.g && pose.mano?.some(Boolean) && (!P.g.C.repite || pose.mano.some(x => /^(vaso|taza)/.test(x)));   // (quien está sirviendo sigue sirviendo mientras habla: solo la cabeza)
   if (lg && ocupa && !camina) { const C = GE.clip(P.av, 'linea_' + lg.que), i = Math.floor((reloj - lg.desde) * C.fps); pose.cabeza = C.cuadros[C.repite ? i % C.cuadros.length : Math.min(C.cuadros.length - 1, i)].cabeza; }
   if (lg && !ocupa && !camina && !si?.sofa) { const sent = pose.ancla === 'cadera' || e?.cuadro?.postura === 'sentada', C = GE.clip(P.av, 'linea_' + lg.que + (sent ? '_sentada' : '')), n = C.cuadros.length, i = Math.floor((reloj - lg.desde) * C.fps);
     const f = C.cuadros[C.repite ? i % n : Math.min(n - 1, i)]; pose = { ...JSON.parse(JSON.stringify(f)), objetos: pose.objetos, mano: pose.mano?.some(Boolean) ? pose.mano : f.mano, vaso: pose.vaso, ancla: pose.ancla || f.ancla }; }

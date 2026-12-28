@@ -17,15 +17,15 @@ const INCLINA = 52;   // (lo más que se inclina para alcanzar algo)
 const clase = c => c?.replace('_vacia', '');
 /* qué toma y qué deja cada gesto: l: con qué mano (0 izquierda, 1 derecha); toma: cuándo lo toma del mueble (sin toma, ya lo
    trae); deja: cuándo lo deja (sin deja, sigue con eso); en: 'visita' —hacia el puesto de la otra—, 'suyo', un punto [a la
-   derecha, adelante] o, si no dice, donde cae la mano; llena, bebe: qué le pasa a lo de adentro (bebe: cuánto por segundo) */
+   derecha, adelante] o, si no dice, donde cae la mano; llena, bebe: qué le pasa a lo de adentro (bebe: lo que baje pose.vaso en el gesto) */
 const HACE = {
   sacar_de_la_alacena: m => m === 'tazas' ? [{ cosa: 'taza_vacia', l: 0, toma: 1.3 }, { cosa: 'taza_vacia', l: 1, toma: 1.3 }] : [{ cosa: m, l: 1, toma: 1.3 }],
   poner_en_la_mesa: m => m === 'tazas' ? [{ cosa: 'taza_vacia', l: 0, deja: 1.6, en: [-6, 13] }, { cosa: 'taza_vacia', l: 1, deja: 1.6, en: [0, 13] }] : [{ cosa: m, l: 1, deja: 1.6, en: [0, 13] }],
   servir_y_dar: () => [{ cosa: 'botella', l: 1, deja: 4.7, en: 'visita' }, { cosa: 'vaso', l: 0, toma: ANTES, deja: 6.1, en: 'visita', llena: true }],
   servirse: () => [{ cosa: 'vaso', l: 0, toma: ANTES, llena: true }, { cosa: 'botella', l: 1, toma: 1.4, deja: 4.5, en: 'suyo' }],
   servir_te: () => [{ cosa: 'tetera', l: 1, deja: 6.8, en: [-1, 22] }, { cosa: 'taza', l: 0, toma: ANTES, deja: 3.2, en: 'visita', llena: true }, { cosa: 'taza', l: 0, toma: 4.1, deja: 6.2, en: 'suyo', llena: true, nueva: true }],
-  beber: () => [{ cosa: 'taza', l: 1, toma: ANTES, bebe: .02 }], beber_a_sorbos: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: .035 }],
-  tomar_cordial: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: .1 }], beber_despacio: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: .05 }] };
+  beber: () => [{ cosa: 'taza', l: 1, toma: ANTES, bebe: true }], beber_a_sorbos: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: true }],
+  tomar_cordial: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: true }], beber_despacio: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: true }] };
 // (el puesto de cada una: dónde le queda cada cosa, a su derecha y hacia adelante; lo que se toma ya con una mano ya con
 // la otra, al medio: un brazo no cruza al otro lado)
 const PUESTO = { vaso: [0, 13], taza: [0, 13], botella: [9, 13], tetera: [9, 13] }, VISITA = { vaso: [0, 13], taza: [-4, 12], botella: [9, 13] };
@@ -46,14 +46,15 @@ function nuevo({ muebles, puesto }){
   const mano3 = (cosa, p, mueble, yo) => { const f = clase(cosa) === 'tetera' ? pico(yo) : [0, 0]; return [p[0] - f[0] * 3.4, p[1] - f[1] * 3.4, altura(cosa, mueble, yo)]; };
   const cuadro = (yo, gesto, s) => { if (!gesto) return yo.pose || E.POSTURAS.de_pie; const C = Gestos.clip(yo.av, gesto), n = C.cuadros.length, i = Math.floor(Math.max(0, s) * C.fps); return C.cuadros[C.repite ? i % n : Math.min(n - 1, i)]; };
   // (lo lleno: al servir, sube desde lo que tenía; al beber, baja)
-  function lleno(a, t){ const s = t - a.t; if (a.llena) return Math.max(a.l0, Math.min(.88, (cuadro(a.yo, a.gesto, s).vaso || 0))); return a.bebe ? Math.max(.06, a.l0 - a.bebe * Math.max(0, t - a.toma)) : a.l0; }
+  function lleno(a, t){ const s = t - a.t; if (a.llena) return Math.max(a.l0, Math.min(.88, (cuadro(a.yo, a.gesto, s).vaso || 0))); if (!a.bebe || t < a.toma) return a.l0;
+    const C = Gestos.clip(a.yo.av, a.gesto), n = C.cuadros.length, v = i => C.cuadros[i].vaso || .85, f = Math.floor(s * C.fps); return Math.max(.05, a.l0 * (v(n - 1) / v(0)) ** Math.floor(f / n) * v(f % n) / v(0)); }   // (baja cuando bebe, no antes)
   // (que no quede encima de otra cosa, ni fuera de la tabla)
   function hueco(p, mueble, t, no){ const m = muebles[mueble], ot = cosas.filter(c => c !== no).map(c => c.pasos[c.pasos.length - 1]).filter(u => u?.mueble === mueble && u.hasta == null).map(u => u.p);
     const cabe = q => [Math.max(m.en[0] - m.ma + 3, Math.min(m.en[0] + m.ma - 3, q[0])), Math.max(m.en[1] - m.mb + 2.5, Math.min(m.en[1] + m.mb - 2.5, q[1]))], bien = q => ot.every(o => Math.hypot(o[0] - q[0], o[1] - q[1]) > 4.8);
     p = cabe(p); if (bien(p)) return p;
     for (const d of [2, 3.5, 5, 7, 9]) for (let k = 0; k < 12; k++) { const q = cabe([p[0] + d * Math.cos(k * Math.PI / 6), p[1] + d * Math.sin(k * Math.PI / 6)]); if (bien(q)) return q; } return p; }
   function soltar(a, t1, mueble, en, yo, gesto){   // (dejarla: adónde, con la mano que llegue; si no llega, hasta donde llegue)
-    const k = clase(a.cosa.cosa), tope = k === 'vaso' ? 44 : INCLINA, base = cuadro(yo, gesto, t1 - a.t), f = k === 'tetera' ? pico(yo) : [0, 0]; let p;
+    const k = clase(a.cosa.cosa), tope = en === 'visita' && k !== 'taza' ? 24 : INCLINA, base = cuadro(yo, gesto, t1 - a.t), f = k === 'tetera' ? pico(yo) : [0, 0]; let p;
     if (Array.isArray(en)) p = punto(yo, en); else if (en === 'suyo') p = punto(puesto(yo.q) || yo, PUESTO[k]); else if (en === 'visita') { const v = puesto(yo.q, true); if (v) a.cosa.de = v.q; p = v ? punto(v, VISITA[k] || PUESTO[k]) : punto(yo, PUESTO[k]); }
     else { const h = E.armar(yo.av, base, marco(yo)).mano[a.l]; p = [h[0] + f[0] * 3.4, h[1] + f[1] * 3.4]; }
     p = hueco(p, mueble, t1, a.cosa); let K = llegar(yo, base, [[a.l, mano3(k, p, mueble, yo)]], tope);

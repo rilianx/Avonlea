@@ -96,4 +96,6 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
 - **Servir** (`verter`, en `tools/cuerpo/gestos.js`): la mano va adonde la boca de la botella —o el pico de la tetera—
   queda justo sobre el vaso; `pose.botella` (cuánto se inclina), `pose.vuelca` (hacia dónde), `pose.vierte` (el chorro) y
   `pose.vaso` (lo lleno). `Esqueleto.mezclar` las conserva al pasar de una pose a otra.
+- **Al lado de la visita** (`ALADO`, en `gestos.js`): para ponerle el vaso y servirle, camina hasta su lado de la mesa.
+- **Beber** (`sorbo`): el vaso va de la mesa a los labios, se inclina hacia la cara (`pose.bebe`) y vuelve a descansar.
 - **De espaldas**, lo que el brazo hace por delante del cuerpo queda detrás de él (`delante`, en `dibujo.js`).

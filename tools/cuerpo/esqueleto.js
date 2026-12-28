@@ -122,6 +122,7 @@ function mezclar(a, b, t){
   if (a.asiento && b.asiento) r.asiento = a.asiento; else if (a.asiento || b.asiento) r.asiento = (a.asiento ? t < .85 : t > .15) ? (a.asiento || b.asiento) : undefined;
   // (lo que se vierte: la inclinación pasa de una a otra; hacia dónde, el chorro y lo lleno del vaso, los de la pose a la que va)
   if (a.botella || b.botella) r.botella = mezcla(n(a.botella), n(b.botella), t); else delete r.botella;
+  if (a.bebe || b.bebe) r.bebe = mezcla(n(a.bebe), n(b.bebe), t); else delete r.bebe;
   for (const k of ['vuelca', 'vierte', 'vaso']) { const v = b[k] ?? (k === 'vuelca' ? a[k] : undefined); if (v != null) r[k] = v; else delete r[k]; }
   r.almohada = (a.almohada && b.almohada) || (a.almohada ? t < .5 : b.almohada ? t > .5 : false);
   return r;

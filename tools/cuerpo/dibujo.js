@@ -350,9 +350,8 @@ function dibujar(c, av, pose, o = {}){
       if (ojos === 'cerrados') linea(c, [q(19, -5), q(27, -8), q(35, -5)], '#3a2418', 1.1, sd + 3);
       else if (ojos === 'arco') linea(c, [q(19, -8), q(27, -3), q(35, -8)], '#3a2418', 1.2, sd + 3);   // (^ ^: riéndose)
       else {
-        const g = ojos === 'grandes' ? 1.35 : X.ojosK || 1, mi = X.mira ? P(esf(sd * 27 + X.mira[0], -6 + X.mira[1])) : e;
-        if (ojos === 'grandes') ell(c, e[0], e[1], 1.5 * k * s * w * g, 1.9 * k * s * g, '#fffdf6', true);
-        ell(c, mi[0], mi[1], 1.1 * k * s * w * (ojos === 'grandes' ? .8 : 1), 1.55 * k * s * g * (ojos === 'grandes' ? .8 : 1), '#3a2418'); ell(c, mi[0] + .35 * k * s * w, mi[1] - .6 * k * s, .42 * k * s * w, .5 * k * s, '#fff');
+        const g = ojos === 'grandes' ? 1.15 : X.ojosK || 1, mi = X.mira ? P(esf(sd * 27 + X.mira[0], -6 + X.mira[1])) : e;
+        ell(c, mi[0], mi[1], 1.1 * k * s * w * (ojos === 'grandes' ? 1.1 : 1), 1.55 * k * s * g, '#3a2418'); ell(c, mi[0] + .35 * k * s * w, mi[1] - .6 * k * s, .42 * k * s * w, .5 * k * s, '#fff');
       }
       if (L.cejas || X.cejas[0] || X.cejas[1]) { const [al, inc] = X.cejas, b0 = q(15, 12 + al + inc * .3), b1 = q(38, 10 + al - inc * .1); if (ve(sd * 27, 11) > .15) linea(c, [b0, b1], L.hairD, L.cejas ? 1.1 : .8, sd + 7); }
       const ch = P(esf(sd * 44, -24)); if (ve(sd * 44, -24) > .15) ell(c, ch[0], ch[1], 1.9 * k * s * Math.max(.4, ve(sd * 44, -24)), 1.1 * k * s, `rgba(240,120,110,${X.rubor ?? .35})`);
@@ -552,7 +551,10 @@ function objeto(c, cosa, r, l, P, s){
     const up = ap(r.R0, E.volcada(r.pose?.botella || 0, r.pose?.vuelca)), at = k => sum(h, por(up, k));
     { blob(c, capsula(P(at(-3.4)), P(at(4.2)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(at(4.2)), P(at(7.6)), .75 * s, .7 * s), '#6e1a26');
       blob(c, capsula(P(at(-1.5)), P(at(2)), 1.15 * s, 1.15 * s), '#e9d9b0'); linea(c, [P(sum(at(-2.6), [.9, 0, 0])), P(sum(at(3.6), [.9, 0, 0]))], 'rgba(255,235,235,.45)', .8, 3); }   // (la etiqueta, y un brillo)
-  } else if (/^(vaso|taza)/.test(cosa)) { const k = cosa.replace('_vacia', ''); recipiente(c, k, sum(h, [0, 0, -BASE_MANO[k]]), cosa === 'taza_vacia' ? 0 : r.pose?.vaso ?? .8, P, s);   // (lleno hasta pose.vaso)
+  } else if (/^(vaso|taza)/.test(cosa)) { const k = cosa.replace('_vacia', ''); const f = ap(r.Rh, [0, 1, 0]), n = Math.hypot(f[0], f[1]) || 1, d = [-f[0] / n, -f[1] / n], t = (r.pose?.bebe || 0) * RAD, C = Math.cos(t), S = Math.sin(t);
+    // (al beber se inclina hacia la cara —pose.bebe, en grados—, girando en la mano)
+    const Pi = !t ? P : v => { const x = v[0] - h[0], y = v[1] - h[1], z = v[2] - h[2], a = x * d[0] + y * d[1], e = a * C + z * S - a; return P([v[0] + d[0] * e, v[1] + d[1] * e, h[2] + z * C - a * S]); };
+    recipiente(c, k, sum(h, [0, 0, -BASE_MANO[k]]), cosa === 'taza_vacia' ? 0 : r.pose?.vaso ?? .8, Pi, s);   // (lleno hasta pose.vaso)
   } else if (cosa === 'tetera') { const hv = (r.pose?.vuelca || 0) * RAD, f = ap(r.R0, [-Math.sin(hv), Math.cos(hv), 0]), i = (r.pose?.botella || 0) / 112 * .6; tetera(c, sum(r.mano[l], [f[0] * 3.4, f[1] * 3.4, -1]), P, s, f, i); }   // (la mano, en el asa)
   else if (cosa === 'libro') {
     // (abierto entre las dos manos: la izquierda sostiene el borde, las hojas se abren en V desde el lomo hacia los ojos;
