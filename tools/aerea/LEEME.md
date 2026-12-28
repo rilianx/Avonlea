@@ -23,3 +23,19 @@
   sin nadie que hable es una elipsis (fundido).
 - **Botones**: ⏸/▶, ×1/×2/×4, 🏠 una pieza / las tres, 📝 lo que hace cada una, y la barra para saltar.
 - Parámetros: `?escena=te`, `&casa` (las tres piezas), `&pausa`. Para probar: `AEREA.irA(segundos)`, `AEREA.estado()`.
+
+## Fotos del 3D (playground)
+
+`fotos.html`: cada persona de la animación 3D (`tools/cuerpo`: el esqueleto, los avatares y los gestos de las acciones
+del motor) «fotografiada» con la cámara del juego, al tamaño del juego (Ana, unos 50 px), en cada dirección y en cada
+cuadro de su pose o gesto. Para ver si así se puede tener, en la vista del juego, a las personas con todos sus gestos y
+en ocho direcciones, sin dibujar cada gesto a mano.
+
+- Arriba, la cocina original con dos fotos: una que hace la pose elegida (en una silla, si es sentada) y otra que
+  camina alrededor de la alfombra (con la foto de la dirección en que va); a la derecha, el dibujo del juego.
+- Abajo, la hoja de fotos (una fila por dirección, una columna por cuadro), como se guardaría en un PNG, con su peso.
+  ⬇ la baja.
+- Se elige: el personaje, la pose o el gesto (los de la escena del té primero), qué tiene en la mano, la cara, la
+  altura de la cámara, el tamaño de la foto (×1 a ×4 de los px del juego), cuántos cuadros por pose, 8 o 4
+  direcciones, la sombra, y si van los muebles del gesto (la mesa y la silla del 3D; por omisión no: la pieza ya
+  tiene los suyos).

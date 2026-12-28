@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avonlea · fotos del 3D para la vista del juego (playground)</title>
+<style>
+  body { margin: 0; background: #efe6d2; font: 14px Georgia, serif; color: #4a2e1c; display: flex; min-height: 100vh; }
+  #panel { width: 270px; flex: none; padding: 12px 14px; background: #f7efdc; border-right: 1px solid #d8c6a6; box-sizing: border-box; }
+  #panel h1 { font-size: 17px; font-weight: normal; margin: 0 0 8px; }
+  #panel p { font-size: 12.5px; line-height: 1.4; color: #6a4e3a; margin: 4px 0 10px; }
+  label { display: block; margin: 8px 0 2px; font-size: 13px; }
+  select, button { font: inherit; padding: 3px 6px; background: #fbf6ea; border: 1px solid #b59a7a; border-radius: 4px; color: inherit; width: 100%; box-sizing: border-box; }
+  input[type=range] { width: 100%; accent-color: #8a5e3c; }
+  .fila { display: flex; gap: 6px; } .fila > * { flex: 1; }
+  .val { float: right; color: #8a6e52; }
+  #main { flex: 1; padding: 12px 16px; overflow: auto; }
+  h2 { font-size: 15px; font-weight: normal; margin: 6px 0; }
+  h2 small { color: #8a6e52; }
+  canvas { display: block; background: #2a1d14; border-radius: 6px; max-width: 100%; }
+  #hoja { background: repeating-conic-gradient(#e8dcc4 0% 25%, #f4ecda 0% 50%) 0 0 / 16px 16px; }
+  #cv { display: none; }
+  .chk { display: flex; align-items: center; gap: 6px; margin: 6px 0; } .chk input { margin: 0; }
+</style></head><body>
+<div id="panel">
+  <h1>Fotos del 3D</h1>
+  <p>Cada persona de la animación 3D, «fotografiada» desde arriba y de frente, al tamaño del juego, en cada dirección y en cada cuadro de su pose o su gesto. Arriba, puesta en la cocina original junto al dibujo de siempre; abajo, la hoja de fotos que se guardaría.</p>
+  <label>Personaje</label><select id="av"></select>
+  <label>Pose o gesto</label><select id="pose"></select>
+  <label>En la mano</label><select id="mano"><option value="">nada</option><option>botella</option><option>vaso</option><option>taza</option><option>tetera</option><option>libro</option><option>balde</option><option>flores</option></select>
+  <label>Cara</label><select id="cara"></select>
+  <label>Cámara: altura <span class="val" id="vAlto"></span></label><input type="range" id="alto" min="0" max="80" value="26">
+  <label>Tamaño de la foto <span class="val" id="vRes"></span></label><input type="range" id="res" min="1" max="4" step=".5" value="2">
+  <label>Cuadros por pose <span class="val" id="vCuadros"></span></label><input type="range" id="cuadros" min="1" max="16" value="8">
+  <div class="fila"><div><label>Direcciones</label><select id="dirs"><option value="8">8</option><option value="4">4</option></select></div><div><label>Velocidad</label><select id="vel"><option value="1">×1</option><option value=".5">×½</option><option value=".25">×¼</option></select></div></div>
+  <div class="chk"><input type="checkbox" id="sombras" checked><label for="sombras" style="margin:0">sombra en el suelo</label></div>
+  <div class="chk"><input type="checkbox" id="muebles"><label for="muebles" style="margin:0">con los muebles del gesto (la mesa, la silla del 3D)</label></div>
+  <div class="chk"><input type="checkbox" id="pixel"><label for="pixel" style="margin:0">ver los píxeles (sin suavizar)</label></div>
+  <div class="chk"><input type="checkbox" id="anda" checked><label for="anda" style="margin:0">que camine por la cocina</label></div>
+  <p style="margin-top:12px"><button id="bajar">⬇ bajar la hoja (PNG)</button></p>
+  <p id="info"></p>
+</div>
+<div id="main">
+  <h2>En la cocina <small>— a la izquierda, la foto del 3D; a la derecha, el dibujo del juego original</small></h2>
+  <canvas id="cocina"></canvas>
+  <h2 style="margin-top:14px">La hoja de fotos <small id="hojaInfo"></small></h2>
+  <canvas id="hoja"></canvas>
+</div>
+<canvas id="cv"></canvas>
+<script src="../cuerpo/estilos_bn.js"></script>
+<script src="../cuerpo/esqueleto.js"></script>
+<script src="../cuerpo/avatares.js"></script>
+<script src="../cuerpo/dibujo.js"></script>
+<script src="../cuerpo/gestos.js"></script>
+<script src="dibujo_original.js"></script>
+<script src="fotos.js"></script>
+</body></html>
