@@ -85,6 +85,9 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
 
 ## De dónde salen las cosas, y servir
 
+- La botella **está en el armario, en la repisa de arriba**: Ana la busca en las otras y no está; arrima el banquito, se sube y la
+  saca (`ir_a_sacar`). Las puertas quedan abiertas y el banquito donde lo dejó (`ESTADO_PIEZAS.armario`).
+- Quien espera una respuesta parte **cuando la otra termina de darla** (`puedeSeguir`).
 - El vaso y las tazas **se sacan de la alacena** (`sacar_de_la_alacena`) y **se ponen en la mesa** (`poner_en_la_mesa`):
   juntas, `llevar_a_la_mesa(quien, lugar, 'vaso' | 'tazas')`, en `comun/verbos.ts`. Lo que está en la mesa se queda ahí;
   mientras alguien lo tiene en la mano no se dibuja en la mesa.

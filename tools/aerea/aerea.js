@@ -126,7 +126,7 @@ function empezar(k){
   const G = GRUPOS[k], sigG = GRUPOS[k + 1]; R.s = G.s;
   for (const p of G.pasos) {
     if (p.dice) {   // (la narración va arriba, por su cuenta: no hace esperar a las voces más que un momento)
-      const nar = p.q === 'narra', desde = Math.max(R.t, nar ? R.vozN : R.voz, nar ? 0 : R.narro + 1.2), hasta = desde + leer(p.dice); if (nar) { R.vozN = hasta; R.narro = desde; } else R.voz = hasta;
+      const nar = p.q === 'narra', desde = Math.max(R.t, nar ? R.vozN : R.voz, nar ? 0 : R.narro + 1.2), hasta = desde + leer(p.dice); if (nar) { R.vozN = hasta; R.narro = desde; } else { R.voz = hasta; R.quien = p.q; }
       R.ultima = desde; R.sVoz = G.s; R.globos.push({ q: p.q, dice: p.dice, cuerpo: p.cuerpo || [], desde, hasta }); continue; }
     const P = PER[p.q]; if (!P) continue; if (!(p.va && P.rec?.va?.a === p.va.a) && !G.pasos.some(x => x.va?.corre && x.q !== p.q)) R.foco = p.q;   // (la vista, con quien empieza algo; si alguien corre, con ella)
     { const s = ES.pasos.find(x => x.q === p.q && !x.dice && x.s > p.s); P.rato = haceAlgo(p) && s ? Math.min(s.s - p.s, TOPE) : 0; P.quieta = R.t; }   // (lo que hace se ve un rato, desde que llega)
@@ -141,16 +141,18 @@ function puedeSeguir(){
   const dice = G.pasos.filter(p => p.dice), voces = Math.max(R.voz, R.vozN);
   if (dice.some(p => p.q !== 'narra') ? R.t < R.voz : dice.length ? R.t < R.vozN || R.t < R.ultima + .8 : R.t < R.ultima + .8) return false;
   if (G.s - R.sVoz > LUEGO && R.t < voces) return false;
+  // (quien estaba esperando que le contesten parte cuando la otra termina de decirlo, no antes)
+  if (R.t < R.voz && G.pasos.some(p => !p.dice && p.q !== R.quien && PER[p.q]?.rec && !PER[p.q].rec.que && !PER[p.q].rec.va)) return false;
   if (R.elipsis) { R.elipsis = false; R.fundido = R.t; for (const P of Object.values(PER)) { let n = 0; while (P.cola.length && n++ < 99) caminar(P, 99); } return true; }
   if (G.pasos.some(p => !p.dice && PER[p.q] && enCurso(PER[p.q]))) return false;   // (que termine lo que está haciendo: servir, buscar)
   return G.pasos.every(p => !PER[p.q] || (!ocupada(PER[p.q]) && R.t - (PER[p.q].quieta ?? -9) >= (PER[p.q].rato || 0)) || R.t - PER[p.q].desde > PACIENCIA); }
 function avanzar(dt){
   if (R.fin) return; R.t += dt;
-  for (const P of Object.values(PER)) { caminar(P, dt); gesticular(P); agarrar(P); if (ocupada(P) || P.trans) P.quieta = R.t; }
+  for (const P of Object.values(PER)) { caminar(P, dt); gesticular(P); agarrar(P); { const x = P.g && GE.trasBuscar(P.g.nombre, R.t - P.g.t0); if (x) ESTADO_PIEZAS.armario = x; } if (ocupada(P) || P.trans) P.quieta = R.t; }
   while (R.i < GRUPOS.length && (R.i === 0 || puedeSeguir())) empezar(R.i++);
   if (R.i >= GRUPOS.length && R.t > Math.max(R.voz, R.vozN) + 3 && !Object.values(PER).some(ocupada)) R.fin = true;
   R.globos = R.globos.filter(g => g.hasta > R.t); }
-function reiniciar(){ Object.assign(R, { vozN: 0, narro: -9, ultima: -9, sVoz: 0, t: 0, i: 0, voz: 0, hold: 0, globos: [], fundido: -9, fin: false, s: 0, elipsis: false, foco: null }); for (const q of QS) PER[q] = nueva(q); AG = agarresNuevos(); }
+function reiniciar(){ Object.assign(R, { vozN: 0, narro: -9, ultima: -9, sVoz: 0, t: 0, i: 0, voz: 0, hold: 0, globos: [], fundido: -9, fin: false, s: 0, elipsis: false, foco: null }); for (const q of QS) PER[q] = nueva(q); AG = agarresNuevos(); ESTADO_PIEZAS.armario = { abierto: 0, banquito: 'antes' }; }
 function irA(t){ if (t < R.t) reiniciar(); while (R.t < t && !R.fin) avanzar(Math.min(.05, t - R.t)); }
 reiniciar();
 

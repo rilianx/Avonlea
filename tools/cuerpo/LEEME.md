@@ -513,8 +513,11 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   botella en la derecha que se inclina, `pose.botella` en grados, y el vaso que se llena, `pose.vaso` de 0 a 1),
   `tomar_cordial` (sentada a la mesa: tres tragos largos, el vaso que se vacía y que al final alarga para que se lo
   vuelvan a llenar), `marearse` / `marearse_sentada` (la mano a la frente, el tronco y la cabeza que se ladean),
-  `llorar_a_la_mesa` (las manos a la cara, los sollozos) y `buscar_arriba` (en el armario abierto, saca la botella de la
-  repisa de arriba)—; las cosas de la mano `botella` y `vaso` (dibujo.js); la cara `mareada`; la manera de caminar
+  `llorar_a_la_mesa` (las manos a la cara, los sollozos) y la búsqueda en el armario, en tres
+  partes seguidas: `buscar_en_las_repisas` (abre, mira y no está), `subirse_al_banquito` (lo arrima y se sube) y
+  `buscar_arriba` (toma la botella donde está en la repisa y se baja); `buscar_la_botella`, las tres de una vez. En
+  gestos.js, `busqueda`: por dónde va la cadera (`pose.corrido`), dónde pisa cada pie y adónde va cada mano, en segundos;
+  `trasBuscar` dice cómo quedan las puertas y el banquito—; las cosas de la mano `botella` y `vaso` (dibujo.js); la cara `mareada`; la manera de caminar
   `mareada` (esqueleto.js: pasos cortos, los pies abiertos y un tambaleo —`pose.ladear`, el tronco hacia un lado, y el
   tercer número de `pose.cabeza`, la cabeza—). El armario del cuarto de estar («the sitting-room closet», `casa.js`) es
   una caja con `puertas: true`: `abierto` (0 a 1) muestra las repisas con sus frascos y, arriba, la botella (salvo

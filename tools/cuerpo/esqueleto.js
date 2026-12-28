@@ -113,6 +113,7 @@ function mezclar(a, b, t){
   r.inclinar = mezcla(n(a.inclinar), n(b.inclinar), t); r.girar = mezcla(n(a.girar), n(b.girar), t);
   r.cabeza = [0, 1].map(i => mezcla(n(a.cabeza?.[i]), n(b.cabeza?.[i]), t)); if (a.cabeza?.[2] || b.cabeza?.[2]) r.cabeza[2] = mezcla(n(a.cabeza?.[2]), n(b.cabeza?.[2]), t);
   if (a.vuelta || b.vuelta) r.vuelta = n(a.vuelta) + (((n(b.vuelta) - n(a.vuelta) + 540) % 360 + 360) % 360 - 180) * t; else delete r.vuelta;   // (por el lado más corto)
+  if (a.corrido || b.corrido) r.corrido = [0, 1].map(i => mezcla(n(a.corrido?.[i]), n(b.corrido?.[i]), t));
   if (a.ladear || b.ladear) r.ladear = mezcla(n(a.ladear), n(b.ladear), t); else delete r.ladear;
   r.brazos = [0, 1].map(l => [0, 1, 2].map(i => mezcla(a.brazos[l][i], b.brazos[l][i], t)));
   r.piernas = [0, 1].map(l => [0, 1, 2, 3].map(i => i === 3 && (a.piernas[l][3] == null || b.piernas[l][3] == null)
@@ -161,7 +162,8 @@ function armar(av, pose, { dir = 4, rumbo, x = 0, y = 0 } = {}){
   const piso = Math.min(...bajos.map(b => b[0]));
   const dz = (pose.alto != null ? pose.alto : -piso) + (pose.subir || 0) + (pose.subirL || 0) * m.L;   // (subir: en el aire, al saltar)
   const anc = (pose.ancla || 'pies') === 'pies' ? por(sum(sum(B.talon[0], B.punta[0]), sum(B.talon[1], B.punta[1])), .25) : O;
-  const d = [x - anc[0], y - anc[1], dz];
+  const co = pose.corrido ? ap(Rz((pose.vuelta || 0) - g), [...pose.corrido, 0]) : O;   // (corrido: a un lado y adelante de donde empezó el gesto —unos pasos, subirse a algo—, sin contar la vuelta)
+  const d = [x - anc[0] + co[0], y - anc[1] + co[1], dz];
   const mover = p => sum(p, d);
   const r = { av, pose, m, rumbo: g, R0, Rs, Rh, cadera: mover(O), pecho: mover(pecho), cuello: mover(cuello), cabeza: mover(cabeza), esferas: esferas.map(([c, rr, q]) => [mover(c), rr, q]),
     apoyos: bajos.filter(b => b[0] - piso < .4).map(b => b[1]) };

@@ -25,6 +25,59 @@ function mano(av, pose, l, punto, w = 1){
   const fija = { ...pose, brazos: pose.brazos.map(b => b.slice()) }, a = E.alcanzar(av, fija, l, punto).pose;
   const p = { ...pose, brazos: pose.brazos.map(b => b.slice()) }; p.brazos[l] = pose.brazos[l].map((v, i) => v + (a.brazos[l][i] - v) * w); return p;
 }
+/* LA BÚSQUEDA en el armario (T, en segundos: 0 a 5.6, mira en las repisas; hasta 11, arrima el banquito y se sube; hasta
+   16.2, saca la botella y se baja). Todo se mide desde donde empieza (la cadera; x a su derecha, y hacia el armario, que
+   está a 24): por dónde va la cadera y hacia dónde mira, dónde pisa cada pie —quieto mientras está apoyado— y adónde van
+   las manos: la botella se toma donde está en la repisa. */
+const BANQUITO = { cosa: 'banquito', a: 4.5, b: 4.5, alto: 9 }, LEJOS_ARM = 24, DEL_BANCO = 11;   // (DEL_BANCO: de la cadera al banquito, mientras lo arrima)
+const SITIOS_BANQUITO = { antes: [16, -27, -90], despues: [.5, -12, 0] };   // (desde el armario, mirándolo de frente: a la derecha, hacia uno —negativo— y su giro)
+const BOTELLA_ARM = [10, LEJOS_ARM - 3.5, 41.1 + 3.4];   // (el medio de la botella en la repisa de arriba: dibujo.js, el armario)
+const CADERA_B = [[.1, [0, 0, 0]], [.8, [0, 9, 0]], [5.7, [0, 9, 0]], [6.9, [5, -3, 90]], [7.3, [5, -3, 90]], [8.7, [.5, 1, 0]], [9.2, [.5, 1, 0]], [9.7, [.5, 6, 0]], [10.3, [.5, 10.8, 0]], [13.3, [.5, 10.8, 0]], [14.2, [.5, 3, 0]], [14.4, [.5, 3, 0]], [15, [0, 0, 0]]];
+const ALTO_B = [[9.7, 0], [10.35, 9], [13.4, 9], [14.1, 0]];
+// (los pasos: qué pie, de cuándo a cuándo; pisa donde va a estar la cadera —o en un lugar dicho: arriba del banquito—)
+const PASOS_B = [[1, .1, .4], [0, .35, .65], [1, .6, .85], [1, 5.7, 6], [0, 6, 6.3], [1, 6.3, 6.6], [0, 6.6, 6.9], [1, 6.9, 7.15], [0, 7.4, 7.7], [1, 7.7, 8], [0, 8, 8.3], [1, 8.3, 8.6], [0, 8.6, 8.85], [1, 9.2, 9.7, [2.4, 10.8, 9]], [0, 9.8, 10.35, [-1.4, 10.8, 9]],
+  [0, 13.3, 13.8, [-2.1, 3, 0]], [1, 13.75, 14.35, [3.1, 3, 0]], [0, 14.4, 14.7], [1, 14.7, 15]];
+// (cómo quedan las puertas y el banquito, a los t segundos de un gesto de la búsqueda: siguen así cuando termina)
+const PARTES_B = { buscar_en_las_repisas: 0, subirse_al_banquito: 5.6, buscar_arriba: 11, buscar_la_botella: 0 };
+const trasBuscar = (gesto, t) => { if (!(gesto in PARTES_B)) return null; const T = PARTES_B[gesto] + t; return { abierto: tramo(T, 1, 1.6), banquito: T > 8.7 ? 'despues' : 'antes', botella: T < 11.95 }; };
+function busqueda(av, T){
+  const m = E.medidas(av), at = (x, y, z) => ap(E.v.Rz(-180), [x, y, z]), giro = (h, [x, y]) => { const c = Math.cos(h * E.RAD), s = Math.sin(h * E.RAD); return [x * c + y * s, -x * s + y * c]; };   // (de «a su derecha, adelante», mirando a h, al marco del comienzo)
+  const deVuelta = (h, [x, y]) => giro(-h, [x, y]), pie0 = m.tobillo + m.muslo + m.pierna - .1;
+  const pisa = (l, t) => { const [x, y, h] = claves(CADERA_B, t), o = giro(h, [(l ? 1 : -1) * 2.6, 0]); return [x + o[0], y + o[1], 0]; };
+  const pies = [0, 1].map(l => { let p = pisa(l, 0); for (const [q, a, b, en] of PASOS_B) { if (q !== l || T < a) continue; const d = en || pisa(l, b + .15); if (T >= b) { p = d; continue; }
+    const u = (T - a) / (b - a), v = suave(tramo(u, .15, .9)), alto = Math.max(p[2], d[2]) + 2.2; p = [p[0] + (d[0] - p[0]) * v, p[1] + (d[1] - p[1]) * v, claves([[0, p[2]], [.45, alto], [.7, alto], [1, d[2]]], u)]; } return p; });
+  const [x, y, h] = claves(CADERA_B, T), toma = ida_y_vuelta(T, 6.8, 7.25, 8.75, 9.15), pisando = PASOS_B.some(([, a, b]) => T > a && T < b) ? 1 : 0;
+  const p = base('de_pie'), revisa = ida_y_vuelta(T, 3.3, 3.7, 4.3, 4.7);
+  const z = pie0 - .5 * pisando - 1.2 * toma + claves(ALTO_B, T), arriba = ida_y_vuelta(T, 9.7, 10.4, 13.2, 14);
+  p.ancla = 'cadera'; p.corrido = [x, y]; p.vuelta = h; p.alto = z;
+  p.piernas = pies.map((q, l) => { const s = l ? 1 : -1, [dx, dy] = deVuelta(h, [q[0] - x, q[1] - y]), lado = dx - s * m.cadera, baja = z - q[2] - m.tobillo, k = E.piernaHasta(m, dy, -Math.hypot(lado, baja)); return [k.ade, Math.atan2(s * lado, baja) / E.RAD, k.rod, null]; });
+  // (la cabeza: a la segunda repisa, de un lado a otro; que no; más abajo; que no; hacia arriba. Después, al banquito, a la botella)
+  const no = u => Math.sin(u * 13) * 16, busca = suave(ida_y_vuelta(T, 1.55, 2.05, 2.75, 3.3));
+  p.cabeza = [claves([[1.6, 0], [1.9, 18], [2.7, -16], [2.9, 0]], T) + no(T - 2.75) * ida_y_vuelta(T, 2.75, 2.85, 3.3, 3.4) + no(T - 4.6) * ida_y_vuelta(T, 4.6, 4.7, 5.1, 5.2) + claves([[10.4, 0], [10.7, 24], [12.3, 26], [12.9, 0]], T),
+    claves([[0, 4], [1, 2], [2.8, 0], [3.6, 14], [4.4, 8], [5.1, 0], [5.4, -24], [5.8, -4], [6.6, 14], [7.2, -6], [9, 0], [9.4, 14], [10.2, 6], [10.6, -12], [12.1, -12], [12.7, 16], [13.2, 20], [14.2, 10], [15.4, 4]], T)];
+  p.inclinar = 9 * busca + 30 * revisa + 74 * toma + 14 * ida_y_vuelta(T, 9.3, 9.8, 10.1, 10.5) + 7 * ida_y_vuelta(T, 11, 11.6, 12.1, 12.6) + 8 * ida_y_vuelta(T, 13.2, 13.6, 14, 14.3);
+  let q = p; const r = E.armar(av, p), lleva = (l, d, w) => { q = mano(av, q, l, d, w); };
+  // (las puertas: cada mano, con el borde de la suya)
+  const ab = tramo(T, 1, 1.6), puerta = l => at((l ? 1 : -1) * claves([[1, 1.7], [1.6, 11]], T), claves([[1, 17], [1.3, 13.5], [1.6, 14.5]], T), 29);
+  if (T < 2.1) for (const l of [0, 1]) lleva(l, puerta(l), suave(ida_y_vuelta(T, .5, .95, 1.55, 2.05)));
+  // (la mano, corriendo los frascos de la segunda repisa; después, en el mentón)
+  lleva(1, at(claves([[1.8, 7], [2.8, -2]], T), 18.6, 32.5 + .8 * Math.sin(T * 11)), busca);
+  if (T > 3 && T < 4.8) lleva(1, at(claves([[3.4, 5], [4.3, -1]], T), 18, 20), revisa);
+  const piensa = suave(ida_y_vuelta(T, 4.4, 4.95, 5.4, 6)); if (piensa > 0) { const B = boca(r); lleva(1, sum(B, ap(r.R0, [1, 1.2, -3.2])), piensa); lleva(0, delPecho(r, 1.5, 5.5, -7.5), piensa); }
+  // (las dos manos, en el borde del banquito)
+  if (toma > 0) for (const l of [0, 1]) { const o = giro(h, [(l ? 1 : -1) * 3.4, DEL_BANCO - 4.2]); lleva(l, at(x + o[0], y + o[1], BANQUITO.alto + .6), toma); }
+  // (arriba: una mano en el canto del armario; la otra, a la botella; la levanta de la repisa, la saca y la baja al pecho)
+  const TOMA = 11.95, tiene = T >= TOMA, sujeta = ida_y_vuelta(T, 9.9, 10.5, 12.4, 13); if (sujeta > 0) lleva(0, at(-7, 18, 37), sujeta);
+  if (T > 10.9) { const pecho = delPecho(r, 2.6, 6.8, -7), B = at(...BOTELLA_ARM), saca = at(BOTELLA_ARM[0], BOTELLA_ARM[1] + .3, BOTELLA_ARM[2] + 1.2), fuera = at(10, 17.2, BOTELLA_ARM[2] - .5);
+    lleva(1, T < TOMA ? B : claves([[TOMA, B], [TOMA + .2, saca], [TOMA + .5, fuera], [TOMA + 1, pecho]], T), T < TOMA ? suave(tramo(T, 11.1, 11.75)) : 1); }
+  if (T > 12.5) lleva(0, delPecho(r, -.6, 6.4, -9.5), ida_y_vuelta(T, 12.6, 13, 15.2, 15.7));
+  q.mano = [null, tiene ? 'botella' : null]; q.manos = [toma > .8 || sujeta > .8 || (T > .9 && T < 1.6) ? 'agarra' : 'relajada', tiene || toma > .8 || (T > 11.7) || (T > .9 && T < 1.6) ? 'agarra' : busca > .3 || T > 11.1 ? 'abierta' : 'relajada'];
+  q.cara = T > 11 ? 'feliz' : 'pensativa';
+  // (el armario y el banquito, quietos en su lugar aunque ella se mueva y gire; el banquito, con ella mientras lo arrima)
+  const fijo = (o, [X, Y, g]) => ({ ...o, en: [...deVuelta(h, [X - x, Y - y]), 0], giro: g + h }), S = SITIOS_BANQUITO, banco = T < 7.3 ? S.antes : S.despues;
+  q.objetos = [{ ...fijo(ARMARIO, [0, LEJOS_ARM, 0]), abierto: ab, botella: !tiene },
+    T > 7.3 && T < 8.7 ? { ...BANQUITO, en: [0, DEL_BANCO, 0], giro: 0 } : fijo(BANQUITO, [banco[0], banco[1] + LEJOS_ARM, banco[2]])];
+  return q; }
 // (dónde sentarse a ordeñar, para cada cuerpo: la cabeza —grande— apoyada contra el costado de la vaca, hundida a lo más
 // lo que cede la mejilla, no metida en ella; y las manos que igual llegan a los pezones. Se busca la inclinación, la
 // cabeza y qué tan lejos va la vaca —D, adelante—: el cuerpo de la vaca, como unos elipsoides —el barril, la panza, el
@@ -300,15 +353,13 @@ const GESTOS = {
     p = mano(av, p, 0, delPecho(r, -1.2 + .9 * w, 6.5, -10)); p = mano(av, p, 1, delPecho(r, 1.2 + .9 * w, 6.5, -10.5));   // (las manos juntas, retorciéndose)
     p.manos = ['agarra', 'agarra']; p.cara = 'pensativa';
     p.objetos = [{ cosa: 'ventana', en: [0, 14, 0], prof: [0, 0, 0] }]; return p; } },
-  // (buscar arriba, en el armario abierto: mira la repisa de arriba, estira la mano, saca la botella y la baja al pecho)
-  buscar_arriba: { postura: 'de_pie', vuelta: 4, motor: 'buscar (en la repisa de arriba)', pose(av, t){
-    let p = base('de_pie'); const up = ida_y_vuelta(t, .05, .3, .6, .85); p.cabeza = [0, -28 * up + 8 * (1 - up)]; let r = E.armar(av, p);
-    const repisa = delSuelo(r, 2.5, 9.5, ARMARIO.alto - 13), pecho = delPecho(r, 2.5, 7, -7);
-    const sube = ida_y_vuelta(t, .15, .4, .55, .82), w = t < .55 ? sube : 1;
-    p = mano(av, p, 1, sum(pecho, por(sum(repisa, por(pecho, -1)), sube)), w);
-    if (t < .4) p = mano(av, p, 0, delSuelo(r, -6, 8, ARMARIO.alto * .5), ida_y_vuelta(t, .05, .2, .3, .4));   // (la otra mano, abriendo la puerta)
-    const tiene = t > .48; p.mano = [null, tiene ? 'botella' : null]; p.manos = ['abierta', tiene ? 'agarra' : 'abierta']; p.cara = t > .6 ? 'feliz' : 'pensativa';
-    p.objetos = [{ ...ARMARIO, en: [0, 15, 0], abierto: tramo(t, .05, .25), botella: !tiene }]; return p; } },
+  /* (buscar la botella en el armario, en tres partes seguidas —la escena las dice por separado; «buscar_la_botella», las
+     tres de una vez—: revisa las repisas que alcanza a ver, y no está; arrima el banquito y se sube; ahora la ve, la toma
+     de la repisa de arriba, se baja y la trae al pecho. Ver BUSQUEDA) */
+  buscar_en_las_repisas: { postura: 'de_pie', vuelta: 5.6, motor: 'buscar (en las repisas, y no está)', pose: (av, t) => busqueda(av, t * 5.6) },
+  subirse_al_banquito: { postura: 'de_pie', vuelta: 5.4, motor: 'arrimar el banquito y subirse', pose: (av, t) => busqueda(av, 5.6 + t * 5.4) },
+  buscar_arriba: { postura: 'de_pie', vuelta: 5.2, motor: 'sacar de la repisa de arriba, y bajarse', pose: (av, t) => busqueda(av, 11 + t * 5.2) },
+  buscar_la_botella: { postura: 'de_pie', vuelta: 16.2, motor: 'buscar la botella: en las repisas, y con el banquito, arriba', pose: (av, t) => busqueda(av, t * 16.2) },
   // (los tres vasos de la visita del té, cada uno distinto: a sorbos chicos, con las dos manos; de unos tragos largos
   // —tomar_cordial—; despacio, un trago largo y lento, mirando por encima del vaso, con los ojos que se le achican)
   beber_a_sorbos: { postura: 'sentada', vuelta: 12, repite: true, motor: 'tomar a sorbos (el primer vaso)', pose(av, t){
@@ -566,7 +617,7 @@ const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'orde�
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir',
   sacar_de_la_alacena: 'sacar_de_la_alacena', poner_en_la_mesa: 'poner_en_la_mesa',
-  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
+  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
   pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', beber_a_sorbos: 'beber_a_sorbos',
   beber_largo: 'tomar_cordial', beber_despacio: 'beber_despacio', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
   caer_en_el_sofa: 'mareada_en_el_sofa', acudir_preocupada: 'acudir_preocupada', mirar_desde_la_puerta: 'mirar_desde_la_puerta' };
@@ -590,5 +641,5 @@ function soltado(C, i, cosa){
 const ALADO = r => r?.que === 'servir_un_vaso' || (r?.que === 'poner_en_la_mesa' && r.cuadro?.mano === 'vaso');
 const DEL_MOTOR = { ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
-return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
+return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

@@ -8,7 +8,7 @@
    ESTADO_PIEZAS, que cada página llena. */
 'use strict';
 const O = ORIGINAL;
-const ESTADO_PIEZAS = { mesa: {}, botellaFuera: () => false, alto: () => 26, escala: () => 1, res: null, gesto: () => null, platos: () => [], cosas: (pz, m) => m.id === 'alacena' ? Agarres.LOZA.map(([c, p]) => [...p, c, 0]) : [], entrada: () => null };
+const ESTADO_PIEZAS = { mesa: {}, botellaFuera: () => false, armario: { abierto: 0, banquito: 'antes' }, alto: () => 26, escala: () => 1, res: null, gesto: () => null, platos: () => [], cosas: (pz, m) => m.id === 'alacena' ? Agarres.LOZA.map(([c, p]) => [...p, c, 0]) : [], entrada: () => null };
 const { blob, ell, line } = O, W = 300, H = 208, MURO = 78;
 const caja = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
 
@@ -29,14 +29,18 @@ function fotoMueble(c, m, clave, ob, t){
   c.drawImage(f, m.x - lx, m.y - ar, 2 * lx, ar + ab); }
 // (lo que un gesto le hace a la estufa —la puerta, el fuego— o al armario —las puertas, la botella—: objetos, los del gesto)
 function cambioDeGesto(objetos, m){
+  if (m.cosa === 'banquito') return objetos?.some(o => o.cosa === 'banquito') ? { oculto: true } : null;   // (el que usa el gesto va con ella)
   if (m.cosa !== 'estufa' && !m.puertas) return null; const o = objetos?.find(o => o.cosa === m.cosa && !!o.puertas === !!m.puertas), r = (v, n) => Math.round((v || 0) * n) / n;
   return !o ? null : m.puertas ? { abierto: r(o.abierto, 10), ...(o.botella === false ? { botella: false } : {}) } : { abierta: r(o.abierta, 10), aviva: r(o.aviva, 5) }; }
 const DE_MESA = new Set(['botella', 'vaso', 'taza', 'taza_vacia', 'tetera']);   // (las que el 3D sabe poner sobre una mesa; las otras, dibujadas aquí)
+// (el banquito del armario: a un lado, o arrimado, como lo dejó quien lo usó)
+const sitioBanquito = () => { const [a, b] = Gestos.SITIOS_BANQUITO[ESTADO_PIEZAS.armario.banquito], A = PIEZAS.cuarto_de_estar.muebles.find(m => m.puertas); return { x: A.x + a, y: A.y - b * PLANO_ }; };
 function dibujarMueble(c, pz, m, t){
+  if (m.cosa === 'banquito') { if (ESTADO_PIEZAS.gesto(pz, m)) return; m = { ...m, ...sitioBanquito() }; }
   const { x, y, lugar, id, piso, en, frente, lejos, sentar, ...ob } = m, cambia = ESTADO_PIEZAS.gesto(pz, m) || {}, h = huella(m); let vivo = 0, otras = [];
   if (h && !EN_PARED.has(m.cosa) && m.cosa !== 'silla') ell(c, x + 2, y + 2, h[0] + 3, h[1] + 3, 'rgba(40,25,15,.2)');
   if (m.cosa === 'estufa') vivo = Math.floor(t * 6) / 6;   // (el fuego y el vapor)
-  if (m.puertas) ob.botella = !ESTADO_PIEZAS.botellaFuera();
+  if (m.puertas) { ob.botella = !ESTADO_PIEZAS.botellaFuera(); ob.abierto = ESTADO_PIEZAS.armario.abierto; }
   { const L = ESTADO_PIEZAS.cosas(pz, m); ob.cosas = L.filter(q => DE_MESA.has(q[2])); otras = L.filter(q => !DE_MESA.has(q[2])); }   // (lo que hay encima, en las medidas del 3D: a lo largo, hacia el fondo)
   if (m.come) ob.platos = ESTADO_PIEZAS.platos(pz, m);
   fotoMueble(c, m, pz + '|' + (id || m.cosa) + '|' + x, { ...ob, ...cambia }, vivo);
@@ -54,7 +58,7 @@ function hacerPieza(nombre, P){
   const S = { nombre, sitios: {}, libres: [[150, 176], [110, 182], [200, 182], [150, 120]], piso: 0, ...P };
   S.obst = [...(P.obst || []), ...S.muebles.map(m => { const h = huella(m); if (!h || m.cosa === 'silla') return null; return m.y - h[1] < MURO + 18 ? caja(m.x - h[0], 0, m.x + h[0], m.y + h[1]) : caja(m.x - h[0], m.y - h[1], m.x + h[0], m.y + h[1]); }).filter(Boolean)];
   S.dibujar = (c, t) => { fondo(c, S); if (S.puertas.afuera?.calle) entrada(c, S.puertas.afuera, ESTADO_PIEZAS.entrada(S.id)); if (S.extra) S.extra(c, t); for (const m of S.muebles) if (EN_PARED.has(m.cosa) || m.cosa === 'alfombra') { if (m.cosa === 'ventana') vidrio(c, m.x); dibujarMueble(c, S.id, m, t); } };
-  S.cosas = (c, t = 0) => S.muebles.filter(m => !EN_PARED.has(m.cosa) && m.cosa !== 'alfombra').map(m => ({ y: m.y + (m.cosa === 'silla' ? -1 : m.cosa === 'sofa' || m.cosa === 'cama' ? -8 : 0), d: () => dibujarMueble(c, S.id, m, t) }));
+  S.cosas = (c, t = 0) => S.muebles.filter(m => !EN_PARED.has(m.cosa) && m.cosa !== 'alfombra').map(m => ({ y: m.cosa === 'banquito' ? sitioBanquito().y : m.y + (m.cosa === 'silla' ? -1 : m.cosa === 'sofa' || m.cosa === 'cama' ? -8 : 0), d: () => dibujarMueble(c, S.id, m, t) }));
   return S; }
 const silla = (lugar, id, x, y, giro) => mu(lugar, id, x, y, { giro });
 // (junto a una cama: sentarse en el borde, o acostarse —subida: el alto del colchón—)
@@ -81,7 +85,7 @@ const PIEZAS = {
     sitios: { puerta: () => ({ x: 147, y: MURO + 14, dir: 3 }), umbral: () => ({ x: 110, y: MURO + 1, dir: 1, umbral: true }) },   // (quien abre, al lado; quien llega, afuera)
     libres: [[130, 156], [180, 170], [90, 180], [200, 184]], obst: [OBST_ESC] }),
   cuarto_de_estar: hacerPieza('el cuarto de estar', {
-    muebles: [mu('cuarto_de_estar', 'ventana', 110, MURO), mu('cuarto_de_estar', 'armario', 226, 87, { giro: 0 }), mu('cuarto_de_estar', 'sillon', 34, 98),
+    muebles: [mu('cuarto_de_estar', 'ventana', 110, MURO), mu('cuarto_de_estar', 'armario', 226, 87, { giro: 0 }), mu('cuarto_de_estar', 'banquito', 242, 99, { giro: 0 }), mu('cuarto_de_estar', 'sillon', 34, 98),
       mu('cuarto_de_estar', 'alfombra', 150, 152, { giro: 0, a: 66, b: 60 }), mu('cuarto_de_estar', 'mesa', 150, 148, { come: true }), silla('cuarto_de_estar', 'silla_ana', 125, 148, 0), silla('cuarto_de_estar', 'silla_visita', 175, 148, 180), mu('cuarto_de_estar', 'sofa', 286, 166)],
     puertas: { escalera: PUERTA_O(172) },
     sitios: {

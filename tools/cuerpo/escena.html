@@ -314,7 +314,7 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
       } else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) { poner(t, u.p, u.a); t = ir(t, u.p, dest, aD, [usa(ant), usa(e)]); }
     }
     e.s = t; P.ant = e; P.recs.push(e); nuevo = Math.max(nuevo, t);
-    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : Math.min(gap, dest ? TOPE : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
+    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : Math.min(gap, e.cuadro?.cual === 'termina' && !e.cuadro.gesto ? 1 : dest ? TOPE : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
   }
   ES.segundos = Math.max(nuevo, voz, ...Object.values(ST).map(P => P.libre)) + 4; }
 /* LAS ELIPSIS: como en el cine, lo largo en que nadie dice nada —Diana que viene caminando desde su casa, Ana que busca
@@ -679,6 +679,7 @@ function paso(dt){
   S0 = S;
   for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
   for (const m of MUEBLES) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que los gestos le cambian a cada mueble: en cada cuadro, de nuevo)
+  ordenarArmario();
   for (const P of Object.values(PER)) persona(P, dt);
   for (const [id, m] of Object.entries(MUEBLES_A)) m.cosas = AGARRES.en(id, S);   // (lo que hay sobre la mesa y la alacena: agarres.js)
   dirigir(dt);
@@ -686,6 +687,12 @@ function paso(dt){
   document.getElementById('reloj').textContent = hhmm(S);
   document.getElementById('que').textContent = e ? `${ES.quienes[foco]} · ${ES.lugares[e.lugar]?.nombre || e.lugar}${e.va ? ' · va a ' + (ES.lugares[e.va.a]?.nombre || e.va.a) : e.que ? ' · ' + e.que.replace(/_/g, ' ') + (e.junto_a ? ', junto a ' + e.junto_a : '') : ''}` : '';
 }
+// (el armario del cuarto de estar, y su banquito: como los dejó quien buscó ahí —las puertas abiertas, el banquito arrimado—)
+function ordenarArmario(){
+  const ar = MUEBLES.find(m => m.puertas), bq = MUEBLES.find(m => m.cosa === 'banquito'); if (!ar || !bq) return; let st = { abierto: 0, banquito: 'antes' }, ult = -1;
+  for (const q of QS) for (const r of PER[q].recs) { const x = r.s <= S && r.s > ult && GE.trasBuscar(gestoDe(r), S - r.s); if (x) { st = x; ult = r.s; } }
+  const [x, y, g] = GE.SITIOS_BANQUITO[st.banquito], a = (ar.giro || 0) * Math.PI / 180;
+  ar.dyn.abierto = st.abierto; if (st.botella === false) ar.dyn.botella = false; bq.en = [ar.en[0] + x * Math.cos(a) - y * Math.sin(a), ar.en[1] + x * Math.sin(a) + y * Math.cos(a), ar.en[2] || 0]; bq.giro = (ar.giro || 0) + g; }
 function persona(P, dt){
   const e = estadoEn(P, S), d = dondeEn(P, S);
   P.visible = !!(d && d.p); if (!P.visible) { P.x = null; return; }
@@ -770,6 +777,7 @@ function persona(P, dt){
     if (pose.objetos && e) { const m0 = mueble(e.lugar, e.junto_a || JUNTO[e.que]);
       pose.objetos = pose.objetos.filter(o => { const m = m0?.cosa === o.cosa ? m0 : MUEBLES.find(q => q.lugar === e.lugar && q.id && q.cosa === o.cosa && !!q.puertas === !!o.puertas && Math.hypot(q.en[0] - P.x, q.en[1] - P.y) < 60);   // (si ya pasó a otra cosa y el gesto de antes está terminando, su mesa es la de la pieza: no trae otra)
         if (!m || o.cosa !== m.cosa) return true;
+        if (m.puertas) { Object.assign(m.dyn, { abierto: o.abierto, botella: o.botella }); return false; }   // (el armario se queda: el gesto lo abre y saca la botella)
         if (m.cosa !== 'mesa') { m.dyn.oculto = true; return true; }   // (uno que usa una sola: el del gesto, que se ordena con el cuerpo —la mantequera entre las rodillas—; el de la escena no se dibuja)
         const { cosa, en, giro, prof, antes, alto, plato, ...dyn } = o;   // (la puerta de la estufa, el palo de la mantequera, la masa…)
         if (dyn.masa) { const st = m.sitios?.[P.q] || { giro: m.giro || 0, dx: 0 }, rg = (st.giro - (m.giro || 0)) * Math.PI / 180, [a, b, f] = dyn.masa;
@@ -794,8 +802,9 @@ function persona(P, dt){
     const o = globos.find(g => g.p.q !== P.q && !g.p.piensa && PER[g.p.q]?.visible && PER[g.p.q].area === P.area && Math.hypot(PER[g.p.q].x - P.x, PER[g.p.q].y - P.y) < 60); if (o && !suyo(o.p.q)) return { que: GE.CHARLAS[GE.tono(o.p.dice)].oye, desde: o.desde }; };
   const lg = cuerpo.find(c => GE.LINEA[c.que]) || auto(), lcara = cuerpo.find(c => !GE.LINEA[c.que])?.que;
   const ocupa = P.g && pose.mano?.some(Boolean) && (!P.g.C.repite || pose.mano.some(x => /^(vaso|taza)/.test(x)));   // (quien está sirviendo sigue sirviendo mientras habla: solo la cabeza)
-  if (lg && ocupa && !camina) { const C = GE.clip(P.av, 'linea_' + lg.que), i = Math.floor((reloj - lg.desde) * C.fps); pose.cabeza = C.cuadros[C.repite ? i % C.cuadros.length : Math.min(C.cuadros.length - 1, i)].cabeza; }
-  if (lg && !ocupa && !camina && !si?.sofa) { const sent = pose.ancla === 'cadera' || e?.cuadro?.postura === 'sentada', C = GE.clip(P.av, 'linea_' + lg.que + (sent ? '_sentada' : '')), n = C.cuadros.length, i = Math.floor((reloj - lg.desde) * C.fps);
+  const entera = P.g && !!pose.corrido;   // (lo que hace con todo el cuerpo —buscar en el armario, subirse al banquito—, hablando no se corta)
+  if (lg && ocupa && !camina && !entera) { const C = GE.clip(P.av, 'linea_' + lg.que), i = Math.floor((reloj - lg.desde) * C.fps); pose.cabeza = C.cuadros[C.repite ? i % C.cuadros.length : Math.min(C.cuadros.length - 1, i)].cabeza; }
+  if (lg && !ocupa && !camina && !entera && !si?.sofa) { const sent = pose.ancla === 'cadera' || e?.cuadro?.postura === 'sentada', C = GE.clip(P.av, 'linea_' + lg.que + (sent ? '_sentada' : '')), n = C.cuadros.length, i = Math.floor((reloj - lg.desde) * C.fps);
     const f = C.cuadros[C.repite ? i % n : Math.min(n - 1, i)]; pose = { ...JSON.parse(JSON.stringify(f)), objetos: pose.objetos, mano: pose.mano?.some(Boolean) ? pose.mano : f.mano, vaso: pose.vaso, ancla: pose.ancla || f.ancla }; }
   const cara = lcara || e?.cuadro?.cara;
   // (lo que dice: la cara se mueve)
@@ -803,7 +812,7 @@ function persona(P, dt){
   // (las manos, a lo que toman y a donde lo dejan)
   if (!camina) pose = AGARRES.manos(pose, P.q, S).pose;
   // (de una pose a otra, suave)
-  P.pose = P.pose && !salto ? E.mezclar(P.pose, pose, Math.min(1, dt * 7)) : pose;
+  P.pose = P.pose && !salto ? E.mezclar(P.pose, pose, Math.min(1, dt * (entera && P.g.t > .3 ? 30 : 7))) : pose;
   Object.assign(P.pose, { mano: pose.mano, manos: pose.manos, cara: pose.cara, objetos: pose.objetos, apunta: pose.apunta, ancla: pose.ancla, asiento: pose.asiento, almohada: pose.almohada });
 }
 /* El azar, controlado: cada uno hace lo mismo a su manera. Un gesto que se repite empieza en un punto cualquiera
@@ -927,28 +936,29 @@ function dibujar1(F, VISTA, PZ, enPersp){
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
   if (REG.encendido) verificar(solidos, deGesto);
   // (los globos: lo que dicen, sobre la cabeza)
-  g.font = '14px Georgia';
+  g.font = '14px Georgia'; const techo = sigue === 'director' ? franja() + 18 : 40;   // (debajo de la franja negra)
   for (const gl of globos) { const P = PER[gl.p.q]; if (!P?.visible || !P.r || globos.some(x => x.p.q === gl.p.q && x.p.s > gl.p.s)) continue;   // (de cada una, lo último que dijo)
     const q = E.pantalla(sum(P.r.cabeza, [0, 0, 14 + (P.zDib || 0)])), x = sx + q[0] * s, y = sy + q[1] * s + (P.lift || 0);
     const pal = gl.p.dice.split(' '), lin = []; let l = ''; for (const w of pal) { if (g.measureText(l + ' ' + w).width > Math.min(260, W * .6) && l) { lin.push(l); l = w; } else l = l ? l + ' ' + w : w; } lin.push(l);
-    const w = Math.max(...lin.map(t => g.measureText(t).width)) + 16, h = lin.length * 18 + 10, bx = Math.max(6, Math.min(W - w - 6, x - w / 2)), by = Math.max(40, y - h - 12);
+    const w = Math.max(...lin.map(t => g.measureText(t).width)) + 16, h = lin.length * 18 + 10, bx = Math.max(6, Math.min(W - w - 6, x - w / 2)), by = Math.max(techo, y - h - 12);
     g.fillStyle = 'rgba(255,253,246,.95)'; g.strokeStyle = '#7a5a3e'; g.lineWidth = 1.2; g.beginPath(); g.roundRect(bx, by, w, h, 9); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(Math.min(Math.max(x, bx + 10), bx + w - 10) - 6, by + h); g.lineTo(x, y - 4); g.lineTo(Math.min(Math.max(x, bx + 10), bx + w - 10) + 6, by + h); g.fill();
+    if (y - 4 > by + h) { g.beginPath(); g.moveTo(Math.min(Math.max(x, bx + 10), bx + w - 10) - 6, by + h); g.lineTo(x, y - 4); g.lineTo(Math.min(Math.max(x, bx + 10), bx + w - 10) + 6, by + h); g.fill(); }
     g.fillStyle = '#4a2e1c'; lin.forEach((t, i) => g.fillText(t, bx + 8, by + 20 + i * 18));
     g.font = 'italic 11px Georgia'; g.fillStyle = '#8a6a4a'; g.fillText(ES.quienes[gl.p.q], bx + 8, by - 3); g.font = '14px Georgia'; }
   { const nr = globos.filter(x => x.p.q === 'narra').sort((a, b) => b.p.s - a.p.s)[0];   // (la narración: un letrero abajo, en cursiva)
     if (nr) { g.font = 'italic 14px Georgia'; const pal = nr.p.dice.split(' '), lin = []; let l = ''; for (const w of pal) { if (g.measureText(l + ' ' + w).width > Math.min(620, W - 60) && l) { lin.push(l); l = w; } else l = l ? l + ' ' + w : w; } lin.push(l);
-      const w = Math.max(...lin.map(t => g.measureText(t).width)) + 24, h = lin.length * 19 + 12, bx = (W - w) / 2, by = H - h - 70;
+      const w = Math.max(...lin.map(t => g.measureText(t).width)) + 24, h = lin.length * 19 + 12, bx = (W - w) / 2, by = H - h - (sigue === 'director' ? Math.max(70, franja() + 8) : 70);
       g.fillStyle = 'rgba(40,26,16,.78)'; g.beginPath(); g.roundRect(bx, by, w, h, 6); g.fill();
       g.fillStyle = '#f6efdf'; lin.forEach((t, i) => g.fillText(t, bx + 12, by + 20 + i * 19)); g.font = '14px Georgia'; } }
   pelicula();
 }
 // (lo de cine: las franjas negras —en la pantalla ancha—, la viñeta, el fundido al cambiar de lugar y el letrero)
+const franja = () => Math.max(W > H ? (H - W / 2.2) / 2 : H * .06, 40, document.getElementById('abajo').offsetHeight);
 function pelicula(){
   document.body.classList.toggle('cine', sigue !== 'libre');
   if (sigue === 'libre') return;
   const casa = sigue === 'casa';   // (en la vista fija, sin franjas ni viñeta: el fundido y el letrero, sí)
-  const f = casa ? document.getElementById('abajo').offsetHeight : Math.max(W > H ? (H - W / 2.2) / 2 : H * .06, 40, document.getElementById('abajo').offsetHeight);
+  const f = casa ? document.getElementById('abajo').offsetHeight : franja();
   if (!casa) { const vi = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .6);
   vi.addColorStop(0, 'rgba(60,35,20,0)'); vi.addColorStop(1, 'rgba(60,35,20,.28)'); g.fillStyle = vi; g.fillRect(0, 0, W, H);
   g.fillStyle = '#120c08'; g.fillRect(0, 0, W, f); g.fillRect(0, H - f, W, f); }

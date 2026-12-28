@@ -31,10 +31,10 @@ const QUE = {
     ['🥛 sacar un vaso de la alacena', 'sacar_de_la_alacena', 'alacena'], ['🍷 servir un vaso', 'servir', 'mesa'], ['🫖 servir el té', 'servir_te', 'mesa'], ['🔥 avivar la estufa', 'avivar', 'estufa'], ['🥄 revolver la olla', 'revolver', 'estufa'], ['🧽 lavar la loza', 'fregar', 'fregadero'],
     ['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['😵 mareada en el sofá', 'mareada_en_el_sofa', 'sofa'], ['🚪 mirar desde la puerta', 'mirar_desde_la_puerta', 'puerta'], ['🧹 barrer', 'barrer', null]],
   escalera: [['🚪 esperar en la puerta', 'esperar_nerviosa', 'puerta']],
-  cuarto_de_estar: [['🍾 buscar la botella en el armario', 'buscar_arriba', 'armario'], ['🪟 esperar junto a la ventana', 'esperar_nerviosa', 'ventana'], ['🪑 sentarse a la mesita', 'p:sentada', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['☕ tomar té', 'beber', 'mesa'],
+  cuarto_de_estar: [['🍾 buscar la botella en el armario', 'buscar_la_botella', 'armario'], ['🪟 esperar junto a la ventana', 'esperar_nerviosa', 'ventana'], ['🪑 sentarse a la mesita', 'p:sentada', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['☕ tomar té', 'beber', 'mesa'],
     ['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['📖 leer en el sofá', 'leer', 'sofa'], ['🧵 coser en el sofá', 'coser', 'sofa']],
   sala: [['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['📖 leer en el sofá', 'leer', 'sofa'], ['🪟 mirar por la ventana', 'esperar_nerviosa', 'ventana']],
-  despensa: [['🫙 buscar en las repisas', 'buscar_arriba', 'repisas']],
+  despensa: [['🫙 buscar en las repisas', 'buscar_en_las_repisas', 'repisas']],
   pasillo: [['🪟 mirar por la ventana', 'esperar_nerviosa', 'ventana']],
   cuarto_de_costura: [['🧵 coser a la mesa', 'coser', 'mesa'], ['🪑 sentarse a la mesa', 'p:sentada', 'mesa']],
   pieza: [['🪞 mirarse al espejo', 'soñar', 'espejo']],
@@ -58,7 +58,7 @@ const otraDe = P => GENTE.find(o => o !== P && o.pieza === P.pieza && Math.hypot
 Object.assign(ESTADO_PIEZAS, { alto: () => ALTO, escala: () => escalaBase() });
 // (lo que el gesto de alguien le hace a un mueble de la pieza —abrir la estufa o el armario—, y el plato de quien come)
 const cuadroGesto = P => { const C = P.g?.C; if (!C) return null; const n = C.cuadros.length, j = Math.floor(P.g.t * C.fps); return C.cuadros[C.repite ? j % n : Math.min(n - 1, j)]; };
-ESTADO_PIEZAS.gesto = (pz, m) => { if (m.cosa !== 'estufa' && !m.puertas) return null;
+ESTADO_PIEZAS.gesto = (pz, m) => { if (m.cosa !== 'estufa' && !m.puertas && m.cosa !== 'banquito') return null;
   for (const P of GENTE) if (P.pieza === pz) { const c = cambioDeGesto(cuadroGesto(P)?.objetos, m); if (c) return c; }
   return null; };
 ESTADO_PIEZAS.platos = (pz, m) => GENTE.filter(P => P.pieza === pz && P.sentadaEn && P.g && cuadroGesto(P)?.objetos?.some(o => o.cosa === 'mesa' && o.plato)).map(P => { const dx = P.sentadaEn.x - m.x, lado = Math.abs(dx) > m.ma; return lado ? [Math.sign(dx) * (m.ma - 6), 0, m.alto + .2] : [dx, m.mb - 5, m.alto + .2]; });
@@ -264,8 +264,9 @@ function saltar(P){ if (!P.post && !P.trans && P.carro == null && MOV.saltar) { 
 function avanzaHacer(P, dt){
   if (P.g?.par && P.g.par.g?.nombre !== PAR[P.g.nombre] && P.g.C.repite) P.g = null;   // (la otra se puso a hacer otra cosa: no sigue hablando sola)
   if (P.g?.charla) { const h = P.g.charla.ahora(P.g.t); if (h.dice !== P.g.dice) { P.g.dice = h.dice; avisar(h.dice + '.'); } }
-  if (P.g) { P.g.t += dt; const C = P.g.C; if (P.g.medio && P.g.t >= P.g.medio[0] * C.cuadros.length / C.fps) { const f = P.g.medio[1]; P.g.medio = null; f(); }   // (a mitad del gesto: la cosa pasa de un lado al otro)
-    if ((!C.repite && P.g.t >= C.cuadros.length / C.fps) || (P.g.dur && P.g.t >= P.g.dur)) { const f = P.g.fin; P.g = null; if (f) f(); } }
+  if (P.g) { P.g.t += dt; const C = P.g.C, ar = P.pieza === 'cuarto_de_estar' && GE.trasBuscar(P.g.nombre, P.g.t); if (ar) ESTADO_PIEZAS.armario = ar;   // (las puertas y el banquito quedan como los deja)
+     if (P.g.medio && P.g.t >= P.g.medio[0] * C.cuadros.length / C.fps) { const f = P.g.medio[1]; P.g.medio = null; f(); }   // (a mitad del gesto: la cosa pasa de un lado al otro)
+    if ((!C.repite && P.g.t >= C.cuadros.length / C.fps) || (P.g.dur && P.g.t >= P.g.dur)) { const f = P.g.fin; if (P.g.nombre === 'buscar_la_botella') P.mano = 'botella'; P.g = null; if (f) f(); } }
   if (P.clip) { P.clip.t += dt; const M = P.clip.M; if (P.clip.nombre === 'echar' && !P.clip.echado && P.clip.t > .72) { P.clip.echado = true; puñado(P); } if (!P.clip.S && P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }
 // (con la otra: ir a su lado, mirarse, y cada una su parte —hablar / escuchar, entregar / recibir, pedir perdón / perdonar—)
 function conQuien(av, av2){ const a = E.armar(av, E.POSTURAS.de_pie), b = E.armar(av2, E.POSTURAS.de_pie); return { lejos: 25, dz: b.pecho[2] - a.pecho[2], mira: Math.atan2(a.cabeza[2] - b.cabeza[2], 25) * 180 / Math.PI }; }
@@ -424,7 +425,7 @@ function poseDe(P){
   if (P.poseDe !== de) { P.pasa = P.ultima && !/trans|carro/.test(de + P.poseDe) ? { p: P.ultima, k: P.poseDe, t: reloj } : null; P.poseDe = de; }
   if (P.pasa) { const w = Math.floor((reloj - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano: m0, manos, cara, objetos, apunta, ancla } = p; p = { ...E.mezclar(P.pasa.p, p, w), mano: m0, manos, cara, objetos, apunta, ancla }; k = P.pasa.k + '>' + k + w; } }
   P.ultima = p;
-  if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa));
+  if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa) && (o.cosa !== 'banquito' || P.pieza === 'cuarto_de_estar'));
   if (P.sentadaEn || P.carro != null) p.asiento = null;   // (en la silla, el sofá o el carrito de verdad: sin el banquito del 3D)
   if (P.pieza !== 'afuera') { p.sinSombrero = true; k += 'adentro'; }   // (en la casa, sin sombrero, como en el 3D)
   const ob = MANO[P.mano]; if (p.mano) p.mano = p.mano.map(x => GE.DEL_MOTOR.enMano(x, ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : 'manzana'))); if (ob && !p.mano?.some(Boolean)) p = GE.DEL_MOTOR.llevar(P.av, p, ob);

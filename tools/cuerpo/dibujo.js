@@ -842,8 +842,8 @@ function suelta(c, ob, L, P, s, t, V){
         for (let k = 0; k < 4; k++) { const z = z0 + (z1 - z0) * k / 4 + .6; linea(c, [P(L(-A + 1.4, -B, z)), P(L(A - 1.4, -B, z))], '#a8794a', 1.4, k);
           for (let j = 0; j < 4; j++) { if ((j + k) % 3 === 2) continue; const a = -A + 4 + j * (2 * A - 8) / 3; if (k === 3 && j === 3) continue;
             blob(c, capsula(P(L(a, -B + 2.5, z)), P(L(a, -B + 2.5, z + 3 + (j + k) % 2 * 1.5)), (.9 + (j % 2) * .3) * s * .8, .8 * s * .8), FR[(j + k) % 4], 'rgba(60,40,25,.35)'); }
-          if (k === 3 && ob.botella !== false) { const a = A - 5; blob(c, capsula(P(L(a, -B + 2.5, z)), P(L(a, -B + 2.5, z + 6.8)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(L(a, -B + 2.5, z + 6.8)), P(L(a, -B + 2.5, z + 10)), .75 * s, .7 * s), '#6e1a26');
-            blob(c, capsula(P(L(a, -B + 2.5, z + 1.8)), P(L(a, -B + 2.5, z + 4.6)), 1.15 * s, 1.15 * s), '#e9d9b0'); } } }
+          if (k === 3 && ob.botella !== false) { const a = A - 5; blob(c, capsula(P(L(a, -B + 2.5, z)), P(L(a, -B + 2.5, z + 7.6)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(L(a, -B + 2.5, z + 7.6)), P(L(a, -B + 2.5, z + 11)), .75 * s, .7 * s), '#6e1a26');
+            blob(c, capsula(P(L(a, -B + 2.5, z + 1.9)), P(L(a, -B + 2.5, z + 5.4)), 1.15 * s, 1.15 * s), '#e9d9b0'); } } }
       for (const sg of [-1, 1]) {   // (cada puerta, de su bisagra —en la esquina— hacia el medio; abierta, gira hacia afuera)
         const hx = sg * (A - .3), dx = -sg * Math.cos(th), dy = -Math.sin(th), W = A - .5, q = [L(hx, -B - .1, z0), L(hx + dx * W, -B - .1 + dy * W, z0), L(hx + dx * W, -B - .1 + dy * W, z1), L(hx, -B - .1, z1)];
         if (!fr && ab < .05) continue;
@@ -861,6 +861,10 @@ function suelta(c, ob, L, P, s, t, V){
     for (const [a, b] of [[-A, -B], [A, -B], [A, B], [-A, B]].sort((u, v) => H(L(u[0], u[1], 0)) - H(L(v[0], v[1], 0)))) blob(c, capsula(P(L(a * .85, b * .85, 0)), P(L(a * .85, b * .85, as)), .55 * s, .55 * s), mad);
     bloque(A, B, as - 1.2, as, 0, 0, mad, cl);
     if (!atrasLejos) tras();
+  } else if (ob.cosa === 'banquito') {   // (el banquito de tres tablas, para alcanzar lo de arriba: cuatro patas y la tapa)
+    const A = ob.a || 4.5, B = ob.b || 4.5, al = ob.alto || 9, mad = '#7a5030';
+    for (const [a, b] of [[-A, -B], [A, -B], [A, B], [-A, B]].sort((u, v) => H(L(u[0], u[1], 0)) - H(L(v[0], v[1], 0)))) blob(c, capsula(P(L(a * .86, b * .86, 0)), P(L(a * .74, b * .74, al - 1)), .7 * s, .7 * s), mad);
+    bloque(A, B, al - 1.4, al, 0, 0, mad, '#c08a52');
   } else if (ob.cosa === 'sofa') {   // (el sofá de cuero: la base, el cojín, el respaldo contra la pared —b = +B—, más alto en una punta, y el brazo enrollado)
     const A = (ob.largo || 46) / 2, B = 8, col = ob.color || '#6e3e2c', cl = ob.tapa || '#8a5238';
     const curva = Array.from({ length: 9 }, (_, k) => { const a = A - 2 * A * k / 8; return [a, 20 + 9 * Math.pow(1 - (a + A) / (2 * A), 1.6)]; });

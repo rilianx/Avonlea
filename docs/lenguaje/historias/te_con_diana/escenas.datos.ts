@@ -64,6 +64,7 @@ export const escenas = {
     hablan: ['diana'],
     cuerpo: [
       { q: 'diana', t: "Bueno, gracias.", camara: camara('medio', 'diana', 'tres_cuartos'), cuerpo: [cuerpo('diana', 'asentir'), cuerpo('diana', 'feliz')] },
+      { hace: deja(hechos.td_quiere) },
     ],
   }),
   td_vaso: defEscena(escena.td_vaso, {
@@ -85,13 +86,22 @@ export const escenas = {
       { q: 'diana', t: "¿La encontraste?", camara: camara('medio', 'diana', 'tres_cuartos'), cuerpo: [cuerpo('diana', 'alzar_la_voz')] },
     ],
   }),
+  td_banquito: defEscena(escena.td_banquito, {
+    resumen: "Ana arrima el banquito al armario y se sube, para mirar en la repisa de arriba.",
+    se_activa: [momento(te_con_diana.encargo.te, 'busca.sube', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "(Ana arrima el banquito y se sube.)", camara: camara('entero', 'ana', 'espalda', 'picado', 'desde_sofa') },
+    ],
+  }),
   td_armario: defEscena(escena.td_armario, {
-    resumen: "Ana encuentra la botella en la repisa de arriba.",
-    se_activa: [momento(te_con_diana.encargo.te, 'busca.busca', 'cumplido')],
+    resumen: "Arriba del banquito, Ana ve la botella en la repisa de arriba y la saca.",
+    se_activa: [momento(te_con_diana.encargo.te, 'busca.saca', 'empieza')],
     si: y(),
     hablan: ['ana'],
     cuerpo: [
-      { q: 'ana', t: "¡Aquí está! En la de arriba.", camara: camara('medio', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'alzar_la_voz'), cuerpo('ana', 'feliz')] },
+      { q: 'ana', t: "¡Aquí está! En la de arriba.", camara: camara('entero', 'ana', 'espalda', 'desde_sofa'), cuerpo: [cuerpo('ana', 'alzar_la_voz'), cuerpo('ana', 'feliz')] },
     ],
   }),
   td_sirve: defEscena(escena.td_sirve, {

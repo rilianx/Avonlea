@@ -100,12 +100,14 @@ caminando desde la Cuesta del Huerto (unos 16 minutos: se corta).
 7. **Ana pone el té.** Plano medio de Ana en la estufa, de perfil: aviva el fuego y pone la tetera.
    - (Ana, volviendo la cabeza hacia Diana) ANA: «¿Quieres un poco de cordial de frambuesa mientras se hace el té?
      Marilla dijo que podía.»
-   - (Diana asiente, contenta) DIANA: «Bueno, gracias.» (*Diana, medio, tres cuartos*)
+   - (Diana asiente, contenta) DIANA: «Bueno, gracias.» (*Diana, medio, tres cuartos*) Cuando termina de decirlo, y no
+     antes, Ana parte a buscar el vaso.
 8. **Ana va al cuarto de estar.** Sale por el vestíbulo; las dos siguen hablando de lejos, en voz alta.
-   - Plano entero de Ana en el armario, de espalda, desde el sofá. (Ana abre el armario y busca) ANA: «Está en la
+   - Plano entero de Ana en el armario, de espalda, desde el sofá. (Ana abre el armario, mira en las repisas y no la encuentra) ANA: «Está en la
      segunda repisa… no, no está.»
    - Plano medio de Diana, sola en la cocina, mirando hacia la puerta. (Diana alza la voz) DIANA: «¿La encontraste?»
-   - Ana saca la botella de la repisa de arriba. ANA: «¡Aquí está! En la de arriba.» (*medio de Ana, tres cuartos*)
+   - Ana arrima el banquito y se sube a mirar. La ve en la repisa de arriba y la saca. ANA: «¡Aquí está! En la de
+     arriba.» (*entero de Ana, de espalda, desde el sofá*)
 9. **Ana sirve.** Vuelve a la cocina; de pie junto a la mesa, toma el vaso, lo llena, se lo da a Diana y deja la botella en la
    mesa. Plano detalle de las manos, de perfil.
    - ANA: «Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas.» (*medio de Ana, de perfil*)

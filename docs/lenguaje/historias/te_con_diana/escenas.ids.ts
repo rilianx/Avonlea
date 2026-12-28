@@ -10,6 +10,7 @@ export const { escena, dichas } = escenasDe('te_con_diana', [
   'td_acepta',
   'td_vaso',
   'td_repisa',
+  'td_banquito',
   'td_armario',
   'td_sirve',
   'td_prueba',

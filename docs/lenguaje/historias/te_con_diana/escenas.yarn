@@ -4,7 +4,7 @@
 // etiquetas #cuerpo:<quién>:<gesto o cara> son el lenguaje corporal mientras se dice (de quien habla o de quien escucha).
 // Hablar no detiene: los encargos siguen mientras se dice. Los momentos son los de los encargos de historia.ts: espera
 // (Ana se pasea), visita.acerca (Diana aparece en la huerta), visita.llega (llegó a la puerta), te.va (Ana llegó a la
-// cocina), te.pone (pone el té), te.busca.busca (abre el armario; al terminar, sacó la botella), te.sirve, bebe.uno,
+// cocina), te.pone (pone el té), te.busca.busca (abre el armario y no la encuentra), te.busca.sube (arrima el banquito), te.busca.saca (arriba del banquito, la ve y la saca), te.sirve, bebe.uno,
 // bebe.pausa, bebe.dos, te.hace (el té está listo), bebe.tres, bebe.marea (hasta que se levanta) y se_va.va.
 
 title: td_espera
@@ -55,6 +55,7 @@ resumen: Diana dice que sí; Ana va a buscar el cordial.
 se_activa: tras td_ofrece
 ---
 diana: Bueno, gracias. #cam:medio:diana:tres_cuartos #cuerpo:diana:asentir #cuerpo:diana:feliz
+<<deja(hechos.td_quiere)>>
 ===
 
 title: td_vaso
@@ -72,11 +73,18 @@ ana: Está en la segunda repisa… no, no está. #cam:entero:ana:espalda:desde_s
 diana: ¿La encontraste? #cam:medio:diana:tres_cuartos #cuerpo:diana:alzar_la_voz
 ===
 
-title: td_armario
-resumen: Ana encuentra la botella en la repisa de arriba.
-se_activa: te.busca.busca cumplido
+title: td_banquito
+resumen: Ana arrima el banquito al armario y se sube, para mirar en la repisa de arriba.
+se_activa: te.busca.sube empieza
 ---
-ana: ¡Aquí está! En la de arriba. #cam:medio:ana:tres_cuartos #cuerpo:ana:alzar_la_voz #cuerpo:ana:feliz
+narra: (Ana arrima el banquito y se sube.) #cam:entero:ana:espalda:picado:desde_sofa
+===
+
+title: td_armario
+resumen: Arriba del banquito, Ana ve la botella en la repisa de arriba y la saca.
+se_activa: te.busca.saca empieza
+---
+ana: ¡Aquí está! En la de arriba. #cam:entero:ana:espalda:desde_sofa #cuerpo:ana:alzar_la_voz #cuerpo:ana:feliz
 ===
 
 title: td_sirve
