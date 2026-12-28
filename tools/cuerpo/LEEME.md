@@ -234,6 +234,8 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   frazada de retazos que sube y baja con la respiración; de vez en cuando gira la cabeza; las z suben) y soñar despierta
   (sentada frente a la ventana, el mentón en la mano, mirando afuera; suspira y ladea la cabeza; una nube con lo que
   imagina).
+- `agarres.js` — lo que se toma y se deja: dónde está cada vaso, taza, botella y tetera, y cómo llega la mano hasta ahí
+  (ver `tools/aerea/LEEME.md`).
 - `casa.js` · `plano.html` — **la casa en el mapa real**. El plano de Tejas Verdes (`docs/lenguaje/comun/mundo.ts`,
   `planos`) es la casa del mapa a escala: sus piezas llenan el rectángulo de la casa en el mapa del juego (224×130 px →
   el plano 410×240). De ahí una sola escala: el plano × 1.4 = el mundo (la cocina, 350×224; una persona mide unos 60); el mapa × 2.56 = el mundo (un cuadrante, 307). El tablero sabe sus metros (`mundo.ts`: `metro` 14.7 px del mapa por metro, `paso` 78 m por minuto): el motor cruza los cuadrantes y las piezas a paso de verdad —no al del mapa de Avonlea, que está apretado— y la escena camina a ese mismo paso (`VJ`, unas 49 unidades por segundo).

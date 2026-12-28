@@ -338,8 +338,9 @@ const GESTOS = {
     p = mano(av, p, 1, delSuelo(r, 7, 10, MESA + 4), 1 - tramo(t, .6, .75));
     p.vaso = .88; p.mano = [t < .9 ? 'vaso' : null, t < .65 ? 'botella' : null]; p.manos = ['agarra', 'relajada']; p.cara = 'feliz'; return p; } },
   // (servir el té: como servir, con la tetera y la taza)
-  servir_te: { postura: 'de_pie', vuelta: 3.5, repite: true, motor: 'servir el té', pose(av, t){
+  servir_te: { postura: 'de_pie', vuelta: 7, motor: 'servir el té', pose(av, t){
     let p = base('de_pie'); p.cabeza = [0, 16]; p.inclinar = 11; const r = E.armar(av, p);
+    t = t * 2 % 1;   // (una taza, y la otra)
     p = verter(av, p, t, delSuelo(r, -5, 13, MESA + 1.8), delSuelo(r, 8, 10, MESA + 4), ['taza', 'tetera']); p.cara = t > .8 ? 'feliz' : 'neutra'; return p; } },
   // (sacar algo de la alacena: las dos manos a la repisa, sobre el mueble; vuelve con el vaso en la derecha —o, si son
   // tazas, una en cada mano—, al pecho. 'manzana' y 'otra': lo que diga el motor, ver enMano)

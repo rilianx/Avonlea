@@ -63,7 +63,13 @@ ESTADO_PIEZAS.gesto = (pz, m) => { if (m.cosa !== 'estufa' && !m.puertas) return
   return null; };
 ESTADO_PIEZAS.platos = (pz, m) => GENTE.filter(P => P.pieza === pz && P.sentadaEn && P.g && cuadroGesto(P)?.objetos?.some(o => o.cosa === 'mesa' && o.plato)).map(P => { const dx = P.sentadaEn.x - m.x, lado = Math.abs(dx) > m.ma; return lado ? [Math.sign(dx) * (m.ma - 6), 0, m.alto + .2] : [dx, m.mb - 5, m.alto + .2]; });
 ESTADO_PIEZAS.cosa = (c, k, x, y) => cosaSuelo(c, k, x, y);
-ESTADO_PIEZAS.botellaFuera = () => GENTE.some(o => o.mano === 'botella') || Object.values(ESTADO_PIEZAS.mesa).some(l => l.includes('botella')) || SUELO.some(s => s.k === 'botella');   // (la botella del armario: hasta que alguien la saca)
+// (lo que se dejó en la mesa: delante de quien lo dejó)
+ESTADO_PIEZAS.cosas = ((antes) => (pz, m) => m.come ? (ESTADO_PIEZAS.mesa[pz] || []).map(c => [...c.p, c.k]) : antes(pz, m))(ESTADO_PIEZAS.cosas);
+function delante(P, pz){
+  const m = PIEZAS[pz].muebles.find(m => m.come) || { x: P.x, y: P.y, ma: 20, mb: 10 }, e = escalaBase(), a = P.ang * Math.PI / 180, lim = (v, l) => Math.max(-l + 3, Math.min(l - 3, v));
+  const b = lim((m.y - P.y) / (e * PLANO_) + 14 * Math.cos(a), m.mb), otras = ESTADO_PIEZAS.mesa[pz] || []; let x = lim((P.x - m.x) / e + 14 * Math.sin(a) + 3.5 * Math.cos(a), m.ma);
+  for (let i = 0; i < 8 && otras.some(c => Math.hypot(c.p[0] - x, c.p[1] - b) < 4.8); i++) x = lim(x + (i % 2 ? -1 : 1) * 5 * (i + 1), m.ma); return [x, b]; }
+ESTADO_PIEZAS.botellaFuera = () => GENTE.some(o => o.mano === 'botella') || Object.values(ESTADO_PIEZAS.mesa).some(l => l.some(c => c.k === 'botella')) || SUELO.some(s => s.k === 'botella');   // (la botella del armario: hasta que alguien la saca)
 const angDir = d => [0, 90, 180, 270][d] ?? 180;
 const angA = (a, b) => (Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI + 360) % 360;
 // (la dirección del 3D para un ángulo de pantalla —según hacia qué lado gira el esqueleto—, y la del dibujo del juego)
@@ -627,8 +633,8 @@ function opciones(){
     for (const it of SUELO) if (it.pieza === pz && Math.hypot(it.x - P.x, it.y - P.y) < 90 && !P.mano) ops.push([`✋ recoger ${NOMBRE_COSA[it.k] || it.k}`, () => recogerDelSuelo(P, it)]);
     if (P.mano === 'libro') ops.push(['📖 leer', () => hacer(P, 'leer')]);
     if (P.mano) { ops.push([`⬇ dejar ${NOMBRE_COSA[P.mano] || P.mano} en el suelo`, () => dejar(P)]);
-      if (pz !== 'afuera' && PIEZAS[pz].sitios.mesa) ops.push([`⬇ dejar ${NOMBRE_COSA[P.mano] || P.mano} en la mesa`, () => { const s = sitioPara(P, 'mesa', false), k = P.mano, poner = () => { (ESTADO_PIEZAS.mesa[pz] ||= []).push(k); P.mano = null; opciones(); }; if (P.post === 'sentada') poner(); else ir(P, s.x, s.y, poner); }]); }
-    if (!P.mano && pz !== 'afuera') for (const k of new Set(ESTADO_PIEZAS.mesa[pz] || [])) ops.push([`✋ tomar ${NOMBRE_COSA[k] || k} de la mesa`, () => { const tomar = () => { const l = ESTADO_PIEZAS.mesa[pz], i = l.indexOf(k); if (i >= 0) l.splice(i, 1); P.mano = k; opciones(); }; if (P.post === 'sentada') tomar(); else { const s = sitioPara(P, 'mesa', false); ir(P, s.x, s.y, tomar); } }]);
+      if (pz !== 'afuera' && PIEZAS[pz].sitios.mesa) ops.push([`⬇ dejar ${NOMBRE_COSA[P.mano] || P.mano} en la mesa`, () => { const s = sitioPara(P, 'mesa', false), k = P.mano, poner = () => { if (P.mano !== k) return; (ESTADO_PIEZAS.mesa[pz] ||= []).push({ k, p: delante(P, pz) }); P.mano = null; opciones(); }; if (P.post === 'sentada') poner(); else hacer(P, 'poner_en_la_mesa', 'mesa', { medio: [.55, poner] }); }]); }
+    if (!P.mano && pz !== 'afuera') for (const k of new Set((ESTADO_PIEZAS.mesa[pz] || []).map(c => c.k))) ops.push([`✋ tomar ${NOMBRE_COSA[k] || k} de la mesa`, () => { const tomar = () => { const l = ESTADO_PIEZAS.mesa[pz], i = l.findIndex(c => c.k === k); if (i >= 0) l.splice(i, 1); P.mano = k; opciones(); }; if (P.post === 'sentada') tomar(); else { const s = sitioPara(P, 'mesa', false); ir(P, s.x, s.y, tomar); } }]);
     const Q = otraDe(P);
     if (Q) { const n = A[Q.q].nombre;
       ops.push([`🗣 hablarle a ${n}`, () => conOtra(P, 'hablar')]);

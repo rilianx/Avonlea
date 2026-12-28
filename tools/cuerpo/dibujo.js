@@ -503,11 +503,11 @@ function sombraProyectada(c, r, P, s){
 const MANIQUI = { skin: '#efdfca', hair: '#e2ceb4', hairD: '#c8b294', dress: '#e2ceb4', dressD: '#d4bea2', estilo: 'calvo', zapatos: '#c8b294', mangas: 'largas', medias: '#e2ceb4' };
 // lo que lleva en la mano
 // (una cosa apoyada en un mueble, parada: la botella, el vaso, la taza, la tetera)
-function encima(c, cosa, b, P, s){
+function encima(c, cosa, b, P, s, lleno, pico){
   const at = z => sum(b, [0, 0, z]);
   if (cosa === 'botella') { blob(c, capsula(P(at(1.7)), P(at(8)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(at(8)), P(at(11.4)), .75 * s, .7 * s), '#6e1a26'); blob(c, capsula(P(at(3.5)), P(at(6.5)), 1.15 * s, 1.15 * s), '#e9d9b0'); }
-  else if (/^(vaso|taza)/.test(cosa)) recipiente(c, cosa.replace('_vacia', ''), b, cosa === 'taza' ? .85 : 0, P, s);   // (el vaso que queda en la mesa: ya se lo tomaron, o todavía no se sirve)
-  else if (cosa === 'tetera') tetera(c, at(3.2), P, s);
+  else if (/^(vaso|taza)/.test(cosa)) recipiente(c, cosa.replace('_vacia', ''), b, lleno ?? (cosa === 'taza' ? .85 : 0), P, s);   // (el vaso que queda en la mesa: ya se lo tomaron, o todavía no se sirve)
+  else if (cosa === 'tetera') tetera(c, at(3.2), P, s, pico);
 }
 // EL VASO Y LA TAZA (b: el centro de la base; lleno: de 0 a 1): el vidrio, lo que hay adentro hasta su nivel —con su
 // superficie, que se ve desde arriba— y el borde
@@ -740,7 +740,7 @@ function suelta(c, ob, L, P, s, t, V){
     if (ob.masa) { const [a, b, f] = ob.masa, cen = L(a, b, al + .7); blob(c, Array.from({ length: 14 }, (_, k) => P(sum(cen, [Math.cos(k / 14 * TAU) * 3.6 * f, Math.sin(k / 14 * TAU) * 3 / Math.sqrt(f), Math.max(0, Math.sin(k / 14 * TAU)) * .6]))), '#f0d9a8');
       for (let k = 0; k < 6; k++) ell(c, ...P(L(a + Math.cos(k * 2.1) * 6, b + Math.sin(k * 3.3) * 4, al + .1)), .5 * s, .4 * s, 'rgba(255,255,255,.8)'); }   // (la harina)
     for (const pl of ob.platos || []) suelta(c, { cosa: 'plato', en: pl }, L, P, s, t, V);
-    if (!pt) for (const [a, b, cosa] of ob.cosas || []) encima(c, cosa, L(a, b, al + .1), P, s);   // (lo que quedó en la mesa: la botella, el vaso, la tetera; por piezas, va aparte: mueble())
+    if (!pt) for (const [a, b, cosa, n, pico] of ob.cosas || []) encima(c, cosa, L(a, b, al + .1), P, s, n, pico);   // (lo que quedó en la mesa: la botella, el vaso, la tetera; por piezas, va aparte: mueble())
     if (ob.plato) { const [a, b] = ob.plato, cen = L(a, b, al + .2), ani = (R, n) => Array.from({ length: n }, (_, k) => sum(cen, [Math.cos(k / n * TAU) * R, Math.sin(k / n * TAU) * R, 0]));
       blob(c, ani(3.6, 16).map(P), '#f7f4ec'); blob(c, ani(2.3, 12).map(P), '#d9b77a', false); }
     };
@@ -842,6 +842,7 @@ function suelta(c, ob, L, P, s, t, V){
         blob(c, recta(q.map(P)), ab > .05 ? '#6a4630' : ob.color || '#7a5236'); linea(c, [...q, q[0]].map(P), 'rgba(50,30,18,.7)', .9, sg + 3);
         const pm = L(hx + dx * W * .88, -B - .4 + dy * W * .88, al * .52); ell(c, ...P(pm), .7 * s, .7 * s, '#d9b45a', true); }
     }
+    if (!ob.puertas) for (const [a, b, cosa, n, pico] of [...(ob.cosas || [])].sort((u, v) => H(L(u[0], u[1], al)) - H(L(v[0], v[1], al)))) encima(c, cosa, L(a, b, al + .1), P, s, n, pico);   // (la loza, sobre la tapa)
     if (ob.encima) blob(c, [L(-A + 1, -B + 1, al + .1), L(A * .2, -B + 1, al + .1), L(A * .2, B - 1, al + .1), L(-A + 1, B - 1, al + .1)].map(P), ob.encima, false);
   } else if (ob.cosa === 'silla') {   // (la silla de palo: cuatro patas, el asiento y el respaldo de travesaños, atrás —a = −A—; quien se sienta mira hacia +a)
     const A = 6.5, B = 6.5, as = ob.asiento || ASIENTO_SILLA, al = ob.alto || as + 21, mad = ob.color || '#5a3a26', cl = ob.tapa || '#7a5236';   // (unos 36 × 36 cm, el asiento a 32 cm: a la medida de esta gente)
@@ -1136,9 +1137,9 @@ function mueble(c, ob, o = {}, partes, d){
   const capa = {};   // (una capa por cosa y por cuadro: la comparten sus piezas)
   if (pz) for (const [q, parte] of pz) partes.push({ d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, s, o.t || 0, E.VISTA) });
   // (lo que hay sobre la mesa: cada cosa entera y una sola vez, después de toda la tabla —si la dibujara cada baldosa, saldría cortada o doble—)
-  if (pz && ob.cosa === 'mesa') for (const [a, b, cosa] of ob.cosas || []) { const al = ob.alto || 25, en = L(a, b, al + .1); let h = E.hondura(en);
+  if (pz && ob.cosa === 'mesa') for (const [a, b, cosa, n, pico] of ob.cosas || []) { const al = ob.alto || 25, en = L(a, b, al + .1); let h = E.hondura(en);
     for (let k = 0; k < TABLA[0] * TABLA[1]; k++) { const q = baldosa(ob, k); h = Math.max(h, E.hondura(L(q[4], q[5], al))); }
-    partes.push({ d: h + .02 + E.hondura(en) * 1e-4, f: () => encima(c, cosa, en, P, s) }); }
+    partes.push({ d: h + .02 + E.hondura(en) * 1e-4, f: () => encima(c, cosa, en, P, s, n, pico) }); }
   if (!pz) partes.push({ d: d ?? E.hondura(w), f: () => suelta(c, ob, L, P, s, o.t || 0, E.VISTA) });
   conLapiz(partes, n0);
 }

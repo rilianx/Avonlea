@@ -87,7 +87,12 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
 
 - El vaso y las tazas **se sacan de la alacena** (`sacar_de_la_alacena`) y **se ponen en la mesa** (`poner_en_la_mesa`):
   juntas, `llevar_a_la_mesa(quien, lugar, 'vaso' | 'tazas')`, en `comun/verbos.ts`. Lo que está en la mesa se queda ahí;
-  mientras alguien lo tiene en la mano no se dibuja en la mesa (`P.enMano`).
+  mientras alguien lo tiene en la mano no se dibuja en la mesa.
+- **Dónde queda cada cosa** (`tools/cuerpo/agarres.js`, el mismo para la escena 2D y la 3D): cada vaso, taza, botella y
+  tetera está en un punto de un mueble o en una mano. Para tomarla, la mano va hasta donde está (se inclina si hace falta,
+  y si no llega del todo la arrastra hacia sí); al dejarla, queda donde la suelta. `HACE` dice qué toma y qué deja cada
+  gesto, con qué mano y cuándo; un gesto nuevo que tome o deje algo se agrega ahí. Al principio la loza está sobre la
+  alacena (`LOZA`): lo que se saca, falta. En el playground, lo que se deja en la mesa queda delante de quien lo dejó.
 - **Servir** (`verter`, en `tools/cuerpo/gestos.js`): la mano va adonde la boca de la botella —o el pico de la tetera—
   queda justo sobre el vaso; `pose.botella` (cuánto se inclina), `pose.vuelca` (hacia dónde), `pose.vierte` (el chorro) y
   `pose.vaso` (lo lleno). `Esqueleto.mezclar` las conserva al pasar de una pose a otra.

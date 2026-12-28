@@ -311,7 +311,7 @@ const mirada = r => { const f = ap(r.Rh, [0, 1, 0]); return (Math.atan2(f[0], f[
 
 // ---- alcanzar con la mano un punto (en el mundo): busca los ángulos del brazo, dentro de sus rangos
 function alcanzar(av, pose, lado, objetivo, opc = {}){
-  let p = copiar(pose); const R = RANGOS, lim = [[R.brazoAdelante], [R.brazoAfuera], [R.codo]].map(x => x[0]);
+  let p = copiar(pose); const R = RANGOS, lim = [R.brazoAdelante, opc.cruza ? [-50, R.brazoAfuera[1]] : R.brazoAfuera, R.codo];   // (cruza: el brazo, por delante del pecho, hacia el otro lado)
   const err = q => { const r = armar(av, q, opc); return largo(res(r.mano[lado], objetivo)); };
   let best = err(p);
   for (const paso of [24, 12, 6, 3, 1.5, .75, .35]) {
