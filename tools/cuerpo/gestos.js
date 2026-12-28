@@ -55,6 +55,13 @@ function aLaMesa(av, p){
   if (sube > .5) { p.alto = r.cadera[2] + sube; p.piernas = [[90, 6, 112, null], [90, 6, 104, null]]; }
   return p;
 }
+// doblada por la cintura: el tronco abajo, las piernas derechas y la cadera un poco atrás, que no se caiga; los brazos
+// cuelgan. alSuelo: el punto del suelo adonde llegan así las manos de cada una, juntas
+const DOBLADA = { ...base('de_pie'), inclinar: 96, cabeza: [0, -8], piernas: [[12, 4, 0, null], [12, 4, 0, null]], brazos: [[96, 4, 4], [96, 4, 4]] };
+const cacheSuelo = new Map();
+function alSuelo(av, r, l){
+  const k = [av.nombre, av.escala, JSON.stringify(av.medidas || {})].join('|'); if (!cacheSuelo.has(k)) { const q = E.armar(av, DOBLADA, { rumbo: 0, x: 0, y: 0 }); cacheSuelo.set(k, [q.mano[1][1] - q.cadera[1], Math.max(1.4, q.mano[1][2])]); }
+  const [y, z] = cacheSuelo.get(k); return delSuelo(r, (l ? 1 : -1) * 1.8, y, z); }
 const ida_y_vuelta = (t, a, b, c, d) => Math.min(tramo(t, a, b), 1 - tramo(t, c, d));
 
 // cada gesto: postura de base, cuánto dura una vuelta, si se repite, y la pose a la fracción t (0…1) de la vuelta.
@@ -72,18 +79,19 @@ const GESTOS = {
     const p = base('de_pie'); p.cabeza = [0, claves([[0, 0], [.25, 18], [.5, -2], [.75, 14], [1, 0]], t)]; p.cara = 'neutra'; return p; } },
   negar: { postura: 'de_pie', vuelta: 1.4, motor: 'decir que no', pose(av, t){
     const p = base('de_pie'); p.cabeza = [claves([[0, 0], [.2, -24], [.45, 24], [.7, -18], [1, 0]], t), 4]; p.cara = 'pensativa'; return p; } },
+  // (recoger y dejar en el suelo: doblándose por la cintura, con las rodillas derechas)
   recoger: { postura: 'de_pie', vuelta: 3.2, motor: 'recoger (tomar)', pose(av, t){
     const ag = ida_y_vuelta(t, .05, .35, .62, .95);
-    let p = E.mezclar(base('de_pie'), base('agachada'), ag);
+    let p = E.mezclar(base('de_pie'), DOBLADA, ag);
     const r = E.armar(av, p), w = ida_y_vuelta(t, .15, .38, .55, .72), lleva = tramo(t, .55, .85);
-    for (const l of [0, 1]) { p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 1.6, 9, 1.4), w); }
+    for (const l of [0, 1]) { p = mano(av, p, l, alSuelo(av, r, l), w); }
     if (t > .5) { const r2 = E.armar(av, p); for (const l of [0, 1]) p = mano(av, p, l, delPecho(r2, (l ? 1 : -1) * 1.8, 5.5, -7), lleva); }
     p.mano = [null, t > .5 ? 'manzana' : null]; p.manos = ['agarra', 'agarra']; return p; } },
   dejar: { postura: 'de_pie', vuelta: 3.2, motor: 'dejar (poner)', pose(av, t){
     const ag = ida_y_vuelta(t, .05, .35, .62, .95);
-    let p = E.mezclar(base('de_pie'), base('agachada'), ag);
+    let p = E.mezclar(base('de_pie'), DOBLADA, ag);
     const r = E.armar(av, p), lleva = 1 - tramo(t, .05, .3), w = ida_y_vuelta(t, .2, .4, .55, .75);
-    for (const l of [0, 1]) { p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.8, 5.5, -7), lleva); p = mano(av, p, l, delSuelo(r, (l ? 1 : -1) * 1.6, 9, 1.4), w); }
+    for (const l of [0, 1]) { p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.8, 5.5, -7), lleva); p = mano(av, p, l, alSuelo(av, r, l), w); }
     p.mano = [null, t < .5 ? 'manzana' : null]; p.manos = t < .5 ? ['agarra', 'agarra'] : ['abierta', 'abierta'];
     return p; } },
   // (entregar y recibir: las manos se juntan a medio camino entre las dos —lejos: de cuerpo a cuerpo; dz: cuánto más
