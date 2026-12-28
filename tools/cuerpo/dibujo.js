@@ -602,7 +602,8 @@ function objeto(c, cosa, r, l, P, s){
       void atr;
     }
   }
-  else if (cosa === 'balde') { const top = sum(h, [0, 0, -2]), bot = sum(h, [0, 0, -7]); blob(c, envoltura([...anillo(top, E.v.Rz(0), 3.4, 3.4, 12), ...anillo(bot, E.v.Rz(0), 2.8, 2.8, 12)].map(P)), '#9db3bf'); }
+  else if (cosa === 'balde' || cosa === 'maiz') { const top = sum(h, [0, 0, -2]), bot = sum(h, [0, 0, -7]); blob(c, envoltura([...anillo(top, E.v.Rz(0), 3.4, 3.4, 12), ...anillo(bot, E.v.Rz(0), 2.8, 2.8, 12)].map(P)), '#9db3bf');
+    if (cosa === 'maiz') blob(c, anillo(sum(top, [0, 0, .3]), E.v.Rz(0), 2.9, 2.9, 12).map(P), '#f2bc2c'); }   // (el tarro del maíz, lleno)
 }
 // las cosas sueltas: L(a, b, z) da un punto de la cosa (a: hacia donde mira, b: a su izquierda, z: arriba del suelo)
 // las piezas de una cosa grande: [punto (en la cosa) por el que se ordena, nombre de la pieza]; null si va entera

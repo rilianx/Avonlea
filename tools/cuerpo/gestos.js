@@ -451,6 +451,7 @@ function retocar(M){
     [.74, P({ inclinar: 20, girar: 26, cabeza: [-16, -8], brazos: [[-22, 16, 25], [34, 0, 14]], piernas: [[22, 4, 14, null], [-20, 4, 14, null]] })], [1, P({})]], 1.5) };
   M.echar = { fps: 15, fuente: 'a mano', cuadros: porClaves([[0, P({})], [.3, P({ inclinar: 6, girar: -14, cabeza: [6, 12], brazos: [[30, 6, 80], [-24, 14, 20]] })],
     [.5, P({ inclinar: 10, girar: 14, cabeza: [-4, 14], brazos: [[30, 6, 80], [72, 22, 6]] })], [.65, P({ inclinar: 9, girar: 18, cabeza: [-8, 14], brazos: [[30, 6, 80], [78, 40, 6]] })], [1, P({})]], 1.4) };
+  for (const c of M.echar.cuadros) c.mano = ['maiz', null];   // (el tarro en la izquierda; con la derecha, el puñado)
   if (M.caerse) { const u = M.caerse.cuadros, z = JSON.parse(JSON.stringify(u[u.length - 1])), fps = M.caerse.fps; z.brazos = z.brazos.map(n360); z.piernas = z.piernas.map(q => [...q.slice(0, 3), null]);
     u.push(...Array.from({ length: Math.round(fps * .7) }, () => JSON.parse(JSON.stringify(u[u.length - 1]))),
       ...porClaves([[0, z], [.35, { ...base('sentada_suelo'), inclinar: -14 }], [.5, base('sentada_suelo')], [.78, base('agachada')], [1, base('de_pie')]], 2.6, fps)); }

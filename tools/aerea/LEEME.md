@@ -49,7 +49,7 @@ con la cámara del juego y guardadas: cada pose, dirección y cuadro, una vez).
   el corral, la huerta, la bomba: `src/js/02`, `03`, `04`, `10` enteros y los dibujos de los animales y del carrito de
   `30` y `57`, juntados por `construir.js`). Se puede ir por todo Avonlea; la cámara la sigue.
 - Caminar: tocar el suelo (va rodeando lo que haya —A* sobre lo mismo que ataja a Ana en el juego: el agua, las casas,
-  las cercas, los troncos—; lejos, corre) o las flechas / WASD; espacio, salta. Por la puerta de Tejas Verdes, a la
+  las cercas, los troncos—; dos toques: corre) o las flechas / WASD; espacio, salta. Por la puerta de Tejas Verdes, a la
   cocina; de ahí, al vestíbulo y al cuarto de estar.
 - Encima de la barra de abajo, lo que se puede hacer ahí:
   - la vaca (en el corral): ordeñar —en el banquito, con el balde; al dejar, queda con el balde de leche—, acariciarla,

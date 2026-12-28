@@ -3,11 +3,12 @@
    las piezas de piezas.js (la cocina original, el vestíbulo, el cuarto de estar)—, con las personas hechas de fotos del
    3D —el mismo esqueleto, los mismos avatares, las mismas posturas, acciones y gestos de las acciones del motor—,
    sacadas al momento con la cámara del juego y guardadas (cada pose, dirección y cuadro, una vez).
-   - Caminar: tocar el suelo (va por el camino, rodeando lo que haya; lejos, corre), o las flechas / WASD. Por la puerta
+   - Caminar: tocar el suelo (va por el camino, rodeando lo que haya; dos toques seguidos: corre), o las flechas / WASD. Por la puerta
      de Tejas Verdes se entra a la cocina; por las puertas de adentro, a la pieza de al lado.
    - Encima de la barra de abajo, lo que se puede hacer ahí: con la vaca (ordeñar, acariciarla, darle heno), con el
      caballo y el carrito (engancharlo, subirse a manejar —y entonces tocar el suelo lleva el carrito—, que la otra suba
-     al lado, bajarse, desengancharlo), con las gallinas, con Pelusa, en la huerta (flores), en la bomba (agua), con lo
+     al lado, bajarse, desengancharlo), con las gallinas (echarles maíz: los
+     granos caen y se los comen), con Pelusa, en la huerta (flores), en la bomba (agua), con lo
      que hay en el suelo (recogerlo), con lo que se tiene en la mano (dejarlo, dárselo a la otra), con la otra (hablarle,
      pedirle perdón, perdonarla), y en cada pieza con sus muebles (sentarse a la mesa, tomar té, buscar la botella…).
    - Abajo, siempre: las posturas (sentarse en el suelo, agacharse, acostarse —con sus transiciones—), saltar, las
@@ -151,7 +152,8 @@ const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suel
 const ENTRAR = { sentada: ['sentarse'], agachada: ['agacharse'], sentada_suelo: ['sentarse_en_el_suelo'], acostada: ['sentarse_en_el_suelo', 'acostarse'] };
 // (lo último que hizo, para el contexto de lo que conversan; hablar no cuenta)
 function anotar(P, n){ if (!/^(hablar|escuchar)$/.test(n)) P.hizo = { n, t: reloj }; }
-function cortar(P){   // (deja lo que estaba haciendo —el gesto, la acción; y la otra, su parte—; la postura queda)
+function cortar(P){
+  if (CABALLO.guia?.P === P) { CABALLO.guia = null; CABALLO.plan = []; CABALLO.alLlegar = null; CABALLO.moving = false; CABALLO.quieta = 3; }   // (lo venía llevando: lo suelta)   // (deja lo que estaba haciendo —el gesto, la acción; y la otra, su parte—; la postura queda)
   if (P.g || P.clip) anotar(P, P.clip?.nombre || P.g.nombre);
   if (P.g?.alCortar) P.g.alCortar(P.g.t); const Q = P.g?.par; if (Q && Q.g?.nombre === PAR[P.g.nombre]) Q.g = null; P.g = null; P.clip = null; }
 function terminarTrans(P){   // (la transición de ahora, de una vez hasta el final)
@@ -170,6 +172,7 @@ function transAvanza(P, dt){
   P.trans = null; P.post = P.tdest;
   if (!P.post && P.sentadaEn) { const s = P.sentadaEn; P.sentadaEn = null; const pz = P.pieza; for (const dy of [16, -16, 24]) if (libre(pz, s.x, s.y + dy)) { P.y = s.y + dy; break; } }
   const f = P.tfin; P.tfin = null; if (f) f(); }
+// (P.apura: corre o no, según cómo se tocó el suelo —una vez, camina; dos, corre—; si lo manda un botón, corre si va lejos)
 // (ir a un punto: de pie primero; si va en el carrito, bajarse; por el camino; al llegar, «luego»)
 function ir(P, x, y, luego = null){
   if (P.carro != null) return bajarse(P, () => ir(P, x, y, luego));
@@ -177,7 +180,7 @@ function ir(P, x, y, luego = null){
   cortar(P); P.luego = luego; P.cola = [];
   const pts = P.pieza === 'afuera' ? caminoAfuera([P.x, P.y], [x, y]) : camino(P.pieza, [P.x, P.y], [x, y]);
   for (const w of pts) P.cola.push({ x: w[0], y: w[1] });
-  let L = 0, a = [P.x, P.y]; for (const w of pts) { L += Math.hypot(w[0] - a[0], w[1] - a[1]); a = w; } P.corre = L > LEJOS_CORRE;
+  let L = 0, a = [P.x, P.y]; for (const w of pts) { L += Math.hypot(w[0] - a[0], w[1] - a[1]); a = w; } P.corre = P.apura ?? L > LEJOS_CORRE;
   if (!P.cola.length && luego) { P.luego = null; luego(); } }
 function irPuerta(P, a, luego){ const d = PIEZAS[P.pieza].puertas[a]; if (!d) return; ir(P, d.en[0], d.en[1], () => cruzar(P, a, luego)); }
 function cruzar(P, a, luego){
@@ -246,7 +249,7 @@ function avanzaHacer(P, dt){
   if (P.g?.charla) { const h = P.g.charla.ahora(P.g.t); if (h.dice !== P.g.dice) { P.g.dice = h.dice; avisar(h.dice + '.'); } }
   if (P.g) { P.g.t += dt; const C = P.g.C; if (P.g.medio && P.g.t >= P.g.medio[0] * C.cuadros.length / C.fps) { const f = P.g.medio[1]; P.g.medio = null; f(); }   // (a mitad del gesto: la cosa pasa de un lado al otro)
     if ((!C.repite && P.g.t >= C.cuadros.length / C.fps) || (P.g.dur && P.g.t >= P.g.dur)) { const f = P.g.fin; P.g = null; if (f) f(); } }
-  if (P.clip) { P.clip.t += dt; const M = P.clip.M; if (!P.clip.S && P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }
+  if (P.clip) { P.clip.t += dt; const M = P.clip.M; if (P.clip.nombre === 'echar' && !P.clip.echado && P.clip.t > .72) { P.clip.echado = true; puñado(P); } if (!P.clip.S && P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }
 // (con la otra: ir a su lado, mirarse, y cada una su parte —hablar / escuchar, entregar / recibir, pedir perdón / perdonar—)
 function conQuien(av, av2){ const a = E.armar(av, E.POSTURAS.de_pie), b = E.armar(av2, E.POSTURAS.de_pie); return { lejos: 25, dz: b.pecho[2] - a.pecho[2], mira: Math.atan2(a.cabeza[2] - b.cabeza[2], 25) * 180 / Math.PI }; }
 // (el contexto de lo que P le dice a Q: lo que hicieron hace poco, lo que llevan, y afuera, algún animal cerca que mostrar)
@@ -274,7 +277,7 @@ function junto(P, a, dx, dy, mira, luego){   // (ir al lado de un animal —que 
   ir(P, x, y, () => { P.ang = mira ?? angA(P, a); a.quieta = 4; luego(); }); }
 // (al lado de un animal grande: en el punto [a, lado] de su marco, del lado en que ya está; y lo mira)
 function alLado(P, m, a, b, luego){
-  m.quieta = 1e9; m.moving = false; const l0 = Math.sign(marcoDe(m, P.x, P.y)[1]) || -1;
+  m.quieta = 25; m.moving = false; const l0 = Math.sign(marcoDe(m, P.x, P.y)[1]) || -1;
   const l = [l0, -l0].find(l => libreA(...puntoDe(m, a, l * b))) || l0, p = puntoDe(m, a, l * b);
   ir(P, p[0], p[1], () => { P.ang = (m.ang + (l > 0 ? 90 : -90) + 360) % 360; m.quieta = 5; luego(l); }); }
 // (ordeñar: la vaca se pone de costado y ella en el banquito de este lado, donde dice el gesto; se dibujan juntas)
@@ -285,12 +288,45 @@ function ordeñar(P){
     hacer(P, 'ordeñar', null, { alCortar: t => { VACA.quieta = 1; VACA.con = null; if (t > 4 && !P.mano) { P.mano = 'balde'; avisar('El balde quedó lleno de leche.'); } } }); VACA.con = P; }); }; }
 function acariciar(P, a){ alLado(P, a, a === VACA ? 14 : 20, a === VACA ? 23 : 19, l => { a.caricia = { a: a === VACA ? 14 : 20, b: l * 23, t0: reloj }; accion(P, 'tocar algo', { fin: () => { a.caricia = null; a.quieta = 1; } }); }); }
 function darHeno(P, a){ alLado(P, a, a === VACA ? 30 : 28, 24, () => { a.quieta = 1e9; a.munch = 1; a.come = true; hacer(P, 'dar_de_comer', null, { alCortar: () => { a.quieta = 3; a.come = false; } }); }); }
-// (el caballo: va delante del carrito —rodeándolo si está detrás—, se da vuelta y retrocede entre las varas, que suben)
+// (el caballo no va solo: ella lo toma del cabestro y lo lleva a su lado —delante del carrito, rodeándolo si está detrás—,
+// lo da vuelta, lo hace retroceder entre las varas, y ahí lo ata, mientras las varas suben. Si se pone a otra cosa, lo suelta)
 function engancharCaballo(P){
-  alLado(P, CABALLO, 20, 19, () => accion(P, 'tocar algo', { fin: () => {
-    avisar('El caballo va hasta el carrito…'); const [a, b] = marcoDe(CARRO, CABALLO.x, CABALLO.y), l = Math.sign(b) || 1;
+  alLado(P, CABALLO, 28, 17, lado => accion(P, 'tomar de la mesa', { fin: () => {
+    avisar(`${P.av.nombre} lleva el caballo hasta el carrito…`); CABALLO.guia = { P, l: lado, v: 0 }; const [a, b] = marcoDe(CARRO, CABALLO.x, CABALLO.y), l = Math.sign(b) || 1;
     CABALLO.plan = [...(a < 30 ? [{ t: 'ir', p: puntoDe(CARRO, Math.min(a, -10), l * 48) }, { t: 'ir', p: puntoDe(CARRO, 50, l * 48) }] : []), { t: 'ir', p: puntoDe(CARRO, ENGANCHE + 42, 0) }, { t: 'girar', ang: CARRO.ang }, { t: 'atras', p: enganche() }];
-    CABALLO.alLlegar = () => { CABALLO.ang = CARRO.ang; CARRO.enganchado = true; avisar('Enganchado.'); }; } })); }
+    CABALLO.alLlegar = () => { CABALLO.ang = CARRO.ang; CABALLO.quieta = 15; CABALLO.guia = null; const de = l => puntoDe(CARRO, ENGANCHE + 8, l * 20), cerca = de(1)[1] >= de(-1)[1] ? 1 : -1, l = libreA(...de(cerca)) ? cerca : -cerca;   // (del lado que se ve, no detrás del caballo)
+      ir(P, ...de(l), () => { P.ang = (CARRO.ang + (l > 0 ? 90 : -90) + 360) % 360; avisar('Lo ata a las varas…');
+        accion(P, 'tocar algo', { fin: () => { CARRO.atando = null; CARRO.enganchado = true; CABALLO.quieta = 0; avisar('Enganchado.'); } }); CARRO.atando = P; }); }; } })); }
+// (cada cuadro: quien lo lleva va junto a su cabeza; al andar mira hacia donde va, y al darlo vuelta o hacerlo retroceder, a él)
+function guiar(dt){
+  const G = CABALLO.guia; if (!G || dt <= 0) return; const P = G.P, [x, y] = puntoDe(CABALLO, 30, G.l * 17), dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy), p = Math.min(d, CORRE * dt);
+  if (d > .01) { P.x += dx / d * p; P.y += dy / d * p; } G.v += (p / dt - G.v) * Math.min(1, dt * 6);
+  const mira = CABALLO.plan[0]?.t === 'ir' && G.v > 6 ? CABALLO.ang : (CABALLO.ang + (G.l > 0 ? 90 : -90) + 360) % 360; P.ang = giroA(P.ang, mira, 260 * dt);
+  P.mov = G.v > 6; P.corre = false; if (P.mov) P.fase = (P.fase + dt / E.marcha(P.av, 'caminar').T * Math.max(.5, Math.min(1.5, G.v / VEL))) % 1; }
+const manoDeGuia = P => { const G = CABALLO.guia; if (G?.P !== P) return null; return Math.sin((angA(P, { x: CABALLO.x, y: CABALLO.y }) - P.ang) * RADg) >= 0 ? 1 : 0; };
+function cabestro(c){   // (la cuerda: de su mano al bocado, un poco floja)
+  const G = CABALLO.guia; if (!G || !G.mano) return; const P = G.P, k = escalaBase(), [mx, my, mz] = G.mano, B = D.CABALLO_BOCA;
+  const a = [P.x + mx * k, P.y - my * k * Math.sin(ALTO * RADg) - mz * k * Math.cos(ALTO * RADg)], b = puntoDe(CABALLO, B[0], 0, B[2]), m = [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) + 2];
+  c.strokeStyle = '#4a2e1a'; c.lineWidth = 1; c.lineCap = 'round'; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...m, ...b); c.stroke(); }
+
+// ---------------------------------------------------------------- el maíz: cada puñado son granos que vuelan, caen, y las gallinas se los comen
+const GRANOS = [];
+function puñado(P){ for (let i = 0; i < 16; i++) { const a = (P.ang + rnd(-38, 38)) * RADg, v = rnd(26, 62); GRANOS.push({ x: P.x + Math.sin(a) * 6, y: P.y - Math.cos(a) * 4, z: rnd(13, 17), vx: Math.sin(a) * v, vy: -Math.cos(a) * v * .6, vz: rnd(12, 42), t: 0, en: false }); } }
+function maiz(dt){
+  for (let i = GRANOS.length - 1; i >= 0; i--) { const q = GRANOS[i]; q.t += dt; if (q.t > 60) { GRANOS.splice(i, 1); continue; } if (q.en) continue;
+    q.vz -= 170 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.z <= 0) { q.z = 0; if (q.vz < -30) { q.vz *= -.25; q.vx *= .3; q.vy *= .3; } else q.en = true; } }
+  // (cada gallina va corriendo al grano libre que tiene más cerca, lo picotea y sigue con otro)
+  for (const h of GALLINAS) { let q = h.grano; if (q && !GRANOS.includes(q)) q = h.grano = null;
+    if (!q) { let m = 150; for (const o of GRANOS) if (o.en && !GALLINAS.some(z => z.grano === o)) { const d = Math.hypot(o.x - h.x, o.y - h.y); if (d < m) { m = d; q = o; } } if (!q) continue; h.grano = q; h.pica = 0; }
+    h.quieta = 0; const l = Math.abs(q.x - h.x) > 1 ? Math.sign(q.x - h.x) : 1, tx = q.x - l * 6, ty = q.y + 1, d = Math.hypot(tx - h.x, ty - h.y);
+    if (d > 2.5 && !h.pica) { const v = Math.min(d, 34 * dt); h.x += (tx - h.x) / d * v; h.y += (ty - h.y) / d * v; h.dir = tx < h.x - .5 ? 3 : tx > h.x + .5 ? 1 : h.dir; h.walk = (h.walk + dt * 2) % 1; h.moving = true; h.va = true; }
+    else { h.moving = false; h.espera = 2; h.dir = l < 0 ? 3 : 1; h.pica += dt; h.ph = .1 * Math.PI + Math.sin(h.pica * 14) * .2; if (h.pica > .55) { GRANOS.splice(GRANOS.indexOf(q), 1); h.grano = null; h.pica = 0; } } } }
+function dibujarGrano(c, q){ const y = q.y - q.z; if (q.z > 0) { c.fillStyle = 'rgba(30,40,20,.25)'; c.beginPath(); c.ellipse(q.x, q.y, 1, .5, 0, 0, 7); c.fill(); }
+  c.fillStyle = '#7a4e12'; c.beginPath(); c.ellipse(q.x, y, 1.75, 1.4, 0, 0, 7); c.fill(); c.fillStyle = '#ffcf3a'; c.beginPath(); c.ellipse(q.x, y - .1, 1.25, .95, 0, 0, 7); c.fill(); }
+function echarMaiz(P){
+  const h = GALLINAS.reduce((a, b) => Math.hypot(a.x - P.x, a.y - P.y) < Math.hypot(b.x - P.x, b.y - P.y) ? a : b);
+  ir(P, h.x, libreA(h.x, h.y - 34) ? h.y - 34 : h.y + 34, () =>   // (de frente, que se vea el puñado)
+    { P.ang = angA(P, h); const uno = n => accion(P, 'echar', { fin: n > 1 ? () => uno(n - 1) : null }); uno(3); }); }
 function desengancharCaballo(P){
   const l = Math.sign(marcoDe(CARRO, P.x, P.y)[1]) || -1, p = puntoDe(CARRO, ENGANCHE + 8, l * 20);
   ir(P, p[0], p[1], () => { P.ang = (CARRO.ang + (l > 0 ? 90 : -90) + 360) % 360; accion(P, 'tocar algo', { fin: () => {
@@ -333,7 +369,7 @@ function poseCarro(P){
 const libreCarro = (x, y) => !bloqueadoMapa(x, y) && !bloqueadoMapa(x - 16, y) && !bloqueadoMapa(x + 16, y) && !bloqueadoMapa(x, y - 10) && !bloqueadoMapa(x, y + 10) && Math.hypot(x - VACA.x, (y - VACA.y) * 2) > 30;
 function llevarCarro(x, y){ CARRO.meta = [x, y]; CARRO.ruta = caminoAfuera([CARRO.x, CARRO.y], [x, y], libreCarro); }
 function manejar(dt){   // (quien maneja lleva el carrito hasta donde tocó, por un camino por donde quepa; el caballo, adelante)
-  CARRO.varas += Math.max(-dt / 1.2, Math.min(dt / 1.2, (CARRO.enganchado ? 1 : 0) - CARRO.varas)); CARRO.moving = false;
+  CARRO.varas += Math.max(-dt / 1.2, Math.min(dt / 1.2, (CARRO.enganchado || CARRO.atando ? 1 : 0) - CARRO.varas)); if (CARRO.atando && !CARRO.atando.clip) { CARRO.atando = null; if (!CARRO.enganchado) CABALLO.quieta = 3; } CARRO.moving = false;
   const quieto = () => { CARRO.meta = null; CARRO.ruta = null; CARRO.v = 0; };
   if (CARRO.enganchado) { const h = enganche(); CABALLO.x = h[0]; CABALLO.y = h[1]; CABALLO.ang = CARRO.ang; CABALLO.anda += ((CARRO.meta ? 1 : 0) - CABALLO.anda) * Math.min(1, dt * 5); }
   if (!CARRO.meta || !CARRO.enganchado || quienVaEn(0)?.U.fase !== 'sentada') { if (quienVaEn(0)?.U.fase !== 'sienta' && quienVaEn(0)?.U.fase !== 'sube') quieto(); return; }
@@ -371,6 +407,7 @@ function poseDe(P){
   else if (P.g) { const C = P.g.C, n = C.cuadros.length, j = C.repite ? Math.floor(P.g.t * C.fps) % n : Math.min(n - 1, Math.floor(P.g.t * C.fps)), q = j - j % 2; p = copia(C.cuadros[q]); k = P.g.nombre + q; }
   else if (P.mov) { const i = Math.floor(P.fase * 8) % 8, m = P.corre ? 'correr' : 'caminar'; p = E.andar(P.av, i / 8, m); k = m + i; }
   else { const post = P.post; p = post ? copia(E.transicion(P.av, ENTRAR[post].at(-1), 99, { dir: 4 }).pose) : copia(E.POSTURAS.de_pie); k = post || 'de_pie'; }   // (quieta en su postura: como queda al final de su transición)
+  { const m = manoDeGuia(P); if (m != null && !P.g && !P.clip && !P.trans) { p.brazos[m] = [44, 12, 40]; p.manos = m ? ['relajada', 'puño'] : ['puño', 'relajada']; k += 'guia' + m; CABALLO.guia.mano = E.armar(P.av, p, { rumbo: dir3D(P.ang) * 45 }).mano[m]; } }   // (llevando al caballo del cabestro)
   // (de una cosa a otra —de quieta a saludar, de un gesto a caminar— no salta: en .24 s pasa de la pose que tenía a la nueva)
   const de = (P.trans ? 'trans' : P.carro != null ? 'carro' : P.clip?.nombre || P.g?.nombre || (P.mov ? 'anda' : P.post || 'de_pie'));
   if (P.poseDe !== de) { P.pasa = P.ultima && !/trans|carro/.test(de + P.poseDe) ? { p: P.ultima, k: P.poseDe, t: reloj } : null; P.poseDe = de; }
@@ -475,6 +512,8 @@ function cuadroAfuera(dpr, CW, CH){
   if (ORIGINAL_ON && enVista(CARRO.x, CARRO.y, 140)) { const p = { x: CARRO.x, y: CARRO.y, c8: CARRO.c8, walk: CARRO.walk, moving: CARRO.moving }, { A: Ax } = O.cartAxes(CARRO.c8);
     L.push({ y: CARRO.y - 40, d: () => O.drawCartBody(g, p, reloj, 'fondo') }, { y: CARRO.y + 1, d: () => O.drawCartBody(g, p, reloj, 'frente') });
     if (CARRO.enganchado) L.push({ y: CARRO.y + Ax[1] * 46 * 1.8 + 1, d: () => O.drawCartHorse(g, p, reloj) }); }
+  if (CABALLO.guia && !ORIGINAL_ON) L.push({ y: Math.max(CABALLO.guia.P.y, CABALLO.y) + .5, d: () => cabestro(g) });
+  for (const q of GRANOS) if (enVista(q.x, q.y)) L.push({ y: q.en ? q.y - 3 : q.y, d: () => dibujarGrano(g, q) });
   for (const s of SUELO) if (s.pieza === 'afuera' && enVista(s.x, s.y)) L.push({ y: s.y - 1, d: () => cosaSuelo(g, s.k, s.x, s.y) });
   personas(L, 'afuera', res);
   L.sort((a, b) => a.y - b.y).forEach(o => o.d());
@@ -506,8 +545,8 @@ function cuadro(ahora){
   const dt = Math.max(0, Math.min(.1, (ahora - ultimo) / 1000)); ultimo = ahora; reloj += dt;
   if (!flechas(dt)) paso(YO, dt);
   for (const P of GENTE) { if (P !== YO) paso(P, dt); transAvanza(P, dt); if (P.carro != null) enCarro(P, dt); avanzaHacer(P, dt); }
-  andaBicho(VACA, HUELLA.vaca, dt, 9); GALLINAS.forEach(h => vagar(h, dt, 14)); vagar(GATA, dt, 16); if (!CARRO.enganchado) andaBicho(CABALLO, HUELLA.caballo, dt, 12);
-  manejar(dt); for (const P of GENTE) if (P.carro != null) { P.x = CARRO.x; P.y = CARRO.y + 2; }   // (en el carrito, va donde va el carrito)
+  andaBicho(VACA, HUELLA.vaca, dt, 9); GALLINAS.forEach(h => { if (!h.grano) vagar(h, dt, 14); }); maiz(dt); vagar(GATA, dt, 16); if (!CARRO.enganchado) andaBicho(CABALLO, HUELLA.caballo, dt, 12);
+  guiar(dt); manejar(dt); for (const P of GENTE) if (P.carro != null) { P.x = CARRO.x; P.y = CARRO.y + 2; }   // (en el carrito, va donde va el carrito)
   if (YO.pieza !== VISTA_PZ) { VISTA_PZ = YO.pieza; CAMBIO = ahora; opciones(); }
   const dpr = window.devicePixelRatio || 1, CW = innerWidth, CH = innerHeight;
   if (cv.width !== Math.round(CW * dpr) || cv.height !== Math.round(CH * dpr)) { cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr); }
@@ -524,14 +563,16 @@ function cuadro(ahora){
 
 // ---------------------------------------------------------------- tocar: caminar hasta ahí (o por la puerta; en el carrito, llevarlo)
 // (un toque: al soltar, si no se movió; dos dedos —o la rueda—: acercar y alejar)
-const dedos = new Map(); let toque = null, pinza = null;
+const dedos = new Map(); let toque = null, pinza = null, ultimoToque = { t: -1e9, x: 0, y: 0 };
 const entre = () => { const [a, b] = [...dedos.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); };
 function acercar(z){ ACERCAR = Math.max(VISTA_PZ === 'afuera' ? .5 : 1, Math.min(3, z)); $('acercar').value = ACERCAR; $('vAcercar').textContent = ACERCAR.toFixed(1); }
 cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
   if (dedos.size === 1) toque = [e.clientX, e.clientY]; else { toque = null; if (dedos.size === 2) pinza = { d: entre(), z: ACERCAR }; } });
 cv.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]);
   if (pinza && dedos.size === 2) acercar(pinza.z * entre() / pinza.d); else if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 14) toque = null; });
-const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinza = null; const va = toque && e.type === 'pointerup'; toque = null; if (va) tocarSuelo(e); };
+const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinza = null; const va = toque && e.type === 'pointerup'; toque = null; if (!va) return;
+  const a = performance.now(), doble = a - ultimoToque.t < 380 && Math.hypot(e.clientX - ultimoToque.x, e.clientY - ultimoToque.y) < 40; ultimoToque = { t: a, x: e.clientX, y: e.clientY };
+  YO.apura = doble; if (doble && (YO.cola.length || YO.trans)) YO.corre = YO.cola.length > 0; else tocarSuelo(e); };   // (el segundo toque: al mismo lugar, pero corriendo)
 cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
 cv.addEventListener('wheel', e => { e.preventDefault(); acercar(ACERCAR * Math.exp(-e.deltaY * .0015)); }, { passive: false });
 function tocarSuelo(e){
@@ -550,7 +591,7 @@ function tocarSuelo(e){
 
 // ---------------------------------------------------------------- las barras: lo de aquí (arriba de la de abajo), y lo de siempre
 const arriba = $('arriba'), abajo = $('abajo'), barraCerca = $('cerca');
-const boton = (barra, txt, f, cls) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => { f(); setTimeout(opciones, 50); }; if (cls) b.className = cls; barra.appendChild(b); return b; };
+const boton = (barra, txt, f, cls) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => { YO.apura = null; f(); setTimeout(opciones, 50); }; if (cls) b.className = cls; barra.appendChild(b); return b; };
 const sep = (barra, t) => { const s = document.createElement('span'); s.className = 'sep'; s.textContent = t; barra.appendChild(s); };
 function opsAfuera(P){
   const ops = [], cerca = (a, r) => Math.hypot(a.x - P.x, a.y - P.y) < r;
@@ -562,12 +603,14 @@ function opsAfuera(P){
     return ops; }
   if (Math.hypot(P.x - PUERTA_GG[0], P.y - PUERTA_GG[1]) < 170) ops.push(['🏠 entrar a la cocina', () => irPuerta(P, 'cocina')]);
   if (cerca(VACA, 130)) { ops.push(['🐄 ordeñar', () => ordeñar(P)], ['✋ acariciar a la vaca', () => acariciar(P, VACA)], ['🌾 darle heno a la vaca', () => darHeno(P, VACA)]); }
+  if (CABALLO.guia?.P === P) return [['✋ soltar el caballo', () => cortar(P)]];
+  if (CARRO.atando === P) return [];
   if (!CARRO.enganchado && !CABALLO.plan.length && cerca(CABALLO, 120)) { ops.push(['🐴 enganchar el caballo al carrito', () => engancharCaballo(P)], ['✋ acariciar al caballo', () => acariciar(P, CABALLO)], ['🌾 darle heno al caballo', () => darHeno(P, CABALLO)]); }
   if (cerca(CARRO, CARRO.enganchado ? 220 : 120)) {
     if (CARRO.enganchado) { if (!quienVaEn(0)) ops.push(['🪜 subirse a manejar', () => subirse(P, 0)]); else if (!quienVaEn(1)) ops.push(['🪜 subirse al lado', () => subirse(P, 1)]);
       if (!quienVaEn(0) && !quienVaEn(1)) ops.push(['🔓 desenganchar el caballo', () => desengancharCaballo(P)]); }
     else if (!CABALLO.plan.length && !cerca(CABALLO, 120)) ops.push(['🐴 traer el caballo', () => engancharCaballo(P)]); }
-  if (GALLINAS.some(h => cerca(h, 110))) ops.push(['🌾 echarles maíz a las gallinas', () => { const h = GALLINAS.reduce((a, b) => Math.hypot(a.x - P.x, a.y - P.y) < Math.hypot(b.x - P.x, b.y - P.y) ? a : b); ir(P, h.x, h.y - 26 > P.y ? h.y - 26 : h.y + 26, () => { P.ang = angA(P, h); accion(P, 'echar', { fin: () => accion(P, 'echar') }); GALLINAS.forEach((o, i) => { o.quieta = 0; o.tx = P.x + Math.sin(P.ang * RADg) * 26 + Math.cos(i * 1.05) * 16; o.ty = P.y - Math.cos(P.ang * RADg) * 22 + Math.sin(i * 1.05) * 8; o.moving = true; o.espera = 4; }); }); }]);
+  if (GALLINAS.some(h => cerca(h, 110))) ops.push(['🌾 echarles maíz a las gallinas', () => echarMaiz(P)]);
   if (cerca(GATA, 90)) ops.push(['🐈 acariciar a Pelusa', () => junto(P, GATA, 16, 6, null, () => ponerPostura(P, 'agachada', () => accion(P, 'tocar algo')))]);
   const cantero = O.BEDS.find(b => Math.hypot(b.x - P.x, b.y - P.y) < 70);
   if (cantero && !P.mano) ops.push(['🌸 cortar flores', () => ir(P, cantero.x, cantero.y + 22, () => { P.ang = 0; hacer(P, 'recoger', null, { medio: [.5, () => { if (!P.mano) P.mano = 'flores'; }] }); })]);
