@@ -24,8 +24,9 @@ const HACE = {
   servir_y_dar: () => [{ cosa: 'botella', l: 1, deja: 4.7, en: 'visita' }, { cosa: 'vaso', l: 0, toma: ANTES, deja: 6.1, en: 'visita', llena: true }],
   servirse: () => [{ cosa: 'vaso', l: 0, toma: ANTES, llena: true }, { cosa: 'botella', l: 1, toma: 1.4, deja: 4.5, en: 'suyo' }],
   servir_te: () => [{ cosa: 'tetera', l: 1, deja: 6.8, en: [-1, 22] }, { cosa: 'taza', l: 0, toma: ANTES, deja: 3.2, en: 'visita', llena: true }, { cosa: 'taza', l: 0, toma: 4.1, deja: 6.2, en: 'suyo', llena: true, nueva: true }],
-  beber: () => [{ cosa: 'taza', l: 1, toma: ANTES, bebe: true }], beber_a_sorbos: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: true }],
-  tomar_cordial: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: true }], beber_despacio: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: true }] };
+  beber: () => [{ cosa: 'taza', l: 1, toma: ANTES, bebe: true }], un_sorbo: () => [{ cosa: 'vaso', l: 1, toma: ANTES, deja: 4, en: 'suyo', bebe: true }],
+  un_trago: () => [{ cosa: 'vaso', l: 1, toma: ANTES, deja: 4.4, en: 'suyo', bebe: true }], un_sorbo_lento: () => [{ cosa: 'vaso', l: 1, toma: ANTES, deja: 5, en: 'suyo', bebe: true }],
+  tomar_cordial: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: true }] };
 // (el puesto de cada una: dónde le queda cada cosa, a su derecha y hacia adelante; lo que se toma ya con una mano ya con
 // la otra, al medio: un brazo no cruza al otro lado)
 const PUESTO = { vaso: [0, 13], taza: [0, 13], botella: [9, 13], tetera: [9, 13] }, VISITA = { vaso: [0, 13], taza: [-4, 12], botella: [9, 13] };
@@ -47,7 +48,7 @@ function nuevo({ muebles, puesto }){
   const cuadro = (yo, gesto, s) => { if (!gesto) return yo.pose || E.POSTURAS.de_pie; const C = Gestos.clip(yo.av, gesto), n = C.cuadros.length, i = Math.floor(Math.max(0, s) * C.fps); return C.cuadros[C.repite ? i % n : Math.min(n - 1, i)]; };
   // (lo lleno: al servir, sube desde lo que tenía; al beber, baja)
   function lleno(a, t){ const s = t - a.t; if (a.llena) return Math.max(a.l0, Math.min(.88, (cuadro(a.yo, a.gesto, s).vaso || 0))); if (!a.bebe || t < a.toma) return a.l0;
-    const C = Gestos.clip(a.yo.av, a.gesto), n = C.cuadros.length, v = i => C.cuadros[i].vaso || .85, f = Math.floor(s * C.fps); return Math.max(.05, a.l0 * (v(n - 1) / v(0)) ** Math.floor(f / n) * v(f % n) / v(0)); }   // (baja cuando bebe, no antes)
+    const C = Gestos.clip(a.yo.av, a.gesto), n = C.cuadros.length, v = i => C.cuadros[i].vaso || .85, f = Math.floor(s * C.fps); return Math.max(.05, C.repite ? a.l0 * (v(n - 1) / v(0)) ** Math.floor(f / n) * v(f % n) / v(0) : a.l0 * v(Math.min(f, n - 1)) / v(0)); }   // (baja cuando bebe, no antes)
   // (que no quede encima de otra cosa, ni fuera de la tabla)
   function hueco(p, mueble, t, no){ const m = muebles[mueble], ot = cosas.filter(c => c !== no).map(c => c.pasos[c.pasos.length - 1]).filter(u => u?.mueble === mueble && u.hasta == null).map(u => u.p);
     const cabe = q => [Math.max(m.en[0] - m.ma + 3, Math.min(m.en[0] + m.ma - 3, q[0])), Math.max(m.en[1] - m.mb + 2.5, Math.min(m.en[1] + m.mb - 2.5, q[1]))], bien = q => ot.every(o => Math.hypot(o[0] - q[0], o[1] - q[1]) > 4.8);

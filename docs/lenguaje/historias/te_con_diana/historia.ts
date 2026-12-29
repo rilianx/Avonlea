@@ -30,19 +30,19 @@ export const te_con_diana = historia('te_con_diana', {
     // (en la cocina: Diana se sienta a esperar; Ana pone el té, le ofrece cordial, va a buscarlo al cuarto de estar —no lo
     // encuentra hasta que se sube al banquito—, se
     // lo sirve, conversa mientras se hace el té, lo hace, lo sirve y se lo toma hasta que Diana se marea)
-    sienta: { quien: 'diana', tras: [escena.td_saludos], hace: sentarse_a_esperar('diana', 'cocina', dichas.td_prueba) },
+    sienta: { quien: 'diana', tras: [escena.td_saludos], hace: sentarse_a_esperar('diana', 'cocina', dichas.td_sorbo) },
     te: { quien: 'ana', tras: [escena.td_saludos], hace: atender_con_te('ana', 'diana', 'cocina', 'cuarto_de_estar', 'botella', hechos.td_quiere, dichas.td_cae) },
     // (Diana se toma tres vasos —uno a sorbos, uno de unos tragos, uno despacio— con dos minutos de conversación entre
     // uno y otro; al terminar, se marea)
     bebe: { quien: 'diana', tras: [escena.td_sirve], hace: tomar_tres_vasos('diana', 'ana', 'cocina', 'botella', dichas.td_cae) },
-    // (Diana se va tambaleándose —se levanta, cae en el sofá, se vuelve a levantar— hacia su casa; Ana corre a su lado,
-    // está con ella hasta que se va y después se queda en la puerta de la cocina, mirándola irse)
+    // (Diana se va tambaleándose —se levanta, Ana la lleva del brazo y la sienta en el sofá, se vuelve a levantar—; Ana sale
+    // con ella y se queda afuera, al lado de la puerta de la cocina, mirándola irse)
     se_va: { quien: 'diana', tras: [escena.td_mareo], hace: irse_tambaleando('diana', 'ana', 'cocina', 'cuesta_del_huerto') },
-    despide: { quien: 'ana', tras: [escena.td_mareo], hace: despedir_en_la_puerta('ana', 'diana', 'cocina', dichas.td_final) },
+    despide: { quien: 'ana', tras: [escena.td_mareo], hace: despedir_en_la_puerta('ana', 'diana', 'cocina') },
   },
 
-  orden: [escena.td_final, escena.td_cae, escena.td_mareo, escena.td_tercero, escena.td_sirve_te, escena.td_te, escena.td_segundo, escena.td_raton, escena.td_prueba, escena.td_sirve,
-    escena.td_armario, escena.td_banquito, escena.td_repisa, escena.td_vaso, escena.td_acepta, escena.td_ofrece, escena.td_cocina, escena.td_saludos, escena.td_ve, escena.td_espera],
+  orden: [escena.td_final, escena.td_sale, escena.td_sienta, escena.td_cae, escena.td_mareo, escena.td_tercero, escena.td_sirve_te, escena.td_tazas, escena.td_te, escena.td_segundo, escena.td_raton, escena.td_prueba, escena.td_sorbo, escena.td_sirve,
+    escena.td_armario, escena.td_banquito, escena.td_repisa, escena.td_pone_vaso, escena.td_vaso, escena.td_acepta, escena.td_ofrece, escena.td_cocina, escena.td_saludos, escena.td_ve, escena.td_espera],
 
   // (sin «termina»: la escena se acaba con Ana en la puerta —la situación dura lo justo—)
   deja: [],

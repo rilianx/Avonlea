@@ -549,13 +549,13 @@ function conMueble(m, nombre){
 }
 /* (lo que se hace con cada mueble de la pieza —los gestos del motor que lo traen—, y lo de la pieza sin mueble propio) */
 const CON_MUEBLE = { estufa: [['avivar', '🔥 avivar la estufa'], ['revolver', '🥄 revolver la olla']], fregadero: [['fregar', '🧽 lavar la loza']],
-  mantequera: [['batir', '🧈 batir la mantequilla']], mesa: [['comer', '🥣 comer'], ['beber', '☕ tomar té'], ['tomar_cordial', '🍷 tomar cordial'], ['marearse_sentada', '🥴 marearse a la mesa'], ['llorar_a_la_mesa', '😭 llorar a la mesa'], ['amasar', '🍞 amasar el pan']],
+  mantequera: [['batir', '🧈 batir la mantequilla']], mesa: [['comer', '🥣 comer'], ['beber', '☕ tomar té'], ['tomar_cordial', '🍷 tomar cordial'], ['un_sorbo', '🥛 tomar un sorbo'], ['marearse_sentada', '🥴 marearse a la mesa'], ['llorar_a_la_mesa', '😭 llorar a la mesa'], ['amasar', '🍞 amasar el pan']],
   cama: [['dormir', '🛏 acostarse en la cama']], ventana: [['soñar', '💭 soñar despierta junto a la ventana']] };
 const MESA_DE_COMER = new Set(['cocina']), PARA_COSER = new Set(['cuarto_de_costura', 'sala', 'cuarto_de_estar', 'cocina']), PARA_LEER = new Set(['sala', 'cuarto_de_estar', 'pieza', 'cuarto_de_costura']), PARA_BARRER = new Set(['cocina', 'escalera', 'despensa', 'sala', 'cuarto_de_estar']);
 function opsPieza(pz){
   const ops = [], deAqui = MUEBLES_CASA.filter(m => m.lugar === pz.id && m.piso === pz.piso), cerca = L => L.sort((a, b) => Math.hypot(a.en[0] - yo.x, a.en[1] - yo.y) - Math.hypot(b.en[0] - yo.x, b.en[1] - yo.y))[0];
   for (const [cosa, gs] of Object.entries(CON_MUEBLE)) { const deTe = cosa === 'mesa' && !MESA_DE_COMER.has(pz.id);   // (en otra pieza, la mesa es la del té: tomar té o cordial, marearse, llorar)
-    const m = cerca(deAqui.filter(m => m.cosa === cosa)); if (m) for (const [n, txt] of gs) if (!deTe || ['beber', 'tomar_cordial', 'marearse_sentada', 'llorar_a_la_mesa'].includes(n)) ops.push([txt, () => conMueble(m, n)]); }
+    const m = cerca(deAqui.filter(m => m.cosa === cosa)); if (m) for (const [n, txt] of gs) if (!deTe || ['beber', 'tomar_cordial', 'un_sorbo', 'marearse_sentada', 'llorar_a_la_mesa'].includes(n)) ops.push([txt, () => conMueble(m, n)]); }
   const asiento = cerca(deAqui.filter(m => m.cosa === 'silla' || m.cosa === 'sofa'));
   if (asiento && PARA_COSER.has(pz.id)) ops.push(['🧵 coser', () => sentarseEn(asiento, 'coser')]);
   if (asiento && PARA_LEER.has(pz.id)) ops.push(['📖 leer', () => sentarseEn(asiento, 'leer')]);

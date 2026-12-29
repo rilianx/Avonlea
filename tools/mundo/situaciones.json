@@ -323,15 +323,21 @@
         "servir_el_te",
         "tomar_te_sentada",
         "tomar_tres_vasos",
+        "tomar_un_sorbo",
+        "tomar_un_trago",
+        "tomar_un_sorbo_lento",
+        "saborear",
         "tomar_a_sorbos",
         "conversar_sentada",
         "servirse_un_vaso",
-        "tomar_de_un_trago",
+        "tomar_a_tragos",
         "tomar_despacio",
         "marearse",
         "irse_tambaleando",
         "levantarse_mareada",
-        "caer_en_el_sofa",
+        "sentarse_ayudada",
+        "ayudar_a_sentarse",
+        "descansar_mareada",
         "despedir_en_la_puerta",
         "acudir",
         "mirar_desde_la_puerta"
@@ -352,7 +358,7 @@
       },
       "dia": 20,
       "hora": 15,
-      "horas": 0.47
+      "horas": 0.465
     }
   ]
 }

@@ -117,7 +117,7 @@ function dibujar(c, av, pose, o = {}){
   r.apunta = pose.apunta ? sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, pose.apunta)) : null;   // (hacia dónde apunta lo que tiene en la mano: la cuchara, adentro de la olla)
   const P = p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; };
   const dz = o.dz || 0, H = p => E.hondura(dz ? [p[0], p[1], p[2] + dz] : p);   // (dz: alzada —arriba del carrito—; para el orden con lo demás)
-  const partes = [], meter = (d, f) => partes.push({ d, f });
+  let deBrazo = false; const partes = [], meter = (d, f) => partes.push({ d, f, brazo: deBrazo });   // (o.soloBrazos: nada más los brazos con la mano a más de esa altura, y lo que tienen —para pintarlos sobre una mesa que tapa el resto—)
   const fw = ap(r.R0, [0, 1, 0]), de_frente = punto(fw, V);   // (>0: mira hacia la cámara)
   // la sombra, el taburete, la almohada: antes que todo
   SOMBREAR = o.sombras !== false;
@@ -285,7 +285,7 @@ function dibujar(c, av, pose, o = {}){
     if (L.collar) blob(c, anillo(sum(r.pecho, ap(r.Rs, [0, 0, .3])), r.Rs, 2.8 * m.hombros / 5, 2.2 * m.fondo / 3.1, 12).map(P), L.collar);
   });
   // ---- los brazos
-  for (const l of [0, 1]) {
+  for (const l of [0, 1]) { deBrazo = o.soloBrazos != null && r.mano[l][2] > o.soloBrazos;
     const manga = L.dress, ante = L.mangas === 'cortas' ? L.skin : L.dress;
     // (el brazo entero, de una pieza; la manga corta o abullonada, encima. De espaldas, lo que va por delante del cuerpo
     // —el antebrazo de quien junta las manos o sirve; el brazo entero, si está estirado hacia adelante— queda detrás de él)
@@ -305,6 +305,7 @@ function dibujar(c, av, pose, o = {}){
     if (cosa) meter(fB ? Math.min(H(r.mano[l]) + .8, dAb + .05) : H(r.mano[l]) + .8, () => objeto(c, cosa, r, l, P, s));
     if (pose.vierte > 0 && /^(botella|tetera)$/.test(cosa) && /^(vaso|taza)/.test(pose.mano[1 - l] || '')) meter(Math.max(H(r.mano[0]), H(r.mano[1])) * (fB ? 0 : 1) + (fB ? dAb + .1 : .85), () => chorro(c, r, l, P, s));   // (lo que cae)
   }
+  deBrazo = false; if (o.soloBrazos != null) { partes.filter(p => p.brazo).sort((a, b) => a.d - b.d).forEach(p => p.f()); return r; }
   // ---- las cosas que no van en la mano: en el suelo, junto a quien (pose.objetos: { cosa, en: [x, y, z] desde el
   // suelo bajo la cadera —x a su derecha, y adelante—, giro: hacia dónde mira la cosa, y lo suyo: lleno, alto…)
   for (const ob of pose.objetos || []) {

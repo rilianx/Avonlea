@@ -68,12 +68,21 @@ export const escenas = {
     ],
   }),
   td_vaso: defEscena(escena.td_vaso, {
-    resumen: "Ana saca un vaso de la alacena y lo pone en la mesa.",
+    resumen: "Ana saca un vaso de la alacena.",
     se_activa: [momento(te_con_diana.encargo.te, 'vaso.saca', 'empieza')],
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "(Ana saca un vaso de la alacena y lo pone en la mesa.)", camara: camara('entero', 'ana', 'espalda') },
+      { q: 'narra', t: "(Ana saca un vaso de la alacena.)", camara: camara('entero', 'ana', 'espalda') },
+    ],
+  }),
+  td_pone_vaso: defEscena(escena.td_pone_vaso, {
+    resumen: "Ana pone el vaso en la mesa, delante de Diana.",
+    se_activa: [momento(te_con_diana.encargo.te, 'vaso.pone', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "(Lo pone en la mesa.)", camara: camara('entero', 'ana', 'tres_cuartos', 'picado') },
     ],
   }),
   td_repisa: defEscena(escena.td_repisa, {
@@ -114,9 +123,18 @@ export const escenas = {
       { q: 'ana', t: "Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas.", camara: camara('medio', 'ana', 'perfil'), cuerpo: [cuerpo('ana', 'negar')] },
     ],
   }),
+  td_sorbo: defEscena(escena.td_sorbo, {
+    resumen: "Diana toma el primer sorbo.",
+    se_activa: [momento(te_con_diana.encargo.bebe, 'uno.prueba', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "(Diana toma un sorbo.)", camara: camara('medio', 'diana', 'tres_cuartos') },
+    ],
+  }),
   td_prueba: defEscena(escena.td_prueba, {
-    resumen: "El primer vaso: Diana prueba el cordial, a sorbos, y le encanta.",
-    se_activa: [momento(te_con_diana.encargo.bebe, 'uno', 'empieza')],
+    resumen: "El primer vaso: Diana toma un sorbo, para probarlo, y le encanta; sigue de a sorbos.",
+    se_activa: [momento(te_con_diana.encargo.bebe, 'uno.prueba', 'cumplido')],
     si: y(),
     hablan: ['diana', 'ana'],
     cuerpo: [
@@ -150,7 +168,16 @@ export const escenas = {
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "La tetera hervía. Ana se levantó, sacó dos tazas e hizo el té.", camara: camara('entero', 'ana', 'espalda') },
+      { q: 'narra', t: "La tetera hervía. Ana sacó dos tazas.", camara: camara('entero', 'ana', 'espalda') },
+    ],
+  }),
+  td_tazas: defEscena(escena.td_tazas, {
+    resumen: "Ana pone las dos tazas en la mesa.",
+    se_activa: [momento(te_con_diana.encargo.te, 'tazas.pone', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "(Pone las tazas en la mesa.)", camara: camara('entero', 'ana', 'tres_cuartos', 'picado') },
     ],
   }),
   td_sirve_te: defEscena(escena.td_sirve_te, {
@@ -191,17 +218,35 @@ export const escenas = {
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Diana se levantó, y se le fue el cuerpo para un lado. Ana corrió a tomarla del brazo, y la llevó despacito hasta el sofá.", camara: camara('entero', 'diana', 'tres_cuartos') },
+      { q: 'narra', t: "Diana se levantó, y se le fue el cuerpo para un lado. Ana corrió a tomarla del brazo.", camara: camara('entero', 'diana', 'tres_cuartos') },
+    ],
+  }),
+  td_sienta: defEscena(escena.td_sienta, {
+    resumen: "Ana la ayuda a sentarse en el sofá, sin soltarla.",
+    se_activa: [momento(te_con_diana.encargo.se_va, 'se_sienta', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "(La sienta con cuidado.)", camara: camara('dos', 'diana', 'ana') },
+    ],
+  }),
+  td_sale: defEscena(escena.td_sale, {
+    resumen: "Diana se quiere ir igual; Ana la ayuda a pararse y sale con ella.",
+    se_activa: [momento(te_con_diana.encargo.se_va, 'otra_vez', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella.", camara: camara('dos', 'diana', 'ana') },
     ],
   }),
   td_final: defEscena(escena.td_final, {
-    resumen: "Diana se va a su casa tambaleándose; Ana la mira irse desde la puerta de la cocina, apenada.",
+    resumen: "Diana se va a su casa tambaleándose; Ana, afuera, al lado de la puerta de la cocina, la mira irse, apenada.",
     se_activa: [momento(te_con_diana.encargo.se_va, 'va', 'empieza')],
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Diana se fue a su casa tambaleándose, y Ana se quedó en la puerta, mirándola, hasta que se perdió de vista.", camara: camara('general', 'diana', 'sigue') },
-      { q: 'narra', t: "(Ana, sola en la puerta.)", camara: camara('primer_plano', 'ana', 'perfil'), cuerpo: [cuerpo('ana', 'triste')] },
+      { q: 'narra', t: "Diana se fue a su casa tambaleándose, y Ana se quedó en la puerta, mirándola, hasta que se perdió de vista.", camara: camara('dos', 'diana', 'ana') },
+      { q: 'narra', t: "(Ana, sola, al lado de la puerta.)", camara: camara('primer_plano', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'triste')] },
     ],
   }),
 }

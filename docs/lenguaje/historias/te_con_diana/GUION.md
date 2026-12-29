@@ -123,7 +123,7 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
 | Ana | su silla [190, 295] → estufa → mesa → su silla | conversa; cuando el té está listo, se levanta, saca dos tazas de la alacena, las pone en la mesa, hace el té en la tetera y lo sirve |
 
 10. **El primer vaso.** Plano de las dos, tres cuartos.
-    - (Diana toma un sorbo y abre los ojos) DIANA: «¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico.»
+    - (Diana toma un sorbo, baja el vaso) DIANA: «¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico.» *(Después, otro sorbo; y otro.)*
     - (Ana sonríe) ANA: «Me alegro mucho de que te guste. Toma todo lo que quieras.»
 11. **Conversan.** Plano y contraplano. Diana deja el vaso en la mesa.
     - (Ana, entusiasmada, con las manos) ANA: «Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada
@@ -151,14 +151,14 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
     - (Ana, con pena, la cabeza gacha) ANA: «Bueno…»
 16. **Diana se levanta, tambaleándose.** Plano entero de Diana: se para y se le va el cuerpo. **Ana se levanta, la
     toma del brazo** —una mano por la espalda, la otra en la suya— y la lleva despacio **hasta el sofá** [251, 296], donde
-    Diana se deja caer; Ana, a su lado, preocupada. Diana **se vuelve a levantar** y va hacia la puerta
-    del patio **tambaleándose**; Ana la acompaña hasta la puerta.
+    la **ayuda a sentarse**, tomándola de las dos manos; Ana, a su lado, preocupada. Diana **se vuelve a levantar** y va hacia la puerta
+    del patio **tambaleándose**; Ana la para y **sale con ella**, del brazo, y se queda al lado de la puerta.
 
 ## 7. La puerta de la cocina — Ana la mira irse
 
 | quién | dónde | qué hace |
 | --- | --- | --- |
-| Ana | en la puerta de la cocina [190, 320] | se queda en el umbral, una mano en el marco, apenada |
+| Ana | afuera, al lado de la puerta de la cocina | salió con Diana; la mira irse, le hace señas, apenada |
 | Diana | el patio, hacia la Cuesta del Huerto | se va tambaleándose |
 
 17. **Diana se va.** Plano por encima del hombro de Ana, de espalda, desde adentro: Diana se aleja por el patio

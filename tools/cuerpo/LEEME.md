@@ -526,7 +526,10 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   «llevarla del brazo». La botella del armario no desaparece: se queda en la mano, se deja en la mesa o el suelo, se
   recoge, se da (`BOTELLA`). **Del brazo** (gestos.js, `delBrazo`): quien lleva va a la izquierda de la mareada, a
   `JUNTAS`, al mismo paso y rumbo, y las manos van a donde de verdad está la otra; lo usan las dos escenas y los dos
-  playgrounds. De pie a la mesa nadie se para donde hay una silla (`sinSilla`, `bordeLibre`); y en el menú 🚶, «mareada (tambaleándose)».
+  playgrounds. **Tomar un sorbo** es una acción (`un_sorbo`, `un_trago`, `un_sorbo_lento`: toma el vaso de la mesa, bebe, lo deja donde
+  estaba); beber un vaso es una tras otra. **Ayudarla a sentarse** (gestos.js, `sentarla`): una sola cuenta de 0 a 1 para las dos
+  —la mareada retrocede hasta el asiento y se sienta; la otra pasa adelante, la toma de las manos y se inclina con ella—, y al revés
+  la para. De pie a la mesa nadie se para donde hay una silla (`sinSilla`, `bordeLibre`); y en el menú 🚶, «mareada (tambaleándose)».
 
 ## Retoques a los movimientos grabados
 

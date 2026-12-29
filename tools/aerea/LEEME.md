@@ -101,5 +101,12 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
   queda justo sobre el vaso; `pose.botella` (cuánto se inclina), `pose.vuelca` (hacia dónde), `pose.vierte` (el chorro) y
   `pose.vaso` (lo lleno). `Esqueleto.mezclar` las conserva al pasar de una pose a otra.
 - **Al lado de la visita** (`ALADO`, en `gestos.js`): para ponerle el vaso y servirle, camina hasta su lado de la mesa.
+- **Sentarla** (`acomodar`, con `GE.DEL_MOTOR.sentarla`; en la escena y en jugar.html): las dos se mueven juntas —la que ayuda la
+  toma de las manos, la otra retrocede hasta el asiento y se sienta—, y lo mismo al revés para pararla. `V.ay` tiene el asiento,
+  quién ayuda y desde cuándo; mientras dura, ninguna hace otra cosa.
+- **Las manos sobre la mesa** (`soloBrazos`, dibujo.js): quien está de pie detrás de la mesa se pinta dos veces: entera, detrás; y
+  después de la mesa, solo los brazos con la mano a la altura de la tabla, y lo que tienen. Así se ve poner y servir.
+- **El patio** (`PIEZAS.patio`, aerea.js): afuera, junto a la puerta de la cocina; es donde pasa lo que el motor pone «junto al umbral» de
+  la cocina. Se sale del brazo, y quien despide se queda al lado de la puerta.
 - **Beber** (`sorbo`): el vaso va de la mesa a los labios, se inclina hacia la cara (`pose.bebe`) y vuelve a descansar.
 - **De espaldas**, lo que el brazo hace por delante del cuerpo queda detrás de él (`delante`, en `dibujo.js`).

@@ -27,11 +27,11 @@ const { GG, BARN } = O, PUMP = O.PUMP_(), PUERTA_GG = [GG.x, GG.y + 14];
 PIEZAS.afuera = { nombre: 'afuera', afuera: true, puertas: { cocina: { en: PUERTA_GG, fuera: [GG.x, GG.y - 6] }, escalera: { en: PUERTA_GG, fuera: [GG.x, GG.y - 6] } }, sitios: {}, obst: [], cosas: () => [] };
 // (qué se hace en cada pieza: [botón, gesto, junto a qué]; solo los gestos que existen)
 const QUE = {
-  cocina: [['🪑 sentarse a la mesa', 'p:sentada', 'mesa'], ['☕ tomar té', 'beber', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['🥣 comer', 'comer', 'mesa'], ['🥴 marearse a la mesa', 'marearse_sentada', 'mesa'], ['😭 llorar a la mesa', 'llorar_a_la_mesa', 'mesa'],
+  cocina: [['🪑 sentarse a la mesa', 'p:sentada', 'mesa'], ['☕ tomar té', 'beber', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['🥛 tomar un sorbo', 'un_sorbo', 'mesa'], ['🥣 comer', 'comer', 'mesa'], ['🥴 marearse a la mesa', 'marearse_sentada', 'mesa'], ['😭 llorar a la mesa', 'llorar_a_la_mesa', 'mesa'],
     ['🥛 sacar un vaso de la alacena', 'sacar_de_la_alacena', 'alacena'], ['🍷 servir un vaso', 'servir', 'mesa'], ['🫖 servir el té', 'servir_te', 'mesa'], ['🔥 avivar la estufa', 'avivar', 'estufa'], ['🥄 revolver la olla', 'revolver', 'estufa'], ['🧽 lavar la loza', 'fregar', 'fregadero'],
     ['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['😵 mareada en el sofá', 'mareada_en_el_sofa', 'sofa'], ['🚪 mirar desde la puerta', 'mirar_desde_la_puerta', 'puerta'], ['🧹 barrer', 'barrer', null]],
   escalera: [['🚪 esperar en la puerta', 'esperar_nerviosa', 'puerta']],
-  cuarto_de_estar: [['🍾 buscar la botella en el armario', 'buscar_la_botella', 'armario'], ['🪟 esperar junto a la ventana', 'esperar_nerviosa', 'ventana'], ['🪑 sentarse a la mesita', 'p:sentada', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['☕ tomar té', 'beber', 'mesa'],
+  cuarto_de_estar: [['🍾 buscar la botella en el armario', 'buscar_la_botella', 'armario'], ['🪟 esperar junto a la ventana', 'esperar_nerviosa', 'ventana'], ['🪑 sentarse a la mesita', 'p:sentada', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['🥛 tomar un sorbo', 'un_sorbo', 'mesa'], ['☕ tomar té', 'beber', 'mesa'],
     ['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['📖 leer en el sofá', 'leer', 'sofa'], ['🧵 coser en el sofá', 'coser', 'sofa']],
   sala: [['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['📖 leer en el sofá', 'leer', 'sofa'], ['🪟 mirar por la ventana', 'esperar_nerviosa', 'ventana']],
   despensa: [['🫙 buscar en las repisas', 'buscar_en_las_repisas', 'repisas']],
@@ -175,6 +175,7 @@ function cortar(P){
 function terminarTrans(P){   // (la transición de ahora, de una vez hasta el final)
   if (!P.trans) return; P.tcola = []; P.trans.t = 1e9; const f = P.tfin; P.tfin = null; transAvanza(P, 0); return f; }
 function ponerPostura(P, post, luego){
+  if (ayudando(P)) return;
   terminarTrans(P);
   cortar(P);
   const de = P.post, cola = de ? SALIR[de].slice() : [];
@@ -191,6 +192,7 @@ function transAvanza(P, dt){
 // (P.apura: corre o no, según cómo se tocó el suelo —una vez, camina; dos, corre—; si lo manda un botón, corre si va lejos)
 // (ir a un punto: de pie primero; si va en el carrito, bajarse; por el camino; al llegar, «luego»)
 function ir(P, x, y, luego = null){
+  if (ayudando(P)) return;
   if (P.carro != null) return bajarse(P, () => ir(P, x, y, luego));
   if (P.post || P.trans) return ponerPostura(P, null, () => ir(P, x, y, luego));
   cortar(P); P.luego = luego; P.cola = [];
@@ -211,9 +213,17 @@ const alLadoDe = (P, l) => { const a = P.ang * Math.PI / 180, J = GE.DEL_MOTOR.J
 function pegadas(){ for (const P of GENTE) { const Q = P.con; if (!Q) continue; if (Q.pieza !== P.pieza || P.g || P.clip || P.post || P.trans || P.carro != null || Q.g || Q.post || Q.trans || Q.cola.length) { soltarla(P); continue; } [Q.x, Q.y] = alLadoDe(P, 1); Q.ang = P.ang; Q.mov = P.mov; Q.fase = P.fase; } }
 function llevarla(P, Q, luego){
   const va = () => { if (Q.post || Q.trans) return ponerPostura(Q, null, va); cortar(Q); Q.cola = []; const s = alLadoDe(Q, -1); ir(P, s[0], s[1], () => { P.ang = Q.ang; P.con = Q; Q.la = P; if (luego) luego(); opciones(); }); }; va(); }
+/* (sentarla —GE.DEL_MOTOR.sentarla, como en la escena del té—: las dos a la vez. Q.ay, en la mareada: el asiento, quién la ayuda, cuándo empezó,
+   desde dónde —a la derecha del asiento, adelante—. Mientras dura, no hacen otra cosa) */
+const DURA_AY = 3.4, ayudando = P => { if (P.ay) return { V: P, O: P.ay.o, papel: 'sienta' }; const V = GENTE.find(v => v.ay?.o === P); return V ? { V, O: P, papel: 'ayuda' } : null; }, vaEn = V => Math.min(1, (reloj - V.ay.t0) / DURA_AY);
+function acomodar(V){ if (!V.ay) return; const { s, o, desde, t0 } = V.ay, a = angDir(s.dir) * Math.PI / 180, e = escalaBase(), k = Math.sin(ALTO * Math.PI / 180), q = vaEn(V);
+  for (const [P, papel, otra] of [[V, 'sienta', o], [o, 'ayuda', V]]) { const [x, y] = GE.DEL_MOTOR.sentarla(P.av, otra.av, papel, q, desde).en; P.x = s.x + (x * Math.cos(a) + y * Math.sin(a)) * e; P.y = s.y + (x * Math.sin(a) - y * Math.cos(a)) * e * k; P.ang = angDir(s.dir); P.mov = false; }
+  if (reloj - t0 < DURA_AY) return; V.ay = null; V.x = s.x; V.y = s.y; V.post = 'sentada'; V.sentadaEn = s; V.mareo = reloj + 20; gesto(V, 'mareada_en_el_sofa'); o.ang = angA(o, V); gesto(o, 'acudir_preocupada'); opciones(); }
+function sentarAyudada(V, o, s){ const a = angDir(s.dir) * Math.PI / 180, e = escalaBase(), u = (V.x - s.x) / e, v = (V.y - s.y) / (e * Math.sin(ALTO * Math.PI / 180)); soltarla(o); for (const P of [V, o]) { cortar(P); P.cola = []; P.luego = null; }
+  V.ay = { s, o, t0: reloj, desde: [u * Math.cos(a) + v * Math.sin(a), u * Math.sin(a) - v * Math.cos(a)] }; }
 // (hasta el sofá de la pieza, y ahí la sienta)
 function llevarlaAlSofa(P, Q){ const s = PIEZAS[P.pieza].sitios.sofa(Q.q, true); if (P.con !== Q) return llevarla(P, Q, () => llevarlaAlSofa(P, Q));
-  ir(P, s.desde[0], s.desde[1] - 6, () => { soltarla(P); hacer(Q, 'mareada_en_el_sofa', 'sofa'); ir(P, s.desde[0] - 4, s.desde[1] + 8, () => { P.ang = angA(P, Q); hacer(P, 'acudir_preocupada'); }); }); }
+  ir(P, s.desde[0], s.desde[1], () => sentarAyudada(Q, P, s)); }
 function paso(P, dt){
   if (!P.cola.length) { P.mov = false; return; }
   const w = P.cola[0], dx = w.x - P.x, dy = w.y - P.y, d = Math.hypot(dx, dy), v = (mareada(P) ? DESPACIO : P.corre ? CORRE : VEL) * dt;
@@ -228,7 +238,7 @@ addEventListener('keyup', e => teclas.delete(e.key.toLowerCase()));
 function flechas(dt){
   let dx = 0, dy = 0; for (const k of teclas) { if (k === 'arrowleft' || k === 'a') dx--; if (k === 'arrowright' || k === 'd') dx++; if (k === 'arrowup' || k === 'w') dy--; if (k === 'arrowdown' || k === 's') dy++; }
   if (!dx && !dy) return false;
-  const P = YO, l = Math.hypot(dx, dy);
+  const P = YO, l = Math.hypot(dx, dy); if (ayudando(P)) return true;
   if (P.carro === 0) { const q = [CARRO.x + dx / l * 30, CARRO.y + dy / l * 30]; if (libreCarro(...q)) { CARRO.meta = q; CARRO.ruta = [q]; } return true; }
   if (P.carro != null) return false;
   if (P.post || P.trans) { if (!P.trans) ponerPostura(P, null); return true; }
@@ -250,6 +260,7 @@ function sitioPara(P, junto, sentada, tendida){
 function gesto(P, nombre, op = {}){ anotar(P, nombre);   // (el gesto mismo, aquí y ahora: con quién, y qué pasa al terminar o al cortarlo)
   P.g = { nombre, C: GE.clip(P.av, nombre, op.con), t: 0, fin: op.fin, alCortar: op.alCortar, medio: op.medio, dur: op.dur, par: op.par }; P.clip = null; }
 function hacer(P, nombre, junto, op = {}){
+  if (ayudando(P)) return;
   const G = GE.GESTOS[nombre], sentada = nombre === 'p:sentada' || G?.postura === 'sentada';
   if (P.carro != null) return bajarse(P, () => hacer(P, nombre, junto, op));
   const empezar = () => { if (!nombre.startsWith('p:')) gesto(P, nombre, op); };
@@ -262,6 +273,7 @@ function hacer(P, nombre, junto, op = {}){
   if (P.post && !(P.post === 'sentada' && sentada)) return ponerPostura(P, null, () => hacer(P, nombre, null, op));
   cortar(P); empezar(); }
 function accion(P, nombre, op = {}){   // (una acción del 3D —movimientos.js—: de pie)
+  if (ayudando(P)) return;
   if (P.carro != null) return bajarse(P, () => accion(P, nombre, op));
   if (P.post || P.trans) return ponerPostura(P, null, () => accion(P, nombre, op));
   const M = MOV[nombre]; if (!M) return; cortar(P); anotar(P, nombre); P.cola = []; P.clip = { M, t: 0, nombre, fin: op.fin, S: op.fin ? null : GE.seguir(nombre, P.av, MOV) }; }   // (S: bailar, conversar… siguen hasta que haga otra cosa)
@@ -270,7 +282,7 @@ function accionBN(P, nombre){   // (las de Bandai Namco, en el estilo de quien l
   const AB = window.AccionesBN; if (!AB) return;
   let e = (E.estiloDe(P.av, 'caminar') || '').replace(/^bn_/, ''); e = [e, BN_PARECIDO[e], 'normal'].find(x => x && AB[nombre + '|' + x]); if (!e) return;
   const clave = nombre + ' 🎞 ' + e; MOV[clave] ||= { ...AB[nombre + '|' + e] }; accion(P, clave); }
-function saltar(P){ if (!P.post && !P.trans && P.carro == null && MOV.saltar) { cortar(P); anotar(P, 'saltar'); P.clip = { M: MOV.saltar, t: 0, nombre: 'saltar' }; } }
+function saltar(P){ if (!ayudando(P) && !P.post && !P.trans && P.carro == null && MOV.saltar) { cortar(P); anotar(P, 'saltar'); P.clip = { M: MOV.saltar, t: 0, nombre: 'saltar' }; } }
 function avanzaHacer(P, dt){
   if (P.g?.par && P.g.par.g?.nombre !== PAR[P.g.nombre] && P.g.C.repite) P.g = null;   // (la otra se puso a hacer otra cosa: no sigue hablando sola)
   if (GE.DEL_MOTOR.MAREA.has(P.g?.nombre)) P.mareo = reloj + 20;
@@ -288,7 +300,7 @@ function contextoDe(P, Q){
     if (c) { const s = Math.sin((angA(P, c[1]) - P.ang) * Math.PI / 180); lado = Math.abs(s) > .4 ? Math.sign(s) : 0; } }   // (de lado; si está justo adelante o atrás, no lo señala)
   return { lleva: P.mano, llevaOtra: Q.mano, lado }; }
 function conOtra(P, nombre, fin){
-  const Q = otraDe(P); if (!Q) return;
+  const Q = otraDe(P); if (!Q || ayudando(P)) return;
   const lado = P.x < Q.x ? -1 : 1, cand = [[Q.x + lado * 24, Q.y], [Q.x - lado * 24, Q.y], [Q.x, Q.y + 18]].find(([x, y]) => libre(P.pieza, x, y)) || [P.x, P.y];
   const empezar = () => { if (Q.post || Q.trans) return ponerPostura(Q, null, empezar); cortar(Q); Q.cola = [];
     P.ang = angA(P, Q); Q.ang = angA(Q, P);
@@ -420,8 +432,9 @@ const copia = p => JSON.parse(JSON.stringify(p));
 // (la pose de ahora, y su nombre para guardar la foto: el paso —8 cuadros—; la transición, la acción, el gesto —a 10
 // cuadros por segundo—; el carrito —manejando, con las riendas—; o quieta, en su postura)
 function poseDe(P){
-  let p, k;
-  if (P.trans) { const T = P.trans, dur = E.TRANSICIONES[T.n].dur, q = Math.min(10, Math.floor(T.t / dur * 10)); p = copia(E.transicion(P.av, T.n, q / 10 * dur, { dir: 4 }).pose); k = T.n + q; }
+  let p, k; const SA = ayudando(P);
+  if (SA) { const q = Math.round(vaEn(SA.V) * 30) / 30, otra = SA.papel === 'sienta' ? SA.O : SA.V; p = GE.DEL_MOTOR.sentarla(P.av, otra.av, SA.papel, q, SA.V.ay.desde).pose; k = 'sentarla' + SA.papel + q + SA.V.ay.desde.map(v => v.toFixed(0)); }
+  else if (P.trans) { const T = P.trans, dur = E.TRANSICIONES[T.n].dur, q = Math.min(10, Math.floor(T.t / dur * 10)); p = copia(E.transicion(P.av, T.n, q / 10 * dur, { dir: 4 }).pose); k = T.n + q; }
   else if (P.carro != null) { p = copia(E.POSTURAS.sentada); p.ancla = 'cadera'; k = 'carro';
     if (P.carro === 0 && MOV['llevar las riendas']) { const M = MOV['llevar las riendas'], q = Math.floor(reloj * 5) % 4, f = E.cuadroEn(M, q / 5, true); p.brazos = copia(f.brazos); if (f.cabeza) p.cabeza = copia(f.cabeza); k = 'riendas' + q; } }
   else if (P.clip?.S) { const c = P.clip.S.cuadro(Math.floor(P.clip.t * 12) / 12); p = copia(c.pose); k = P.clip.nombre + c.clave; }
@@ -433,7 +446,7 @@ function poseDe(P){
   else { const post = P.post; p = post ? copia(E.transicion(P.av, ENTRAR[post].at(-1), 99, { dir: 4 }).pose) : copia(E.POSTURAS.de_pie); k = post || 'de_pie'; }   // (quieta en su postura: como queda al final de su transición)
   { const m = manoDeGuia(P); if (m != null && !P.g && !P.clip && !P.trans) { p.brazos[m] = [44, 12, 40]; p.manos = m ? ['relajada', 'puño'] : ['puño', 'relajada']; k += 'guia' + m; CABALLO.guia.mano = E.armar(P.av, p, { rumbo: dir3D(P.ang) * 45 }).mano[m]; } }   // (llevando al caballo del cabestro)
   // (de una cosa a otra —de quieta a saludar, de un gesto a caminar— no salta: en .24 s pasa de la pose que tenía a la nueva)
-  const de = (P.trans ? 'trans' : P.carro != null ? 'carro' : P.clip?.nombre || P.g?.nombre || (P.mov ? 'anda' : P.post || 'de_pie'));
+  const de = (P.trans || SA ? 'trans' : P.carro != null ? 'carro' : P.clip?.nombre || P.g?.nombre || (P.mov ? 'anda' : P.post || 'de_pie'));
   if (P.poseDe !== de) { P.pasa = P.ultima && !/trans|carro/.test(de + P.poseDe) ? { p: P.ultima, k: P.poseDe, t: reloj } : null; P.poseDe = de; }
   if (P.pasa) { const w = Math.floor((reloj - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano: m0, manos, cara, objetos, apunta, ancla } = p; p = { ...E.mezclar(P.pasa.p, p, w), mano: m0, manos, cara, objetos, apunta, ancla }; k = P.pasa.k + '>' + k + w; } }
   P.ultima = p;
@@ -493,6 +506,7 @@ function avisar(t){ MSG = { t, hasta: performance.now() + 3500 }; }
 const BAJA_CARRO = 12;   // (en el carrito, la foto baja: la cadera en el banco)
 function bajaDe(P){
   if (P.carro != null) return BAJA_CARRO;
+  if (P.ay) return -Math.min(1, Math.max(0, (vaEn(P) - .3) / .56)) * Math.max(0, (P.ay.s.alto || D.ASIENTO_SILLA) - (P.trasero ?? 0)) * escalaBase() * Math.cos(ALTO * RADg);
   if (!P.sentadaEn) return 0;
   const T = P.trans, s = P.sentadaEn;
   if (s.sube) return T ? -s.sube * (T.n === 'acostarse' || T.n === 'incorporarse' ? 1 : .6) : -s.sube;   // (en la cama: arriba del colchón)
@@ -567,7 +581,7 @@ function cuadro(ahora){
   const dt = Math.max(0, Math.min(.1, (ahora - ultimo) / 1000)); ultimo = ahora; reloj += dt;
   if (!flechas(dt)) paso(YO, dt);
   for (const P of GENTE) { if (P !== YO) paso(P, dt); transAvanza(P, dt); if (P.carro != null) enCarro(P, dt); avanzaHacer(P, dt); }
-  pegadas();
+  GENTE.forEach(acomodar); pegadas();
   andaBicho(VACA, HUELLA.vaca, dt, 9); GALLINAS.forEach(h => { if (!h.grano) vagar(h, dt, 14); }); maiz(dt); vagar(GATA, dt, 16); if (!CARRO.enganchado) andaBicho(CABALLO, HUELLA.caballo, dt, 12);
   guiar(dt); manejar(dt); for (const P of GENTE) if (P.carro != null) { P.x = CARRO.x; P.y = CARRO.y + 2; }   // (en el carrito, va donde va el carrito)
   if (YO.pieza !== VISTA_PZ) { VISTA_PZ = YO.pieza; CAMBIO = ahora; opciones(); }
