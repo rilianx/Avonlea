@@ -211,16 +211,21 @@ narra: Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella
 ===
 
 title: td_camino
-resumen: Ana la acompaña, del brazo, despacio, hasta el puente del arroyo; le va hablando por el camino.
+resumen: Ana la acompaña, del brazo, despacio, hasta el puente del arroyo; le va hablando por el camino, y Diana le contesta apenas.
 se_activa: se_va.camina empieza
 ---
 narra: Ana la acompañó del brazo, despacito, hasta el puente. #cam:general:diana:tres_cuartos
 ana: Despacito… Apóyate en mí, que no te suelto. #cam:dos:ana:diana #cuerpo:ana:preocupada
+diana: Bueno… #cam:dos:ana:diana
 ana: Qué lástima, Diana… Ni alcanzaste a tomarte tu té. #cam:dos:ana:diana
+diana: Es que todo se mueve… #cam:dos:ana:diana
 ana: Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda. #cam:dos:ana:diana
-<<silencio('8m')>>
+diana: Mm… Si me mejoro. #cam:dos:ana:diana
+<<silencio('450s')>>
 ana: Respira hondo, que el aire del arroyo hace bien. #cam:dos:ana:diana #cuerpo:ana:preocupada
+diana: Mm… Sí. Un poquito. #cam:dos:ana:diana
 ana: ¿Ves? Ya estamos llegando al puente. #cam:dos:ana:diana
+diana: Por fin… #cam:dos:ana:diana
 ===
 
 title: td_puente

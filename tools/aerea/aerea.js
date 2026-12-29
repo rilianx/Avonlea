@@ -181,8 +181,10 @@ function empezar(k){
     { const s = ES.pasos.find(x => x.q === p.q && !x.dice && x.s > p.s); P.rato = haceAlgo(p) && s ? Math.min(s.s - p.s, TOPE) : 0; P.quieta = R.t; }   // (lo que hace se ve un rato, desde que llega)
     hacer(P, p, ES.pasos.find(x => x.q === p.q && !x.dice && x.s > p.s && !(p.va && x.va?.a === p.va.a))); }
   const gap = sigG ? sigG.s - G.s : 0;
-  if (sigG && gap > ELIPSIS && !G.pasos.some(p => p.dice)) R.elipsis = true;
+  if (sigG && gap > ELIPSIS && (!G.pasos.some(p => p.dice) || QS.some(q => PER[q].pieza === 'campo' && PER[q].rec?.va && PER[q].cola.length)) && !QS.some(q => casiLlega(PER[q]))) R.elipsis = true;   // (o si van conversando por el camino)
   R.hold = R.t + (G.pasos.some(haceAlgo) ? Math.min(gap, TOPE) : Math.min(gap, .3)); }   // (lo que se hace, se ve un rato; decir algo o echar a andar no detiene lo que sigue)
+// (va por el camino, y ya le falta poco: no hace falta otro fundido)
+const casiLlega = P => P.visible && P.pieza === 'campo' && P.cola.length > 0 && largo([[P.p.x, P.p.y], ...P.cola.map(w => [w.x, w.y])]) < 150;
 function puedeSeguir(){
   const G = GRUPOS[R.i]; if (!G || R.t < R.hold) return false;
   // (los mensajes no detienen la acción: una línea espera a la anterior; lo que se hace, solo a que la última empiece a decirse
@@ -201,7 +203,7 @@ function puedeSeguir(){
       for (const P of Object.values(PER)) { const O = llevaA(P); if (O) [P.p.x, P.p.y] = alLadoDe(O.p, O.p.ang); } R.cam = null; return false; } }
   if (R.elipsis) { R.elipsis = false; R.fundido = R.t; for (const P of Object.values(PER)) { let n = 0; while (P.cola.length && n++ < 99) caminar(P, 99); } return true; }
   if (G.pasos.some(p => !p.dice && PER[p.q] && enCurso(PER[p.q]))) return false;   // (que termine lo que está haciendo: servir, buscar)
-  return G.pasos.every(p => !PER[p.q] || (p.va && PER[p.q].pieza === 'campo' && ES.pasos.some(x => x.q === p.q && x.s !== p.s && x.va?.a === p.va.a)) || (!ocupada(PER[p.q]) && R.t - (PER[p.q].quieta ?? -9) >= (PER[p.q].rato || 0)) || R.t - PER[p.q].desde > PACIENCIA); }
+  return G.pasos.every(p => !PER[p.q] || (p.dice && PER[p.q].pieza === 'campo' && PER[p.q].rec?.va) || (p.va && PER[p.q].pieza === 'campo' && ES.pasos.some(x => x.q === p.q && x.s !== p.s && x.va?.a === p.va.a)) || (!ocupada(PER[p.q]) && R.t - (PER[p.q].quieta ?? -9) >= (PER[p.q].rato || 0)) || R.t - PER[p.q].desde > PACIENCIA); }
 function avanzar(dt){
   if (R.fin) return; R.t += dt;
   for (const P of Object.values(PER)) { caminar(P, dt); acomodar(P); pegarse(P, dt); gesticular(P); if (P.rec?.que === 'mirar_irse' && !P.p.moving && PER[P.mira]?.visible && PER[P.mira].pieza === P.pieza) P.p.ang = anguloA(P, PER[P.mira]); agarrar(P); { const x = P.g && GE.trasBuscar(P.g.nombre, R.t - P.g.t0); if (x) ESTADO_PIEZAS.armario = x; } if (ocupada(P) || P.trans) P.quieta = R.t; }
