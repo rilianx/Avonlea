@@ -90,22 +90,22 @@ export const planos = {
   tejas_verdes: {
     pisos: ['abajo', 'arriba'],
     piezas: {
-      sala: { piso: 0, en: [0, 0, 120, 110] }, pieza_matthew: { piso: 0, en: [0, 110, 120, 90] },
-      escalera: { piso: 0, en: [120, 0, 60, 200] },   // (el vestíbulo: de la puerta de adelante a la de la cocina)
-      cuarto_de_estar: { piso: 0, en: [180, 0, 120, 120] }, despensa: { piso: 0, en: [180, 120, 120, 80] },
-      cocina: { piso: 0, en: [120, 200, 140, 130] },   // (el ala: la pieza más grande de abajo, la más tibia)
-      pieza_marilla: { piso: 1, en: [0, 0, 120, 110] }, cuarto_de_huespedes: { piso: 1, en: [0, 110, 120, 90] },
-      pasillo: { piso: 1, en: [120, 0, 60, 200] },
-      pieza: { piso: 1, en: [180, 0, 120, 110] }, cuarto_de_costura: { piso: 1, en: [180, 110, 120, 90] },
-      cuarto_de_la_cocina: { piso: 1, en: [120, 200, 140, 130] },
+      sala: { piso: 0, en: [0, 0, 100, 94] }, pieza_matthew: { piso: 0, en: [0, 94, 100, 74] },
+      escalera: { piso: 0, en: [100, 0, 60, 168] },   // (el vestíbulo: de la puerta de adelante a la de la cocina)
+      cuarto_de_estar: { piso: 0, en: [160, 0, 100, 98] }, despensa: { piso: 0, en: [160, 98, 100, 70] },
+      cocina: { piso: 0, en: [100, 168, 120, 118] },   // (el ala: la pieza más grande de abajo, la más tibia)
+      pieza_marilla: { piso: 1, en: [0, 0, 100, 94] }, cuarto_de_huespedes: { piso: 1, en: [0, 94, 100, 74] },
+      pasillo: { piso: 1, en: [100, 0, 60, 168] },
+      pieza: { piso: 1, en: [160, 0, 100, 94] }, cuarto_de_costura: { piso: 1, en: [160, 94, 100, 74] },
+      cuarto_de_la_cocina: { piso: 1, en: [100, 168, 120, 118] },
     },
-    puertas: [['escalera', 'sala', [120, 55]], ['escalera', 'pieza_matthew', [120, 155]], ['escalera', 'cuarto_de_estar', [180, 55]],
-      ['escalera', 'cocina', [137, 200]], ['cocina', 'despensa', [218, 200]],
-      ['escalera', 'pasillo', [165, 100]],   // (el rombo: arriba del último escalón)
-      ['pasillo', 'pieza_marilla', [120, 55]], ['pasillo', 'pieza', [180, 55]], ['pasillo', 'cuarto_de_huespedes', [120, 155]],
-      ['pasillo', 'cuarto_de_la_cocina', [137, 200]], ['cuarto_de_la_cocina', 'cuarto_de_costura', [218, 200]]],
+    puertas: [['escalera', 'sala', [100, 46]], ['escalera', 'pieza_matthew', [100, 130]], ['escalera', 'cuarto_de_estar', [160, 46]],
+      ['escalera', 'cocina', [117, 168]], ['cocina', 'despensa', [183, 168]],
+      ['escalera', 'pasillo', [145, 84]],   // (el rombo: arriba del último escalón)
+      ['pasillo', 'pieza_marilla', [100, 46]], ['pasillo', 'pieza', [160, 46]], ['pasillo', 'cuarto_de_huespedes', [100, 130]],
+      ['pasillo', 'cuarto_de_la_cocina', [117, 168]], ['cuarto_de_la_cocina', 'cuarto_de_costura', [183, 168]]],
     // (la puerta de la cocina, al patio —la primera: la del mapa; el plano es la casa del mapa, a escala— y la de adelante)
-    afuera: { cocina: { a: 'tejas_verdes', en: [190, 330] }, escalera: { a: 'tejas_verdes', en: [150, 0] } },
+    afuera: { cocina: { a: 'tejas_verdes', en: [165, 286] }, escalera: { a: 'tejas_verdes', en: [130, 0] } },
   },
 } as const satisfies Record<string, Plano>
 

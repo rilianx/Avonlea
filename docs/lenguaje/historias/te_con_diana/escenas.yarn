@@ -86,7 +86,7 @@ title: td_banquito
 resumen: Ana arrima el banquito al armario y se sube, para mirar en la repisa de arriba.
 se_activa: te.busca.sube empieza
 ---
-narra: (Ana arrima el banquito y se sube.) #cam:entero:ana:espalda:picado:desde_sofa
+narra: (Ana arrima el banquito y se sube.) #cam:entero:ana:espalda:desde_sofa
 ===
 
 title: td_armario
@@ -168,7 +168,7 @@ resumen: Diana se marea y se quiere ir a su casa; Ana trata de que se quede, pre
 se_activa: bebe.marea empieza
 ---
 diana: Me siento… muy mal. Me tengo que ir a mi casa. #cam:primer_plano:diana:tres_cuartos #cuerpo:diana:mano_en_la_frente
-ana: ¡Pero si todavía no tomamos el té! #cam:hombro:ana:diana #cuerpo:ana:inclinarse #cuerpo:ana:preocupada
+ana: ¡Pero si ni siquiera has tomado el té, Diana! #cam:hombro:ana:diana #cuerpo:ana:inclinarse #cuerpo:ana:preocupada
 diana: Me quiero ir a mi casa. #cam:hombro:diana:ana #cuerpo:ana:preocupada
 ana: Déjame traerte algo, por lo menos. ¿Te duele mucho? #cam:hombro:ana:diana #cuerpo:ana:manos_juntas #cuerpo:ana:preocupada
 diana: Me voy a mi casa. #cam:hombro:diana:ana #cuerpo:diana:negar

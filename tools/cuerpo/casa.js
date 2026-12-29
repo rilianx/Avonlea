@@ -16,7 +16,7 @@
    Casa.dibujar3d(g, C, …) en la escena (escena.html); plano.html dibuja el plano y el sitio, en 2D. */
 (function (raiz, f) { const M = f(); if (typeof module === 'object' && module.exports) module.exports = M; else raiz.Casa = M; })(this, function () {
 const K7 = 1.0;          // (px del plano → mundo: la cocina, 250×160 —una persona mide unos 60: unas 4 × 2,7 personas—)
-const K_MAPA = 1.4;      // (la escala del mapa —el patio, el granero, los caminos—: la de antes; la casa, más chica, se
+const K_MAPA = 1.4 * 300 / 260;      // (la escala del mapa —el patio, el granero, los caminos—: la de antes; la casa, más chica, se
                          // pone en su rectángulo del mapa con la puerta del patio donde estaba)
 const ALTO = 80;         // (un piso, en el mundo: del suelo al suelo de arriba)
 const PUERTA = 30, VENTANA = 22, ESC_ANCHO = 26, ESC_PASOS = 12;   // (en px del plano)
@@ -24,11 +24,11 @@ const PUERTA = 30, VENTANA = 22, ESC_ANCHO = 26, ESC_PASOS = 12;   // (en px del
 /* Las buhardillas: piezas de arriba bajo el techo de la casa. El cielo baja hacia los lados —lados: los muros más bajos,
    de «bajo» de alto; el cielo llega a lo alto a «ancho» px de ellos—. La pieza de Ana es la del hastial del este: la
    ventana en el medio del muro del fondo, el cielo inclinado a la izquierda y a la derecha. */
-const BUHARDILLAS = { pieza: { lados: ['y0'], bajo: 44, ancho: 45 }, cuarto_de_la_cocina: { lados: ['x0', 'x1'], bajo: 20, ancho: 62 } };
+const BUHARDILLAS = { pieza: { lados: ['y0'], bajo: 44, ancho: 38 }, cuarto_de_la_cocina: { lados: ['x0', 'x1'], bajo: 20, ancho: 53 } };
 
 /* El porche: delante de la puerta del patio, en el muro del sur —de «de» a «a», en x; «fondo» px hacia afuera—: el
    entablado, los pilares blancos, la baranda —abierta frente a la puerta, con un escalón— y el techito verde. */
-const PORCHE = { de: 120, a: 260, fondo: 34, alto: 64 };
+const PORCHE = { de: 100, a: 220, fondo: 34, alto: 64 };
 
 /* Lo de afuera que se ve por las ventanas, en px del plano (y hacia el sur; la casa ocupa de 0 a W y de 0 a H): el granero
    y el corral —con el mapa, de donde los pone el mapa; sin él, donde quedan respecto de la puerta del patio— y los
@@ -40,7 +40,7 @@ const PAISAJE = (() => { let r = 7; const R = () => (r = (r * 16807) % 214748364
   for (const [x, y] of [[-120, 330], [-150, 420], [-90, 500], [10, 560]]) A.push({ que: 'sauce', x, y, s: 1.1 + R() * .2 });
   for (let x = 120; x <= 340; x += 44) A.push({ que: 'alamo', x: x + R() * 8, y: 610 + R() * 10, s: .95 + R() * .15 });
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) A.push({ que: 'cerezo', x: 470 + i * 55 + (j % 2) * 24, y: 140 + j * 55, s: .9 + R() * .2 });
-  A.push({ que: 'cerezo', x: 395, y: 25, s: 1.35 });
+  A.push({ que: 'cerezo', x: 355, y: 22, s: 1.35 });
   for (let k = 0; k < 9; k++) A.push({ que: 'abedul', x: 800 + R() * 140, y: 230 + R() * 220, s: .85 + R() * .3 });
   for (let x = -520; x <= 900; x += 48) for (let f = 0; f < 2; f++) A.push({ que: 'abeto', x: x + R() * 30, y: -300 - f * 55 - R() * 40, s: 1 + R() * .35 });
   for (let x = -420; x <= 800; x += 60) A.push({ que: 'abeto', x: x + R() * 30, y: 1050 + R() * 60, s: 1.1 + R() * .3 });
@@ -53,86 +53,86 @@ const AMUEBLADO = [
   // sus sillas —Ana al sur, Marilla y Matthew al norte, a 27 del medio, donde se sientan—; el fregadero con la bomba, bajo
   // la ventana del oeste, la del patio de atrás; el sofá —«the lounge», donde Matthew dormita— bajo la del este, la del
   // huerto, «greened over by a tangle of vines»; la alacena con repisas; la mantequera; la alfombra trenzada a la puerta)
-  { lugar: 'cocina', id: 'estufa', cosa: 'estufa', piso: 0, en: [190, 212], giro: 90, alto: 22, tubo: 80, respaldo: true, frente: 0, lejos: 13 },
-  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [190, 268], giro: 0, alto: 25, ma: 32, mb: 17 },   // (64 × 34: unos 1,75 × 0,95 m)
-  { lugar: 'cocina', id: 'silla_ana', cosa: 'silla', piso: 0, en: [190, 295], giro: 90 },
-  { lugar: 'cocina', id: 'silla_marilla', cosa: 'silla', piso: 0, en: [208, 241], giro: -90 },
-  { lugar: 'cocina', id: 'silla_matthew', cosa: 'silla', piso: 0, en: [172, 241], giro: -90 },
-  { lugar: 'cocina', id: 'silla', cosa: 'silla', piso: 0, en: [149, 268], giro: 0 },
-  { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', piso: 0, alto: 24, en: [127, 300], giro: 90, frente: -90, bomba: true },
-  { lugar: 'cocina', id: 'alacena', cosa: 'caja', piso: 0, a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: [247, 205], frente: 0 },
-  { lugar: 'cocina', id: 'repisas', cosa: 'estante', piso: 0, a: 26, z0: 50, en: [247, 205], giro: 0 },
-  { lugar: 'cocina', id: 'mantequera', cosa: 'mantequera', piso: 0, alto: 17, palo: 6, en: [147, 318], giro: -90, frente: 90, lejos: 13 },
-  { lugar: 'cocina', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [251, 296], giro: -90 },
-  { lugar: 'cocina', id: 'ventana', cosa: 'ventana', piso: 0, en: [122, 262], giro: 90, frente: -90, lejos: 16 },
-  { lugar: 'cocina', id: 'ventana_este', cosa: 'ventana', piso: 0, en: [258, 262], giro: -90, frente: 90, lejos: 16, maceta: true },
-  { lugar: 'cocina', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [190, 314], giro: 0, a: 30, b: 18 },
+  { lugar: 'cocina', id: 'estufa', cosa: 'estufa', piso: 0, en: [150, 180], giro: 90, alto: 22, tubo: 80, respaldo: true, frente: 0, lejos: 13 },
+  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [154, 232], giro: 0, alto: 25, ma: 28, mb: 16 },   // (56 × 32: unos 1,55 × 0,9 m)
+  { lugar: 'cocina', id: 'silla_ana', cosa: 'silla', piso: 0, en: [154, 259], giro: 90 },
+  { lugar: 'cocina', id: 'silla_marilla', cosa: 'silla', piso: 0, en: [170, 205], giro: -90 },
+  { lugar: 'cocina', id: 'silla_matthew', cosa: 'silla', piso: 0, en: [138, 205], giro: -90 },
+  { lugar: 'cocina', id: 'silla', cosa: 'silla', piso: 0, en: [117, 232], giro: 0 },
+  { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', piso: 0, alto: 24, en: [107, 264], giro: 90, frente: -90, bomba: true },
+  { lugar: 'cocina', id: 'alacena', cosa: 'caja', piso: 0, a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: [207, 173], frente: 0 },
+  { lugar: 'cocina', id: 'repisas', cosa: 'estante', piso: 0, a: 26, z0: 50, en: [207, 173], giro: 0 },
+  { lugar: 'cocina', id: 'mantequera', cosa: 'mantequera', piso: 0, alto: 17, palo: 6, en: [125, 277], giro: -90, frente: 90, lejos: 13 },
+  { lugar: 'cocina', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [211, 260], giro: -90 },
+  { lugar: 'cocina', id: 'ventana', cosa: 'ventana', piso: 0, en: [102, 228], giro: 90, frente: -90, lejos: 16 },
+  { lugar: 'cocina', id: 'ventana_este', cosa: 'ventana', piso: 0, en: [218, 226], giro: -90, frente: 90, lejos: 16, maceta: true },
+  { lugar: 'cocina', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [165, 273], giro: 0, a: 30, b: 18 },
   // (la despensa —«the room pantry»—: repisas; el vestíbulo: la mesa del vestíbulo, donde Ana dejó el sombrero)
-  { lugar: 'despensa', id: 'repisas', cosa: 'estante', piso: 0, a: 44, z0: 30, repisas: 4, en: [262, 125], giro: 0 },
-  { lugar: 'despensa', id: 'repisas2', cosa: 'estante', piso: 0, a: 30, z0: 30, repisas: 4, en: [295, 165], giro: -90 },
-  { lugar: 'escalera', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 5, mb: 9, en: [127, 25], giro: 0 },
+  { lugar: 'despensa', id: 'repisas', cosa: 'estante', piso: 0, a: 44, z0: 30, repisas: 4, en: [226, 103], giro: 0 },
+  { lugar: 'despensa', id: 'repisas2', cosa: 'estante', piso: 0, a: 30, z0: 30, repisas: 4, en: [255, 138], giro: -90 },
+  { lugar: 'escalera', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 5, mb: 9, en: [107, 22], giro: 0 },
   // (la sala, la de las visitas: el sofá, una mesita, un sillón, la alfombra; el cuarto de estar, el de todos los días)
-  { lugar: 'sala', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [55, 8], giro: 0 },
-  { lugar: 'sala', id: 'mesita', cosa: 'mesa', piso: 0, alto: 22, ma: 9, mb: 9, en: [55, 38], giro: 0 },
-  { lugar: 'sala', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#9a5a4a', tapa: '#b06e5c', en: [100, 88], giro: 0 },
-  { lugar: 'sala', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [55, 60], giro: 0, a: 50, b: 34, colores: ['#6a3a4a', '#c9a46a', '#7a8a5a', '#a8644a', '#d8c08a'] },
-  { lugar: 'cuarto_de_estar', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [292, 60], giro: -90 },
+  { lugar: 'sala', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [46, 8], giro: 0 },
+  { lugar: 'sala', id: 'mesita', cosa: 'mesa', piso: 0, alto: 22, ma: 9, mb: 9, en: [46, 36], giro: 0 },
+  { lugar: 'sala', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#9a5a4a', tapa: '#b06e5c', en: [84, 76], giro: 0 },
+  { lugar: 'sala', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [46, 52], giro: 0, a: 50, b: 34, colores: ['#6a3a4a', '#c9a46a', '#7a8a5a', '#a8644a', '#d8c08a'] },
+  { lugar: 'cuarto_de_estar', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [252, 50], giro: -90 },
   // (la mesita del té, con dos sillas: Ana al sur, la visita al norte —donde Diana se toma el cordial, cap. 16—)
-  { lugar: 'cuarto_de_estar', id: 'ventana', cosa: 'ventana', piso: 0, en: [200, 2], giro: 0, frente: 0, lejos: 14 },   // (la del frente: por ahí se ve venir a Diana)
-  { lugar: 'cuarto_de_estar', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 13, mb: 10, en: [240, 62], giro: 0 },
-  { lugar: 'cuarto_de_estar', id: 'silla_ana', cosa: 'silla', piso: 0, en: [240, 84], giro: 90 },
-  { lugar: 'cuarto_de_estar', id: 'silla_visita', cosa: 'silla', piso: 0, en: [240, 40], giro: -90 },
-  { lugar: 'cuarto_de_estar', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#6a7a4a', tapa: '#7e8e5c', en: [225, 20], giro: 0 },
+  { lugar: 'cuarto_de_estar', id: 'ventana', cosa: 'ventana', piso: 0, en: [178, 2], giro: 0, frente: 0, lejos: 14 },   // (la del frente: por ahí se ve venir a Diana)
+  { lugar: 'cuarto_de_estar', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 13, mb: 10, en: [208, 48], giro: 0 },
+  { lugar: 'cuarto_de_estar', id: 'silla_ana', cosa: 'silla', piso: 0, en: [208, 70], giro: 90 },
+  { lugar: 'cuarto_de_estar', id: 'silla_visita', cosa: 'silla', piso: 0, en: [208, 26], giro: -90 },
+  { lugar: 'cuarto_de_estar', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#6a7a4a', tapa: '#7e8e5c', en: [246, 14], giro: 0 },
   // (el armario —«the sitting-room closet»—, contra el muro de la despensa: en la repisa de arriba, la botella que Ana creyó de cordial)
-  { lugar: 'cuarto_de_estar', id: 'armario', cosa: 'caja', puertas: true, piso: 0, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544', en: [268, 113], giro: 180, frente: 180, lejos: 13 },
+  { lugar: 'cuarto_de_estar', id: 'armario', cosa: 'caja', puertas: true, piso: 0, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544', en: [240, 91], giro: 180, frente: 180, lejos: 13 },
   // (el banquito, a la derecha de quien abre el armario: para alcanzar la repisa de arriba —gestos.js: SITIOS_BANQUITO—)
-  { lugar: 'cuarto_de_estar', id: 'banquito', cosa: 'banquito', piso: 0, a: 4.5, b: 4.5, alto: 9, en: [252, 86], giro: 90 },
-  { lugar: 'cuarto_de_estar', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [245, 70], giro: 90, a: 44, b: 30 },
+  { lugar: 'cuarto_de_estar', id: 'banquito', cosa: 'banquito', piso: 0, a: 4.5, b: 4.5, alto: 9, en: [224, 64], giro: 90 },
+  { lugar: 'cuarto_de_estar', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [212, 54], giro: 90, a: 44, b: 30 },
   // (la pieza de Matthew, abajo y chica, cerca de la estufa)
-  { lugar: 'pieza_matthew', id: 'cama', cosa: 'cama', piso: 0, largo: 52, cabeza: -1, alto: 14, en: [30, 155], giro: 180, frente: 0, colcha: ['#4a5a6a', '#e9e0d0'] },
-  { lugar: 'pieza_matthew', id: 'silla', cosa: 'silla', piso: 0, en: [95, 190], giro: 90 },
-  { lugar: 'pieza_matthew', id: 'comoda', cosa: 'caja', piso: 0, a: 22, b: 10, alto: 30, color: '#7a5236', tapa: '#8e6544', en: [80, 116], giro: 0 },
+  { lugar: 'pieza_matthew', id: 'cama', cosa: 'cama', piso: 0, largo: 52, cabeza: -1, alto: 14, en: [28, 134], giro: 180, frente: 0, colcha: ['#4a5a6a', '#e9e0d0'] },
+  { lugar: 'pieza_matthew', id: 'silla', cosa: 'silla', piso: 0, en: [80, 158], giro: 90 },
+  { lugar: 'pieza_matthew', id: 'comoda', cosa: 'caja', piso: 0, a: 22, b: 10, alto: 30, color: '#7a5236', tapa: '#8e6544', en: [70, 100], giro: 0 },
   /* (arriba: la pieza de Ana, en el hastial del este, como la cuenta la novela: «In one corner was the bed, a high,
      old-fashioned one, with four dark, low-turned posts. In the other corner was the aforesaid three-cornered table... Above
      it hung a little six-by-eight mirror. Midway between table and bed was the window... and opposite it was the
      wash-stand», con la alfombra redonda trenzada al medio y la silla amarilla) */
-  { lugar: 'pieza', id: 'ventana', cosa: 'ventana', piso: 1, en: [295, 55], giro: -90, frente: 90, lejos: 16 },
-  { lugar: 'pieza', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [272, 15], giro: -90, frente: 180, colcha: true },
-  { lugar: 'pieza', id: 'mesita', cosa: 'mesa', piso: 1, alto: 22, ma: 6, mb: 6, en: [290, 98], giro: 0 },
-  { lugar: 'pieza', id: 'espejo', cosa: 'espejo', piso: 1, en: [298, 98], giro: -90 },
-  { lugar: 'pieza', id: 'lavatorio', cosa: 'lavatorio', piso: 1, en: [186, 90], giro: 90 },
-  { lugar: 'pieza', id: 'silla', cosa: 'silla', piso: 1, en: [215, 100], giro: 90, color: '#c9a640' },
-  { lugar: 'pieza', id: 'alfombra', cosa: 'alfombra', piso: 1, en: [240, 58], giro: 0, a: 26, b: 26 },
-  { lugar: 'pieza_marilla', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [30, 40], giro: 180, frente: 0, colcha: ['#6a4a5a', '#e9e0d0'] },
-  { lugar: 'pieza_marilla', id: 'silla', cosa: 'silla', piso: 1, en: [95, 15], giro: -90 },
-  { lugar: 'pieza_marilla', id: 'comoda', cosa: 'caja', piso: 1, a: 22, b: 10, alto: 30, color: '#7a5236', tapa: '#8e6544', en: [80, 104], giro: 0 },
-  { lugar: 'cuarto_de_huespedes', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 16, en: [30, 155], giro: 180, frente: 0, colcha: ['#f2eee4', '#ffffff'] },
-  { lugar: 'cuarto_de_huespedes', id: 'comoda', cosa: 'caja', piso: 1, a: 22, b: 10, alto: 30, color: '#7a5236', tapa: '#8e6544', en: [80, 194], giro: 0 },
-  { lugar: 'cuarto_de_costura', id: 'mesa', cosa: 'mesa', piso: 1, alto: 24, ma: 14, mb: 9, en: [245, 160], giro: 0 },
-  { lugar: 'cuarto_de_costura', id: 'silla', cosa: 'silla', piso: 1, en: [245, 176], giro: 90 },
-  { lugar: 'cuarto_de_costura', id: 'baul', cosa: 'caja', piso: 1, a: 24, b: 12, alto: 14, color: '#6a4a30', tapa: '#7e5a3c', en: [282, 192], giro: 0 },
+  { lugar: 'pieza', id: 'ventana', cosa: 'ventana', piso: 1, en: [255, 46], giro: -90, frente: 90, lejos: 16 },
+  { lugar: 'pieza', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [232, 15], giro: -90, frente: 180, colcha: true },
+  { lugar: 'pieza', id: 'mesita', cosa: 'mesa', piso: 1, alto: 22, ma: 6, mb: 6, en: [250, 82], giro: 0 },
+  { lugar: 'pieza', id: 'espejo', cosa: 'espejo', piso: 1, en: [258, 82], giro: -90 },
+  { lugar: 'pieza', id: 'lavatorio', cosa: 'lavatorio', piso: 1, en: [166, 76], giro: 90 },
+  { lugar: 'pieza', id: 'silla', cosa: 'silla', piso: 1, en: [192, 84], giro: 90, color: '#c9a640' },
+  { lugar: 'pieza', id: 'alfombra', cosa: 'alfombra', piso: 1, en: [208, 50], giro: 0, a: 26, b: 26 },
+  { lugar: 'pieza_marilla', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [28, 36], giro: 180, frente: 0, colcha: ['#6a4a5a', '#e9e0d0'] },
+  { lugar: 'pieza_marilla', id: 'silla', cosa: 'silla', piso: 1, en: [82, 14], giro: -90 },
+  { lugar: 'pieza_marilla', id: 'comoda', cosa: 'caja', piso: 1, a: 22, b: 10, alto: 30, color: '#7a5236', tapa: '#8e6544', en: [70, 88], giro: 0 },
+  { lugar: 'cuarto_de_huespedes', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 16, en: [28, 134], giro: 180, frente: 0, colcha: ['#f2eee4', '#ffffff'] },
+  { lugar: 'cuarto_de_huespedes', id: 'comoda', cosa: 'caja', piso: 1, a: 22, b: 10, alto: 30, color: '#7a5236', tapa: '#8e6544', en: [70, 162], giro: 0 },
+  { lugar: 'cuarto_de_costura', id: 'mesa', cosa: 'mesa', piso: 1, alto: 24, ma: 14, mb: 9, en: [214, 134], giro: 0 },
+  { lugar: 'cuarto_de_costura', id: 'silla', cosa: 'silla', piso: 1, en: [214, 150], giro: 90 },
+  { lugar: 'cuarto_de_costura', id: 'baul', cosa: 'caja', piso: 1, a: 24, b: 12, alto: 14, color: '#6a4a30', tapa: '#7e5a3c', en: [244, 161], giro: 0 },
   // (el cuarto de arriba de la cocina, bajo el techo del ala: el catre que Marilla le preparó al muchacho que esperaban)
-  { lugar: 'cuarto_de_la_cocina', id: 'cama', cosa: 'cama', piso: 1, largo: 50, cabeza: -1, alto: 10, en: [150, 290], giro: 90, frente: -90 },
-  { lugar: 'cuarto_de_la_cocina', id: 'baul', cosa: 'caja', piso: 1, a: 24, b: 12, alto: 12, color: '#6a4a30', tapa: '#7e5a3c', en: [235, 315], giro: 0 },
+  { lugar: 'cuarto_de_la_cocina', id: 'cama', cosa: 'cama', piso: 1, largo: 50, cabeza: -1, alto: 10, en: [128, 250], giro: 90, frente: -90 },
+  { lugar: 'cuarto_de_la_cocina', id: 'baul', cosa: 'caja', piso: 1, a: 24, b: 12, alto: 12, color: '#6a4a30', tapa: '#7e5a3c', en: [198, 272], giro: 0 },
 ];
 
 /* Las vistas fijas: cámaras puestas en una pieza, como los planos del anime —desde arriba de la cocina, la mesa de frente,
    la puerta del patio, el pasillo hacia la escalera, la pieza de Ana desde la puerta—. En px del plano; z, sobre el
    suelo de ese piso (el ojo de una persona, a unos 55). En jugar.html, 📷 las recorre; en el editor se mueven. */
 const VISTAS = [
-  { id: 'cocina_arriba', nombre: 'la cocina, desde arriba', piso: 0, pieza: 'cocina', ojo: [255, 205, 76], mira: [165, 290, 8] },
-  { id: 'mesa', nombre: 'la mesa, de frente', piso: 0, pieza: 'cocina', ojo: [190, 326, 52], mira: [190, 252, 26] },
-  { id: 'mesa_lado', nombre: 'la mesa, de lado, con la ventana del patio', piso: 0, pieza: 'cocina', ojo: [255, 268, 48], mira: [122, 266, 34] },
-  { id: 'ventana_huerto', nombre: 'la ventana del huerto, con el sofá', piso: 0, pieza: 'cocina', ojo: [130, 240, 50], mira: [258, 275, 30] },
-  { id: 'puerta_patio', nombre: 'la puerta del patio', piso: 0, pieza: 'cocina', ojo: [128, 206, 56], mira: [195, 330, 38] },
-  { id: 'desde_el_vestibulo', nombre: 'la cocina, desde la puerta del vestíbulo', piso: 0, pieza: 'cocina', ojo: [137, 204, 60], mira: [225, 300, 30] },
-  { id: 'fregadero', nombre: 'el fregadero', piso: 0, pieza: 'cocina', ojo: [205, 290, 56], mira: [125, 300, 30] },
-  { id: 'escalera', nombre: 'la escalera, desde la puerta de la cocina', piso: 0, pieza: 'escalera', ojo: [128, 197, 50], mira: [168, 60, 52] },
-  { id: 'sala', nombre: 'la sala', piso: 0, pieza: 'sala', ojo: [115, 105, 56], mira: [40, 20, 24] },
-  { id: 'pasillo', nombre: 'el pasillo de arriba', piso: 1, pieza: 'pasillo', ojo: [136, 196, 60], mira: [150, 5, 30] },
-  { id: 'pieza_ana', nombre: 'la pieza de Ana, desde la puerta', piso: 1, pieza: 'pieza', ojo: [184, 55, 58], mira: [298, 55, 34] },
-  { id: 'ventana_ana', nombre: 'la ventana de Ana, entre la cama y la mesita', piso: 1, pieza: 'pieza', ojo: [196, 80, 56], mira: [300, 52, 40] },
-  { id: 'cama_ana', nombre: 'la cama de Ana', piso: 1, pieza: 'pieza', ojo: [215, 95, 52], mira: [272, 15, 14] },
+  { id: 'cocina_arriba', nombre: 'la cocina, desde arriba', piso: 0, pieza: 'cocina', ojo: [216, 173, 76], mira: [139, 250, 8] },
+  { id: 'mesa', nombre: 'la mesa, de frente', piso: 0, pieza: 'cocina', ojo: [160, 282, 52], mira: [160, 215, 26] },
+  { id: 'mesa_lado', nombre: 'la mesa, de lado, con la ventana del patio', piso: 0, pieza: 'cocina', ojo: [216, 230, 48], mira: [102, 228, 34] },
+  { id: 'ventana_huerto', nombre: 'la ventana del huerto, con el sofá', piso: 0, pieza: 'cocina', ojo: [109, 204, 50], mira: [218, 236, 30] },
+  { id: 'puerta_patio', nombre: 'la puerta del patio', piso: 0, pieza: 'cocina', ojo: [107, 173, 56], mira: [164, 286, 38] },
+  { id: 'desde_el_vestibulo', nombre: 'la cocina, desde la puerta del vestíbulo', piso: 0, pieza: 'cocina', ojo: [115, 172, 60], mira: [190, 259, 30] },
+  { id: 'fregadero', nombre: 'el fregadero', piso: 0, pieza: 'cocina', ojo: [173, 250, 56], mira: [104, 259, 30] },
+  { id: 'escalera', nombre: 'la escalera, desde la puerta de la cocina', piso: 0, pieza: 'escalera', ojo: [108, 165, 50], mira: [148, 50, 52] },
+  { id: 'sala', nombre: 'la sala', piso: 0, pieza: 'sala', ojo: [96, 90, 56], mira: [33, 17, 24] },
+  { id: 'pasillo', nombre: 'el pasillo de arriba', piso: 1, pieza: 'pasillo', ojo: [116, 165, 60], mira: [130, 4, 30] },
+  { id: 'pieza_ana', nombre: 'la pieza de Ana, desde la puerta', piso: 1, pieza: 'pieza', ojo: [163, 47, 58], mira: [258, 47, 34] },
+  { id: 'ventana_ana', nombre: 'la ventana de Ana, entre la cama y la mesita', piso: 1, pieza: 'pieza', ojo: [173, 68, 56], mira: [260, 44, 40] },
+  { id: 'cama_ana', nombre: 'la cama de Ana', piso: 1, pieza: 'pieza', ojo: [189, 81, 52], mira: [237, 13, 14] },
 ];
 
 function crear(TB){

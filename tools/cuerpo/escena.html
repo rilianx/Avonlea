@@ -336,7 +336,8 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
     // (en un lugar sin mueble —el potrero—: el centro, repartido, pero no dentro de una vaca)
     // (quien termina algo y no empieza otra cosa —o hace algo sin mueble: levantarse—, en la misma pieza, se queda donde
     // está: no se va al medio)
-    const ultimo = wp[wp.length - 1], quieto = !si && (!e.va || P.mareada) && (!e.que || e.va || (!e.junto_a && !JUNTO[e.que] && centro(e.lugar) && !celda(e.lugar))) && ant && !ant.va && ant.lugar === e.lugar && ultimo?.p && ultimo.a === areaR(ant);
+    const ultimo = wp[wp.length - 1], deUnaVez = ant && ultimo?.p && ant.lugar === e.lugar && ultimo.a === areaR(ant) && (e.va ? !e.va.corre && !e.va.pasos && /^piso/.test(ultimo.a) && !enMapa(e.va.a) : e.que === ant.que && !e.cuadro?.gesto && e.cuadro?.cual === 'termina'),   // (se va a otra pieza: sale derecho desde donde está, sin pasar por el medio de esta; y lo que termina, donde lo hizo)
+      quieto = deUnaVez || !si && (!e.va || P.mareada) && (!e.que || e.va || (!e.junto_a && !JUNTO[e.que] && centro(e.lugar) && !celda(e.lugar))) && ant && !ant.va && ant.lugar === e.lugar && ultimo?.p && ultimo.a === areaR(ant);
     const dest = DE ? alLadoDe(AYUDA[e.que] === 'llevar' ? DE.a : DE.de, AYUDA[e.que] === 'llevar' ? DE.llega : DE.rumbo) : si ? si.p : delSofa ? desdeAsiento(asientoSofa(mueble(ant.lugar, 'sofa'), ant.lugar), [0, 21]) : quieto ? (e.que === 'levantarse_mareada' ? librar(area(e.lugar), ultimo.p) : ultimo.p) : (() => { const cc = centro(e.lugar); return cc ? librar(area(e.lugar), sum(cc, reparto(q, e.lugar))) : null; })();
     let t = con ? (PAREJA(ST[con].ant) && ST[con].ant.m === e.m ? ST[con].ant.parte : Math.max(P.libre, ST[con].libre)) : delSofa || (AYUDA[e.que] === 'sostener' && enSofa(ST[e.cuadro.mira]?.ant)) ? Math.max(P.libre, frente) : PAREJA(ant) || (P.mareada && e.va) ? P.libre : Math.max(frente, P.libre); e.parte = t;   // (del brazo: cuando las dos están listas, aunque el narrador siga hablando)
        // (cuándo parte hacia ahí)
@@ -363,7 +364,7 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
     if (e.va && !e.va.pasos && enMapa(e.lugar) && ES.lugares[e.va.a]?.mapa && dest) ir(poner(t, dest, 'afuera'), dest, CASA.mapa(...ES.lugares[e.va.a].mapa), 'afuera');   // (se va por el camino, hasta perderse de vista)
     if (llegando.length && ant?.va && !e.va) { voz = Math.max(voz, t); let z = t; for (const l of llegando.reverse()) l.s = z -= leer(l); llegando = []; }
     if (delSofa) e.delSofa = true; e.s = t; P.ant = e; P.recs.push(e); nuevo = Math.max(nuevo, t);
-    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : SIENTAN.has(e.que) ? .1 : con ? 1 : AYUDA[e.que] ? (enSofa(ST[e.cuadro.mira]?.ant) || ST[e.cuadro.mira]?.ant?.delSofa ? .6 : 2.5) : delSofa ? .6 : Math.min(gap, e.cuadro?.cual === 'termina' && !e.cuadro.gesto ? 1 : dest ? TOPE : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
+    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : SIENTAN.has(e.que) ? .1 : con ? 1 : AYUDA[e.que] ? (enSofa(ST[e.cuadro.mira]?.ant) || ST[e.cuadro.mira]?.ant?.delSofa ? .6 : 2.5) : delSofa ? .6 : Math.min(gap, e.cuadro?.cual === 'termina' && !e.cuadro.gesto ? .3 : dest ? TOPE : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
   }
   ES.segundos = Math.max(nuevo, voz, ...Object.values(ST).map(P => P.libre)) + 4;
   { const L = ES.pasos.filter(e => e.dice).pop(); if (L && ES.pasos.every(e => e.dice || e.s <= L.s || e.va)) ES.segundos = Math.min(ES.segundos, L.s + leer(L) + 10); } }   // (después de la última línea, si solo queda quien se va caminando lejos: un rato más, y termina)
@@ -768,9 +769,10 @@ function paso(dt){
   document.getElementById('que').textContent = e ? `${ES.quienes[foco]} · ${ES.lugares[e.lugar]?.nombre || e.lugar}${e.va ? ' · va a ' + (ES.lugares[e.va.a]?.nombre || e.va.a) : e.que ? ' · ' + e.que.replace(/_/g, ' ') + (e.junto_a ? ', junto a ' + e.junto_a : '') : ''}` : '';
 }
 // (el armario del cuarto de estar, y su banquito: como los dejó quien buscó ahí —las puertas abiertas, el banquito arrimado—)
+const enGesto = (P, r) => estadoEn(P, S) !== r ? S - r.s : P.g?.nombre === gestoDe(r) ? P.g.t : P.g && GE.trasBuscar(P.g.nombre, 0) ? 0 : S - r.s;   // (cuánto lleva de verdad en ese gesto: si el de antes todavía termina, nada)
 function ordenarArmario(){
   const ar = MUEBLES.find(m => m.puertas), bq = MUEBLES.find(m => m.cosa === 'banquito'); if (!ar || !bq) return; let st = { abierto: 0, banquito: 'antes' }, ult = -1;
-  for (const q of QS) for (const r of PER[q].recs) { const x = r.s <= S && r.s > ult && GE.trasBuscar(gestoDe(r), S - r.s); if (x) { st = x; ult = r.s; } }
+  for (const q of QS) for (const r of PER[q].recs) { const x = r.s <= S && r.s > ult && GE.trasBuscar(gestoDe(r), enGesto(PER[q], r)); if (x) { st = x; ult = r.s; } }
   const [x, y, g] = GE.SITIOS_BANQUITO[st.banquito], a = (ar.giro || 0) * Math.PI / 180;
   ar.dyn.abierto = st.abierto; if (st.botella === false) ar.dyn.botella = false; bq.en = [ar.en[0] + x * Math.cos(a) - y * Math.sin(a), ar.en[1] + x * Math.sin(a) + y * Math.cos(a), ar.en[2] || 0]; bq.giro = (ar.giro || 0) + g; }
 function persona(P, dt){
@@ -794,7 +796,9 @@ function persona(P, dt){
   let nx = salto ? tp[0] : P.x + (tp[0] - P.x) * (AP ? 1 : Math.min(1, dt * 8)), ny = salto ? tp[1] : P.y + (tp[1] - P.y) * (AP ? 1 : Math.min(1, dt * 8));
   if ((SA || PS) && !salto) { nx = tp[0]; ny = tp[1]; }
   const v = salto || SA || (!PS && Math.hypot(tp[0] - P.x, tp[1] - P.y) < (est ? .5 : 2.5)) ? 0 : Math.hypot(nx - P.x, ny - P.y) / Math.max(dt, 1e-3);   // (un acomodo de un paso —el sitio del gesto, un poco corrido—: se desliza, sin echar a andar ni girarse)
-  P.mueve += ((v > 3 ? 1 : 0) - P.mueve) * Math.min(1, dt * 6);
+  // (y no se detiene entre un tramo y el que sigue: si en menos de medio segundo camina de nuevo, no para el paso; y al partir, ya con el primer paso)
+  const anda = k => { const a = dondeEn(P, S + k), b = dondeEn(P, S + k + .1); return a?.p && b?.p && a.a === b.a && Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) > 1.5; }, sigue = !pausa && !salto && !SA && !PS && !O2 && (P.mueve > .4 ? [.1, .25, .4, .5].some(anda) : anda(.1));
+  P.mueve += ((v > 3 || sigue ? 1 : 0) - P.mueve) * Math.min(1, dt * (sigue ? 12 : 6));
   if (SA) P.rumbo = suaveA(P.rumbo, SA.A0.rumbo, Math.min(1, dt * 12));
   else if (LA) P.rumbo = suaveA(P.rumbo, LA.rumbo, Math.min(1, dt * 8));
   else if (PS && !PS.anda) { const a = PS.d || (PS.mira === 'puerta' && PS.pu ? [PS.pu[0] - nx, PS.pu[1] - ny] : null), r = PS.mira === 'ventana' ? PS.si.rumbo : a ? Math.atan2(a[0], a[1]) * 180 / Math.PI : P.rumbo; P.rumbo = suaveA(P.rumbo, r, Math.min(1, dt * 7)); }
@@ -832,7 +836,8 @@ function persona(P, dt){
   const camina = P.mueve > .5 || (e && !e.va && e.cuadro?.postura === 'caminando' && !gesto);
   if (camina) {
     if (P.mueve <= .5) { P.fase = (P.fase + dt / E.marcha(av, 'caminar', est).T * .7) % 1; P.rumbo = (P.rumbo + dt * 25) % 360; }   // (anda por ahí: dar de comer, jugar en la huerta)
-    pose = E.andar(av, P.fase, modo, est); const ob = MANO[e?.cuadro?.mano]; if (ob) pose = GE.DEL_MOTOR.llevar(av, pose, ob);
+    const sg = P.recs[P.recs.indexOf(e) + 1], deja = sg && sg.parte <= S && !sg.cuadro?.mano;   // (ya se va, y en lo que sigue no lleva nada: lo dejó donde estaba)
+    pose = E.andar(av, P.fase, modo, est); const ob = !deja && MANO[e?.cuadro?.mano]; if (ob) pose = GE.DEL_MOTOR.llevar(av, pose, ob);
     if (P.paseo?.manos || P.paseo?.ojo) { const vt = P.paseo.si.p, a = Math.atan2(vt[0] - P.x, vt[1] - P.y) * 180 / Math.PI - P.rumbo; pose = GE.DEL_MOTOR.dePaseo(av, pose, P.paseo, S, ((a + 540) % 360 - 180)); }
     if (gesto && GE.GESTOS[gesto]?.anda) { const C = GE.clip(av, gesto), f = C.cuadros[Math.floor(reloj * C.fps) % C.cuadros.length]; pose = { ...pose, brazos: f.brazos, cabeza: f.cabeza, inclinar: f.inclinar, mano: f.mano, manos: f.manos }; }
     if (P.g && !P.g.C.repite) P.hizo = P.g.de;   // (uno que no se repite, ya hecho: al llegar adonde va, no lo hace otra vez)

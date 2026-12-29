@@ -33,7 +33,7 @@ const BANQUITO = { cosa: 'banquito', a: 4.5, b: 4.5, alto: 9 }, LEJOS_ARM = 24, 
 const SITIOS_BANQUITO = { antes: [16, -27, -90], despues: [.5, -12, 0] };   // (desde el armario, mirándolo de frente: a la derecha, hacia uno —negativo— y su giro)
 const BOTELLA_ARM = [10, LEJOS_ARM - 3.5, 41.1 + 3.4];   // (el medio de la botella en la repisa de arriba: dibujo.js, el armario)
 const CADERA_B = [[.1, [0, 0, 0]], [.8, [0, 9, 0]], [5.7, [0, 9, 0]], [6.9, [5, -3, 90]], [7.3, [5, -3, 90]], [8.7, [.5, 1, 0]], [9.2, [.5, 1, 0]], [9.7, [.5, 6, 0]], [10.3, [.5, 10.8, 0]], [13.3, [.5, 10.8, 0]], [14.2, [.5, 3, 0]], [14.4, [.5, 3, 0]], [15, [0, 0, 0]]];
-const ALTO_B = [[9.7, 0], [10.35, 9], [13.4, 9], [14.1, 0]];
+const ALTO_B = [[9.45, 0], [10.4, 9], [13.4, 9], [14.1, 0]];
 // (los pasos: qué pie, de cuándo a cuándo; pisa donde va a estar la cadera —o en un lugar dicho: arriba del banquito—)
 const PASOS_B = [[1, .1, .4], [0, .35, .65], [1, .6, .85], [1, 5.7, 6], [0, 6, 6.3], [1, 6.3, 6.6], [0, 6.6, 6.9], [1, 6.9, 7.15], [0, 7.4, 7.7], [1, 7.7, 8], [0, 8, 8.3], [1, 8.3, 8.6], [0, 8.6, 8.85], [1, 9.2, 9.7, [2.4, 10.8, 9]], [0, 9.8, 10.35, [-1.4, 10.8, 9]],
   [0, 13.3, 13.8, [-2.1, 3, 0]], [1, 13.75, 14.35, [3.1, 3, 0]], [0, 14.4, 14.7], [1, 14.7, 15]];
@@ -54,8 +54,8 @@ function busqueda(av, T){
   // (la cabeza: a la segunda repisa, de un lado a otro; que no; más abajo; que no; hacia arriba. Después, al banquito, a la botella)
   const no = u => Math.sin(u * 13) * 16, busca = suave(ida_y_vuelta(T, 1.55, 2.05, 2.75, 3.3));
   p.cabeza = [claves([[1.6, 0], [1.9, 18], [2.7, -16], [2.9, 0]], T) + no(T - 2.75) * ida_y_vuelta(T, 2.75, 2.85, 3.3, 3.4) + no(T - 4.6) * ida_y_vuelta(T, 4.6, 4.7, 5.1, 5.2) + claves([[10.4, 0], [10.7, 24], [12.3, 26], [12.9, 0]], T),
-    claves([[0, 4], [1, 2], [2.8, 0], [3.6, 14], [4.4, 8], [5.1, 0], [5.4, -24], [5.8, -4], [6.6, 14], [7.2, -6], [9, 0], [9.4, 14], [10.2, 6], [10.6, -12], [12.1, -12], [12.7, 16], [13.2, 20], [14.2, 10], [15.4, 4]], T)];
-  p.inclinar = 9 * busca + 30 * revisa + 74 * toma + 14 * ida_y_vuelta(T, 9.3, 9.8, 10.1, 10.5) + 7 * ida_y_vuelta(T, 11, 11.6, 12.1, 12.6) + 8 * ida_y_vuelta(T, 13.2, 13.6, 14, 14.3);
+    claves([[0, 4], [1, 2], [2.8, 0], [3.6, 14], [4.4, 8], [5.1, 0], [5.4, -24], [5.8, -4], [6.6, 14], [7.2, -6], [9, 0], [9.4, 9], [10.2, 2], [10.8, -12], [12.1, -12], [12.7, 16], [13.2, 20], [14.2, 10], [15.4, 4]], T)];
+  p.inclinar = 9 * busca + 30 * revisa + 74 * toma + 6 * ida_y_vuelta(T, 9.4, 10, 10.1, 10.8) + 7 * ida_y_vuelta(T, 11, 11.6, 12.1, 12.6) + 8 * ida_y_vuelta(T, 13.2, 13.6, 14, 14.3);
   let q = p; const r = E.armar(av, p), lleva = (l, d, w) => { q = mano(av, q, l, d, w); };
   // (las puertas: cada mano, con el borde de la suya)
   const ab = tramo(T, 1, 1.6), puerta = l => at((l ? 1 : -1) * claves([[1, 1.7], [1.6, 11]], T), claves([[1, 17], [1.3, 13.5], [1.6, 14.5]], T), 29);

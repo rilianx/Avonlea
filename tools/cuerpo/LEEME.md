@@ -452,8 +452,9 @@ la mano llega a lo que toma), y los gestos de cada verbo.
 - **El porche**: `Casa.PORCHE = { de, a, fondo, alto }` (px del plano, en el muro del sur, el de la puerta del patio):
   piso de tablas, escalón frente a la puerta, pilares blancos, baranda con balaustres y un techito verde. La baranda
   choca (`TRAMOS_CASA`), con el hueco de la puerta abierto. En el editor sale punteado.
-- **La escala**: `K7 = 1` (un px del plano = 1 del mundo; antes 1,4): el cuerpo mide 300 × 200 (unos 8,3 × 5,6 m) y el
-  ala 140 × 130. El mapa (patio, granero, caminos) sigue a `K_MAPA = 1.4`, y la casa queda anclada
+- **La escala**: `K7 = 1` (un px del plano = 1 del mundo; antes 1,4): el cuerpo mide 260 × 168 (unos 7,2 × 4,7 m) y el
+  ala 120 × 118 (antes 300 × 200 y 140 × 130: las piezas quedaban grandes). El mapa (patio, granero, caminos) sigue a
+  `K_MAPA` —1,4 por lo que la casa era más ancha: así no se achica con ella—, y la casa queda anclada
   para que la puerta del patio no se mueva. Para agrandarla o achicarla basta cambiar `K7` (y reacomodar los muebles).
 - **El plano, de la novela y de la casa de Cavendish**: Tejas Verdes es una L, como las casas de campo de la isla (el
   «Island ell»). Lo que manda: la novela —la cocina con ventanas al este (el huerto, con enredadera) y al oeste (el
@@ -463,8 +464,8 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   dice Parks Canada de la casa de Cavendish (la escalera sube desde el vestíbulo de la entrada, «empinada pero corta»; la
   cocina es la pieza más grande y tibia de abajo; la despensa y la lechería dan a ella; hay un cuarto de costura). El
   cuerpo, de dos pisos, con el frente al norte y el lomo de este a oeste; el ala de la cocina sale al sur, al patio,
-  más baja (su cuarto de arriba queda bajo el techo: `BUHARDILLAS.cuarto_de_la_cocina`). Piezas de 3 a 4 m (un metro,
-  unos 36 px): la cocina 140 × 130, la pieza de Ana 120 × 110, la de Matthew 120 × 90. La escalera: un tramo recto de 12
+  más baja (su cuarto de arriba queda bajo el techo: `BUHARDILLAS.cuarto_de_la_cocina`). Piezas de unos 3 m (un metro,
+  unos 36 px): la cocina 120 × 118, la pieza de Ana 100 × 94, la de Matthew 100 × 74. La escalera: un tramo recto de 12
   escalones contra el muro del este del vestíbulo, del lado de la cocina hacia el frente. La pieza de Ana, amueblada
   como la describe Montgomery (la cama en un rincón, la mesita de tres esquinas con el espejo en el otro, la ventana al
   medio, el lavatorio enfrente, la alfombra redonda trenzada, la silla amarilla).

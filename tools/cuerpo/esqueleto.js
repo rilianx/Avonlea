@@ -215,11 +215,12 @@ function bn(){ if (BN_ !== undefined) return BN_;
   BN_ = typeof EstilosBN !== 'undefined' ? EstilosBN : null;
   if (!BN_ && typeof require === 'function') try { BN_ = require('./estilos_bn.js'); } catch (e) { BN_ = null; }
   if (BN_) for (const [k, c] of Object.entries(BN_)) { const [modo, est] = k.split('|'), m = modo === 'dash' ? 'correr' : modo;
-    ESTILOS[m]['bn_' + (modo === 'dash' ? 'dash_' : '') + est] = { bn: k, T: c.T, nombre: '🎞 ' + c.nombre + (modo === 'dash' ? ', a toda carrera' : '') }; }
+    ESTILOS[m]['bn_' + (modo === 'dash' ? 'dash_' : '') + est] = { bn: k, T: c.T, junta: JUNTA[modo], nombre: '🎞 ' + c.nombre + (modo === 'dash' ? ', a toda carrera' : '') }; }
   return BN_; }
 // (de cada persona: lo de las capturas donde calza —si no están cargadas, la propia de respaldo—)
 const MANERA = { Ana: { caminar: 'bn_childish', correr: 'atolondrada' }, Diana: { caminar: 'bn_happy', correr: 'bn_happy' }, Marilla: { caminar: 'bn_proud', correr: 'trotecito' },
   'la Sra. Lynde': { caminar: 'pesada', correr: 'trotecito' }, Matthew: { caminar: 'bn_not-confident', correr: 'bn_old' }, Gilbert: { caminar: 'bn_active', correr: 'bn_active' } };
+const JUNTA = { caminar: .4 };   // (de lo que una captura abre los brazos, cuánto queda)
 const RESPALDO = { bn_childish: 'saltarina', bn_happy: 'normal', bn_proud: 'erguida', 'bn_not-confident': 'timida', bn_old: 'trotecito', bn_active: 'normal' };
 const MANERA_FIJA = {};   // (p. ej. { correr: 'atolondrada' }: todas corren así)
 function estiloDe(av, modo){ bn(); const e = MANERA_FIJA[modo] || av?.manera?.[modo] || MANERA[av?.nombre]?.[modo] || 'normal'; return ESTILOS[modo][e] ? e : RESPALDO[e] || 'normal'; }
@@ -229,6 +230,7 @@ function velocidad(av, modo = 'caminar', estilo){ const P = marcha(av, modo, est
 function andarBN(av, fase, P){
   const C = bn()[P.bn], n = C.cuadros.length, x = (((fase % 1) + 1) % 1) * n, i = Math.floor(x) % n, u = x - Math.floor(x), m = medidas(av);
   const a = C.cuadros[i], b = C.cuadros[(i + 1) % n], p = mezclar({ ...a, alto: a.alto * m.L + m.tobillo }, { ...b, alto: b.alto * m.L + m.tobillo }, u);
+  if (P.junta) p.brazos = p.brazos.map(([a, ab, c]) => [a, ab > 8 ? 8 + (ab - 8) * P.junta : ab, c]);   // (los brazos de la captura, menos abiertos: de atrás hacían una V)
   return { ...p, ancla: 'cadera' }; }   // (unidades por segundo)
 // una pierna que llega con el tobillo a (y, z) desde la cadera, en el plano de adelante
 function piernaHasta(m, y, z){

@@ -4,13 +4,13 @@ Primero el guion, como para filmarlo: quién está dónde, qué hace, qué dice 
 al lenguaje del motor (`escenas.yarn` e `historia.ts`, en esta carpeta), y de ahí sale sola la animación
 (`tools/cuerpo/escena.html?escena=te`).
 
-**Posiciones**: en px del plano de Tejas Verdes (`casa.js`; x hacia el este, y hacia el sur; la casa va de 0 a 300 × 0 a
-330; un metro son unos 15 px). El vestíbulo con la escalera va de x 120 a 180; la puerta de adelante está en [150, 0] y
-da al norte. El cuarto de estar va de 180 a 300 × 0 a 120, con su puerta al vestíbulo en [180, 55], la ventana del
-frente en [200, 2], el sofá contra el muro del este y el armario en [268, 113], con la botella en la repisa de arriba.
-La cocina va de 120 a 260 × 200 a 330: su puerta al vestíbulo en [137, 200], la puerta al patio en [190, 330] (al sur),
-la estufa en [190, 212], la mesa en [190, 268] con la silla de Ana al sur [190, 295] y la de la visita al oeste
-[149, 268], el sofá contra el muro del este [251, 296] y las ventanas al oeste y al este.
+**Posiciones**: en px del plano de Tejas Verdes (`casa.js`; x hacia el este, y hacia el sur; la casa va de 0 a 260 × 0 a
+286; un metro son unos 15 px). El vestíbulo con la escalera va de x 100 a 160; la puerta de adelante está en [130, 0] y
+da al norte. El cuarto de estar va de 160 a 260 × 0 a 98, con su puerta al vestíbulo en [160, 46], la ventana del
+frente en [178, 2], el sofá contra el muro del este y el armario en [240, 91], con la botella en la repisa de arriba.
+La cocina va de 100 a 220 × 168 a 286: su puerta al vestíbulo en [117, 168], la puerta al patio en [165, 286] (al sur),
+la estufa en [150, 180], la mesa en [154, 232] con la silla de Ana al sur [154, 259] y la de la visita al oeste
+[117, 232], el sofá contra el muro del este [211, 260] y las ventanas al oeste y al este.
 
 **Tiempos**: los del motor, los de verdad (un vaso se toma en un minuto, el té tarda unos minutos en hacerse, Diana
 camina desde su casa). La animación los muestra cuando pasa algo; lo que sólo es esperar, se salta sin que se note (nadie cambia
@@ -147,7 +147,7 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
 
 15. **Diana se siente mal.** Primer plano de Diana, tres cuartos: la mano en la frente.
     - (Diana, la mano en la frente) DIANA: «Me siento… muy mal. Me tengo que ir a mi casa.»
-    - (Ana, con cara de preocupación, se inclina hacia ella) ANA: «¡Pero si todavía no tomamos el té!» (*hombro: Ana
+    - (Ana, con cara de preocupación, se inclina hacia ella) ANA: «¡Pero si ni siquiera has tomado el té, Diana!» (*hombro: Ana
       sobre Diana*)
     - DIANA: «Me quiero ir a mi casa.»
     - (Ana, preocupada, las manos juntas) ANA: «Déjame traerte algo, por lo menos. ¿Te duele mucho?»

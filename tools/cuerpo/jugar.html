@@ -567,7 +567,7 @@ function opsPieza(pz){
   return ops;
 }
 function opsCasa(){
-  const ops = [], pz = piezaEn(yo), [px, py] = CASA.delPlano(yo.x, yo.y), cocina = [230, 240];
+  const ops = [], pz = piezaEn(yo), [px, py] = CASA.delPlano(yo.x, yo.y), cocina = [194, 204];
   if (yo.area === 'afuera') { if (Math.hypot(px - CASA.W / 2, py - CASA.H / 2) < 450) ops.push(['🏠 entrar a Tejas Verdes', () => irPorLaCasa(0, cocina)]); return ops; }
   if (!pz) return ops;
   for (const [cosa, txt] of [['silla', '🪑 sentarse en la silla'], ['sofa', '🛋 sentarse en el sofá']]) {   // (lo más cerca de cada cosa de la pieza)
@@ -576,12 +576,12 @@ function opsCasa(){
   ops.push(...opsPieza(pz));
   const vs = MUEBLES_CASA.filter(m => m.cosa === 'ventana' && m.lugar === pz.id && m.piso === pz.piso).sort((a, b) => Math.hypot(a.en[0] - yo.x, a.en[1] - yo.y) - Math.hypot(b.en[0] - yo.x, b.en[1] - yo.y));
   if (vs.length && FIJA?.id !== 'mirar') ops.push(['🪟 mirar por la ventana', () => mirarVentana(vs[0])]);
-  if (!(pz.piso === 1 && pz.id === 'pieza')) ops.push(['🪜 subir a la pieza de Ana', () => irPorLaCasa(1, [235, 70])]);
+  if (!(pz.piso === 1 && pz.id === 'pieza')) ops.push(['🪜 subir a la pieza de Ana', () => irPorLaCasa(1, [206, 60])]);
   if (pz.piso === 1) ops.push(['⬇ bajar a la cocina', () => irPorLaCasa(0, cocina)]);
   else if (pz.id !== 'cocina') ops.push(['🍳 ir a la cocina', () => irPorLaCasa(0, cocina)]);
-  if (pz.piso === 0 && pz.id !== 'sala') ops.push(['🛋 ir a la sala', () => irPorLaCasa(0, [60, 85])]);
-  if (pz.piso === 0 && pz.id !== 'cuarto_de_estar') ops.push(['🕰 ir al cuarto de estar', () => irPorLaCasa(0, [235, 75])]);
-  ops.push(['🌳 salir al patio', () => irPorLaCasa(0, [190, 430])]);
+  if (pz.piso === 0 && pz.id !== 'sala') ops.push(['🛋 ir a la sala', () => irPorLaCasa(0, [50, 72])]);
+  if (pz.piso === 0 && pz.id !== 'cuarto_de_estar') ops.push(['🕰 ir al cuarto de estar', () => irPorLaCasa(0, [180, 70])]);
+  ops.push(['🌳 salir al patio', () => irPorLaCasa(0, [165, 386])]);
   return ops;
 }
 // (qué se puede hacer con lo que hay cerca: los botones de la barra de encima)

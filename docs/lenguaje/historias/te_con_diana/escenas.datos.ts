@@ -102,7 +102,7 @@ export const escenas = {
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "(Ana arrima el banquito y se sube.)", camara: camara('entero', 'ana', 'espalda', 'picado', 'desde_sofa') },
+      { q: 'narra', t: "(Ana arrima el banquito y se sube.)", camara: camara('entero', 'ana', 'espalda', 'desde_sofa') },
     ],
   }),
   td_armario: defEscena(escena.td_armario, {
@@ -206,7 +206,7 @@ export const escenas = {
     hablan: ['diana', 'ana'],
     cuerpo: [
       { q: 'diana', t: "Me siento… muy mal. Me tengo que ir a mi casa.", camara: camara('primer_plano', 'diana', 'tres_cuartos'), cuerpo: [cuerpo('diana', 'mano_en_la_frente')] },
-      { q: 'ana', t: "¡Pero si todavía no tomamos el té!", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'inclinarse'), cuerpo('ana', 'preocupada')] },
+      { q: 'ana', t: "¡Pero si ni siquiera has tomado el té, Diana!", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'inclinarse'), cuerpo('ana', 'preocupada')] },
       { q: 'diana', t: "Me quiero ir a mi casa.", camara: camara('hombro', 'diana', 'ana'), cuerpo: [cuerpo('ana', 'preocupada')] },
       { q: 'ana', t: "Déjame traerte algo, por lo menos. ¿Te duele mucho?", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'manos_juntas'), cuerpo('ana', 'preocupada')] },
       { q: 'diana', t: "Me voy a mi casa.", camara: camara('hombro', 'diana', 'ana'), cuerpo: [cuerpo('diana', 'negar')] },
