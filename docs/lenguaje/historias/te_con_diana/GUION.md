@@ -13,8 +13,10 @@ la estufa en [190, 212], la mesa en [190, 268] con la silla de Ana al sur [190, 
 [149, 268], el sofá contra el muro del este [251, 296] y las ventanas al oeste y al este.
 
 **Tiempos**: los del motor, los de verdad (un vaso se toma en un minuto, el té tarda unos minutos en hacerse, Diana
-camina desde su casa). La animación los muestra enteros cuando pasa algo y corta con un fundido lo que sólo es esperar
-(la elipsis).
+camina desde su casa). La animación los muestra cuando pasa algo; lo que sólo es esperar, se salta sin que se note (nadie cambia
+de lugar de golpe) y lo que es puro camino se ve apurado.
+
+**Sin cortes**: la cámara no salta de un plano a otro: viaja. Conversando, queda en las dos, arrimada a quien habla.
 
 **Lenguaje corporal**: lo que hace el cuerpo mientras se dice una línea va entre paréntesis antes de la línea. En el
 `.yarn` es la etiqueta `#cuerpo:<quién>:<gesto o cara>` de la línea (puede haber varias, y de quien escucha).
@@ -56,16 +58,18 @@ caminando desde la Cuesta del Huerto (unos 16 minutos: se corta).
 | Ana | cuarto de estar, de la ventana del frente [200, 16] al medio de la pieza [235, 60] y de vuelta | **se pasea esperando** (una acción): en la ventana se asoma y se retuerce las manos; camina unos pasos hacia el sofá, mira la puerta, vuelve |
 | Diana | viene por el camino desde la Cuesta del Huerto | camina |
 
-1. **Ana en la ventana.** Plano medio de Ana, de espalda (afuera, el camino). NARRA: «Marilla se fue a Carmody esa
+1. **Ana en la ventana.** Plano entero, hacia la ventana (afuera, el camino); la cámara no da vueltas con ella. NARRA: «Marilla se fue a Carmody esa
    tarde, y Ana tenía permiso para invitar a Diana a tomar el té. Con su segundo mejor vestido, la esperaba en el
    cuarto de estar: se asomaba a la ventana, se paseaba de un lado a otro, volvía a la ventana.»
-   Plano general del cuarto, desde la puerta: Ana va y viene. *(Elipsis.)*
+   Se pasea sin rumbo fijo, nunca dos veces igual: se retuerce las manos, se arregla el vestido y el pelo, otea con la mano
+   de visera, suspira, escucha hacia la puerta, amaga con irse y vuelve a la ventana.
+   Plano general del cuarto, desde la puerta: Ana va y viene. *(Pasa el rato; sin corte.)*
 
 ## 2. Diana aparece (unos 30 s)
 
-2. **Diana, a unos metros de la casa.** Plano entero de Diana, que camina hacia la casa por la huerta (la cámara la
-   sigue).
-3. **Ana la ve.** Primer plano de Ana en la ventana, tres cuartos.
+2. **Diana, a unos metros de la casa.** No se la ve: la cámara se queda con Ana, que vuelve a la ventana. NARRA: «Por
+   fin, Diana apareció en la huerta.»
+3. **Ana la ve.** Plano medio de Ana en la ventana, tres cuartos.
    - (Ana se asoma, sorprendida, y sonríe) ANA: «¡Ahí viene!»
    Ana se da vuelta y sale rápido del cuarto, hacia la puerta de adelante (la cámara la sigue).
 
@@ -105,7 +109,7 @@ caminando desde la Cuesta del Huerto (unos 16 minutos: se corta).
 8. **Ana va al cuarto de estar.** Sale por el vestíbulo; las dos siguen hablando de lejos, en voz alta.
    - Plano entero de Ana en el armario, de espalda, desde el sofá. (Ana abre el armario, mira en las repisas y no la encuentra) ANA: «Está en la
      segunda repisa… no, no está.»
-   - Plano medio de Diana, sola en la cocina, mirando hacia la puerta. (Diana alza la voz) DIANA: «¿La encontraste?»
+   - La cámara sigue con Ana; se oye a Diana desde la cocina. (Diana alza la voz) DIANA: «¿La encontraste?»
    - Ana arrima el banquito y se sube a mirar. La ve en la repisa de arriba y la saca. ANA: «¡Aquí está! En la de
      arriba.» (*entero de Ana, de espalda, desde el sofá*)
 9. **Ana sirve.** Vuelve a la cocina; de pie junto a la mesa, toma el vaso, lo llena, se lo da a Diana y deja la botella en la
@@ -129,12 +133,12 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
     - (Ana, entusiasmada, con las manos) ANA: «Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada
       eché a perder una salsa de budín: se me olvidó taparla, y a la mañana siguiente había un ratón ahogado adentro.»
     - (Diana, la mano en la boca) DIANA: «¡Un ratón!» (*primer plano de Diana*)
-    *(Elipsis.)*
+    *(Pasa el rato; sin corte.)*
 12. **El segundo vaso.** Plano medio de Diana: se sirve otro vaso y se lo toma de unos tragos largos, la cabeza atrás.
     NARRA: «Diana se sirvió un segundo vaso.»
     - ANA: «Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino
       de visita la señora Chester Ross.» (*hombro: Ana sobre Diana*)
-    *(Elipsis.)*
+    *(Pasa el rato; sin corte.)*
 13. **El té está listo.** Plano general: la tetera hierve; Ana se levanta, saca dos tazas de la alacena, las pone en la mesa, hace el té y lo sirve.
     NARRA: «La tetera hervía. Ana se levantó, sacó dos tazas, hizo el té y lo sirvió; Diana se sirvió un tercer vaso.»
 14. **El tercer vaso.** Primer plano de Diana, que toma despacio, mirando a Ana; los ojos se le achican.
@@ -171,7 +175,7 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
     brazo, despacito, hasta el puente.» Ana le va hablando, sin soltarla:
     - ANA: «Despacito… Apóyate en mí, que no te suelto.» — DIANA: «Bueno…»
     - ANA: «Qué lástima, Diana… Ni alcanzaste a tomarte tu té.» — DIANA: «Es que todo se mueve…»
-    - ANA: «Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda.» — DIANA: «Mm… Si me mejoro.» *(Un fundido: ya van llegando.)*
+    - ANA: «Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda.» — DIANA: «Mm… Si me mejoro.» *(Siguen caminando, calladas: la cámara sube y el camino se ve apurado, hasta que van llegando.)*
     - ANA: «Respira hondo, que el aire del arroyo hace bien.» — DIANA: «Mm… Sí. Un poquito.»
     - ANA: «¿Ves? Ya estamos llegando al puente.» — DIANA: «Por fin…»
 18. **El puente.** Ana la suelta; quedan frente a frente.

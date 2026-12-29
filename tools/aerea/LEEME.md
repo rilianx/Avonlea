@@ -7,7 +7,9 @@
   hecha una vez. Los gestos son los mismos que en la escena 3D: del motor al gesto, por `DEL_MOTOR` (`gestos.js`), que usan
   las dos. También las transiciones (sentarse, levantarse), el andar mareado y lo que hace el cuerpo al hablar y escuchar.
 - **Las piezas** (`piezas.js`): los muebles del 3D; ver «Adentro», más abajo.
-- **Una pieza a la vez**, como en el juego: la de quien habla, o la de quien acaba de hacer algo; al cambiar, un fundido.
+- **Una pieza a la vez**, como en el juego: la de quien habla, o la de quien acaba de hacer algo; al cambiar, la vista se desliza hacia
+  ella por el lado de la puerta (`deslizar`, piezas.js), y al salir afuera se disuelve. No hay cortes ni fundidos a negro.
+- **Cada pieza tiene su tamaño** (`w`, `h` en `PIEZAS`), parecido al del plano de la casa; `W` y `H` son lo más grande.
   Se pasa de una pieza a otra por sus puertas: la de afuera (en la cocina y en el vestíbulo), la de la cocina al vestíbulo
   y la del vestíbulo al cuarto de estar. 🏠: las tres piezas juntas.
 - **Qué hace cada una lo dice el motor**: adónde va, junto a qué (la estufa, la mesa, el sofá, el armario, la ventana,
@@ -21,7 +23,8 @@
 - **El tiempo**: lo que el motor hace en el mismo instante va junto. Los mensajes no detienen la acción: una línea espera a
   la anterior; lo que se hace, solo a que la última empiece a decirse (si en el motor pasa más de 12 s después, a que
   termine). Lo que alguien hace se ve un rato desde que llega (hasta 3 s; lo que no se repite, entero), y nadie parte
-  antes de haber llegado. La narración va arriba, por su cuenta. Un salto largo sin nadie que hable es una elipsis (fundido).
+  antes de haber llegado. La narración va arriba, por su cuenta. Un salto largo sin nadie que hable es una elipsis: pasa el tiempo,
+  pero nadie cambia de lugar de golpe.
   Quien va con `correr_a`, corre.
 - **Botones**: ⏸/▶, ×1/×2/×4, 🏠 una pieza / las tres, 📝 lo que hace cada una, y la barra para saltar.
 - Parámetros: `?escena=te`, `&casa` (las tres piezas), `&pausa`. Para probar: `AEREA.irA(segundos)`, `AEREA.estado()`.
@@ -109,6 +112,6 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
   cada taza hasta donde alcanza. Y quien va a tomar algo que está en la mesa camina con las manos vacías (`solto`).
 - **Afuera** (`afuera.js`, `PIEZAS.campo` en aerea.js): el mapa del juego original, el mismo de jugar.html. Quien sale por la puerta de la
   cocina aparece delante de Tejas Verdes, y los lugares del mapa (el puente) están donde están. Si va lejos, va por el camino del pueblo
-  (`Afuera.porCamino`); se ve el comienzo, un fundido, y los últimos pasos. El puente se pinta debajo de quien lo cruza.
+  (`Afuera.porCamino`); se ve entero, y lo que se dicen al llegar se cuenta hacia atrás desde el puente. El puente se pinta debajo de quien lo cruza.
 - **Beber** (`sorbo`): el vaso va de la mesa a los labios, se inclina hacia la cara (`pose.bebe`) y vuelve a descansar.
 - **De espaldas**, lo que el brazo hace por delante del cuerpo queda detrás de él (`delante`, en `dibujo.js`).

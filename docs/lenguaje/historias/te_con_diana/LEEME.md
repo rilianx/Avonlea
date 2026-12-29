@@ -29,8 +29,8 @@ Se escribió en tres pasos, cada uno a partir del anterior:
 3. **La animación** (`tools/cuerpo/escena.html?escena=te`): el motor la corre y la graba con sus líneas y sus etiquetas;
    la animación pone a cada una donde va, con sus gestos (los de los verbos, y los de `#cuerpo` mientras se dice la
    línea), lo que queda en la mesa (la botella, la tetera, las tazas), y el director de cámara obedece el guion: cada
-   línea con `#cam:` corta a ese plano. Lo largo en que nadie habla (Diana que viene desde su casa, los minutos entre
-   vaso y vaso) se corta con un fundido; lo corto que alguien hace (sentarse en el sofá) no. Quien bebe deja la taza o el vaso
+   línea con `#cam:` lleva la cámara a ese plano, viajando, sin cortes. Lo largo en que nadie habla (el camino al
+   puente) se ve apurado, con la cámara en alto; lo corto que alguien hace (sentarse en el sofá), a su paso. Quien bebe deja la taza o el vaso
    abajo mientras dice su línea: lo dicen los gestos de beber (`al_hablar: 'para'`, en `comun/verbos.ts`).
 
 ## Para revisarla: la vista fija y la hoja de revisión
@@ -41,7 +41,7 @@ acciones —quién está dónde, qué hace, qué tiene en la mano, qué queda en
 
 [`trazas/te_con_diana_revision.webp`](../../../../trazas/te_con_diana_revision.webp) es la escena entera en esa vista, un
 cuadro cada 4 segundos, con lo que hace cada una debajo; los cuadros en que nada cambió desde el anterior van
-marcados *nada nuevo* (las pausas de más), y ✂ donde hubo una elipsis. Se rehace con
+marcados *nada nuevo* (las pausas de más), y ✂ donde el tiempo va apurado. Se rehace con
 
     node tools/cuerpo/hoja_revision.js te --salida trazas/te_con_diana_revision.webp
 

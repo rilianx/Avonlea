@@ -12,7 +12,8 @@ title: td_espera
 resumen: Marilla se fue a Carmody; Ana espera a Diana en el cuarto de estar, paseándose de la ventana al medio de la pieza.
 se_activa: espera empieza
 ---
-narra: Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té. Con su segundo mejor vestido, la esperaba en el cuarto de estar: se asomaba a la ventana, se paseaba de un lado a otro, volvía a la ventana. #cam:medio:ana:espalda
+narra: Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té. #cam:entero:ana:espalda
+narra: Con su segundo mejor vestido, la esperaba en el cuarto de estar: se asomaba a la ventana, se paseaba de un lado a otro, volvía a la ventana.
 narra: (Ana va y viene.) #cam:general:ana:desde_puerta
 ===
 
@@ -20,8 +21,8 @@ title: td_ve
 resumen: Diana aparece en la huerta, a unos metros de la casa; Ana la ve por la ventana.
 se_activa: visita.acerca cumplido
 ---
-narra: Por fin, Diana apareció en la huerta. #cam:entero:diana:tres_cuartos:sigue
-ana: ¡Ahí viene! #cam:primer_plano:ana:tres_cuartos #cuerpo:ana:asomarse #cuerpo:ana:feliz
+narra: Por fin, Diana apareció en la huerta. #cam:entero:ana:espalda
+ana: ¡Ahí viene! #cam:medio:ana:tres_cuartos #cuerpo:ana:asomarse #cuerpo:ana:feliz
 ===
 
 title: td_saludos
@@ -78,7 +79,7 @@ resumen: Ana abre el armario del cuarto de estar y busca en la segunda repisa: n
 se_activa: te.busca.busca empieza
 ---
 ana: Está en la segunda repisa… no, no está. #cam:entero:ana:espalda:desde_sofa #cuerpo:ana:alzar_la_voz
-diana: ¿La encontraste? #cam:medio:diana:tres_cuartos #cuerpo:diana:alzar_la_voz
+diana: ¿La encontraste? #cam:entero:ana:espalda:desde_sofa #cuerpo:diana:alzar_la_voz
 ===
 
 title: td_banquito

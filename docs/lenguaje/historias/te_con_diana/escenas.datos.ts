@@ -10,7 +10,8 @@ export const escenas = {
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té. Con su segundo mejor vestido, la esperaba en el cuarto de estar: se asomaba a la ventana, se paseaba de un lado a otro, volvía a la ventana.", camara: camara('medio', 'ana', 'espalda') },
+      { q: 'narra', t: "Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té.", camara: camara('entero', 'ana', 'espalda') },
+      { q: 'narra', t: "Con su segundo mejor vestido, la esperaba en el cuarto de estar: se asomaba a la ventana, se paseaba de un lado a otro, volvía a la ventana." },
       { q: 'narra', t: "(Ana va y viene.)", camara: camara('general', 'ana', 'desde_puerta') },
     ],
   }),
@@ -20,8 +21,8 @@ export const escenas = {
     si: y(),
     hablan: ['narra', 'ana'],
     cuerpo: [
-      { q: 'narra', t: "Por fin, Diana apareció en la huerta.", camara: camara('entero', 'diana', 'tres_cuartos', 'sigue') },
-      { q: 'ana', t: "¡Ahí viene!", camara: camara('primer_plano', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'asomarse'), cuerpo('ana', 'feliz')] },
+      { q: 'narra', t: "Por fin, Diana apareció en la huerta.", camara: camara('entero', 'ana', 'espalda') },
+      { q: 'ana', t: "¡Ahí viene!", camara: camara('medio', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'asomarse'), cuerpo('ana', 'feliz')] },
     ],
   }),
   td_saludos: defEscena(escena.td_saludos, {
@@ -92,7 +93,7 @@ export const escenas = {
     hablan: ['ana', 'diana'],
     cuerpo: [
       { q: 'ana', t: "Está en la segunda repisa… no, no está.", camara: camara('entero', 'ana', 'espalda', 'desde_sofa'), cuerpo: [cuerpo('ana', 'alzar_la_voz')] },
-      { q: 'diana', t: "¿La encontraste?", camara: camara('medio', 'diana', 'tres_cuartos'), cuerpo: [cuerpo('diana', 'alzar_la_voz')] },
+      { q: 'diana', t: "¿La encontraste?", camara: camara('entero', 'ana', 'espalda', 'desde_sofa'), cuerpo: [cuerpo('diana', 'alzar_la_voz')] },
     ],
   }),
   td_banquito: defEscena(escena.td_banquito, {

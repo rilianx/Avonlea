@@ -353,6 +353,20 @@ const GESTOS = {
     p = mano(av, p, 0, delPecho(r, -1.2 + .9 * w, 6.5, -10)); p = mano(av, p, 1, delPecho(r, 1.2 + .9 * w, 6.5, -10.5));   // (las manos juntas, retorciéndose)
     p.manos = ['agarra', 'agarra']; p.cara = 'pensativa';
     p.objetos = [{ cosa: 'ventana', en: [0, 14, 0], prof: [0, 0, 0] }]; return p; } },
+  // (lo que hace mientras se pasea esperando: ver PASEO)
+  otear: { postura: 'de_pie', vuelta: 3.2, repite: true, motor: 'otear por la ventana (la mano de visera)', pose(av, t){
+    let p = base('de_pie'); const w = Math.sin(t * 2 * Math.PI), sube = .5 + .5 * Math.cos(t * 2 * Math.PI); p.inclinar = 9 + 2 * w; p.cabeza = [20 * w, -5, 5 * w]; const r = E.armar(av, p);
+    p = mano(av, p, 1, sum(r.cabeza, ap(r.R0, [3.5, 8.5, 2.5 + .6 * sube]))); p = mano(av, p, 0, delPecho(r, -2, 7, -8)); p.manos = ['agarra', 'abierta']; p.cara = 'pensativa'; return p; } },
+  arreglarse: { postura: 'de_pie', vuelta: 3.4, repite: true, motor: 'arreglarse (el vestido, el pelo)', pose(av, t){
+    let p = base('de_pie'); const pelo = ida_y_vuelta(t, .5, .62, .86, .97), baja = Math.sin(tramo(t, .04, .5) * 4 * Math.PI - Math.PI / 2) * .5 + .5; p.cabeza = [-14 * pelo, 24 * (1 - pelo) + 4 * pelo, 9 * pelo]; p.inclinar = 6 * (1 - pelo); const r = E.armar(av, p);
+    p = mano(av, p, 0, delSuelo(r, -5.5, 5.5, r.cadera[2] + 1 - 5 * baja)); const falda = delSuelo(r, 5.5, 5.5, r.cadera[2] + 1 - 5 * baja), arriba = sum(r.cabeza, ap(r.R0, [8, 2, -1 + 1.5 * Math.sin(t * 12 * Math.PI)]));
+    p = mano(av, p, 1, sum(falda, por(sum(arriba, por(falda, -1)), suave(pelo)))); p.manos = ['abierta', 'abierta']; p.cara = 'pensativa'; return p; } },
+  suspirar: { postura: 'de_pie', vuelta: 3, repite: true, motor: 'suspirar', pose(av, t){
+    let p = base('de_pie'); const toma = suave(ida_y_vuelta(t, .05, .35, .42, .6)), cae = suave(ida_y_vuelta(t, .45, .65, .88, 1)); p.inclinar = -4 * toma + 7 * cae; p.cabeza = [0, -12 * toma + 15 * cae, 4 * cae]; const r = E.armar(av, p);
+    p = mano(av, p, 1, delPecho(r, 1, 6.5, -4 - 3 * cae), .9); p.manos = ['relajada', 'abierta']; p.cara = 'pensativa'; return p; } },
+  mirar_la_puerta: { postura: 'de_pie', vuelta: 3, repite: true, motor: 'escuchar si alguien viene (mirando la puerta)', pose(av, t){
+    let p = base('de_pie'); const o = suave(ida_y_vuelta(t, .1, .3, .7, .9)); p.inclinar = 3 + 7 * o; p.cabeza = [18 * o, 2, 12 * o]; const r = E.armar(av, p);
+    p = mano(av, p, 0, delPecho(r, -1.4, 6.5, -7)); p = mano(av, p, 1, delPecho(r, 1.4, 6.5, -7.5)); p.manos = ['agarra', 'agarra']; p.cara = 'pensativa'; return p; } },
   /* (buscar la botella en el armario, en tres partes seguidas —la escena las dice por separado; «buscar_la_botella», las
      tres de una vez—: revisa las repisas que alcanza a ver, y no está; arrima el banquito y se sube; ahora la ve, la toma
      de la repisa de arriba, se baja y la trae al pecho. Ver BUSQUEDA) */
@@ -425,6 +439,28 @@ const GESTOS = {
     p = mano(av, p, 0, delPecho(r, -1, 6.5, -2)); p = mano(av, p, 1, sum(delPecho(r, 6, 6, 10), ap(r.R0, [2 * Math.sin(t * 6 * Math.PI) * sube, 0, 0])), sube);
     p.manos = ['abierta', 'abierta']; p.cara = 'triste'; return p; } },
 };
+/* PASEARSE ESPERANDO: no es ir y volver por la misma raya. Un recorrido: adónde va —en: [hacia adentro de la pieza, al costado], desde la
+   ventana—, a qué paso, y qué hace ahí y cuánto; sin nada que hacer, apenas se detiene o sigue de largo. manos: se las
+   retuerce mientras camina; ojo: se va, pero sigue mirando la ventana. Lo usan la escena 3D y la 2D.
+   paseo({ donde: [u, v] → punto, camino: (a, b) → puntos hasta b, v: px por segundo }) → f(t) = { p, d: hacia dónde va, anda, gesto, mira, manos, ojo } */
+const PASEO = [{ en: [0, 0], hace: 'esperar_nerviosa', mira: 'ventana', dura: 3.3 }, { en: [.46, .1], paso: 1, ojo: true, dura: .35 }, { en: [.3, -.32], paso: .8, manos: true, hace: 'arreglarse', dura: 3.2 },
+  { en: [.03, .14], paso: 1.3, hace: 'otear', mira: 'ventana', dura: 2.5 }, { en: [.4, .13], paso: .85, manos: true, dura: 0 }, { en: [.6, 0], paso: .75, manos: true, hace: 'suspirar', dura: 2.6 },
+  { en: [.42, -.24], paso: .9, hace: 'mirar_la_puerta', mira: 'puerta', dura: 2 }, { en: [.24, .05], paso: .9, dura: .6 }, { en: [0, 0], paso: 1.35, hace: 'otear', mira: 'ventana', dura: 1.7 },
+  { en: [.2, -.08], paso: .8, ojo: true, dura: .25 }, { en: [0, -.05], paso: 1.4, hace: 'esperar_nerviosa', mira: 'ventana', dura: 4.2 }, { en: [.4, -.3], paso: 1, manos: true, dura: 0 },
+  { en: [.58, .1], paso: .9, manos: true, dura: .8 }, { en: [.35, .14], paso: .75, ojo: true, hace: 'suspirar', dura: 1.9 }];
+const GIRO = .32, ARRANCA = .3;   // (lo que tarda en darse vuelta antes de partir; en tomar el paso, y en frenar)
+function paseo({ donde, camino, v }){
+  const T = []; let t = 0;
+  PASEO.forEach((x, i) => { const s = PASEO[(i + 1) % PASEO.length], a = donde(x.en), b = donde(s.en), L = [a, ...camino(a, b)], ds = L.slice(1).map((q, k) => Math.hypot(q[0] - L[k][0], q[1] - L[k][1])), largo = ds.reduce((m, d) => m + d, 0);
+    if (x.dura) { T.push({ t0: t, t1: t += x.dura, p: a, x }); T.push({ t0: t, t1: t += GIRO, p: a, x: {}, d: [L[1][0] - a[0], L[1][1] - a[1]] }); }
+    const vel = v * (s.paso || 1), r = Math.min(ARRANCA, largo / vel / 2), r0 = x.dura ? r : 0, r1 = s.dura ? r : 0, dt = largo / vel + (r0 + r1) / 2; T.push({ t0: t, t1: t += dt, L, ds, vel, r0, r1, largo, x: s }); });
+  return s => { s = Math.max(0, s) % t; const q = T.find(q => s < q.t1) || T[T.length - 1], u = s - q.t0; if (!q.L) return { p: q.p, d: q.d || null, anda: false, gesto: q.x.hace || null, mira: q.x.mira || null };
+    const D = q.t1 - q.t0, z = D - u; let m = u < q.r0 ? q.vel * u * u / (2 * q.r0) : z < q.r1 ? q.largo - q.vel * z * z / (2 * q.r1) : q.vel * (u - q.r0 / 2), k = 0; m = Math.max(0, Math.min(q.largo, m)); while (k < q.ds.length - 1 && m > q.ds[k]) m -= q.ds[k++];
+    const [a, b] = [q.L[k], q.L[k + 1]], f = Math.min(1, m / (q.ds[k] || 1)); return { p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], d: [b[0] - a[0], b[1] - a[1]], anda: true, manos: !!q.x.manos, ojo: !!q.x.ojo, k: u }; }; }
+// (cómo camina: las manos juntas, retorciéndoselas; la cabeza, vuelta hacia la ventana —giro: cuánto le queda a un lado, en grados—)
+function dePaseo(av, p, { manos, ojo }, t, giro){
+  if (manos) { const r = E.armar(av, p), w = Math.sin(t * 5); p = mano(av, p, 0, delPecho(r, -1.2 + .8 * w, 6.5, -9.5)); p = mano(av, p, 1, delPecho(r, 1.2 + .8 * w, 6.5, -10)); p.manos = ['agarra', 'agarra']; p.cabeza = [(p.cabeza?.[0] || 0) + 5 * Math.sin(t * .9), (p.cabeza?.[1] || 0) + 9, p.cabeza?.[2] || 0]; }
+  if (ojo) p.cabeza = [Math.max(-62, Math.min(62, giro)), 2, 0]; return p; }
 // (el armario del cuarto de estar —«the sitting-room closet»—, como lo trae el gesto de buscar)
 const ARMARIO = { cosa: 'caja', puertas: true, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544' };
 /* DEL BRAZO: dos que caminan juntas, la que lleva a la izquierda de la mareada, a JUNTAS de cuerpo a cuerpo, las dos con el
@@ -707,7 +743,7 @@ function delCamino(pasos){
   const con = (p, i) => { for (let j = i - 1; j >= 0; j--) if (!pasos[j].dice && pasos[j].q === p.q) return AYUDA[pasos[j].que] === 'llevar' && pasos[j].va; return false; };   // (quien venía llevándola)
   const luego = new Set(pasos.filter((p, i) => !p.dice && (con(p, i) || (p.va && AYUDA[p.que] === 'llevar'))));
   return pasos.map((p, i) => [p, i]).sort(([a, i], [b, j]) => a.s - b.s || (!!a.dice - !!b.dice && (luego.has(a) || luego.has(b)) ? !!a.dice - !!b.dice : 0) || luego.has(a) - luego.has(b) || i - j).map(x => x[0]); }
-const DEL_MOTOR = { delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
+const DEL_MOTOR = { paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
 return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

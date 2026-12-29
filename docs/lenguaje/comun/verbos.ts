@@ -53,7 +53,7 @@ export const gestos_comunes = gestosDe({
   esperar_nerviosa: { mueve: 'de pie frente a la ventana, se retuerce las manos, se asoma y de vez en cuando mira hacia la puerta', vuelta: 5 },
   marearse_sentada: { mueve: 'sentada a la mesa, una mano en la frente; el cuerpo y la cabeza se le van de un lado al otro', vuelta: 3 },
   llorar_a_la_mesa: { mueve: 'sentada a la mesa, la cabeza gacha y las dos manos en la cara; los hombros le tiemblan con cada sollozo', vuelta: 2.4 },
-  pasearse_nerviosa: { mueve: 'en la ventana se asoma y se retuerce las manos; camina unos pasos hacia el medio de la pieza, mira la puerta y vuelve a la ventana', vuelta: 16 },
+  pasearse_nerviosa: { mueve: 'se pasea sin rumbo fijo: se retuerce las manos en la ventana, se aleja unos pasos y se arregla el vestido y el pelo, vuelve a otear con la mano de visera, va hasta el fondo y suspira, escucha hacia la puerta, amaga con irse y vuelve', vuelta: 50 },
   poner_tetera: { mueve: 'frente a la estufa: abre la puertita, aviva el fuego y pone la tetera encima', vuelta: 6, una_vez: true },
   sacar_de_la_alacena: { mueve: 'frente a la alacena: mira las repisas, estira las dos manos, saca lo que busca —un vaso, o dos tazas, una en cada mano— y lo baja al pecho', vuelta: 3.2, una_vez: true },
   poner_en_la_mesa: { mueve: 'de pie junto a la mesa: se inclina, apoya en la tabla lo que trae y retira las manos', vuelta: 3, una_vez: true },

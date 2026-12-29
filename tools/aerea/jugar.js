@@ -135,7 +135,7 @@ function libreA(x, y, sinCarro){
   if (!sinCarro && (pisa(CARRO, HUELLA.carro, x, y) || (CARRO.enganchado && pisa(CARRO, HUELLA.tirando, x, y)))) return false;
   if (!CARRO.enganchado && pisa(CABALLO, HUELLA.caballo, x, y)) return false;
   return !pisa(VACA, HUELLA.vaca, x, y); }
-const libre = (pz, x, y) => pz === 'afuera' ? libreA(x, y) : x > 8 && x < W - 8 && y > MURO + 6 && y < H - 6 && !PIEZAS[pz].obst.some(b => dentroDe(b, x, y));
+const libre = (pz, x, y) => pz === 'afuera' ? libreA(x, y) : x > 8 && x < PIEZAS[pz].w - 8 && y > MURO + 6 && y < PIEZAS[pz].h - 6 && !PIEZAS[pz].obst.some(b => dentroDe(b, x, y));
 const ve = (pz, a, b, lib = (x, y) => libre(pz, x, y)) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4); for (let k = 1; k < n; k++) if (!lib(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; return true; };
 // (afuera, el camino: A* en una grilla —de 8 px, o 16 si es lejos— alrededor de las dos puntas; luego, recto donde se ve)
 const caminoAfuera = (a, z, lib = libreA) => Afuera.camino(a, z, lib);
@@ -223,7 +223,7 @@ function flechas(dt){
   const v = (mareada(P) ? DESPACIO : VEL) * dt, nx = P.x + dx / l * v, ny = P.y + dy / l * v;
   P.ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; P.mov = true; P.corre = false; P.fase = (P.fase + dt / E.marcha(P.av, 'caminar', mareada(P)).T) % 1;
   for (const [a, d] of Object.entries(PIEZAS[P.pieza].puertas)) if (Math.hypot(nx - d.en[0], ny - d.en[1]) < 12 && Math.hypot(nx - d.fuera[0], ny - d.fuera[1]) < Math.hypot(d.en[0] - d.fuera[0], d.en[1] - d.fuera[1]) + 2) { cruzar(P, P.pieza === 'afuera' ? 'cocina' : a); return true; }
-  if (libre(P.pieza, nx, ny) || (P.pieza === 'afuera' ? !libreA(P.x, P.y) && !bloqueadoMapa(nx, ny) : !libre(P.pieza, P.x, P.y) && nx > 8 && nx < W - 8 && ny > MURO + 6 && ny < H - 6)) { P.x = nx; P.y = ny; } else if (libre(P.pieza, nx, P.y)) P.x = nx; else if (libre(P.pieza, P.x, ny)) P.y = ny;
+  if (libre(P.pieza, nx, ny) || (P.pieza === 'afuera' ? !libreA(P.x, P.y) && !bloqueadoMapa(nx, ny) : !libre(P.pieza, P.x, P.y) && nx > 8 && nx < PIEZAS[P.pieza].w - 8 && ny > MURO + 6 && ny < PIEZAS[P.pieza].h - 6)) { P.x = nx; P.y = ny; } else if (libre(P.pieza, nx, P.y)) P.x = nx; else if (libre(P.pieza, P.x, ny)) P.y = ny;
   return true; }
 
 // ---------------------------------------------------------------- hacer algo: gestos del motor, acciones del 3D, saltar
@@ -478,7 +478,7 @@ function dibujarCarro(c, res){
 
 // ---------------------------------------------------------------- el dibujo
 const cv = $('c'), g = cv.getContext('2d');
-let ORIGINAL_ON = false, VISTA_PZ = YO.pieza, CAMBIO = -9, MSG = null, reloj = 0, ultimo = performance.now(), ESC = 1, OX = 0, OY = 0, ESTACION = 1;
+let ORIGINAL_ON = false, VISTA_PZ = YO.pieza, CAMBIO = null, MSG = null, reloj = 0, ultimo = performance.now(), ESC = 1, OX = 0, OY = 0, ESTACION = 1;
 function avisar(t){ MSG = { t, hasta: performance.now() + 3500 }; }
 const BAJA_CARRO = 12;   // (en el carrito, la foto baja: la cadera en el banco)
 function bajaDe(P){
@@ -531,13 +531,13 @@ function cuadroAfuera(dpr, CW, CH){
   return 'Avonlea · ' + (Math.hypot(YO.x - GG.x, YO.y - GG.y) < 600 ? 'Tejas Verdes' : 'el campo'); }
 function marca(){ const w = YO.carro === 0 && CARRO.meta ? { x: CARRO.meta[0], y: CARRO.meta[1] } : YO.cola[YO.cola.length - 1]; if (!w) return; g.strokeStyle = 'rgba(255,250,235,.8)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(w.x, w.y, 7, 3, 0, 0, Math.PI * 2); g.stroke(); }
 function cuadroPieza(dpr, CW, CH, pz){
-  O.afuera(false);
+  O.afuera(false); const { w, h } = PIEZAS[pz];
   ESC = Math.min(CW / (W + 10), (CH - ARRIBA - ABAJO) / (H + 6)) * Math.max(1, ACERCAR);
   // (de cerca, la pieza no cabe: la sigue a ella, sin pasarse de los bordes)
   const cabe = (largo, vista, en) => largo <= vista ? (vista - largo) / 2 : Math.min(0, Math.max(vista - largo, vista / 2 - en));
-  OX = cabe(W * ESC, CW, YO.x * ESC); OY = ARRIBA + cabe(H * ESC, CH - ARRIBA - ABAJO, (YO.y - 25) * ESC);
+  OX = cabe(w * ESC, CW, YO.x * ESC); OY = ARRIBA + cabe(h * ESC, CH - ARRIBA - ABAJO, (YO.y - 25) * ESC);
   g.setTransform(ESC * dpr, 0, 0, ESC * dpr, OX * dpr, OY * dpr);
-  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
   const S = PIEZAS[pz]; O.hervir(Math.floor(reloj * 4) % 3); O.cocinando(pz === 'cocina' && GENTE.some(P => P.pieza === 'cocina' && /avivar|revolver/.test(P.g?.nombre || '')));
   const res = ESTADO_PIEZAS.res = resolucion(ESC * dpr * NIT); S.dibujar(g, reloj);
   const L = S.cosas(g, reloj);
@@ -545,7 +545,7 @@ function cuadroPieza(dpr, CW, CH, pz){
   personas(L, pz, res);
   L.sort((a, b) => a.y - b.y).forEach(o => o.d());
   marca(); g.restore();
-  g.globalAlpha = .9; g.fillStyle = g.createPattern(O.paper, 'repeat'); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  g.globalAlpha = .9; g.fillStyle = g.createPattern(O.paper, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1;
   flechita(g, YO);
   return 'Tejas Verdes · ' + S.nombre; }
 function cuadro(ahora){
@@ -555,13 +555,13 @@ function cuadro(ahora){
   GENTE.forEach(acomodar); pegadas();
   andaBicho(VACA, HUELLA.vaca, dt, 9); GALLINAS.forEach(h => { if (!h.grano) vagar(h, dt, 14); }); maiz(dt); vagar(GATA, dt, 16); if (!CARRO.enganchado) andaBicho(CABALLO, HUELLA.caballo, dt, 12);
   guiar(dt); manejar(dt); for (const P of GENTE) if (P.carro != null) { P.x = CARRO.x; P.y = CARRO.y + 2; }   // (en el carrito, va donde va el carrito)
-  if (YO.pieza !== VISTA_PZ) { VISTA_PZ = YO.pieza; CAMBIO = ahora; opciones(); }
+  if (YO.pieza !== VISTA_PZ) { CAMBIO = { antes: copiaDe(cv), dir: haciaPieza(VISTA_PZ, YO.pieza), desde: ahora }; VISTA_PZ = YO.pieza; opciones(); }
   const dpr = window.devicePixelRatio || 1, CW = innerWidth, CH = innerHeight;
   if (cv.width !== Math.round(CW * dpr) || cv.height !== Math.round(CH * dpr)) { cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a1d14'; g.fillRect(0, 0, cv.width, cv.height);
   const titulo = VISTA_PZ === 'afuera' ? cuadroAfuera(dpr, CW, CH) : cuadroPieza(dpr, CW, CH, VISTA_PZ);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const fu = 1 - (ahora - CAMBIO) / 300; if (fu > 0) { g.fillStyle = `rgba(20,12,8,${fu})`; g.fillRect(0, 0, CW, CH); }
+  if (CAMBIO && !deslizar(g, cv, CAMBIO, ahora)) CAMBIO = null;
   g.font = '14px Georgia'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = '#f6efdf'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 3;
   g.fillText(titulo, VISTA_PZ === 'afuera' ? 10 : Math.max(10, OX + 4), VISTA_PZ === 'afuera' ? ARRIBA - 22 : Math.max(ARRIBA, OY) - 20); g.shadowBlur = 0;
   if (MSG && ahora < MSG.hasta) { g.font = 'italic 15px Georgia'; const w = g.measureText(MSG.t).width + 24; g.fillStyle = 'rgba(255,250,240,.95)'; g.beginPath(); g.roundRect(CW / 2 - w / 2, ARRIBA + 8, w, 28, 12); g.fill(); g.fillStyle = '#3a2414'; g.textAlign = 'center'; g.fillText(MSG.t, CW / 2, ARRIBA + 15); }
@@ -590,10 +590,10 @@ function tocarSuelo(e){
     if (Math.hypot(x - GG.x, y - (GG.y - 20)) < 26) return irPuerta(P, 'cocina');
     let t = [x, y]; if (!libreA(x, y)) { let m = null; for (let r = 4; r < 90 && !m; r += 4) for (let a = 0; a < 16; a++) { const q = [x + Math.cos(a / 16 * 6.283) * r, y + Math.sin(a / 16 * 6.283) * r]; if (libreA(...q)) { m = q; break; } } if (m) t = m; }
     return ir(P, t[0], t[1]); }
-  if (x < -20 || y < -20 || x > W + 20 || y > H + 20) return;
+  if (x < -20 || y < -20 || x > S.w + 20 || y > S.h + 20) return;
   for (const [a, d] of Object.entries(S.puertas)) { const fx = d.fuera[0], fy = d.fuera[1]; if (Math.hypot(x - d.en[0], y - d.en[1]) < 22 || Math.hypot(x - (d.en[0] + fx) / 2, y - (d.en[1] + fy) / 2) < 22) return irPuerta(P, a); }
   if (P.pieza === 'cocina' && x > 352 && y < O.STAIRS.y) return irPuerta(P, 'escalera');   // (la escalera de la cocina —tocarla: bajar al vestíbulo—)
-  let tx = Math.max(10, Math.min(W - 10, x)), ty = Math.max(MURO + 8, Math.min(H - 8, y));
+  let tx = Math.max(10, Math.min(S.w - 10, x)), ty = Math.max(MURO + 8, Math.min(S.h - 8, y));
   if (!libre(P.pieza, tx, ty)) { let mejor = null; for (let r = 4; r < 80 && !mejor; r += 4) for (let a = 0; a < 16; a++) { const qx = tx + Math.cos(a / 16 * 6.283) * r, qy = ty + Math.sin(a / 16 * 6.283) * r; if (libre(P.pieza, qx, qy)) { mejor = [qx, qy]; break; } } if (mejor) [tx, ty] = mejor; }
   ir(P, tx, ty); }
 

@@ -31,7 +31,7 @@ const W = 480, H = 300, PIE = 74;   // (cada cuadro, y lo escrito debajo)
       const gente = QS.map(q => { const P = PER[q], e = estadoEn(P, S); return { q, quien: ES.quienes[q], x: P.x, y: P.y, visible: !!P.visible,
         hace: !e ? '' : e.va ? `va a ${nom(e.va.a)}` : `${nom(e.lugar)}${e.que ? ' · ' + e.que.replace(/_/g, ' ') : ''}${e.cuadro?.mano ? ' · con ' + e.cuadro.mano : ''}` }; });
       const dice = globos.filter(g => g.p.s > s0 - 1e-6 || g.hasta > reloj).map(g => `${g.p.q === 'narra' ? '' : ES.quienes[g.p.q] + ': '}«${g.p.dice}»`);
-      return { t, hora: hhmm(S), gente, dice, corte: CORTES.some(c => c > s0 && c <= S) };
+      return { t, hora: hhmm(S), gente, dice, corte: APUROS.some(([a, b]) => b > s0 && a <= S) };
     }, [t, ant == null]);
     // (nada nuevo: nadie se movió más de un paso, nadie dice nada y cada una sigue en lo mismo)
     info.nada = !!ant && !info.dice.length && info.gente.every((g, i) => { const a = ant.gente[i]; return g.hace === a.hace && g.visible === a.visible && (!g.visible || Math.hypot(g.x - a.x, g.y - a.y) < 3); });

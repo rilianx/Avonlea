@@ -272,8 +272,9 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   alto, con el nombre del lugar y la hora, la primera vez que se llega a cada lugar. Las conversaciones empiezan con el
   plano de las dos y siguen con plano/contraplano por encima del hombro de quien escucha, siempre del mismo lado de la
   línea entre ellas. Al caminar hay travelling, con aire delante; al hacer algo, un acercamiento lento. Los planos duran
-  al menos ~2 s; si uno pasa de ~8 s, cambia de ángulo o de distancia. Hay franjas negras, viñeta y un fundido al
-  cambiar de lugar. Con el botón de una persona, el director filma solo a esa persona; ✋ libre (o arrastrar, o la
+  al menos ~2 s; si uno pasa de ~8 s, cambia de ángulo o de distancia. Hay franjas negras y viñeta. **La cámara
+  no corta**: al cambiar de plano viaja del que estaba al nuevo (`viajar`, `moverCam`), y de una pieza a otra lo que se
+  veía se disuelve en lo nuevo. El plano `hombro` del guion queda en las dos, arrimada a quien habla. Con el botón de una persona, el director filma solo a esa persona; ✋ libre (o arrastrar, o la
   rueda) deja la cámara a mano: arrastrar gira la cámara, la rueda acerca.
   Cuando alguien trabaja con algo grande delante (la vaca, la estufa, la mantequera…), el director elige el lado
   desde el que eso queda detrás de la persona. La vaca no entra en esa regla: si queda delante, tapa entera a quien
@@ -382,12 +383,11 @@ la mano llega a lo que toma), y los gestos de cada verbo.
     con el mismo `tras` (o el mismo momento) empiezan juntos: en el té, `sienta` (Diana se sienta) y `busca` (Ana va al
     armario), o `vuelve` y `despide`. Lo único que se ordena entre personas es lo que en el motor pasó después, y las
     líneas, que se dicen de a una.
-  - **las elipsis**: si entre una línea ya leída y la siguiente pasan más de 8 segundos sin que nadie diga nada (Diana
-    que viene caminando desde su casa, Ana que busca en el armario, la caminata hasta el cerco), se ven los primeros 3,5 y
-    los últimos 3, y el medio se corta con un fundido y un plano nuevo (`CORTES`). Antes de la primera línea y después
-    de la última no se corta: una escena sin diálogo (la mañana) se ve entera. `?sin_cortes` muestra todo.
-    También es elipsis un salto de más de 2 minutos en el motor (Diana se toma tres vasos en un cuarto de hora): se ven
-    3,5 segundos de lo que hacen, fundido, y el reloj de arriba avanza. El tiempo del motor es el real; la animación
+  - **sin cortes**: si entre una línea ya leída y la siguiente pasan más de 20 segundos sin que nadie diga nada (la
+    caminata al puente: cuatro minutos), los primeros 3,5 y los últimos 3 van a su paso y el medio se apura, cada vez más
+    rápido y de nuevo despacio, con la cámara en alto (`APUROS`). Lo que alguien hace no se apura. `?real` muestra todo a
+    su paso. Un salto de más de 2 minutos en el motor (Diana se toma tres vasos en un cuarto de hora) no se nota: siguen
+    en lo que hacían y el reloj de arriba avanza. El tiempo del motor es el real; la animación
     sólo elige qué se ve.
 
 - **la cámara del guion** (escena.html): una línea con etiqueta `#cam:` (docs/lenguaje/historias/te_con_diana/LEEME.md)
