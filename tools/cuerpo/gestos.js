@@ -419,6 +419,11 @@ const GESTOS = {
     let p = base('de_pie'); p.cabeza = [0, 2]; const r = E.armar(av, p), sube = ida_y_vuelta(t, .45, .55, .8, .9);
     p = mano(av, p, 0, delPecho(r, -12, 2, -1)); p = mano(av, p, 1, sum(delPecho(r, 6, 6, 10), ap(r.R0, [2 * Math.sin(t * 6 * Math.PI) * sube, 0, 0])), sube);
     p.manos = ['abierta', 'abierta']; p.cara = 'triste'; return p; } },
+  // (mirar irse a alguien: una mano en el pecho; cada tanto levanta la otra, despidiéndose)
+  mirar_irse: { postura: 'de_pie', vuelta: 6, repite: true, motor: 'mirar irse (a alguien, desde donde se separaron)', pose(av, t){
+    let p = base('de_pie'); p.cabeza = [0, 2]; const r = E.armar(av, p), sube = ida_y_vuelta(t, .45, .55, .8, .9);
+    p = mano(av, p, 0, delPecho(r, -1, 6.5, -2)); p = mano(av, p, 1, sum(delPecho(r, 6, 6, 10), ap(r.R0, [2 * Math.sin(t * 6 * Math.PI) * sube, 0, 0])), sube);
+    p.manos = ['abierta', 'abierta']; p.cara = 'triste'; return p; } },
 };
 // (el armario del cuarto de estar —«the sitting-room closet»—, como lo trae el gesto de buscar)
 const ARMARIO = { cosa: 'caja', puertas: true, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544' };
@@ -671,7 +676,7 @@ const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'orde�
   servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
   pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', un_sorbo: 'un_sorbo',
   un_trago: 'un_trago', un_sorbo_lento: 'un_sorbo_lento', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
-  descansar_mareada: 'mareada_en_el_sofa', sentarse_ayudada: 'mareada_en_el_sofa', ayudar_a_sentarse: 'acudir_preocupada', /* (cómo quedan; mientras la sienta, ver sentarla) */ acudir_preocupada: 'acudir_preocupada', sostener_del_brazo: 'llevar_del_brazo', llevar_del_brazo: 'llevar_del_brazo', dejarse_llevar: 'dejarse_llevar', mirar_desde_la_puerta: 'mirar_desde_la_puerta' };
+  descansar_mareada: 'mareada_en_el_sofa', sentarse_ayudada: 'mareada_en_el_sofa', ayudar_a_sentarse: 'acudir_preocupada', /* (cómo quedan; mientras la sienta, ver sentarla) */ acudir_preocupada: 'acudir_preocupada', sostener_del_brazo: 'llevar_del_brazo', llevar_del_brazo: 'llevar_del_brazo', dejarse_llevar: 'dejarse_llevar', mirar_desde_la_puerta: 'mirar_desde_la_puerta', mirar_irse: 'mirar_irse', detenerse_mareada: 'marearse' };
 const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'tazas': 'tazas', 'cordial': 'vaso', 'tetera': 'tetera' };
 const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa', 'dejarse_llevar', 'sentarse_ayudada']);   // (después de estos gestos, se camina mareada)
@@ -692,7 +697,17 @@ function soltado(C, i, cosa){
 const ALADO = r => r?.que === 'servir_un_vaso' || (r?.que === 'poner_en_la_mesa' && r.cuadro?.mano === 'vaso');
 // (una que ayuda a otra: 'sostener' —llega a su lado y la toma del brazo— y 'llevar' —va pegada a ella, a su paso—)
 const AYUDA = { sostener_del_brazo: 'sostener', llevar_del_brazo: 'llevar' };
-const DEL_MOTOR = { AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
+/* (DEL BRAZO, POR EL CAMINO: en el motor, quien lleva a otra del brazo la sigue; si la otra camina hasta otro lugar, los dos registros
+   dicen solo que van. Aquí se les pone lo que hacen —la lleva, y se deja llevar—, y la que va del brazo, antes: la otra se acomoda a ella) */
+function delCamino(pasos){
+  const ult = {}; for (const p of pasos) { if (p.dice) continue; const a = ult[p.q];
+    if (p.va && p.sigue && AYUDA[a?.que] === 'llevar' && a.cuadro?.mira === p.sigue) { p.que = 'llevar_del_brazo'; p.cuadro = { ...p.cuadro, mira: p.sigue, cara: 'preocupada' };
+      const o = pasos.find(x => !x.dice && x.q === p.sigue && x.s === p.s && x.va); if (o) { o.que = 'dejarse_llevar'; o.cuadro = { ...o.cuadro, mira: null, cara: 'mareada' }; } }
+    ult[p.q] = p; }
+  const con = (p, i) => { for (let j = i - 1; j >= 0; j--) if (!pasos[j].dice && pasos[j].q === p.q) return AYUDA[pasos[j].que] === 'llevar' && pasos[j].va; return false; };   // (quien venía llevándola)
+  const luego = new Set(pasos.filter((p, i) => !p.dice && (con(p, i) || (p.va && AYUDA[p.que] === 'llevar'))));
+  return pasos.map((p, i) => [p, i]).sort(([a, i], [b, j]) => a.s - b.s || (!!a.dice - !!b.dice && (luego.has(a) || luego.has(b)) ? !!a.dice - !!b.dice : 0) || luego.has(a) - luego.has(b) || i - j).map(x => x[0]); }
+const DEL_MOTOR = { delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
 return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

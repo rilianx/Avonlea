@@ -23,7 +23,7 @@ const $ = id => document.getElementById(id);
 const VEL = 52, CORRE = 96, LEJOS_CORRE = 230;   // (px por segundo: caminando, corriendo —si va lejos—)
 
 // ---------------------------------------------------------------- afuera (el mapa del juego original) y los sitios
-const { GG, BARN } = O, PUMP = O.PUMP_(), PUERTA_GG = [GG.x, GG.y + 14];
+const { GG, BARN } = O, PUMP = O.PUMP_(), PUERTA_GG = Afuera.PUERTA;   // (afuera.js: el mapa, y por dónde se camina)
 PIEZAS.afuera = { nombre: 'afuera', afuera: true, puertas: { cocina: { en: PUERTA_GG, fuera: [GG.x, GG.y - 6] }, escalera: { en: PUERTA_GG, fuera: [GG.x, GG.y - 6] } }, sitios: {}, obst: [], cosas: () => [] };
 // (qué se hace en cada pieza: [botón, gesto, junto a qué]; solo los gestos que existen)
 const QUE = {
@@ -129,7 +129,7 @@ const quienVaEn = k => GENTE.find(P => P.carro === k);
 // ---------------------------------------------------------------- por dónde se camina
 const dentroDe = (b, x, y, m = 5) => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m;
 // (afuera, como en el juego —blockedOut: el agua, las casas, las cercas, los troncos, la bomba—, y además el carrito y los animales grandes)
-function bloqueadoMapa(x, y){ return x < 16 || y < 40 || x > O.WW - 16 || y > O.WH - 8 || O.inLake(x, y, 6) || O.inBrook(x, y, 2) || O.inSea(x, y, 4) || O.inHouses(x, y, 2) || O.nearFence(x, y) || O.treesNear(x, y).some(t => Math.hypot(t.x - x, (t.y - y) * 1.6) < 11 * t.s) || Math.hypot(x - PUMP.x, y - PUMP.y) < 9; }
+const bloqueadoMapa = Afuera.bloqueado;
 function libreA(x, y, sinCarro){
   if (bloqueadoMapa(x, y)) return false;
   if (!sinCarro && (pisa(CARRO, HUELLA.carro, x, y) || (CARRO.enganchado && pisa(CARRO, HUELLA.tirando, x, y)))) return false;
@@ -138,30 +138,7 @@ function libreA(x, y, sinCarro){
 const libre = (pz, x, y) => pz === 'afuera' ? libreA(x, y) : x > 8 && x < W - 8 && y > MURO + 6 && y < H - 6 && !PIEZAS[pz].obst.some(b => dentroDe(b, x, y));
 const ve = (pz, a, b, lib = (x, y) => libre(pz, x, y)) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4); for (let k = 1; k < n; k++) if (!lib(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; return true; };
 // (afuera, el camino: A* en una grilla —de 8 px, o 16 si es lejos— alrededor de las dos puntas; luego, recto donde se ve)
-function caminoAfuera(a, z, lib = libreA){
-  if (!lib(...z)) { let m = null; for (let r = 6; r < 120 && !m; r += 6) for (let k = 0; k < 16; k++) { const q = [z[0] + Math.cos(k / 16 * 6.283) * r, z[1] + Math.sin(k / 16 * 6.283) * r]; if (lib(...q)) { m = q; break; } } if (m) z = m; }   // (si allá no se puede, lo más cerca que se pueda)
-  if (ve('afuera', a, z, lib)) return [z];
-  const M = 220, x0 = Math.min(a[0], z[0]) - M, y0 = Math.min(a[1], z[1]) - M, x1 = Math.max(a[0], z[0]) + M, y1 = Math.max(a[1], z[1]) + M;
-  const st = (x1 - x0) * (y1 - y0) / 64 > 90000 ? 16 : 8, nx = Math.ceil((x1 - x0) / st), ny = Math.ceil((y1 - y0) / st), N = nx * ny;
-  const cel = (x, y) => Math.max(0, Math.min(nx - 1, Math.round((x - x0) / st))) + nx * Math.max(0, Math.min(ny - 1, Math.round((y - y0) / st)));
-  const pt = k => [x0 + (k % nx) * st, y0 + Math.floor(k / nx) * st];
-  const ocup = new Int8Array(N).fill(-1), esLibre = k => { if (ocup[k] < 0) { const [x, y] = pt(k); ocup[k] = lib(x, y) ? 1 : 0; } return ocup[k] === 1; };
-  const s = cel(...a), f = cel(...z); ocup[s] = 1; ocup[f] = 1;
-  const gC = new Float32Array(N).fill(1e9), de = new Int32Array(N).fill(-1), cerr = new Uint8Array(N), h = k => { const [x, y] = pt(k); return Math.hypot(x - z[0], y - z[1]) / st; };
-  const heap = [[h(s), s]]; gC[s] = 0;
-  const push = it => { heap.push(it); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
-  const pop = () => { const r = heap[0], u = heap.pop(); if (heap.length) { heap[0] = u; let i = 0; for (;;) { const l = 2 * i + 1, r2 = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r2 < heap.length && heap[r2][0] < heap[m][0]) m = r2; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return r; };
-  let n = 0;
-  while (heap.length && n++ < 60000) { const [, k] = pop(); if (cerr[k]) continue; cerr[k] = 1; if (k === f) break;
-    const cx = k % nx, cy = Math.floor(k / nx);
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= nx || y >= ny) continue; const q = x + nx * y;
-      if (cerr[q] || !esLibre(q) || (dx && dy && (!esLibre(cx + dx + nx * cy) || !esLibre(cx + nx * (cy + dy))))) continue;
-      const c = gC[k] + (dx && dy ? 1.414 : 1); if (c < gC[q]) { gC[q] = c; de[q] = k; push([c + h(q), q]); } } }
-  if (de[f] < 0) return [z];
-  const ps = []; for (let k = f; k !== s && k >= 0; k = de[k]) ps.unshift(pt(k)); ps[ps.length - 1] = z;
-  const out = []; let cur = a, i = 0;   // (de cada punto, al más lejano que se ve)
-  while (i < ps.length) { let j = ps.length - 1; while (j > i && !ve('afuera', cur, ps[j], lib)) j--; out.push(ps[j]); cur = ps[j]; i = j + 1; }
-  return out; }
+const caminoAfuera = (a, z, lib = libreA) => Afuera.camino(a, z, lib);
 
 // ---------------------------------------------------------------- caminar, y las posturas con sus transiciones
 const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suelo: ['pararse_del_suelo'], acostada: ['incorporarse', 'pararse_del_suelo'] };
@@ -529,17 +506,13 @@ let RES = 0;
 function resolucion(x){ if (!pinza || !RES) RES = Math.min(10, Math.max(1, Math.round(x * 2) / 2)); return RES; }
 const CW_ = () => innerWidth, ARRIBA = 66, ABAJO = 92;
 function cuadroAfuera(dpr, CW, CH){
-  O.otroCuadro(); O.estacion(ESTACION); O.afuera(true);
   const Z = Math.max(1.1, Math.min(3.2, Math.min(CW / (12 * O.T), (CH - ARRIBA - ABAJO) / (9 * O.T)))) * ACERCAR, vw = CW / Z, vh = CH / Z;
   const foco = YO.carro != null ? CARRO : YO, cy = (ARRIBA + (CH - ABAJO)) / 2 / Z;
   const ox = Math.max(0, Math.min(O.WW - vw, foco.x - vw / 2)), oy = Math.max(0, Math.min(O.WH - vh, foco.y - 20 - cy));
   ESC = Z; OX = -ox * Z; OY = -oy * Z;
   g.setTransform(Z * dpr, 0, 0, Z * dpr, -ox * Z * dpr, -oy * Z * dpr);
-  O.anaEn(YO.x, YO.y);
-  O.sueloPintar(g, ox, oy, vw, vh, reloj, { baldosas: true, fijo: true, vivo: true });
-  const enVista = (x, y, m = 80) => x > ox - m && x < ox + vw + m && y > oy - m && y < oy + vh + m * 2, L = [];
-  for (const o of [...O.props, ...O.trees, ...O.bushes]) if (enVista(o.x, o.y, 170)) L.push({ y: o.y, d: () => O.drawProp(g, o, reloj, 0) });
   const res = resolucion(Z * dpr * NIT);
+  Afuera.pintar(g, { ox, oy, vw, vh, t: reloj, foco: YO, estacion: ESTACION }, (L, enVista) => {
   if (enVista(VACA.x, VACA.y, 90)) L.push({ y: VACA.y, d: () => ORIGINAL_ON ? O.drawCow(g, VACA, reloj) : dibujarVaca(g, res) });
   for (const h of GALLINAS) if (enVista(h.x, h.y)) L.push({ y: h.y, d: () => O.drawHen(g, h, reloj) });
   if (enVista(GATA.x, GATA.y)) L.push({ y: GATA.y, d: () => { g.save(); g.translate(GATA.x, GATA.y); g.scale(1.6, 1.6); O.drawCat(g, { ...GATA, x: 0, y: 0 }, reloj); g.restore(); } });
@@ -551,12 +524,10 @@ function cuadroAfuera(dpr, CW, CH){
   if (CABALLO.guia && !ORIGINAL_ON) L.push({ y: Math.max(CABALLO.guia.P.y, CABALLO.y) + .5, d: () => cabestro(g) });
   for (const q of GRANOS) if (enVista(q.x, q.y)) L.push({ y: q.en ? q.y - 3 : q.y, d: () => dibujarGrano(g, q) });
   for (const s of SUELO) if (s.pieza === 'afuera' && enVista(s.x, s.y)) L.push({ y: s.y - 1, d: () => cosaSuelo(g, s.k, s.x, s.y) });
-  personas(L, 'afuera', res);
-  L.sort((a, b) => a.y - b.y).forEach(o => o.d());
+  personas(L, 'afuera', res); }, () => {
   // (un árbol delante deja verla un poco)
-  for (const P of GENTE) if (P.pieza === 'afuera' && O.treesNear(P.x, P.y + 60).some(tr => tr.y > P.y + 4 && Math.abs(tr.x - P.x) < 34 * tr.s && tr.y - P.y < 90 * tr.s)) { g.save(); g.globalAlpha = .5; if (P.carro != null && !ORIGINAL_ON) { if (P.carro === 0) dibujarCarro(g, res); } else if (VACA.con === P && !ORIGINAL_ON) dibujarVaca(g, res); else dibujarPersona(g, P, res); g.restore(); }
-  marca(); flechita(g, YO);
-  g.globalAlpha = .55; g.fillStyle = g.createPattern(O.paper, 'repeat'); g.fillRect(ox, oy, vw, vh); g.globalAlpha = 1;
+  for (const P of GENTE) if (P.pieza === 'afuera' && Afuera.tapada(P)) { g.save(); g.globalAlpha = .5; if (P.carro != null && !ORIGINAL_ON) { if (P.carro === 0) dibujarCarro(g, res); } else if (VACA.con === P && !ORIGINAL_ON) dibujarVaca(g, res); else dibujarPersona(g, P, res); g.restore(); }
+  marca(); flechita(g, YO); });
   return 'Avonlea · ' + (Math.hypot(YO.x - GG.x, YO.y - GG.y) < 600 ? 'Tejas Verdes' : 'el campo'); }
 function marca(){ const w = YO.carro === 0 && CARRO.meta ? { x: CARRO.meta[0], y: CARRO.meta[1] } : YO.cola[YO.cola.length - 1]; if (!w) return; g.strokeStyle = 'rgba(255,250,235,.8)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(w.x, w.y, 7, 3, 0, 0, Math.PI * 2); g.stroke(); }
 function cuadroPieza(dpr, CW, CH, pz){

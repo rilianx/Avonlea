@@ -618,5 +618,29 @@ function tapa(C, E, p){
 }
 // (otro amueblado —el del editor, editor.html—, en lugar del de arriba: la misma lista, con lo nuevo adentro)
 function usar(lista, vistas){ if (lista) AMUEBLADO.splice(0, AMUEBLADO.length, ...lista.map(m => ({ ...m }))); if (vistas) VISTAS.splice(0, VISTAS.length, ...vistas.map(v => ({ ...v }))); }
-return { crear, dibujar3d, tapa, usar, AMUEBLADO, VISTAS, BUHARDILLAS, PORCHE, K7, K_MAPA, ALTO, PUERTA, VENTANA, CORTE, COL };
+/* EL PUENTE DEL ARROYO, lejos de la casa —entre Tejas Verdes y la Cuesta del Huerto—: el camino, el agua, los tablones con sus
+   barandas y los manzanos en flor de la Avenida, donde están en el mapa del juego (en px del mapa; src/mapas/avonlea.tmj).
+   arroyo: lo del suelo; puente: lo que se para —las barandas y los árboles—, a la lista del pintor. P: del mundo a la pantalla */
+const ARROYO = { agua: [[3680, 4912], [3760, 5296], [3888, 5920]], camino: [[2120, 5215], [2400, 5296], [3040, 5328], [3760, 5296], [4320, 5248], [4800, 5184]], en: [3760, 5296], a: 44, b: 17,
+  arboles: [...Array(9)].flatMap((_, i) => [[3695 - i * 65.5, 5241 + i * 2.9], [3695 - i * 65.5, 5357 + i * 2.9], [3830 + i * 70, 5232 - i * 6], [3830 + i * 70, 5348 - i * 6]]) };
+const lejosDe = (C, P, W = 1400) => { const q = P([...C.mapa(...ARROYO.en), 0]); return Math.abs(q[0]) > 2 * W && Math.abs(q[1]) > 2 * W; };
+function arroyo(g, C, E, P, s){
+  if (lejosDe(C, P)) return; const k = K_MAPA * s, via = (L, a, col) => { g.strokeStyle = col; g.lineWidth = a * k; g.beginPath(); L.forEach((p, i) => { const q = P([...C.mapa(...p), 0]); i ? g.lineTo(...q) : g.moveTo(...q); }); g.stroke(); };
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  // (el ancho, visto con la cámara inclinada: se dibuja como franja en el suelo, no como línea)
+  const franja = (L, a, col) => { const pts = []; for (const sg of [1, -1]) (sg > 0 ? L : [...L].reverse()).forEach(p => { const i = L.indexOf(p), u = L[Math.max(0, i - 1)], v = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; pts.push(P([...C.mapa(p[0] - (v[1] - u[1]) / l * a / 2 * sg, p[1] + (v[0] - u[0]) / l * a / 2 * sg), 0])); });
+    g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); };
+  franja(ARROYO.camino, 40, 'rgba(200,170,120,.55)'); franja(ARROYO.agua, 40, 'rgba(120,150,90,.45)'); franja(ARROYO.agua, 27, '#7fb4cc'); via(ARROYO.agua, 1.2, 'rgba(255,255,255,.35)');
+  const [x, y] = ARROYO.en, { a, b } = ARROYO, q = (u, v) => P([...C.mapa(x + u, y + v), 0]), tabla = (u0, u1, col) => { g.fillStyle = col; g.strokeStyle = 'rgba(70,42,26,.55)'; g.lineWidth = Math.max(.6, .5 * s); g.beginPath(); [[u0, -b], [u1, -b], [u1, b], [u0, b]].forEach((p, i) => i ? g.lineTo(...q(...p)) : g.moveTo(...q(...p))); g.closePath(); g.fill(); g.stroke(); };
+  for (let i = 0; i < 11; i++) tabla(-a + i * 8, -a + i * 8 + 8, i % 2 ? '#a8814f' : '#b08a58'); }
+function puente(g, C, E, P, s, L, gente = []){   // (gente: un árbol delante de alguien la deja ver)
+  if (lejosDe(C, P)) return; const [x, y] = ARROYO.en, { a, b } = ARROYO, M = (u, v, z = 0) => [...C.mapa(x + u, y + v), z];
+  const palo = (p, q, w, col) => L.push({ d: E.hondura([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0]), f: () => { for (const [c, m] of [['#4a3020', w + 1], [col, w]]) { g.strokeStyle = c; g.lineWidth = m * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(...P(p)); g.lineTo(...P(q)); g.stroke(); } } });
+  for (const v of [-b, b]) for (let i = 0; i < 4; i++) { const u = -a + i * 22; palo(M(u, v), M(u, v, 15), 2.4, '#8a6238'); if (i === 3) palo(M(a, v), M(a, v, 15), 2.4, '#8a6238'); palo(M(u, v, 14), M(u + 22, v, 14), 2, '#9a7044'); }
+  for (const [i, t] of ARROYO.arboles.entries()) { const b0 = [...C.mapa(...t), 0], h = 88, r = 40; L.push({ d: E.hondura(b0), f: () => { const pb = P(b0), pc = P([b0[0], b0[1], h]), R = r * s; if (pb[0] < -2 * R || pb[0] > g.canvas.width + 2 * R) return;
+    const tapa = gente.some(q => { const c = P(q); return E.hondura([q[0], q[1], 0]) < E.hondura(b0) && Math.hypot(c[0] - pc[0], c[1] - pc[1]) < R * 1.7; }); if (tapa && R > 90) return; g.save(); if (tapa) g.globalAlpha = .16;
+    g.strokeStyle = '#6a4a32'; g.lineWidth = 7 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(...pb); g.lineTo(pc[0], pc[1] + R * .3); g.stroke();
+    for (const [dx, dy, rx, ry, col] of [[.3, .15, .7, .55, '#e3c9d2'], [-.35, .1, .65, .5, '#e3c9d2'], [0, -.15, .8, .65, '#f3ecee']]) { g.fillStyle = col; g.beginPath(); g.ellipse(pc[0] + dx * R, pc[1] + dy * R, rx * R, ry * R, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#e8b4c6'; for (let j = 0; j < 9; j++) { const w = j * 2.4 + i; g.beginPath(); g.arc(pc[0] + Math.cos(w) * R * .55, pc[1] - .1 * R + Math.sin(w) * R * .4, R * .06, 0, 7); g.fill(); } g.restore(); } }); } }
+return { crear, dibujar3d, arroyo, puente, tapa, usar, AMUEBLADO, VISTAS, BUHARDILLAS, PORCHE, K7, K_MAPA, ALTO, PUERTA, VENTANA, CORTE, COL };
 });

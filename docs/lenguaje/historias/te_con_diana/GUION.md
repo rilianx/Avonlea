@@ -158,16 +158,19 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
     - ANA: «¿Te sientes un poquito mejor?» — DIANA: «No… Me quiero ir a mi casa.»
 
     Diana **se vuelve a levantar** y va hacia la puerta
-    del patio **tambaleándose**; Ana la para y **sale con ella**, del brazo, y se queda al lado de la puerta.
+    del patio **tambaleándose**; Ana la para y **sale con ella**, del brazo.
 
-## 7. La puerta de la cocina — Ana la mira irse
+## 7. El puente del arroyo — Ana la acompaña, y la mira irse
 
 | quién | dónde | qué hace |
 | --- | --- | --- |
-| Ana | afuera, al lado de la puerta de la cocina | salió con Diana; la mira irse, le hace señas, apenada |
-| Diana | el patio, hacia la Cuesta del Huerto | se va tambaleándose |
+| Ana | por el camino, hasta el puente | la lleva del brazo; en el puente la suelta y la mira irse, apenada |
+| Diana | por el camino, el puente, y hacia la Cuesta del Huerto | se deja llevar; después sigue sola, tambaleándose |
 
-17. **Diana se va.** Plano por encima del hombro de Ana, de espalda, desde adentro: Diana se aleja por el patio
-    tambaleándose. NARRA: «Diana se fue a su casa tambaleándose, y Ana se quedó en la puerta, mirándola, hasta que se
-    perdió de vista.»
-18. **Ana.** Primer plano de Ana, de frente, triste. Fin.
+17. **El camino.** Plano entero de las dos, del brazo, despacito, saliendo de Tejas Verdes. NARRA: «Ana la acompañó del
+    brazo, despacito, hasta el puente.» *(Un fundido: ya van llegando.)*
+18. **El puente.** Ana la suelta; quedan frente a frente.
+    - ANA: «¿Segura que puedes seguir sola?» — DIANA: «Sí… Ya falta poco.»
+19. **Diana se va** por el camino, tambaleándose. NARRA: «Diana se fue a su casa tambaleándose, y Ana se quedó en el
+    puente, mirándola, hasta que se perdió de vista.»
+20. **Ana, sola, en el puente.** Primer plano de Ana, de frente, triste. Fin.

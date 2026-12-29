@@ -256,14 +256,33 @@ export const escenas = {
       { q: 'narra', t: "Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella.", camara: camara('dos', 'diana', 'ana') },
     ],
   }),
+  td_camino: defEscena(escena.td_camino, {
+    resumen: "Ana la acompaña, del brazo, despacio, hasta el puente del arroyo.",
+    se_activa: [momento(te_con_diana.encargo.se_va, 'camina', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "Ana la acompañó del brazo, despacito, hasta el puente.", camara: camara('general', 'diana', 'tres_cuartos') },
+    ],
+  }),
+  td_puente: defEscena(escena.td_puente, {
+    resumen: "En el puente se separan: Ana le pregunta si puede seguir sola.",
+    se_activa: [momento(te_con_diana.encargo.se_va, 'se_detiene', 'empieza')],
+    si: y(),
+    hablan: ['ana', 'diana'],
+    cuerpo: [
+      { q: 'ana', t: "¿Segura que puedes seguir sola?", camara: camara('dos', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'preocupada')] },
+      { q: 'diana', t: "Sí… Ya falta poco.", camara: camara('dos', 'ana', 'diana') },
+    ],
+  }),
   td_final: defEscena(escena.td_final, {
-    resumen: "Diana se va a su casa tambaleándose; Ana, afuera, al lado de la puerta de la cocina, la mira irse, apenada.",
+    resumen: "Diana se va a su casa tambaleándose; Ana, en el puente, la mira irse, apenada.",
     se_activa: [momento(te_con_diana.encargo.se_va, 'va', 'empieza')],
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Diana se fue a su casa tambaleándose, y Ana se quedó en la puerta, mirándola, hasta que se perdió de vista.", camara: camara('dos', 'diana', 'ana') },
-      { q: 'narra', t: "(Ana, sola, al lado de la puerta.)", camara: camara('primer_plano', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'triste')] },
+      { q: 'narra', t: "Diana se fue a su casa tambaleándose, y Ana se quedó en el puente, mirándola, hasta que se perdió de vista.", camara: camara('dos', 'diana', 'ana') },
+      { q: 'narra', t: "(Ana, sola, en el puente.)", camara: camara('primer_plano', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'triste')] },
     ],
   }),
 }

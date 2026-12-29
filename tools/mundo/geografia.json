@@ -179,6 +179,10 @@
    "nombre": "la Avenida (el Camino Blanco de las Delicias)",
    "vista": "camino_blanco"
   },
+  "puente": {
+   "nombre": "el puente del arroyo",
+   "vista": "puente"
+  },
   "newbridge": {
    "nombre": "Newbridge",
    "vista": "newbridge"
@@ -825,6 +829,14 @@
    {
     "camino": "br",
     "s": 0.6699999999999999
+   }
+  ],
+  "puente": [
+   {
+    "mapa": [
+     3760,
+     5296
+    ]
    }
   ],
   "newbridge": [
@@ -2943,6 +2955,11 @@
    ],
    [
     "camino_blanco",
+    "r35",
+    0
+   ],
+   [
+    "puente",
     "r35",
     0
    ],

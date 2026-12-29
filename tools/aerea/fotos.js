@@ -14,7 +14,7 @@ const MANO = { libro: 'libro', taza: 'taza', botella: 'botella', vaso: 'vaso', t
 const FW = 48, FH = 72, PIE = 64, ALTO_ANA = 50;   // (Ana mide unos 50 px en el juego)
 
 // ---------------------------------------------------------------- los controles
-const TE = ['pasearse_nerviosa', 'esperar_nerviosa', 'buscar_en_las_repisas', 'subirse_al_banquito', 'buscar_arriba', 'servir_y_dar', 'servirse', 'un_sorbo', 'un_trago', 'un_sorbo_lento', 'conversar_sentada', 'servir_te', 'marearse_sentada', 'levantarse_mareada', 'ayudar_a_sentarse', 'sentarse_ayudada', 'mareada_en_el_sofa', 'llevar_del_brazo', 'dejarse_llevar', 'acudir_preocupada', 'mirar_desde_la_puerta'];
+const TE = ['pasearse_nerviosa', 'esperar_nerviosa', 'buscar_en_las_repisas', 'subirse_al_banquito', 'buscar_arriba', 'servir_y_dar', 'servirse', 'un_sorbo', 'un_trago', 'un_sorbo_lento', 'conversar_sentada', 'servir_te', 'marearse_sentada', 'levantarse_mareada', 'ayudar_a_sentarse', 'sentarse_ayudada', 'mareada_en_el_sofa', 'llevar_del_brazo', 'dejarse_llevar', 'acudir_preocupada', 'mirar_irse'];
 const selAv = $('av'), selPose = $('pose'), selCara = $('cara');
 for (const [k, v] of Object.entries(A)) selAv.add(new Option(v.nombre, k));
 selAv.value = A.ana ? 'ana' : Object.keys(A)[0];

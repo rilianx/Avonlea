@@ -182,7 +182,7 @@ function cosa(c, k, x, y){
 // (el camino dentro de una pieza: derecho, o por una esquina del mueble que está en medio)
 function cruza(b, a, z){ for (let k = 0; k <= 20; k++) { const x = a[0] + (z[0] - a[0]) * k / 20, y = a[1] + (z[1] - a[1]) * k / 20; if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) return true; } return false; }
 function camino(pz, a, z){
-  const P = PIEZAS[pz]; if (!P) return [z];
+  const P = PIEZAS[pz]; if (!P) return [z]; if (P.camino) return P.camino(a, z);
   const b = P.obst.find(b => cruza(b, a, z)); if (!b) return [z];
   const m = 10, esq = [[b.x0 - m, b.y0 - m], [b.x1 + m, b.y0 - m], [b.x0 - m, b.y1 + m], [b.x1 + m, b.y1 + m]].filter(e => e[0] > 6 && e[0] < W - 6 && e[1] > MURO && e[1] < H - 4);
   const ok = esq.filter(e => !P.obst.some(o => cruza(o, a, e) || cruza(o, e, z))).sort((e, f) => Math.hypot(e[0] - a[0], e[1] - a[1]) + Math.hypot(z[0] - e[0], z[1] - e[1]) - Math.hypot(f[0] - a[0], f[1] - a[1]) - Math.hypot(z[0] - f[0], z[1] - f[1]));

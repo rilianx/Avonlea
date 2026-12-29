@@ -1746,7 +1746,7 @@ const LOOKS = { ana: { hair: '#c0582e', hairD: '#8f3b1d', style: 'braids', dress
 window.ORIGINAL = { T, KIT, INK, blob, ell, line, hatch, rng, paper, drawPerson, LOOKS, drawKitchen, drawTable, drawAparador, drawFregadero, drawSilla, drawStairsUp, drawParlour, TABLE, STOVE, KDOOR, SEATS, KX, STAIRS,
   // (afuera)
   U, WW, WH, GG, OS, BARN, PUMP, LAKE, HOUSES, AREAS, BEDS, FIELDS, props, trees, bushes, drawProp, drawTree, drawCow, drawHorse, drawHen, drawCat, drawSheep, drawPig, drawDuck,
-  sueloPintar, inLake, inBrook, inSea, inHouses, nearFence, treesNear, inAreas, inBeds, cartC8, c8Dir, cartAxes, cartSeat, cartFromDriver, pushCart, drawCart, drawCartHorse, drawCartBody, PUMP_: () => PUMP, otroCuadro: () => { FRAME++; },
+  sueloPintar, paths, inLake, inBrook, inSea, inHouses, nearFence, treesNear, inAreas, inBeds, cartC8, c8Dir, cartAxes, cartSeat, cartFromDriver, pushCart, drawCart, drawCartHorse, drawCartBody, PUMP_: () => PUMP, otroCuadro: () => { FRAME++; },
   anaEn: (x, y) => { ana.x = x; ana.y = y; },
   hervir: v => { boil = v; }, estacion: v => { S = v; }, afuera: v => { drawingOut = v; }, cocinando: v => { game.cooking = v; } };
 })();

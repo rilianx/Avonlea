@@ -23,7 +23,7 @@ const HACE = {
   poner_en_la_mesa: m => m === 'tazas' ? [{ cosa: 'taza_vacia', l: 0, deja: 1.6, en: [-6, 13] }, { cosa: 'taza_vacia', l: 1, deja: 1.6, en: [0, 13] }] : [{ cosa: m, l: 1, deja: 1.6, en: [0, 13] }],
   servir_y_dar: () => [{ cosa: 'botella', l: 1, deja: 4.7, en: 'visita' }, { cosa: 'vaso', l: 0, toma: ANTES, deja: 6.1, en: 'visita', llena: true }],
   servirse: () => [{ cosa: 'vaso', l: 0, toma: ANTES, llena: true }, { cosa: 'botella', l: 1, toma: 1.4, deja: 4.5, en: 'suyo' }],
-  servir_te: () => [{ cosa: 'tetera', l: 1, deja: 6.8, en: [-1, 22] }, { cosa: 'taza', l: 0, toma: ANTES, deja: 3.2, en: 'visita', llena: true }, { cosa: 'taza', l: 0, toma: 4.1, deja: 6.2, en: 'suyo', llena: true, nueva: true }],
+  servir_te: () => [{ cosa: 'tetera', l: 1, deja: 6.8, en: [-1, 22] }, { cosa: 'taza', l: 0, toma: ANTES, deja: 3.2, en: 'visita', llena: true }, { cosa: 'taza', l: 0, toma: 4.1, llena: true, nueva: true }],
   beber: () => [{ cosa: 'taza', l: 1, toma: ANTES, bebe: true }], un_sorbo: () => [{ cosa: 'vaso', l: 1, toma: ANTES, deja: 4, en: 'suyo', bebe: true }],
   un_trago: () => [{ cosa: 'vaso', l: 1, toma: ANTES, deja: 4.4, en: 'suyo', bebe: true }], un_sorbo_lento: () => [{ cosa: 'vaso', l: 1, toma: ANTES, deja: 5, en: 'suyo', bebe: true }],
   tomar_cordial: () => [{ cosa: 'vaso', l: 1, toma: ANTES, bebe: true }] };

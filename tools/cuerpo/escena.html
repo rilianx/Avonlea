@@ -55,8 +55,9 @@ document.getElementById('titulo').textContent = ES.titulo;
 const CASA = Casa.crear(ES.tablero), K7 = Casa.K7, CEL = CASA.CEL, PLANO = ES.tablero.plano, ALTO = CASA.ALTO;
 const enPlano = CASA.enPlano;
 const celda = l => { const m = /^c:(\d+),(\d+)$/.exec(l); return m ? [+m[1], +m[2]] : null; };
-function area(l){ if (celda(l)) return 'afuera'; const p = PLANO.piezas[l]; return p ? 'piso' + p.piso : null; }
-function centro(l){ const k = celda(l); if (k) return [k[0] * CEL, -k[1] * CEL];
+const enMapa = l => { const x = ES.lugares?.[l]; return x?.mapa && !x.adentro ? CASA.mapa(...x.mapa) : null; };   // (lejos de la casa: el puente)
+function area(l){ if (celda(l) || enMapa(l)) return 'afuera'; const p = PLANO.piezas[l]; return p ? 'piso' + p.piso : null; }
+function centro(l){ const k = celda(l); if (k) return [k[0] * CEL, -k[1] * CEL]; if (enMapa(l)) return enMapa(l);
   if (l === 'escalera' && PLANO.afuera?.escalera) { const d = PLANO.afuera.escalera.en; return enPlano(0, d[0], d[1] + 40); }   // (quien se queda en el vestíbulo: cerca de la puerta de adelante, no en los escalones)
   if (l === 'escalera' && CASA.escalera) { const e = CASA.escalera; return enPlano(0, (e.x[0] + e.x[1]) / 2, (e.y[0] + e.y[1]) / 2); }   // (sin puerta de adelante: en los escalones)
   const p = PLANO.piezas[l]; return p ? enPlano(p.piso, p.x + p.w / 2, p.y + p.h / 2) : null; }
@@ -117,7 +118,8 @@ function rumboPara(av, cuadro, ob, G){   // (el rumbo con que la cosa del gesto 
 }
 const ALADO = GE.DEL_MOTOR.ALADO;
 const SIENTAN = new Set(['ayudar_a_sentarse', 'sentarse_ayudada']);
-const PAREJA = r => !!(AYUDA[r?.que] === 'llevar' || r?.que === 'dejarse_llevar' || SIENTAN.has(r?.que));   // (lo que hacen las dos a la vez)
+ES.pasos = GE.DEL_MOTOR.delCamino(ES.pasos);
+const PAREJA = r => !r?.va && !!(AYUDA[r?.que] === 'llevar' || r?.que === 'dejarse_llevar' || SIENTAN.has(r?.que));   // (lo que hacen las dos a la vez)
 // (en el sofá, la que está mareada: su asiento —en la punta por donde llegó— y hacia dónde mira; y un punto desde ahí: a su derecha, adelante)
 function asientoSofa(m, lugar){ const cc = centro(lugar), d = [cc[0] - m.en[0], cc[1] - m.en[1]], ax = Math.abs(d[0]) > Math.abs(d[1]) ? [Math.sign(d[0]), 0] : [0, Math.sign(d[1])];
   return { p: [m.en[0] + ax[0] * 2 + Math.abs(ax[1]) * 11, m.en[1] + ax[1] * 2 + Math.abs(ax[0]) * 11], rumbo: Math.atan2(ax[0], ax[1]) * 180 / Math.PI }; }
@@ -136,7 +138,7 @@ function sitio(q, e, gesto){
   // (en el umbral: afuera, del otro lado de esa puerta, mirando hacia adentro)
   if (!m && id === 'umbral' && PLANO.afuera?.[e.lugar]) { const [de, fu] = salida(e.lugar, PLANO.afuera[e.lugar].celda), d = [de[0] - fu[0], de[1] - fu[1]], l = Math.hypot(d[0], d[1]) || 1;
     // (si salen juntas: unos pasos más allá, de espaldas a la casa; quien se queda mirando, al lado de la puerta)
-    const sale = PAREJA(e), mira = e.que === 'mirar_desde_la_puerta', a = sale ? 32 : mira ? 19 : 13, o = mira ? 20 : 0, g = sale || mira ? 180 : 0;
+    const sale = PAREJA(e), a = sale ? 32 : 13, o = 0, g = sale ? 180 : 0;
     const res = { p: [de[0] - d[0] / l * a - d[1] / l * o, de[1] - d[1] / l * a + d[0] / l * o], rumbo: Math.atan2(d[0], d[1]) * 180 / Math.PI + g, afuera: true }; cacheSitio.set(k, res); return res; }
   if (!m) return null;
   // (servirle a quien está sentada, y ponerle el vaso: de pie en la punta de la mesa, a su lado)
@@ -291,8 +293,8 @@ const VM = E.velocidad(A.diana || A.ana, 'caminar', 'mareada') * 1.2;   // (la m
 const ST = Object.fromEntries(QS.map(q => [q, { recs: [], wp: [], ant: null, libre: 0 }]));
 // (DEL BRAZO —gestos.js—: a su izquierda, con el rumbo de ella; y quien está mareada camina despacio, también la que la lleva)
 const alLadoDe = (p, rumbo) => { const a = rumbo * Math.PI / 180; return [p[0] - Math.cos(a) * JUNTAS, p[1] + Math.sin(a) * JUNTAS]; };
-const areaR = e => e.junto_a === 'umbral' && (PAREJA(e) || e.que === 'mirar_desde_la_puerta') ? 'afuera' : area(e.lugar);   // (salieron: ya están afuera)
-const enM = x => x.m ?? x.s, lleva2 = (o, m) => ES.pasos.filter(x => x.q === o && x.que === 'dejarse_llevar' && enM(x) >= m).sort((a, b) => enM(a) - enM(b))[0];   // (en el motor: la próxima vez que la llevan, desde m)
+const areaR = e => e.junto_a === 'umbral' && PAREJA(e) ? 'afuera' : area(e.lugar);   // (salieron: ya están afuera)
+const enM = x => x.m ?? x.s, lleva2 = (o, m) => ES.pasos.filter(x => x.q === o && x.que === 'dejarse_llevar' && !x.va && enM(x) >= m).sort((a, b) => enM(a) - enM(b))[0];   // (en el motor: la próxima vez que la llevan, desde m)
 const enSofa = r => r?.junto_a === 'sofa' && r.cuadro?.postura === 'sentada';
 function llevada(o, m){ const L = lleva2(o, m), w = ST[o].wp, u = w[w.length - 1]; if (!L || !u?.p) return null;   // (dónde queda de pie, adónde va, y mirando hacia dónde)
   const S1 = sitio(o, L, 'dejarse_llevar'), a = S1.p, an = ST[o].recs.filter(r => enM(r) < m).pop();
@@ -317,6 +319,9 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
       let t = s, pa = a; cam.forEach((p, i) => { const d = Math.hypot(p[0] - pa[0], p[1] - pa[1]), salto = (i === 0 && cam.sale) || (i === cam.length - 1 && cam.entra);
         t += salto ? .3 : d / (despacio ? VM : VJ * (ant?.va?.corre || e.va?.corre ? 1.8 : 1));   // (corriendo, si el motor dice que corre)
          t = poner(t, p, ar, salto); pa = p; }); return t; };
+    // (del brazo por el camino: va pegada a la otra —llevaA—, a su hora; al llegar, la suelta y da un paso atrás)
+    if (AYUDA[e.que] === 'llevar' && e.va) { const O = ST[e.sigue], u = O.wp[O.wp.length - 1]; if (u?.p) poner(O.ant.s, alLadoDe(u.p, 90), u.a); e.parte = O.ant.parte; e.s = O.ant.s; P.ant = e; P.recs.push(e); P.libre = O.libre; continue; }
+    if (ant?.va && AYUDA[ant.que] === 'llevar') { const O = ST[ant.sigue], u = O.wp[O.wp.length - 1]; if (u?.p && O.ant.lugar === e.lugar && !O.ant.va) { const t = O.ant.s; poner(t, alLadoDe(u.p, 90), u.a); poner(t + .9, [u.p[0] - 14, u.p[1] + 19], u.a); e.parte = e.s = t; P.ant = e; P.recs.push(e); P.libre = t + Math.min((sigM.get(e) ?? e.m) - e.m, TOPE); continue; } }
     const usa = x => x && !x.va ? mueble(x.lugar, x.junto_a || JUNTO[x.que]) : null;
     const gesto = gestoDe(e), si = !e.va && e.que ? sitio(q, e, gesto) : null, con = PAREJA(e) ? QS.find(o => o !== q && ES.pasos.some(x => x.q === o && PAREJA(x) && x.que !== e.que)) : null;
     if (MAREA.has(gesto)) P.mareada = true; const DE = AYUDA[e.que] ? llevada(e.cuadro?.mira, e.m) : null, delSofa = e.que === 'levantarse_mareada' && enSofa(ant), despacio = P.mareada || AYUDA[e.que] === 'llevar';
@@ -347,6 +352,7 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
       else if (SIENTAN.has(e.que) || delSofa || (AYUDA[e.que] === 'sostener' && DE && enSofa(ST[e.cuadro.mira]?.recs.filter(r => r.m < e.m).pop()))) { poner(t, u.p, u.a); t = poner(t + (SIENTAN.has(e.que) ? 3.6 : 3), dest, aD); }   // (sentarla, y pararla: las dos a la vez, ver SENTARLA)
       else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) { poner(t, u.p, u.a); t = ir(t, u.p, dest, aD, [usa(ant), usa(e)]); }
     }
+    if (e.va && !e.va.pasos && enMapa(e.lugar) && ES.lugares[e.va.a]?.mapa && dest) ir(poner(t, dest, 'afuera'), dest, CASA.mapa(...ES.lugares[e.va.a].mapa), 'afuera');   // (se va por el camino, hasta perderse de vista)
     if (delSofa) e.delSofa = true; e.s = t; P.ant = e; P.recs.push(e); nuevo = Math.max(nuevo, t);
     const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : SIENTAN.has(e.que) ? .1 : con ? 1 : AYUDA[e.que] ? (enSofa(ST[e.cuadro.mira]?.ant) || ST[e.cuadro.mira]?.ant?.delSofa ? .6 : 2.5) : delSofa ? .6 : Math.min(gap, e.cuadro?.cual === 'termina' && !e.cuadro.gesto ? 1 : dest ? TOPE : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
   }
@@ -366,12 +372,15 @@ if (!new URLSearchParams(location.search).has('sin_cortes')) {
     if (!r.que || r.va || igual(R[i - 1], r)) return; let j = i + 1; while (igual(R[j], r)) j++;
     if (R[j] && R[j].m - r.m <= 20) hace.push([(PAREJA(r) || AYUDA[r.que] ? r.parte : r.s) - 1, R[j].s + 1]); });
   for (let [a, b] of corta) { for (const [c, d] of hace.filter(([c, d]) => d > a && c < b).sort((u, v) => u[0] - v[0])) { if (c - a > 2) quita.push([a, c]); a = Math.max(a, d); } if (b - a > 2) quita.push([a, b]); }
+  // (quien va caminando cuando se corta: dónde iba en cada punta del corte; si no, haría en un instante todo lo que no se ve)
+  for (const q of QS) for (const s of quita.flat()) { const W = ST[q].wp, i = W.findIndex((w, i) => w.s < s && W[i + 1]?.s > s), A0 = W[i], B = W[i + 1]; if (!A0?.p || !B.p || A0.a !== B.a || B.salto) continue;
+    const f = (s - A0.s) / (B.s - A0.s); W.splice(i + 1, 0, { s, a: A0.a, p: [A0.p[0] + (B.p[0] - A0.p[0]) * f, A0.p[1] + (B.p[1] - A0.p[1]) * f] }); }
   const corre = s => { let d = 0; for (const [a, b] of quita) { if (s >= b) d += b - a; else if (s > a) d += s - a; } return s - d; };
   for (const e of ES.pasos) { e.s = corre(e.s); if (e.parte != null) e.parte = corre(e.parte); }
   for (const q of QS) for (const w of ST[q].wp) w.s = corre(w.s);
   let d = 0; for (const [a, b] of quita) { CORTES.push(a - d); d += b - a; }
   ES.segundos -= d; }
-for (const e of ES.pasos) if (e.corte && !CORTES.some(c => Math.abs(c - e.s) < 2)) CORTES.push(e.s);   // (los saltos del motor)
+for (const e of ES.pasos) if (e.corte && !CORTES.some(c => Math.abs(c - e.s) < DESPUES + .5)) CORTES.push(e.s);   // (los saltos del motor)
 CORTES.sort((a, b) => a - b);
 ES.pasos.sort((a, b) => a.s - b.s);
 for (const q of QS) PER[q] = { q, av: avDe(q), recs: ST[q].recs, wp: ST[q].wp, x: null, y: null, rumbo: 180, fase: 0, pose: null, g: null, mueve: 0, cara: 'neutra', ultimo: null };
@@ -450,6 +459,8 @@ let TOMA = null, NTOMA = 0, letrero = null, fundido = -9;
    lo lejos, chico—, mirando a quien se filma. Dos maneras (el botón 🎥): «fija» —el ojo en una esquina de la pieza, la
    que mejor le ve la cara; no se mueve mientras siga en esa pieza (solo cambia de esquina en un corte, si quedó de
    espaldas)— o «sigue» —el ojo la acompaña, de frente y un poco de lado, sin salir de la pieza—. */
+// (el nombre del lugar: por el camino, lejos ya de la casa, el de adonde va)
+const lugarDe = P => { const e = estadoEn(P, S), a = e?.va && enMapa(e.va.a); return a && P.x != null && Math.hypot(a[0] - P.x, a[1] - P.y) < 700 ? e.va.a : e?.lugar; };
 function piezaDe(P){ if (!P || P.x == null || !/^piso/.test(P.area || '')) return null; const piso = +P.area.slice(4), [px, py] = CASA.delPlano(P.x, P.y);
   const ps = CASA.piezas.filter(p => p.piso === piso), d = p => Math.hypot(Math.max(p.x - px, 0, px - p.x - p.w), Math.max(p.y - py, 0, py - p.y - p.h));
   return ps.reduce((a, b) => d(b) < d(a) ? b : a, ps[0]); }
@@ -633,7 +644,7 @@ function dirigirGuion(G, dt){
     NTOMA++;
     const T = { G, ...c, suj: P.q, otro: c.quienes[1] || null, tipo: 'guion', desde: reloj, k: NTOMA % 2 ? 1 : -1 };
     if (T.otro && PER[T.otro]) { const key = [T.suj, T.otro].sort().join(); if (!EJE[key]) { const a = angulo(PER[T.otro], P); EJE[key] = difA(a + 270, E.camara.giro) < difA(a + 90, E.camara.giro) ? 1 : -1; } }
-    const lugar = estadoEn(P, S)?.lugar; if (lugar && !visto.has(lugar)) { visto.add(lugar); letrero = { txt: (ES.lugares[lugar]?.nombre || lugar), hora: hhmm(S), desde: reloj }; fundido = reloj; }
+    const lugar = lugarDe(P); if (lugar && !visto.has(lugar)) { visto.add(lugar); letrero = { txt: (ES.lugares[lugar]?.nombre || lugar), hora: hhmm(S), desde: reloj }; fundido = reloj; }
     TOMA = T; }
   if (TOMA.area && TOMA.area !== P.area) Object.assign(TOMA, { desde: reloj, off: null, fijo: null, esq: null }); TOMA.area = P.area;   // (salió, o entró: otra toma, sin atravesar la pared)
   const C = encuadreGuion(TOMA, G, dt); if (!C) return false; fijarGuion(C, TOMA);
@@ -661,7 +672,7 @@ function dirigirCasa(dt){
   const q = focoCasa(); if (!q) return; const P = PER[q]; foco = q; CAM.dist = 0;
   E.ponerCamara(ALTO_CASA, GIRO_CASA);
   const pz = piezaDe(P), donde = pz ? pz.id : 'afuera', corte = !CASA_V || CASA_V.donde !== donde;
-  const lugar = estadoEn(P, S)?.lugar; if (lugar && !visto.has(lugar)) { visto.add(lugar); letrero = { txt: (ES.lugares[lugar]?.nombre || lugar), hora: hhmm(S), desde: reloj }; }
+  const lugar = lugarDe(P); if (lugar && !visto.has(lugar)) { visto.add(lugar); letrero = { txt: (ES.lugares[lugar]?.nombre || lugar), hora: hhmm(S), desde: reloj }; }
   if (corte && CASA_V) fundido = reloj;
   let x, y, z, zm;
   if (pz) {   // (la pieza entera, con un poco de sus muros: el centro de lo que se ve, al centro de la pantalla)
@@ -684,7 +695,7 @@ function dirigir(dt){
   if (sigue === 'libre') { CAM.dist = 0; const F = PER[foco]; if (F?.x != null) { CAM.x += (F.x - CAM.x) * Math.min(1, dt * 3); CAM.y += (F.y - CAM.y) * Math.min(1, dt * 3); CAM.z += (22 + (F.z || 0) - CAM.z) * Math.min(1, dt * 3); } return; }
   const q = quiereDirector(); if (!q) return;
   const P = PER[q.suj], dura = TOMA ? reloj - TOMA.desde : 99;
-  const lugar = estadoEn(P, S)?.lugar, nuevo = lugar && !visto.has(lugar) && q.tipo !== 'camina';
+  const lugar = lugarDe(P), nuevo = lugar && !visto.has(lugar) && q.tipo !== 'camina';
   const mismo = TOMA && TOMA.suj === q.suj && TOMA.tipo === q.tipo && TOMA.otro === q.otro;
   const MIN = TOMA?.tipo === 'ubica' ? 2.6 : TOMA?.tipo === 'habla' ? 1.3 : 2.2, MAX = q.tipo === 'camina' ? 7 : 8;
   let corta = !TOMA || !PER[TOMA.suj]?.visible;
@@ -836,7 +847,7 @@ function persona(P, dt){
         Object.assign(m.dyn, dyn); return false; }); }
     if (si?.plato && P.g?.nombre === 'comer') mueble('cocina', 'mesa').platos.push([si.plato[0] - mueble('cocina', 'mesa').en[0], si.plato[1] - mueble('cocina', 'mesa').en[1], 25.2]);
   }
-  if (O2 && !(e?.cuadro?.postura === 'sentada' && !camina)) { const G = LA || P, an = G.mueve > .5, dl = VA && P.recs.find(r => r.que === 'dejarse_llevar' && (P.recs[P.recs.indexOf(r) + 1]?.parte ?? Infinity) > S), L = dl && { a: sitio(P.q, dl, 'dejarse_llevar').p };   // (del brazo: las dos, al paso de la mareada)
+  if (O2 && !(e?.cuadro?.postura === 'sentada' && !camina)) { const G = LA || P, an = G.mueve > .5, dl = VA && P.recs.find(r => r.que === 'dejarse_llevar' && !r.va && (P.recs[P.recs.indexOf(r) + 1]?.parte ?? Infinity) > S), L = dl && { a: sitio(P.q, dl, 'dejarse_llevar').p };   // (del brazo: las dos, al paso de la mareada)
     if (VA && !an && L && S < dl.s - .4) P.rumbo = suaveA(P.rumbo, Math.atan2(L.a[0] - P.x, L.a[1] - P.y) * 180 / Math.PI, Math.min(1, dt * 4));
     if (VA && dl && S >= dl.s - .4) P.rumbo = suaveA(P.rumbo, sitio(P.q, dl, 'dejarse_llevar').rumbo, Math.min(1, dt * 4));
     pose = delBrazo(av, O2.av, LA ? 'lleva' : 'va', an ? G.fase : null, S / 3 % 1); P.g = null; if (LA) P.fase = G.fase; }
@@ -946,12 +957,16 @@ function dibujar1(F, VISTA, PZ, enPersp){
   const seVe = (a, lugar) => VISTA === 'afuera' ? a === 'afuera' : PZ ? a === VISTA && lugar === PZ.id : a === 'afuera' || a === VISTA;
   // (afuera: los cuadrantes, apenas marcados; los caminos del mapa)
   if (PZ) { g.fillStyle = '#2a1d14'; g.fillRect(0, 0, W, H); }   // (adentro: fuera de la pieza, oscuro)
-  if (!PZ) { g.strokeStyle = 'rgba(120,150,90,.18)'; g.lineWidth = 1;
+  if (!PZ) { g.fillStyle = 'rgba(150,190,110,.72)'; g.fillRect(0, 0, W, H);   // (el pasto, y sus matas)
+  { const u = 46, c0 = [Math.round(CAM.x / u), Math.round(CAM.y / u)], n = Math.min(14, Math.ceil(260 / u / zoom) + 2); g.strokeStyle = 'rgba(88,136,58,.6)'; g.lineWidth = Math.max(.8, .9 * s); g.lineCap = 'round'; g.beginPath();
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const a = c0[0] + i, b = c0[1] + j, h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5) % 1, k = h * 17 % 1; if (h < .35) continue; const p = [(a + h) * u, (b + k) * u];
+      for (const d of [-2, 0, 2]) { g.moveTo(...Ppt([p[0] + d * .5, p[1], 0])); g.lineTo(...Ppt([p[0] + d * 1.2, p[1], 5 + h * 3])); } } g.stroke(); }
+  g.strokeStyle = 'rgba(120,150,90,.18)'; g.lineWidth = 1;
   for (let i = 0; i <= ES.tablero.cols; i++) { const a = Ppt([(i - .5) * CEL, CEL / 2, 0]), b = Ppt([(i - .5) * CEL, -(ES.tablero.filas - .5) * CEL, 0]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
   for (let j = 0; j <= ES.tablero.filas; j++) { const a = Ppt([-CEL / 2, -(j - .5) * CEL, 0]), b = Ppt([(ES.tablero.cols - .5) * CEL, -(j - .5) * CEL, 0]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
   g.strokeStyle = 'rgba(200,170,120,.55)'; g.lineWidth = 11 * s * .8; g.lineCap = 'round'; g.lineJoin = 'round';
   for (const r of ES.tablero.caminos || []) { g.beginPath(); r.forEach((p, i) => { const q = Ppt([...CASA.mapa(...p), 0]); i ? g.lineTo(...q) : g.moveTo(...q); }); g.stroke(); }
-  g.lineCap = 'butt'; }
+  g.lineCap = 'butt'; Casa.arroyo(g, CASA, E, Ppt, s); }
   // (la casa: los suelos ya; los muros, el techo y la escalera, a la lista, trozo por trozo)
   const cosas = [];
   /* (lo que hay en otra pieza —o afuera—, para verlo por una puerta, el hueco de la escalera o una ventana: sus muebles y
@@ -965,6 +980,7 @@ function dibujar1(F, VISTA, PZ, enPersp){
     for (const P of Object.values(PER)) { if (!P.visible || !P.pose || !esa(P.area, piezaDe(P)?.id)) continue;
       const z = (P.cama || 0) + (P.z || 0), fr = marco([P.x, P.y, 0], [P.x, P.y, z]); if (!fr) continue; const n0 = L.length;
       sinP(() => D.dibujar(g, P.av, P.pose, { x: fr.x, y: fr.y, s: fr.s, rumbo: P.rumbo, mundo: [P.x, P.y], dz: z, t: reloj + QS.indexOf(P.q) * 1.3, sombras: true, partes: L })); env(n0); } };
+  if (!PZ) Casa.puente(g, CASA, E, Ppt, s, cosas, Object.values(PER).filter(P => P.visible && P.area === 'afuera').map(P => [P.x, P.y, 26]));
   Casa.dibujar3d(g, CASA, o, cosas, VISTA, E, { pieza: PZ?.id, poblar });   // (la casa nunca se vuelve transparente: la cámara busca un ángulo libre —giroLibre—)
   // (todo lo que se para en el suelo, de lo más lejos a lo más cerca: pieza por pieza —un brazo, la pata de la mesa,
   // la cabeza de la vaca—, las de todos en una sola lista; así una pieza de una persona puede quedar entre dos de un

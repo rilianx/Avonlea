@@ -20,8 +20,8 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    lo toma); Diana **toma tres vasos** (`tomar_tres_vasos`: de a un sorbo cada vez —`tomar_un_sorbo`, y otro, y otro; `saborear` y «¡qué rico!», después del primero—, de unos tragos largos, despacio, con dos minutos
    de conversación entre uno y otro y sirviéndose ella misma; después se marea); se **va tambaleándose**
    (`irse_tambaleando`: se levanta, se deja llevar del brazo hasta el sofá —`dejarse_llevar`—, la sientan —`sentarse_ayudada`—, descansa ahí un rato, mientras Ana le pregunta cómo se siente (`descansar_mareada` y `acudir`, con `repetir`, hasta que Diana dice que se va igual: `hechos.td_no_se_queda`), se vuelve a levantar, sale del brazo y se
-   va, despacio) y Ana, que se para a ayudarla (`sostener_del_brazo`, `llevar_del_brazo`), la **despide en la puerta**
-   (`despedir_en_la_puerta`: corre a su lado, preocupada, la sienta —`ayudar_a_sentarse`—, la para, sale con ella y la mira irse al lado de la puerta —`mirar_desde_la_puerta`—, triste). La botella
+   va, despacio) y Ana, que se para a ayudarla (`sostener_del_brazo`, `llevar_del_brazo`), la **acompaña hasta el puente**
+   (`acompañar_del_brazo`: corre a su lado, preocupada, la sienta —`ayudar_a_sentarse`—, la para, sale con ella del brazo y, en el puente, la suelta —`soltar_del_brazo`— y la mira irse —`mirar_irse`—, triste). La botella
    es una cosa que se lleva en la mano (`en_la_mano`, en `vidas/tejas_verdes.ts`): Ana vuelve del armario con ella y, al
    servir, la deja en la mesa. Lo que pasa a la
    vez son encargos de cada una que corren juntos; se encuentran por las escenas (`tras: [escena…]`, `se_activa:

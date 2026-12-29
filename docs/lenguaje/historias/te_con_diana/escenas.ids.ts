@@ -27,5 +27,7 @@ export const { escena, dichas } = escenasDe('te_con_diana', [
   'td_sienta',
   'td_sofa',
   'td_sale',
+  'td_camino',
+  'td_puente',
   'td_final',
 ] as const)

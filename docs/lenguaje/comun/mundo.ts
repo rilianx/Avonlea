@@ -51,6 +51,7 @@ export const lugares = {
   estacion_bright_river: { nombre: 'la estación de Bright River' },
   camino_blanco: { nombre: 'la Avenida (el Camino Blanco de las Delicias)' },
   newbridge: { nombre: 'Newbridge' },
+  puente: { nombre: 'el puente del arroyo (entre Tejas Verdes y la Cuesta del Huerto)' },
   estanque_barry: { nombre: 'el estanque de los Barry (el Lago de las Aguas Brillantes)' },
 } as const
 export type Lugar = keyof typeof lugares

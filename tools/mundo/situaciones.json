@@ -338,9 +338,11 @@
         "sentarse_ayudada",
         "ayudar_a_sentarse",
         "descansar_mareada",
-        "despedir_en_la_puerta",
         "acudir",
-        "mirar_desde_la_puerta"
+        "acompañar_del_brazo",
+        "soltar_del_brazo",
+        "detenerse_mareada",
+        "mirar_irse"
       ],
       "historias": [
         "te_con_diana"
@@ -358,7 +360,7 @@
       },
       "dia": 20,
       "hora": 15,
-      "horas": 0.475
+      "horas": 0.63
     }
   ]
 }

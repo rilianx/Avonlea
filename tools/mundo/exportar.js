@@ -33,6 +33,7 @@ const MEDIR = `(() => {
   lugar('tejas_verdes', 'Tejas Verdes (el patio)', [mapa(GG.x, GG.y + 90)], { vista: 'tejas_verdes' });
   lugar('hondonada_lynde', 'la Hondonada de Lynde (el camino, frente a la casa)', [mapa(...dlgLugar('hondonada'))], { vista: 'hondonada_lynde' });
   lugar('camino_blanco', 'la Avenida (el Camino Blanco de las Delicias)', [mapa(...blanco), { camino: 'br', s: tramoDe('br', t => t.kind === 'avenida') }], { vista: 'camino_blanco' });
+  lugar('puente', 'el puente del arroyo', [mapa(BRIDGE.x, BRIDGE.y - 14)], { vista: 'puente' });   // (entre Tejas Verdes y la Cuesta del Huerto)
   lugar('newbridge', 'Newbridge', [{ camino: 'br', s: tramoDe('br', t => t.name === 'Newbridge') }], { vista: 'newbridge' });
   lugar('camino_costa', 'el camino de la costa', [{ camino: 'costa', s: .6 }], { vista: 'camino_costa' });
   lugar('orilla', 'la orilla del mar', [mapa(PLACES.playa[1], PLACES.playa[2]), { camino: 'costa', s: WP_CAMINO.playa_ws[1], adentro: 2 }], { vista: 'orilla' });   // (la de Avonlea, junto al faro; y bajar a la arena por el camino de la costa)

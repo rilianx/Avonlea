@@ -107,7 +107,8 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
 - **Las manos sobre la mesa** (`soloBrazos`, dibujo.js): quien está de pie detrás de la mesa se pinta dos veces: entera, detrás; y
   después de la mesa, solo los brazos con la mano a la altura de la tabla, y lo que tienen. Así se ve poner y servir. Al servir se inclina poco (24°): deja
   cada taza hasta donde alcanza. Y quien va a tomar algo que está en la mesa camina con las manos vacías (`solto`).
-- **El patio** (`PIEZAS.patio`, aerea.js): afuera, junto a la puerta de la cocina; es donde pasa lo que el motor pone «junto al umbral» de
-  la cocina. Se sale del brazo, y quien despide se queda al lado de la puerta.
+- **Afuera** (`afuera.js`, `PIEZAS.campo` en aerea.js): el mapa del juego original, el mismo de jugar.html. Quien sale por la puerta de la
+  cocina aparece delante de Tejas Verdes, y los lugares del mapa (el puente) están donde están. Si va lejos, va por el camino del pueblo
+  (`Afuera.porCamino`); se ve el comienzo, un fundido, y los últimos pasos. El puente se pinta debajo de quien lo cruza.
 - **Beber** (`sorbo`): el vaso va de la mesa a los labios, se inclina hacia la cara (`pose.bebe`) y vuelve a descansar.
 - **De espaldas**, lo que el brazo hace por delante del cuerpo queda detrás de él (`delante`, en `dibujo.js`).

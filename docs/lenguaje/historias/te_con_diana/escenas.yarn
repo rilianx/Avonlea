@@ -210,10 +210,25 @@ se_activa: se_va.otra_vez empieza
 narra: Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella. #cam:dos:diana:ana
 ===
 
+title: td_camino
+resumen: Ana la acompaña, del brazo, despacio, hasta el puente del arroyo.
+se_activa: se_va.camina empieza
+---
+narra: Ana la acompañó del brazo, despacito, hasta el puente. #cam:general:diana:tres_cuartos
+===
+
+title: td_puente
+resumen: En el puente se separan: Ana le pregunta si puede seguir sola.
+se_activa: se_va.se_detiene empieza
+---
+ana: ¿Segura que puedes seguir sola? #cam:dos:ana:diana #cuerpo:ana:preocupada
+diana: Sí… Ya falta poco. #cam:dos:ana:diana
+===
+
 title: td_final
-resumen: Diana se va a su casa tambaleándose; Ana, afuera, al lado de la puerta de la cocina, la mira irse, apenada.
+resumen: Diana se va a su casa tambaleándose; Ana, en el puente, la mira irse, apenada.
 se_activa: se_va.va empieza
 ---
-narra: Diana se fue a su casa tambaleándose, y Ana se quedó en la puerta, mirándola, hasta que se perdió de vista. #cam:dos:diana:ana
-narra: (Ana, sola, al lado de la puerta.) #cam:primer_plano:ana:tres_cuartos #cuerpo:ana:triste
+narra: Diana se fue a su casa tambaleándose, y Ana se quedó en el puente, mirándola, hasta que se perdió de vista. #cam:dos:diana:ana
+narra: (Ana, sola, en el puente.) #cam:primer_plano:ana:tres_cuartos #cuerpo:ana:triste
 ===
