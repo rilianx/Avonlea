@@ -160,7 +160,8 @@ function gesticular(P){
 // (lo que tenía en la mano y el gesto ya dejó —servir: la botella, en la mesa—, aunque el motor todavía lo dé por en la mano)
 function solto(P){
   const cosa = MANO[P.mano]; if (!cosa) return null;
-  if (!P.g) { const n = gestoDe(P.rec); return n && GE.GESTOS[n] ? GE.DEL_MOTOR.soltado(GE.clip(P.av, n), 0, cosa) : null; }   // (todavía va hacia allá: el vaso que va a sacar no lo tiene)
+  if (!P.g) { const n = gestoDe(P.rec), usa = Agarres.HACE[n]?.(cosa).find(s => s.cosa === cosa); if (usa?.toma != null && AG.tiene(cosa) && !AG.asas.some(a => a.q === P.q && a.deja == null && a.cosa.cosa.replace('_vacia', '') === cosa)) return cosa;   // (está en la mesa: la toma cuando llegue)
+    return n && GE.GESTOS[n] ? GE.DEL_MOTOR.soltado(GE.clip(P.av, n), 0, cosa) : null; }   // (todavía va hacia allá: el vaso que va a sacar no lo tiene)
   const C = P.g.C, i = Math.min(C.cuadros.length - 1, Math.floor((R.t - P.g.t0) * C.fps)); return GE.DEL_MOTOR.soltado(C, i, cosa); }
 const ocupada = P => (P.cola.length > 0 && !P.paseo) || !!ayudando(P);
 
@@ -245,7 +246,7 @@ function poseDe(P){
   P.ultima = copia(p); P.pose = p;   // (con sus muebles: lo que el gesto les cambia)
   p = copia(p); if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa));
   p.asiento = null; p.sinSombrero = true;
-  if (p.mano) p.mano = p.mano.map(x => GE.DEL_MOTOR.enMano(x, cosa || MANO[P.mano])); if (cosa && !p.mano?.some(Boolean)) p = GE.DEL_MOTOR.llevar(P.av, p, cosa);
+  if (p.mano) p.mano = p.mano.map(x => GE.DEL_MOTOR.enMano(x, cosa || MANO[P.mano])); if (cosa && !p.mano?.some(Boolean)) { p = GE.DEL_MOTOR.llevar(P.av, p, cosa); P.ultima.brazos = copia(p.brazos); }   // (al cambiar de pose, parte de los brazos que la llevan)
   if (!P.p.moving && !T) { const A = AG.manos(p, P.q, R.t, .2); p = A.pose; k += A.clave; }   // (las manos, a lo que toman y a donde lo dejan)
   // (sentadas lado a lado: la cabeza, hacia quien habla con ella)
   if (P.p.sit && !T && p.cabeza) { const O = QS.map(q => PER[q]).find(o => o !== P && o.visible && o.pieza === P.pieza && (hablando(o.q) || habla || P.mira === o.q)); if (O) { const s = Math.sin((anguloA(P, O) - P.p.ang) * RAD); if (Math.abs(s) > .3) { p.cabeza = [p.cabeza[0] + Math.sign(s) * GIRA, ...p.cabeza.slice(1)]; k += 'mira' + Math.sign(s); } } }
@@ -271,7 +272,7 @@ function dibujarPieza(c, pz, t){
   const L = S.cosas(c, t);
   for (const q of QS) { const P = PER[q]; if (P.visible && P.pieza === pz && !enUmbral(P)) L.push({ y: P.p.y + (P.p.sit ? 6 : 0), d: () => dibujarPersona(c, P) });
     // (de pie detrás de la mesa, haciendo algo en ella: los brazos, las manos y lo que tienen van sobre la tabla, no detrás)
-    const m = P.visible && P.pieza === pz && !P.p.moving && !P.p.sit && P.rec?.junto_a === 'mesa' && S.muebles.find(m => m.id === 'mesa'); if (m && P.p.y < m.y) L.push({ y: m.y + .1, d: () => dibujarPersona(c, P, true) }); }
+    const m = P.visible && P.pieza === pz && !P.p.sit && P.rec?.junto_a === 'mesa' && S.muebles.find(m => m.id === 'mesa'); if (m && P.p.y < m.y && (!P.p.moving || (P.mano && !solto(P) && Math.abs(P.p.x - m.x) < 40 && m.y - P.p.y < 24))) L.push({ y: m.y + .1, d: () => dibujarPersona(c, P, true) }); }
   L.sort((a, b) => a.y - b.y).forEach(o => o.d()); }
 // (un globo, en pantalla, sobre la cabeza: como en el juego)
 function globo(x, y, texto, ancho){

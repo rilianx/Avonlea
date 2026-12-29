@@ -186,7 +186,7 @@ export const escenas = {
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "(Ana sirve las dos tazas.)", camara: camara('medio', 'ana', 'frente') },
+      { q: 'narra', t: "(Ana sirve las dos tazas.)", camara: camara('entero', 'ana', 'tres_cuartos', 'picado') },
     ],
   }),
   td_tercero: defEscena(escena.td_tercero, {
@@ -228,6 +228,23 @@ export const escenas = {
     hablan: ['narra'],
     cuerpo: [
       { q: 'narra', t: "(La sienta con cuidado.)", camara: camara('dos', 'diana', 'ana') },
+    ],
+  }),
+  td_sofa: defEscena(escena.td_sofa, {
+    resumen: "Diana descansa un rato en el sofá; Ana, a su lado, le pregunta cómo se siente.",
+    se_activa: [momento(te_con_diana.encargo.se_va, 'descansa', 'empieza')],
+    si: y(),
+    hablan: ['ana', 'narra', 'diana'],
+    cuerpo: [
+      { q: 'ana', t: "Quédate aquí un ratito, y vas a ver que se te pasa.", camara: camara('dos', 'diana', 'ana'), cuerpo: [cuerpo('ana', 'preocupada')] },
+      { q: 'narra', t: "(Se quedan así un rato. Ana no le quita los ojos de encima.)", camara: camara('medio', 'diana', 'tres_cuartos') },
+      { q: 'ana', t: "¿Cómo te sientes? ¿Dónde te duele?", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'preocupada')] },
+      { q: 'diana', t: "Estoy muy mareada… Todo me da vueltas.", camara: camara('primer_plano', 'diana', 'tres_cuartos') },
+      { q: 'ana', t: "¿Y si es la viruela? Si es, yo te voy a cuidar, Diana. No te abandonaré nunca.", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'preocupada')] },
+      { q: 'narra', t: "(Pasa otro rato. Ana espera, a su lado.)", camara: camara('dos', 'diana', 'ana') },
+      { q: 'ana', t: "¿Te sientes un poquito mejor?", camara: camara('hombro', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'preocupada')] },
+      { q: 'diana', t: "No… Me quiero ir a mi casa.", camara: camara('primer_plano', 'diana', 'tres_cuartos') },
+      { hace: deja(hechos.td_no_se_queda) },
     ],
   }),
   td_sale: defEscena(escena.td_sale, {

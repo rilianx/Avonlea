@@ -285,7 +285,7 @@ function dibujar(c, av, pose, o = {}){
     if (L.collar) blob(c, anillo(sum(r.pecho, ap(r.Rs, [0, 0, .3])), r.Rs, 2.8 * m.hombros / 5, 2.2 * m.fondo / 3.1, 12).map(P), L.collar);
   });
   // ---- los brazos
-  for (const l of [0, 1]) { deBrazo = o.soloBrazos != null && r.mano[l][2] > o.soloBrazos;
+  for (const l of [0, 1]) { deBrazo = o.soloBrazos != null && r.mano[l][2] > o.soloBrazos - (pose.mano?.[l] ? 5 : 0);
     const manga = L.dress, ante = L.mangas === 'cortas' ? L.skin : L.dress;
     // (el brazo entero, de una pieza; la manga corta o abullonada, encima. De espaldas, lo que va por delante del cuerpo
     // —el antebrazo de quien junta las manos o sirve; el brazo entero, si está estirado hacia adelante— queda detrás de él)

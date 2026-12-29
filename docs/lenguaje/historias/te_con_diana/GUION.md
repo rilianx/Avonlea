@@ -151,7 +151,13 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
     - (Ana, con pena, la cabeza gacha) ANA: «Bueno…»
 16. **Diana se levanta, tambaleándose.** Plano entero de Diana: se para y se le va el cuerpo. **Ana se levanta, la
     toma del brazo** —una mano por la espalda, la otra en la suya— y la lleva despacio **hasta el sofá** [251, 296], donde
-    la **ayuda a sentarse**, tomándola de las dos manos; Ana, a su lado, preocupada. Diana **se vuelve a levantar** y va hacia la puerta
+    la **ayuda a sentarse**, tomándola de las dos manos; Ana, a su lado, preocupada. **Se quedan un rato.**
+    - ANA: «Quédate aquí un ratito, y vas a ver que se te pasa.» *(Un silencio.)*
+    - ANA: «¿Cómo te sientes? ¿Dónde te duele?» — DIANA: «Estoy muy mareada… Todo me da vueltas.»
+    - ANA: «¿Y si es la viruela? Si es, yo te voy a cuidar, Diana. No te abandonaré nunca.» *(Otro silencio.)*
+    - ANA: «¿Te sientes un poquito mejor?» — DIANA: «No… Me quiero ir a mi casa.»
+
+    Diana **se vuelve a levantar** y va hacia la puerta
     del patio **tambaleándose**; Ana la para y **sale con ella**, del brazo, y se queda al lado de la puerta.
 
 ## 7. La puerta de la cocina — Ana la mira irse

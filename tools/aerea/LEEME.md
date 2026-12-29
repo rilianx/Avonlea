@@ -105,7 +105,8 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
   toma de las manos, la otra retrocede hasta el asiento y se sienta—, y lo mismo al revés para pararla. `V.ay` tiene el asiento,
   quién ayuda y desde cuándo; mientras dura, ninguna hace otra cosa.
 - **Las manos sobre la mesa** (`soloBrazos`, dibujo.js): quien está de pie detrás de la mesa se pinta dos veces: entera, detrás; y
-  después de la mesa, solo los brazos con la mano a la altura de la tabla, y lo que tienen. Así se ve poner y servir.
+  después de la mesa, solo los brazos con la mano a la altura de la tabla, y lo que tienen. Así se ve poner y servir. Al servir se inclina poco (24°): deja
+  cada taza hasta donde alcanza. Y quien va a tomar algo que está en la mesa camina con las manos vacías (`solto`).
 - **El patio** (`PIEZAS.patio`, aerea.js): afuera, junto a la puerta de la cocina; es donde pasa lo que el motor pone «junto al umbral» de
   la cocina. Se sale del brazo, y quien despide se queda al lado de la puerta.
 - **Beber** (`sorbo`): el vaso va de la mesa a los labios, se inclina hacia la cara (`pose.bebe`) y vuelve a descansar.

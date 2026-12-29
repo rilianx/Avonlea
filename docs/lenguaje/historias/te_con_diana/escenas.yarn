@@ -5,7 +5,7 @@
 // Hablar no detiene: los encargos siguen mientras se dice. Los momentos son los de los encargos de historia.ts: espera
 // (Ana se pasea), visita.acerca (Diana aparece en la huerta), visita.llega (llegó a la puerta), te.va (Ana llegó a la
 // cocina), te.pone (pone el té), te.busca.busca (abre el armario y no la encuentra), te.busca.sube (arrima el banquito), te.busca.saca (arriba del banquito, la ve y la saca), te.sirve, bebe.uno.prueba (el
-// primer sorbo; «qué rico», después), bebe.pausa, bebe.dos, te.hace (el té está listo), bebe.tres, bebe.marea (hasta que se levanta) , se_va.se_sienta, se_va.otra_vez
+// primer sorbo; «qué rico», después), bebe.pausa, bebe.dos, te.hace (el té está listo), bebe.tres, bebe.marea (hasta que se levanta) , se_va.se_sienta, se_va.descansa (en el sofá: hasta que terminan de conversar), se_va.otra_vez
 // (Ana la para) y se_va.va (ya afuera).
 
 title: td_espera
@@ -152,7 +152,7 @@ title: td_sirve_te
 resumen: Ana sirve el té, una taza y la otra.
 se_activa: te.sirve_te empieza
 ---
-narra: (Ana sirve las dos tazas.) #cam:medio:ana:frente
+narra: (Ana sirve las dos tazas.) #cam:entero:ana:tres_cuartos:picado
 ===
 
 title: td_tercero
@@ -186,6 +186,21 @@ resumen: Ana la ayuda a sentarse en el sofá, sin soltarla.
 se_activa: se_va.se_sienta empieza
 ---
 narra: (La sienta con cuidado.) #cam:dos:diana:ana
+===
+
+title: td_sofa
+resumen: Diana descansa un rato en el sofá; Ana, a su lado, le pregunta cómo se siente.
+se_activa: se_va.descansa empieza
+---
+ana: Quédate aquí un ratito, y vas a ver que se te pasa. #cam:dos:diana:ana #cuerpo:ana:preocupada
+narra: (Se quedan así un rato. Ana no le quita los ojos de encima.) #cam:medio:diana:tres_cuartos
+ana: ¿Cómo te sientes? ¿Dónde te duele? #cam:hombro:ana:diana #cuerpo:ana:preocupada
+diana: Estoy muy mareada… Todo me da vueltas. #cam:primer_plano:diana:tres_cuartos
+ana: ¿Y si es la viruela? Si es, yo te voy a cuidar, Diana. No te abandonaré nunca. #cam:hombro:ana:diana #cuerpo:ana:preocupada
+narra: (Pasa otro rato. Ana espera, a su lado.) #cam:dos:diana:ana
+ana: ¿Te sientes un poquito mejor? #cam:hombro:ana:diana #cuerpo:ana:preocupada
+diana: No… Me quiero ir a mi casa. #cam:primer_plano:diana:tres_cuartos
+<<deja(hechos.td_no_se_queda)>>
 ===
 
 title: td_sale

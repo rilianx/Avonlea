@@ -21,5 +21,5 @@ function fotoDe(av, pose, clave, dir, res, { alto = 26, escala = 1, ancha = fals
   if (FOTOS.size > 3000) FOTOS = new Map();
   Esqueleto.ponerCamara(alto, 0);
   f = document.createElement('canvas'); f.ancho = ancha ? 150 : FW; f.width = Math.ceil(f.ancho * res); f.alto = ancha ? FH + 34 : FH; f.height = Math.ceil(f.alto * res);
-  try { const r = Dibujo.dibujar(f.getContext('2d'), av, pose, { x: f.width / 2, y: PIE * res, s: escala * res, dir, t: 0, sombras: false, sombra: sombra && !brazos, soloBrazos: brazos ? 24 : null }); f.trasero = r.cadera[2] - r.m.fondo * .95; } catch (e) { console.warn(e); }
+  try { const r = Dibujo.dibujar(f.getContext('2d'), av, pose, { x: f.width / 2, y: PIE * res, s: escala * res, dir, t: 0, sombras: false, sombra: sombra && !brazos, soloBrazos: brazos ? 20 : null }); f.trasero = r.cadera[2] - r.m.fondo * .95; } catch (e) { console.warn(e); }
   FOTOS.set(clave, f); return f; }
