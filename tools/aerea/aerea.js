@@ -194,7 +194,10 @@ function puedeSeguir(){
   if (R.t < R.voz && G.pasos.some(p => !p.dice && p.q !== R.quien && PER[p.q]?.rec && !PER[p.q].rec.que && !PER[p.q].rec.va)) return false;
   // (una caminata larga por el campo: se ve el comienzo, un fundido, y los últimos pasos)
   if (R.elipsis) { const V = Object.values(PER).filter(P => P.visible && P.pieza === 'campo' && P.cola.length); if (V.some(P => R.t - P.salio < 7)) return false;
-    if (V.length) { R.elipsis = false; R.fundido = R.t; for (const P of V) { const L = [[P.p.x, P.p.y], ...P.cola.map(w => [w.x, w.y])], z = L.pop(), u = L.pop(), d = Math.hypot(z[0] - u[0], z[1] - u[1]), f = Math.min(1, 62 / (d || 1)); P.cola = [{ x: z[0], y: z[1] }]; P.p.x = z[0] + (u[0] - z[0]) * f; P.p.y = z[1] + (u[1] - z[1]) * f; P.p.ang = (Math.atan2(z[0] - u[0], -(z[1] - u[1])) / RAD + 360) % 360; P.p.moving = true; }
+    if (V.length) { R.elipsis = false; R.fundido = R.t; let habla = 0; for (let i = R.i; i < GRUPOS.length && GRUPOS[i].pasos.every(p => p.dice || p.va); i++) for (const p of GRUPOS[i].pasos) if (p.dice) habla += leer(p.dice);   // (lo que se dicen al llegar: les alcanza el camino)
+      for (const P of V) { const L = [[P.p.x, P.p.y], ...P.cola.map(w => [w.x, w.y])]; let z = L.pop(), falta = Math.max(62, habla * DESPACIO); P.cola = [{ x: z[0], y: z[1] }];
+        while (L.length) { const u = L.pop(), d = Math.hypot(z[0] - u[0], z[1] - u[1]), f = Math.min(1, falta / (d || 1)); P.p.x = z[0] + (u[0] - z[0]) * f; P.p.y = z[1] + (u[1] - z[1]) * f; if (d >= falta) break; falta -= d; P.cola.unshift({ x: u[0], y: u[1] }); z = u; }
+        P.p.ang = (Math.atan2(P.cola[0].x - P.p.x, -(P.cola[0].y - P.p.y)) / RAD + 360) % 360; P.p.moving = true; }
       for (const P of Object.values(PER)) { const O = llevaA(P); if (O) [P.p.x, P.p.y] = alLadoDe(O.p, O.p.ang); } R.cam = null; return false; } }
   if (R.elipsis) { R.elipsis = false; R.fundido = R.t; for (const P of Object.values(PER)) { let n = 0; while (P.cola.length && n++ < 99) caminar(P, 99); } return true; }
   if (G.pasos.some(p => !p.dice && PER[p.q] && enCurso(PER[p.q]))) return false;   // (que termine lo que está haciendo: servir, buscar)

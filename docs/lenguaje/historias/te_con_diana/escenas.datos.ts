@@ -1,7 +1,7 @@
 // GENERADO por tools/lenguaje/yarn.js desde historias/te_con_diana/escenas.yarn y voces.yarn: no editar a mano.
 import { hechos, te_con_diana } from './historia'
 import { escena } from './escenas.ids'
-import { camara, cuerpo, defEscena, deja, momento, tras, y } from '../../comun/lenguaje'
+import { camara, cuerpo, defEscena, deja, momento, silencio, tras, y } from '../../comun/lenguaje'
 
 export const escenas = {
   td_espera: defEscena(escena.td_espera, {
@@ -257,12 +257,18 @@ export const escenas = {
     ],
   }),
   td_camino: defEscena(escena.td_camino, {
-    resumen: "Ana la acompaña, del brazo, despacio, hasta el puente del arroyo.",
+    resumen: "Ana la acompaña, del brazo, despacio, hasta el puente del arroyo; le va hablando por el camino.",
     se_activa: [momento(te_con_diana.encargo.se_va, 'camina', 'empieza')],
     si: y(),
-    hablan: ['narra'],
+    hablan: ['narra', 'ana'],
     cuerpo: [
       { q: 'narra', t: "Ana la acompañó del brazo, despacito, hasta el puente.", camara: camara('general', 'diana', 'tres_cuartos') },
+      { q: 'ana', t: "Despacito… Apóyate en mí, que no te suelto.", camara: camara('dos', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'preocupada')] },
+      { q: 'ana', t: "Qué lástima, Diana… Ni alcanzaste a tomarte tu té.", camara: camara('dos', 'ana', 'diana') },
+      { q: 'ana', t: "Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda.", camara: camara('dos', 'ana', 'diana') },
+      { hace: silencio('8m') },
+      { q: 'ana', t: "Respira hondo, que el aire del arroyo hace bien.", camara: camara('dos', 'ana', 'diana'), cuerpo: [cuerpo('ana', 'preocupada')] },
+      { q: 'ana', t: "¿Ves? Ya estamos llegando al puente.", camara: camara('dos', 'ana', 'diana') },
     ],
   }),
   td_puente: defEscena(escena.td_puente, {

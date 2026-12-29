@@ -168,7 +168,12 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
 | Diana | por el camino, el puente, y hacia la Cuesta del Huerto | se deja llevar; después sigue sola, tambaleándose |
 
 17. **El camino.** Plano entero de las dos, del brazo, despacito, saliendo de Tejas Verdes. NARRA: «Ana la acompañó del
-    brazo, despacito, hasta el puente.» *(Un fundido: ya van llegando.)*
+    brazo, despacito, hasta el puente.» Ana le va hablando, sin soltarla:
+    - ANA: «Despacito… Apóyate en mí, que no te suelto.»
+    - ANA: «Qué lástima, Diana… Ni alcanzaste a tomarte tu té.»
+    - ANA: «Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda.» *(Un fundido: ya van llegando.)*
+    - ANA: «Respira hondo, que el aire del arroyo hace bien.»
+    - ANA: «¿Ves? Ya estamos llegando al puente.»
 18. **El puente.** Ana la suelta; quedan frente a frente.
     - ANA: «¿Segura que puedes seguir sola?» — DIANA: «Sí… Ya falta poco.»
 19. **Diana se va** por el camino, tambaleándose. NARRA: «Diana se fue a su casa tambaleándose, y Ana se quedó en el

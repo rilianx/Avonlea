@@ -301,15 +301,17 @@ function llevada(o, m){ const L = lleva2(o, m), w = ST[o].wp, u = w[w.length - 1
   if (enSofa(an)) { const A0 = asientoSofa(mueble(an.lugar, 'sofa'), an.lugar); return { de: desdeAsiento(A0, [0, 21]), a, rumbo: A0.rumbo, llega: S1.rumbo }; }   // (la para del sofá: de espaldas a él)
   const de = librar(area(L.lugar), u.p); return { de, a, rumbo: Math.atan2(a[0] - de[0], a[1] - de[1]) * 180 / Math.PI, llega: S1.rumbo }; }
 const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) { if (u[p.q]) sigM.set(u[p.q], p.s); u[p.q] = p; } }   // (en el motor: cuándo cambia de nuevo)
-{ let frente = 0, nuevo = 0, mAnt = -1, voz = 0;
+{ let frente = 0, nuevo = 0, mAnt = -1, voz = 0, llegando = [];   // (llegando: lo que se dice al final de una caminata larga: se cuenta desde la llegada, hacia atrás)
   for (const e of ES.pasos) {
+    const camina = e.dice && ST[e.q]?.ant?.va && enMapa(ST[e.q].ant.va.a) ? ST[e.q].ant : null;   // (habla mientras va por el camino: no espera a llegar a ninguna parte)
+    if (camina && (llegando.length || e.s - mAnt > SALTO_M)) { mAnt = e.m = e.s; llegando.push(e); continue; }
     if (e.s > mAnt) { frente = Math.max(frente, nuevo);   // (lo de un mismo instante del motor, a la vez; lo de después, después)
       // (un salto en el motor —Diana se toma tres vasos en un cuarto de hora, sin que nadie diga nada—: se ve un poco lo
       // que hacen, y fundido: pasó el tiempo)
       if (mAnt >= 0 && e.s - mAnt > SALTO_M) { frente = Math.max(frente, voz) + ANTES; e.corte = true; }
       mAnt = e.s; }
     e.m = e.s;
-    if (e.dice) { const dos = e.q === 'narra' && Object.values(ST).map(P => P.recs[P.recs.length - 1]).find(r => r?.m === e.m && (SIENTAN.has(r.que) || r.delSofa)), t = Math.max(frente, voz, dos ? dos.parte : nuevo); e.s = t;   // (una línea espera también lo de su mismo instante: quien llegó; lo que hacen las dos juntas —sentarla, pararla— se cuenta mientras pasa)
+    if (e.dice) { const dos = e.q === 'narra' && Object.values(ST).map(P => P.recs[P.recs.length - 1]).find(r => r?.m === e.m && (SIENTAN.has(r.que) || r.delSofa)), t = camina ? Math.max(voz, camina.parte) : Math.max(frente, voz, dos ? dos.parte : nuevo); e.s = t;   // (una línea espera también lo de su mismo instante: quien llegó; lo que hacen las dos juntas —sentarla, pararla— se cuenta mientras pasa)
        voz = t + leer(e); nuevo = Math.max(nuevo, voz); continue; }
     const P = ST[e.q]; if (!P) continue;
     const wp = P.wp, q = e.q, ant = P.ant;
@@ -353,6 +355,7 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
       else if (Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) > .5) { poner(t, u.p, u.a); t = ir(t, u.p, dest, aD, [usa(ant), usa(e)]); }
     }
     if (e.va && !e.va.pasos && enMapa(e.lugar) && ES.lugares[e.va.a]?.mapa && dest) ir(poner(t, dest, 'afuera'), dest, CASA.mapa(...ES.lugares[e.va.a].mapa), 'afuera');   // (se va por el camino, hasta perderse de vista)
+    if (llegando.length && ant?.va && !e.va) { voz = Math.max(voz, t); let z = t; for (const l of llegando.reverse()) l.s = z -= leer(l); llegando = []; }
     if (delSofa) e.delSofa = true; e.s = t; P.ant = e; P.recs.push(e); nuevo = Math.max(nuevo, t);
     const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : SIENTAN.has(e.que) ? .1 : con ? 1 : AYUDA[e.que] ? (enSofa(ST[e.cuadro.mira]?.ant) || ST[e.cuadro.mira]?.ant?.delSofa ? .6 : 2.5) : delSofa ? .6 : Math.min(gap, e.cuadro?.cual === 'termina' && !e.cuadro.gesto ? 1 : dest ? TOPE : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
   }
@@ -868,7 +871,7 @@ function persona(P, dt){
   const auto = () => { if (P.cama || !libreP(P.q) || suyo(P.q)) return; const yo = globos.find(g => g.p.q === P.q && !g.p.piensa); if (yo) return { que: GE.tono(yo.p.dice), desde: yo.desde };
     const o = globos.find(g => g.p.q !== P.q && !g.p.piensa && PER[g.p.q]?.visible && PER[g.p.q].area === P.area && Math.hypot(PER[g.p.q].x - P.x, PER[g.p.q].y - P.y) < 60); if (o && !suyo(o.p.q)) return { que: GE.CHARLAS[GE.tono(o.p.dice)].oye, desde: o.desde }; };
   const lg = cuerpo.find(c => GE.LINEA[c.que]) || auto(), lcara = cuerpo.find(c => !GE.LINEA[c.que])?.que;
-  const ocupa = P.g && pose.mano?.some(Boolean) && (!P.g.C.repite || pose.mano.some(x => /^(vaso|taza)/.test(x)));   // (quien está sirviendo sigue sirviendo mientras habla: solo la cabeza)
+  const ocupa = O2 || P.g && pose.mano?.some(Boolean) && (!P.g.C.repite || pose.mano.some(x => /^(vaso|taza)/.test(x)));   // (quien va del brazo no se suelta para hablar; quien está sirviendo sigue sirviendo mientras habla: solo la cabeza)
   const entera = P.g && !!pose.corrido;   // (lo que hace con todo el cuerpo —buscar en el armario, subirse al banquito—, hablando no se corta)
   if (lg && ocupa && !camina && !entera) { const C = GE.clip(P.av, 'linea_' + lg.que), i = Math.floor((reloj - lg.desde) * C.fps); pose.cabeza = C.cuadros[C.repite ? i % C.cuadros.length : Math.min(C.cuadros.length - 1, i)].cabeza; }
   if (lg && !ocupa && !camina && !entera && !si?.sofa) { const sent = pose.ancla === 'cadera' || e?.cuadro?.postura === 'sentada', C = GE.clip(P.av, 'linea_' + lg.que + (sent ? '_sentada' : '')), n = C.cuadros.length, i = Math.floor((reloj - lg.desde) * C.fps);
