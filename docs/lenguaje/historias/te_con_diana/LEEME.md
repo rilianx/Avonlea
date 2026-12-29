@@ -19,7 +19,8 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    del cuarto de estar —mira en las repisas y no está; arrima el banquito, se sube, y ahí la ve y la saca (`ir_a_sacar`)— (antes saca un vaso de la alacena y lo pone en la mesa), sirve el vaso y deja la botella en la mesa, conversa mientras se hace el té, saca las tazas, lo hace, lo sirve y
    lo toma); Diana **toma tres vasos** (`tomar_tres_vasos`: a sorbos, de unos tragos largos, despacio, con dos minutos
    de conversación entre uno y otro y sirviéndose ella misma; después se marea); se **va tambaleándose**
-   (`irse_tambaleando`: se levanta, cae en el sofá, se vuelve a levantar y se va) y Ana la **despide en la puerta**
+   (`irse_tambaleando`: se levanta, se deja llevar del brazo hasta el sofá —`dejarse_llevar`—, se vuelve a levantar y se
+   va, despacio) y Ana, que se para a ayudarla (`sostener_del_brazo`, `llevar_del_brazo`), la **despide en la puerta**
    (`despedir_en_la_puerta`: corre a su lado, preocupada, se queda con ella hasta que se va y después la mira irse desde el umbral, triste). La botella
    es una cosa que se lleva en la mano (`en_la_mano`, en `vidas/tejas_verdes.ts`): Ana vuelve del armario con ella y, al
    servir, la deja en la mesa. Lo que pasa a la

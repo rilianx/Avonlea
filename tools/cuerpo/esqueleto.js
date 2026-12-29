@@ -196,7 +196,7 @@ const ESTILOS = {
     apurada: { T: .72, zancada: .6, alzar: .1, brazo: 26, codo: 40, inclinar: 8, gira: 6, nombre: 'apurada' },
     // (mareada: pasos cortos y lentos, los pies abiertos, los brazos separados para no caerse, el tronco y la cabeza que se
     // van de un lado al otro —tambaleo, en grados—, un poco más a un lado que al otro)
-    mareada: { T: 1.2, apoyo: .64, zancada: .4, alzar: .05, brazo: 8, codo: 30, inclinar: 7, mira: 4, abre: 20, piernaAbre: 7, gira: 7, tambaleo: 9, nombre: 'mareada (tambaleándose)' },
+    mareada: { T: 1.25, apoyo: .64, zancada: .5, alzar: .05, brazo: 8, codo: 30, inclinar: 7, mira: 4, abre: 20, piernaAbre: 7, gira: 7, tambaleo: 9, nombre: 'mareada (tambaleándose)' },
   },
   correr: {
     normal: { nombre: 'normal' },

@@ -691,6 +691,7 @@ function recortar(c, M, P, a0, a1, b0, b1, z0, z1){
   c.save(); c.beginPath(); q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip();
 }
 function suelta(c, ob, L, P, s, t, V){
+  if (/^(botella|vaso|taza|tetera)$/.test(ob.cosa)) return encima(c, ob.cosa, L(0, 0, 0), P, s);   // (dejada en el suelo)
   const ring = (a, b, z, rx, ry = rx, n = 14) => Array.from({ length: n }, (_, k) => L(a + Math.cos(k / n * TAU) * rx, b + Math.sin(k / n * TAU) * ry, z));
   // (un rectángulo de medias A×B, centrado en a0, b0, a la altura z —con puntos junto a las esquinas: rectas—; un bloque: de z0 a z1)
   const rq = (A, B, z, a0 = 0, b0 = 0) => { const e = [[-A, -B], [A, -B], [A, B], [-A, B]], out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(a0 + u[0] + (v[0] - u[0]) * f, b0 + u[1] + (v[1] - u[1]) * f, z)); }); return out; };

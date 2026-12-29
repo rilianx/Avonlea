@@ -67,16 +67,17 @@ const PIEZAS = {
   cocina: hacerPieza('la cocina de Tejas Verdes', {
     muebles: [mu('cocina', 'estufa', 112, 87), mu('cocina', 'ventana_este', 163, MURO, { giro: 0 }), mu('cocina', 'alacena', 264, 83), mu('cocina', 'repisas', 264, MURO),
       mu('cocina', 'fregadero', 14, 136), mu('cocina', 'mantequera', 18, 172), mu('cocina', 'mesa', 150, 146, { come: true, ma: 22 }),
-      silla('cocina', 'silla_matthew', 132, 135, -90), silla('cocina', 'silla_marilla', 146, 135, -90), silla('cocina', 'silla', 116, 146, 0), silla('cocina', 'silla_ana', 184, 146, 180),
+      silla('cocina', 'silla_matthew', 139, 160, 90), silla('cocina', 'silla_marilla', 161, 160, 90), silla('cocina', 'silla', 116, 146, 0), silla('cocina', 'silla_ana', 184, 146, 180),
       mu('cocina', 'sofa', 286, 166), mu('cocina', 'alfombra', 150, 188)],
     puertas: { escalera: PUERTA_N(40), despensa: PUERTA_N(216), afuera: PUERTA_S(150) },
     alLado: { x: 163, y: 133.5, dir: 2 },   // (de pie, al lado de la visita: servirle, ponerle su vaso)
     sitios: {
       estufa: () => ({ x: 112, y: 95, dir: 0 }), fregadero: () => ({ x: 28, y: 137, dir: 3 }), alacena: () => ({ x: 264, y: 90, dir: 0 }),
       mesa: (q, sentada) => sentada ? (q === 'ana' ? sentarse(118, 146, 1, [109, 156]) : sentarse(182, 146, 3, [191, 156])) : { x: 150, y: 133.5, dir: 2 },   // (sentadas: en las cabeceras, frente a frente; la de visita, a la izquierda de quien sirve de pie: del lado de la mano con que da el vaso)
-      sofa: (q, sentada) => sentada ? sentarse(283, q === 'ana' ? 170 : 163, 3, [262, 168], 12.5) : { x: 260, y: 168, dir: 1 },
+      sofa: (q, sentada) => sentada ? sentarse(283, q === 'ana' ? 170 : 163, 3, [262, 168], 12.5) : { x: 260, y: 176, dir: 1 },
       puerta: () => ({ x: 150, y: H - 16, dir: 2 }),
     },
+    obst: [caja(131, 154, 169, 164)],   // (las sillas de este lado; del otro no hay: ahí se para quien pone la mesa)
     libres: [[80, 180], [220, 180], [70, 125], [230, 130]] }),
   escalera: hacerPieza('el vestíbulo, al pie de la escalera', {
     muebles: [mu('escalera', 'mesa', 20, 100), mu('cocina', 'alfombra', 110, 104, { a: 20, b: 14 })],

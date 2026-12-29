@@ -149,8 +149,9 @@ entre uno y otro, conversando. Ana se sienta en su silla; se levanta cuando el t
     - (Ana, preocupada, las manos juntas) ANA: «Déjame traerte algo, por lo menos. ¿Te duele mucho?»
     - (Diana niega con la cabeza) DIANA: «Me voy a mi casa.»
     - (Ana, con pena, la cabeza gacha) ANA: «Bueno…»
-16. **Diana se levanta, tambaleándose.** Plano entero de Diana: se para, se le va el cuerpo, da unos pasos y **cae
-    sentada en el sofá** [251, 296]. Ana corre a su lado, preocupada. Diana **se vuelve a levantar** y va hacia la puerta
+16. **Diana se levanta, tambaleándose.** Plano entero de Diana: se para y se le va el cuerpo. **Ana se levanta, la
+    toma del brazo** —una mano por la espalda, la otra en la suya— y la lleva despacio **hasta el sofá** [251, 296], donde
+    Diana se deja caer; Ana, a su lado, preocupada. Diana **se vuelve a levantar** y va hacia la puerta
     del patio **tambaleándose**; Ana la acompaña hasta la puerta.
 
 ## 7. La puerta de la cocina — Ana la mira irse

@@ -522,7 +522,11 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   tercer número de `pose.cabeza`, la cabeza—). El armario del cuarto de estar («the sitting-room closet», `casa.js`) es
   una caja con `puertas: true`: `abierto` (0 a 1) muestra las repisas con sus frascos y, arriba, la botella (salvo
   `botella: false`). En jugar.html: «ir al cuarto de estar», «buscar la botella en el armario», «tomar cordial»,
-  «marearse a la mesa», «llorar a la mesa», «servir un vaso», «marearse»; y en el menú 🚶, «mareada (tambaleándose)».
+  «marearse a la mesa», «llorar a la mesa», «servir un vaso», «marearse» (y por 20 s camina mareada, despacio); con la otra,
+  «llevarla del brazo». La botella del armario no desaparece: se queda en la mano, se deja en la mesa o el suelo, se
+  recoge, se da (`BOTELLA`). **Del brazo** (gestos.js, `delBrazo`): quien lleva va a la izquierda de la mareada, a
+  `JUNTAS`, al mismo paso y rumbo, y las manos van a donde de verdad está la otra; lo usan las dos escenas y los dos
+  playgrounds. De pie a la mesa nadie se para donde hay una silla (`sinSilla`, `bordeLibre`); y en el menú 🚶, «mareada (tambaleándose)».
 
 ## Retoques a los movimientos grabados
 

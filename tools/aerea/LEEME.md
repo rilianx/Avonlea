@@ -67,6 +67,7 @@ con la cámara del juego y guardadas: cada pose, dirección y cuadro, una vez).
   - lo que hay en el suelo (recogerlo: hay un libro delante de la casa), lo que se tiene en la mano (leer el libro,
     dejarlo, dárselo a la otra);
   - con la otra, si está cerca: hablarle (ella escucha), darle o pedirle lo que tiene, pedirle perdón, perdonarla;
+  - con la otra, llevarla del brazo (mareada, despacio) o hasta el sofá;
   - adentro, lo de cada pieza: sentarse a la mesa o en el sofá, tomar té o cordial, servir, avivar la estufa, buscar la
     botella en el armario, esperar junto a la ventana…
 - **La vaca, el caballo y el carrito** son los del 3D (`tools/cuerpo/dibujo.js`) con la misma cámara, pintados de nuevo

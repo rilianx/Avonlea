@@ -186,12 +186,12 @@ export const escenas = {
     ],
   }),
   td_cae: defEscena(escena.td_cae, {
-    resumen: "Diana se levanta tambaleándose y cae sentada en el sofá; Ana corre a su lado.",
+    resumen: "Diana se levanta tambaleándose; Ana se para, la toma del brazo y la lleva despacio al sofá.",
     se_activa: [tras(escena.td_mareo)],
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Diana se levantó; se le fue el cuerpo para un lado y cayó sentada en el sofá.", camara: camara('entero', 'diana', 'tres_cuartos') },
+      { q: 'narra', t: "Diana se levantó, y se le fue el cuerpo para un lado. Ana corrió a tomarla del brazo, y la llevó despacito hasta el sofá.", camara: camara('entero', 'diana', 'tres_cuartos') },
     ],
   }),
   td_final: defEscena(escena.td_final, {

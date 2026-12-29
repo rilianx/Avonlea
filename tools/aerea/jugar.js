@@ -204,13 +204,23 @@ function cruzar(P, a, luego){
   const de = P.pieza, e = PIEZAS[a].puertas[de] || PIEZAS[a].puertas.cocina; P.pieza = a; P.x = e.en[0]; P.y = e.en[1]; P.cola = [];
   P.ang = a === 'afuera' ? 180 : P.ang;
   if (luego) luego(); }
+// (recién mareada, o del brazo de otra —P.con: a quién lleva; Q.la: quién la lleva—: despacio, sin correr)
+const DESPACIO = 18, mareada = P => reloj < (P.mareo || 0) || P.con || P.la ? 'mareada' : undefined;
+function soltarla(P){ const Q = P.con || null; if (Q) { P.con = null; Q.la = null; Q.mareo = reloj + 20; } if (P.la) soltarla(P.la); }
+const alLadoDe = (P, l) => { const a = P.ang * Math.PI / 180, J = GE.DEL_MOTOR.JUNTAS * escalaBase(); return [P.x + l * Math.cos(a) * J, P.y + l * Math.sin(a) * J * Math.sin(ALTO * Math.PI / 180)]; };   // (l: 1 a su derecha, −1 a su izquierda)
+function pegadas(){ for (const P of GENTE) { const Q = P.con; if (!Q) continue; if (Q.pieza !== P.pieza || P.g || P.clip || P.post || P.trans || P.carro != null || Q.g || Q.post || Q.trans || Q.cola.length) { soltarla(P); continue; } [Q.x, Q.y] = alLadoDe(P, 1); Q.ang = P.ang; Q.mov = P.mov; Q.fase = P.fase; } }
+function llevarla(P, Q, luego){
+  const va = () => { if (Q.post || Q.trans) return ponerPostura(Q, null, va); cortar(Q); Q.cola = []; const s = alLadoDe(Q, -1); ir(P, s[0], s[1], () => { P.ang = Q.ang; P.con = Q; Q.la = P; if (luego) luego(); opciones(); }); }; va(); }
+// (hasta el sofá de la pieza, y ahí la sienta)
+function llevarlaAlSofa(P, Q){ const s = PIEZAS[P.pieza].sitios.sofa(Q.q, true); if (P.con !== Q) return llevarla(P, Q, () => llevarlaAlSofa(P, Q));
+  ir(P, s.desde[0], s.desde[1] - 6, () => { soltarla(P); hacer(Q, 'mareada_en_el_sofa', 'sofa'); ir(P, s.desde[0] - 4, s.desde[1] + 8, () => { P.ang = angA(P, Q); hacer(P, 'acudir_preocupada'); }); }); }
 function paso(P, dt){
   if (!P.cola.length) { P.mov = false; return; }
-  const w = P.cola[0], dx = w.x - P.x, dy = w.y - P.y, d = Math.hypot(dx, dy), v = (P.corre ? CORRE : VEL) * dt;
+  const w = P.cola[0], dx = w.x - P.x, dy = w.y - P.y, d = Math.hypot(dx, dy), v = (mareada(P) ? DESPACIO : P.corre ? CORRE : VEL) * dt;
   P.mov = true; P.ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
   if (d <= v) { P.x = w.x; P.y = w.y; P.cola.shift(); if (!P.cola.length) { P.mov = false; P.corre = false; const f = P.luego; P.luego = null; if (f) f(); } }
   else { P.x += dx / d * v; P.y += dy / d * v; }
-  P.fase = (P.fase + dt / E.marcha(P.av, P.corre ? 'correr' : 'caminar').T) % 1; }
+  P.fase = (P.fase + dt / E.marcha(P.av, P.corre && !mareada(P) ? 'correr' : 'caminar', mareada(P)).T) % 1; }
 // (las flechas: camina derecho, sin atravesar nada; en una puerta, pasa; en el carrito, lo lleva)
 const teclas = new Set();
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { teclas.add(k); e.preventDefault(); } if (k === ' ') { saltar(YO); e.preventDefault(); } });
@@ -223,8 +233,8 @@ function flechas(dt){
   if (P.carro != null) return false;
   if (P.post || P.trans) { if (!P.trans) ponerPostura(P, null); return true; }
   cortar(P); P.cola = []; P.luego = null;
-  const v = VEL * dt, nx = P.x + dx / l * v, ny = P.y + dy / l * v;
-  P.ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; P.mov = true; P.corre = false; P.fase = (P.fase + dt / E.marcha(P.av, 'caminar').T) % 1;
+  const v = (mareada(P) ? DESPACIO : VEL) * dt, nx = P.x + dx / l * v, ny = P.y + dy / l * v;
+  P.ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; P.mov = true; P.corre = false; P.fase = (P.fase + dt / E.marcha(P.av, 'caminar', mareada(P)).T) % 1;
   for (const [a, d] of Object.entries(PIEZAS[P.pieza].puertas)) if (Math.hypot(nx - d.en[0], ny - d.en[1]) < 12 && Math.hypot(nx - d.fuera[0], ny - d.fuera[1]) < Math.hypot(d.en[0] - d.fuera[0], d.en[1] - d.fuera[1]) + 2) { cruzar(P, P.pieza === 'afuera' ? 'cocina' : a); return true; }
   if (libre(P.pieza, nx, ny) || (P.pieza === 'afuera' ? !libreA(P.x, P.y) && !bloqueadoMapa(nx, ny) : !libre(P.pieza, P.x, P.y) && nx > 8 && nx < W - 8 && ny > MURO + 6 && ny < H - 6)) { P.x = nx; P.y = ny; } else if (libre(P.pieza, nx, P.y)) P.x = nx; else if (libre(P.pieza, P.x, ny)) P.y = ny;
   return true; }
@@ -263,6 +273,7 @@ function accionBN(P, nombre){   // (las de Bandai Namco, en el estilo de quien l
 function saltar(P){ if (!P.post && !P.trans && P.carro == null && MOV.saltar) { cortar(P); anotar(P, 'saltar'); P.clip = { M: MOV.saltar, t: 0, nombre: 'saltar' }; } }
 function avanzaHacer(P, dt){
   if (P.g?.par && P.g.par.g?.nombre !== PAR[P.g.nombre] && P.g.C.repite) P.g = null;   // (la otra se puso a hacer otra cosa: no sigue hablando sola)
+  if (GE.DEL_MOTOR.MAREA.has(P.g?.nombre)) P.mareo = reloj + 20;
   if (P.g?.charla) { const h = P.g.charla.ahora(P.g.t); if (h.dice !== P.g.dice) { P.g.dice = h.dice; avisar(h.dice + '.'); } }
   if (P.g) { P.g.t += dt; const C = P.g.C, ar = P.pieza === 'cuarto_de_estar' && GE.trasBuscar(P.g.nombre, P.g.t); if (ar) ESTADO_PIEZAS.armario = ar;   // (las puertas y el banquito quedan como los deja)
      if (P.g.medio && P.g.t >= P.g.medio[0] * C.cuadros.length / C.fps) { const f = P.g.medio[1]; P.g.medio = null; f(); }   // (a mitad del gesto: la cosa pasa de un lado al otro)
@@ -417,7 +428,8 @@ function poseDe(P){
   else if (P.clip) { const M = P.clip.M, q = Math.floor(P.clip.t * 10); p = copia(E.cuadroEn(M, q / 10, false)); k = P.clip.nombre + q; }
   else if (P.g?.S) { const c = P.g.S.cuadro(Math.floor(P.g.t * 12) / 12); p = copia(c.pose); k = c.clave; }
   else if (P.g) { const C = P.g.C, n = C.cuadros.length, j = C.repite ? Math.floor(P.g.t * C.fps) % n : Math.min(n - 1, Math.floor(P.g.t * C.fps)), q = j - j % 2; p = copia(C.cuadros[q]); k = P.g.nombre + q; }
-  else if (P.mov) { const i = Math.floor(P.fase * 8) % 8, m = P.corre ? 'correr' : 'caminar'; p = E.andar(P.av, i / 8, m); k = m + i; }
+  else if (P.con || P.la) { const i = P.mov ? Math.floor(P.fase * 12) % 12 / 12 : Math.floor(reloj / 3 % 1 * 30) / 30; p = GE.DEL_MOTOR.delBrazo(P.av, (P.con || P.la).av, P.con ? 'lleva' : 'va', P.mov ? i : null, i); k = 'delbrazo' + (P.con ? 'L' : 'V') + (P.mov ? 'a' : 'q') + i.toFixed(2); }
+  else if (P.mov) { const i = Math.floor(P.fase * 8) % 8, st = mareada(P), m = P.corre && !st ? 'correr' : 'caminar'; p = E.andar(P.av, i / 8, m, st); k = m + (st || '') + i; }
   else { const post = P.post; p = post ? copia(E.transicion(P.av, ENTRAR[post].at(-1), 99, { dir: 4 }).pose) : copia(E.POSTURAS.de_pie); k = post || 'de_pie'; }   // (quieta en su postura: como queda al final de su transición)
   { const m = manoDeGuia(P); if (m != null && !P.g && !P.clip && !P.trans) { p.brazos[m] = [44, 12, 40]; p.manos = m ? ['relajada', 'puño'] : ['puño', 'relajada']; k += 'guia' + m; CABALLO.guia.mano = E.armar(P.av, p, { rumbo: dir3D(P.ang) * 45 }).mano[m]; } }   // (llevando al caballo del cabestro)
   // (de una cosa a otra —de quieta a saludar, de un gesto a caminar— no salta: en .24 s pasa de la pose que tenía a la nueva)
@@ -555,6 +567,7 @@ function cuadro(ahora){
   const dt = Math.max(0, Math.min(.1, (ahora - ultimo) / 1000)); ultimo = ahora; reloj += dt;
   if (!flechas(dt)) paso(YO, dt);
   for (const P of GENTE) { if (P !== YO) paso(P, dt); transAvanza(P, dt); if (P.carro != null) enCarro(P, dt); avanzaHacer(P, dt); }
+  pegadas();
   andaBicho(VACA, HUELLA.vaca, dt, 9); GALLINAS.forEach(h => { if (!h.grano) vagar(h, dt, 14); }); maiz(dt); vagar(GATA, dt, 16); if (!CARRO.enganchado) andaBicho(CABALLO, HUELLA.caballo, dt, 12);
   guiar(dt); manejar(dt); for (const P of GENTE) if (P.carro != null) { P.x = CARRO.x; P.y = CARRO.y + 2; }   // (en el carrito, va donde va el carrito)
   if (YO.pieza !== VISTA_PZ) { VISTA_PZ = YO.pieza; CAMBIO = ahora; opciones(); }
@@ -641,6 +654,8 @@ function opciones(){
       ops.push([`🗣 hablarle a ${n}`, () => conOtra(P, 'hablar')]);
       if (P.mano) ops.push([`🤲 darle ${NOMBRE_COSA[P.mano] || P.mano} a ${n}`, () => conOtra(P, 'entregar', Q => { if (!Q.mano) { Q.mano = P.mano; P.mano = null; } })]);
       if (Q.mano && !P.mano) ops.push([`🙌 pedirle ${NOMBRE_COSA[Q.mano] || Q.mano}`, () => conOtra(P, 'recibir', Q => { if (!P.mano) { P.mano = Q.mano; Q.mano = null; } })]);
+      if (P.con) ops.push(['✋ soltarla', () => { soltarla(P); opciones(); }]); else ops.push([`🤝 llevar del brazo a ${n} (mareada)`, () => llevarla(P, Q)]);
+      if (pz !== 'afuera' && PIEZAS[pz].sitios.sofa) ops.push([`🛋 llevar a ${n} al sofá, del brazo`, () => llevarlaAlSofa(P, Q)]);
       ops.push(['🙏 pedirle perdón', () => conOtra(P, 'pedir_perdon')], [`🤝 perdonar a ${n}`, () => conOtra(P, 'perdonar')]); }
     for (const [a] of Object.entries(PIEZAS[pz].puertas)) if (PIEZAS[a] && pz !== 'afuera') ops.push([a === 'afuera' ? '🌳 salir afuera' : `🚶 a ${PIEZAS[a].nombre.replace(/ de Tejas Verdes|, al pie de la escalera/, '')}`, () => irPuerta(P, a)]); }
   for (const [t, f] of ops) boton(barraCerca, t, f);

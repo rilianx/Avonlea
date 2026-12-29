@@ -37,7 +37,7 @@ export const te_con_diana = historia('te_con_diana', {
     bebe: { quien: 'diana', tras: [escena.td_sirve], hace: tomar_tres_vasos('diana', 'ana', 'cocina', 'botella', dichas.td_cae) },
     // (Diana se va tambaleándose —se levanta, cae en el sofá, se vuelve a levantar— hacia su casa; Ana corre a su lado,
     // está con ella hasta que se va y después se queda en la puerta de la cocina, mirándola irse)
-    se_va: { quien: 'diana', tras: [escena.td_mareo], hace: irse_tambaleando('diana', 'cocina', 'cuesta_del_huerto') },
+    se_va: { quien: 'diana', tras: [escena.td_mareo], hace: irse_tambaleando('diana', 'ana', 'cocina', 'cuesta_del_huerto') },
     despide: { quien: 'ana', tras: [escena.td_mareo], hace: despedir_en_la_puerta('ana', 'diana', 'cocina', dichas.td_final) },
   },
 

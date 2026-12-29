@@ -302,6 +302,9 @@
       "titulo": "Diana viene a tomar el té, con resultados trágicos (cap. 16): Ana le sirve cordial de frambuesa, que resulta ser vino de grosellas",
       "verbos": [
         "quedarse",
+        "sostener_del_brazo",
+        "llevar_del_brazo",
+        "dejarse_llevar",
         "sentarse_a_esperar",
         "esperar_paseandose",
         "llegar_de_visita",
@@ -349,7 +352,7 @@
       },
       "dia": 20,
       "hora": 15,
-      "horas": 0.44
+      "horas": 0.47
     }
   ]
 }

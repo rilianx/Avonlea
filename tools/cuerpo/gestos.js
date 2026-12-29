@@ -412,6 +412,10 @@ const GESTOS = {
     let p = base('de_pie'); const w = Math.sin(t * 2 * Math.PI); p.inclinar = 16 + 2 * w; p.cabeza = [0, 18]; const r = E.armar(av, p);
     p = mano(av, p, 1, delPecho(r, 3, 15, -12 + w)); p = mano(av, p, 0, delPecho(r, -6, 10, -8), .6);
     p.manos = ['abierta', 'abierta']; p.cara = 'preocupada'; return p; } },
+  // (llevarla del brazo: a la izquierda de la otra, un brazo por su espalda, la otra mano en la suya; caminan juntas, despacio.
+  // Y la otra parte: la que se deja llevar, la mano en la frente, apoyada en ella. Paradas, se balancean; andando: delBrazo)
+  llevar_del_brazo: { postura: 'de_pie', vuelta: 3, repite: true, anda: true, motor: 'llevar del brazo (a quien está mareada)', pose(av, t){ return delBrazo(av, av, 'lleva', null, t); } },
+  dejarse_llevar: { postura: 'de_pie', vuelta: 3, repite: true, anda: true, motor: 'dejarse llevar del brazo (mareada)', pose(av, t){ return delBrazo(av, av, 'va', null, t); } },
   // (mirar desde la puerta: en el umbral, una mano en el marco; cada tanto levanta la otra, despidiéndose)
   mirar_desde_la_puerta: { postura: 'de_pie', vuelta: 6, repite: true, motor: 'mirar desde la puerta (a alguien que se va)', pose(av, t){
     let p = base('de_pie'); p.cabeza = [0, 2]; const r = E.armar(av, p), sube = ida_y_vuelta(t, .45, .55, .8, .9);
@@ -420,6 +424,20 @@ const GESTOS = {
 };
 // (el armario del cuarto de estar —«the sitting-room closet»—, como lo trae el gesto de buscar)
 const ARMARIO = { cosa: 'caja', puertas: true, a: 30, b: 12, alto: 56, color: '#7a5236', tapa: '#8e6544' };
+/* DEL BRAZO: dos que caminan juntas, la que lleva a la izquierda de la mareada, a JUNTAS de cuerpo a cuerpo, las dos con el
+   mismo rumbo y el mismo paso. papel: 'lleva' o 'va'; o: la otra; fase: la del paso, o null si están paradas (t: el
+   vaivén). Las manos van a donde está de verdad la otra: su espalda, su mano. */
+const JUNTAS = 13.5, hechasDB = new Map();
+function delBrazo(av, o, papel, fase, t = 0){
+  const q = fase == null ? null : Math.round(fase * 24) % 24 / 24, k = [av.nombre, av.escala, JSON.stringify(av.medidas || 0), o.nombre, o.escala, JSON.stringify(o.medidas || 0), papel, q, q == null ? t.toFixed(3) : ''].join('|');
+  if (hechasDB.has(k)) return JSON.parse(JSON.stringify(hechasDB.get(k)));
+  const lleva = papel === 'lleva' ? av : o, va = papel === 'lleva' ? o : av, w = q == null ? Math.sin(t * 2 * Math.PI) : Math.sin(q * 2 * Math.PI);
+  let p = q == null ? base('de_pie') : E.andar(va, q, 'caminar', 'mareada'); p.ladear = 1 + 3 * w; p.cabeza = [-6, 14, 3 + 4 * w]; p.inclinar = 5;
+  let r = E.armar(va, p); const mia = delPecho(r, -6.5, 9, -8);
+  if (papel === 'va') { p = mano(va, p, 0, mia); p = mano(va, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .3, r.m.cabeza * 1.05, r.m.cabeza * .4]))); p.manos = ['agarra', 'abierta']; p.cara = 'mareada'; }
+  else { const pasa = x => { const d = ap(r.R0, [1, 0, 0]); return sum(x, por(d, JUNTAS)); }, cintura = pasa(delPecho(r, 1.5, -r.m.fondo - 1.2, -6)), brazo = pasa(sum(mia, ap(r.R0, [-1.5, 0, 1.6])));   // (la otra está a su derecha)
+    p = q == null ? base('de_pie') : E.andar(lleva, q, 'caminar', 'mareada'); p.ladear = 0; p.inclinar = 5; p.cabeza = [22, 7, 0]; p = mano(lleva, p, 1, cintura); p = mano(lleva, p, 0, brazo); p.manos = ['agarra', 'abierta']; p.cara = 'preocupada'; }
+  hechasDB.set(k, p); return JSON.parse(JSON.stringify(p)); }
 function mareo(av, t, sent, sofa){
   let p = sent && !sofa ? aLaMesa(av, base('sentada')) : sent ? base('sentada') : base('de_pie'); const w = Math.sin(t * 2 * Math.PI);
   p.ladear = 6 * w; p.cabeza = [3 * w, 10, 9 * Math.sin(t * 2 * Math.PI + .7)]; if (!sent) p.brazos[0][1] += 14;
@@ -620,10 +638,10 @@ const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'orde�
   servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
   pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', beber_a_sorbos: 'beber_a_sorbos',
   beber_largo: 'tomar_cordial', beber_despacio: 'beber_despacio', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
-  caer_en_el_sofa: 'mareada_en_el_sofa', acudir_preocupada: 'acudir_preocupada', mirar_desde_la_puerta: 'mirar_desde_la_puerta' };
+  caer_en_el_sofa: 'mareada_en_el_sofa', acudir_preocupada: 'acudir_preocupada', sostener_del_brazo: 'llevar_del_brazo', llevar_del_brazo: 'llevar_del_brazo', dejarse_llevar: 'dejarse_llevar', mirar_desde_la_puerta: 'mirar_desde_la_puerta' };
 const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'tazas': 'tazas', 'cordial': 'vaso', 'tetera': 'tetera' };
-const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa']);   // (después de estos gestos, se camina mareada)
+const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa', 'dejarse_llevar']);   // (después de estos gestos, se camina mareada)
 // (lo que un gesto deja en blanco en las manos —'manzana', lo que diga el motor; 'otra', en la otra mano, si son dos—)
 const enMano = (x, cosa) => x === 'manzana' ? (cosa === 'tazas' ? 'taza_vacia' : cosa) : x === 'otra' ? (cosa === 'tazas' ? 'taza_vacia' : null) : x;
 // (lo que lleva quien no está haciendo un gesto con eso: lo de la mesa, con el antebrazo por delante; lo demás, colgando)
@@ -639,7 +657,9 @@ function soltado(C, i, cosa){
   return C.cuadros.slice(0, i).some(tiene) ? 'dejo' : C.cuadros.slice(i).some(tiene) ? 'todavia_no' : null; }
 // (lo que se hace al lado de la otra, no en el puesto propio: servirle, y ponerle su vaso)
 const ALADO = r => r?.que === 'servir_un_vaso' || (r?.que === 'poner_en_la_mesa' && r.cuadro?.mano === 'vaso');
-const DEL_MOTOR = { ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
+// (una que ayuda a otra: 'sostener' —llega a su lado y la toma del brazo— y 'llevar' —va pegada a ella, a su paso—)
+const AYUDA = { sostener_del_brazo: 'sostener', llevar_del_brazo: 'llevar' };
+const DEL_MOTOR = { AYUDA, JUNTAS, delBrazo, ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
 return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });
