@@ -600,6 +600,29 @@ for (const [n, L] of Object.entries(LINEA)) for (const sent of [false, true]) GE
 const hechos = new Map();
 // x: con quién (lejos: de cuerpo a cuerpo; dz: cuánto más alto tiene el pecho la otra; mira: cuánto baja la cabeza
 // para mirarle la cara —negativo: la levanta—); sin nadie, delante, a la misma altura
+/* LO MISMO, SEGÚN DÓNDE ESTÉ: lo que se hace de una manera, en otra postura —de pie, sentada sin mesa delante, en el suelo—. El
+   tronco, los brazos y la cabeza, los del gesto; las piernas, las de la postura; la mesa y la ventana que el gesto trae, no.
+   enPostura(gesto, postura): el que corresponde a como está (nada, si así no se hace) */
+const NOMBRE_POST = { de_pie: '_de_pie', sentada: '_sentada', sentada_suelo: '_en_el_suelo' };
+const EN_POSTURA = { leer: ['de_pie', 'sentada_suelo'], coser: ['sentada_suelo'], soñar: ['sentada', 'sentada_suelo'], beber: ['de_pie', 'sentada', 'sentada_suelo'], comer: ['sentada', 'sentada_suelo'],
+  hablar: ['sentada', 'sentada_suelo'], asentir: ['sentada', 'sentada_suelo'], negar: ['sentada', 'sentada_suelo'], marearse: ['sentada_suelo'] };
+for (const [n, posts] of Object.entries(EN_POSTURA)) for (const post of posts) { const G = GESTOS[n];
+  GESTOS[n + NOMBRE_POST[post]] = { ...G, postura: post, motor: G.motor + { de_pie: ', de pie', sentada: ', sentada', sentada_suelo: ', en el suelo' }[post], pose(av, t, x){
+    let p = G.pose(av, t, x); const b = base(post); p.piernas = b.piernas; if (b.asiento) p.asiento = b.asiento; else delete p.asiento;   // (sin el banquito, si no es sentada)
+    if (G.postura === 'de_pie') p.inclinar = (p.inclinar || 0) + (b.inclinar || 0);
+    if (G.postura === 'sentada' && post === 'de_pie') { p.inclinar = 2; p.cabeza = [p.cabeza[0], p.cabeza[1] * .8, p.cabeza[2] || 0]; }
+    if (p.objetos) { p.objetos = p.objetos.filter(o => o.cosa !== 'mesa' && o.cosa !== 'ventana'); if (!p.objetos.length) delete p.objetos; }
+    if (n === 'beber') p.brazos[0] = b.brazos[0].slice();
+    if (post === 'sentada_suelo' && ['hablar', 'asentir', 'negar', 'marearse'].includes(n)) { p.brazos[0] = b.brazos[0].slice(); if (n === 'asentir' || n === 'negar') p.brazos[1] = b.brazos[1].slice(); }
+    if (post === 'sentada' && ['hablar', 'asentir', 'negar'].includes(n)) { p.brazos[0] = b.brazos[0].slice(); if (n !== 'hablar') p.brazos[1] = b.brazos[1].slice(); }
+    if (n === 'comer') { const a = ida_y_vuelta(t, .15, .45, .6, .9); p.inclinar = 6; p.cabeza = [0, 20 - 18 * a];   // (sin mesa: el plato en una mano, a la altura del pecho)
+      let r = E.armar(av, p); const plato = delPecho(r, -1.2, 8, -8); p = mano(av, p, 0, sum(plato, ap(r.R0, [-2.4, 0, -.6]))); r = E.armar(av, p); const cu = sum(plato, [0, 0, 1.6]);
+      p = mano(av, p, 1, sum(cu, por(sum(boca(r), por(cu, -1)), a))); p.mano = ['plato', 'cuchara']; p.manos = ['agarra', 'agarra']; }
+    return p; } }; }
+const deQue = n => { for (const s of Object.values(NOMBRE_POST)) if (n?.endsWith(s) && EN_POSTURA[n.slice(0, -s.length)]) return n.slice(0, -s.length); return n; };   // (leer_en_el_suelo → leer)
+const enPostura = (n, post) => { n = deQue(n); if (n === 'marearse' && post === 'sentada') return 'mareada_en_el_sofa'; const v = n + NOMBRE_POST[post]; return GESTOS[v] ? v : (GESTOS[n]?.postura === post ? n : null); };
+// (lo que se hace sentada donde haya; y lo que se hace con un mueble —o con la vaca—: hay que ir hasta él)
+const SE_SIENTA = new Set(['leer', 'coser', 'soñar', 'comer', 'beber']), CON_QUE = { comer: 'mesa', beber: 'mesa', amasar: 'mesa', revolver: 'estufa', avivar: 'estufa', fregar: 'fregadero', batir: 'mantequera', dormir: 'cama', ordeñar: 'vaca' };
 function clip(av, nombre, x = {}){
   x = { lejos: 26, dz: 0, mira: 0, ...x }; for (const q of ['lejos', 'dz', 'mira']) x[q] = Math.round(x[q]);
   const k = (av.nombre || '') + '|' + JSON.stringify(av.medidas || {}) + (av.escala || 1) + (av.gordura || 0) + '|' + nombre + '|' + JSON.stringify(x);
@@ -705,7 +728,7 @@ function contexto({ hizo = '', hizoOtra = '', lleva, llevaOtra, lado } = {}){
   if (TRISTE.test(hizoOtra)) { paso = ['consolar']; triste = true; } else if (TRISTE.test(hizo)) { paso = ['quejarse']; triste = true; }
   else if (hizo === 'pedir_perdon' || hizoOtra === 'perdonar') paso = ['timidez']; else if (hizoOtra === 'pedir_perdon') paso = ['consolar'];
   else if (ALEGRE.test(hizoOtra + ' ' + hizo)) paso = ['reirse', 'entusiasmarse']; else if (/entregar|recibir/.test(hizo + hizoOtra)) paso = ['entusiasmarse'];
-  else if (hizo === 'leer') paso = ['contar', 'entusiasmarse']; else if (hizoOtra === 'leer') paso = ['preguntar']; else if (hizo === 'soñar') paso = ['secretear', 'contar'];
+  else if (deQue(hizo) === 'leer') paso = ['contar', 'entusiasmarse']; else if (deQue(hizoOtra) === 'leer') paso = ['preguntar']; else if (hizo === 'soñar') paso = ['secretear', 'contar'];
   const hay = []; if (lleva === 'botella') hay.push('secretear'); else if (lleva) hay.push('contar'); if (llevaOtra) hay.push('preguntar'); if (lado) hay.push(lado > 0 ? 'mostrar' : 'mostrar_izq');
   return { paso, hay, triste }; }
 let ultimaCharla = null;
@@ -737,6 +760,7 @@ const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'orde�
   pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', un_sorbo: 'un_sorbo',
   un_trago: 'un_trago', un_sorbo_lento: 'un_sorbo_lento', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
   descansar_mareada: 'mareada_en_el_sofa', sentarse_ayudada: 'mareada_en_el_sofa', ayudar_a_sentarse: 'acudir_preocupada', /* (cómo quedan; mientras la sienta, ver sentarla) */ acudir_preocupada: 'acudir_preocupada', sostener_del_brazo: 'llevar_del_brazo', llevar_del_brazo: 'llevar_del_brazo', dejarse_llevar: 'dejarse_llevar', mirar_desde_la_puerta: 'mirar_desde_la_puerta', mirar_irse: 'mirar_irse', detenerse_mareada: 'marearse' };
+for (const [n, posts] of Object.entries(EN_POSTURA)) for (const p of posts) GESTO[n + NOMBRE_POST[p]] = n + NOMBRE_POST[p];   // (y en el lenguaje: gesto: 'leer_en_el_suelo')
 const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar' };
 const MANO = { 'leño': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'balde', 'dos baldes vacíos': 'balde', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'tazas': 'tazas', 'cordial': 'vaso', 'tetera': 'tetera' };
 const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa', 'dejarse_llevar', 'sentarse_ayudada']);   // (después de estos gestos, se camina mareada)
@@ -769,5 +793,5 @@ function delCamino(pasos){
   return pasos.map((p, i) => [p, i]).sort(([a, i], [b, j]) => a.s - b.s || (!!a.dice - !!b.dice && (luego.has(a) || luego.has(b)) ? !!a.dice - !!b.dice : 0) || luego.has(a) - luego.has(b) || i - j).map(x => x[0]); }
 const DEL_MOTOR = { paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
-return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
+return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

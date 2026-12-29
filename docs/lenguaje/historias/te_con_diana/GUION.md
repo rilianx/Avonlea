@@ -9,7 +9,7 @@ al lenguaje del motor (`escenas.yarn` e `historia.ts`, en esta carpeta), y de ah
 da al norte. El cuarto de estar va de 160 a 260 × 0 a 98, con su puerta al vestíbulo en [160, 46], la ventana del
 frente en [178, 2], el sofá contra el muro del este y el armario en [240, 91], con la botella en la repisa de arriba.
 La cocina va de 100 a 220 × 168 a 286: su puerta al vestíbulo en [117, 168], la puerta al patio en [165, 286] (al sur),
-la estufa en [150, 180], la mesa en [154, 232] con la silla de Ana al sur [154, 259] y la de la visita al oeste
+la estufa en [150, 177], la mesa en [154, 232] con la silla de Ana al sur [154, 259] y la de la visita al oeste
 [117, 232], el sofá contra el muro del este [211, 260] y las ventanas al oeste y al este.
 
 **Tiempos**: los del motor, los de verdad (un vaso se toma en un minuto, el té tarda unos minutos en hacerse, Diana

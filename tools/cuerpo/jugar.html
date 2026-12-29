@@ -199,14 +199,34 @@ const ACCIONES = [
   ['🖐 hola', () => accionBN('saludar con la mano')], ['🎉 ¡hurra!', () => accionBN('¡hurra!')],
 ];
 // los gestos de las acciones del motor (gestos.js): si piden otra postura, primero se va a ella
-const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar'], ['🐄 ordeñar', 'ordeñar'], ['🧹 barrer', 'barrer'], ['🍲 revolver', 'revolver'], ['🔥 avivar', 'avivar'], ['🧵 coser', 'coser'], ['🍽 fregar', 'fregar'], ['🍞 amasar', 'amasar'], ['🧈 batir', 'batir'], ['🌾 dar de comer', 'dar_de_comer'], ['💤 dormir', 'dormir'], ['💭 soñar', 'soñar']];
+const GE = Gestos, GBOT = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['⬇ dejar', 'dejar'], ['🤲 entregar', 'entregar'], ['🙌 recibir', 'recibir'], ['🥣 comer', 'comer'], ['☕ beber', 'beber'], ['📖 leer', 'leer'], ['📖 leer de pie', 'leer_de_pie'], ['🙏 perdón', 'pedir_perdon'], ['🤝 perdonar', 'perdonar'], ['🐄 ordeñar', 'ordeñar'], ['🧹 barrer', 'barrer'], ['🍲 revolver', 'revolver'], ['🔥 avivar', 'avivar'], ['🧵 coser', 'coser'], ['🍽 fregar', 'fregar'], ['🍞 amasar', 'amasar'], ['🧈 batir', 'batir'], ['🌾 dar de comer', 'dar_de_comer'], ['💤 dormir', 'dormir'], ['💭 soñar', 'soñar']];
+/* HACER ALGO, SEGÚN DÓNDE ESTÉ: lo que necesita un mueble (o la vaca), va hasta él; lo que se hace sentada, en una silla o el sofá
+   si hay en la pieza y, si no, en el suelo; y si ya está sentada —en la silla, en el suelo—, así como está */
+function hacerAqui(nombre){
+  dejaClip(); if (yo.modo === 'trans' || yo.modo === 'clip' || yo.modo === 'carro' || CA.guia) return;
+  if (yo.modo === 'gesto') { const era = yo.g.nombre; if (GE.deQue(era) === GE.deQue(nombre)) return hacerGesto(era); yo.modo = yo.g.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; yo.usa = null; }
+  const L = cosa('libro'), pz = piezaEn(yo), lejos = m => Math.hypot(m.en[0] - yo.x, m.en[1] - yo.y), cerca = (l, aqui) => l.filter(m => m.area && (!aqui || (pz && m.lugar === pz.id && m.piso === pz.piso))).sort((a, b) => lejos(a) - lejos(b))[0];
+  const parada = f => { if (yo.modo === 'postura') { yo.luego = f; hacia(null); } else f(); }, otraCerca = otra.on && PAR[nombre];
+  if (nombre === 'recoger' && !yo.lleva && (L.donde === 'mesa' || L.donde === 'suelo') && Math.hypot(L.en[0] - yo.x, L.en[1] - yo.y) < 90 && yo.area === 'afuera') return parada(recogerLibro);
+  if (nombre === 'dejar' && yo.lleva === 'libro') return parada(dejarLibro);
+  if (otraCerca) return hacerGesto(nombre);
+  const que = GE.CON_QUE[nombre], come = nombre === 'comer' || nombre === 'beber';
+  if (que === 'vaca') return parada(() => yo.area === 'afuera' ? conCosa(cosa('vaca'), nombre) : irPorLaCasa(0, [165, 386], 180, () => conCosa(cosa('vaca'), nombre)));
+  if (que === 'cama' && yo.area === 'afuera') return hacia('acostada');   // (a dormir afuera: en el pasto)
+  if (que) { const me = cosa('mesa'); if (que === 'mesa' && yo.area === 'afuera' && aCosa(me, yo.x, yo.y) < 160) return parada(() => conCosa(me, nombre));
+    const l = MUEBLES_CASA.filter(m => m.cosa === que && (nombre !== 'amasar' || m.lugar === 'cocina')), m = cerca(l, true) || (come ? null : (que === 'cama' && yo.av === A.ana && l.find(m => m.lugar === 'pieza')) || cerca(l));   // (Ana duerme en su cama)
+    if (m && sitioGesto(m, nombre)) return parada(() => conMueble(m, nombre)); }
+  if (yo.modo === 'postura') { const v = GE.enPostura(nombre, yo.postura); if (v) return hacerGesto(v); }
+  if (!GE.SE_SIENTA.has(nombre)) return hacerGesto(nombre);
+  const s = cerca(MUEBLES_CASA.filter(m => m.cosa === 'silla' || m.cosa === 'sofa'), true);
+  if (s) parada(() => sentarseEn(s, GE.enPostura(nombre, 'sentada'))); else hacerGesto(GE.enPostura(nombre, 'sentada_suelo')); }
 function hacerGesto(nombre){
   dejaClip();
   if (yo.modo === 'gesto') { const era = yo.g.nombre; yo.modo = yo.g.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; if (era === nombre) return; }
   if (yo.modo === 'trans' || yo.modo === 'clip') return;
   if (yo.usa && yo.usa.nombre !== nombre) yo.usa = null;
   const P = GE.GESTOS[nombre].postura, quiere = P === 'de_pie' || P === 'banquito' ? null : P;   // (el banquito lo trae el gesto mismo, desde de pie)
-  if (nombre === 'coser' && !yo.postura && !yo.usa) yo.rumbo = (E.camara.giro + 200) % 360;   // (coser: sentada de frente, que se vean las manos)
+  if (GE.deQue(nombre) === 'coser' && !yo.postura && !yo.usa) yo.rumbo = (E.camara.giro + 200) % 360;   // (coser: sentada de frente, que se vean las manos)
   if ((yo.postura || null) !== quiere) { yo.despues = nombre; hacia(quiere); return; }
   if (otra.on && PAR[nombre]) { yo.acercarse = nombre; return; }   // (con la otra: primero ir hasta ella)
   if (nombre === 'ordeñar' && !yo.usa) yo.rumbo = (E.camara.giro + 35) % 360;   // (de espaldas a la cámara, un poco de lado: la vaca al fondo, de costado)
@@ -230,7 +250,7 @@ function empezarConOtra(nombre){
 const botonesPost = {};
 for (const [txt, f, post] of ACCIONES) { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; abajo.appendChild(b); if (post) botonesPost[post] = b; }
 { const sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = 'motor:'; abajo.insertBefore(sep, abajo.children[5]);
-  GBOT.slice().reverse().forEach(([txt, n]) => { const b = document.createElement('button'); b.textContent = txt; b.title = 'gesto del motor: ' + GE.GESTOS[n].motor; b.onclick = () => hacerGesto(n); abajo.insertBefore(b, sep.nextSibling); }); }
+  GBOT.slice().reverse().forEach(([txt, n]) => { const b = document.createElement('button'); b.textContent = txt; b.title = 'gesto del motor: ' + GE.GESTOS[n].motor; b.onclick = () => hacerAqui(n); abajo.insertBefore(b, sep.nextSibling); }); }
 // ---- buscar una acción: 🔍 abre el campo; lo escrito filtra los botones de abajo (sin importar tildes; también por
 // el nombre del motor); Enter hace la primera que queda; Esc (o 🔍 otra vez) cierra y vuelven todas
 // (los sinónimos: por cada botón —la palabra que muestra—, otras con que se lo puede buscar)
@@ -563,13 +583,13 @@ function opsPieza(pz){
   for (const [cosa, gs] of Object.entries(CON_MUEBLE)) { const deTe = cosa === 'mesa' && !MESA_DE_COMER.has(pz.id);   // (en otra pieza, la mesa es la del té: tomar té o cordial, marearse, llorar)
     const m = cerca(deAqui.filter(m => m.cosa === cosa)); if (m) for (const [n, txt] of gs) if (!deTe || ['beber', 'tomar_cordial', 'un_sorbo', 'marearse_sentada', 'llorar_a_la_mesa'].includes(n)) ops.push([txt, () => conMueble(m, n)]); }
   const asiento = cerca(deAqui.filter(m => m.cosa === 'silla' || m.cosa === 'sofa'));
-  if (asiento && PARA_COSER.has(pz.id)) ops.push(['🧵 coser', () => sentarseEn(asiento, 'coser')]);
-  if (asiento && PARA_LEER.has(pz.id)) ops.push(['📖 leer', () => sentarseEn(asiento, 'leer')]);
+  if (asiento && PARA_COSER.has(pz.id)) ops.push(['🧵 coser', () => hacerAqui('coser')]);
+  if (asiento && PARA_LEER.has(pz.id)) ops.push(['📖 leer', () => hacerAqui('leer')]);
   if (PARA_BARRER.has(pz.id)) ops.push(['🧹 barrer', () => hacerGesto('barrer')]);
   const armario = cerca(deAqui.filter(m => m.puertas));   // (el armario: buscar arriba —la botella del cordial—)
   if (armario && BOTELLA.donde === 'armario') ops.push(['🍾 buscar la botella en el armario', () => conMueble(armario, 'buscar_la_botella')]);
-  if (deAqui.some(m => m.cosa === 'mesa')) ops.push(['🍷 servir un vaso', () => hacerGesto('servir')]);
-  ops.push(['🥴 marearse', () => hacerGesto('marearse')]);
+  if (deAqui.some(m => m.cosa === 'mesa')) ops.push(['🍷 servir un vaso', () => { const m = cerca(deAqui.filter(m => m.cosa === 'mesa')); if (sitioGesto(m, 'servir')) conMueble(m, 'servir'); else hacerGesto('servir'); }]);
+  ops.push(['🥴 marearse', () => hacerAqui('marearse')]);
   return ops;
 }
 function opsCasa(){
@@ -594,7 +614,7 @@ function opsCasa(){
 // (qué se puede hacer con lo que hay cerca: los botones de la barra de encima)
 function opciones(){
   const ops = [], x = yo.x, y = yo.y, me = cosa('mesa'), L = cosa('libro'), V = cosa('vaca');
-  if (yo.lleva === 'libro') { ops.push(['📖 leer', () => hacerGesto('leer')], ['⬇ dejar el libro' + (aCosa(me, x, y) < 30 ? ' en la mesa' : ''), () => dejarLibro()]);
+  if (yo.lleva === 'libro') { ops.push(['📖 leer', () => hacerAqui('leer')], ['⬇ dejar el libro' + (aCosa(me, x, y) < 30 ? ' en la mesa' : ''), () => dejarLibro()]);
     if (otra.on && Math.hypot(otra.x - x, otra.y - y) < 60) ops.push(['🤲 dárselo', () => conOtra('entregar')]); }
   else if (!yo.lleva && (L.donde === 'mesa' || L.donde === 'suelo') && Math.hypot(L.en[0] - x, L.en[1] - y) < 55) ops.push(['📖 recoger el libro', () => recogerLibro()]);
   if (aCosa(me, x, y) < 40) ops.push(['🥣 comer', () => conCosa(me, 'comer')], ['☕ beber', () => conCosa(me, 'beber')], ['🍞 amasar', () => conCosa(me, 'amasar')]);
@@ -620,7 +640,7 @@ function ofrecer(){
     b.onclick = () => { if (yo.modo === 'carro') { f(); return; } const o = opciones().find(x => x[0] === txt); if (!o) return;   // (lo de ahora, no lo de cuando se armó el botón)
       dejaClip();
       if (yo.modo === 'gesto') { yo.modo = yo.g.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; yo.usa = null; }
-      if (yo.modo === 'postura' && !/leer|dárselo/.test(txt)) { yo.luego = o[1]; hacia(null); return; }   // (sentada: primero se para)
+      if (yo.modo === 'postura' && !/leer|coser|marearse$|dárselo/.test(txt)) { yo.luego = o[1]; hacia(null); return; }   // (sentada: primero se para)
       o[1](); };
     barraCerca.appendChild(b); }
 }

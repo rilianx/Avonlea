@@ -53,11 +53,11 @@ const AMUEBLADO = [
   // sus sillas —Ana al sur, Marilla y Matthew al norte, a 27 del medio, donde se sientan—; el fregadero con la bomba, bajo
   // la ventana del oeste, la del patio de atrás; el sofá —«the lounge», donde Matthew dormita— bajo la del este, la del
   // huerto, «greened over by a tangle of vines»; la alacena con repisas; la mantequera; la alfombra trenzada a la puerta)
-  { lugar: 'cocina', id: 'estufa', cosa: 'estufa', piso: 0, en: [150, 180], giro: 90, alto: 22, tubo: 80, respaldo: true, frente: 0, lejos: 13 },
+  { lugar: 'cocina', id: 'estufa', cosa: 'estufa', piso: 0, en: [150, 177], giro: 90, alto: 22, tubo: 80, respaldo: true, frente: 0, lejos: 13 },
   { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [154, 232], giro: 0, alto: 25, ma: 28, mb: 16 },   // (56 × 32: unos 1,55 × 0,9 m)
   { lugar: 'cocina', id: 'silla_ana', cosa: 'silla', piso: 0, en: [154, 259], giro: 90 },
-  { lugar: 'cocina', id: 'silla_marilla', cosa: 'silla', piso: 0, en: [170, 205], giro: -90 },
-  { lugar: 'cocina', id: 'silla_matthew', cosa: 'silla', piso: 0, en: [138, 205], giro: -90 },
+  { lugar: 'cocina', id: 'silla_marilla', cosa: 'silla', piso: 0, en: [170, 207], giro: -90 },
+  { lugar: 'cocina', id: 'silla_matthew', cosa: 'silla', piso: 0, en: [138, 207], giro: -90 },
   { lugar: 'cocina', id: 'silla', cosa: 'silla', piso: 0, en: [117, 232], giro: 0 },
   { lugar: 'cocina', id: 'fregadero', cosa: 'fregadero', piso: 0, alto: 24, en: [107, 264], giro: 90, frente: -90, bomba: true },
   { lugar: 'cocina', id: 'alacena', cosa: 'caja', piso: 0, a: 26, b: 8, alto: 44, color: '#9a6e44', tapa: '#b0855a', en: [207, 173], frente: 0 },

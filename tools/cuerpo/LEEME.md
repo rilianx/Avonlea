@@ -208,6 +208,10 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
   las manos y la cara. Por ahora: hablar, asentir, negar, recoger (tomar), dejar (poner), entregar, recibir, comer,
   beber, leer, pedir perdón, perdonar. En jugar.html, en la barra de abajo después de «motor:»; los que van sentada
   (comer, beber, leer) primero la sientan; los que se repiten siguen hasta tocarlos otra vez o arrastrar.
+  Cada uno mira dónde está (`hacerAqui`, aquí y en tools/aerea/jugar.js): leer, coser, soñar, comer y beber, en la silla o
+  el sofá de la pieza —comer y beber, a la mesa— y, si no hay, en el suelo; si ya está sentada, así como está. Cocinar,
+  lavar, batir, amasar, dormir u ordeñar: va hasta la estufa, el fregadero, la mantequera, la mesa, la cama o la vaca. En gestos.js,
+  `enPostura(gesto, postura)`: `leer_en_el_suelo`, `leer_de_pie`, `hablar_sentada`…, el mismo gesto con otras piernas.
   Con otra persona (botón 👥: aparece al lado, Diana o Ana): entregar, recibir, hablar, pedir perdón y perdonar se
   hacen con ella. Primero camina hasta quedar de frente, a 25 de distancia; las dos se miran (la que es más baja levanta
   la cabeza) y la otra hace lo suyo a la vez —recibe, entrega, escucha (asiente de vez en cuando), perdona, pide

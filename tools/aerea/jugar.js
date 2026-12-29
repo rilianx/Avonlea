@@ -37,14 +37,14 @@ const QUE = {
   despensa: [['🫙 buscar en las repisas', 'buscar_en_las_repisas', 'repisas']],
   pasillo: [['🪟 mirar por la ventana', 'esperar_nerviosa', 'ventana']],
   cuarto_de_costura: [['🧵 coser a la mesa', 'coser', 'mesa'], ['🪑 sentarse a la mesa', 'p:sentada', 'mesa']],
-  pieza: [['🪞 mirarse al espejo', 'soñar', 'espejo']],
+  pieza: [['🪞 arreglarse frente al espejo', 'arreglarse', 'espejo']],
 };
 for (const k of ['pieza', 'pieza_matthew', 'pieza_marilla', 'cuarto_de_huespedes', 'cuarto_de_la_cocina']) (QUE[k] ||= []).unshift(['🛏 acostarse en la cama', 'p:acostada', 'cama'], ['🛏 sentarse en la cama', 'p:sentada', 'cama'], ['🪟 mirar por la ventana', 'esperar_nerviosa', 'ventana']);
 // (abajo, siempre: las posturas, las acciones del 3D —movimientos.js; 🎞 las de Bandai Namco— y los gestos del motor)
 const POSTURAS_B = [['🌿 sentarse en el suelo', 'sentada_suelo'], ['⬇ agacharse', 'agachada'], ['🛏 acostarse', 'acostada']];
 const ACC = [['👋 saludar', 'saludar'], ['🙂 sí', 'decir que sí'], ['🙅 no', 'decir que no'], ['👍', 'pulgar arriba'], ['✋ tocar', 'tocar algo'], ['🔧 arreglar', 'arreglar de rodillas'], ['📦 empujar', 'empujar'], ['💬 conversar', 'conversar'], ['💃 bailar', 'bailar'], ['💫 caerse', 'caerse'], ['🤾 lanzar', 'lanzar']];
 const ACC_BN = [['🙇 reverencia', 'reverencia'], ['👋 adiós', 'despedirse'], ['🙌 adiós (dos manos)', 'adiós con las dos manos'], ['👉 por ahí', 'indicar el camino'], ['📣 llamar', 'llamar'], ['🙋 ¡yo!', 'responder'], ['🖐 hola', 'saludar con la mano'], ['🎉 ¡hurra!', '¡hurra!']];
-const MOTOR = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['📖 leer', 'leer'], ['🧵 coser', 'coser'], ['🧹 barrer', 'barrer'], ['🥴 marearse', 'marearse'], ['😟 preocupada', 'acudir_preocupada'], ['😬 esperar nerviosa', 'esperar_nerviosa'], ['💭 soñar despierta', 'soñar']];
+const MOTOR = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['📖 leer', 'leer'], ['📖 leer de pie', 'leer_de_pie'], ['🥣 comer', 'comer'], ['☕ tomar té', 'beber'], ['🧵 coser', 'coser'], ['🧹 barrer', 'barrer'], ['🥴 marearse', 'marearse'], ['😟 preocupada', 'acudir_preocupada'], ['😬 esperar nerviosa', 'esperar_nerviosa'], ['💭 soñar despierta', 'soñar']];
 const PAR = { entregar: 'recibir', recibir: 'entregar', hablar: 'escuchar', pedir_perdon: 'perdonar', perdonar: 'pedir_perdon' };
 const existe = g => g.startsWith('p:') || !!GE.GESTOS[g];
 const NOMBRE_COSA = { botella: 'la botella', vaso: 'el vaso', taza: 'la taza', tetera: 'la tetera', libro: 'el libro', flores: 'las flores', balde: 'el balde' };
@@ -250,8 +250,19 @@ function hacer(P, nombre, junto, op = {}){
     const [dx, dy] = s.desde || [s.x, s.y + (sentada ? 12 : 0)];
     return ir(P, dx, dy, () => { if (tendida) { P.ang = angDir(s.dir); P.x = s.x; P.y = s.y; P.sentadaEn = s; return ponerPostura(P, 'acostada'); } P.ang = angDir(s.dir); if (sentada) { P.x = s.x; P.y = s.y; P.sentadaEn = s; ponerPostura(P, 'sentada', empezar); } else empezar(); }); }
   // (sin mueble: de pie —o sentada en un banquito, si el gesto lo trae—)
-  if (P.post && !(P.post === 'sentada' && sentada)) return ponerPostura(P, null, () => hacer(P, nombre, null, op));
+  if (P.post && !(P.post === 'sentada' && sentada) && P.post !== G?.postura) return ponerPostura(P, null, () => hacer(P, nombre, null, op));
   cortar(P); empezar(); }
+/* (según dónde esté: si ya está sentada —en la silla, en el suelo—, así como está; lo que se hace sentada, en lo que haya en la pieza
+   para sentarse —para comer, la mesa— y, si no hay nada libre, en el suelo; ver enPostura, en gestos.js) */
+function hacerAqui(P, nombre){
+  if (ayudando(P)) return; if (P.carro != null) return bajarse(P, () => hacerAqui(P, nombre));
+  const S = PIEZAS[P.pieza].sitios, sienta = GE.SE_SIENTA.has(nombre), come = GE.CON_QUE[nombre] === 'mesa', hayMesa = !!S.mesa && !!S.mesa(P.q, true)?.desde, enLaMesa = P.sentadaEn && S.mesa && ['ana', 'diana'].some(q => { const s = S.mesa(q, true); return Math.hypot(s.x - P.sentadaEn.x, s.y - P.sentadaEn.y) < 4; });
+  if (P.post && !(come && hayMesa && !enLaMesa)) { const v = come && enLaMesa ? nombre : GE.enPostura(nombre, P.post); if (v) return hacer(P, v); }
+  if (!sienta) return hacer(P, nombre);
+  const libreS = s => !GENTE.some(o => o !== P && o.pieza === P.pieza && o.sentadaEn && Math.hypot(o.x - s.x, o.y - s.y) < 10);
+  const l = (come && hayMesa ? ['mesa'] : ['sofa', 'mesa', 'cama']).filter(j => S[j]).map(j => [j, sitioPara(P, j, true)]).filter(([, s]) => s && s.desde && libreS(s)).sort((a, b) => Math.hypot(a[1].x - P.x, a[1].y - P.y) - Math.hypot(b[1].x - P.x, b[1].y - P.y));
+  if (l.length) return hacer(P, come && l[0][0] === 'mesa' ? nombre : GE.enPostura(nombre, 'sentada'), l[0][0]);
+  const v = GE.enPostura(nombre, 'sentada_suelo'); ponerPostura(P, 'sentada_suelo', () => hacer(P, v)); }
 function accion(P, nombre, op = {}){   // (una acción del 3D —movimientos.js—: de pie)
   if (ayudando(P)) return;
   if (P.carro != null) return bajarse(P, () => accion(P, nombre, op));
@@ -633,7 +644,7 @@ function opciones(){
   if (pz !== 'afuera') for (const [txt, ge, j] of QUE[pz] || []) if (existe(ge)) ops.push([txt, () => hacer(P, ge, j, ge === 'sacar_de_la_alacena' ? { medio: [.5, () => { P.mano ||= 'vaso'; }] } : {})]);
   if (P.carro == null) {
     for (const it of SUELO) if (it.pieza === pz && Math.hypot(it.x - P.x, it.y - P.y) < 90 && !P.mano) ops.push([`✋ recoger ${NOMBRE_COSA[it.k] || it.k}`, () => recogerDelSuelo(P, it)]);
-    if (P.mano === 'libro') ops.push(['📖 leer', () => hacer(P, 'leer')]);
+    if (P.mano === 'libro') ops.push(['📖 leer', () => hacerAqui(P, 'leer')]);
     if (P.mano) { ops.push([`⬇ dejar ${NOMBRE_COSA[P.mano] || P.mano} en el suelo`, () => dejar(P)]);
       if (pz !== 'afuera' && PIEZAS[pz].sitios.mesa) ops.push([`⬇ dejar ${NOMBRE_COSA[P.mano] || P.mano} en la mesa`, () => { const s = sitioPara(P, 'mesa', false), k = P.mano, poner = () => { if (P.mano !== k) return; (ESTADO_PIEZAS.mesa[pz] ||= []).push({ k, p: delante(P, pz) }); P.mano = null; opciones(); }; if (P.post === 'sentada') poner(); else hacer(P, 'poner_en_la_mesa', 'mesa', { medio: [.55, poner] }); }]); }
     if (!P.mano && pz !== 'afuera') for (const k of new Set((ESTADO_PIEZAS.mesa[pz] || []).map(c => c.k))) ops.push([`✋ tomar ${NOMBRE_COSA[k] || k} de la mesa`, () => { const tomar = () => { const l = ESTADO_PIEZAS.mesa[pz], i = l.findIndex(c => c.k === k); if (i >= 0) l.splice(i, 1); P.mano = k; opciones(); }; if (P.post === 'sentada') tomar(); else { const s = sitioPara(P, 'mesa', false); ir(P, s.x, s.y, tomar); } }]);
@@ -653,7 +664,7 @@ function opciones(){
   boton(abajo, '⤴ saltar', () => saltar(YO));
   sep(abajo, 'acciones:'); for (const [t, n] of ACC) if (MOV[n]) boton(abajo, t, () => accion(YO, n));
   if (window.AccionesBN) { sep(abajo, '🎞'); for (const [t, n] of ACC_BN) boton(abajo, t, () => accionBN(YO, n)); }
-  sep(abajo, 'motor:'); for (const [t, n] of MOTOR) if (existe(n)) boton(abajo, t, () => hacer(YO, n));
+  sep(abajo, 'motor:'); for (const [t, n] of MOTOR) if (existe(n)) boton(abajo, t, () => hacerAqui(YO, n));
   boton(abajo, '⏹ quieta', () => { cortar(YO); YO.cola = []; });
   const sel = document.createElement('select'); sel.title = 'en la mano'; for (const [v, n] of [['', '✋ nada en la mano'], ['botella', '🍾 botella'], ['vaso', '🥛 vaso'], ['taza', '☕ taza'], ['tetera', '🫖 tetera'], ['libro', '📖 libro'], ['flores', '💐 flores'], ['balde', '🪣 balde']]) sel.add(new Option(n, v)); sel.value = YO.mano || ''; sel.onchange = () => { YO.mano = sel.value || null; opciones(); }; abajo.appendChild(sel); }
 function barraArriba(){

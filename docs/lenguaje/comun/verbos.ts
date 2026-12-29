@@ -48,6 +48,8 @@ export const gestos_comunes = gestosDe({
   buscar_en_las_repisas: { mueve: 'abre las dos puertas, mira y corre los frascos de una repisa, se agacha a mirar más abajo, niega con la cabeza y se queda pensando, con la mano en el mentón y nada en las manos', vuelta: 5.6, una_vez: true },
   abrir_la_puerta: { mueve: 'se arrima a la puerta, toma la manilla, la gira y tira de la hoja hacia adentro dando unos pasos atrás para que pase; la suelta, abierta, y se adelanta a recibir a quien llegó', vuelta: 3, una_vez: true },
   cerrar_la_puerta: { mueve: 'toma la hoja abierta por la manilla y la empuja, acompañándola con unos pasos, hasta que cierra', vuelta: 3, una_vez: true },
+  leer_en_el_suelo: { mueve: 'sentada en el suelo, las piernas estiradas, el libro abierto delante; cada tanto pasa la página', vuelta: 5 },
+  leer_de_pie: { mueve: 'de pie, el libro abierto delante del pecho; cada tanto pasa la página', vuelta: 5 },
   subirse_al_banquito: { mueve: 'toma el banquito que está al lado, lo arrima al armario, se sube y mira la repisa de arriba', vuelta: 5.4, una_vez: true },
   buscar_arriba: { mueve: 'arriba del banquito: estira la mano, toma lo que busca de la repisa de arriba, lo baja al pecho y se baja', vuelta: 5.2, una_vez: true },
   servir: { mueve: 'de pie junto a la mesa, el vaso en una mano; inclina la botella sobre el vaso hasta llenarlo', vuelta: 4 },
