@@ -518,7 +518,9 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   partes seguidas: `buscar_en_las_repisas` (abre, mira y no está), `subirse_al_banquito` (lo arrima y se sube) y
   `buscar_arriba` (toma la botella donde está en la repisa y se baja); `buscar_la_botella`, las tres de una vez. En
   gestos.js, `busqueda`: por dónde va la cadera (`pose.corrido`), dónde pisa cada pie y adónde va cada mano, en segundos;
-  `trasBuscar` dice cómo quedan las puertas y el banquito—; las cosas de la mano `botella` y `vaso` (dibujo.js); la cara `mareada`; la manera de caminar
+  `trasBuscar` dice cómo quedan las puertas y el banquito— y la puerta de adelante
+  (`abrir_la_puerta` / `cerrar_la_puerta`: la mano en la manilla, tira de la hoja y da unos pasos atrás; `trasPuerta` dice
+  cuánto está abierta, y casa.js dibuja la hoja: `C.hoja`); las cosas de la mano `botella` y `vaso` (dibujo.js); la cara `mareada`; la manera de caminar
   `mareada` (esqueleto.js: pasos cortos, los pies abiertos y un tambaleo —`pose.ladear`, el tronco hacia un lado, y el
   tercer número de `pose.cabeza`, la cabeza—). El armario del cuarto de estar («the sitting-room closet», `casa.js`) es
   una caja con `puertas: true`: `abierto` (0 a 1) muestra las repisas con sus frascos y, arriba, la botella (salvo

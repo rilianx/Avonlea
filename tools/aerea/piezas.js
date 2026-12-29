@@ -83,7 +83,7 @@ const PIEZAS = {
     muebles: [mu('escalera', 'mesa', 18, 100), mu('cocina', 'alfombra', 72, 104, { a: 20, b: 14 })],
     extra: c => { c.translate(ESC_DX, 0); O.drawStairsUp(c); c.translate(-ESC_DX, 0); cuadroPared(c, 114); },
     puertas: { afuera: { ...PUERTA_N(72), calle: true }, cocina: PUERTA_S(66, H), cuarto_de_estar: PUERTA_E(182, ANCHO_ESC), sala: PUERTA_O(130), pieza_matthew: PUERTA_O(184), pasillo: ESCALON },
-    sitios: { puerta: () => ({ x: 109, y: MURO + 14, dir: 3 }), umbral: () => ({ x: 72, y: MURO + 1, dir: 1, umbral: true }) },   // (quien abre, al lado; quien llega, afuera)
+    sitios: { puerta: (_q, _s, r) => r?.que === 'atender_la_puerta' ? { x: 44, y: MURO + 17, dir: 1 } : { x: 72, y: MURO + 20, dir: 0 }, umbral: () => ({ x: 72, y: MURO + 1, dir: 3, umbral: true }) },   // (quien abre, frente a la puerta, y después al lado, que haya paso; quien llega, afuera)
     libres: [[90, 152], [124, 172], [60, 176], [140, 186]], obst: [OBST_ESC] }),
   cuarto_de_estar: hacerPieza('el cuarto de estar', { w: 206, h: 176,
     muebles: [mu('cuarto_de_estar', 'ventana', 80, MURO), mu('cuarto_de_estar', 'armario', 158, 87, { giro: 0 }), mu('cuarto_de_estar', 'banquito', 174, 99, { giro: 0 }), mu('cuarto_de_estar', 'sillon', 26, 98),
@@ -160,11 +160,13 @@ function puerta(c, d){
 function entrada(c, d, u){
   if (!u) return; const x = d.en[0], a = 17, z = 62, y0 = MURO - z;
   c.save(); c.beginPath();
-  if (!u.abierta) { c.rect(x - 9, MURO - z + 5, 18, z - 35); c.clip(); u.persona(c); c.fillStyle = 'rgba(207,230,234,.3)'; c.fillRect(x - 9, y0, 18, z); c.restore(); return; }
+  const k = Math.min(1, (u.abierta || 0) / 90);   // (cuánto está abierta la hoja: gira hacia adentro sobre la bisagra de la derecha)
+  if (!k) { c.rect(x - 9, MURO - z + 5, 18, z - 35); c.clip(); u.persona(c); c.fillStyle = 'rgba(207,230,234,.3)'; c.fillRect(x - 9, y0, 18, z); c.restore(); return; }
   c.restore(); blob(c, [[x - a - 3.5, MURO], [x - a - 3.5, y0 - 4], [x + a + 3.5, y0 - 4], [x + a + 3.5, MURO]], COL_PZ.madera); blob(c, [[x - a, MURO + 1], [x - a, y0], [x + a, y0], [x + a, MURO + 1]], '#cfe6ea');
   c.save(); c.beginPath(); c.rect(x - a, y0, 2 * a, z + 4); c.clip(); c.fillStyle = '#a9c98a'; c.fillRect(x - a, MURO - 24, 2 * a, 25); ell(c, x + 11, MURO - 27, 9, 8, '#6f9f5a'); ell(c, x - 12, MURO - 25, 7, 6, '#7fae66'); c.fillStyle = '#c9b48a'; c.fillRect(x - a, MURO - 7, 2 * a, 9);
   u.persona(c); c.restore();
-  blob(c, [[x - a, y0], [x - a - 10, y0 + 6], [x - a - 10, MURO + 9], [x - a, MURO + 1]], '#6f8f4a'); blob(c, [[x - a - 2.5, y0 + 7], [x - a - 8, y0 + 11], [x - a - 8, MURO - 25], [x - a - 2.5, MURO - 30]], '#cfe6ea'); }   // (la hoja, hacia adentro)
+  const an = k * Math.PI / 2, Q = (f, z1) => [x + a - f * (2 * a * Math.cos(an) - 9 * Math.sin(an)), MURO + 1 + f * 2 * a * Math.sin(an) * PLANO_ - z1], hoja = (f0, f1, z0, z1, col, borde) => blob(c, [Q(f0, z0), Q(f0, z1), Q(f1, z1), Q(f1, z0)], col, borde);
+  hoja(0, 1, 0, z, '#6f8f4a'); hoja(.16, .84, 30, z - 5, 'rgba(207,230,234,.55)'); const [mx, my] = Q(.89, 25); ell(c, mx, my, 1.3, 1.3, '#d9a441', true); }   // (la hoja, hacia adentro)
 // (el vidrio de una ventana, con lo verde afuera; las cortinas son del mueble)
 function vidrio(c, x){ const y0 = MURO - 62, y1 = MURO - 27, a = 15; blob(c, [[x - a, y0], [x + a, y0], [x + a, y1], [x - a, y1]], '#cbe2ec'); c.fillStyle = '#a9c98a'; c.fillRect(x - a + .5, y1 - 10, 2 * a - 1, 9.5); ell(c, x + 6, y1 - 12, 7, 6, '#6f9f5a'); ell(c, x - 8, y1 - 10, 5, 4, '#7fae66');
   line(c, [[x, y0], [x, y1]], COL_PZ.madera, 1.6, 3); line(c, [[x - a, (y0 + y1) / 2], [x + a, (y0 + y1) / 2]], COL_PZ.madera, 1.6, 4); }

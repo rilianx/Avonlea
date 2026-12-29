@@ -537,6 +537,12 @@ function mirarVentana(m){
   irPorLaCasa(m.piso, de, rumboA({ x: w[0], y: w[1] }, { x: f[0], y: f[1] }), () => {
     FIJA = { id: 'mirar', nombre: 'por la ventana', pieza: pz.id, piso: pz.piso, ojo: [x + n[0] * 62 + n[1] * 20, y + n[1] * 62 + n[0] * 20, 72], mira: [x - n[0] * 300, y - n[1] * 300, -10] }; marcarCam(); });
 }
+// (la puerta de adelante: abrirla o cerrarla, con el gesto; si está cerrada y alguien pasa, se abre sola)
+const EN_PUERTA = CASA?.plano.afuera?.escalera?.en; if (EN_PUERTA) CASA.hoja = { pieza: 'escalera', en: EN_PUERTA, ang: GE.ABRE.tope };
+function puertaDeAdelante(nombre){ const de = [EN_PUERTA[0], EN_PUERTA[1] + 18], w = CASA.enPlano(0, ...de), f = CASA.enPlano(0, ...EN_PUERTA);
+  irPorLaCasa(0, de, rumboA({ x: w[0], y: w[1] }, { x: f[0], y: f[1] }), () => hacerGesto(nombre)); }
+function moverHoja(dt){ const h = CASA?.hoja; if (!h) return; const u = yo.modo === 'gesto' && yo.g ? GE.trasPuerta(yo.g.nombre, yo.g.t) : null; if (u != null) { h.ang = u; return; }
+  const [px, py] = CASA.delPlano(yo.x, yo.y); if (h.ang < GE.ABRE.tope && Math.abs(px - h.en[0]) < 14 && Math.abs(py - h.en[1]) < 15) h.ang = Math.min(GE.ABRE.tope, h.ang + dt * 260); }
 // (un gesto del motor con un mueble de la casa —la estufa, el fregadero, la cama—: hasta su sitio, por la casa, y ahí)
 // (el banquito del armario: mientras lo usan, el del gesto; después, donde quedó, arrimado)
 function moverBanquito(m, G){
@@ -574,6 +580,7 @@ function opsCasa(){
     const ms = MUEBLES_CASA.filter(m => m.cosa === cosa && m.lugar === pz.id && m.piso === pz.piso).sort((a, b) => Math.hypot(a.en[0] - yo.x, a.en[1] - yo.y) - Math.hypot(b.en[0] - yo.x, b.en[1] - yo.y));
     if (ms.length) ops.push([txt + (cosa === 'silla' && MUEBLES_CASA.some(n => n.cosa === 'mesa' && n.lugar === pz.id && n.piso === pz.piso && pz.id === 'cocina') ? ' de la mesa' : ''), () => sentarseEn(ms[0])]); }
   ops.push(...opsPieza(pz));
+  if (pz.id === 'escalera' && pz.piso === 0 && CASA.hoja) ops.unshift(CASA.hoja.ang > 45 ? ['🚪 cerrar la puerta', () => puertaDeAdelante('cerrar_la_puerta')] : ['🚪 abrir la puerta', () => puertaDeAdelante('abrir_la_puerta')]);
   const vs = MUEBLES_CASA.filter(m => m.cosa === 'ventana' && m.lugar === pz.id && m.piso === pz.piso).sort((a, b) => Math.hypot(a.en[0] - yo.x, a.en[1] - yo.y) - Math.hypot(b.en[0] - yo.x, b.en[1] - yo.y));
   if (vs.length && FIJA?.id !== 'mirar') ops.push(['🪟 mirar por la ventana', () => mirarVentana(vs[0])]);
   if (!(pz.piso === 1 && pz.id === 'pieza')) ops.push(['🪜 subir a la pieza de Ana', () => irPorLaCasa(1, [206, 60])]);
@@ -879,7 +886,7 @@ function pedido(){
 const suaveA = (a, b, k) => { const d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; };
 const CAM = { x: 0, y: 0 };
 let t0 = performance.now(), reloj = 0;
-function paso(dt){
+function paso(dt){ moverHoja(dt);
   const av = yo.av; let q = pedido();
   for (const m of [...COSAS, ...MUEBLES_CASA]) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que el gesto le cambia a la cosa: en cada cuadro, de nuevo)
   { const V = cosa('vaca');   // (acariciada: unos segundos mira a quien la acarició —dónde está ahora, en el marco de la vaca—)

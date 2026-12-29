@@ -30,7 +30,7 @@ const QUE = {
   cocina: [['🪑 sentarse a la mesa', 'p:sentada', 'mesa'], ['☕ tomar té', 'beber', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['🥛 tomar un sorbo', 'un_sorbo', 'mesa'], ['🥣 comer', 'comer', 'mesa'], ['🥴 marearse a la mesa', 'marearse_sentada', 'mesa'], ['😭 llorar a la mesa', 'llorar_a_la_mesa', 'mesa'],
     ['🥛 sacar un vaso de la alacena', 'sacar_de_la_alacena', 'alacena'], ['🍷 servir un vaso', 'servir', 'mesa'], ['🫖 servir el té', 'servir_te', 'mesa'], ['🔥 avivar la estufa', 'avivar', 'estufa'], ['🥄 revolver la olla', 'revolver', 'estufa'], ['🧽 lavar la loza', 'fregar', 'fregadero'],
     ['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['😵 mareada en el sofá', 'mareada_en_el_sofa', 'sofa'], ['🚪 mirar desde la puerta', 'mirar_desde_la_puerta', 'puerta'], ['🧹 barrer', 'barrer', null]],
-  escalera: [['🚪 esperar en la puerta', 'esperar_nerviosa', 'puerta']],
+  escalera: [['🚪 abrir la puerta', 'abrir_la_puerta', 'puerta'], ['🚪 cerrar la puerta', 'cerrar_la_puerta', 'puerta'], ['🚪 esperar en la puerta', 'esperar_nerviosa', 'puerta']],
   cuarto_de_estar: [['🍾 buscar la botella en el armario', 'buscar_la_botella', 'armario'], ['🪟 esperar junto a la ventana', 'esperar_nerviosa', 'ventana'], ['🪑 sentarse a la mesita', 'p:sentada', 'mesa'], ['🍷 tomar cordial', 'tomar_cordial', 'mesa'], ['🥛 tomar un sorbo', 'un_sorbo', 'mesa'], ['☕ tomar té', 'beber', 'mesa'],
     ['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['📖 leer en el sofá', 'leer', 'sofa'], ['🧵 coser en el sofá', 'coser', 'sofa']],
   sala: [['🛋 sentarse en el sofá', 'p:sentada', 'sofa'], ['📖 leer en el sofá', 'leer', 'sofa'], ['🪟 mirar por la ventana', 'esperar_nerviosa', 'ventana']],
@@ -178,8 +178,11 @@ function ir(P, x, y, luego = null){
   let L = 0, a = [P.x, P.y]; for (const w of pts) { L += Math.hypot(w[0] - a[0], w[1] - a[1]); a = w; } P.corre = P.apura ?? L > LEJOS_CORRE;
   if (!P.cola.length && luego) { P.luego = null; luego(); } }
 function irPuerta(P, a, luego){ const d = PIEZAS[P.pieza].puertas[a]; if (!d) return; ir(P, d.en[0], d.en[1], () => cruzar(P, a, luego)); }
+// (la puerta de adelante: cuánto está abierta; quien entra o sale la deja abierta)
+let PUERTA_AB = 0; ESTADO_PIEZAS.entrada = pz => pz === 'escalera' && PUERTA_AB ? { abierta: PUERTA_AB, persona: () => {} } : null;
 function cruzar(P, a, luego){
   if (!PIEZAS[a]) return;
+  if ((a === 'afuera' && P.pieza === 'escalera') || (a === 'escalera' && P.pieza === 'afuera')) PUERTA_AB = GE.ABRE.tope;
   const de = P.pieza, e = PIEZAS[a].puertas[de] || PIEZAS[a].puertas.cocina; P.pieza = a; P.x = e.en[0]; P.y = e.en[1]; P.cola = [];
   P.ang = a === 'afuera' ? 180 : P.ang;
   if (luego) luego(); }
@@ -264,7 +267,7 @@ function avanzaHacer(P, dt){
   if (P.g?.par && P.g.par.g?.nombre !== PAR[P.g.nombre] && P.g.C.repite) P.g = null;   // (la otra se puso a hacer otra cosa: no sigue hablando sola)
   if (GE.DEL_MOTOR.MAREA.has(P.g?.nombre)) P.mareo = reloj + 20;
   if (P.g?.charla) { const h = P.g.charla.ahora(P.g.t); if (h.dice !== P.g.dice) { P.g.dice = h.dice; avisar(h.dice + '.'); } }
-  if (P.g) { P.g.t += dt; const C = P.g.C, ar = P.pieza === 'cuarto_de_estar' && GE.trasBuscar(P.g.nombre, P.g.t); if (ar) ESTADO_PIEZAS.armario = ar;   // (las puertas y el banquito quedan como los deja)
+  if (P.g) { P.g.t += dt; const C = P.g.C, ar = P.pieza === 'cuarto_de_estar' && GE.trasBuscar(P.g.nombre, P.g.t); const pu = P.pieza === 'escalera' ? GE.trasPuerta(P.g.nombre, P.g.t) : null; if (pu != null) PUERTA_AB = pu; if (ar) ESTADO_PIEZAS.armario = ar;   // (las puertas y el banquito quedan como los deja)
      if (P.g.medio && P.g.t >= P.g.medio[0] * C.cuadros.length / C.fps) { const f = P.g.medio[1]; P.g.medio = null; f(); }   // (a mitad del gesto: la cosa pasa de un lado al otro)
     if ((!C.repite && P.g.t >= C.cuadros.length / C.fps) || (P.g.dur && P.g.t >= P.g.dur)) { const f = P.g.fin; if (P.g.nombre === 'buscar_la_botella') P.mano = 'botella'; P.g = null; if (f) f(); } }
   if (P.clip) { P.clip.t += dt; const M = P.clip.M; if (P.clip.nombre === 'echar' && !P.clip.echado && P.clip.t > .72) { P.clip.echado = true; puñado(P); } if (!P.clip.S && P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }

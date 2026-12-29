@@ -299,6 +299,19 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       const cc = Pp(W3(piso, p.x + 6, p.y + 12, z)); g.fillStyle = 'rgba(90,60,40,.45)'; g.font = `${Math.max(9, s * 2.4)}px Georgia`; g.fillText(p.id.replace('_', ' '), cc[0], cc[1]); } };
   const R = !afuera && opc.pieza ? C.piezas.find(p => p.id === opc.pieza && p.piso === (arriba ? 1 : 0)) : null;
   if (R && conPortales) portales();
+  /* (la hoja de la puerta de adelante —C.hoja: en qué pieza, dónde y cuántos grados abierta; la pone quien usa la casa—: gira
+     hacia adentro sobre la bisagra de la derecha, mirando hacia afuera. En tres tiras, cada una con su hondura: quien está al lado
+     queda delante o detrás de lo que corresponde. Verde como la de afuera, con un vidrio arriba y la manilla) */
+  if (C.hoja && persp && R && R.id === C.hoja.pieza) { const { en, ang } = C.hoja, m = PUERTA / 2 - 1.5, a = ang * Math.PI / 180, gr = GRUESO * .8, sg = Math.abs(en[1] - R.y) < 1 ? 1 : -1, zt = DINTEL - 1, ge = 1.6;   // (sg: hacia dónde queda la pieza)
+    const Q = (u, f, z) => W3(0, en[0] + sg * (m - u * 2 * m * Math.cos(a) - f * Math.sin(a)), en[1] + sg * (gr + u * 2 * m * Math.sin(a) - f * Math.cos(a)), z);   // (u: de la bisagra al canto; f: el grueso)
+    const cara = ojoP && (() => { const nx = sg * Math.sin(a), ny = sg * Math.cos(a); return (ojoP[0] - en[0] - sg * m) * nx + (ojoP[1] - en[1] - sg * gr) * ny > 0 ? 0 : ge; })();   // (la cara que se ve)
+    for (let i = 0; i < 3; i++) { const u0 = i / 3, u1 = (i + 1) / 3, um = (u0 + u1) / 2;
+      cosas.push({ d: E.hondura(Q(um, ge / 2, 0)), f: () => { const re = (a0, a1, z1, z2, col, bo) => { const x0 = Math.max(u0, a0), x1 = Math.min(u1, a1); if (x1 <= x0) return; poly([Q(x0, cara, z1), Q(x1, cara, z1), Q(x1, cara, z2), Q(x0, cara, z2)], col, null);
+          g.strokeStyle = bo || COL.marco; g.lineWidth = 1.2; g.beginPath(); seg(Q(x0, cara, z1), Q(x1, cara, z1)); seg(Q(x0, cara, z2), Q(x1, cara, z2)); if (x0 === a0) seg(Q(x0, cara, z1), Q(x0, cara, z2)); if (x1 === a1) seg(Q(x1, cara, z1), Q(x1, cara, z2)); g.stroke(); };
+        if (i === 2) poly([Q(1, 0, 0), Q(1, ge, 0), Q(1, ge, zt), Q(1, 0, zt)], '#8fa070', COL.marco, 1);
+        re(0, 1, 0, 36, '#a9bb86'); re(0, .16, 36, 62, '#a9bb86'); re(.84, 1, 36, 62, '#a9bb86'); re(0, 1, 62, zt, '#a9bb86'); re(.16, .84, 36, 62, 'rgba(214,232,238,.45)');
+        re(.14, .46, 6, 30, '#9aad78'); re(.54, .86, 6, 30, '#9aad78');
+        if (i === 2) { const c0 = Q(.89, cara ? ge + 1.2 : -1.2, 30); if (E.prof(c0) > CERCA) { const q = Pp(c0), r = Math.max(1.4, 1.1 * s * (persp ? 150 / E.prof(c0) * .5 : 1)); g.fillStyle = '#d8b060'; g.strokeStyle = COL.borde; g.lineWidth = 1; g.beginPath(); g.arc(q[0], q[1], Math.min(r, 14), 0, 7); g.fill(); g.stroke(); } } } }); } }
   if (!afuera) { if (arriba && !R) caja(0, C.ALTO); suelos(arriba ? 1 : 0, R); }
   // (la escalera: abajo, los escalones —cada uno, un trozo—; arriba, el hueco y la baranda)
   const e = C.escalera;

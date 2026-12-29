@@ -4,6 +4,7 @@ import { escenasDe } from '../../comun/lenguaje'
 export const { escena, dichas } = escenasDe('te_con_diana', [
   'td_espera',
   'td_ve',
+  'td_abre',
   'td_saludos',
   'td_cocina',
   'td_ofrece',

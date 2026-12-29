@@ -19,7 +19,8 @@
   tenía en la mano, eso está en la mesa.
 - **De frente**: en la cocina se sientan en las cabeceras de la mesa, una frente a la otra; de pie, quien no tiene nada
   entre manos mira a quien habla con ella. Quien llega de visita espera afuera, en el umbral (`esperar_en_el_umbral`): la
-  puerta de adelante, cerrada, la deja ver por el vidrio, y se abre cuando alguien, adentro, se acerca (`atender_la_puerta`).
+  puerta de adelante, cerrada, la deja ver por el vidrio, y se abre con el gesto de quien la abre (`abrir_la_puerta`: la hoja gira hacia adentro, con la mano en la manilla); después
+  esa persona se corre a un lado (`atender_la_puerta`).
 - **El tiempo**: lo que el motor hace en el mismo instante va junto. Los mensajes no detienen la acción: una línea espera a
   la anterior; lo que se hace, solo a que la última empiece a decirse (si en el motor pasa más de 12 s después, a que
   termine). Lo que alguien hace se ve un rato desde que llega (hasta 3 s; lo que no se repite, entero), y nadie parte

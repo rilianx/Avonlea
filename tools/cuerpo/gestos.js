@@ -40,6 +40,27 @@ const PASOS_B = [[1, .1, .4], [0, .35, .65], [1, .6, .85], [1, 5.7, 6], [0, 6, 6
 // (cómo quedan las puertas y el banquito, a los t segundos de un gesto de la búsqueda: siguen así cuando termina)
 const PARTES_B = { buscar_en_las_repisas: 0, subirse_al_banquito: 5.6, buscar_arriba: 11, buscar_la_botella: 0 };
 const trasBuscar = (gesto, t) => { if (!(gesto in PARTES_B)) return null; const T = PARTES_B[gesto] + t; return { abierto: tramo(T, 1, 1.6), banquito: T > 8.7 ? 'despues' : 'antes', botella: T < 11.95 }; };
+/* LA PUERTA (T, de 0 a ABRE.dura): se arrima, toma la manilla, tira de la hoja dando dos pasos atrás —la mano, donde de verdad
+   va la manilla—, la suelta cuando ya pasó y vuelve a su lugar, frente a quien llegó. La hoja gira sobre la bisagra de la derecha
+   (mirando hacia afuera), hacia adentro. La puerta, a ABRE.lejos de donde empieza. Cerrarla: lo mismo, al revés */
+const ABRE = { dura: 3, lejos: 14, medio: 13, manilla: 22.5, alto: 29, tope: 96 };
+const HOJA_AB = [[.75, 0], [1, 5], [1.95, 74], [2.45, ABRE.tope]], CADERA_AB = [[.05, [0, 0, 0]], [.55, [-6, 2, 4]], [.95, [-6, 1, 4]], [1.9, [-8.5, -12, 14]], [2.1, [-8.5, -12, 14]], [2.9, [0, 0, 0]]];
+const PASOS_AB = [[0, .02, .3], [1, .28, .55], [1, .95, 1.2], [0, 1.18, 1.45], [1, 1.42, 1.68], [0, 1.65, 1.92], [1, 2.1, 2.38], [0, 2.35, 2.62], [1, 2.6, 2.88]];
+// (cuánto está abierta la hoja, a los t segundos del gesto; nada, si no es de la puerta)
+const trasPuerta = (gesto, t) => gesto === 'abrir_la_puerta' ? claves(HOJA_AB, t) : gesto === 'cerrar_la_puerta' ? claves(HOJA_AB, Math.max(0, ABRE.dura - t)) : null;
+function abriendo(av, T){
+  const m = E.medidas(av), at = (x, y, z) => ap(E.v.Rz(-180), [x, y, z]), gira = (h, [x, y]) => { const c = Math.cos(h * E.RAD), s = Math.sin(h * E.RAD); return [x * c + y * s, -x * s + y * c]; }, pie0 = m.tobillo + m.muslo + m.pierna - .1;
+  const pisa = (l, t) => { const [x, y, h] = claves(CADERA_AB, t), o = gira(h, [(l ? 1 : -1) * 2.6, 0]); return [x + o[0], y + o[1], 0]; };
+  const pies = [0, 1].map(l => { let p = pisa(l, 0); for (const [q, a, b] of PASOS_AB) { if (q !== l || T < a) continue; const d = pisa(l, b + .15); if (T >= b) { p = d; continue; }
+    const u = (T - a) / (b - a), v = suave(tramo(u, .1, .95)); p = [p[0] + (d[0] - p[0]) * v, p[1] + (d[1] - p[1]) * v, 2 * Math.sin(Math.PI * u)]; } return p; });
+  const [x, y, h] = claves(CADERA_AB, T), p = base('de_pie'), tira = ida_y_vuelta(T, .8, 1.2, 1.7, 2.1), z = pie0 - .6 - .5 * tira;
+  p.ancla = 'cadera'; p.corrido = [x, y]; p.vuelta = h; p.alto = z; p.inclinar = 5 * ida_y_vuelta(T, .2, .6, .8, 1.1) - 5 * tira;
+  p.piernas = pies.map((q, l) => { const s = l ? 1 : -1, [dx, dy] = gira(-h, [q[0] - x, q[1] - y]), lado = dx - s * m.cadera, baja = z - q[2] - m.tobillo, k = E.piernaHasta(m, dy, -Math.hypot(lado, baja)); return [k.ade, Math.atan2(s * lado, baja) / E.RAD, k.rod, null]; });
+  // (la vista: a la manilla; mientras tira, a quien está afuera)
+  p.cabeza = claves([[.1, [0, 0]], [.5, [4, 14]], [1, [4, 12]], [1.5, [10, -2]], [2.4, [6, -2]], [2.9, [0, 0]]], T);
+  const g = claves(HOJA_AB, T) * E.RAD, mani = at(ABRE.medio - ABRE.manilla * Math.cos(g), ABRE.lejos - 1.6 - ABRE.manilla * Math.sin(g), ABRE.alto), w = suave(ida_y_vuelta(T, .25, .7, 1.75, 2.15));
+  const q = mano(av, p, 1, mani, w, true);
+  q.mano = [null, null]; q.manos = ['relajada', w > .7 ? 'agarra' : 'relajada']; q.cara = T > 1.3 ? 'feliz' : 'neutra'; return q; }
 function busqueda(av, T){
   const m = E.medidas(av), at = (x, y, z) => ap(E.v.Rz(-180), [x, y, z]), giro = (h, [x, y]) => { const c = Math.cos(h * E.RAD), s = Math.sin(h * E.RAD); return [x * c + y * s, -x * s + y * c]; };   // (de «a su derecha, adelante», mirando a h, al marco del comienzo)
   const deVuelta = (h, [x, y]) => giro(-h, [x, y]), pie0 = m.tobillo + m.muslo + m.pierna - .1;
@@ -373,6 +394,9 @@ const GESTOS = {
   buscar_en_las_repisas: { postura: 'de_pie', vuelta: 5.6, motor: 'buscar (en las repisas, y no está)', pose: (av, t) => busqueda(av, t * 5.6) },
   subirse_al_banquito: { postura: 'de_pie', vuelta: 5.4, motor: 'arrimar el banquito y subirse', pose: (av, t) => busqueda(av, 5.6 + t * 5.4) },
   buscar_arriba: { postura: 'de_pie', vuelta: 5.2, motor: 'sacar de la repisa de arriba, y bajarse', pose: (av, t) => busqueda(av, 11 + t * 5.2) },
+  // (la puerta de adelante: la abre tirando de la hoja; ver ABRE)
+  abrir_la_puerta: { postura: 'de_pie', vuelta: ABRE.dura, motor: 'abrir la puerta', pose: (av, t) => abriendo(av, t * ABRE.dura) },
+  cerrar_la_puerta: { postura: 'de_pie', vuelta: ABRE.dura, motor: 'cerrar la puerta', pose: (av, t) => abriendo(av, (1 - t) * ABRE.dura) },
   buscar_la_botella: { postura: 'de_pie', vuelta: 16.2, motor: 'buscar la botella: en las repisas, y con el banquito, arriba', pose: (av, t) => busqueda(av, t * 16.2) },
   // (tomar de a un sorbo: la mano toma el vaso de la mesa, lo lleva a la boca, un sorbo, y lo deja donde estaba. Uno chico; un
   // trago largo, la cabeza atrás; y uno lento, mirando por encima del vaso, con los ojos que se le achican. Ver UN_SORBO)
@@ -709,7 +733,7 @@ const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'orde�
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', respirar_dormida: 'dormir', acomodarse: 'dormir',
   sacar_de_la_alacena: 'sacar_de_la_alacena', poner_en_la_mesa: 'poner_en_la_mesa',
-  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
+  servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', abrir_la_puerta: 'abrir_la_puerta', cerrar_la_puerta: 'cerrar_la_puerta', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
   pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', un_sorbo: 'un_sorbo',
   un_trago: 'un_trago', un_sorbo_lento: 'un_sorbo_lento', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
   descansar_mareada: 'mareada_en_el_sofa', sentarse_ayudada: 'mareada_en_el_sofa', ayudar_a_sentarse: 'acudir_preocupada', /* (cómo quedan; mientras la sienta, ver sentarla) */ acudir_preocupada: 'acudir_preocupada', sostener_del_brazo: 'llevar_del_brazo', llevar_del_brazo: 'llevar_del_brazo', dejarse_llevar: 'dejarse_llevar', mirar_desde_la_puerta: 'mirar_desde_la_puerta', mirar_irse: 'mirar_irse', detenerse_mareada: 'marearse' };
@@ -745,5 +769,5 @@ function delCamino(pasos){
   return pasos.map((p, i) => [p, i]).sort(([a, i], [b, j]) => a.s - b.s || (!!a.dice - !!b.dice && (luego.has(a) || luego.has(b)) ? !!a.dice - !!b.dice : 0) || luego.has(a) - luego.has(b) || i - j).map(x => x[0]); }
 const DEL_MOTOR = { paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
-return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
+return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

@@ -13,7 +13,7 @@ Se escribió en tres pasos, cada uno a partir del anterior:
    copiadas del guion) e [`historia.ts`](historia.ts) (los encargos). Todo está en el lenguaje, con verbos de
    `comun/verbos.ts`: Ana espera **paseándose** (`esperar_paseandose`: de la ventana al medio de la pieza y de vuelta);
    Diana **llega de visita** (`llegar_de_visita`: aparece en la huerta —Ana la ve—, va a la puerta de adelante
-   y espera afuera, en el umbral); Ana **corre a abrirle** (`correr_a_abrir`) y conversan ahí, una a cada lado de la puerta,
+   y espera afuera, en el umbral); Ana **corre a abrirle** (`correr_a_abrir`: corre, abre la puerta —`abrir_la_puerta`— y la atiende) y conversan ahí, una a cada lado de la puerta,
    hasta que la hace pasar (`hechos.td_pase`, que deja la escena del saludo al terminar); en la cocina, Ana
    **atiende con té** (`atender_con_te`: pone la tetera, ofrece el cordial y espera a que Diana termine de decir que sí (`hechos.td_quiere`), lo va a buscar al armario
    del cuarto de estar —mira en las repisas y no está; arrima el banquito, se sube, y ahí la ve y la saca (`ir_a_sacar`)— (antes saca un vaso de la alacena y lo pone en la mesa), sirve el vaso y deja la botella en la mesa, conversa mientras se hace el té, saca las tazas, lo hace, lo sirve y

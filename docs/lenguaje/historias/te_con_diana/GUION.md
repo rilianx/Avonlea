@@ -55,7 +55,7 @@ caminando desde la Cuesta del Huerto (unos 16 minutos: se corta).
 
 | quién | dónde | qué hace |
 | --- | --- | --- |
-| Ana | cuarto de estar, de la ventana del frente [200, 16] al medio de la pieza [235, 60] y de vuelta | **se pasea esperando** (una acción): en la ventana se asoma y se retuerce las manos; camina unos pasos hacia el sofá, mira la puerta, vuelve |
+| Ana | cuarto de estar, de la ventana del frente al medio de la pieza y de vuelta | **se pasea esperando** (una acción): en la ventana se asoma y se retuerce las manos; camina unos pasos hacia el sofá, mira la puerta, vuelve |
 | Diana | viene por el camino desde la Cuesta del Huerto | camina |
 
 1. **Ana en la ventana.** Plano entero, hacia la ventana (afuera, el camino); la cámara no da vueltas con ella. NARRA: «Marilla se fue a Carmody esa
@@ -77,10 +77,10 @@ caminando desde la Cuesta del Huerto (unos 16 minutos: se corta).
 
 | quién | dónde | qué hace |
 | --- | --- | --- |
-| Ana | vestíbulo, junto a la puerta de adelante [150, 20] | abre; de pie frente a Diana |
-| Diana | en el umbral [150, 4] | muy seria, con su segundo mejor vestido |
+| Ana | vestíbulo, junto a la puerta de adelante [130, 18] | corre, toma la manilla y tira de la hoja hacia adentro; de pie frente a Diana |
+| Diana | en el umbral [130, -13] | muy seria, con su segundo mejor vestido |
 
-4. **La puerta.** Plano entero de Diana, de frente, en el umbral. NARRA: «Diana venía también con su segundo mejor
+4. **La puerta.** Ana, de espaldas, abre; detrás aparece Diana. Después, plano entero de Diana, de frente, en el umbral. NARRA: «Diana venía también con su segundo mejor
    vestido, muy seria.»
 5. **Los saludos, muy formales**, como dos señoras de visita. Plano de las dos, de perfil; después plano y contraplano.
    - (Ana, las manos juntas por delante, una pequeña reverencia) ANA: «¿Cómo está su madre?»

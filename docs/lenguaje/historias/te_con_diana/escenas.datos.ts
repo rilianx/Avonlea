@@ -25,6 +25,15 @@ export const escenas = {
       { q: 'ana', t: "¡Ahí viene!", camara: camara('medio', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'asomarse'), cuerpo('ana', 'feliz')] },
     ],
   }),
+  td_abre: defEscena(escena.td_abre, {
+    resumen: "Ana le abre la puerta de adelante a Diana.",
+    se_activa: [momento(te_con_diana.encargo.abre, 'abre', 'empieza')],
+    si: y(),
+    hablan: ['narra'],
+    cuerpo: [
+      { q: 'narra', t: "(Ana abre la puerta.)", camara: camara('entero', 'ana', 'espalda', 'desde_puerta') },
+    ],
+  }),
   td_saludos: defEscena(escena.td_saludos, {
     resumen: "Diana llega a la puerta de adelante; se saludan muy formales, como dos señoras de visita, y Ana la hace pasar a la cocina.",
     se_activa: [momento(te_con_diana.encargo.visita, 'llega', 'cumplido')],

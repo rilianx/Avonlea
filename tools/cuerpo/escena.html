@@ -339,7 +339,8 @@ const sigM = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) {
     const ultimo = wp[wp.length - 1], deUnaVez = ant && ultimo?.p && ant.lugar === e.lugar && ultimo.a === areaR(ant) && (e.va ? !e.va.corre && !e.va.pasos && /^piso/.test(ultimo.a) && !enMapa(e.va.a) : e.que === ant.que && !e.cuadro?.gesto && e.cuadro?.cual === 'termina'),   // (se va a otra pieza: sale derecho desde donde está, sin pasar por el medio de esta; y lo que termina, donde lo hizo)
       quieto = deUnaVez || !si && (!e.va || P.mareada) && (!e.que || e.va || (!e.junto_a && !JUNTO[e.que] && centro(e.lugar) && !celda(e.lugar))) && ant && !ant.va && ant.lugar === e.lugar && ultimo?.p && ultimo.a === areaR(ant);
     const dest = DE ? alLadoDe(AYUDA[e.que] === 'llevar' ? DE.a : DE.de, AYUDA[e.que] === 'llevar' ? DE.llega : DE.rumbo) : si ? si.p : delSofa ? desdeAsiento(asientoSofa(mueble(ant.lugar, 'sofa'), ant.lugar), [0, 21]) : quieto ? (e.que === 'levantarse_mareada' ? librar(area(e.lugar), ultimo.p) : ultimo.p) : (() => { const cc = centro(e.lugar); return cc ? librar(area(e.lugar), sum(cc, reparto(q, e.lugar))) : null; })();
-    let t = con ? (PAREJA(ST[con].ant) && ST[con].ant.m === e.m ? ST[con].ant.parte : Math.max(P.libre, ST[con].libre)) : delSofa || (AYUDA[e.que] === 'sostener' && enSofa(ST[e.cuadro.mira]?.ant)) ? Math.max(P.libre, frente) : PAREJA(ant) || (P.mareada && e.va) ? P.libre : Math.max(frente, P.libre); e.parte = t;   // (del brazo: cuando las dos están listas, aunque el narrador siga hablando)
+    let t = con ? (PAREJA(ST[con].ant) && ST[con].ant.m === e.m ? ST[con].ant.parte : Math.max(P.libre, ST[con].libre)) : delSofa || (AYUDA[e.que] === 'sostener' && enSofa(ST[e.cuadro.mira]?.ant)) ? Math.max(P.libre, frente) : PAREJA(ant) || (P.mareada && e.va) || (ant?.va && !P.mareada && !enMapa(ant.va.a)) ? P.libre : Math.max(frente, P.libre); e.parte = t;   // (lo que sigue a una caminata: de corrido, sin esperar en el medio)
+        // (del brazo: cuando las dos están listas, aunque el narrador siga hablando)
        // (cuándo parte hacia ahí)
     // (quien corre a otra pieza corre de una vez hasta donde va a estar —Ana, de la ventana a la puerta—: no pasa por el
     // medio de la suya ni espera ahí a que los demás hagan lo suyo; llega cuando llega)
@@ -601,10 +602,12 @@ function encuadreGuion(T, G, dt){
 }
 /* LA CÁMARA NO CORTA: al cambiar de plano viaja del que estaba al nuevo (VIAJE: { de, desde, dura }), por el giro más corto, y
    después lo sigue. Un paso de cámara: C es adónde quiere estar ({ x, y, z, alto, giro, zm, dist }), k lo que se arrima. */
-let VIAJE = null, QUIERE = null;
+let VIAJE = null, QUIERE = null, PIEZA_CAM = null;
 const ahoraCam = () => ({ x: CAM.x, y: CAM.y, z: CAM.z, zm: zoom, alto: E.camara.alto, giro: E.camara.giro, dist: CAM.dist || 0 });
 function viajar(){ if (S0 <= 0 && reloj < .5) { VIAJE = null; return; } const de = ahoraCam(); VIAJE = { de, desde: reloj, dura: null }; }
 function moverCam(C, k){
+  // (pasa a otra pieza: no se viaja a través del muro; la cámara ya está del otro lado, y lo que se veía se disuelve en lo nuevo —VISTO—)
+  { const P = PER[TOMA?.suj], p = P && P.area !== 'afuera' ? piezaDe(P)?.id : null; if (p && PIEZA_CAM && p !== PIEZA_CAM && C.dist && CAM.dist) { VIAJE = null; QUIERE = null; k = 1; } PIEZA_CAM = p; }
   if (QUIERE && (difA(C.giro, QUIERE.giro) > 12 || Math.hypot(C.x - QUIERE.x, C.y - QUIERE.y) > 25 || !C.dist !== !QUIERE.dist)) viajar(); QUIERE = { ...C };   // (el plano se acomodó de golpe —para que nada tape—: también se viaja)
   if (VIAJE) { const V = VIAJE, d = Math.hypot(C.x - V.de.x, C.y - V.de.y); V.dura ??= Math.min(2.2, 1.1 + d / 160 + difA(C.giro, V.de.giro) / 220); const f = (reloj - V.desde) / V.dura;
     if (f < 1) { const u = suaveT(Math.max(0, f)), m = (a, b) => a + (b - a) * u; CAM.x = m(V.de.x, C.x); CAM.y = m(V.de.y, C.y); CAM.z = m(V.de.z, C.z); zoom = m(V.de.zm, C.zm); CAM.dist = V.de.dist && C.dist ? m(V.de.dist, C.dist) : C.dist; E.ponerCamara(m(V.de.alto, C.alto), suaveA(V.de.giro, C.giro, u)); return; }
@@ -760,7 +763,7 @@ function paso(dt){
   S0 = S;
   for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
   for (const m of MUEBLES) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que los gestos le cambian a cada mueble: en cada cuadro, de nuevo)
-  ordenarArmario();
+  ordenarArmario(); ordenarPuerta();
   for (const P of Object.values(PER)) persona(P, dt);
   for (const [id, m] of Object.entries(MUEBLES_A)) m.cosas = AGARRES.en(id, S);   // (lo que hay sobre la mesa y la alacena: agarres.js)
   dirigir(dt);
@@ -769,7 +772,12 @@ function paso(dt){
   document.getElementById('que').textContent = e ? `${ES.quienes[foco]} · ${ES.lugares[e.lugar]?.nombre || e.lugar}${e.va ? ' · va a ' + (ES.lugares[e.va.a]?.nombre || e.va.a) : e.que ? ' · ' + e.que.replace(/_/g, ' ') + (e.junto_a ? ', junto a ' + e.junto_a : '') : ''}` : '';
 }
 // (el armario del cuarto de estar, y su banquito: como los dejó quien buscó ahí —las puertas abiertas, el banquito arrimado—)
-const enGesto = (P, r) => estadoEn(P, S) !== r ? S - r.s : P.g?.nombre === gestoDe(r) ? P.g.t : P.g && GE.trasBuscar(P.g.nombre, 0) ? 0 : S - r.s;   // (cuánto lleva de verdad en ese gesto: si el de antes todavía termina, nada)
+const enGesto = (P, r) => estadoEn(P, S) !== r ? S - r.s : P.g?.nombre === gestoDe(r) ? P.g.t : P.g && (GE.trasBuscar(P.g.nombre, 0) || GE.trasPuerta(gestoDe(r), 0) != null) ? 0 : S - r.s;   // (cuánto lleva de verdad en ese gesto: si el de antes todavía termina, nada)
+// (la puerta de adelante: cerrada hasta que alguien la abre —si en esta escena alguien la abre; si no, queda el vano, como antes—)
+const DE_PUERTA = QS.flatMap(q => PER[q].recs.filter(r => GE.trasPuerta(gestoDe(r), 0) != null).map(r => [q, r])).sort((a, b) => a[1].s - b[1].s);
+function ordenarPuerta(){ if (!DE_PUERTA.length) return; const [q0, r0] = DE_PUERTA[0]; let ang = GE.trasPuerta(gestoDe(r0), 0), pieza = r0.lugar; void q0;
+  for (const [q, r] of DE_PUERTA) if (r.s <= S) { ang = GE.trasPuerta(gestoDe(r), enGesto(PER[q], r)); pieza = r.lugar; }
+  CASA.hoja = { pieza, en: PLANO.afuera[pieza].en, ang }; }
 function ordenarArmario(){
   const ar = MUEBLES.find(m => m.puertas), bq = MUEBLES.find(m => m.cosa === 'banquito'); if (!ar || !bq) return; let st = { abierto: 0, banquito: 'antes' }, ult = -1;
   for (const q of QS) for (const r of PER[q].recs) { const x = r.s <= S && r.s > ult && GE.trasBuscar(gestoDe(r), enGesto(PER[q], r)); if (x) { st = x; ult = r.s; } }
