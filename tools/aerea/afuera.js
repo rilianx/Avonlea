@@ -44,7 +44,7 @@ function porCamino(a, z){
   const c = O.paths.filter(P => P.length > 1).map(P => ({ P, A: cerca(a, P), Z: cerca(z, P) })).sort((x, y) => x.A.d + x.Z.d - y.A.d - y.Z.d)[0]; if (!c || c.A.d > 160 || c.Z.d > 160) return camino(a, z);
   const { P, A, Z } = c, entre = P.filter((_, i) => i > Math.min(A.i, Z.i) && i < Math.max(A.i, Z.i)); if (A.i > Z.i) entre.reverse();
   return [...camino(a, A.p), ...entre, Z.p, ...(Z.d > 2 ? camino(Z.p, z) : [])]; }
-// (un árbol delante de alguien: se la deja ver un poco, por encima)
+// (¿la tapa un árbol que está delante?: para elegir dónde pararse)
 const tapada = P => O.treesNear(P.x, P.y + 60).some(tr => tr.y > P.y + 4 && Math.abs(tr.x - P.x) < 34 * tr.s && tr.y - P.y < 90 * tr.s);
 function pintar(c, { ox, oy, vw, vh, t, foco, estacion }, poner, encima){
   O.otroCuadro(); O.estacion(estacion); O.afuera(true); O.anaEn(foco.x, foco.y);

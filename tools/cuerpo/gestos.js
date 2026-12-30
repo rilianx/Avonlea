@@ -888,5 +888,7 @@ function brinco(av, anda, fase, k = 1){
     p.alto = Math.max(alto, cadera(p)); return p; } }; }   // (cadera(p): con el pie más bajo en el suelo; menos que eso, lo atravesaría)
 const DEL_MOTOR = { brinco, paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, conCosa, PAREJA, UTILES, NOMBRE_UTIL, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
-return { DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
+// (los gestos que se agregan desde otro archivo —gestos_sola.js: lo que hace quien juega sola—, y con qué se arman)
+const agregar = G => Object.assign(GESTOS, G), PARTES = { sum, ap, por, base, mano, delPecho, delSuelo, boca, claves, ida_y_vuelta, tramo, suave };
+return { agregar, PARTES, DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

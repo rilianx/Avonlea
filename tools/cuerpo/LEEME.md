@@ -601,3 +601,10 @@ no se ve, salvo en el carrito.
   Ana y Diana leen echadas de guata, moviendo las piernas. Tocando un árbol: leer, soñar despierta o sentarse a la sombra.
 - **Pantallas grandes** (`tools/cuerpo/nitidez.js`): el lienzo tiene un tope de puntos; si va a menos de 40 cuadros por segundo,
   baja la nitidez de a poco, y si eso no ayuda la vuelve a subir.
+- **Divertirse sola** (✨ arriba; `tools/cuerpo/diversiones.js`, con los adaptadores `tools/cuerpo/diversiones3d.js` y
+  `tools/aerea/diversiones2d.js`): cien juegos escritos en el lenguaje (`docs/lenguaje/vidas/diversiones.ts`, la lista en
+  `docs/DIVERSIONES.md`). «▶ a su aire» los mezcla según las ganas, lo que hay cerca, lo que se imagina que es y lo que hizo hace
+  poco; quieta 25 segundos, Ana empieza sola; al tocar algo o moverla, para. También salen al tocar el arroyo, las flores, un árbol
+  o una mariposa. `GANCHO.juegos(sitio, cuántos, cuál)` da las opciones. Dieciséis maneras de andar (`JUGANDO`, en `esqueleto.js`).
+- **Las mariposas** viven en sus rincones (`rincones`: las flores junto al arroyo y la huerta) y a veces pasa alguna.
+- **Los árboles** no se transparentan: quien pasa por detrás queda detrás.

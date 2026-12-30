@@ -303,7 +303,7 @@ function dibujarCampo(dpr, dt){
   const ox = Math.max(0, Math.min(O.WW - vw, C.x - vw / 2 - LUPA.x / Z)), oy = Math.max(0, Math.min(O.WH - vh, C.y - vh / 2 - LUPA.y / Z)), k = Z * dpr;
   for (const P of Vs) P.foto = poseDe(P);
   g.setTransform(k, 0, 0, k, -ox * k, -oy * k);
-  Afuera.pintar(g, { ox, oy, vw, vh, t: performance.now() / 1000, foco: Vs[0]?.p || C, estacion: 1 }, L => { for (const P of Vs) L.push({ y: P.p.y, d: () => dibujarPersona(g, P) }); }, () => { for (const P of Vs) if (Afuera.tapada(P.p)) { g.save(); g.globalAlpha = .5; dibujarPersona(g, P); g.restore(); } });
+  Afuera.pintar(g, { ox, oy, vw, vh, t: performance.now() / 1000, foco: Vs[0]?.p || C, estacion: 1 }, L => { for (const P of Vs) L.push({ y: P.p.y, d: () => dibujarPersona(g, P) }); });
   const hay = l => enMapa(l) && Math.hypot(enMapa(l)[0] - C.x, enMapa(l)[1] - C.y) < 260, l = Object.keys(ES.lugares).find(hay); PIEZAS.campo.nombre = l ? ES.lugares[l].nombre : 'afuera';
   return Object.fromEntries(Vs.map(P => [P.q, [(P.p.x - ox) * k, (P.p.y - 56 - oy) * k]])); }
 // (un globo, en pantalla, sobre la cabeza: como en el juego)

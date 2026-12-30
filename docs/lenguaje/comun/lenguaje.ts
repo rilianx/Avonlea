@@ -196,6 +196,30 @@ export type Vista = { readonly donde?: string; readonly alrededor?: string; read
 // nombre (gesto: 'ordeñar'). Uno «una_vez» se hace una sola vez (tomar algo); si no, se repite mientras dure el cuadro
 export type DefGesto = { readonly mueve: string; readonly vuelta: number; readonly una_vez?: true; readonly al_hablar?: 'para' }   // (vuelta: segundos)   // (al_hablar 'para': mientras dice algo, lo deja —la taza abajo— y sigue después)
 export const gestosDe = (g: { readonly [gesto: string]: DefGesto }) => ({ _gestos: g })
+// DIVERTIRSE SOLA: cada diversión son unos pocos pasos —ir a un sitio, andar de cierta manera, seguir una mariposa, un
+// gesto, traer algo primero—, con lo que se dice o se piensa entremedio. No tienen orden entre ellas: quien juega (o ella,
+// a su aire) las va mezclando —cuál sigue depende de dónde está, de qué hizo recién, de cómo viene de ganas y de lo que se
+// está imaginando—. Un paso con varias posibilidades (uno: […]) toma una; las duraciones son un rango, en segundos
+export type SitioJuego = 'agua' | 'vertiente' | 'arbol' | 'flores' | 'cerca' | 'vaca' | 'caballo' | 'gata' | 'gallinas' | 'huerta' | 'claro' | 'ventana' | 'espejo' | 'aqui'
+export type Rato = readonly [number, number]
+export type PasoJuego =
+  | { readonly va: SitioJuego; readonly como?: string }                       // (hasta ahí; como: de qué manera camina)
+  | { readonly anda: string; readonly dura: Rato; readonly alrededor?: 'arbol' }   // (pasea de esa manera, sin rumbo fijo)
+  | { readonly sigue: 'mariposa'; readonly como: string; readonly dura: Rato; readonly posa?: true }   // (posa: hasta que se le para en el dedo)
+  | { readonly gesto: string; readonly dura?: Rato }
+  | { readonly accion: string; readonly dura?: Rato }                         // (una de las acciones sueltas: bailar…)
+  | { readonly postura: 'sentada_suelo' | 'boca_abajo' | 'acostada' | 'agachada' | null; readonly dura?: Rato }
+  | { readonly trae: 'libro' }                                                // (lo va a buscar adonde esté)
+  | { readonly salta: number }
+  | { readonly uno: readonly PasoJuego[] }
+export type GrupoJuego = 'andar' | 'animales' | 'agua' | 'flores' | 'mirar' | 'palabras' | 'imaginar' | 'cuerpo'
+export type GanasJuego = 'activa' | 'quieta'
+// (libro: el capítulo de donde sale, y la frase que lo dice; sin libro, es idea nuestra. imagina: qué fantasía enciende)
+export type DefDiversion = { readonly titulo: string; readonly icono: string; readonly grupo: GrupoJuego; readonly ganas: GanasJuego; readonly libro?: number; readonly cita?: string; readonly imagina?: string; readonly hace: readonly PasoJuego[]; readonly dice?: readonly string[]; readonly piensa?: readonly string[] }
+export const diversionesDe = <const D extends { readonly [id: string]: DefDiversion }>(d: D) => ({ _diversiones: d })
+// (una fantasía dura un rato y tiñe lo que haga después: cómo camina, y qué dice al pasar cerca de algo)
+export type DefFantasia = { readonly titulo: string; readonly icono: string; readonly libro?: number; readonly cita?: string; readonly anda: readonly string[]; readonly dura: Rato; readonly al_pasar: { readonly [cerca in 'arbol' | 'agua' | 'animal' | 'flores' | 'nada']?: readonly string[] } }
+export const fantasiasDe = <const F extends { readonly [id: string]: DefFantasia }>(f: F) => ({ _fantasias: f })
 // (las operaciones del motor: lo que un primitivo hace que no es durar ni cambiar el estado —esperar algo; hacer lo
 // que está en una lista, un recado; decirse una charla entre varios—. Lo demás se escribe con efectos y recetas)
 export type Operacion = 'esperar' | 'hacer_recado' | 'charlar'

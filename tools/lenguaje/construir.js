@@ -25,12 +25,12 @@ function datos(raiz){
       voces.push(...E.voces.map(v => ({ ...v, de: h })));
     }
     // (las vidas: lo que cada uno hace todos los días —docs/lenguaje/vidas/—; sus verbos, con los demás)
-    const vidas = {}, cosas = { tipos: {}, inicio: {} }, muebles = {}, procesos = {}, inicio = {}, quiere = {}, acepta = {}, manda = {}, rasgos = {}, gustos = {}, noticias = {}, individuos = {}, gestos = {};
+    const vidas = {}, cosas = { tipos: {}, inicio: {} }, muebles = {}, procesos = {}, inicio = {}, quiere = {}, acepta = {}, manda = {}, rasgos = {}, gustos = {}, noticias = {}, individuos = {}, gestos = {}, diversiones = {}, fantasias = {};
     for (const v of Object.values(req('comun/verbos.js'))) if (v && v._gestos) Object.assign(gestos, v._gestos);
     for (const f of fs.existsSync(path.join(raiz, 'vidas')) ? fs.readdirSync(path.join(raiz, 'vidas')).filter(f => f.endsWith('.ts')) : []) {
       const m = req('vidas/' + f.replace(/\.ts$/, '.js')), id = f.replace(/\.ts$/, '');
       for (const v of Object.values(m)) if (typeof v === 'function' && v.def) verbos[v.verbo] = v.def;
-      vidas[id] = Object.fromEntries((m.vidas || []).map(v => [v.vida, v.hace]));
+      if (m.vidas) vidas[id] = Object.fromEntries((m.vidas || []).map(v => [v.vida, v.hace]));
       for (const v of Object.values(m)) {   // (las cosas —sus tipos, y dónde hay al empezar—, los muebles, lo que pasa solo)
         if (v && v._cosas) { Object.assign(cosas.tipos, v._cosas.tipos); for (const [d, c] of Object.entries(v._cosas.inicio)) cosas.inicio[d] = { ...cosas.inicio[d], ...c }; }
         if (v && v._muebles) for (const [l, x] of Object.entries(v._muebles)) muebles[l] = { ...muebles[l], ...x };
@@ -43,6 +43,7 @@ function datos(raiz){
         if (v && v._gustos) gustos[id] = { ...gustos[id], ...v._gustos };
         if (v && v._noticias) noticias[id] = { ...noticias[id], ...v._noticias };
         if (v && v._individuos) individuos[id] = { ...individuos[id], ...v._individuos };
+        if (v && v._diversiones) Object.assign(diversiones, v._diversiones); if (v && v._fantasias) Object.assign(fantasias, v._fantasias);   // (lo que se hace por gusto, a solas)
         if (v && v._gestos) Object.assign(gestos, v._gestos);   // (los gestos: cómo se mueve cada uno, para animarlo)
       }
     }
@@ -50,7 +51,7 @@ function datos(raiz){
     const charlas = {};
     for (const f of fs.existsSync(path.join(raiz, 'charlas')) ? fs.readdirSync(path.join(raiz, 'charlas')).filter(f => f.endsWith('.datos.ts')) : [])
       for (const c of Object.values(req('charlas/' + f.replace(/\.ts$/, '.js')).charlas)) charlas[c.charla] = c;
-    const D = { vidas, cosas, muebles, procesos, inicio, quiere, acepta, manda, rasgos, gustos, noticias, individuos, gestos, charlas, personas: mundo.personas, aspecto: mundo.aspecto, tableros: mundo.tableros, planos: mundo.planos, lugares: mundo.lugares, rutas: mundo.rutas, medios: mundo.medios, nombrables: mundo.nombrables, estados: estado.estados,
+    const D = { vidas, cosas, muebles, procesos, inicio, quiere, acepta, manda, rasgos, gustos, noticias, individuos, gestos, diversiones, fantasias, charlas, personas: mundo.personas, aspecto: mundo.aspecto, tableros: mundo.tableros, planos: mundo.planos, lugares: mundo.lugares, rutas: mundo.rutas, medios: mundo.medios, nombrables: mundo.nombrables, estados: estado.estados,
       cualidades: estado.cualidades, verbos, ana_sola: ana.ana_sola, opcion_no: ana.opcion_no, historias, escenas, voces };
     // (lo que se hace una vez —buscar en el armario, entregar algo— sin «dura»: dura lo que tarda su gesto, el cuadro de
     // «empieza», una vuelta y el de «termina». Así no hay un tiempo inventado: lo que se tenga que demorar)
