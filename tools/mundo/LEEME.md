@@ -259,9 +259,26 @@ esperan una escena del guion, un pedido a Ana o varias metas a la vez. Lo que di
 - **La página de marionetas.** Las acciones del juego (leer, partir leña…) están en la consola; la página tiene las
   historias y los verbos del lenguaje.
 - **Correr** tarda lo mismo que caminar.
-- **Las rutinas del día** (Matthew al campo, Marilla a la cocina) no corren solas: en el mundo cada uno hace lo que se le
-  pide.
 - **El juego** todavía decide con píxeles; el paso siguiente es que dibuje el estado del mundo.
+
+## En vivo, en los playgrounds
+
+`vivo.js` corre el motor con las vidas de `docs/lenguaje/vidas/` dentro de la página, y Marilla y Matthew viven su día en
+`tools/aerea/jugar.html` (2D) y `tools/cuerpo/jugar.html` (3D). El mundo lógico decide; los cuerpos ejecutan. Va en los
+dos sentidos:
+
+- **Del lógico al real**: una orden por persona cada vez que cambia lo que hace (`va` a un lugar, `hace` algo junto a un
+  mueble con un gesto, `charla` con alguien) y lo que dice cada una.
+- **Del real al lógico**: que el cuerpo llegó (`llego`; mientras tanto el reloj espera), dónde está la jugadora (`esta`),
+  qué contesta (`responder`, `elegir`), con quién habla (`hablar`), qué recado hace (`pedir`: el motor da los pasos y su
+  cuerpo los hace) y que alguien está ocupado con ella (`retener`).
+
+Es una aproximación: un minuto lógico es un segundo; si se conversa a la vista, el reloj va como el de verdad; si duermen,
+rápido. Un lugar del lógico que no está en el playground se hace cerca, o se va por el camino hasta perderse de vista. Quien
+no llega en 60 s se pone en su sitio.
+
+`node tools/mundo/vivo_datos.js` arma `datos_vivo.js` (el lenguaje y la geografía, para la página): hay que correrlo si
+cambia el lenguaje.
 
 ## Lo que ya mostró
 

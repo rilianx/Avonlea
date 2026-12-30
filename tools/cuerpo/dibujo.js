@@ -542,6 +542,28 @@ function tetera(c, h, P, s, pico = [1, 0], inc = 0){   // (la tetera de loza: el
   const asa = [at(-2, 1.5), at(-4.4, 1.7), at(-4.6, -.6), at(-2.2, -1.2)]; linea(c, asa, '#4a3426', 1.1 * s, 4); linea(c, asa, '#c9b99a', .6 * s, 4);
   blob(c, capsula(at(0, -.4), at(0, .2), 2.7 * s, 2.5 * s), '#e8e2d4'); blob(c, capsula(at(-.9, 2.3), at(.9, 2.3), .5 * s, .5 * s), '#c9b99a'); blob(c, capsula(at(0, 3.1), at(0, 3.2), .5 * s, .5 * s), '#c9b99a');
 }
+/* (las herramientas de los quehaceres. El azadón y el hacha: el mango de una mano —la de atrás— a la otra y más allá, con el hierro en la
+   punta; el martillo, la plancha, la regadera, el tejido y la pipa, en una mano) */
+const HIERRO = '#8b9095', PALO = '#9a6a3c';
+function mango(c, r, l, P, largoFin, w){ const a = r.mano[l], u = E.v.res(r.mano[1 - l], a), d = por(u, 1 / (largo(u) || 1)), fin = sum(r.mano[1 - l], por(d, largoFin));
+  linea(c, [P(sum(a, por(d, -2.5))), P(fin)], PALO, w, 8); const f = ap(r.R0, [0, 1, 0]), k = punto(f, d), n = unit(sum([f[0], f[1], f[2] - .55], por(d, -(k - .55 * d[2]))));   // (n: hacia donde corta: adelante y abajo, de través al mango)
+  return { fin, d, n }; }
+const HERRAMIENTA = {
+  azada(c, r, l, P, s){ const { fin, d, n } = mango(c, r, l, P, 17, 2.6), x = unit(cruz(d, n)), q = (a, b) => P(sum(sum(fin, por(n, a)), por(x, b))); linea(c, [P(fin), q(2, 0)], HIERRO, 2, 3); blob(c, [q(1.6, -2.4), q(1.6, 2.4), q(7.5, 3.2), q(7.5, -3.2)], HIERRO); },
+  hacha(c, r, l, P, s){ const { fin, d, n } = mango(c, r, l, P, 14, 2.6), q = (a, b) => P(sum(sum(fin, por(n, a)), por(d, b))); blob(c, [q(-1.4, -2.8), q(-1.4, .2), q(3, .4), q(6.6, 1.9), q(6.6, -4.7), q(3, -3)], HIERRO); linea(c, [q(6.6, 1.8), q(6.6, -4.6)], '#dfe5e8', 1.3, 3); },
+  martillo(c, r, l, P, s){ const h = r.mano[l], f = ap(r.R0, [0, 1, 0]), at = unit(sum(por(f, .8), [0, 0, .55])), n = unit(sum(por(f, .55), [0, 0, -.8])), fin = sum(h, por(at, 5.2)); linea(c, [P(sum(h, por(at, -1.6))), P(fin)], PALO, 1.9, 5); blob(c, capsula(P(sum(fin, por(n, -1.6))), P(sum(fin, por(n, 2))), .8 * s, .95 * s), HIERRO); },
+  plancha(c, r, l, P, s){ const h = r.mano[l], R = E.v.Rz(r.rumbo), z = h[2] - 3.4, q = (x, y, k) => P([h[0] + ap(R, [x, y, 0])[0], h[1] + ap(R, [x, y, 0])[1], z + k]), pie = k => [q(-1.7, -2.6, k), q(1.7, -2.6, k), q(1.7, .6, k), q(0, 3.6, k), q(-1.7, .6, k)];
+    blob(c, envoltura([...pie(0), ...pie(1.5)]), '#4a4c52'); blob(c, recta(pie(1.5)), '#6a6d74', false); linea(c, [q(0, -2, 1.6), q(0, -2, 3.4), q(0, 1.4, 3.4), q(0, 1.4, 1.6)], '#5a3a24', 1.3, 4); },
+  regadera(c, r, l, P, s){ const h = r.mano[l], f = ap(r.R0, [0, 1, 0]), i = (r.pose?.vuelca || 0) * RAD, C = Math.cos(i), S = Math.sin(i), at = (a, z) => sum(h, [f[0] * (a * C + z * S), f[1] * (a * C + z * S), z * C - a * S]);
+    blob(c, capsula(P(at(-.6, -6)), P(at(-.4, -3)), 2.7 * s, 2.5 * s), '#7fa08a'); linea(c, [P(at(-2.4, -2)), P(at(-1, .3)), P(at(1.4, .2)), P(at(1.8, -2))], '#4f6f5a', 1.2, 4); const pico = at(7.4, -1.2); linea(c, [P(at(1.6, -5.4)), P(pico)], '#7fa08a', 1.9, 5); ell(c, ...P(pico), 1.3 * s, 1 * s, '#4f6f5a', true);
+    if (i > .3) for (let k = 0; k < 7; k++) { const x = (k % 3 - 1) * 1.1, t = ((boil * .37 + k * .29) % 1), y0 = pico[2]; const e = ap(r.R0, [x * (1 + t), 1.5 + 5 * Math.sqrt(t), 0]); linea(c, [P([pico[0] + e[0], pico[1] + e[1], y0 * (1 - t)]), P([pico[0] + e[0] * 1.05, pico[1] + e[1] * 1.05, Math.max(0, y0 * (1 - t) - 2.2)])], 'rgba(120,175,215,.9)', .9, k); } },
+  tejido(c, r, l, P, s){ const h = r.mano[l], ot = r.mano[1 - l], ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]), m = por(sum(h, ot), .5), q = (a, b, z) => P(sum(m, sum(sum(por(ex, a), por(ey, b)), [0, 0, z])));
+    blob(c, [q(-2.8, .6, .6), q(2.8, .6, .6), q(3, 1.6, -4.5), q(1, 2, -6.8), q(-2.8, 1.8, -6)], '#b8565a'); for (let k = 1; k < 5; k++) linea(c, [q(-2.6, 1 + k * .15, .6 - k * 1.3), q(2.6, 1 + k * .15, .6 - k * 1.3)], 'rgba(90,25,30,.45)', .7, k);
+    for (const [a, b] of [[h, ot], [ot, h]]) { const u = E.v.res(b, a), d = por(u, 1 / (largo(u) || 1)); linea(c, [P(sum(a, por(d, -2.2))), P(sum(sum(a, por(d, 5)), [0, 0, 2.2]))], '#e2d3b0', 1.1, 5); } },
+  pipa(c, r, l, P, s){ const h = r.mano[l], b = sum(r.cabeza, ap(r.Rh, [0, r.m.cabeza * 1.2, -r.m.cabeza * .45])), u = E.v.res(b, h), n = largo(u) || 1, cerca = n < 6, d = cerca ? por(u, 1 / n) : unit(sum(ap(r.R0, [-.3, -.6, 0]), [0, 0, .5])), taza = sum(h, [0, 0, .4]);
+    linea(c, [P(taza), P(sum(taza, por(d, 4)))], '#2e2018', 1.1, 4); blob(c, capsula(P(sum(taza, [0, 0, -.6])), P(sum(taza, [0, 0, 1.4])), .95 * s, 1.15 * s), '#6b3a20');
+    for (let k = 0; k < 4; k++) { const t = (boil * .06 + k * .25) % 1, q = P(sum(taza, [Math.sin(boil * .3 + k * 2) * 1.2 * t, 0, 2.5 + 15 * t])); ell(c, q[0], q[1], (.7 + 2.2 * t) * s, (.6 + 1.7 * t) * s, `rgba(235,232,225,${(.55 * (1 - t)).toFixed(2)})`); } },
+};
 function objeto(c, cosa, r, l, P, s){
   const h = r.mano[l];
   if (cosa === 'cesta') {
@@ -637,6 +659,7 @@ function objeto(c, cosa, r, l, P, s){
       void atr;
     }
   }
+  else if (HERRAMIENTA[cosa]) HERRAMIENTA[cosa](c, r, l, P, s);
   else if (cosa === 'balde' || cosa === 'maiz') { const top = sum(h, [0, 0, -2]), bot = sum(h, [0, 0, -7]); blob(c, envoltura([...anillo(top, E.v.Rz(0), 3.4, 3.4, 12), ...anillo(bot, E.v.Rz(0), 2.8, 2.8, 12)].map(P)), '#9db3bf');
     if (cosa === 'maiz') blob(c, anillo(sum(top, [0, 0, .3]), E.v.Rz(0), 2.9, 2.9, 12).map(P), '#f2bc2c'); }   // (el tarro del maíz, lleno)
 }
@@ -784,6 +807,21 @@ function suelta(c, ob, L, P, s, t, V){
     blob(c, recta(envoltura([...q(al - 5), ...q(al)].map(P))), '#9a6e44'); blob(c, q(al, .9).map(P), '#5a3e28');
     const ll = ob.lleno ?? .6; if (ll > .02) blob(c, q(al - 1 + 2 * ll, .85).map(P), '#d9bf6a', false);
     if (ob.cae != null) for (let k = 0; k < 7; k++) { const a = (k - 3) * 2.2, z = al + 14 * (1 - ob.cae) + (k % 3) * 1.5, b = Math.sin(k * 1.7) * 2; linea(c, [P(L(a, b, z)), P(L(a + 1.2, b + .4, z + .8))], '#c9a84a', .8, k); }
+  } else if (ob.cosa === 'tocon') {   // (el tronco de partir la leña, con el leño encima: entero o ya partido en dos; y los que ya partió, al lado)
+    const cil = (a, b, z0, z1, R, col, tapa) => { const an = z => Array.from({ length: 14 }, (_, k) => P(L(a + Math.cos(k / 14 * TAU) * R, b + Math.sin(k / 14 * TAU) * R, z))); blob(c, envoltura([...an(z0), ...an(z1)]), col); blob(c, an(z1), tapa); };
+    cil(0, 0, 0, 8, 6, '#7a5434', '#d1a873'); const ab = ob.abre || 0; if (!ab) cil(0, 0, 8.2, 16.5, 2.6, '#8a5f3a', '#dcb884'); else for (const l of [-1, 1]) tronco(c, L(-3, l * (2 + 7 * ab), 8.4 - 7 * ab), L(3.5, l * (2.6 + 8 * ab), 9 - 7.4 * ab), P, s);
+    for (let k = 0; k < 4; k++) tronco(c, L(-4 + (k % 2), 12 + (k % 3) * 2.4, 1.2 + (k > 2 ? 2 : 0)), L(4 + (k % 2), 12.4 + (k % 3) * 2.4, 1.2 + (k > 2 ? 2 : 0)), P, s);
+  } else if (ob.cosa === 'tina') {   // (la tina de lavar: de tablas, con agua y espuma, y la tabla de fregar apoyada)
+    const an = (z, R) => Array.from({ length: 20 }, (_, k) => P(L(Math.cos(k / 20 * TAU) * R, Math.sin(k / 20 * TAU) * R, z))); blob(c, envoltura([...an(0, 9), ...an(9, 11)]), '#a87a4c'); linea(c, [...an(3, 9.6), an(3, 9.6)[0]].slice(0, 21), 'rgba(80,60,45,.6)', 1, 3);
+    blob(c, an(9, 11), '#8a6238'); blob(c, an(8.4, 9.8), '#a9cfdd', false); blob(c, [L(3, -4, 6), L(3, 4, 6), L(9.5, 4, 17), L(9.5, -4, 17)].map(P), '#d8c49a'); for (let k = 1; k < 6; k++) linea(c, [P(L(3 + k * 1.08, -3.2, 6 + k * 1.83)), P(L(3 + k * 1.08, 3.2, 6 + k * 1.83))], 'rgba(110,85,50,.6)', .8, k);
+    for (let k = 0; k < 9; k++) { const q = P(L(-5 + (k * 3.7 % 9) - 2, -6 + (k * 5.3 % 12), 8.8)); ell(c, q[0], q[1], (1 + k % 3 * .4) * s, (.7 + k % 2 * .3) * s, 'rgba(255,255,255,.9)'); }
+  } else if (ob.cosa === 'cerca') {   // (un tramo de cerca de tablas: a lo largo de a)
+    const A = ob.a || 45, n = Math.round(A / 15); for (const z of [9, 17]) blob(c, [L(-A - 2, 0, z), L(A + 2, 0, z + .4), L(A + 2, 0, z + 3.4), L(-A - 2, 0, z + 3)].map(P), z > 10 ? '#a87c50' : '#9a6e44');
+    for (let k = -n; k <= n; k++) blob(c, capsula(P(L(k * A / n, 0, 0)), P(L(k * A / n, 0, 22)), 1.5 * s, 1.3 * s), '#7e5836');
+  } else if (ob.cosa === 'cantero') {   // (un cantero de la huerta: la tierra y tres hileras de repollitos)
+    const A = 22, B = 13; blob(c, Array.from({ length: 24 }, (_, k) => { const a = k / 24 * TAU, f = v => Math.sign(v) * Math.pow(Math.abs(v), .45); return P(L(f(Math.cos(a)) * A, f(Math.sin(a)) * B, .3)); }), '#8a6242');
+    const m = []; for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) m.push([i * 8, j * 8]); m.sort((u, v) => E.hondura(L(...u, 0)) - E.hondura(L(...v, 0)));
+    for (const [a, b] of m) for (const [x, y, z, r] of [[-1.8, 0, 1.6, 2.1], [1.8, 0, 1.6, 2.1], [0, -1.2, 2.2, 2.2], [0, 0, 3.4, 1.7]]) { const q = P(L(a + x, b + y, z)); ell(c, q[0], q[1], r * s, r * .8 * s, z > 3 ? '#9cc06a' : '#6f9e4c'); }
   } else if (ob.cosa === 'heno') {   // (un montón de heno en el suelo)
     const cen = L(0, 0, 0); blob(c, Array.from({ length: 16 }, (_, k) => { const a = k / 16 * TAU; return P(sum(cen, [Math.cos(a) * 6, Math.sin(a) * 4.5, Math.max(0, Math.sin(a)) * 6 + 1.2])); }), '#d9bf6a');
     for (let k = 0; k < 8; k++) linea(c, [P(L(Math.cos(k) * 4, Math.sin(k * 2) * 3, 2 + k % 3)), P(L(Math.cos(k) * 5.5, Math.sin(k * 2) * 3.4, 3.5 + k % 3))], 'rgba(150,120,40,.7)', .6, k);

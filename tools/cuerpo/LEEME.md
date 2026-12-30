@@ -561,3 +561,15 @@ consolar, quejarse, mostrar, timidez), cada una con su manera de escuchar. `Gest
 elige la manera según el contexto (`contexto`: lo que acaban de hacer, lo que llevan, el animal que hay cerca) o, sin
 contexto, una al azar de las que van con ellas (Marilla reta; dos niñas se cuentan secretos), sin repetir la de recién; y a
 veces contesta la otra. En las escenas, si la línea no tiene `#cuerpo`, `Gestos.tono` la elige por lo que dice.
+
+## Marilla y Matthew, y el menú al tocar
+
+- **Tocar algo** (una cosa, un animal, alguien): se acerca y sale un menú con lo que puede hacer con eso; con las personas,
+  conversar, saludar, darle o pedirle lo que llevan, pedir perdón, perdonar. Las preguntas que le hacen a Ana salen abajo, y
+  si acepta un recado (🧺) lo puede hacer desde el menú o la barra.
+- **Marilla y Matthew viven su día** (`vivos3d.js`): lo decide el mundo lógico (`tools/mundo/vivo.js`; ver `tools/mundo/LEEME.md`) y
+  aquí cada orden se vuelve caminar y un gesto. Si la jugadora elige a uno de los dos, su vida espera.
+- **🕰**: la hora, pausa, ×1/×4/×15, saltar a las 6, 12, 18 o 22, qué hace cada uno y 👀 para seguirlo con la cámara.
+- El menú, los globos, el reloj y la luz de la noche son `tools/cuerpo/vivos_ui.js`, el mismo en 2D y 3D.
+- En `jugar.html`, `yo` es de quién se está hablando: `comoSi(P, f)` hace que el código que mueve a la jugadora mueva a otra
+  persona. `CUERPOS` son todos los que están; `GANCHO`, por donde `vivos3d.js` se engancha.

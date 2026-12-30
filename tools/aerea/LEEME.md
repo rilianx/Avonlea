@@ -116,3 +116,13 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
   (`Afuera.porCamino`); se ve entero, y lo que se dicen al llegar se cuenta hacia atrás desde el puente. El puente se pinta debajo de quien lo cruza.
 - **Beber** (`sorbo`): el vaso va de la mesa a los labios, se inclina hacia la cara (`pose.bebe`) y vuelve a descansar.
 - **De espaldas**, lo que el brazo hace por delante del cuerpo queda detrás de él (`delante`, en `dibujo.js`).
+
+## Marilla y Matthew, y el menú al tocar
+
+- **Tocar algo** (una cosa, un animal, alguien): se acerca y sale un menú con lo que puede hacer con eso; con las personas,
+  conversar, saludar, darle o pedirle lo que llevan, pedir perdón, perdonar. Las preguntas que le hacen a Ana salen abajo, y
+  si acepta un recado (🧺) lo puede hacer desde el menú o la barra.
+- **Marilla y Matthew viven su día** (`vivos.js`): lo decide el mundo lógico (`tools/mundo/vivo.js`; ver `tools/mundo/LEEME.md`) y
+  aquí cada orden se vuelve caminar y un gesto. Si la jugadora elige a uno de los dos, su vida espera.
+- **🕰**: la hora, pausa, ×1/×4/×15, saltar a las 6, 12, 18 o 22, qué hace cada uno y 👀 para seguirlo con la cámara.
+- El menú, los globos, el reloj y la luz de la noche son `tools/cuerpo/vivos_ui.js`, el mismo en 2D y 3D.

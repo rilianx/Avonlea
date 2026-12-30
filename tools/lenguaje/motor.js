@@ -947,6 +947,9 @@
       bajarse(){ nota('(la jugadora: Ana se baja de la calesa)'); instantaneo({ verbo: 'bajar', args: ['ana'] }); return avanzar(); },
       // cualquier verbo, de cualquiera (para probarlo: la consola del mundo mínimo, tools/mundo/consola.js)
       hacer(verbo, args){ if (!D.verbos[verbo]) throw new Error('el lenguaje no tiene el verbo «' + verbo + '»'); nota(`(se pide: ${verbo}(${args.join(', ')}))`); nuevaTarea({ verbo, args }, { jugadora: true }); return avanzar(); },
+      // (lo que se le pidió con «hacer» y todavía hace: el verbo, o null; y que lo deje —la jugadora se puso a otra cosa—)
+      pedido: q => tareas.find(T => !T.fin && T.jugadora && T.quien === q)?.ll0.verbo || null,
+      soltar(q){ for (const U of tareas) if (!U.fin && U.jugadora && U.quien === q) { cortarDesde(U, -1); U.fin = true; nota(`✗ ${nombre(q)} deja ${U.ll0.verbo.replace(/_/g, ' ')}`, 'momento'); } return avanzar(); },
       esperar(m){ t += m; return avanzar(); },
       // en el juego: lo que toca hasta la hora del juego (en minutos desde el comienzo del día 1), y no más
       alTiempo(m){ if (tope == null) t = m; tope = m; return avanzar(); },   // (la primera vez, la hora es la del juego)
