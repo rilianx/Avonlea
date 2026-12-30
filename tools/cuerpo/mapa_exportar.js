@@ -4,22 +4,23 @@
    Del patio y de la casa no saca nada (esos son los del 3D). Los árboles que quedan casi pegados se ralean, para que se pueda andar entre ellos. */
 'use strict';
 const path = require('path'), fs = require('fs'), { chromium } = require('playwright');
-const ZONA = { x: [-1250, 1300], y: [-1000, 1150] }, PATIO = [[-290, 340, -290, 175], [-190, 190, 150, 545]], SEPARA = 66;
+const ZONA = { x: [-1760, 1300], y: [-1386, 1750] }, PATIO = [[-290, 340, -290, 175], [-190, 190, 150, 545]], SEPARA = 66;
 /* LOS CAMINOS, COMO LISTA DE ADYACENCIA: cada cruce, y con cuáles se une (cada tramo, una sola vez). Los cruces son los del grafo del mundo lógico
    (tools/mundo/geografia.json: r12, r33, h:hh…), así que el mapa se guarda una sola vez; aquí se agregan nada más las vueltas cerca del patio
    —para no pasar por encima de la vaca, la leña y la mesa— y el ramal del granero */
 const a3 = (x, y) => [Math.round(x - 1760), Math.round(5334 - y)], GRAFO = require('../mundo/geografia.json').grafo;
 const VUELTAS = { puerta: [20, 175], este: [110, 184], este2: [255, 148], este3: [360, 84], norte: [180, 260], norte2: [212, 360], oeste: [-160, 192], granero1: [-390, 248], granero2: [-490, 272], granero: [-520, 322], sur1: [-300, 100], sur2: [-480, -186], sur3: [-806, -466], sur4: [-890, -464] };
-const VECINOS = { puerta: ['este', 'oeste'], este: ['este2', 'norte'], este2: ['este3'], este3: ['r33'], r33: ['r34'], norte: ['norte2'], norte2: ['r12'], r12: ['r11'], oeste: ['granero1', 'sur1'], granero1: ['granero2'], granero2: ['granero'], sur1: ['sur2'], sur2: ['sur3'], sur3: ['sur4'], sur4: ['h:hh'] };
+const VECINOS = { puerta: ['este', 'oeste'], este: ['este2', 'norte'], este2: ['este3'], este3: ['r33'], r33: ['r34'], norte: ['norte2'], norte2: ['r12'], r12: ['r11'], r11: ['r112'], r112: ['r10', 'r45'], r45: ['r46'], r46: ['r47'], r10: ['r9'], r9: ['r123'], oeste: ['granero1', 'sur1'], granero1: ['granero2'], granero2: ['granero'], sur1: ['sur2'], sur2: ['sur3'], sur3: ['sur4'], sur4: ['h:hh'] };
 const nodos = {}; for (const id of new Set(Object.entries(VECINOS).flatMap(([a, L]) => [a, ...L]))) { if (!VUELTAS[id] && !GRAFO.nodos[id]) throw new Error('no está en el grafo: ' + id); nodos[id] = VUELTAS[id] || a3(...GRAFO.nodos[id]); }
 for (const [a, L] of Object.entries(VECINOS)) for (const b of L) if (!VUELTAS[a] && !VUELTAS[b] && !GRAFO.aristas.some(([p, q]) => (p === a && q === b) || (p === b && q === a))) throw new Error('el grafo no une ' + a + ' con ' + b);
 const TRAMOS = Object.entries(VECINOS).flatMap(([a, L]) => L.map(b => [nodos[a], nodos[b]]));
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); await p.goto('file://' + path.join(__dirname, '..', 'aerea', 'jugar.html')); await p.waitForFunction(() => typeof O !== 'undefined' && O.trees.length > 0);
-  const M = await p.evaluate(() => ({ trees: O.trees.map(t => [t.x, t.y, t.kind, t.s || 1]), bushes: O.bushes.map(t => [t.x, t.y]), campos: O.FIELDS.map(f => [f.x, f.y, f.w, f.h, f.crop, f.rows]), av: O.AREAS.avena, granero: O.BARN, harrison: O.HOUSES.hh.at })); await b.close();
+  const M = await p.evaluate(() => ({ trees: O.trees.map(t => [t.x, t.y, t.kind, t.s || 1]), bushes: O.bushes.map(t => [t.x, t.y]), campos: O.FIELDS.map(f => [f.x, f.y, f.w, f.h, f.crop, f.rows]), av: O.AREAS.avena, granero: O.BARN, harrison: O.HOUSES.hh.at, lynde: O.HOUSES.rl.at, peg: O.props.find(q => q.b?.name === 'Casa de Peg Bowen') })); await b.close();
   const enZona = ([x, y]) => x > ZONA.x[0] && x < ZONA.x[1] && y > ZONA.y[0] && y < ZONA.y[1];
   const aTramo = (q, a, c) => { const dx = c[0] - a[0], dy = c[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t); };
-  const casas = [{ id: 'granero', en: a3(M.granero.x, M.granero.y - 45), a: 80, b: 45, nombre: 'el granero' }, { id: 'harrison', en: a3(M.harrison.x, M.harrison.y - 45), a: 80, b: 45, nombre: 'la casa del Sr. Harrison' }];
+  const casas = [{ id: 'granero', en: a3(M.granero.x, M.granero.y - 45), a: 80, b: 45, nombre: 'el granero' }, { id: 'harrison', en: a3(M.harrison.x, M.harrison.y - 45), a: 80, b: 45, nombre: 'la casa del Sr. Harrison' },
+    { id: 'lynde', en: a3(M.lynde.x, M.lynde.y - 45), a: 96, b: 45, nombre: 'la casa de la Sra. Lynde' }, { id: 'peg', en: a3(M.peg.x, M.peg.y - 40), a: 72, b: 40, nombre: 'la casa de Peg Bowen' }];
   const campos = M.campos.map(([x, y, w, h, c, r]) => { const [X, Y] = a3(x, y); return { en: [X, Y - Math.round(h)], w: Math.round(w), h: Math.round(h), siembra: ['pasto', 'heno', 'arado', 'trigo', 'rastrojo'][c], a_lo_largo: r }; }).filter(f => f.en[0] < ZONA.x[1] && f.en[0] + f.w > ZONA.x[0] && f.en[1] < ZONA.y[1] && f.en[1] + f.h > ZONA.y[0]);
   const [ax, ay] = a3(M.av.x, M.av.y), avena = { en: [ax, ay - M.av.h], w: M.av.w, h: M.av.h, siembra: 'trigo', a_lo_largo: false, cercado: 'N' }; campos.push(avena);
   const libre = (q, m) => enZona(q) && !PATIO.some(([x0, x1, y0, y1]) => q[0] > x0 && q[0] < x1 && q[1] > y0 && q[1] < y1) && !TRAMOS.some(([u, v]) => aTramo(q, u, v) < 24 + m)

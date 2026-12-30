@@ -4,7 +4,7 @@
    Sale con error si un camino choca con algo o tarda más de 150 ms. */
 'use strict';
 const path = require('path'), { chromium } = require('playwright'), A = process.argv.slice(2), tel = A.includes('telefono'), lento = A.includes('--lento') ? +A[A.indexOf('--lento') + 1] : 1;
-const LUGARES = [['el patio', 0, 130, 'cerca', 1, 180], ['el patio, detrás de ella', 0, 130, 'detras', 1, 180], ['el Camino Blanco', 480, 30, 'cerca', 1, 180], ['el Camino Blanco, detrás de ella', 380, 75, 'detras', 1, 95], ['el bosque', 700, -500, 'cerca', 1, 180], ['el bosque, alejada', 700, -500, 'cerca', .5, 180], ['el bosque, detrás de ella', 600, -400, 'detras', 1, 140], ['el granero', -440, 250, 'cerca', 1, 180]];
+const LUGARES = [['el patio', 0, 130, 'cerca', 1, 180], ['el patio, detrás de ella', 0, 130, 'detras', 1, 180], ['el Camino Blanco', 480, 30, 'cerca', 1, 180], ['el Camino Blanco, detrás de ella', 380, 75, 'detras', 1, 95], ['el bosque', 700, -500, 'cerca', 1, 180], ['el bosque, alejada', 700, -500, 'cerca', .5, 180], ['el bosque, lo más lejos', 700, -500, 'cerca', 0, 180], ['el patio, lo más lejos', 0, 130, 'cerca', 0, 180], ['el bosque, detrás de ella', 600, -400, 'detras', 1, 140], ['el granero', -440, 250, 'cerca', 1, 180]];
 const VIAJES = [['al otro lado del arroyo', [60, -190], [60, -262]], ['del patio al granero', [0, 40], [-520, 300]], ['del patio a la granja', [0, 40], [-840, -470]], ['del granero al bosque', [-520, 300], [800, -520]], ['de atrás de la casa al Camino Blanco', [0, 620], [700, 30]], ['de la granja a la cocina', [-840, -470], 'cocina'], ['de la cocina al bosque', 'cocina', [700, -480]]];
 (async () => {
   const b = await chromium.launch(), er = []; let mal = 0;
@@ -13,7 +13,7 @@ const VIAJES = [['al otro lado del arroyo', [60, -190], [60, -262]], ['del patio
   console.log(`${tel ? 'teléfono 390×844@2' : 'pc 1366×768'}${lento > 1 ? `, procesador ${lento}× más lento` : ''}\n${'lugar'.padEnd(36)}  piensa  dibuja   pinta  = ms   cosas dibujadas`);
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; window.mide = f => { const t = performance.now(); f(); return performance.now() - t; }; });
   const f = x => x.toFixed(1).padStart(6);
-  for (const [nom, ...v] of LUGARES) { const r = await p.evaluate(([x, y, cam, z, rumbo]) => { yo.area = 'afuera'; yo.x = CAM.x = x; yo.y = CAM.y = y; yo.modo = 'libre'; yo.ir = null; yo.rumbo = rumbo; ponerCam(cam); zoom = z; MAPA.cerca(COSAS, x, y);
+  for (const [nom, ...v] of LUGARES) { const r = await p.evaluate(([x, y, cam, z, rumbo]) => { yo.area = 'afuera'; yo.x = CAM.x = x; yo.y = CAM.y = y; yo.modo = 'libre'; yo.ir = null; yo.rumbo = rumbo; ponerCam(cam); ponerZoom(z); MAPA.cerca(COSAS, x, y, alcance());
       const L = [[], [], []], mu = D.mueble, medio = L => L.sort((a, b) => a - b)[L.length >> 1]; let n = 0; D.mueble = (...a) => { n++; return mu(...a); };
       for (let i = 0; i < 18; i++) { n = 0; const t = [mide(() => { reloj += .016; ultDt = .016; paso(.016); }), mide(dibujar), mide(() => g.getImageData(0, 0, 1, 1))]; if (i > 2) t.forEach((v, k) => L[k].push(v)); } D.mueble = mu; return [...L.map(medio), n]; }, v);
     console.log(nom.padEnd(36) + f(r[0]) + '  ' + f(r[1]) + '  ' + f(r[2]) + f(r[0] + r[1] + r[2]) + '   ' + r[3]); }

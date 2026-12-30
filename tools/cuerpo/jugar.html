@@ -161,7 +161,11 @@ function armarPanel(){
 // ---- la cámara
 const pc = document.getElementById('camara'), cAlto = document.getElementById('cAlto'), cGiro = document.getElementById('cGiro');
 function moverCamara(alto, giro){ E.ponerCamara(alto, giro); cAlto.value = E.camara.alto; cGiro.value = E.camara.giro; document.getElementById('vAlto').textContent = Math.round(E.camara.alto); document.getElementById('vGiro').textContent = Math.round(E.camara.giro); }
-let zoom = 1; const ponerZoom = z => { zoom = Math.max(.5, Math.min(3, z)); cZoom.value = zoom; document.getElementById('vZoom').textContent = zoom.toFixed(1); };
+/* (cuánto se acerca. Afuera se puede alejar tanto como en el 2D: su medida es la de src/js/53-bucle.js —allá y acá 1 px del mapa es 1—. Adentro, y
+   con la cámara detrás de ella, hasta la mitad) */
+let zoom = 1; const CERCANIA = 5, escala1 = () => Math.max(2.4, Math.min(CERCANIA, Math.min(W, H) / 100)), escala2D = () => Math.max(1.1, Math.min(3.2, W / ((H > W ? 8 : 12) * 32), H / 288)) * .55;
+const zoomMin = () => Math.min(.5, escala2D() / escala1()), zoomVe = persp => persp || yo.area !== 'afuera' ? Math.max(.5, zoom) : zoom;
+const ponerZoom = z => { zoom = Math.max(zoomMin(), Math.min(3, z)); cZoom.min = zoomMin().toFixed(2); cZoom.value = zoom; document.getElementById('vZoom').textContent = zoom.toFixed(zoom < 1 ? 2 : 1); };
 cZoom.oninput = () => ponerZoom(+cZoom.value);
 cAlto.oninput = () => moverCamara(+cAlto.value, E.camara.giro); cGiro.oninput = () => moverCamara(E.camara.alto, +cGiro.value);
 document.getElementById('cJuego').onclick = () => moverCamara(E.CAMARA, 0);
@@ -1127,9 +1131,9 @@ function camara(dt){ const yo = GANCHO.foco?.() || JUG;   // (sigue a quien se m
 // el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function suelo(s){
-  const centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.max(0, Math.min(1, (zoom - 1) / 1.2)), pc = E.pantalla([CAM.x, CAM.y, ac * 34 + (CAM.z || 0)]);   // (al acercar, se mira a la altura de las manos)
+  const centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.max(0, Math.min(1, (zoomVe(false) - 1) / 1.2)), pc = E.pantalla([CAM.x, CAM.y, ac * 34 + (CAM.z || 0)]);   // (al acercar, se mira a la altura de las manos)
   const sx = centro - pc[0] * s, sy = H * (.62 - .14 * ac) - pc[1] * s;
-  const rw = Math.min(900, Math.max(W, H) / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180))) * .7);   // (cuánto suelo alrededor se ve)
+  const rw = Math.min(1500, Math.max(W, H) / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180))) * .7);   // (cuánto suelo alrededor se ve)
   if (yo.area !== 'afuera') D.papel(g, W, H);   // (la casa de muñecas: sobre papel)
   else pintarSuelo(p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; }, null, CAM.x, CAM.y, s, rw);
   return [sx, sy];
@@ -1218,13 +1222,15 @@ const anchura = m => m.cosa === 'edificio' ? 2.2 : m.k > 1 ? m.k : 1;
 const LEJOS_OJO = 720, aLoLejos = (m, V, Ppt, s) => { const p = E.prof(m.en); if (p < 8) return 0; const k = V.F / p, d = Math.hypot(m.en[0] - yo.x, m.en[1] - yo.y); return d > LEJOS_OJO || !enPantalla3(Ppt(m.en), s * k * anchura(m)) || (m.delMapa && p < E.prof([yo.x, yo.y, 0]) - 14 && Math.abs(Ppt(m.en)[0] - W / 2) < 60 * s * k) ? 0 : Math.min(1, (LEJOS_OJO - d) / 45); };   // (y lo que queda entre el ojo y ella, no: taparía todo)
 // (¿un granero o una casa la tapa?: está detrás, y cae en lo que ocupa en la pantalla. Entonces se ve a través, como Tejas Verdes)
 const laTapa = (m, Ppt, s) => { if (m.cosa !== 'edificio' || E.hondura([yo.x, yo.y, 0]) > E.hondura(m.en)) return false; const p = Ppt([yo.x, yo.y, 25]), Q = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [0, 90].map(z => Ppt([m.en[0] + a * m.a, m.en[1] + b * m.b, z])))), X = Q.map(q => q[0]), Y = Q.map(q => q[1]); return p[0] > Math.min(...X) && p[0] < Math.max(...X) && p[1] > Math.min(...Y) && p[1] < Math.max(...Y); };
+// (hasta dónde se ve el suelo —con la cámara de lejos—: hasta ahí se carga el mapa)
+const alcance = () => { const s = escala1() * zoomVe(false); return Math.max(MAPA.LEJOS, Math.min(1700, Math.hypot(W / 2 / s, H * .62 / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180)))) + 110)); };
 const enPantalla3 = (p, s) => p[0] > -75 * s && p[0] < W + 75 * s && p[1] > -45 * s && p[1] < H + 95 * s;
 const aLado = m => Math.abs(m.en[0] - yo.x) < 160 + (m.a || 0) && Math.abs(m.en[1] - yo.y) < 160 + (m.a || 0);   // (lo que está cerca: con lo demás no puede chocar)
 function dibujar1(V){
   const persp = !!V;
   // (en la casa, la cámara de lejos se aleja —que se vea la pieza— y sube con quien sube la escalera)
   CAM.k = (CAM.k ?? 1) + ((yo.area !== 'afuera' ? .45 : 1) - (CAM.k ?? 1)) * Math.min(1, ultDt * 3); CAM.z = (CAM.z || 0) + ((yo.area !== 'afuera' ? yo.lift || 0 : 0) - (CAM.z || 0)) * Math.min(1, ultDt * 4);
-  const s = persp ? V.s * zoom : Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom * CAM.k;
+  const s = persp ? V.s * zoomVe(true) : escala1() * zoomVe(false) * CAM.k;
   let sx, sy;
   if (persp) { const pc = E.pantalla(V.mira); sx = W / 2 - pc[0] * s; sy = H * .5 - pc[1] * s;
     if (V.pz) { g.fillStyle = '#2a1d14'; g.fillRect(0, 0, W, H); } else pintarSuelo(p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; }, E.prof, yo.x, yo.y, s, 420); }
@@ -1273,6 +1279,7 @@ function dibujar1(V){
     if (m.cosa === 'nada' || (!persp && m.cosa !== 'agua' && !enPantalla3(Ppt(m.en), s * anchura(m)))) continue;
     const vel = persp && m.cosa !== 'agua' ? aLoLejos(m, V, Ppt, s) : laTapa(m, Ppt, s) ? .3 : 1; if (!vel) continue;
     const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined;   // (encima de la mesa: después de las baldosas de debajo)
+    if (!persp) { const n0 = cosas.length; if (MAPA.lejano(m, o, cosas, D, DPR)) { const c = cosas[n0], f = c.f; c.f = () => f(g); apretada(m, n0); continue; } }   // (los árboles, de lejos: una copia)
     const fr = marco([m.en[0], m.en[1], 0], [m.en[0], m.en[1], 0]); if (!fr) continue; const n0 = cosas.length;
     sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s }, cosas, d)); envolver(n0); apretada(m, n0);
     if (vel < 1) for (let i = n0; i < cosas.length; i++) { const f = cosas[i].f; cosas[i].f = () => { g.globalAlpha = vel; f(); g.globalAlpha = 1; }; } }
@@ -1322,7 +1329,7 @@ function tick(){
   requestAnimationFrame(tick); if (document.readyState === 'loading') return;   // (primero: si algo falla en este cuadro, el siguiente igual llega —no se queda pegada—; y mientras carga, espera)
   if (Nitidez.medir(ahora)) tam();
   try { for (let i = 0; i < n; i++) { reloj += dt; ultDt = dt; paso(dt); }
-    { const P = GANCHO.foco?.() || JUG; MAPA.cerca(COSAS, P.x, P.y); } ultDt = total; dibujar(); ofrecer(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
+    { const P = GANCHO.foco?.() || JUG; MAPA.cerca(COSAS, P.x, P.y, alcance()); } ultDt = total; dibujar(); ofrecer(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
 }
 setTimeout(() => { document.getElementById('ayuda').style.opacity = 0; }, 7000);   // (la ayuda se va sola)
 </script>

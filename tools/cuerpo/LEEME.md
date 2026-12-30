@@ -6,13 +6,15 @@ Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
 cuerpo, los mismos gestos y el mismo lenguaje, así que los recibe solo; no se pule aparte.
 
 **El mundo** — los alrededores de Tejas Verdes, donde están en el juego original: `mapa_exportar.js` lee el mapa del 2D y escribe
-`mapa_datos.js` (árboles, campos, caminos, el granero, la granja del Sr. Harrison); `mapa3d.js` lo carga por partes (en `COSAS`, lo del patio
-y lo que queda a menos de 760) y pinta el suelo: el pasto, los sembrados, los caminos y las sombras, con los colores del 2D. Los edificios y los
+`mapa_datos.js` (árboles, campos, caminos, el granero, las casas del Sr. Harrison, la Sra. Lynde y Peg Bowen; 10 KB en total); `mapa3d.js` lo carga por partes (en `COSAS`, lo del patio
+y lo que queda a menos de 760, o hasta donde se vea) y pinta el suelo: el pasto, los sembrados, los caminos y las sombras, con los colores del 2D. Los edificios y los
 árboles, en `dibujo.js`. Los caminos son una lista de adyacencia: los cruces del grafo del mundo
 lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA` y `VECINOS` en `mapa_exportar.js`.
 
 - Los caminos se buscan marcando solo las casillas de cada cosa (`marcar`); si algo ancho no deja pasar, `camino()` busca más lejos y, si no
   hay por dónde, llega lo más cerca que puede. Los viajes largos (`viaje`) entran y salen de la casa por el frente del patio.
+- La cámara de afuera se aleja tanto como la del 2D (`zoomMin`). De lejos, los árboles son copias ya pintadas (`lejano`): se pinta uno por
+  tipo y giro, y se pega donde está cada uno.
 - Con la cámara detrás de ella no se dibuja lo que queda fuera de la pantalla, a más de 720 o entre el ojo y ella.
 - `node tools/cuerpo/medir_mapa.js [telefono] [--lento 4]`: los ms por cuadro en cada lugar, y si los caminos llegan, no atraviesan nada
   y no demoran. Antes, con los 1.712 árboles, arbustos y cercas del mapa entero puestos de una vez, esa cámara tardaba unos 230 ms por
