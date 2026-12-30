@@ -65,6 +65,7 @@
 <script src="colisiones.js"></script>
 <script>var ESCENAS = [];</script><script src="escenas/manana.js"></script>   <!-- (de ahí, el plano de la casa) -->
 <script src="casa.js"></script>
+<script src="mapa_datos.js"></script><script src="mapa3d.js"></script>   <!-- (los alrededores: el bosque, los campos, el granero) -->
 <script src="../lenguaje/mundo_simulado.js"></script>
 <script src="../lenguaje/motor.js"></script>
 <script src="../mundo/mundo.js"></script>
@@ -381,8 +382,10 @@ const piezaEn = P => { if (!CASA || P.area === 'afuera') return null; const [px,
   return CASA.piezas.find(p => p.piso === piso && px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h) || null; };
 const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], blando: .4 }), vaca: m => ({ c: [7, 0], h: [36, 10], blando: 1.2 }),
   carrito: m => ({ c: [-1, 0], h: [13, 18], blando: .3 }), caballo: m => ({ c: [-2, 0], h: [27, 7.5], blando: .8 }),
-  cerca: m => ({ c: [0, 0], h: [m.a + 2, 1.5], blando: .3 }), tocon: () => ({ c: [0, 0], h: [6, 6], blando: .3 }), arbol: () => ({ c: [0, 0], h: [4, 4], blando: .3 }), tina: () => ({ c: [0, 0], h: [10, 10], blando: .3 }), cantero: () => ({ c: [0, 0], h: [22, 13], blando: 2 }), agua: m => ({ c: [0, 0], h: [m.rx * .9, m.ry * .86], blando: 3 }), nada: () => ({ c: [0, 0], h: [92, 8], blando: 3 }) };
+  cerca: m => ({ c: [0, 0], h: [m.a + 2, 1.5], blando: .3 }), tocon: () => ({ c: [0, 0], h: [6, 6], blando: .3 }), arbol: () => ({ c: [0, 0], h: [4, 4], blando: .3 }), tina: () => ({ c: [0, 0], h: [10, 10], blando: .3 }), cantero: () => ({ c: [0, 0], h: [22, 13], blando: 2 }), agua: m => ({ c: [0, 0], h: [m.rx * .9, m.ry * .86], blando: 3 }), nada: () => ({ c: [0, 0], h: [92, 8], blando: 3 }),
+  arbusto: () => ({ c: [0, 0], h: [9, 6], blando: 2 }), letrero: () => ({ c: [0, 0], h: [2, 2], blando: .3 }), edificio: m => ({ c: [0, 0], h: [m.a, m.b], blando: .3 }) };
 for (const m of COSAS) { if (HUELLA[m.cosa]) m.huella = HUELLA[m.cosa](m); m.dyn = {}; }
+const MAPA = Mapa3D.crear(HUELLA);   // (los alrededores: en COSAS está lo del patio y, de lo demás, lo que queda cerca de quien juega)
 const enCosa = (m, x, y) => { const g = (m.giro || 0) * Math.PI / 180, dx = x - m.en[0], dy = y - m.en[1];
   return [dx * Math.cos(g) + dy * Math.sin(g) - m.huella.c[0], -dx * Math.sin(g) + dy * Math.cos(g) - m.huella.c[1]]; };
 const deCosa = (m, u, v) => { const g = (m.giro || 0) * Math.PI / 180, a = u + m.huella.c[0], b = v + m.huella.c[1];
@@ -393,29 +396,36 @@ function fuera(m, [x, y], R){   // (si el círculo entra en la huella —más de
   return A + R - Math.abs(u) < B + R - Math.abs(v) ? deCosa(m, Math.sign(u || 1) * (A + R), v) : deCosa(m, u, Math.sign(v || 1) * (B + R));
 }
 const aCosa = (m, x, y) => { if (!m.huella) return Math.hypot(x - m.en[0], y - m.en[1]); const [u, v] = enCosa(m, x, y); return Math.hypot(Math.max(0, Math.abs(u) - m.huella.h[0]), Math.max(0, Math.abs(v) - m.huella.h[1])); };
-// (el camino: un A* fino alrededor de las huellas —agrandadas por el radio— y estirado: de cada punto, al más lejano que se ve)
-function camino(a, b, obs = COSAS.filter(m => m.huella)){
-  const R = RADIO + 1;
-  const libre = (x, y) => obs.every(m => { const [u, v] = enCosa(m, x, y); return Math.abs(u) >= m.huella.h[0] + R || Math.abs(v) >= m.huella.h[1] + R; });
-  const cerca = (x, y) => Math.hypot(x - a[0], y - a[1]) < 6 || Math.hypot(x - b[0], y - b[1]) < 6;
-  const ve = (p, q) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5); for (let k = 1; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n; if (!cerca(x, y) && !libre(x, y)) return false; } return true; };
-  if (ve(a, b)) return [b];
-  const C = 4, M = 70, x0 = Math.min(a[0], b[0]) - M, y0 = Math.min(a[1], b[1]) - M, nx = Math.ceil((Math.max(a[0], b[0]) + M - x0) / C), ny = Math.ceil((Math.max(a[1], b[1]) + M - y0) / C);
-  const pt = k => [x0 + (k % nx + .5) * C, y0 + (Math.floor(k / nx) + .5) * C], cel = ([x, y]) => Math.max(0, Math.min(ny - 1, Math.floor((y - y0) / C))) * nx + Math.max(0, Math.min(nx - 1, Math.floor((x - x0) / C)));
-  const ocup = new Uint8Array(nx * ny); for (let k = 0; k < nx * ny; k++) { const [x, y] = pt(k); ocup[k] = !cerca(x, y) && !libre(x, y) ? 1 : 0; }
-  const ia = cel(a), ib = cel(b), gg = new Float32Array(nx * ny).fill(Infinity), prev = new Int32Array(nx * ny).fill(-1), cerr = new Uint8Array(nx * ny);
-  const h = k => { const [x, y] = pt(k), [X, Y] = pt(ib), dx = Math.abs(x - X), dy = Math.abs(y - Y); return Math.max(dx, dy) + .414 * Math.min(dx, dy); };
-  const ab = [[h(ia), ia]]; gg[ia] = 0;
-  while (ab.length) { let j = 0; for (let i = 1; i < ab.length; i++) if (ab[i][0] < ab[j][0]) j = i;
-    const k = ab.splice(j, 1)[0][1]; if (cerr[k]) continue; cerr[k] = 1; if (k === ib) break; const cx = k % nx, cy = Math.floor(k / nx);
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = cx + dx, Y = cy + dy; if (X < 0 || Y < 0 || X >= nx || Y >= ny) continue;
-      const v = Y * nx + X; if (ocup[v] || cerr[v] || (dx && dy && (ocup[cy * nx + X] || ocup[Y * nx + cx]))) continue;
-      const n = gg[k] + (dx && dy ? 1.414 : 1) * C; if (n < gg[v]) { gg[v] = n; prev[v] = k; ab.push([n + h(v), v]); } } }
-  if (!cerr[ib]) return [b];
-  const celdas = []; for (let k = ib; k !== -1 && k !== ia; k = prev[k]) celdas.unshift(pt(k));
-  const pts = [...celdas.slice(0, -1), b], out = []; let p = a, i = 0;
-  while (i < pts.length) { let j = pts.length - 1; while (j > i && !ve(p, pts[j])) j--; out.push(pts[j]); p = pts[j]; i = j + 1; }
-  return out;
+// (lo que no se atraviesa, afuera: lo que está cargado y lo demás de los alrededores —para un camino largo—)
+const obstaculos = () => [...COSAS, ...MAPA.cosas.filter(m => !COSAS.includes(m))].filter(m => m.huella);
+// (marcar en una grilla lo que ocupa cada cosa: solo las casillas que tiene cerca; pone: qué hacer con cada una)
+function marcar(m, R, { x0, y0, C, nx, ny }, pone){ const L = Math.hypot(...m.huella.h) + Math.hypot(...m.huella.c) + R * 1.5, i0 = Math.max(0, Math.floor((m.en[0] - L - x0) / C)), i1 = Math.min(nx - 1, Math.ceil((m.en[0] + L - x0) / C)), j0 = Math.max(0, Math.floor((m.en[1] - L - y0) / C)), j1 = Math.min(ny - 1, Math.ceil((m.en[1] + L - y0) / C));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + (i + .5) * C, y = y0 + (j + .5) * C, [u, v] = enCosa(m, x, y); if (Math.abs(u) < m.huella.h[0] + R && Math.abs(v) < m.huella.h[1] + R) pone(j * nx + i, x, y); } }
+// (un montón binario de [cuánto, casilla]: saca siempre el menor)
+function monton(){ const H = []; return { get hay(){ return H.length > 0; },
+  mete(e){ let i = H.push(e) - 1; while (i) { const p = (i - 1) >> 1; if (H[p][0] <= e[0]) break; H[i] = H[p]; i = p; } H[i] = e; },
+  saca(){ const r = H[0], e = H.pop(); if (H.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= e[0]) break; H[i] = H[c]; i = c; } H[i] = e; } return r; } }; }
+// (el camino: un A* alrededor de las huellas —agrandadas por el radio— y estirado: de cada punto, al más lejano que se ve. Si algo ancho
+// —el arroyo, una cerca larga— no deja pasar por ahí cerca, busca más lejos; y si no hay por dónde, llega lo más cerca que se puede)
+function camino(a, b, obs = obstaculos()){
+  const R = RADIO + 1, cerca = (x, y) => Math.hypot(x - a[0], y - a[1]) < 6 || Math.hypot(x - b[0], y - b[1]) < 6; let ultimo = [b];
+  for (const M of [70, 260, 700]) {
+    const x0 = Math.min(a[0], b[0]) - M, y0 = Math.min(a[1], b[1]) - M, ax = Math.max(a[0], b[0]) + M - x0, ay = Math.max(a[1], b[1]) + M - y0, C = ax * ay > 4e6 ? 8 : 4, nx = Math.ceil(ax / C), ny = Math.ceil(ay / C), G = { x0, y0, C, nx, ny }, oc = new Uint8Array(nx * ny);
+    const pt = k => [x0 + (k % nx + .5) * C, y0 + (Math.floor(k / nx) + .5) * C], cel = ([x, y]) => Math.max(0, Math.min(ny - 1, Math.floor((y - y0) / C))) * nx + Math.max(0, Math.min(nx - 1, Math.floor((x - x0) / C)));
+    for (const m of obs) marcar(m, R, G, (k, x, y) => { if (!cerca(x, y)) oc[k] = 1; });
+    const ve = (p, q) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.5); for (let k = 1; k < n; k++) if (oc[cel([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n])]) return false; return true; };
+    if (ve(a, b)) return [b];
+    const ia = cel(a), ib = cel(b), B = pt(ib), gg = new Float32Array(nx * ny).fill(Infinity), prev = new Int32Array(nx * ny).fill(-1), cerr = new Uint8Array(nx * ny), ab = monton(); gg[ia] = 0;
+    const h = k => { const [x, y] = pt(k), dx = Math.abs(x - B[0]), dy = Math.abs(y - B[1]); return Math.max(dx, dy) + .414 * Math.min(dx, dy); }; let mejor = ia, hm = h(ia); ab.mete([hm, ia]);
+    while (ab.hay) { const k = ab.saca()[1]; if (cerr[k]) continue; cerr[k] = 1; const hk = h(k); if (hk < hm) { hm = hk; mejor = k; } if (k === ib) break; const cx = k % nx, cy = Math.floor(k / nx);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = cx + dx, Y = cy + dy; if (X < 0 || Y < 0 || X >= nx || Y >= ny) continue;
+        const v = Y * nx + X; if (oc[v] || cerr[v] || (dx && dy && (oc[cy * nx + X] || oc[Y * nx + cx]))) continue;
+        const n = gg[k] + (dx && dy ? 1.414 : 1) * C; if (n < gg[v]) { gg[v] = n; prev[v] = k; ab.mete([n + h(v), v]); } } }
+    const llega = cerr[ib], pts = []; for (let k = llega ? ib : mejor; k !== -1 && k !== ia; k = prev[k]) pts.unshift(pt(k)); if (llega) pts[Math.max(0, pts.length - 1)] = b; else pts.push(b);
+    const out = []; let p = a, i = 0;
+    while (i < pts.length) { let j = i; for (let k = Math.min(pts.length - 1, i + 400); k > i; k--) if (ve(p, pts[k])) { j = k; break; } out.push(pts[j]); p = pts[j]; i = j + 1; }
+    if (llega) return out; ultimo = out; }
+  return ultimo;
 }
 // (ir hasta [x, y] y quedar mirando a «rumbo»; después, «luego». Si el sitio está pegado a la cosa —sentada a la mesa—,
 // el camino llega hasta su borde y el último trecho es derecho, sin empujes de esa cosa)
@@ -539,12 +549,12 @@ function caminoCasa(piso, dest, sin){
   // (lo ocupado, por capa)
   const ocup = new Uint8Array(2 * N);
   for (let c = 0; c < 2; c++) {
-    const mu = MUEBLES_CASA.filter(q => q.huella && q.area === 'piso' + c && q !== sin), fuera = c === 0 ? COSAS.filter(q => q.huella && q !== sin) : [];
-    for (let k = 0; k < N; k++) { const [x, y] = pt(k), K = c * N + k;
-      if (c === 1 && !CASA.piezas.some(p => p.piso === 1 && x > p.x && x < p.x + p.w && y > p.y && y < p.y + p.h)) { ocup[K] = 1; continue; }
-      if (cerca(x, y, c)) continue;
-      if (mu.length || fuera.length) { const [wx, wy] = CASA.enPlano(0, x, y), choca = q => { const [u, v] = enCosa(q, wx, wy); return Math.abs(u) < q.huella.h[0] + RADIO + .5 && Math.abs(v) < q.huella.h[1] + RADIO + .5; };
-        if (mu.some(choca) || (!CASA.dentro(x, y) && fuera.some(choca))) { ocup[K] = 2; continue; } } }   // (2: un mueble —se cruza solo si no hay otra, como para salir de la cama—; 1: un muro)
+    const mu = MUEBLES_CASA.filter(q => q.huella && q.area === 'piso' + c && q !== sin), fuera = c === 0 ? COSAS.filter(q => q.huella && q !== sin && !q.delMapa) : [];
+    if (c === 1) { ocup.fill(1, N, 2 * N); for (const p of CASA.piezas) if (p.piso === 1) for (let j = Math.max(0, Math.floor((p.y - y0) / CELDA_A) - 1); j <= Math.min(ny - 1, Math.ceil((p.y + p.h - y0) / CELDA_A)); j++) for (let i = Math.max(0, Math.floor((p.x - x0) / CELDA_A) - 1); i <= Math.min(nx - 1, Math.ceil((p.x + p.w - x0) / CELDA_A)); i++) { const [x, y] = pt(j * nx + i); if (x > p.x && x < p.x + p.w && y > p.y && y < p.y + p.h) ocup[N + j * nx + i] = 0; } }
+    // (2: un mueble —se cruza solo si no hay otra, como para salir de la cama—; 1: un muro. Cada cosa marca solo las casillas que tiene cerca)
+    for (const q of [...mu, ...fuera]) { const L = Math.hypot(...q.huella.h) + Math.hypot(...q.huella.c) + (RADIO + .5) * 1.5, [mx, my] = CASA.delPlano(q.en[0], q.en[1]), l = L / K7, afu = q.area == null;
+      for (let j = Math.max(0, Math.floor((my - l - y0) / CELDA_A)); j <= Math.min(ny - 1, Math.ceil((my + l - y0) / CELDA_A)); j++) for (let i = Math.max(0, Math.floor((mx - l - x0) / CELDA_A)); i <= Math.min(nx - 1, Math.ceil((mx + l - x0) / CELDA_A)); i++) { const k = j * nx + i, K = c * N + k; if (ocup[K]) continue; const [x, y] = pt(k); if (cerca(x, y, c)) continue;
+        const [u, v] = enCosa(q, ...CASA.enPlano(0, x, y)); if (Math.abs(u) < q.huella.h[0] + RADIO + .5 && Math.abs(v) < q.huella.h[1] + RADIO + .5 && !(afu && CASA.dentro(x, y))) ocup[K] = 2; } }
     for (const [ax, ay, bx, by] of TRAMOS_CASA[c]) {   // (los muros y las barandas, engordados en un radio)
       const a = cel(Math.min(ax, bx) - R, Math.min(ay, by) - R, c), b = cel(Math.max(ax, bx) + R, Math.max(ay, by) + R, c);
       for (let Y = Math.floor(a % N / nx); Y <= Math.floor(b % N / nx); Y++) for (let X = a % nx; X <= b % nx; X++) { const K = c * N + Y * nx + X, [x, y] = pt(K);
@@ -574,10 +584,18 @@ function caminoCasa(piso, dest, sin){
   const pts = out.map(K => pt(K)); if (pts.length) pts[pts.length - 1] = dest; else pts.push(dest);
   return pts;
 }
+// (lejos de la casa, a campo traviesa, con el otro buscador; entre el campo y la casa, por el frente del patio)
+const FRENTE = [35, 150], CASA_ENTERA = { en: [0, 330, 0], giro: 0, huella: { c: [0, 0], h: [136, 158], blando: .3 } };
+function viaje(piso, dest, sin){
+  const enMundo = L => L && L.map(q => CASA.enPlano(0, ...q)), W = CASA.enPlano(0, ...dest), lejos = (x, y) => x < -290 || x > 340 || y < -290 || y > 540, a = [yo.x, yo.y], sale = yo.area === 'afuera' && lejos(...a), va = piso === 0 && lejos(...W);
+  if (!sale && !va) return enMundo(caminoCasa(piso, dest, sin)); const obs = [...obstaculos().filter(m => m !== sin), CASA_ENTERA], cerca = ([x, y]) => !lejos(x, y) && CASA.dentro(...CASA.delPlano(x, y));
+  if (yo.area === 'afuera' && (va || (piso === 0 && !cerca(W)))) return camino(a, W, obs);
+  if (va) { const p = enMundo(caminoCasa(0, CASA.delPlano(...FRENTE), sin)); return p && [...p, ...camino(FRENTE, W, obs)]; }
+  const p = camino(a, FRENTE, obs); [yo.x, yo.y] = FRENTE; const q = enMundo(caminoCasa(piso, dest, sin)); return q && [...p, ...q]; }
 function irPorLaCasa(piso, dest, rumbo, luego, sin){   // (sin: el mueble al que va —el sofá—, que no cuenta para el camino)
   const x0 = yo.x, y0 = yo.y; if (yo.area !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === yo.area && m.huella && m !== sin) [yo.x, yo.y] = fuera(m, [yo.x, yo.y], RADIO);   // (recién levantada, encima de la huella de lo que usaba: el camino, desde el lado por el que va a salir)
-  const pts = caminoCasa(piso, dest, sin); yo.x = x0; yo.y = y0; if (!pts) return;
-  const W = pts.map(q => CASA.enPlano(0, ...q)), u = W[W.length - 1], v = W[W.length - 2] || [yo.x, yo.y];
+  const W = viaje(piso, dest, sin); yo.x = x0; yo.y = y0; if (!W) return;
+  const u = W[W.length - 1], v = W[W.length - 2] || [yo.x, yo.y];
   yo.ir = { pts: W, rumbo: rumbo ?? rumboA({ x: v[0], y: v[1] }, { x: u[0], y: u[1] }), luego: luego || (() => {}), m: sin || null, otraVez: n => { const q = yo.ir; irPorLaCasa(piso, dest, rumbo, q.luego, sin); if (yo.ir) yo.ir.veces = n; } }; yo.acercarse = null;
 }
 // (sentarse en una silla o el sofá de la pieza: de pie, delante —donde, al sentarse, la cadera cae en el asiento—, mirando a la mesa si hay una cerca, o al medio de la pieza)
@@ -846,7 +864,7 @@ function estadoJuego(){ return { reloj: +reloj.toFixed(2), av: claveDe(yo.av), x
   gesto: yo.g?.nombre || null, gt: yo.g ? +yo.g.t.toFixed(2) : null, clip: yo.clip?.nombre || null, ct: yo.clip ? +yo.clip.t.toFixed(2) : null, ancla: yo.anclaPostura || null, lleva: yo.lleva || null,
   usa: yo.usa ? { id: yo.usa.m.id, nombre: yo.usa.nombre } : null, pose: JSON.parse(JSON.stringify(yo.dibujo.pose)),
   otra: otra.on ? { av: claveDe(otra.av), x: +otra.x.toFixed(2), y: +otra.y.toFixed(2), rumbo: +otra.rumbo.toFixed(1), gesto: otra.g?.nombre || null } : null,
-  cosas: COSAS.map(m => ({ id: m.id, en: m.en, giro: m.giro, donde: m.donde })), camara: { alto: E.camara.alto, giro: E.camara.giro } }; }
+  cosas: COSAS.filter(m => !m.delMapa).map(m => ({ id: m.id, en: m.en, giro: m.giro, donde: m.donde })), camara: { alto: E.camara.alto, giro: E.camara.giro } }; }
 function verificar(todas){
   const per = [{ id: yo.av.nombre, r: yo.r, dz: yo.lift || 0 }]; if (otra.on && otra.r) per.push({ id: otra.av.nombre + ' (la otra)', r: otra.r, dz: otra.carro ? otra.lift : 0 });
   const toca = new Set(yo.g && PAR[yo.g.nombre] ? per.map(p => p.id) : []);
@@ -1006,10 +1024,10 @@ function pasoCuerpo(dt){
   const r = yo.rumbo * Math.PI / 180;
   yo.x += Math.sin(r) * yo.v * dt; yo.y += Math.cos(r) * yo.v * dt;
   if (yo.modo === 'libre' || yo.modo === 'clip')   // (no atravesar las cosas —salvo la que va a usar o usa—: se desliza por su borde)
-    for (const m of COSAS) if (yo.area === 'afuera' && m.huella && m !== yo.ir?.m && m !== yo.usa?.m) [yo.x, yo.y] = fuera(m, [yo.x, yo.y], RADIO);
+    for (const m of COSAS) if (yo.area === 'afuera' && m.huella && aLado(m) && m !== yo.ir?.m && m !== yo.usa?.m) [yo.x, yo.y] = fuera(m, [yo.x, yo.y], RADIO);
   { const c = porLaCasa(yo, yo.x, yo.y); yo.x = c.x; yo.y = c.y; yo.area = c.area; yo.lift = c.z; }   // (la casa: sus muros, sus muebles, su escalera)
   if ((yo.modo === 'libre' || yo.modo === 'clip') && yo.r && yo.rEn) {   // (y el cuerpo entero —la cabeza, los brazos—, no sólo los pies: si algo se mete en lo sólido, se corre)
-    const sol = COSAS.filter(m => Colisiones.FORMAS[m.cosa] && !m.dyn.oculto && m !== yo.ir?.m && m !== yo.usa?.m).map(m => ({ ...m, ...m.dyn }));
+    const sol = COSAS.filter(m => Colisiones.FORMAS[m.cosa] && !m.dyn.oculto && aLado(m) && m !== yo.ir?.m && m !== yo.usa?.m).map(m => ({ ...m, ...m.dyn }));
     const [ex, ey] = Colisiones.empuje(yo.r, sol, yo.lift || 0, { dx: yo.x - yo.rEn[0], dy: yo.y - yo.rEn[1] }); yo.x += ex; yo.y += ey; }
   if (otra.on && !otra.carro && !yo.con && yo.modo !== 'trans') {   // (no atravesar a la otra: si se acerca demasiado, se desliza alrededor)
     const dx = yo.x - otra.x, dy = yo.y - otra.y, l = Math.hypot(dx, dy), min = 6 * ((yo.av.escala || 1) + (otra.av.escala || 1)) - 1.5;   // (la ropa cede un poco: se pueden rozar)
@@ -1109,32 +1127,17 @@ function camara(dt){ const yo = GANCHO.foco?.() || JUG;   // (sigue a quien se m
 // el suelo: unas matas de pasto y flores fijas en el mundo, para que se note que avanza
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function suelo(s){
-  const cel = 60, centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.max(0, Math.min(1, (zoom - 1) / 1.2)), pc = E.pantalla([CAM.x, CAM.y, ac * 34 + (CAM.z || 0)]);   // (al acercar, se mira a la altura de las manos)
+  const centro = panel.classList.contains('abierto') ? Math.min(W / 2, (W - panel.offsetWidth - 12) / 2) : W / 2, ac = Math.max(0, Math.min(1, (zoom - 1) / 1.2)), pc = E.pantalla([CAM.x, CAM.y, ac * 34 + (CAM.z || 0)]);   // (al acercar, se mira a la altura de las manos)
   const sx = centro - pc[0] * s, sy = H * (.62 - .14 * ac) - pc[1] * s;
   const rw = Math.min(900, Math.max(W, H) / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180))) * .7);   // (cuánto suelo alrededor se ve)
-  const x0 = Math.floor((CAM.x - rw) / cel), x1 = Math.ceil((CAM.x + rw) / cel), y0 = Math.floor((CAM.y - rw) / cel), y1 = Math.ceil((CAM.y + rw) / cel);
-  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
-    const r = rng(((i * 73856093) ^ (j * 19349663)) & 0x7fffffff || 1);
-    for (let n = 0; n < 2; n++) {
-      const wx = (i + r()) * cel, wy = (j + r()) * cel, [px, py] = E.pantalla([wx, wy, 0]), X = sx + px * s, Y = sy + py * s, tipo = r();
-      if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue;
-      if (tipo < .7) D.linea(g, [[X - 3, Y], [X - 1, Y - 6], [X, Y], [X + 2, Y - 7], [X + 3, Y]], 'rgba(90,130,70,.55)', .9, i * 7 + j);
-      else D.ell(g, X, Y - 2, 2.4, 2.4, tipo < .85 ? '#e8b4c0' : '#f2dc8a', true);
-    }
-  }
+  if (yo.area !== 'afuera') D.papel(g, W, H);   // (la casa de muñecas: sobre papel)
+  else pintarSuelo(p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; }, null, CAM.x, CAM.y, s, rw);
   return [sx, sy];
 }
-// (el pasto, con el ojo en el mundo: lo que está delante del ojo, más chico más lejos)
-function pastoEnPerspectiva(sx, sy, s){
-  const cel = 40, rw = 420;
-  for (let i = Math.floor((yo.x - rw) / cel); i <= Math.ceil((yo.x + rw) / cel); i++) for (let j = Math.floor((yo.y - rw) / cel); j <= Math.ceil((yo.y + rw) / cel); j++) {
-    const r = rng(((i * 73856093) ^ (j * 19349663)) & 0x7fffffff || 1);
-    for (let n = 0; n < 2; n++) { const p = [(i + r()) * cel, (j + r()) * cel, 0], tipo = r(); if (E.prof(p) < 8) continue;
-      const q = E.pantalla(p), X = sx + q[0] * s, Y = sy + q[1] * s; if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue;
-      const k = Math.min(3, 60 / E.prof(p));
-      if (tipo < .7) D.linea(g, [[X - 3 * k, Y], [X - k, Y - 6 * k], [X, Y], [X + 2 * k, Y - 7 * k], [X + 3 * k, Y]], 'rgba(90,130,70,.55)', .9, i * 7 + j);
-      else D.ell(g, X, Y - 2 * k, 2.4 * k, 2.4 * k, tipo < .85 ? '#e8b4c0' : '#f2dc8a', true); } }
-}
+// (el suelo del campo: el pasto, los sembrados y los caminos, y las matas; P: del mundo a la pantalla; prof, con el ojo en el mundo; rw: cuánto alrededor)
+const enLaCasa = (x, y) => { if (!CASA || Math.abs(x) > 140 || y < 170 || y > 500) return false; const [px, py] = CASA.delPlano(x, y); return CASA.dentro(px, py) || (px > Casa.PORCHE.de - 4 && px < Casa.PORCHE.a + 4 && py > 0 && py < CASA.H + Casa.PORCHE.fondo + 12); };
+function pintarSuelo(P, prof, cx, cy, s, rw){ const AG = cosa('agua'); MAPA.pasto(g, P, prof, cx, cy, s, W, H); MAPA.suelo(g, P, prof, cx, cy, s);
+  MAPA.matas(g, P, prof, cx, cy, s, W, H, rw, (x, y) => MAPA.hayPasto(x, y) && !enLaCasa(x, y) && !(Math.abs(y - AG.en[1]) < 24 && x > AG.en[0] - 56 && x < AG.en[0] + 245)); }
 // (las riendas: de cada mano —arriba del carrito— al bocado del caballo, de su lado; caen un poco en el medio)
 function riendas(cosas, r, s, X, Y, X0, Y0){
   const Cb = cosa('caballo'), gg = Cb.giro * RADg, B = D.CABALLO_BOCA, P = (p, z0) => { const q = E.pantalla(p); return [(z0 ? X : X0) + q[0] * s, (z0 ? Y : Y0) + q[1] * s]; };
@@ -1183,13 +1186,13 @@ function ojoCamara(){
 }
 /* (lo que se puede tocar, donde quedó en la pantalla en este cuadro: vivos3d.js mira qué hay bajo el dedo; y las cabezas,
    para los globos de lo que dicen) */
-let TOCABLES = [];
+let TOCABLES = []; const NO_SE_TOCA = new Set(['juncos', 'edificio', 'arbusto', 'letrero']);
 function anotarTocables(Ppt, persp, s, V){
   TOCABLES = []; const pz = piezaEn(yo), zP = yo.area === 'piso1' ? CASA.ALTO : 0;
   const pon = (que, ref, en, z, alto, ancho) => { const b = [en[0], en[1], z]; if (persp && E.prof(b) < 10) return; const p = Ppt(b), t = Ppt([en[0], en[1], z + alto]); TOCABLES.push({ que, ref, en3: b, x: (p[0] + t[0]) / 2, y0: Math.min(t[1], p[1]), y1: Math.max(t[1], p[1]), w: ancho * s * (persp ? V.F / E.prof(b) : 1), t }); };
   for (const P of CUERPOS) { P.tope = null; if (P !== yo && !P.visto) continue; const c = P.cadera || [P.x, P.y], ech = P.g && /dormir|acostad/.test(P.g.nombre) || /acostada|boca_abajo/.test(P.postura || ''); pon('cuerpo', P, c, P.lift || 0, ech ? 24 : (P.r ? P.r.cabeza[2] : 45) + 9, ech ? 17 : 8); P.tope = TOCABLES[TOCABLES.length - 1]?.ref === P ? TOCABLES[TOCABLES.length - 1].t : null; }
   if (yo.area === 'afuera') { if (otra.on) pon('otra', otra, [otra.x, otra.y], 0, 52, 8);
-    for (const m of COSAS) if (!m.dyn.oculto && m.cosa !== 'juncos' && !(m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) pon('cosa', m, m.en, m.id === 'libro' ? m.en[2] || 0 : 0, { mesa: 27, vaca: 38, caballo: 52, carrito: 30, libro: 5, cerca: 22, tocon: 18, tina: 18, cantero: 8, arbol: 80, agua: 3, nada: 3, juncos: 0, flores_del_campo: 9 }[m.cosa] ?? 20, { mesa: 24, vaca: 24, caballo: 20, carrito: 18, libro: 6, cerca: 45, tocon: 13, tina: 12, cantero: 22, arbol: 13, agua: 44, nada: 80, juncos: 0, flores_del_campo: 16 }[m.cosa] || 10); }
+    for (const m of COSAS) if (!m.dyn.oculto && !NO_SE_TOCA.has(m.cosa) && (!m.delMapa || Math.hypot(m.en[0] - yo.x, m.en[1] - yo.y) < 420) && !(m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) pon('cosa', m, m.en, m.id === 'libro' ? m.en[2] || 0 : 0, { mesa: 27, vaca: 38, caballo: 52, carrito: 30, libro: 5, cerca: 22, tocon: 18, tina: 18, cantero: 8, arbol: 80, agua: 3, nada: 3, juncos: 0, flores_del_campo: 9 }[m.cosa] ?? 20, { mesa: 24, vaca: 24, caballo: 20, carrito: 18, libro: 6, cerca: 45, tocon: 13, tina: 12, cantero: 22, arbol: 13, agua: 44, nada: 80, juncos: 0, flores_del_campo: 16 }[m.cosa] || 10); }
   else for (const m of MUEBLES_CASA) if (m.area === yo.area && m.lugar === pz?.id && m.cosa !== 'alfombra') { const pared = D.EN_LA_PARED.has(m.cosa); pon('mueble', m, m.en, zP + (pared ? 28 : 0), pared ? 34 : (m.alto || { silla: 26, sofa: 26, estufa: 30, cama: 22 }[m.cosa] || 22) + 4, { mesa: (m.ma || 24) * .9, cama: 17, sofa: 18, silla: 7, caja: (m.a || 14) / 2, estante: (m.a || 26) / 2, estufa: 9, ventana: 13 }[m.cosa] || 10); }
   // (las puertas y la escalera: por ahí se pasa)
   if (CASA) { const piso = yo.area === 'piso1' ? 1 : 0, dir = pz && [pz.id];
@@ -1210,16 +1213,21 @@ function dibujar0(){
   finally { E.perspectiva(null); E.ponerCamara(antes.alto, antes.giro); }
 }
 // (lo que queda fuera de la pantalla no se dibuja: p, su pie; con lo alto de un árbol y lo largo del carrito de margen)
+const anchura = m => m.cosa === 'edificio' ? 2.2 : m.k > 1 ? m.k : 1;
+// (con el ojo en el mundo: 0, no se ve —detrás, a los lados o demasiado lejos—; menos de 1, se va borrando a lo lejos)
+const LEJOS_OJO = 720, aLoLejos = (m, V, Ppt, s) => { const p = E.prof(m.en); if (p < 8) return 0; const k = V.F / p, d = Math.hypot(m.en[0] - yo.x, m.en[1] - yo.y); return d > LEJOS_OJO || !enPantalla3(Ppt(m.en), s * k * anchura(m)) || (m.delMapa && p < E.prof([yo.x, yo.y, 0]) - 14 && Math.abs(Ppt(m.en)[0] - W / 2) < 60 * s * k) ? 0 : Math.min(1, (LEJOS_OJO - d) / 45); };   // (y lo que queda entre el ojo y ella, no: taparía todo)
+// (¿un granero o una casa la tapa?: está detrás, y cae en lo que ocupa en la pantalla. Entonces se ve a través, como Tejas Verdes)
+const laTapa = (m, Ppt, s) => { if (m.cosa !== 'edificio' || E.hondura([yo.x, yo.y, 0]) > E.hondura(m.en)) return false; const p = Ppt([yo.x, yo.y, 25]), Q = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [0, 90].map(z => Ppt([m.en[0] + a * m.a, m.en[1] + b * m.b, z])))), X = Q.map(q => q[0]), Y = Q.map(q => q[1]); return p[0] > Math.min(...X) && p[0] < Math.max(...X) && p[1] > Math.min(...Y) && p[1] < Math.max(...Y); };
 const enPantalla3 = (p, s) => p[0] > -75 * s && p[0] < W + 75 * s && p[1] > -45 * s && p[1] < H + 95 * s;
+const aLado = m => Math.abs(m.en[0] - yo.x) < 160 + (m.a || 0) && Math.abs(m.en[1] - yo.y) < 160 + (m.a || 0);   // (lo que está cerca: con lo demás no puede chocar)
 function dibujar1(V){
   const persp = !!V;
   // (en la casa, la cámara de lejos se aleja —que se vea la pieza— y sube con quien sube la escalera)
   CAM.k = (CAM.k ?? 1) + ((yo.area !== 'afuera' ? .45 : 1) - (CAM.k ?? 1)) * Math.min(1, ultDt * 3); CAM.z = (CAM.z || 0) + ((yo.area !== 'afuera' ? yo.lift || 0 : 0) - (CAM.z || 0)) * Math.min(1, ultDt * 4);
   const s = persp ? V.s * zoom : Math.max(2.4, Math.min(5, Math.min(W, H) / 100)) * zoom * CAM.k;
-  D.papel(g, W, H);
   let sx, sy;
   if (persp) { const pc = E.pantalla(V.mira); sx = W / 2 - pc[0] * s; sy = H * .5 - pc[1] * s;
-    if (V.pz) { g.fillStyle = '#2a1d14'; g.fillRect(0, 0, W, H); } else pastoEnPerspectiva(sx, sy, s); }
+    if (V.pz) { g.fillStyle = '#2a1d14'; g.fillRect(0, 0, W, H); } else pintarSuelo(p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; }, E.prof, yo.x, yo.y, s, 420); }
   else [sx, sy] = suelo(s);
   // (con perspectiva, cada persona y cada mueble va a la escala de su distancia, donde cae: marco; sinP lo dibuja así)
   const sinP = f => { const a = E.perspectiva(null); try { return f(); } finally { E.perspectiva(a); } };
@@ -1262,10 +1270,12 @@ function dibujar1(V){
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = cosas.length;
       sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s }, cosas, E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m))); envolver(n0); apretada(m, n0); } }
   for (const m of COSAS) { if (yo.area !== 'afuera') continue; if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
-    if (m.cosa === 'nada' || (!persp && m.cosa !== 'agua' && !enPantalla3(Ppt(m.en), s))) continue;
+    if (m.cosa === 'nada' || (!persp && m.cosa !== 'agua' && !enPantalla3(Ppt(m.en), s * anchura(m)))) continue;
+    const vel = persp && m.cosa !== 'agua' ? aLoLejos(m, V, Ppt, s) : laTapa(m, Ppt, s) ? .3 : 1; if (!vel) continue;
     const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined;   // (encima de la mesa: después de las baldosas de debajo)
     const fr = marco([m.en[0], m.en[1], 0], [m.en[0], m.en[1], 0]); if (!fr) continue; const n0 = cosas.length;
-    sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s }, cosas, d)); envolver(n0); apretada(m, n0); }
+    sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s }, cosas, d)); envolver(n0); apretada(m, n0);
+    if (vel < 1) for (let i = n0; i < cosas.length; i++) { const f = cosas[i].f; cosas[i].f = () => { g.globalAlpha = vel; f(); g.globalAlpha = 1; }; } }
   if (BOTELLA.donde === 'suelo' && BOTELLA.area === yo.area) { const en = BOTELLA.en, zA = yo.area === 'piso1' ? CASA.ALTO : 0, fr = marco(en, [en[0], en[1], zA]), n0 = cosas.length;
     if (fr) { sinP(() => D.mueble(g, { cosa: 'botella', en }, { ...o, x: fr.x, y: fr.y + (zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0), s: fr.s }, cosas, persp ? E.hondura([en[0], en[1], zA]) : undefined)); envolver(n0); } }
   for (const u of GANCHO.cosas3?.() || []) { const en = u.en, fr = marco([en[0], en[1], 0], [en[0], en[1], 0]), n0 = cosas.length; if (!fr || (!persp && !enPantalla3(Ppt(en), s))) continue;   // (lo que está en su lugar: lugares3d.js)
@@ -1273,7 +1283,7 @@ function dibujar1(V){
   if (yo.area === 'afuera') for (const b of GANCHO.mariposas?.() || []) { const en = [b.x, b.y, b.z], fr = marco([b.x, b.y, 0], [b.x, b.y, 0]), n0 = cosas.length; if (!fr || (!persp && !enPantalla3(Ppt(en), s))) continue; sinP(() => D.mueble(g, { cosa: 'mariposa', en, va: b.va, abre: b.abre, color: b.color, k: 1.5 }, { ...o, x: fr.x, y: fr.y, s: fr.s }, cosas, E.hondura(en) + (b.enMano ? 6 : 0))); envolver(n0); }
   // (lo sólido: la mesa y la vaca a la vista, y lo que trae el gesto —la vaca de quien ordeña—; con eso el sombrero se
   // ladea si choca, y el verificador anota lo que se mete en algo)
-  const CO = Colisiones, solidos = yo.area !== 'afuera' ? MUEBLES_CASA.filter(m => m.area === yo.area && CO.FORMAS[m.cosa]).map(m => yo.area === 'piso1' ? { ...m, en: [m.en[0], m.en[1], 0] } : m) : COSAS.filter(m => CO.FORMAS[m.cosa] && !m.dyn.oculto).map(m => ({ ...m, ...m.dyn }));
+  const CO = Colisiones, solidos = yo.area !== 'afuera' ? MUEBLES_CASA.filter(m => m.area === yo.area && CO.FORMAS[m.cosa]).map(m => yo.area === 'piso1' ? { ...m, en: [m.en[0], m.en[1], 0] } : m) : COSAS.filter(m => CO.FORMAS[m.cosa] && !m.dyn.oculto && (!m.delMapa || aLado(m))).map(m => ({ ...m, ...m.dyn }));
   const deGesto = (r, pose) => r ? (pose?.objetos || []).filter(o => CO.FORMAS[o.cosa]).map(o => ({ ...CO.delGesto(r, o), id: o.cosa + ' (del gesto)' })) : [];
   if (yo.r && yo.dibujo) { yo.som = sombreroSuave(yo.som, CO.sombrero(yo.r, [...solidos, ...deGesto(yo.r, yo.dibujo.pose)])); if (yo.som) yo.dibujo.pose.sombrero = yo.som; }
   // (las colisiones como restricciones: si la cabeza, el pecho o un brazo se meten en algo, la pose cambia lo menos posible
@@ -1311,7 +1321,8 @@ function tick(){
   const ahora = performance.now(), total = Math.min(.2, (ahora - t0) / 1000), n = Math.max(1, Math.ceil(total / .05)), dt = total / n; t0 = ahora;   // (si los cuadros vienen lentos, varios pasos en uno: que no se vea en cámara lenta)
   requestAnimationFrame(tick); if (document.readyState === 'loading') return;   // (primero: si algo falla en este cuadro, el siguiente igual llega —no se queda pegada—; y mientras carga, espera)
   if (Nitidez.medir(ahora)) tam();
-  try { for (let i = 0; i < n; i++) { reloj += dt; ultDt = dt; paso(dt); } ultDt = total; dibujar(); ofrecer(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
+  try { for (let i = 0; i < n; i++) { reloj += dt; ultDt = dt; paso(dt); }
+    { const P = GANCHO.foco?.() || JUG; MAPA.cerca(COSAS, P.x, P.y); } ultDt = total; dibujar(); ofrecer(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
 }
 setTimeout(() => { document.getElementById('ayuda').style.opacity = 0; }, 7000);   // (la ayuda se va sola)
 </script>
