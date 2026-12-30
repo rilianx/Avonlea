@@ -111,7 +111,8 @@ function finDeHabla(P){ const Q = P.hablaCon; P.hablaCon = null; P.mudo = Q.mudo
 
 GANCHO.foco = () => MIRA_A && !MIRA_A.lejos ? MIRA_A : YO;
 GANCHO.luz = () => { const l = ui.luz(V.hora()); return l && VISTA_PZ !== 'afuera' ? l.replace(/[\d.]+\)$/, x => (parseFloat(x) * .5).toFixed(3) + ')') : l; };
-GANCHO.cuadro = dt => {
+let botonSalto = null;
+GANCHO.cuadro = dt => { botonSalto?.();
   llevan2(); for (const P of GENTE) { const q = qQ(P); if (q && (P.vive || V.mandada(q))) { if (P.orden && (P.hace || P.orden.tipo === 'va') && quietaV(P)) V.llego(q);
       // (los que terminan pronto lo suyo —clavar una vez, servir— y siguen con eso: otra vez)
       if (P.orden?.tipo === 'hace' && P.hace && P.orden.gesto && !P.g && !P.clip && quietaV(P) && reloj - P.t0 > 4 && !V.preso(P.q) && !/dormir|dejar|recoger|entregar|recibir/.test(P.orden.verbo + P.orden.gesto)) { P.t0 = reloj; hacerOrden(P, P.orden); } }
@@ -125,11 +126,11 @@ GANCHO.cuadro = dt => {
   ultimaCh = ch || null;
   for (const P of GENTE) if (P.hablaCon && (reloj > P.hablaHasta || P.cola.length || P.pieza !== P.hablaCon.pieza)) finDeHabla(P);
   V.tick(dt); ui.pintar();
-  ui.colocar(dt, q => { const P = cuerpo(q); return P && seVe(q) ? [P.x * ESC + OX, (P.y - (P.post === 'acostada' || P.post === 'sentada_suelo' ? 40 : 64) + bajaDe(P)) * ESC + OY] : null; }); };
+  ui.colocar(dt, q => { const P = cuerpo(q); return P && seVe(q) ? [P.x * ESC + OX, (P.y - (P.post === 'acostada' || P.post === 'boca_abajo' || P.post === 'sentada_suelo' || P.post === 'apoyada' ? 40 : 64) + bajaDe(P)) * ESC + OY] : null; }); };
 // (la jugadora se pone a otra cosa: deja el recado, y la conversación)
 GANCHO.manual = () => { MIRA_A = null; YO.enUtil = false; ui.cerrar(); const q = qQ(YO); if (q && V.mandada(q)) V.soltar(q); if (YO.hablaCon) finDeHabla(YO); };
 GANCHO.quien = () => { for (const P of GENTE) if (P.q === 'marilla' || P.q === 'matthew') { const suya = P !== YO; if (P.vive !== suya) { P.vive = suya; P.orden = null; V.manejar(P.q, !suya); } } };
-ui.salto(() => { if (!YO.post) saltar(YO); });
+botonSalto = ui.salto(() => { if (!YO.post) saltar(YO); }, () => YO.mov && YO.corre);
 ui.reloj(V, { quienes: ['marilla', 'matthew'], nombres: { marilla: 'Marilla', matthew: 'Matthew' }, mirando: () => MIRA_A?.q || null, ver: q => { MIRA_A = q ? cuerpo(q) : null; if (MIRA_A?.lejos) avisar(`${MIRA_A.av.nombre} ${V.que(q)}: queda lejos.`); } });
 
 // ---------------------------------------------------------------- tocar algo: acercarse, y el menú
@@ -164,27 +165,28 @@ function opsPersona(P, Q){
 function opsYo(P){
   const pz = P.pieza, ops = [...opsCarga2(P), ...deBarra(/^(🧺|⬇ dejar|📖 leer|✋ soltarla)/)]; for (const [t, g, j] of QUE[pz] || []) if (!j && existe(g)) ops.push([t, () => GANCHO.conUtiles(P, g, () => hacer(P, g))]);
   if (P.post) ops.push(['🧍 pararse', () => ponerPostura(P, null)]); if (pz !== 'afuera' && P.post !== 'sentada') ops.push(['🪑 sentarse', () => sentarseV(P)]);
-  for (const [t, post] of POSTURAS_B) if (P.post !== post) ops.push([t, () => ponerPostura(P, post)]);
+  for (const [t, post] of POSTURAS_B) if (P.post !== post && (post !== 'boca_abajo' || NINAS.has(P.q))) ops.push([t, () => ponerPostura(P, post)]);
   if (!P.post) ops.push(['⤴ saltar', () => saltar(P)], ['💃 bailar', () => accion(P, 'bailar')], ['👋 saludar', () => accion(P, 'saludar')]);
   return ops; }
 // ¿qué hay en ese punto? { titulo, sub, en: dónde ir, ops }
 function tocado(x, y){
   const P = YO, pz = P.pieza, c = [];
   if (P.carro == null && Math.abs(x - P.x) < 13 && y > P.y - 58 + bajaDe(P) && y < P.y + 4) c.push({ p: 14, titulo: `${EMOJI_V[P.q] || '🧑'} ${P.av.nombre}`, quien: P, ops: () => opsYo(P) });
-  for (const Q of GENTE) if (Q !== P && Q.pieza === pz && !Q.lejos && Q.carro == null && Math.abs(x - Q.x) < (Q.post === 'acostada' ? 26 : 14) && y > Q.y - 60 + bajaDe(Q) && y < Q.y + 6)
+  for (const Q of GENTE) if (Q !== P && Q.pieza === pz && !Q.lejos && Q.carro == null && Math.abs(x - Q.x) < (Q.post === 'acostada' || Q.post === 'boca_abajo' ? 26 : 14) && y > Q.y - 60 + bajaDe(Q) && y < Q.y + 6)
     c.push({ p: Math.abs(x - Q.x), titulo: `${EMOJI_V[Q.q] || '🧑'} ${Q.av.nombre}`, sub: () => Q.vive ? V.que(Q.q) : null, quien: Q, ops: () => opsPersona(P, Q) });
   for (const it of SUELO) if (it.pieza === pz && Math.hypot(x - it.x, y - it.y) < 14) c.push({ p: 2, titulo: NOMBRE_COSA[it.k] || it.k, a: [it.x, it.y + 12], mira: it, ops: () => P.mano ? [['✋ tiene las manos ocupadas', () => {}]] : [[`✋ recoger ${NOMBRE_COSA[it.k] || it.k}`, () => recogerDelSuelo(P, it)], ...(LUGAR_MANO[it.k] ? [[`📦 guardarlo ${LUGAR_MANO[it.k]}`, () => recogerDelSuelo(P, it, () => aSuLugar2(P))]] : [])] });
-  for (const s of SITIOS2) if (!s.sin && s.pz === pz && Math.abs(x - s.x) < s.ancho && y > s.y - s.alto - 2 && y < s.y + 6 && cuantas2(s) > 0) c.push({ p: 1 + Math.abs(x - s.x) / 5, titulo: tituloUtil(s.k), util: s, a: [s.x + s.pie[0], s.y + s.pie[1]], mira: s, ops: () => opsUtil2(P, s) });
+  for (const s of [...SITIOS2, ...SUELTAS2]) if (!s.sin && s.pz === pz && Math.abs(x - s.x) < s.ancho && y > s.y - s.alto - 2 && y < s.y + 6 && cuantas2(s) > 0) c.push({ p: 1 + Math.abs(x - s.x) / 5, titulo: tituloUtil(s.k), util: s, a: [s.x + s.pie[0], s.y + s.pie[1]], mira: s, ops: () => opsUtil2(P, s) });
   if (pz === 'afuera') {
     const bicho = (a, t, w, h, ops, m) => { if (a && Math.abs(x - a.x) < w && y > a.y - h && y < a.y + 10) c.push({ p: 5 + Math.abs(x - a.x) / 4, titulo: t, bicho: a, a: m, ops }); };
     bicho(VACA, '🐄 La vaca', 42, 50, () => [...opsVaca2(P), ['✋ acariciarla', () => acariciar(P, VACA)], ['🌾 darle heno', trabajo2(P, 'dar_de_comer')[1]]]);
     if (!CARRO.enganchado) bicho(CABALLO, '🐴 El caballo', 36, 60, () => CABALLO.guia ? deBarra(/soltar el caballo/) : [['✋ acariciarlo', () => acariciar(P, CABALLO)], ['🌾 darle heno', () => conUtiles2(P, 'dar_de_comer', () => darHeno(P, CABALLO))], ['🔗 engancharlo al carrito', () => engancharCaballo(P)]]);
     bicho(CARRO, '🛞 El carrito', 40, 44, () => deBarra(/carrito|manejar|subirse|enganchar|traer el caballo|que suba|bajarse/));
-    for (const h of GALLINAS) bicho(h, '🐔 Las gallinas', 11, 20, () => [['🌽 echarles maíz', () => echarMaiz(P)], ...quehacer('recoger_huevos')]);
+    for (const h of GALLINAS) bicho(h, '🐔 Las gallinas', 11, 20, () => [trabajo2(P, 'echar'), ...quehacer('recoger_huevos')]);
     bicho(GATA, '🐈 Pelusa', 18, 24, () => [['✋ acariciarla', () => junto(P, GATA, 16, 6, null, () => ponerPostura(P, 'agachada', () => accion(P, 'tocar algo')))]]);
     for (const b of O.BEDS) if (Math.abs(x - b.x) < 22 && Math.abs(y - b.y) < 17) c.push({ p: 12, titulo: '🥬 La huerta', a: [b.x, b.y + 24], mira: b, ops: () => [...(P.mano ? [] : [['🌸 cortar flores', () => { P.ang = 0; hacer(P, 'recoger', null, { medio: [.5, () => { if (!P.mano) P.mano = 'flores'; }] }); }]]), ['🚿 regar', () => aqui2(P, 'regar', () => { P.ang = 0; hacer(P, 'regar'); })], ['⛏ trabajar la tierra', () => aqui2(P, 'azadonar', () => { P.ang = 0; hacer(P, 'azadonar'); })], ...quehacer('regar_huerta')] });
     if (Math.abs(x - PUMP.x) < 16 && y > PUMP.y - 44 && y < PUMP.y + 8) c.push({ p: 6, titulo: '💧 La bomba', a: [PUMP.x - 16, PUMP.y + 8], mira: PUMP, ops: () => [...(P.mano ? [] : [['💧 sacar agua', () => { P.ang = 90; accion(P, 'empujar', { fin: () => { if (!P.mano) { P.mano = 'balde'; avisar('Un balde de agua.'); } } }); }]]), ...(L => L.length ? L : [['👕 lavar un paño', () => { P.ang = 90; hacer(P, 'lavar_ropa'); }]])([...quehacer('lavar_la_ropa'), ...quehacer('lavar_ropa')]), ...quehacer('entrar_la_ropa')] });
     if (x > BARN.x && x < BARN.x + 160 && y > BARN.y - 100 && y < BARN.y + 4) { const [bx, by] = libreCerca('afuera', BARN.x + 118, BARN.y + 62); c.push({ p: 30, titulo: '🌾 El granero', a: [bx, by], mira: { x: BARN.x + 80, y: BARN.y }, ops: () => [trabajo2(P, 'hachar'), ...(P.mano ? [] : [['🪵 tomar un leño', () => { hacer(P, 'recoger', null, { medio: [.5, () => { P.mano ||= 'tronco'; }] }); }]]), ...quehacer('entrar_lena')] }); }
+    for (const t of O.treesNear(x, y)) if (Math.abs(x - t.x) < 15 * t.s && y > t.y - 46 * t.s && y < t.y + 5) c.push({ p: 26 + Math.abs(x - t.x) / 4, titulo: '🌳 El árbol', a: libreCerca('afuera', t.x, t.y + 16), mira: t, ops: () => [['📖 leer a la sombra', () => conLibro2(P, () => apoyarse2(P, t, 'leer_apoyada'))], ['💭 soñar despierta, apoyada', () => apoyarse2(P, t, 'soñar_apoyada')], ['🌿 sentarse a la sombra', () => apoyarse2(P, t)]] });
     const K = CORRAL; if (Math.min(Math.abs(x - K.x), Math.abs(x - K.x - K.w)) < 8 && y > K.y - 14 && y < K.y + K.h + 6 || Math.abs(y - K.y - K.h) < 10 && x > K.x - 6 && x < K.x + K.w + 6) c.push({ p: 20, titulo: '🪵 La cerca del corral', a: libreCerca('afuera', Math.max(K.x + 8, Math.min(K.x + K.w - 8, x)), K.y + K.h + 15), mira: null, ops: () => [['🐄 mirar las vacas', () => { P.ang = 0; hacer(P, 'acodarse'); }], ['🔨 clavar una tabla', () => aqui2(P, 'clavar', () => { P.ang = 0; hacer(P, 'clavar'); })]] });
   } else for (const m of PIEZAS[pz].muebles) { const j = sitioDeMueble(pz, m); if (!j) continue; const e = escalaBase(), pared = EN_PARED.has(m.cosa), w = (m.ma || (m.cosa === 'cama' ? 14 : m.cosa === 'sofa' ? 22 : m.cosa === 'silla' ? 7 : 12)) * e + 2, fondo = (m.mb || (m.cosa === 'cama' ? 25 : 8)) * PLANO_ * e + 3, alto = pared ? 40 : (m.alto || 20) * .9 * e;
     if (Math.abs(x - m.x) < w && y > m.y - fondo - alto && y < m.y + (pared ? 4 : fondo)) c.push({ p: 8 + Math.hypot(x - m.x, y - m.y + alto / 2) / 3, titulo: TITULO_V[j] || 'La silla', mueble: j, m, ops: () => opsMueble(P, pz, j) }); }

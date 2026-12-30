@@ -743,10 +743,21 @@ function suelta(c, ob, L, P, s, t, V){
   if (ob.cosa === 'balde') {
     const al = 6, top = ring(0, 0, al, 3.4), bot = ring(0, 0, 0, 2.8);
     blob(c, envoltura([...top, ...bot].map(P)), '#9db3bf'); blob(c, top.map(P), '#6f828c');
-    const ll = Math.max(0, Math.min(1, ob.lleno ?? 0)); if (ll > .03) blob(c, ring(0, 0, .6 + (al - 1) * ll, 2.8 + .55 * ll).map(P), '#fbf8f0', false);
+    const ll = Math.max(0, Math.min(1, ob.lleno ?? 0)); if (ll > .03) blob(c, ring(0, 0, .6 + (al - 1) * ll, 2.8 + .55 * ll).map(P), ob.maiz ? '#f2bc2c' : '#fbf8f0', false);
     linea(c, [L(-3.4, 0, al), L(-2, 0, al + 3), L(0, 0, al + 3.8), L(2, 0, al + 3), L(3.4, 0, al)].map(P), 'rgba(80,90,100,.8)', .7, 3);
+  } else if (ob.cosa === 'maiz') {   // (el saco del maíz, abierto; y delante, su balde —si no lo lleva nadie: con—)
+    blob(c, envoltura([...ring(4, 4, 0, 4.6), ...ring(4, 4, 5, 5.4), ...ring(4, 4, 11, 4)].map(P)), '#d8be8c'); blob(c, ring(4, 4, 11, 4).map(P), '#c4a56c'); blob(c, ring(4, 4, 11.2, 3).map(P), '#f2bc2c', false);
+    if (ob.con !== false) suelta(c, { cosa: 'balde', lleno: .95, maiz: true }, (u, v, z) => L(u - 3.4, v - 3, z), P, s, t, V);
   } else if (ob.cosa === 'baldes' || ob.cosa === 'leche') {   // (los dos, juntos: colgados del clavo, o en el suelo; con leche, llenos)
     for (const a of (H(L(-4.4, 0, 0)) < H(L(4.4, 0, 0)) ? [-4.4, 4.4] : [4.4, -4.4])) suelta(c, { cosa: 'balde', lleno: ob.cosa === 'leche' ? .95 : 0 }, (u, v, z) => L(u + a, v, z), P, s, t, V);
+  } else if (ob.cosa === 'arbol') {   // (un manzano: el tronco, la copa —clara, si tapa a quien se mueve: claro— y las manzanas)
+    blob(c, envoltura([...ring(0, 0, 0, 4.6), ...ring(0, 0, 14, 3.2), ...ring(1, 0, 46, 2.8)].map(P)), '#7a5434'); for (const a of [-1, 1]) linea(c, [L(a * 1.4, -3, 4), L(a * 1.1, -2.6, 20), L(a, -2.4, 36)].map(P), 'rgba(70,45,25,.55)', .8, 5 + a);
+    c.save(); if (ob.claro) c.globalAlpha *= .4; const B = [[0, 0, 62, 21], [-16, 3, 54, 15], [16, -2, 55, 16], [-8, -9, 50, 14], [9, 8, 50, 14], [-2, 2, 74, 15], [10, -8, 68, 12]], en = B.map(([x, y, z, R]) => [...P(L(x, y, z)), R * s]), vai = Math.sin(t * .9) * .5 * s;
+    for (const [x, y, R] of en) { c.beginPath(); c.arc(x + vai, y, R + .55 * K, 0, TAU); c.fillStyle = INK; c.fill(); } for (const [x, y, R] of en) { c.beginPath(); c.arc(x + vai, y, R, 0, TAU); c.fillStyle = '#5f9a4c'; c.fill(); }
+    for (const [x, y, R] of en) ell(c, x + vai - R * .22, y - R * .3, R * .52, R * .42, 'rgba(150,200,110,.38)');
+    for (const [x, y, z] of [[-15, -9, 50], [2, -16, 57], [14, -12, 52], [-5, -12, 70], [18, -8, 62], [-2, -13, 49]]) { const q = P(L(x, y, z)); ell(c, q[0] + vai, q[1], 1.7 * s, 1.7 * s, '#cf4a3a', true); } c.restore();
+  } else if (LARGO_UTIL[ob.cosa] && ob.tirada) {   // (dejado en el suelo, tendido)
+    util(c, ob.cosa, L(-LARGO_UTIL[ob.cosa] / 2, 0, 1), unit(sum(L(1, 0, 0), por(L(0, 0, 0), -1))), unit(sum(L(0, 1, 0), por(L(0, 0, 0), -1))), P);
   } else if (LARGO_UTIL[ob.cosa]) {   // (apoyado: en b, hacia la pared o el poste)
     const o = L(0, 0, 0), res = (u, v) => sum(u, por(v, -1)); util(c, ob.cosa, o, unit(res(L(ob.ladea ?? 1.5, ob.apoya ?? 5, 30), o)), unit(res(L(1, 0, 0), o)), P);
   } else if (ob.cosa === 'regadera') HERRAMIENTA.regadera(c, { mano: [L(0, 0, 8.7)], R0: [Math.cos(.6), Math.sin(.6), 0, -Math.sin(.6), Math.cos(.6), 0, 0, 0, 1], pose: {} }, 0, P, s);

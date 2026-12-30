@@ -592,4 +592,10 @@ no se ve, salvo en el carrito.
   a Marilla (tocándola: «darle la leche»), que la cuela y le pide a Ana colgar los baldes en el corral; o Ana los deja en la
   cocina. Con la leña, los huevos o la ropa en la mano, Marilla dice dónde van (las charlas `…_en_la_mano`).
 - Tocarse a sí misma: guardar en su lugar lo que lleva.
-- **Saltar mientras camina**: el botón ⤴ (con el otro dedo) o la barra espaciadora; sigue su camino por el aire.
+- **Si no está** (`buscar3`): va adonde se supone que está. Si quedó cerca de ahí, o a sus pies, la recoge sola; si no se ve,
+  se pregunta «¿Dónde estará la regadera?», y hay que ir a buscarla. Al encontrarla, su menú ofrece tomarla y seguir con lo que
+  iba a hacer. Si la tiene alguien a la vista, lo dice. Las cosas se pueden dejar en cualquier parte («⬇ dejar … aquí»: `SUELTAS3`).
+- **Saltar corriendo** (`brinco`, en `tools/cuerpo/gestos.js`): se impulsa con el pie de atrás, vuela con las piernas abiertas y
+  cae en el paso en que sigue corriendo. El botón ⤴ aparece mientras corre (con el otro dedo); la barra espaciadora, siempre.
+- **Leer sin silla** (`leer_apoyada`, `leer_de_guata`): afuera, si hay un árbol cerca, sentada con la espalda en el tronco; si no,
+  Ana y Diana leen echadas de guata, moviendo las piernas. Tocando un árbol: leer, soñar despierta o sentarse a la sombra.

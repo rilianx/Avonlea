@@ -41,7 +41,7 @@ const QUE = {
 };
 for (const k of ['pieza', 'pieza_matthew', 'pieza_marilla', 'cuarto_de_huespedes', 'cuarto_de_la_cocina']) (QUE[k] ||= []).unshift(['🛏 acostarse en la cama', 'p:acostada', 'cama'], ['🛏 sentarse en la cama', 'p:sentada', 'cama'], ['🪟 mirar por la ventana', 'esperar_nerviosa', 'ventana']);
 // (abajo, siempre: las posturas, las acciones del 3D —movimientos.js; 🎞 las de Bandai Namco— y los gestos del motor)
-const POSTURAS_B = [['🌿 sentarse en el suelo', 'sentada_suelo'], ['⬇ agacharse', 'agachada'], ['🛏 acostarse', 'acostada']];
+const POSTURAS_B = [['🌿 sentarse en el suelo', 'sentada_suelo'], ['⬇ agacharse', 'agachada'], ['🛏 acostarse', 'acostada'], ['🐛 echarse de guata', 'boca_abajo']], NINAS = new Set(['ana', 'diana']);
 const ACC = [['👋 saludar', 'saludar'], ['🙂 sí', 'decir que sí'], ['🙅 no', 'decir que no'], ['👍', 'pulgar arriba'], ['✋ tocar', 'tocar algo'], ['🔧 arreglar', 'arreglar de rodillas'], ['📦 empujar', 'empujar'], ['💬 conversar', 'conversar'], ['💃 bailar', 'bailar'], ['💫 caerse', 'caerse'], ['🤾 lanzar', 'lanzar']];
 const ACC_BN = [['🙇 reverencia', 'reverencia'], ['👋 adiós', 'despedirse'], ['🙌 adiós (dos manos)', 'adiós con las dos manos'], ['👉 por ahí', 'indicar el camino'], ['📣 llamar', 'llamar'], ['🙋 ¡yo!', 'responder'], ['🖐 hola', 'saludar con la mano'], ['🎉 ¡hurra!', '¡hurra!']];
 const MOTOR = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['📖 leer', 'leer'], ['📖 leer de pie', 'leer_de_pie'], ['🥣 comer', 'comer'], ['☕ tomar té', 'beber'], ['🧵 coser', 'coser'], ['🧹 barrer', 'barrer'], ['🥴 marearse', 'marearse'], ['😟 preocupada', 'acudir_preocupada'], ['😬 esperar nerviosa', 'esperar_nerviosa'], ['💭 soñar despierta', 'soñar']];
@@ -145,8 +145,8 @@ const ve = (pz, a, b, lib = (x, y) => libre(pz, x, y)) => { const n = Math.ceil(
 const caminoAfuera = (a, z, lib = libreA) => Afuera.camino(a, z, lib);
 
 // ---------------------------------------------------------------- caminar, y las posturas con sus transiciones
-const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suelo: ['pararse_del_suelo'], acostada: ['incorporarse', 'pararse_del_suelo'] };
-const ENTRAR = { sentada: ['sentarse'], agachada: ['agacharse'], sentada_suelo: ['sentarse_en_el_suelo'], acostada: ['sentarse_en_el_suelo', 'acostarse'] };
+const SALIR = { sentada: ['levantarse'], agachada: ['enderezarse'], sentada_suelo: ['pararse_del_suelo'], acostada: ['incorporarse', 'pararse_del_suelo'], apoyada: ['pararse_apoyada'], boca_abajo: ['pararse_de_guata'] };
+const ENTRAR = { sentada: ['sentarse'], agachada: ['agacharse'], sentada_suelo: ['sentarse_en_el_suelo'], acostada: ['sentarse_en_el_suelo', 'acostarse'], apoyada: ['sentarse_apoyada'], boca_abajo: ['echarse_de_guata'] };
 // (lo último que hizo, para el contexto de lo que conversan; hablar no cuenta)
 function anotar(P, n){ if (!/^(hablar|escuchar)$/.test(n)) P.hizo = { n, t: reloj }; }
 function cortar(P){
@@ -217,7 +217,7 @@ function paso(P, dt){
   P.fase = (P.fase + dt / E.marcha(P.av, P.corre && !mareada(P) ? 'correr' : 'caminar', mareada(P)).T) % 1; }
 // (las flechas: camina derecho, sin atravesar nada; en una puerta, pasa; en el carrito, lo lleva)
 const teclas = new Set();
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { teclas.add(k); e.preventDefault(); } if (k === ' ') { saltar(YO); e.preventDefault(); } });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'shift') teclas.add(k); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { teclas.add(k); e.preventDefault(); } if (k === ' ') { saltar(YO); e.preventDefault(); } });
 addEventListener('keyup', e => teclas.delete(e.key.toLowerCase()));
 function flechas(dt){
   let dx = 0, dy = 0; for (const k of teclas) { if (k === 'arrowleft' || k === 'a') dx--; if (k === 'arrowright' || k === 'd') dx++; if (k === 'arrowup' || k === 'w') dy--; if (k === 'arrowdown' || k === 's') dy++; }
@@ -227,8 +227,8 @@ function flechas(dt){
   if (P.carro != null) return false;
   if (P.post || P.trans) { if (!P.trans) ponerPostura(P, null); return true; }
   cortar(P); P.cola = []; P.luego = null;
-  const v = (mareada(P) ? DESPACIO : VEL) * dt, nx = P.x + dx / l * v, ny = P.y + dy / l * v;
-  P.ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; P.mov = true; P.corre = false; P.fase = (P.fase + dt / E.marcha(P.av, 'caminar', mareada(P)).T) % 1;
+  const co = teclas.has('shift') && !mareada(P), v = (mareada(P) ? DESPACIO : co ? CORRE : VEL) * dt, nx = P.x + dx / l * v, ny = P.y + dy / l * v;
+  P.ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; P.mov = true; P.corre = co; P.fase = (P.fase + dt / E.marcha(P.av, co ? 'correr' : 'caminar', mareada(P)).T) % 1;   // (con Mayús, corre)
   for (const [a, d] of Object.entries(PIEZAS[P.pieza].puertas)) if (Math.hypot(nx - d.en[0], ny - d.en[1]) < 12 && Math.hypot(nx - d.fuera[0], ny - d.fuera[1]) < Math.hypot(d.en[0] - d.fuera[0], d.en[1] - d.fuera[1]) + 2) { cruzar(P, P.pieza === 'afuera' ? 'cocina' : a); return true; }
   if (libre(P.pieza, nx, ny) || (P.pieza === 'afuera' ? !libreA(P.x, P.y) && !bloqueadoMapa(nx, ny) : !libre(P.pieza, P.x, P.y) && nx > 8 && nx < PIEZAS[P.pieza].w - 8 && ny > MURO + 6 && ny < PIEZAS[P.pieza].h - 6)) { P.x = nx; P.y = ny; } else if (libre(P.pieza, nx, P.y)) P.x = nx; else if (libre(P.pieza, P.x, ny)) P.y = ny;
   return true; }
@@ -248,6 +248,7 @@ function hacer(P, nombre, junto, op = {}){
   const G = GE.GESTOS[nombre], sentada = nombre === 'p:sentada' || G?.postura === 'sentada';
   if (P.carro != null) return bajarse(P, () => hacer(P, nombre, junto, op));
   const empezar = () => { if (!nombre.startsWith('p:')) gesto(P, nombre, op); };
+  if (nombre === 'buscar_la_botella' && P === YO && P.mano !== 'botella' && ESTADO_PIEZAS.botellaFuera()) { const s = sitioPara(P, 'armario'); return s && ir(P, s.x, s.y, () => { P.ang = angDir(s.dir); seFue2(P, 'botella', 'la botella'); }); }   // (no está en el armario: ¿dónde estará?)
   if (junto) {   // (con un mueble de la pieza: ir hasta él; sentada, sentarse —con su transición— y luego el gesto)
     const tendida = nombre === 'p:acostada', s = sitioPara(P, junto, sentada, tendida); if (!s) return;
     if (P.post === 'sentada' && P.sentadaEn && Math.hypot(P.sentadaEn.x - s.x, P.sentadaEn.y - s.y) < 4) { cortar(P); empezar(); return; }   // (ya está sentada ahí: solo cambia el gesto)
@@ -266,7 +267,15 @@ function hacerAqui(P, nombre){
   const libreS = s => !GENTE.some(o => o !== P && o.pieza === P.pieza && o.sentadaEn && Math.hypot(o.x - s.x, o.y - s.y) < 10);
   const l = (come && hayMesa ? ['mesa'] : ['sofa', 'mesa', 'cama']).filter(j => S[j]).map(j => [j, sitioPara(P, j, true)]).filter(([, s]) => s && s.desde && libreS(s)).sort((a, b) => Math.hypot(a[1].x - P.x, a[1].y - P.y) - Math.hypot(b[1].x - P.x, b[1].y - P.y));
   if (l.length) return hacer(P, come && l[0][0] === 'mesa' ? nombre : GE.enPostura(nombre, 'sentada'), l[0][0]);
-  const v = GE.enPostura(nombre, 'sentada_suelo'); ponerPostura(P, 'sentada_suelo', () => hacer(P, v)); }
+  // (sin nada en qué sentarse: afuera, si hay un árbol cerca, a su sombra, apoyada en el tronco; las niñas, si no, leen de guata; lo demás, en el suelo)
+  const ap = GE.enPostura(nombre, 'apoyada'), t = ap && P.pieza === 'afuera' && O.trees.map(t => [Math.hypot(t.x - P.x, t.y - P.y), t]).filter(([d, t]) => d < 170 && libreA(...sombra(t))).sort((a, b) => a[0] - b[0])[0]; if (t) return apoyarse2(P, t[1], ap);
+  const po = NINAS.has(P.q) && GE.enPostura(nombre, 'boca_abajo') ? 'boca_abajo' : 'sentada_suelo', v = GE.enPostura(nombre, po); if (po === 'boca_abajo') { const s = Math.sin(P.ang * Math.PI / 180) < 0 ? -1 : 1, cabe = s => [14, 26, 36].every(d => libre(P.pieza, P.x + s * d, P.y + d * .4)); P.ang = (cabe(s) || !cabe(-s) ? s : -s) < 0 ? 240 : 120; }   // (hacia el lado que esté despejado)
+  ponerPostura(P, po, () => hacer(P, v)); }
+// (apoyarse en un árbol: delante del tronco, de cara a quien mira)
+const sombra = t => [t.x, t.y + 8 * t.s + 1.5];
+function apoyarse2(P, t, gesto){ const [x, y] = sombra(t); ir(P, ...libreCerca('afuera', x, y), () => { P.x = x; P.y = y; P.ang = 180; ponerPostura(P, 'apoyada', () => { if (gesto) hacer(P, gesto); }); }); }
+// (el libro: si quedó por ahí cerca, primero lo recoge)
+function conLibro2(P, f){ const it = SUELO.find(s => s.k === 'libro' && s.pieza === P.pieza && Math.hypot(s.x - P.x, s.y - P.y) < 420); if (P.mano || !it) return f(); recogerDelSuelo(P, it, f); }
 function accion(P, nombre, op = {}){   // (una acción del 3D —movimientos.js—: de pie)
   if (ayudando(P)) return;
   if (P.carro != null) return bajarse(P, () => accion(P, nombre, op));
@@ -278,9 +287,12 @@ function accionBN(P, nombre){   // (las de Bandai Namco, en el estilo de quien l
   let e = (E.estiloDe(P.av, 'caminar') || '').replace(/^bn_/, ''); e = [e, BN_PARECIDO[e], 'normal'].find(x => x && AB[nombre + '|' + x]); if (!e) return;
   const clave = nombre + ' 🎞 ' + e; MOV[clave] ||= { ...AB[nombre + '|' + e] }; accion(P, clave); }
 // (saltar: por encima de lo que hace con los pies —si va caminando o corriendo, sigue su camino por el aire—)
-function saltar(P){ if (ayudando(P) || P.post || P.trans || P.carro != null || P.salto || P.con || P.la || !MOV.saltar) return; if (P.g || P.clip) { if (P.orden?.tipo === 'hace' || P.enUtil) return; cortar(P); } anotar(P, 'saltar'); P.salto = { t: 0 }; }
+function saltar(P){ if (ayudando(P) || P.post || P.trans || P.carro != null || P.salto || P.con || P.la || !MOV.saltar) return; if (P.g || P.clip) { if (P.orden?.tipo === 'hace' || P.enUtil) return; cortar(P); } anotar(P, 'saltar');
+  if (!P.mov || mareada(P)) return void (P.salto = { t: 0 }); const m = P.corre ? 'correr' : 'caminar', f = Math.floor(P.fase * 8) % 8 / 8;   // (andando: el brinco, desde la foto en que va)
+  const B = GE.DEL_MOTOR.brinco(P.av, x => E.andar(P.av, x, m), f, P.corre ? 1 : .6); P.salto = { t: 0, B, k: 'brinco' + m + f }; }
 function avanzaHacer(P, dt){
-  if (P.salto) { P.salto.t += dt; if (P.salto.t >= MOV.saltar.cuadros.length / MOV.saltar.fps || P.trans || P.carro != null) P.salto = null; }
+  if (P.salto?.B) { P.salto.t += dt; if (P.salto.t >= P.salto.B.dur || P.trans || P.carro != null) { P.fase = P.salto.B.fase; P.salto = null; } }
+  else if (P.salto) { P.salto.t += dt; if (P.salto.t >= MOV.saltar.cuadros.length / MOV.saltar.fps || P.trans || P.carro != null) P.salto = null; }
   if (P.g?.par && P.g.par.g?.nombre !== PAR[P.g.nombre] && P.g.C.repite) P.g = null;   // (la otra se puso a hacer otra cosa: no sigue hablando sola)
   if (GE.DEL_MOTOR.MAREA.has(P.g?.nombre)) P.mareo = reloj + 20;
   if (P.g?.charla && !P.mudo && !P.g.par?.mudo) { const h = P.g.charla.ahora(P.g.t); if (h.dice !== P.g.dice) { P.g.dice = h.dice; avisar(h.dice + '.'); } }
@@ -364,7 +376,8 @@ function dibujarGrano(c, q){ const y = q.y - q.z; if (q.z > 0) { c.fillStyle = '
 function echarMaiz(P){
   const h = GALLINAS.reduce((a, b) => Math.hypot(a.x - P.x, a.y - P.y) < Math.hypot(b.x - P.x, b.y - P.y) ? a : b);
   ir(P, h.x, libreA(h.x, h.y - 34) ? h.y - 34 : h.y + 34, () =>   // (de frente, que se vea el puñado)
-    { P.ang = angA(P, h); const uno = n => accion(P, 'echar', { fin: n > 1 ? () => uno(n - 1) : null }); uno(3); }); }
+    { P.ang = angA(P, h); const uno = n => accion(P, 'echar', { fin: n > 1 ? () => uno(n - 1) : () => GANCHO.conUtiles(P, null, () => {}, true) }); uno(3);   // (y el balde, a su lugar)
+    }); }
 function desengancharCaballo(P){
   const l = Math.sign(marcoDe(CARRO, P.x, P.y)[1]) || -1, p = puntoDe(CARRO, ENGANCHE + 8, l * 20);
   ir(P, p[0], p[1], () => { P.ang = (CARRO.ang + (l > 0 ? 90 : -90) + 360) % 360; accion(P, 'tocar algo', { fin: () => {
@@ -434,6 +447,7 @@ function poseDe(P){
   else if (P.trans) { const T = P.trans, dur = E.TRANSICIONES[T.n].dur, q = Math.min(10, Math.floor(T.t / dur * 10)); p = copia(E.transicion(P.av, T.n, q / 10 * dur, { dir: 4 }).pose); k = T.n + q; }
   else if (P.carro != null) { p = copia(E.POSTURAS.sentada); p.ancla = 'cadera'; k = 'carro';
     if (P.carro === 0 && MOV['llevar las riendas']) { const M = MOV['llevar las riendas'], q = Math.floor(reloj * 5) % 4, f = E.cuadroEn(M, q / 5, true); p.brazos = copia(f.brazos); if (f.cabeza) p.cabeza = copia(f.cabeza); k = 'riendas' + q; } }
+  else if (P.salto?.B) { const q = Math.floor(P.salto.t * 20); p = P.salto.B.pose(q / 20); k = P.salto.k + '_' + q; }
   else if (P.salto) { const q = Math.floor(P.salto.t * 12); p = copia(E.cuadroEn(MOV.saltar, q / 12, false)); k = 'saltar' + q; }
   else if (P.clip?.S) { const c = P.clip.S.cuadro(Math.floor(P.clip.t * 12) / 12); p = copia(c.pose); k = P.clip.nombre + c.clave; }
   else if (P.clip) { const M = P.clip.M, q = Math.floor(P.clip.t * 10); p = copia(E.cuadroEn(M, q / 10, false)); k = P.clip.nombre + q; }
@@ -444,8 +458,8 @@ function poseDe(P){
   else { const post = P.post; p = post ? copia(E.transicion(P.av, ENTRAR[post].at(-1), 99, { dir: 4 }).pose) : copia(E.POSTURAS.de_pie); k = post || 'de_pie'; }   // (quieta en su postura: como queda al final de su transición)
   { const m = manoDeGuia(P); if (m != null && !P.g && !P.clip && !P.trans) { p.brazos[m] = [44, 12, 40]; p.manos = m ? ['relajada', 'puño'] : ['puño', 'relajada']; k += 'guia' + m; CABALLO.guia.mano = E.armar(P.av, p, { rumbo: dir3D(P.ang) * 45 }).mano[m]; } }   // (llevando al caballo del cabestro)
   // (de una cosa a otra —de quieta a saludar, de un gesto a caminar— no salta: en .24 s pasa de la pose que tenía a la nueva)
-  const de = (P.trans || SA ? 'trans' : P.carro != null ? 'carro' : P.salto ? 'saltar' : P.clip?.nombre || P.g?.nombre || (P.mov ? 'anda' : P.post || 'de_pie'));
-  if (P.poseDe !== de) { P.pasa = P.ultima && !/trans|carro/.test(de + P.poseDe) ? { p: P.ultima, k: P.poseDe, t: reloj } : null; P.poseDe = de; }
+  const de = (P.trans || SA ? 'trans' : P.carro != null ? 'carro' : P.salto ? (P.salto.B ? 'brinco' : 'saltar') : P.clip?.nombre || P.g?.nombre || (P.mov ? 'anda' : P.post || 'de_pie'));
+  if (P.poseDe !== de) { P.pasa = P.ultima && !(de === 'brinco' || (P.poseDe === 'brinco' && P.mov)) && !/trans|carro/.test(de + P.poseDe) ? { p: P.ultima, k: P.poseDe, t: reloj } : null; P.poseDe = de; }
   if (P.pasa) { const w = Math.floor((reloj - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano: m0, manos, cara, objetos, apunta, ancla } = p; p = { ...E.mezclar(P.pasa.p, p, w), mano: m0, manos, cara, objetos, apunta, ancla }; k = P.pasa.k + '>' + k + w; } }
   P.ultima = p;
   if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa) && (o.cosa !== 'banquito' || P.pieza === 'cuarto_de_estar'));
@@ -454,13 +468,13 @@ function poseDe(P){
   // (lo que tiene en las manos: la cosa del gesto, lo suyo —P.mano— y lo que lleva —P.carga: los baldes, la leña, la escoba; lugares.js—)
   const DM = GE.DEL_MOTOR, ob = MANO[P.mano], cg = P.g?.cosa && (MANO[P.g.cosa] || P.g.cosa), lleva = [...(ob ? [ob] : []), ...(P.carga || [])];
   if (p.mano) { p.mano = DM.conCosa(p.mano, cg || ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : 'manzana')); const o = P.carga?.find(k => k !== cg); if (o && !p.mano[0] && /^(recoger|dejar)$/.test(P.g?.nombre)) p.mano[0] = DM.PAREJA[o]?.[1] || o; }
-  if (lleva.length && !p.mano?.some(Boolean) && P.post !== 'acostada' && !P.trans && !DM.UTILES[GE.deQue(P.g?.nombre || '')]) p = DM.llevar(P.av, { ...p, brazos: p.brazos.map(b => [...b]) }, lleva.length > 1 ? lleva.slice(0, 2) : lleva[0]);
+  if (lleva.length && !p.mano?.some(Boolean) && !/acostada|boca_abajo/.test(P.post || '') && !P.trans && !DM.UTILES[GE.deQue(P.g?.nombre || '')]) p = DM.llevar(P.av, { ...p, brazos: p.brazos.map(b => [...b]) }, lleva.length > 1 ? lleva.slice(0, 2) : lleva[0]);
   if (/marea/.test(P.g?.nombre || '')) p.cara = 'mareada';
   if (P.vive && P.post === 'acostada') { p.cara = 'dormida'; k += 'dormida'; }
   return [p, k + '|' + lleva.join('+') + (cg ? '·' + cg : '')]; }
 function foto(P, res){
   const [pose, k] = poseDe(P), d = dir3D(P.carro != null ? CARRO.c8 * 45 : P.ang);
-  return fotoDe(P.av, pose, P.q + '|' + k, d, res, { alto: ALTO, escala: escalaBase(), ancha: /caerse|acost|incorpor|rodar|hachar|lavar_ropa|azadonar|dormir|🎞/.test(k), sombra: P.carro == null }); }
+  return fotoDe(P.av, pose, P.q + '|' + k, d, res, { alto: ALTO, escala: escalaBase(), ancha: /brinco|caerse|acost|incorpor|rodar|hachar|lavar_ropa|azadonar|dormir|guata|boca_abajo|🎞/.test(k), sombra: P.carro == null }); }
 
 // ---------------------------------------------------------------- los animales y el carrito, en 3D
 // (cada uno en su lienzo, que se vuelve a pintar unas 15 veces por segundo mientras se ve: así la vaca mueve la cabeza y la
@@ -524,7 +538,7 @@ function dibujarPersona(c, P, res){
   if (ORIGINAL_ON && O.LOOKS[P.q]) { Object.assign(P.p, { x, y, dir: P.carro != null ? O.c8Dir(CARRO.c8) : dirJuego(P.ang), moving: P.mov, sit: P.post === 'sentada' || P.carro != null || (P.g && GE.GESTOS[P.g.nombre]?.postura === 'sentada'), walk: P.fase * 2 });
     O.drawPerson(c, P.p, reloj); if (P.mano) { const l = P.p.dir === 3 ? -1 : 1; cosaSuelo(c, P.mano, x + l * 8, y - 10 + (P.p.sit ? 9 : 0)); } return; }
   const f = foto(P, res); P.trasero = f.trasero; c.drawImage(f, x - f.ancho / 2, y - PIE + bajaDe(P), f.ancho, f.alto); }   // (tendida en el suelo: la foto es más ancha)
-function flechita(c, P){ if (P.carro != null && !ORIGINAL_ON) { const p = poseCarro(P), [x, y] = puntoDe(CARRO, ...p.en, p.lift + 64); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); return; } const x = P.carro != null ? asiento(P.carro)[0] : P.x, y = (P.carro != null ? asiento(P.carro)[1] : P.y) - 66 + bajaDe(P) + (P.post === 'acostada' ? 44 : P.post ? 20 : 0); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); }
+function flechita(c, P){ if (P.carro != null && !ORIGINAL_ON) { const p = poseCarro(P), [x, y] = puntoDe(CARRO, ...p.en, p.lift + 64); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); return; } const x = P.carro != null ? asiento(P.carro)[0] : P.x, y = (P.carro != null ? asiento(P.carro)[1] : P.y) - 66 + bajaDe(P) + (P.post === 'acostada' || P.post === 'boca_abajo' ? 44 : P.post ? 20 : 0); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); }
 function personas(L, pz, res){ for (const P of GENTE) if (P.pieza === pz && !P.lejos && (ORIGINAL_ON || (P.carro == null && VACA.con !== P))) L.push({ y: P.carro != null ? asiento(P.carro)[1] + 2 : P.y + (P.post === 'sentada' ? 6 : 0), ref: P, d: () => dibujarPersona(g, P, res) }); }
 // (la resolución de las fotos: con los dedos puestos no cambia —se rehacen al soltar—, y de muy cerca no crece más)
 let RES = 0;
@@ -647,7 +661,7 @@ function opsAfuera(P){
     if (CARRO.enganchado) { if (!quienVaEn(0)) ops.push(['🪜 subirse a manejar', () => subirse(P, 0)]); else if (!quienVaEn(1)) ops.push(['🪜 subirse al lado', () => subirse(P, 1)]);
       if (!quienVaEn(0) && !quienVaEn(1)) ops.push(['🔓 desenganchar el caballo', () => desengancharCaballo(P)]); }
     else if (!CABALLO.plan.length && !cerca(CABALLO, 120)) ops.push(['🐴 traer el caballo', () => engancharCaballo(P)]); }
-  if (GALLINAS.some(h => cerca(h, 110))) ops.push(['🌾 echarles maíz a las gallinas', () => echarMaiz(P)]);
+  if (GALLINAS.some(h => cerca(h, 110))) ops.push(['🌾 echarles maíz a las gallinas', () => GANCHO.conUtiles(P, 'echar', () => echarMaiz(P), true)]);
   if (cerca(GATA, 90)) ops.push(['🐈 acariciar a Pelusa', () => junto(P, GATA, 16, 6, null, () => ponerPostura(P, 'agachada', () => accion(P, 'tocar algo')))]);
   const cantero = O.BEDS.find(b => Math.hypot(b.x - P.x, b.y - P.y) < 70);
   if (cantero && !P.mano) ops.push(['🌸 cortar flores', () => ir(P, cantero.x, cantero.y + 22, () => { P.ang = 0; hacer(P, 'recoger', null, { medio: [.5, () => { if (!P.mano) P.mano = 'flores'; }] }); })]);

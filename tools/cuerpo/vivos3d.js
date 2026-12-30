@@ -137,8 +137,9 @@ const conViva = (Q, nombre, medio) => () => alLado(JUG, Q, () => { if (V.preso(Q
 GANCHO.luz = () => { const l = ui.luz(V.hora()); return l && yo.area !== 'afuera' ? l.replace(/[\d.]+\)$/, x => (parseFloat(x) * .5).toFixed(3) + ')') : l; };
 GANCHO.manual = () => { ui.cerrar(); if (MIRA_A) { MIRA_A = null; ui.pintar(true); } JUG.espera = JUG.sigue = null; const q = qQ(JUG); if (q && V.mandada(q)) { V.soltar(q); JUG.orden = null; } if (JUG.hablaCon) finDeHabla(); };
 let quienEra = qDe(JUG);
-GANCHO.cuadro = dt => {
-  llevan3(); const qj = qDe(JUG); if (qj !== quienEra) { JUG.utiles = []; if (JUG.hablaCon) finDeHabla(); if (quienEra) V.soltar(quienEra); quienEra = qj; JUG.orden = null;
+let botonSalto = null;
+GANCHO.cuadro = dt => { botonSalto?.();
+  llevan3(); const qj = qDe(JUG); if (qj !== quienEra) { for (const k of JUG.utiles || []) soltar3(JUG, k); JUG.buscaba = null; if (JUG.hablaCon) finDeHabla(); if (quienEra) V.soltar(quienEra); quienEra = qj; JUG.orden = null;
     for (const P of AGENTES) { const suya = P.q !== qj; if (P.vive === suya) continue; P.vive = suya; const i = CUERPOS.indexOf(P); if (!suya) { CUERPOS.splice(i, 1); if (MIRA_A === P) MIRA_A = null; } else CUERPOS.push(P); P.orden = null; V.manejar(P.q, !suya); if (suya && V.orden(P.q)) ponerEn(P, V.orden(P.q)); } }
   for (const P of CUERPOS) { if (P !== JUG && !P.lejos) comoSi(P, () => { if (!P.visto) P.r = null; pasoCuerpo(dt); });
     if (P.espera && P.modo !== 'trans') { const f = P.espera; P.espera = null; comoSi(P, f); }
@@ -155,7 +156,7 @@ GANCHO.cuadro = dt => {
   V.tick(dt); ui.pintar();
   ui.colocar(dt, q => { const P = q === 'yo' ? JUG : cuerpo(q); return P && P.tope && (q === 'yo' ? P.visto || !GANCHO.foco() : seVe(q)) ? [P.tope[0], P.tope[1] - 8] : null; }); };
 GANCHO.conUtiles = (n, f) => qQ(JUG) && DM3.UTILES[GE.deQue(n)] ? conUtiles3(n, f) : f();
-ui.salto(() => { if (JUG.modo === 'postura') return; saltar(); });
+botonSalto = ui.salto(() => { if (JUG.modo === 'postura') return; saltar(); }, () => JUG.v > 6 && JUG.corre > .35 && (JUG.modo === 'libre' || !!JUG.clip?.anda));
 ui.reloj(V, { quienes: ['marilla', 'matthew'], nombres: { marilla: 'Marilla', matthew: 'Matthew' }, mirando: () => MIRA_A?.q || null, ver: q => { MIRA_A = q ? AGENTES.find(P => P.q === q) : null; if (MIRA_A?.lejos) ui.decir('yo', `${MIRA_A.av.nombre} ${V.que(q)}: queda lejos.`); } });
 
 // ---------------------------------------------------------------- tocar algo: acercarse, y el menú
@@ -171,7 +172,7 @@ function opsMueble3(m){
     if (yo.lleva === 'botella') ops.unshift(['⬇ dejar la botella', alzada(() => dejarBotella(m))]); else if (BOTELLA.donde === 'mesa' && BOTELLA.m === m && !yo.lleva) ops.unshift(['🍾 tomar la botella', alzada(recogerBotella)]); }
   if (m.cosa === 'ventana') pone('👀 mirar por la ventana', alzada(() => mirarVentana(m)));
   if (m.cosa === 'cama') pone('🛏 sentarse en el borde', alzada(() => sentarseEn(m)));
-  if (m.puertas && BOTELLA.donde === 'armario') pone('🍾 buscar la botella en el armario', alzada(() => conUtiles3('buscar_la_botella', () => conMueble(m, 'buscar_la_botella'))));
+  if (m.puertas && yo.lleva !== 'botella') pone('🍾 buscar la botella en el armario', alzada(() => BOTELLA.donde !== 'armario' ? seFue3('botella', 'la botella') : conUtiles3('buscar_la_botella', () => conMueble(m, 'buscar_la_botella'))));
   const mirando = r => gestoSuelto(...r); if (m.cosa === 'espejo') { pone('🪞 mirarse', alzada(() => hacerGesto(existe3('mirarse') ? 'mirarse' : 'asentir'))); }
   if (m.cosa === 'lavatorio') pone('💧 lavarse las manos', gestoSuelto('fregar'));
   if (m.cosa === 'caja' || m.cosa === 'estante') { if (existe3('sacar_de_la_alacena')) pone('🫙 buscar algo', gestoSuelto('sacar_de_la_alacena')); else pone('✋ buscar algo', alzada(() => accion('tomar de la mesa'))); }
@@ -187,6 +188,7 @@ function opsCosa3(m){
   if (m.id === 'caballo' || m.id === 'carro') return [...deBarra3(/carrito|enganchar|suba|baje/), ...(m.id === 'caballo' ? [['✋ acariciarlo', alzada(() => accion('tocar algo'))], ['🌾 darle heno', gestoSuelto('dar_de_comer')]] : [])];
   if (m.id === 'libro') return deBarra3(/libro/);
   if (m.id === 'cerca') return [['🐄 mirar las vacas', gestoSuelto('acodarse', 0)], ['🔨 clavar una tabla', gestoSuelto('clavar', 0)]];
+  if (m.cosa === 'arbol') return [[NINAS() || yo.lleva === 'libro' ? '📖 leer a la sombra' : '📖 leer bajo el árbol', alzada(() => conLibro3(() => apoyarse(m, 'leer_apoyada')))], ['💭 soñar despierta, apoyada', alzada(() => apoyarse(m, 'soñar_apoyada'))], ['🌿 sentarse a la sombra', alzada(() => apoyarse(m))]];
   if (m.id === 'tocon') return [['🪓 partir leña', trabajar3('tocon', 'hachar')], ...quehacer3('entrar_lena')];
   if (m.id === 'tina') return [...(L => L.length ? L : [G('lavar_ropa', '👕 lavar un paño')])([...quehacer3('lavar_la_ropa'), ...quehacer3('lavar_ropa')]), ...quehacer3('entrar_la_ropa')];
   if (m.cosa === 'cantero') return [['🚿 regar', gestoSuelto('regar')], ['⛏ trabajar la tierra', gestoSuelto('azadonar')], ['🌸 cosechar', gestoSuelto('recoger')], ...quehacer3('regar_huerta')];
@@ -212,7 +214,7 @@ function menu3(T){
   ui.abrir({ titulo, sub, ops: ops.map(([t, f]) => [t, () => comoSi(JUG, f)]), donde: () => { const q = TOCABLES.find(o => o.ref === m); return en = q ? [q.x, (q.y0 + q.y1) / 2] : en; } }); }
 // (tocarse a sí misma: lo que lleva, los recados, a dónde ir, y lo que no necesita ninguna cosa)
 const opsYo3 = () => [...opsCarga3(), ...deBarra3(/^(🧺|⬇ dejar|📖 leer|✋ soltarla)/), ...(yo.postura ? [['🧍 pararse', () => dePie(() => {})]] : []),
-  ...[['🌿 sentarse en el suelo', 'sentada_suelo'], ['⬇ agacharse', 'agachada'], ['🛏 acostarse', 'acostada']].filter(([, p]) => p !== yo.postura).map(([t, p]) => [t, alzada(() => hacia(p))]),
+  ...[['🌿 sentarse en el suelo', 'sentada_suelo'], ['⬇ agacharse', 'agachada'], ['🛏 acostarse', 'acostada'], ...(NINAS() ? [['🐛 echarse de guata', 'boca_abajo']] : [])].filter(([, p]) => p !== yo.postura).map(([t, p]) => [t, alzada(() => hacia(p))]),
   ['⤴ saltar', alzada(saltar)], ...['bailar', 'saludar'].filter(n => MOV[n]).map(n => [n === 'bailar' ? '💃 bailar' : '👋 saludar', alzada(() => accion(n))]), ...deBarra3(/^(🏠|🪜 subir a la pieza|⬇ bajar a|🍳 ir|🛋 ir|🕰 ir|🌳)/)];
 // (la puerta de adelante, desde adentro; por las otras, se pasa)
 const opsPuerta3 = () => deBarra3(/^(🌳|🚪)/);

@@ -86,6 +86,8 @@ const POSTURAS = {
   sentada_suelo: { inclinar: 2,   cabeza: [0, 6],   brazos: [[34, 14, 40], [34, 14, 40]], piernas: [[86, 8, 6, 0], [86, 8, 6, 0]] },
   agachada:      { inclinar: 38,  cabeza: [0, -28], brazos: [[48, 12, 34], [48, 12, 34]], piernas: [[112, 16, 140, null], [112, 16, 140, null]] },
   acostada:      { inclinar: -82, cabeza: [0, -4],  brazos: [[0, 12, 8], [0, 12, 8]],     piernas: [[90, 4, 4, 0], [90, 4, 4, 0]], ancla: 'cadera' },
+  boca_abajo:    { inclinar: 66,  cabeza: [0, -34], brazos: [[82, 16, 74], [82, 16, 74]], piernas: [[-84, 5, 4, 34], [-84, 5, 4, 34]], ancla: 'cadera' },   // (de guata, sobre los codos)
+  apoyada:       { inclinar: -15, cabeza: [0, 12],  brazos: [[26, 12, 44], [26, 12, 44]], piernas: [[122, 7, 104, null], [90, 9, 10, 0]] },   // (en el suelo, la espalda contra un tronco: una rodilla arriba)
   sosteniendo:   { inclinar: 0,   cabeza: [0, 8],   brazos: [[2, 8, 10], [16, 6, 78]],    piernas: [[0, 3, 0, null], [0, 3, 0, null]], mano: [null, 'cesta'] },
 };
 // los rangos de cada articulación (los revisa revisar.js)
@@ -267,6 +269,7 @@ function andar(av, fase, modo = 'caminar', estilo){
 }
 
 // ---- transiciones: poses clave, y el ancla de cada tramo (lo que se queda quieto en el suelo mientras tanto)
+const EN_CUATRO = { inclinar: 66, cabeza: [0, -30], brazos: [[66, 8, 6], [66, 8, 6]], piernas: [[4, 7, 92, 40], [4, 7, 92, 40]] };   // (a gatas: de camino a echarse de guata)
 const TRANSICIONES = {
   sentarse:          { dur: 1.1, claves: [[0, 'de_pie'], [.5, { inclinar: 32, cabeza: [0, -14], brazos: [[30, 12, 30], [30, 12, 30]], piernas: [[62, 6, 78, null], [62, 6, 78, null]], asiento: 'silla' }], [1, 'sentada']] },
   levantarse:        { dur: 1,   claves: [[0, 'sentada'], [.45, { inclinar: 34, cabeza: [0, -16], brazos: [[30, 12, 30], [30, 12, 30]], piernas: [[64, 6, 80, null], [64, 6, 80, null]], asiento: 'silla' }], [1, 'de_pie']] },
@@ -274,6 +277,10 @@ const TRANSICIONES = {
   enderezarse:       { dur: .6,  claves: [[0, 'agachada'], [1, 'de_pie']] },
   sentarse_en_el_suelo: { dur: 1.6, claves: [[0, 'de_pie'], [.4, 'agachada'], [.72, { inclinar: 10, cabeza: [0, -4], brazos: [[30, 16, 30], [30, 16, 30]], piernas: [[100, 12, 100, null], [100, 12, 100, null]] }, 'cadera'], [1, 'sentada_suelo', 'cadera']] },
   acostarse:         { dur: 1.3, claves: [[0, 'sentada_suelo'], [.5, { inclinar: -45, cabeza: [0, 8], brazos: [[-20, 18, 20], [-20, 18, 20]], piernas: [[88, 6, 5, 0], [88, 6, 5, 0]] }, 'cadera'], [1, 'acostada', 'cadera']] },
+  sentarse_apoyada:  { dur: 1.8, claves: [[0, 'de_pie'], [.38, 'agachada'], [.68, { inclinar: 6, cabeza: [0, -4], brazos: [[-10, 22, 20], [-10, 22, 20]], piernas: [[108, 10, 108, null], [108, 10, 108, null]] }, 'cadera'], [1, 'apoyada', 'cadera']] },
+  pararse_apoyada:   { dur: 1.6, claves: [[0, 'apoyada'], [.32, { inclinar: 12, cabeza: [0, -6], brazos: [[-6, 22, 20], [-6, 22, 20]], piernas: [[108, 10, 108, null], [108, 10, 108, null]] }, 'cadera'], [.64, 'agachada', 'cadera'], [1, 'de_pie']] },
+  echarse_de_guata:  { dur: 2.2, claves: [[0, 'de_pie'], [.28, 'agachada'], [.6, EN_CUATRO], [1, 'boca_abajo', 'cadera']] },
+  pararse_de_guata:  { dur: 2.1, claves: [[0, 'boca_abajo'], [.38, EN_CUATRO, 'cadera'], [.7, 'agachada'], [1, 'de_pie']] },
   pararse_del_suelo: { dur: 1.5, claves: [[0, 'sentada_suelo'], [.3, { inclinar: 10, cabeza: [0, -4], brazos: [[30, 16, 30], [30, 16, 30]], piernas: [[100, 12, 100, null], [100, 12, 100, null]] }, 'cadera'], [.62, 'agachada', 'cadera'], [1, 'de_pie']] },
   incorporarse:      { dur: 1.3, claves: [[0, 'acostada'], [.5, { inclinar: -45, cabeza: [0, 8], brazos: [[-20, 18, 20], [-20, 18, 20]], piernas: [[88, 6, 5, 0], [88, 6, 5, 0]] }, 'cadera'], [1, 'sentada_suelo', 'cadera']] },
 };

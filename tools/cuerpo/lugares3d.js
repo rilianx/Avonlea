@@ -36,7 +36,9 @@ const zonaDe3 = l => GEOGRAFIA.lugares[l]?.zona || l;
 const sitioDe3 = (k, l) => SITIOS3.find(s => s.k === k && s.l === zonaDe3(l));
 // (a mitad de tomar o de dejar algo, la cosa ya cambió de manos; el lógico lo anota al terminar)
 const pasa3 = (P, v, k) => P.mitad && P.orden?.tipo === 'hace' && P.orden.verbo === v && (!k || P.orden.cosa === k);
-const cuantas3 = s => { if (!s.l) return s.tomada ? 0 : 1; if (s.util && CUERPOS.some(P => P.utiles?.includes(s.k))) return 0;
+// (lo que quedó tirado por ahí, fuera de su lugar: un sitio más, donde esté)
+const SUELTAS3 = [], suelta3 = k => SUELTAS3.find(s => s.k === k);
+const cuantas3 = s => { if (s.suelta) return 1; if (!s.l) return s.tomada ? 0 : 1; if (s.util && (suelta3(s.k) || CUERPOS.some(P => P.utiles?.includes(s.k)))) return 0;
   let n = V.cosas(s.l)[s.k] || 0; for (const P of CUERPOS) if (P.orden && zonaDe3(P.orden.lugar) === s.l) { if (pasa3(P, 'tomar', s.k)) n = 0; if (pasa3(P, 'poner', s.k)) n = Math.max(n, 1); } return n; };
 // (lo que alguien lleva: los utensilios, y su carga)
 function carga3(P){ const q = P === JUG || qDe(P) !== qQ(JUG) ? qQ(P) : null; let L = q ? V.carga(q).map(x => x[0]) : []; const o = P.orden;
@@ -44,7 +46,8 @@ function carga3(P){ const q = P === JUG || qDe(P) !== qQ(JUG) ? qQ(P) : null; le
   return [...(P.utiles || []), ...L].map(nombreMano3); }
 const POR_MITADES = /^(tomar|poner|entregar|regalar|recibir)$/;
 const limpia3 = P => { if (P.utiles?.includes('baldes') && (V.cosas('corral').baldes || 0) < 1) P.utiles = P.utiles.filter(k => k !== 'baldes'); };   // (los que ordeñó llenos ya son la leche)
-function llevan3(){ for (const s of SITIOS3) if (s.tomada && !CUERPOS.some(P => P.utiles?.includes(s.k))) s.tomada = false;
+function llevan3(){ const ib = SUELTAS3.findIndex(s => s.k === 'baldes'); if (ib >= 0 && (V.cosas('corral').baldes || 0) < 1) SUELTAS3.splice(ib, 1);
+  for (const s of SITIOS3) if (s.tomada && !suelta3(s.k) && !CUERPOS.some(P => P.utiles?.includes(s.k))) s.tomada = false;
   for (const P of CUERPOS) { const o = P.orden;
     if (o?.tipo === 'hace' && P.hace && !P.mitad && POR_MITADES.test(o.verbo)) { if (P.modo === 'gesto' && /^(recoger|dejar|entregar|recibir)$/.test(P.g.nombre)) { P.gesticula = true; if (P.g.t >= P.g.C.cuadros.length / P.g.C.fps * .52) P.mitad = true; } else if (P.gesticula || (quieta3(P) && reloj - P.t0 > 3)) P.mitad = true; }
     limpia3(P);
@@ -52,7 +55,7 @@ function llevan3(){ for (const s of SITIOS3) if (s.tomada && !CUERPOS.some(P => 
     if (P.sigue && P.modo === 'libre' && !P.ir && !P.medio) { const f = P.sigue; P.sigue = null; comoSi(P, f); } } }
 // ---------------------------------------------------------------- ir a buscar, y devolver (en comoSi: «yo» es quien lo hace)
 function irSitio3(s, luego){ const pa = s.pie, d = Math.hypot(pa[0] - yo.x, pa[1] - yo.y); if (yo.area === s.area && d < 3) { yo.rumbo = s.rumbo; return luego(); }
-  if (s.pl) irPorLaCasa(0, CASA.delPlano(...pa), s.rumbo, luego); else irAfuera(pa[0], pa[1], s.rumbo, luego); if (!yo.ir) luego(); }
+  if (s.area !== 'afuera') irPorLaCasa(s.area === 'piso1' ? 1 : 0, CASA.delPlano(...pa), s.rumbo, luego); else irAfuera(pa[0], pa[1], s.rumbo, luego); if (!yo.ir) luego(); }
 // (si hay dos: la que está más cerca de donde va a trabajar)
 const util3 = (k, toma) => { const [x, y] = toma && yo.orden?.tipo === 'hace' && !PIEZA3(yo.orden.lugar) ? punto3(yo.orden) : [yo.x, yo.y], d = s => Math.hypot(s.en[0] - x, s.en[1] - y), L = SITIOS3.filter(s => s.util && s.k === k).sort((a, b) => d(a) - d(b)); return L.length < 2 ? L[0] : L.find(s => !!s.tomada !== !!toma) || L[0]; }, enSuLugar3 = k => { const s = util3(k, true); return !!s && cuantas3(s) > 0; };
 const BAJOS3 = new Set(['banquito', 'regadera']);
@@ -61,12 +64,36 @@ function moverUtil3(k, toma, luego){
   irSitio3(s, () => { if (toma && !enSuLugar3(k)) return luego();   // (alguien se adelantó)
     if (BAJOS3.has(k)) { const g = toma ? 'recoger' : 'dejar'; yo.cosaGesto = k; alMedio(g, .5, pasa); hacerGesto(g); } else { alMedio('tomar de la mesa', .55, pasa); accion('tomar de la mesa'); }
     P.sigue = luego; }); }
+/* BUSCAR ALGO: va adonde se supone que está. Si está, lo toma; si no, pero anda cerca —o lo tiene ahí mismo, a los pies—, va y lo
+   recoge sola; y si no se ve, se pregunta dónde estará, y a buscarlo: quien la maneja. Lo que iba a hacer queda pendiente (P.buscaba),
+   y al encontrarlo puede seguir. (Marilla y Matthew saben dónde dejaron sus cosas) */
+const CERCA3 = 75, aMano3 = (x, P) => x && x.area === P.area && piezaEn(P)?.id === x.pieza && Math.hypot(x.en[0] - P.x, x.en[1] - P.y) < 45;
+const PLURAL = /^(los|las) /, loLa = n => /^(los|las|la) /.exec(n)?.[1] || 'lo', dondeEstara = n => `¿Dónde estar${PLURAL.test(n) ? 'án' : 'á'} ${n}?`;
+function buscar3(k, luego){
+  const P = yo, s = util3(k, true), x = suelta3(k), n = DM3.NOMBRE_UTIL[k];
+  if (P !== JUG) return x ? alzarla3(x, luego) : moverUtil3(k, true, luego);
+  if (aMano3(x, P)) return alzarla3(x, luego); if (enSuLugar3(k) && s) return moverUtil3(k, true, luego);
+  irSitio3(s, () => { const x = suelta3(k); if (enSuLugar3(k)) return moverUtil3(k, true, luego);
+    if (x && x.area === s.area && x.pieza === piezaEn(P)?.id && Math.hypot(x.en[0] - s.en[0], x.en[1] - s.en[1]) < CERCA3) { ui.decir('yo', '¡Ah, ahí está' + (PLURAL.test(n) ? 'n' : '') + '!'); return alzarla3(x, luego); }
+    seFue3(k, n, luego, s); }); }
+// (no está: mira a un lado y a otro, y se pregunta)
+function seFue3(k, n, luego = null, s = null){
+  const Q = CUERPOS.find(Q => Q !== JUG && !Q.lejos && Q.utiles?.includes(k) && mismaPieza(Q, JUG) && dista(Q, JUG) < 160); JUG.buscaba = luego && !Q ? { k, luego } : null;
+  hacerGesto('buscar_con_la_vista'); ui.decir('yo', Q ? `Ah, ${loLa(n)} tiene ${Q.av.nombre}.` : dondeEstara(n), !Q); }
+function alzarla3(x, luego = () => {}){ const P = yo; irSitio3(x, () => { if (!SUELTAS3.includes(x)) return luego(); P.cosaGesto = x.k; if (P === JUG && P.buscaba?.k === x.k) P.buscaba = null;
+  alMedio('recoger', .5, () => { const i = SUELTAS3.indexOf(x); if (i < 0) return; SUELTAS3.splice(i, 1); P.utiles = [...(P.utiles || []), x.k]; }); hacerGesto('recoger'); P.sigue = luego; }); }
+// (dejar algo ahí mismo, en el suelo: se queda donde lo dejó)
+function soltar3(P, k){ const a = P.rumbo * Math.PI / 180, s = util3(k, false), pie = [P.x, P.y]; P.utiles = P.utiles.filter(x => x !== k);
+  SUELTAS3.push({ k, id: 'suelta@' + k, suelta: true, util: 1, cosa: 'util', area: P.area, pieza: piezaEn(P)?.id, en: [P.x + Math.sin(a) * 12, P.y + Math.cos(a) * 12, 0], pie, rumbo: P.rumbo, dib: { ...s.dib, tirada: true, giro: 90 - P.rumbo + 65 }, alto: Math.min(12, s.alto), ancho: 10 }); }
+function dejarAqui3(k){ const P = yo; P.cosaGesto = k; alMedio('dejar', .5, () => soltar3(P, k)); hacerGesto('dejar'); }
+// (el libro: si lo tiene a la vista lo toma, y sigue)
+const conLibro3 = f => { const L = cosa('libro'); if (yo.lleva || L.donde === 'yo' || L.donde === 'otra') return f(); recogerLibro(); yo.sigue = () => yo.lleva === 'libro' && f(); };
 // (antes de un gesto: devolver lo que no hace falta, buscar lo que sí —lo que está en su lugar—; sin gesto, devolver todo)
 function conUtiles3(ge, f){ limpia3(yo);
-  const P = yo, need = (ge && DM3.UTILES[GE.deQue(ge)]) || [], U = P.utiles ||= [], sobra = U.find(k => !need.includes(k)), falta = need.find(k => !U.includes(k) && enSuLugar3(k));
+  const P = yo, need = (ge && DM3.UTILES[GE.deQue(ge)]) || [], U = P.utiles ||= [], sobra = U.find(k => !need.includes(k)), falta = need.find(k => !U.includes(k) && (P === JUG || enSuLugar3(k) || suelta3(k)));
   if (need.length && P === JUG && P.lleva) return aSuLugar3(() => conUtiles3(ge, f));
   if (sobra) return moverUtil3(sobra, false, () => conUtiles3(ge, f));
-  if (falta) return moverUtil3(falta, true, () => conUtiles3(ge, f));
+  if (falta) return buscar3(falta, () => conUtiles3(ge, f));
   f(); }
 // (el libro, a la mesa del patio; la botella, a su armario)
 function aSuLugar3(luego = () => {}){
@@ -79,16 +106,17 @@ function darse3(P, o, vale){
   const va = vale(() => { if (P.modo === 'trans' || Q.modo === 'trans' || Q.sigue) { P.espera = va; return; } P.cosaGesto = nombreMano3(o.cosa); P.hace = Q.hace = true; caraACara(P, Q, 'entregar'); }); alLado(P, Q, va); }
 
 // ---------------------------------------------------------------- dibujarlas, y tocarlas
-GANCHO.cosas3 = () => SITIOS3.filter(s => !s.sin && s.area === yo.area && (!s.pl || piezaEn(yo)?.id === 'cocina') && (s.n = cuantas3(s)) > 0).map(s => { s.ob = { cosa: s.k, en: s.en, ...s.dib, ...(s.k === 'lena' ? { quedan: Math.min(3, s.n) } : {}) }; return s; });
+GANCHO.cosas3 = () => [...SITIOS3, ...SUELTAS3].filter(s => !s.sin && s.area === yo.area && (s.suelta ? piezaEn(yo)?.id === s.pieza : !s.pl || piezaEn(yo)?.id === 'cocina') && (s.n = cuantas3(s)) > 0).map(s => { s.ob = { cosa: s.k, en: s.en, ...s.dib, ...(s.k === 'lena' ? { quedan: Math.min(3, s.n) } : {}) }; return s; });
 const EMOJI_U = { baldes: '🪣', banquito: '🪑', escoba: '🧹', regadera: '🚿', hacha: '🪓', azada: '⛏', horqueta: '🌾', martillo: '🔨', leche: '🥛', lena: '🪵', ropa_sucia: '🧺', ropa_limpia: '🧺' };
 const TITULO_U = { baldes: 'Los baldes', leche: 'La leche', lena: 'La leña', ropa_sucia: 'La ropa sucia', ropa_limpia: 'La ropa limpia' };
 const mayus = t => t[0].toUpperCase() + t.slice(1), tituloUtil = k => `${EMOJI_U[k] || '📦'} ${TITULO_U[k] || mayus(DM3.NOMBRE_UTIL[k] || V.titulo(k))}`;
 const trabajar3 = (id, n) => alzada(() => conUtiles3(n, () => id ? conCosa(cosa(id), n) : hacerGesto(n)));
 // (y volver adonde estaba, si tuvo que ir por algo)
 const aqui3 = (n, r) => alzada(() => { const x = yo.x, y = yo.y, a = yo.area, ru = r ?? yo.rumbo; conUtiles3(n, () => Math.hypot(yo.x - x, yo.y - y) < 6 && yo.area === a ? (yo.rumbo = ru, hacerGesto(n)) : a === 'afuera' ? irAfuera(x, y, ru, () => hacerGesto(n)) : irPorLaCasa(a === 'piso1' ? 1 : 0, CASA.delPlano(x, y), ru, () => hacerGesto(n))); });
-const llevarla3 = k => [`✋ tomar ${DM3.NOMBRE_UTIL[k]}`, alzada(() => moverUtil3(k, true, () => {}))];
+const llevarla3 = k => [`✋ tomar ${DM3.NOMBRE_UTIL[k]}`, alzada(() => buscar3(k, () => {}))];
 function opsUtil3(s){
   const k = s.k, casa = s.l === 'cocina';
+  if (s.suelta) { const B = JUG.buscaba?.k === k && JUG.buscaba.luego; return [...(B ? [['✋ tomar' + loLa(DM3.NOMBRE_UTIL[k]) + ', y seguir con lo que iba a hacer', alzada(() => alzarla3(s, B))]] : []), [`✋ tomar ${DM3.NOMBRE_UTIL[k]}`, alzada(() => alzarla3(s))], ['📦 guardar en su lugar', alzada(() => alzarla3(s, () => conUtiles3(null, () => {})))]]; }
   if (k === 'baldes') return casa ? quehacer3('colgar_los_baldes') : [...opsVaca3(), llevarla3(k)];
   if (k === 'banquito') return [...opsVaca3(), llevarla3(k)];
   if (k === 'escoba') return [['🧹 barrer la cocina', alzada(() => conUtiles3('barrer', () => irPorLaCasa(0, sitioLibre(PIEZA3('cocina')), null, () => hacerGesto('barrer'))))], llevarla3(k)];
@@ -101,8 +129,10 @@ function opsUtil3(s){
   if (k === 'ropa_sucia') return casa ? quehacer3('lavar_la_ropa') : quehacer3('lavar_ropa'); return casa ? quehacer3('planchar') : quehacer3('entrar_la_ropa'); }
 // (ordeñar: el lenguaje lo hace de verdad —con los baldes, y queda la leche—; si no se puede, por qué, y cómo se arregla)
 function opsVaca3(){ const L = quehacer3('ordeñar'), q = qQ(JUG); if (L.length) return L; const c = new Set(V.carga(q).map(x => x[0]));
-  return c.has('leche') ? quehacer3('dejar_la_leche') : c.has('baldes') ? opsCarga3().slice(0, 1) : quehacer3('colgar_los_baldes').map(([t, f]) => [t + ' (sin ellos no se ordeña)', f]); }
+  return c.has('leche') ? quehacer3('dejar_la_leche') : c.has('baldes') ? opsCarga3().slice(0, 1) : (V.cosas('corral').baldes || 0) < 1 ? [['🥛 Ordeñar la vaca', alzada(() => sinBaldes3())], ...quehacer3('colgar_los_baldes')] : []; }
+// (los baldes no están: va a su clavo, y se lo pregunta; hay que encontrarlos —en la cocina, casi siempre— y colgarlos)
+const sinBaldes3 = () => { const s = util3('baldes', true); irSitio3(s, () => seFue3('baldes', DM3.NOMBRE_UTIL.baldes)); };
 // (lo que lleva: a su lugar)
 function opsCarga3(){ const q = qQ(JUG), L = V.carga(q).flatMap(([k, n]) => k === 'leche' ? quehacer3('dejar_la_leche') : [[`📦 guardar ${V.titulo(k)} en su lugar`, () => pedir3('guardar', [q, k, n, V.casaDe(k)])]]);
-  if (JUG.utiles?.length) L.push([`📦 devolver ${JUG.utiles.map(k => DM3.NOMBRE_UTIL[k]).join(' y ')} a su lugar`, alzada(() => conUtiles3(null, () => {}))]);
+  if (JUG.utiles?.length) L.push([`📦 devolver ${JUG.utiles.map(k => DM3.NOMBRE_UTIL[k]).join(' y ')} a su lugar`, alzada(() => conUtiles3(null, () => {}))], ...JUG.utiles.map(k => [`⬇ dejar ${DM3.NOMBRE_UTIL[k]} aquí`, alzada(() => dejarAqui3(k))]));
   if (JUG.lleva) L.push([`📦 guardar ${NOMBRES[JUG.lleva]} ${NOMBRE_LUGAR3[JUG.lleva]}`, alzada(() => aSuLugar3())]); return L; }
