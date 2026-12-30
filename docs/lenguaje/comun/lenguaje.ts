@@ -219,6 +219,12 @@ export type DefDiversion = { readonly titulo: string; readonly icono: string; re
 export const diversionesDe = <const D extends { readonly [id: string]: DefDiversion }>(d: D) => ({ _diversiones: d })
 // (una fantasía dura un rato y tiñe lo que haga después: cómo camina, y qué dice al pasar cerca de algo)
 export type DefFantasia = { readonly titulo: string; readonly icono: string; readonly libro?: number; readonly cita?: string; readonly anda: readonly string[]; readonly dura: Rato; readonly al_pasar: { readonly [cerca in 'arbol' | 'agua' | 'animal' | 'flores' | 'nada']?: readonly string[] } }
+// (un rato de juego: varios minutos con lo mismo, sin apuro. vuelve: los juegos a los que vuelve una y otra vez; entremedio: lo que
+// hace entre uno y otro; cada: cuánto le dura cada juego; dice al empezar, y lo que se le va ocurriendo —una vez cada cosa—)
+export type DefRatoLargo = { readonly titulo: string; readonly icono: string; readonly dura: Rato; readonly cada: Rato; readonly imagina?: string; readonly vuelve: readonly string[]; readonly entremedio: readonly string[]; readonly dice: string; readonly piensa: readonly string[] }
+export const ratosDe = <const R extends { readonly [id: string]: DefRatoLargo }>(r: R) => ({ _ratos: r })
+// (en un juego largo no se hace siempre lo mismo: cada tanto, un momento de otra cosa, según lo que hace o la postura en que está)
+export const respirosDe = <const R extends { readonly [gestoOPostura: string]: readonly string[] }>(r: R) => ({ _respiros: r })
 export const fantasiasDe = <const F extends { readonly [id: string]: DefFantasia }>(f: F) => ({ _fantasias: f })
 // (las operaciones del motor: lo que un primitivo hace que no es durar ni cambiar el estado —esperar algo; hacer lo
 // que está en una lista, un recado; decirse una charla entre varios—. Lo demás se escribe con efectos y recetas)

@@ -49,7 +49,7 @@ const P0 = () => YO, m = {
   suelta: f => { const P = YO; hacer(P, 'dejar', null, { cosa: P.mano, fin: f, medio: [.5, () => { if (P.mano !== 'libro') return; const r = P.ang * RADg; SUELO.push({ k: 'libro', pieza: P.pieza, x: P.x + Math.sin(r) * 11, y: P.y - Math.cos(r) * 6 + 1 }); P.mano = null; }] }); },
   corona: si => { YO.corona = si; }, decir: (t, p) => ui.decir(YO.q, t, p),
   mano: l => { const P = YO; if (!P.g || !P.ultima) return null; const h = E.armar(P.av, P.ultima, { rumbo: dir3D(P.ang) * 45 }).mano[l]; return [P.x + h[0] * U, P.y - h[1] * U * KS, h[2]]; } };
-const mariposas = Diversiones.Mariposas({ n: 9, rincones: [0, 0, 6], u: U, norte: -1, flores: () => [...FLO.map(f => [f.x + (Math.random() - .5) * 18, f.y + (Math.random() - .5) * 8, 7]), [O.BEDS[0].x, O.BEDS[0].y, 9]] });
+const mariposas = Diversiones.Mariposas({ n: 9, rincones: [0, 0, 6], guia: 40, u: U, norte: -1, flores: () => [...FLO.map(f => [f.x + (Math.random() - .5) * 18, f.y + (Math.random() - .5) * 8, 7]), [O.BEDS[0].x, O.BEDS[0].y, 9]] });
 const DV = Diversiones.crear({ D: LENGUAJE, m, mariposas, barra: arriba });
 
 // ---------------------------------------------------------------- lo que se dibuja, y lo que se toca

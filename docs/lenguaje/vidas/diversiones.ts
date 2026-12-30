@@ -2,7 +2,7 @@
 // «el mundo entero» le parece una compañera. Las que salen del libro llevan su capítulo y la frase (en inglés, como está);
 // las otras son ideas nuestras. Los gestos y las maneras de andar están en tools/cuerpo/gestos_sola.js y esqueleto.js; quien
 // las juega y las mezcla, en tools/cuerpo/diversiones.js. La lista para leer: docs/DIVERSIONES.md (tools/mundo/diversiones.js)
-import { diversionesDe, fantasiasDe } from '../comun/lenguaje'
+import { diversionesDe, fantasiasDe, ratosDe, respirosDe } from '../comun/lenguaje'
 
 export const fantasias = fantasiasDe({
   cordelia: { titulo: 'Lady Cordelia Fitzgerald', icono: '👑', libro: 8, cita: 'My name is the Lady Cordelia Fitzgerald', anda: ['de_dama', 'de_vals'], dura: [70, 150], al_pasar: {
@@ -141,4 +141,54 @@ export const diversiones = diversionesDe({
   en_un_pie: { titulo: 'Aguantar en un solo pie', icono: '🦩', grupo: 'cuerpo', ganas: 'activa', hace: [{ gesto: 'en_un_pie', dura: [6, 11] }], dice: ['Las garzas lo hacen durmiendo.'] },
   escondidas: { titulo: 'Jugar a las escondidas con nadie', icono: '🙈', grupo: 'cuerpo', ganas: 'activa', hace: [{ va: 'arbol', como: 'a_pasos_de_gigante' }, { gesto: 'esconderse', dura: [6, 11] }, { salta: 1 }], dice: ['¡Gané! Aunque nadie me buscó.'] },
   saltar_charcos: { titulo: 'Saltar de mancha en mancha de sol', icono: '☀', grupo: 'cuerpo', ganas: 'activa', hace: [{ salta: 3 }, { anda: 'a_saltitos', dura: [3, 6] }, { salta: 2 }], dice: ['¡En la sombra hay cocodrilos!'] },
+})
+
+// ---------------------------------------------------------------- los ratos largos: de cinco a diez minutos con lo mismo, sin apuro
+export const ratos = ratosDe({
+  arroyo: { titulo: 'Un rato largo junto al arroyo', icono: '💧', dura: [300, 600], cada: [60, 140], vuelve: ['pies_en_el_agua', 'mirarse_en_el_agua'],
+    entremedio: ['salpicar', 'barquito', 'piedritas', 'oir_reir_al_arroyo', 'arcoiris', 'cantarle_al_agua', 'lago_de_aguas', 'beber_del_manantial', 'visitar_a_la_driada', 'leer_junto_al_agua', 'dama_blanca'],
+    dice: 'Hoy me quedo con el arroyo. Me lo pidió él.', piensa: ['Se ríe igual en invierno, debajo del hielo.', '¿Adónde irá toda esta agua cuando pasa la Isla?', 'Si me quedo quieta, el agua me cuenta cosas.', 'Ese destello era una dríada, estoy casi segura.', 'No hay nada que hacer. ¡Qué maravilla!', 'El sol se está bañando también.', 'Una hoja se fue sola. Buen viaje.', 'En Tejas Verdes hay un arroyo. Todavía no me lo creo.'] },
+  mariposas: { titulo: 'La mañana de las mariposas', icono: '🦋', dura: [300, 600], cada: [45, 100], vuelve: ['seguir_mariposa', 'mariposa_en_el_dedo'],
+    entremedio: ['volar_con_ella', 'mirar_mariposas', 'oler_flores', 'ser_abeja', 'hormigas'],
+    dice: 'Hoy voy donde vayan las mariposas.', piensa: ['¿Sabrán que son lindas?', 'Una anaranjada, una celeste… ¿y una violeta?', 'Debe ser raro haber sido oruga.', 'A lo mejor cada una es una flor que se soltó.', 'Voy a hablarles bajito.', 'Esa vuelve siempre a la misma flor. Yo también lo haría.', 'No la quiero para mí. Solo mirarla.'] },
+  flores: { titulo: 'Flores toda la mañana', icono: '🌸', dura: [300, 600], cada: [60, 140], vuelve: ['corona', 'ramo'],
+    entremedio: ['oler_flores', 'margarita', 'diente_de_leon', 'poner_nombres', 'ser_abeja', 'mirar_mariposas', 'reina'],
+    dice: 'Hay tantas flores que no sé por cuál empezar.', piensa: ['Las de cinco pétalos traen suerte. Lo acabo de decidir.', '¿No sería lindo ser una rosa?', 'Marilla dirá que se marchitan. Pero hoy no.', 'Esta huele a miel, y esta a lluvia.', 'Con esto adorno la mesa del té.', 'Perdóname, florcita; te voy a cuidar.', 'El rosado es el color más encantador del mundo.'] },
+  arboles: { titulo: 'De visita donde los árboles', icono: '🌳', dura: [300, 600], cada: [60, 140], vuelve: ['conversar_con_arbol', 'sonar_apoyada'],
+    entremedio: ['abrazar_arbol', 'escuchar_arboles', 'petalos', 'besar_un_brote', 'presentarse', 'camino_blanco', 'arbol_de_noche', 'jugar_porque_llaman', 'rodear_el_arbol', 'carta', 'pata_coja'],
+    dice: 'Hoy tengo visitas que hacer: los árboles me esperan.', piensa: ['Los árboles conversan dormidos.', 'Este tiene cara de abuelo.', 'En el orfanato había unos arbolitos con cal. Pobrecitos.', '¿Cuántos pájaros habrán vivido aquí?', 'La sombra es verde por dentro.', 'Si fuera árbol, también querría que me saludaran.', 'Uno no se aburre con un amigo que escucha.', 'Se le movió una rama. Eso fue un sí.'] },
+  lectura: { titulo: 'Una tarde entera de lectura', icono: '📖', dura: [300, 600], cada: [60, 140], vuelve: ['leer_bajo_un_arbol', 'leer_de_guata'],
+    entremedio: ['leer_en_voz_alta', 'leer_junto_al_agua', 'mirar_nubes', 'violetta'],
+    dice: 'Un capítulo. Bueno… dos. O hasta que se acabe.', piensa: ['No puedo parar justo ahora.', '¡Ay, que no se muera!', 'Yo lo habría perdonado mucho antes.', 'Esta palabra me la guardo.', 'Leo más despacio para que no se termine.', 'Lloré un poquito. De las lágrimas ricas.', '¿Qué hora será? Mejor no saberlo.'] },
+  cordelia: { titulo: 'El día de lady Cordelia', icono: '👑', dura: [300, 600], cada: [60, 140], imagina: 'cordelia', vuelve: ['ser_cordelia', 'te_de_cordelia'],
+    entremedio: ['cordelia_recibe', 'cordelia_en_apuros', 'cordelia_al_espejo', 'pelo_negro', 'mangas_abullonadas', 'reina', 'ser_geraldine', 'vals'],
+    dice: 'Hoy no soy Ana. Hoy soy lady Cordelia Fitzgerald.', piensa: ['Mi vestido es de raso blanco, con cola.', 'Los sirvientes están de paseo. Muy bien.', 'Cordelia jamás tuvo una peca.', 'El conde me escribe, pero no le contesto.', 'Perlas en el pelo. Muchas.', 'Ser Cordelia cansa un poco. Pero vale la pena.', '¿Más terciopelo? Sí, más terciopelo.'] },
+  mirar: { titulo: 'No hacer nada y mirar', icono: '☁', dura: [300, 600], cada: [60, 140], vuelve: ['mirar_nubes', 'sentarse_a_mirar'],
+    entremedio: ['de_guata', 'sentir_el_viento', 'quedarse_callada', 'contar_lo_lindo', 'mirar_desde_la_cerca', 'dar_gracias', 'en_las_nubes', 'oir_reir_al_arroyo'],
+    dice: 'Voy a sentarme a mirar. Hay muchísimo que ver.', piensa: ['Esa nube es un barco… no, una señora con sombrero.', 'Qué silencio tan lleno de ruiditos.', 'El mar está allá, detrás de los campos.', 'Estoy pensando en nada. Es más difícil de lo que parece.', 'Qué bueno vivir en un mundo con mañanas.', 'Creo que oí crecer el pasto.', 'Se me durmió un pie. No importa.', 'Hoy el cielo no tiene ningún error.'] },
+  saltos: { titulo: 'Que no me paren las piernas', icono: '🎀', dura: [300, 600], cada: [45, 100], vuelve: ['a_saltitos', 'rayuela'],
+    entremedio: ['cuerda', 'en_un_pie', 'girar', 'bailar_sola', 'galope', 'marchar', 'equilibrio', 'dando_vueltas', 'gigante', 'de_espaldas', 'saltar_charcos', 'pata_coja', 'vals'],
+    dice: '¡Hoy las piernas quieren jugar!', piensa: ['Uf… uf… un poquito más.', '¡Ese fue mi mejor salto!', 'El suelo rebota si uno está contenta.', 'Las trenzas también saltan.', '¡Veintisiete sin pisar la raya!', 'El corazón me va a galope.', 'Nadie me ve. ¡Qué libertad!'] },
+  animales: { titulo: 'Con los animales de la casa', icono: '🐄', dura: [300, 600], cada: [60, 140], vuelve: ['conversar_con_la_vaca', 'mirar_desde_la_cerca'],
+    entremedio: ['reverencia_al_caballo', 'llamar_a_la_gata', 'gallina', 'dirigir_pajaros', 'ser_gaviota', 'hormigas', 'leer_en_voz_alta'],
+    dice: 'Voy a saludar a los animales, uno por uno.', piensa: ['Las vacas nunca interrumpen.', '¿Soñará con pasto?', 'Tiene unas pestañas preciosas.', 'El caballo me entendió perfectamente.', 'Los pájaros llegaron tarde al ensayo.', 'Matthew conoce a cada uno por su nombre.', 'Creo que le caigo bien.'] },
+  teatro: { titulo: 'Una función para nadie', icono: '🎭', dura: [300, 600], cada: [60, 140], imagina: 'heroina', vuelve: ['recitar', 'inventar_un_cuento'],
+    entremedio: ['cantar', 'violetta', 'ensayar_disculpa', 'palabras_largas', 'monja', 'caballero', 'princesa_en_la_torre', 'doncella_de_los_lirios', 'dirigir_pajaros'],
+    dice: 'Damas, caballeros y margaritas: la función va a empezar.', piensa: ['Aquí el público llora.', 'Falta un telón. Me lo imagino rojo.', 'Otra vez, pero con más tragedia.', 'La heroína no se rinde. Se desmaya, pero no se rinde.', 'Gracias, gracias… son ustedes muy amables.', 'Se me puso la piel de gallina sola.', 'El final triste es más hermoso, ¿no?'] },
+  bosque: { titulo: 'La exploradora del Bosque Encantado', icono: '🧭', dura: [300, 600], cada: [45, 100], vuelve: ['explorar', 'espia'],
+    entremedio: ['bosque_embrujado', 'escondidas', 'visitar_a_la_driada', 'ser_un_hada', 'de_puntillas', 'escuchar_arboles', 'piedritas', 'ser_el_viento'],
+    dice: 'Nadie ha explorado esto antes. Por lo menos, yo no.', piensa: ['Aquí pasó algo. Se nota.', 'Huellas. De hada, o de gallina.', 'Silencio… nos observan. En son de paz.', 'Este rincón necesita un nombre.', 'Haré un mapa cuando vuelva.', 'Un explorador no se asusta. Casi nunca.', '¿Y si detrás de ese árbol empieza otro país?'] },
+  cuentos: { titulo: 'Cuentos y cartas', icono: '✍', dura: [300, 600], cada: [60, 140], vuelve: ['inventar_un_cuento', 'carta'],
+    entremedio: ['escribir_su_nombre', 'palabras_largas', 'contar_lo_lindo', 'poner_nombres', 'quedarse_callada', 'sonar_apoyada'],
+    dice: 'Tengo un cuento en la cabeza y no me deja tranquila.', piensa: ['Entonces ella dijo… ¿qué dijo?', 'Necesito una palabra más larga.', 'Ana, con todas sus letras, se ve distinguido.', 'Este personaje se me está portando mal.', '«Querida Katie Maurice…»', 'Tacho esto. Era demasiado feliz.', 'Los cuentos salen mejor si uno no los apura.'] },
+  pieza: { titulo: 'Un rato en su pieza', icono: '🪟', dura: [300, 600], cada: [60, 140], vuelve: ['katie_maurice', 'mirar_por_la_ventana'],
+    entremedio: ['saludar_por_la_ventana', 'cordelia_al_espejo', 'mangas_abullonadas', 'pelo_negro', 'contar_lo_lindo', 'cantar', 'dando_vueltas'],
+    dice: 'Subo un rato a mi pieza. ¡Mi pieza!', piensa: ['Buenos días, Reina de las Nieves.', 'Una pieza entera para mí sola.', 'Si entrecierro los ojos, hay cortinas de seda.', 'Desde aquí se ve todo lo que falta por conocer.', 'Katie Maurice habría sido feliz aquí.', 'El techo está inclinado para escuchar mejor.', 'En este vidrio también vive alguien.'] },
+})
+// (los respiros: lo que hace un momento en medio de algo largo, y después sigue)
+export const respiros = respirosDe({
+  pies_en_el_agua: ['salpicar', 'quedarse_callada'], salpicar: ['pies_en_el_agua'], mirar_por_la_ventana: ['saludarse_en_el_vidrio', 'lanzar_besos'], saludarse_en_el_vidrio: ['peinar_el_pelo_negro', 'mirar_por_la_ventana'],
+  mirarse_en_el_agua: ['mirar_hormigas'], botar_un_barquito: ['mirarse_en_el_agua'], oler_una_flor: ['mirar_hormigas'], trenzar_una_corona: ['deshojar_una_margarita', 'barbilla_en_las_manos'], te_imaginario: ['abanicarse'], contar_un_cuento: ['barbilla_en_las_manos', 'contar_con_los_dedos'],
+  recitar: ['reverencia_de_dama', 'mano_al_beso'], cantar: ['girar_y_girar', 'sentir_el_viento'], hablarle_al_arbol: ['abrazar_el_arbol', 'escuchar_el_bosque'], rayuela: ['en_un_pie', 'admirar'], saltar_la_cuerda: ['sentir_el_viento'],
+  de_pie: ['admirar', 'sentir_el_viento', 'escuchar_el_bosque'], sentada_suelo: ['barbilla_en_las_manos', 'quedarse_callada'], agachada: ['mirar_hormigas'],
 })

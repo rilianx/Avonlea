@@ -16,6 +16,10 @@ for (const [id, d] of Object.entries(D.diversiones)) {
   if (d.imagina && !D.fantasias[d.imagina]) mal.push(`${id}: no hay fantasía «${d.imagina}»`);
   if (!(d.dice || d.piensa)) mal.push(`${id}: no dice nada`); if (!!d.libro !== !!d.cita) mal.push(`${id}: capítulo sin cita, o cita sin capítulo`); }
 for (const [id, f] of Object.entries(D.fantasias)) for (const a of f.anda) if (!An.has(a)) mal.push(`${id}: no hay manera de andar «${a}»`);
+// (los ratos largos: que sus juegos existan, y que no quede ningún juego fuera de todos)
+const enRato = new Set(); for (const [id, r] of Object.entries(D.ratos)) { for (const k of [...r.vuelve, ...r.entremedio]) { enRato.add(k); if (!D.diversiones[k]) mal.push(`rato ${id}: no hay juego «${k}»`); } if (r.imagina && !D.fantasias[r.imagina]) mal.push(`rato ${id}: no hay fantasía «${r.imagina}»`); }
+for (const id of Object.keys(D.diversiones)) if (!enRato.has(id)) mal.push(`${id}: no está en ningún rato largo`);
+for (const [k, L] of Object.entries(D.respiros)) for (const g of L) if (!G.has(g)) mal.push(`respiro de ${k}: no hay gesto «${g}»`);
 const n = Object.keys(D.diversiones).length; if (n !== 100) mal.push(`son ${n}, no 100`);
 if (process.argv[2]) {
   const t = fs.readFileSync(process.argv[2], 'utf8'), limpio = s => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/_/g, '').replace(/\s+/g, ' ').toLowerCase(), V = { I: 1, V: 5, X: 10, L: 50 };
@@ -27,5 +31,6 @@ const dic = d => (d.dice || d.piensa.map(t => `(${t})`))[0]; let k = 0, del = 0;
 let S = `# Cien maneras de divertirse sola\n\n<!-- lo escribe tools/mundo/diversiones.js a partir de docs/lenguaje/vidas/diversiones.ts -->\n\nLos primeros días de Ana en Tejas Verdes, cuando todavía no tiene con quién jugar. Se juegan en los dos playgrounds (✨ arriba): una a una, o dejando que Ana las vaya mezclando sola.\n\nLas que tienen capítulo salen del libro, con su frase; las demás son ideas propias.\n`;
 for (const [g, t] of Object.entries(GR)) { S += `\n## ${t}\n\n`; for (const d of Object.values(D.diversiones).filter(d => d.grupo === g)) { S += `${++k}. ${d.icono} **${d.titulo}.** «${dic(d).replace(/[«»]/g, '"')}»${d.libro ? ` — cap. ${d.libro}: *${d.cita}*` : ''}\n`; if (d.libro) del++; } }
 S += `\n## Lo que se imagina\n\nUna fantasía dura un rato y tiñe lo que hace después: cómo camina y qué dice al pasar cerca de un árbol, del agua o de un animal.\n\n${Object.values(D.fantasias).map(f => `- ${f.icono} **${f.titulo}**${f.libro ? ` (cap. ${f.libro})` : ''}: «${Object.values(f.al_pasar)[0][0]}»`).join('\n')}\n`;
+S += `\n## Los ratos largos\n\nDe cinco a diez minutos con lo mismo, sin apuro: vuelve una y otra vez a lo que más le gusta, y entremedio hace otras cosas parecidas, en el orden que se le ocurra.\n\n${Object.values(D.ratos).map(r => `- ${r.icono} **${r.titulo}.** «${r.dice}» Vuelve a: ${r.vuelve.map(k => D.diversiones[k].titulo.toLowerCase()).join('; ')}. Entremedio: ${r.entremedio.map(k => D.diversiones[k].titulo.toLowerCase()).join('; ')}.`).join('\n')}\n`;
 fs.writeFileSync(path.join(raiz, 'docs/DIVERSIONES.md'), S);
 console.log(`${n} diversiones (${del} del libro, ${n - del} propias), ${Object.keys(D.fantasias).length} fantasías, ${usados.size} gestos${process.argv[2] ? '; citas revisadas' : ''} → docs/DIVERSIONES.md`);
