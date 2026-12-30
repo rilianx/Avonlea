@@ -1,6 +1,6 @@
-# La revisión de las escenas y las acciones compuestas
+# La revisión de las escenas y las acciones
 
-> Generado por `node tools/lenguaje/revisar.js --todo`. ❌ no puede ser; ⚠️ raro: hay que mirarlo. 6 errores, 10 avisos.
+> Generado por `node tools/lenguaje/revisar.js --todo`. ❌ no puede ser; ⚠️ raro: hay que mirarlo. 6 errores, 9 avisos.
 
 ## Las escenas
 
@@ -70,22 +70,68 @@ Todo calza.
 
 Todo calza.
 
-## Las acciones compuestas
+## Las acciones
 
-44 probadas; 1 con algo que mirar.
-
-### lavar_la_ropa(ana)
-
-- ⚠️ **camino** · 10:02 (138 s) · Ana está en Tejas Verdes y de golpe en Tejas Verdes: no se ve que vaya
-
-Calzan: traer, llevar, ir_por, guardar, esperar_en, ir_a_buscar, tomar_hasta_marearse, sentarse_a_esperar, ir_a_esperar_en_la_ventana, ir_a_sacar, volver_a_llorar, ir_de_visita, huir_a_llorar, ir_a_hablar_con, acompañar, llevar_de_la_cuerda, ir_a_regalar, llegar_de_visita, correr_a_abrir, llevar_a_la_mesa, atender_con_te, tomar_a_sorbos, tomar_a_tragos, tomar_despacio, tomar_tres_vasos, irse_tambaleando, ir_a_cuidar, arrear_la_vaca, ir_a_retar, ir_a_clases, encontrarse_en, ir_a_clases_por, ir_a_clases_con, visitar, ir_a_la_iglesia, visitar_a_la_sra_lynde, recoger_huevos, entrar_lena, entrar_la_ropa, colgar_los_baldes, llevarle_la_leche, dejar_la_leche, volver_a_casa.
+107 simples y 47 compuestas, vividas de 222 maneras; 0 con algo que mirar.
 
 Suponen que, al empezar, ya está hecho (quien las use tiene que haberlo hecho antes):
 
+- guardar: que haya cuentos (ana)
+- guardar: que haya flores (marilla)
+- guardar: que haya flores (matthew)
+- tomar_te: el té servido
+- cerrar_la_puerta: la puerta de adelante abierta
+- tomar_un_sorbo: el vaso lleno
+- tomar_un_trago: el vaso lleno
+- tomar_un_sorbo_lento: el vaso lleno
+- hacer_el_te: la tetera en el fuego
+- servir_el_te: el té hecho
+- tomar_te_sentada: el té servido
 - ir_de_visita: el té servido
+- ir_a_regalar: que haya flores (ana)
 - tomar_a_sorbos: el vaso lleno
 - tomar_a_tragos: el vaso lleno
 - tomar_despacio: el vaso lleno
 - tomar_tres_vasos: el vaso lleno
+- desayunar: la comida hecha
+- comer: la comida hecha
+- cenar: la comida hecha
 
-Sin probar: viajar (va en la calesa: la prueban las historias); llevar_a (va en la calesa: la prueban las historias); acompañar_del_brazo (se prueba junto con la de la otra persona, irse_tambaleando).
+Solo salen adentro de otra:
+
+- esperar, en acompañar_del_brazo
+- sostener_del_brazo, en acompañar_del_brazo
+- llevar_del_brazo, en acompañar_del_brazo
+- dejarse_llevar, en irse_tambaleando
+- levantarse_mareada, en irse_tambaleando
+- sentarse_ayudada, en irse_tambaleando
+- ayudar_a_sentarse, en acompañar_del_brazo
+- descansar_mareada, en irse_tambaleando
+- acudir, en acompañar_del_brazo
+- soltar_del_brazo, en acompañar_del_brazo
+- detenerse_mareada, en irse_tambaleando
+- mirar_irse, en acompañar_del_brazo
+- acompañar, en ir_a_clases_con
+
+No las usa nadie todavía, ni en las vidas ni en las historias (probadas con lo que dice el tipo de cada parámetro):
+
+- tomar_de_la_mano(ana, diana)
+- soltar(ana, diana)
+- traer(ana, diana, cocina)
+- ir_a_buscar(ana, diana, cocina)
+- servir(ana, diana, cocina, lena, …)
+- conversar_de_pie(ana, diana, cocina, …)
+- tomar_cordial(ana, cocina, …)
+- cerrar_la_puerta(ana, cocina)
+- tomar_hasta_marearse(ana, cocina, …, …)
+- llorar_a_la_mesa(ana, cocina)
+- esperar_en_la_ventana(ana, cocina, …)
+- ir_a_esperar_en_la_ventana(ana, cocina, …)
+- volver_a_llorar(ana, cocina)
+- vender(ana, dolly, diana)
+- entregar(ana, diana, lena, 1)
+- recibir(ana, diana, lena, 1)
+- perdonar(ana, diana)
+- avivar_el_fuego(ana)
+- escuchar_reto(ana, diana)
+- llevarle_la_leche(ana, diana)

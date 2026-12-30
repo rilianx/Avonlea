@@ -25,4 +25,10 @@ for (const [n, f, regla, re] of CASOS) { const H = reglas(f(JSON.parse(TE)), D, 
 const rompe = (v, paso) => { const X = copia(D); delete X.verbos[v].pasos[paso]; return acciones(X, G, [v]).R[0]; };
 { const r = rompe('atender_con_te', 'hace'); di(r.H.some(h => /hecho/.test(h.dice)) || r.supone.some(x => /té hecho/.test(x)), 'atender con té, sin el paso de hacerlo'); }
 { const X = copia(D); X.verbos.recoger_huevos.pasos = { otra: { verbo: 'ordeñar', args: [{ param: 0 }] } }; X.cosas.inicio.corral.baldes = 0; const r = acciones(X, G, ['recoger_huevos']).R[0]; di(r.H.some(h => h.nivel === 'error'), 'una acción que manda a ordeñar sin baldes → ' + (r.H[0]?.dice || 'nada')); }
+// (las simples: una nueva, sin que nadie escriba cómo probarla; y las que no se pueden hacer, o no terminan)
+const con = (n, d) => { const X = copia(D); X.verbos[n] = { ...X.verbos[n], ...d }; return X; }, dice = (X, n) => { const { R, no } = acciones(X, G, [n]); return [...no.map(x => x[1]), ...R.flatMap(r => r.H.map(h => h.dice))]; };
+{ const h = dice(con('barrer', { usa: undefined, pide: { c: 'cmp', camino: ['mundo', { param: 0 }, 'lugar'], op: '=', valor: 'luna' } }), 'barrer'); di(h.length, 'una que pide estar en un lugar que no existe → ' + (h[0] || 'nada')); }
+{ const h = dice(con('barrer', { dura: '40h' }), 'barrer'); di(h.some(x => /no termina/.test(x)), 'una que no termina nunca → ' + (h[0] || 'nada')); }
+{ const X = copia(D); X.verbos.mirar_el_reloj = { ...X.verbos.barrer }; const h = dice(X, 'mirar_el_reloj'); di(h.some(x => /parámetros/.test(x)), 'una que no se sabe con qué probar no pasa callada → ' + (h[0] || 'nada')); }
+{ const { R, no } = acciones(D, G), falta = Object.keys(D.verbos).filter(v => ['primitivo', 'receta'].includes(D.verbos[v].tipo) && !/^dia_de_/.test(v) && !R.some(r => r.n === v)); di(!falta.length && !no.length, `todas se prueban (${new Set(R.map(r => r.n)).size})` + (falta.length ? ' — faltan ' + falta.join(', ') : '')); }
 console.log(mal ? `${mal} mal` : 'el revisor revisa'); process.exitCode = mal ? 1 : 0;

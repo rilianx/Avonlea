@@ -180,7 +180,7 @@ function sitio(q, e, gesto){
 /* Cada mueble sólido tiene una huella en el suelo —un rectángulo en su propio eje (centro c, medias medidas h)— y una
    altura sólida [z0, z1] (la mesa: sólo la tabla; la vaca: el cuerpo, sobre las patas). Las personas son círculos de
    RADIO: no entran en las huellas ni se pisan entre ellas. Las manos no entran en lo sólido. */
-const RADIO = 6;
+const RADIO = 6, DE_FRENTE = new Set(['prestar', 'regalar', 'entregar', 'devolver', 'dar_recado', 'pedir_perdon']);   // (desde que empieza, no solo mientras dura el gesto: a la distancia de darse algo)
 const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], z: [(m.alto || 25) - 1.6, m.alto || 25] }),
   estufa: m => ({ c: [0, 0], h: [5, 8], z: [0, m.alto || 21] }), fregadero: m => ({ c: [0, 0], h: [12, 5.5], z: [0, m.alto || 24] }),
   caja: m => ({ c: [0, 0], h: [m.a / 2, m.b / 2], z: [0, m.alto] }), mantequera: m => ({ c: [0, 0], h: [4.5, 4.5], z: [0, m.alto || 17] }),
@@ -423,6 +423,7 @@ function llevaA(P){ const i = P.recs.findIndex((r, i) => AYUDA[r.que] && S >= (A
 /* (sentándola o parándola ahora, las dos a la vez: qué papel, en qué va —k, de pie a sentada—, el asiento, la otra) */
 function sentando(P){ for (const V of Object.values(PER)) { const i = V.recs.findIndex(r => (r.que === 'sentarse_ayudada' || r.delSofa) && S >= r.parte && S < r.s); if (i < 0) continue; const r = V.recs[i], A0 = asientoSofa(mueble(r.lugar, 'sofa'), r.lugar);
   const O = Object.values(PER).find(o => o !== V && o.recs.some(x => (x.que === 'ayudar_a_sentarse' || AYUDA[x.que] === 'sostener') && x.m === r.m)), k = (S - r.parte) / (r.s - r.parte || 1); if (!O || (P !== V && P !== O)) continue;
+  if (V.deSA !== r) { V.deSA = r; V.saCerca = V.x == null || O.x == null || Math.hypot(O.x - V.x, O.y - V.y) < 45; } if (!V.saCerca) continue;   // (si quien ayuda está al otro lado de la pieza, no aparece ahí: se sienta sola)
   return { papel: P === V ? 'sienta' : 'ayuda', k: r.delSofa ? 1 - k : k, A0, otra: P === V ? O : V }; } return null; }
 const laLleva = P => Object.values(PER).find(o => o !== P && llevaA(o) === P) || null;
 // ---------------------------------------------------------------- el tiempo
@@ -790,14 +791,24 @@ function ordenarArmario(){
   for (const q of QS) for (const r of PER[q].recs) { const x = r.s <= S && r.s > ult && GE.trasBuscar(gestoDe(r), enGesto(PER[q], r)); if (x) { st = x; ult = r.s; } }
   const [x, y, g] = GE.SITIOS_BANQUITO[st.banquito], a = (ar.giro || 0) * Math.PI / 180;
   ar.dyn.abierto = st.abierto; if (st.botella === false) ar.dyn.botella = false; bq.en = [ar.en[0] + x * Math.cos(a) - y * Math.sin(a), ar.en[1] + x * Math.sin(a) + y * Math.cos(a), ar.en[2] || 0]; bq.giro = (ar.giro || 0) + g; }
+// (dos que van por el mismo camino a la vez —una sigue a la otra—: la segunda, unos pasos más atrás, no encima)
+function detras(P, dt){ const a = dondeEn(P, S), b = dondeEn(P, S + .1), va = a?.p && b?.p && Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) > .8;
+  const otra = va && !llevaA(P) && !laLleva(P) && QS.slice(0, QS.indexOf(P.q)).some(q => { const o = dondeEn(PER[q], S); return o?.p && o.a === a.a && Math.hypot(o.p[0] - a.p[0], o.p[1] - a.p[1]) < 12; });
+  return P.tras = Math.max(0, Math.min(.7, (P.tras || 0) + (otra ? dt : va ? 0 : -dt) * .8)); }
 function persona(P, dt){
-  const e = estadoEn(P, S), tz = Humano.enPlan(P.tropiezos, S), atr = Humano.atraso(tz), d = dondeEn(P, S - atr);   // (tz: el tropiezo de ahora; se atrasa un poco, y lo recupera)
+  const e = estadoEn(P, S), tz = Humano.enPlan(P.tropiezos, S), atr = Humano.atraso(tz), d = dondeEn(P, S - atr - detras(P, dt));   // (tz: el tropiezo de ahora; se atrasa un poco, y lo recupera)
   P.visible = !!(d && d.p); if (!P.visible) { P.x = null; return; }
   if (e && e !== P.estado) { if (!(e.cuadro?.postura === 'acostada' && e.que === 'dormir') || !P.ultimo) P.ultimo = e; P.estado = e; }
   // (quien da, habla o pide perdón, se pone delante de la otra, a la distancia de los gestos de a dos)
   const mira0 = e?.cuadro?.mira, otro0 = mira0 && PER[mira0], g0 = gestoDe(e);
   let tp = d.p;
-  if (otro0?.visible && otro0.x != null && P.x != null && ['entregar', 'hablar', 'pedir_perdon'].includes(g0)) { const dx = P.x - otro0.x, dy = P.y - otro0.y, l = Math.hypot(dx, dy) || 1; tp = [otro0.x + dx / l * 26, otro0.y + dy / l * 26]; }
+  if (otro0?.visible && otro0.x != null && P.x != null && (['entregar', 'hablar', 'pedir_perdon'].includes(g0) || (e.que && !e.va && e.cuadro.postura === 'de_pie' && DE_FRENTE.has(e.que.split(' ')[0])))) {
+    // (por el lado en que ya está; si ahí hay un mueble, por el lado libre más cerca)
+    if (P.deLado?.que !== e.que) { const a0 = Math.atan2(P.y - otro0.y, P.x - otro0.x), cabe = a => { const q = [otro0.x + Math.cos(a) * 26, otro0.y + Math.sin(a) * 26]; return MUEBLES.every(m => { if (!m.huella || m.area !== P.area) return true; const z = afuera(m, q, RADIO); return Math.hypot(z[0] - q[0], z[1] - q[1]) < 1; }); };
+      P.deLado = { que: e.que, a: [0, 45, -45, 90, -90, 135, -135, 180].map(g => a0 + g * Math.PI / 180).find(cabe) ?? a0 }; }
+    tp = [otro0.x + Math.cos(P.deLado.a) * 26, otro0.y + Math.sin(P.deLado.a) * 26]; P.quedo = { d: [tp[0] - d.p[0], tp[1] - d.p[1]], en: d.p, k: 1 }; }
+  // (y al terminar se queda ahí, no vuelve a donde estaba; cuando sale a otra parte, sale desde ahí)
+  else { P.deLado = null; if (P.quedo) { if (Math.hypot(d.p[0] - P.quedo.en[0], d.p[1] - P.quedo.en[1]) > 1) P.quedo.k -= dt / 1.5; if (P.quedo.k <= 0 || P.x == null) P.quedo = null; else tp = [d.p[0] + P.quedo.d[0] * P.quedo.k, d.p[1] + P.quedo.d[1] * P.quedo.k]; } }
   // (pasearse esperando)
   P.paseo = null;
   if (e && PASEA.has(e.cuadro?.gesto)) { const W = paseoDe(P.q, e); if (W && Math.hypot(tp[0] - W.si.p[0], tp[1] - W.si.p[1]) < 3) { P.paseo = { ...W.f(Math.max(0, S - e.s - atr)), si: W.si, pu: W.pu }; tp = P.paseo.p; } }
@@ -807,12 +818,16 @@ function persona(P, dt){
   const PS = P.paseo; const SA = sentando(P), sa = SA && sentarla(P.av, SA.otra.av, SA.papel, SA.k); if (SA) tp = desdeAsiento(SA.A0, sa.en);
   const LA = !SA && llevaA(P), VA = !SA && !LA && laLleva(P), O2 = LA || VA; const AP = O2 && d.a === 'afuera' && apuro() > 0; if (LA) tp = alLadoDe(AP ? dondeEn(LA, S).p : [LA.x, LA.y], LA.rumbo);   // (AP: el camino apurado, sin que ninguna se quede atrás)
   const est = P.recs.some(r => r.s <= S && MAREA.has(gestoDe(r))) || VA ? 'mareada' : undefined;   // (quien se mareó, camina tambaleándose)
-  const salto = P.x == null || Math.hypot(tp[0] - P.x, tp[1] - P.y) > 40;
+  const salto = P.x == null || Math.hypot(tp[0] - P.x, tp[1] - P.y) > (LA && !AP && P.area === LA.area ? 150 : 40);
+  if (LA && !AP && !salto) { const l = Math.hypot(tp[0] - P.x, tp[1] - P.y), m = E.velocidad(P.av, 'caminar') * 1.4 * dt * 8; if (l > 14) tp = [P.x + (tp[0] - P.x) / l * Math.max(14, Math.min(l, m * 2)), P.y + (tp[1] - P.y) / l * Math.max(14, Math.min(l, m * 2))]; }   // (a tomarla del brazo, caminando)
   let nx = salto ? tp[0] : P.x + (tp[0] - P.x) * (AP ? 1 : Math.min(1, dt * 8)), ny = salto ? tp[1] : P.y + (tp[1] - P.y) * (AP ? 1 : Math.min(1, dt * 8));
   if ((SA || PS) && !salto) { nx = tp[0]; ny = tp[1]; }
-  const v = salto || SA || (!PS && Math.hypot(tp[0] - P.x, tp[1] - P.y) < (est ? .5 : 2.5)) ? 0 : Math.hypot(nx - P.x, ny - P.y) / Math.max(dt, 1e-3);   // (un acomodo de un paso —el sitio del gesto, un poco corrido—: se desliza, sin echar a andar ni girarse)
+  const v0 = salto || SA || (!PS && Math.hypot(tp[0] - P.x, tp[1] - P.y) < (est ? .5 : 2.5)) ? 0 : Math.hypot(nx - P.x, ny - P.y) / Math.max(dt, 1e-3);   // (un acomodo de un paso —el sitio del gesto, un poco corrido—: se desliza, sin echar a andar ni girarse)
   // (y no se detiene entre un tramo y el que sigue: si en menos de medio segundo camina de nuevo, no para el paso; y al partir, ya con el primer paso)
   const anda = k => { const a = dondeEn(P, S + k), b = dondeEn(P, S + k + .1); return a?.p && b?.p && a.a === b.a && Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) > 1.5; }, sigue = !pausa && !salto && !SA && !PS && !O2 && (P.mueve > .4 ? [.1, .25, .4, .5].some(anda) : anda(.1));
+  // (algo sólido no la deja llegar —la mesa, al pararse de la silla—: si de verdad no avanza, se queda ahí; no camina en el lugar)
+  if (P.tranca && (sigue || Math.hypot(tp[0] - P.tranca.p[0], tp[1] - P.tranca.p[1]) > 2)) P.tranca = null;
+  const v = P.tranca?.t > .15 ? 0 : v0, x0 = P.x, y0 = P.y;
   P.mueve += ((v > 3 || sigue ? 1 : 0) - P.mueve) * Math.min(1, dt * (sigue ? 12 : 6));
   if (SA) P.rumbo = suaveA(P.rumbo, SA.A0.rumbo, Math.min(1, dt * 12));
   else if (LA) P.rumbo = suaveA(P.rumbo, LA.rumbo, Math.min(1, dt * 8));
@@ -823,8 +838,8 @@ function persona(P, dt){
     let q = [nx, ny];
     // (una cama que no usa: no se queda de pie pegada al colchón —las rodillas adentro—; sale del todo, al lado)
     const si0 = e && !e.va && e.que ? sitio(P.q, e, gestoDe(e)) : null, suya = m => m.cosa === 'silla' && si0?.p && Math.hypot(m.en[0] - si0.p[0], m.en[1] - si0.p[1]) < 16;   // (la silla donde se sienta no la empuja)
-    for (const m of MUEBLES) if (m !== usa && m.huella && m.area === d.a && !suya(m) && !(O2 && m.cosa === 'sofa')) q = afuera(m, q, m.cosa === 'cama' ? R + 5.5 : R);
-    for (const O of Object.values(PER)) if (O !== P && O !== O2 && O.visible && O.x != null && O.area === d.a) {
+    for (const m of MUEBLES) if (m !== usa && m.huella && m.area === d.a && !suya(m) && !(O2 && m.cosa === 'sofa')) q = afuera(m, q, m.cosa === 'cama' && P.mueve < .5 ? R + 5.5 : R);
+    for (const O of S < (P.pasa ?? -1) && S > P.pasa - 1 ? [] : Object.values(PER)) if (O !== P && O !== O2 && O.visible && O.x != null && O.area === d.a) {
       // (entre personas: la ropa cede un poco; si se tocan a propósito —dar, recibir, abrazar al perdonar—, bastante más)
       const toca = ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(e)) || ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(estadoEn(O, S)));
       const dx = q[0] - O.x, dy = q[1] - O.y, l = Math.hypot(dx, dy), min = R + RADIO * (O.av.escala || 1) - (toca ? 5 : 1.5);
@@ -840,9 +855,12 @@ function persona(P, dt){
     // (ya llegando a su sitio —a menos de unos pasos—, el mueble que usa no la empuja: si no, los brazos la echan atrás, vuelve
     // a caminar hacia él y se queda caminando en el lugar)
     const llega = usa && Math.hypot(tp[0] - q[0], tp[1] - q[1]) < 8;
-    if (P.r && P.rEn && P.mueve > .3) { const sol = MUEBLES.filter(m => m.area === d.a && m.cosa && Colisiones.FORMAS[m.cosa] && !(llega && m === usa)).map(m => ({ ...m, ...m.dyn }));
+    if (P.r && P.rEn && P.mueve > .3 && !(S < (P.pasa ?? -1) && S > P.pasa - 1)) { const sol = MUEBLES.filter(m => m.area === d.a && m.cosa && Colisiones.FORMAS[m.cosa] && !(llega && m === usa)).map(m => ({ ...m, ...m.dyn }));
       const [ex, ey] = Colisiones.empuje(P.r, sol, P.cama || 0, { dx: q[0] - P.rEn[0], dy: q[1] - P.rEn[1] }); q = [q[0] + ex, q[1] + ey]; }
     if (!salto) { nx = q[0]; ny = q[1]; } }
+  if (!salto && !AP && !SA && !PS) { const w = dondeEn(P, S - atr - dt)?.p, l = Math.hypot(nx - x0, ny - y0), m = Math.max(dt * 110, w ? Math.hypot(d.p[0] - w[0], d.p[1] - w[1]) * 2 : 0); if (l > m) { nx = x0 + (nx - x0) * m / l; ny = y0 + (ny - y0) * m / l; } }   // (si se atrasó, o rodea una esquina, alcanza corriendo; no de un salto)
+  if (sigue && !salto && Math.hypot(nx - x0, ny - y0) < dt * 20 && Math.hypot(tp[0] - nx, tp[1] - ny) > 12) { if ((P.pegada = (P.pegada || 0) + dt) > .1) P.pasa = S + .9; } else P.pegada = 0;   // (alguien de pie en medio del camino, o el brazo contra la cama: pasa rozando)
+  if (!salto && !pausa && !sigue && v0 > 3) { if (Math.hypot(nx - x0, ny - y0) < dt * 3) { P.tranca ||= { p: tp, t: 0 }; P.tranca.t += dt; } else if (!(P.tranca?.t > .15)) P.tranca = null; }
   P.x = nx; P.y = ny; P.area = LA ? LA.area : d.a; P.z = CASA.zSuelo(d.a, nx, ny);   // (la altura del suelo donde pisa: arriba, un piso; en la escalera, su escalón)
   const av = P.av, modo = !est && (e?.va?.corre || P.recs.find(r => r.s > S && !r.fin)?.va?.corre) ? 'correr' : 'caminar', vw = E.velocidad(av, modo, est);
   P.fase = (P.fase + Math.min(v, vw * 1.6) * dt / (vw * E.marcha(av, modo, est).T)) % 1;

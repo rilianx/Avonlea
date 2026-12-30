@@ -438,6 +438,26 @@ const GESTOS = {
   suspirar: { postura: 'de_pie', vuelta: 3, repite: true, motor: 'suspirar', pose(av, t){
     let p = base('de_pie'); const toma = suave(ida_y_vuelta(t, .05, .35, .42, .6)), cae = suave(ida_y_vuelta(t, .45, .65, .88, 1)); p.inclinar = -4 * toma + 7 * cae; p.cabeza = [0, -12 * toma + 15 * cae, 4 * cae]; const r = E.armar(av, p);
     p = mano(av, p, 1, delPecho(r, 1, 6.5, -4 - 3 * cae), .9); p.manos = ['relajada', 'abierta']; p.cara = 'pensativa'; return p; } },
+  /* (la calesa y la cuerda) */
+  subir_a_la_calesa: { postura: 'de_pie', vuelta: 3, motor: 'subir (a la calesa)', pose(av, t){
+    const a = ida_y_vuelta(t, .08, .3, .6, .85), s = ida_y_vuelta(t, .25, .5, .6, .85); let p = base('de_pie'); p.inclinar = 14 * a; p.cabeza = [0, 8 * a - 6 * s]; p.piernas[1] = [62 * s, 4, 70 * s, null];
+    const r = E.armar(av, p); p = mano(av, p, 0, delPecho(r, -3.6, 9, -1 + 3 * s), a); p = mano(av, p, 1, delPecho(r, 4, 9, 1 + 3 * s), a); p.manos = ['agarra', 'agarra']; p.cara = 'neutra'; return p; } },
+  bajar_de_la_calesa: { postura: 'de_pie', vuelta: 3, motor: 'bajar (de la calesa)', pose(av, t){
+    const a = 1 - tramo(t, .35, .6), s = 1 - tramo(t, .1, .4), q = ida_y_vuelta(t, .6, .72, .84, .97); let p = base('de_pie'); p.inclinar = 10 * a + 8 * q; p.cabeza = [0, 16 * a + 12 * q]; p.piernas[0] = [48 * s, 4, 56 * s, null];
+    const r = E.armar(av, p); p = mano(av, p, 1, delPecho(r, 5.5, 7, 0), a); for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 3.6, 4.5, -11 - 2 * Math.sin(t * 40)), q); p.manos = ['relajada', a > .5 ? 'agarra' : 'relajada']; p.cara = 'neutra'; return p; } },
+  enganchar: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'enganchar (la calesa)', pose(av, t){
+    const w = Math.sin(t * 2 * Math.PI), tira = ida_y_vuelta(t, .5, .62, .72, .85); let p = base('de_pie'); p.inclinar = 30 - 12 * tira; p.cabeza = [6 * w, 14]; p.girar = 5 * w;
+    const r = E.armar(av, p); p = mano(av, p, 0, delPecho(r, -2.2 - .6 * w, 8, -7.5)); p = mano(av, p, 1, delPecho(r, 1.8 + 1.2 * w, 8 - 3 * tira, -6.5 + 2 * tira)); p.manos = ['agarra', 'agarra']; p.cara = 'pensativa'; return p; } },
+  atar_la_cuerda: { postura: 'de_pie', vuelta: 6, motor: 'guiar (atar la cuerda)', pose(av, t){
+    const pasa = ida_y_vuelta(t, .06, .22, .36, .48), nudo = tramo(t, .42, .52) * (1 - tramo(t, .9, 1)), w = Math.sin(t * 14 * Math.PI) * nudo; let p = base('de_pie'); p.inclinar = 14 * pasa + 8 * nudo; p.cabeza = [0, 4 + 10 * nudo];
+    const r = E.armar(av, p); for (const l of [0, 1]) { const s = l ? 1 : -1; p = mano(av, p, l, delPecho(r, s * 5, 10.5, 1.5), pasa); p = mano(av, p, l, delPecho(r, s * (1.5 + .7 * w), 7.5, -5 + .8 * s * w), nudo); } p.manos = ['agarra', 'agarra']; p.cara = 'pensativa'; return p; } },
+  soltar_la_cuerda: { postura: 'de_pie', vuelta: 4, motor: 'soltar la cuerda', pose(av, t){
+    const nudo = ida_y_vuelta(t, .05, .2, .55, .65), saca = ida_y_vuelta(t, .55, .68, .75, .95), w = Math.sin(t * 16 * Math.PI) * nudo; let p = base('de_pie'); p.inclinar = 10 * Math.max(nudo, saca); p.cabeza = [0, 12 * nudo];
+    const r = E.armar(av, p); for (const l of [0, 1]) { const s = l ? 1 : -1; p = mano(av, p, l, delPecho(r, s * (1.5 + .6 * w), 8, -4 + .8 * s * w), nudo); p = mano(av, p, l, delPecho(r, s * 5, 9.5, 1), saca); } p.manos = ['agarra', saca > .5 ? 'abierta' : 'agarra']; p.cara = 'neutra'; return p; } },
+  dar_la_mano: { postura: 'de_pie', vuelta: 2, motor: 'tomar de la mano', pose(av, t){
+    const w = tramo(t, .1, .45), b = tramo(t, .6, .95); let p = base('de_pie'); p.cabeza = [10 * w, 4]; p.inclinar = 6 * w * (1 - b); const r = E.armar(av, p); p = mano(av, p, 1, delPecho(r, 5, 9.5 - 4 * b, -9 - 3 * b), w); p.manos = ['relajada', 'agarra']; p.cara = 'feliz'; return p; } },
+  soltar_la_mano: { postura: 'de_pie', vuelta: 1.4, motor: 'soltar (de la mano)', pose(av, t){
+    const w = 1 - tramo(t, .25, .95); let p = base('de_pie'); p.cabeza = [10 * w, 4]; const r = E.armar(av, p); p = mano(av, p, 1, delPecho(r, 5, 5.5, -12), w); p.manos = ['relajada', 'abierta']; p.cara = 'neutra'; return p; } },
   mirar_la_puerta: { postura: 'de_pie', vuelta: 3, repite: true, motor: 'escuchar si alguien viene (mirando la puerta)', pose(av, t){
     let p = base('de_pie'); const o = suave(ida_y_vuelta(t, .1, .3, .7, .9)); p.inclinar = 3 + 7 * o; p.cabeza = [18 * o, 2, 12 * o]; const r = E.armar(av, p);
     p = mano(av, p, 0, delPecho(r, -1.4, 6.5, -7)); p = mano(av, p, 1, delPecho(r, 1.4, 6.5, -7.5)); p.manos = ['agarra', 'agarra']; p.cara = 'pensativa'; return p; } },
@@ -814,7 +834,8 @@ const tono = texto => (TONOS.find(([re]) => re.test(texto || '')) || [0, 'contar
 // ---------------------------------------------------------------- del motor al gesto
 // (lo que dice el cuadro del motor —su gesto, o lo que está haciendo; lo que tiene en la mano— → el gesto y la cosa de aquí.
 // Lo usan las dos escenas: la del 3D, escena.html, y la del juego, tools/aerea/aerea.html)
-const GESTO = { revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
+const GESTO = { ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
+  revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', colar: 'colar', respirar_dormida: 'dormir', acomodarse: 'dormir',
   sacar_de_la_alacena: 'sacar_de_la_alacena', poner_en_la_mesa: 'poner_en_la_mesa',

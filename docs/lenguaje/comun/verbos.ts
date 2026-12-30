@@ -12,6 +12,7 @@ import { ordenar, pedir } from './actos'
 export const subir = primitivo('subir', (quien: Persona, m: Medio) => ({
   pide: y(mundo(quien).en.es('nada'), mundo(quien).lugar.es(medio(m).lugar)),
   deja: [mundo(quien).en.vale(m)],
+  se_ve: { donde: 'junto a {m}', alrededor: '{m}, detenida', mientras: { postura: 'de_pie', mira: '{m}', mano: null, gesto: 'subir_a_la_calesa' } },
   dura: '10s',
   opcion: 'Subir a {m}',
 }))
@@ -19,11 +20,14 @@ export const subir = primitivo('subir', (quien: Persona, m: Medio) => ({
 export const bajar = primitivo('bajar', (quien: Persona) => ({
   pide: mundo(quien).en.no_es('nada'),
   deja: [mundo(quien).en.vale('nada')],
+  se_ve: { donde: 'donde se detuvo', alrededor: 'la calesa, detenida', mientras: { postura: 'de_pie', mira: 'adelante', mano: null, gesto: 'bajar_de_la_calesa' } },
   dura: '10s',
 }))
 
-export const enganchar = primitivo('enganchar', (_quien: Persona, m: Medio) => ({
+export const enganchar = primitivo('enganchar', (quien: Persona, m: Medio) => ({
+  pide: mundo(quien).lugar.es(medio(m).lugar),
   deja: [medio(m).listo.vale('si')],
+  se_ve: { donde: 'donde se guarda {m}', alrededor: '{m}, y la yegua entre las varas', mientras: { postura: 'de_pie', mira: '{m}', mano: null, gesto: 'enganchar' } },
   dura: '5m',
 }))
 
@@ -31,6 +35,12 @@ export const enganchar = primitivo('enganchar', (_quien: Persona, m: Medio) => (
 // hacerlo cuando quiera —bajarse de la calesa, salir corriendo—)
 // LOS GESTOS de los verbos comunes (los de cada casa, en su vida): cómo se mueve, y cuánto dura una vuelta
 export const gestos_comunes = gestosDe({
+  subir_a_la_calesa: { mueve: 'se toma del asiento, pone un pie en el estribo y se alza', vuelta: 3, una_vez: true },
+  bajar_de_la_calesa: { mueve: 'se afirma del asiento, baja un pie y después el otro, y se arregla la ropa', vuelta: 3, una_vez: true },
+  enganchar: { mueve: 'agachada junto a las varas, pasa los tirantes y los aprieta', vuelta: 4 },
+  dar_la_mano: { mueve: 'estira la mano hacia la otra, le toma la suya y la baja', vuelta: 2, una_vez: true },
+  soltar_la_mano: { mueve: 'abre la mano y deja caer el brazo', vuelta: 1, una_vez: true },
+  atender: { mueve: 'mira a la otra persona; de vez en cuando asiente', vuelta: 3 },
   atar_la_cuerda: { mueve: 'se acerca despacio, le pasa la cuerda por el cuello y hace un nudo', vuelta: 6, una_vez: true },
   soltar_la_cuerda: { mueve: 'deshace el nudo, le saca la cuerda por la cabeza y le da una palmada en el anca', vuelta: 4, una_vez: true },
   asentir: { mueve: 'mira a quien va a seguir y mueve la cabeza que sí, una vez', vuelta: 1, una_vez: true },
@@ -95,12 +105,14 @@ export const dejar_de_seguir = primitivo('dejar_de_seguir', (quien: Persona) => 
 // (llevarla de la mano: también la sigue; ella puede soltarse —dejar_de_seguir—)
 export const tomar_de_la_mano = primitivo('tomar_de_la_mano', (quien: Persona, otro: Persona) => ({
   deja: [mundo(otro).sigue.vale(quien)],
+  se_ve: { donde: 'donde está {otro}', alrededor: '{otro}, a su lado', mientras: { postura: 'de_pie', mira: '{otro}', mano: null, gesto: 'dar_la_mano' } },
   dura: '5s',
 }))
 
 export const soltar = primitivo('soltar', (quien: Persona, otro: Persona) => ({
   pide: mundo(otro).sigue.es(quien),
   deja: [mundo(otro).sigue.vale('nadie')],
+  se_ve: { donde: 'donde está {otro}', alrededor: '{otro}, a su lado', mientras: { postura: 'de_pie', mira: '{otro}', mano: null, gesto: 'soltar_la_mano' } },
   dura: '1s',
 }))
 
@@ -252,7 +264,7 @@ export const buscar_en_las_repisas = primitivo('buscar_en_las_repisas', (_quien:
 export const subirse_al_banquito = primitivo('subirse_al_banquito', (_quien: Persona, lugar: Lugar) => ({ se_ve: { donde: 'en {lugar}, frente al armario abierto', alrededor: 'el banquito, arrimado al armario', mientras: { postura: 'de_pie', mira: 'armario', mano: null, gesto: 'subirse_al_banquito' } }, icono: '🪜', donde: lugar, junto_a: 'armario', postura: 'de_pie', dura: '6s' }))
 export const buscar_arriba = primitivo('buscar_arriba', (_quien: Persona, lugar: Lugar, _cosa: string) => ({ se_ve: { donde: 'en {lugar}, frente al armario abierto, arriba del banquito', alrededor: 'las repisas, con frascos; {cosa}, en la de arriba', mientras: { postura: 'de_pie', mira: 'armario', mano: null, gesto: 'buscar_arriba' }, termina: { mano: '{cosa}', gesto: null, seg: 1 } }, icono: '🍾', deja: [hay(_quien, _cosa).suma(1)], donde: lugar, junto_a: 'armario', postura: 'de_pie', dura: '6s' }))   // (desde arriba del banquito)
 export const servir = primitivo('servir', (_quien: Persona, _a: Persona, lugar: Lugar, _cosa: string, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, de pie junto a la mesa', alrededor: '{a}, sentada al otro lado', empieza: { postura: 'de_pie', mira: 'mesa', mano: '{cosa}', gesto: null, seg: 2 }, mientras: { mano: '{cosa}', gesto: 'servir' }, termina: { mano: null, gesto: null, seg: 2 } }, icono: '🍷', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'de_pie', dura: '5m' }))
-export const conversar_de_pie = primitivo('conversar_de_pie', (_quien: Persona, con: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, de pie junto a la mesa', alrededor: '{con}, sentada', mientras: { postura: 'de_pie', mira: '{con}', mano: null, gesto: null } }, icono: '💬', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
+export const conversar_de_pie = primitivo('conversar_de_pie', (_quien: Persona, con: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, de pie junto a la mesa', alrededor: '{con}, sentada', mientras: { postura: 'de_pie', mira: '{con}', mano: null, gesto: 'atender' } }, icono: '💬', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
 export const tomar_cordial = primitivo('tomar_cordial', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, sentada a la mesa', alrededor: 'la botella y el vaso; quien le sirve, al frente', mientras: { postura: 'sentada', mira: 'mesa', mano: 'vaso', gesto: 'tomar_cordial' } }, icono: '🍷', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'sentada', dura: '15m' }))
 export const marearse = primitivo('marearse', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, sentada a la mesa', alrededor: 'la mesa; el vaso vacío', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: null, seg: 2 }, mientras: { gesto: 'marearse_sentada' } }, icono: '🥴', donde: lugar, junto_a: 'mesa', mientras: no(hasta), postura: 'sentada', dura: '10m' }))
 // LA VISITA DEL TÉ, COMO LA CUENTA EL GUION NUEVO (historias/te_con_diana/GUION.md): la espera paseándose, la tetera al
@@ -260,10 +272,10 @@ export const marearse = primitivo('marearse', (_quien: Persona, lugar: Lugar, ha
 // de conversación entre uno y otro, el té, y la ida tambaleándose
 export const esperar_paseandose = primitivo('esperar_paseandose', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, de la ventana al medio de la pieza y de vuelta', alrededor: 'la ventana; afuera, el camino', mientras: { postura: 'de_pie', mira: 'ventana', mano: null, gesto: 'pasearse_nerviosa', cara: 'pensativa' } }, icono: '🪟', donde: lugar, junto_a: 'ventana', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
 // (la visita, afuera, en el umbral, hasta que la hacen pasar; quien abre, adentro, frente a ella)
-export const esperar_en_el_umbral = primitivo('esperar_en_el_umbral', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'afuera de {lugar}, en el umbral de la puerta de adelante', alrededor: 'la puerta; quien le abre, adentro', mientras: { postura: 'de_pie', mira: 'puerta', mano: null, gesto: null } }, icono: '🚪', donde: lugar, junto_a: 'umbral', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
+export const esperar_en_el_umbral = primitivo('esperar_en_el_umbral', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'afuera de {lugar}, en el umbral de la puerta de adelante', alrededor: 'la puerta; quien le abre, adentro', mientras: { postura: 'de_pie', mira: 'puerta', mano: null, gesto: 'atender' } }, icono: '🚪', donde: lugar, junto_a: 'umbral', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
 export const abrir_la_puerta = primitivo('abrir_la_puerta', (_quien: Persona, lugar: Lugar) => ({ se_ve: { donde: 'en {lugar}, junto a la puerta de adelante', alrededor: 'la puerta, que se abre hacia adentro; quien llegó, en el umbral', mientras: { postura: 'de_pie', mira: 'puerta', mano: null, gesto: 'abrir_la_puerta' } }, icono: '🚪', donde: lugar, junto_a: 'puerta', postura: 'de_pie', dura: '3s' }))
 export const cerrar_la_puerta = primitivo('cerrar_la_puerta', (_quien: Persona, lugar: Lugar) => ({ se_ve: { donde: 'en {lugar}, junto a la puerta de adelante', alrededor: 'la puerta, que se cierra', mientras: { postura: 'de_pie', mira: 'puerta', mano: null, gesto: 'cerrar_la_puerta' } }, icono: '🚪', donde: lugar, junto_a: 'puerta', postura: 'de_pie', dura: '3s' }))
-export const atender_la_puerta = primitivo('atender_la_puerta', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, junto a la puerta de adelante, abierta', alrededor: 'quien llegó, en el umbral', mientras: { postura: 'de_pie', mira: 'puerta', mano: null, gesto: null } }, icono: '🚪', donde: lugar, junto_a: 'puerta', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
+export const atender_la_puerta = primitivo('atender_la_puerta', (_quien: Persona, lugar: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {lugar}, junto a la puerta de adelante, abierta', alrededor: 'quien llegó, en el umbral', mientras: { postura: 'de_pie', mira: 'puerta', mano: null, gesto: 'atender' } }, icono: '🚪', donde: lugar, junto_a: 'puerta', mientras: no(hasta), postura: 'de_pie', dura: '1h' }))
 export const poner_el_te = primitivo('poner_el_te', (_quien: Persona, lugar: Lugar) => ({ se_ve: { donde: 'en {lugar}, frente a la estufa', alrededor: 'la estufa encendida; la tetera', mientras: { postura: 'de_pie', mira: 'estufa', mano: null, gesto: 'poner_tetera' } }, icono: '🫖', donde: lugar, junto_a: 'estufa', postura: 'de_pie' }))
 // (sacar un vaso, o las tazas, de la alacena, y ponerlos en la mesa)
 export const sacar_de_la_alacena = primitivo('sacar_de_la_alacena', (_quien: Persona, lugar: Lugar, _cosa: string) => ({ se_ve: { donde: 'en {lugar}, frente a la alacena', alrededor: 'las repisas con la loza; {cosa}', mientras: { postura: 'de_pie', mira: 'alacena', mano: '{cosa}', gesto: 'sacar_de_la_alacena' } }, icono: '🥛', donde: lugar, junto_a: 'alacena', postura: 'de_pie' }))

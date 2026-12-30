@@ -36,14 +36,19 @@ otro.
   falta y un estado bien definido —Diana resfriada desde la mañana y Ana lo sabe; Ana no hizo el recado de Marilla—, que
   se vive unas horas. Los relatos las corren después de los días (`--sin-situaciones` para no), y cuentan solo sus verbos:
   con ellas salen todos. Son datos, para usarlas también al probar las animaciones de cada verbo.
-- **El revisor** (`node tools/lenguaje/revisar.js --todo` → `trazas/revision.md`): mira las escenas, las situaciones y las acciones
-  compuestas, y dice qué no calza. Cada acción compuesta se vive en el mundo (`grabar.js`) con lo que pide para empezar. Lo que
+- **El revisor** (`node tools/lenguaje/revisar.js --todo` → `trazas/revision.md`): mira las escenas, las situaciones y todas las acciones,
+  simples y compuestas, y dice qué no calza. Nadie escribe ejemplos: `tools/lenguaje/banco.js` arma solo con quién, dónde y con qué se
+  prueba cada una (como se usa en las vidas y las historias; si no se usa, por el tipo de sus parámetros; las que son la mitad de algo
+  de a dos, con la otra mitad) y la vive en el mundo (`grabar.js`). La que no se puede probar sale como error. Lo que
   cada acción necesita está en el lenguaje: `usa`, `pide`, `juntos`, y `docs/lenguaje/comun/logica.ts` (el agua hierve en 3 minutos, el
   té se sirve si está hecho, un vaso tiene cuatro tragos). Revisa implementos, orden, vaso vacío, lugar, mueble ocupado, camino, visita
   sin que le abran, acciones de a dos, conversar con quien no está, preguntas sin respuesta, pasos perdidos y lo que queda a medias.
   Las reglas, en `tools/lenguaje/reglas.js`; `node tools/lenguaje/probar_revisor.js` rompe a propósito lo que está bien, para
   ver que las reglas lo digan. Lo que se ve al animar —saltos, patinar, ratos muertos, globos, quien habla de espaldas— lo mira
-  `node tools/cuerpo/revisar_animacion.js te`, en 3D y en 2D.
+  `node tools/cuerpo/revisar_animacion.js te`, en 3D y en 2D; `--acciones [verbo…]`, cada acción (y que se note: con algún gesto).
+  **Corre solo**: `vivo_datos.js`, al regenerar los datos, llama a `node tools/lenguaje/al_dia.js`, que revisa todas en el mundo lógico y
+  anima las que cambiaron (`--todas`: todas; anotadas en `trazas/acciones_al_dia.json`). En GitHub, `revision.yml` las revisa todas al
+  subir un cambio.
 - **La auditoría** (`node tools/mundo/auditar.js` → `trazas/auditoria.md`; `--relatos relatos_invierno.md`, `--sin-jev`):
   el primer filtro de los relatos. Dos partes, lo esencial:
   - **lo exacto, con código** (gratis, en todos los episodios): «Lo que pasó» lo escribe el mundo, así que compararlo con

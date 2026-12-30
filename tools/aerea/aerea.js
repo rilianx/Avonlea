@@ -108,7 +108,7 @@ function sitioDe(P, r){
   if (ay) { const o = parada(ay), [x, y] = alLadoDe(o, haciaDonde(ay, o)); return { x, y, dir: haciaDonde(ay, o) / 90 }; }
   const f = r.junto_a && S.sitios[r.junto_a];
   if (f && pz === 'campo') return f(P.q, false, r);
-  if (pz === 'campo' && enMapa(r.lugar)) { const [x, y] = enMapa(r.lugar), O = PER[r.cuadro?.mira]; return r.que === 'mirar_irse' ? { x: P.p.x, y: P.p.y, dir: 1 } : r.que === 'soltar_del_brazo' && O ? { x: x - 22, y: y - 3, dir: 1 } : { x, y, dir: 3 }; }   // (en el puente: frente a frente)
+  if (pz === 'campo' && enMapa(r.lugar)) { const [x, y] = enMapa(r.lugar), O = PER[r.cuadro?.mira]; return r.que === 'mirar_irse' ? { x: P.p.x, y: P.p.y, dir: 1 } : r.que === 'soltar_del_brazo' && O ? { x: x - 22, y: y - 3, dir: 1 } : { x: x + (QS.some(o => o !== P.q && PER[o].visible && PER[o].pieza === pz && Math.hypot(PER[o].p.x - x, PER[o].p.y - y) < 12) ? 22 : 0), y, dir: 3 }; }   // (en el puente: frente a frente)
   if (f && r.que === 'dejarse_llevar') { const s = f(P.q, true); return { x: s.desde[0], y: s.desde[1], dir: s.dir }; }   // (hasta delante de donde se va a sentar)
   if (f) { const s = { ...f(P.q, sentada, r) }; if (sentada) s.sentada = true; if (r.junto_a === 'mesa' && S.alLado && GE.DEL_MOTOR.ALADO(r)) Object.assign(s, S.alLado); if (r.cuadro?.gesto === 'pasearse_nerviosa') s.paseo = true; return s; }
   if (P.paseo && P.pieza === pz && !r.va) return { x: P.paseo.casa.x, y: P.paseo.casa.y, dir: 0 };   // (se estaba paseando: vuelve a la ventana)

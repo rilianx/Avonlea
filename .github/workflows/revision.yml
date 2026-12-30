@@ -1,0 +1,41 @@
+# La revisión, sola: cada vez que se sube un cambio en el lenguaje, en el mundo o en los dibujos, revisa todas las acciones (simples y
+# compuestas) en el mundo lógico y animadas, y la escena del té. No escribe nada: si algo falla, lo dice en el resumen.
+name: Revisión de las acciones
+
+on:
+  push:
+    paths: ['docs/lenguaje/**', 'tools/lenguaje/**', 'tools/mundo/**', 'tools/cuerpo/**', 'tools/aerea/**', '.github/workflows/revision.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revision-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar (TypeScript, Playwright y su Chromium)
+        run: |
+          npm install -g typescript@6.0.2
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: El revisor revisa
+        run: node tools/lenguaje/probar_revisor.js
+      - name: Las acciones, en el mundo lógico y animadas
+        run: |
+          set -o pipefail
+          node tools/lenguaje/al_dia.js --todas | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: La escena del té, animada
+        if: always()
+        run: |
+          set -o pipefail
+          node tools/cuerpo/revisar_animacion.js te | tee -a "$GITHUB_STEP_SUMMARY"
