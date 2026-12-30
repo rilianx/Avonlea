@@ -3,34 +3,70 @@
    que le hacen a la jugadora. No sabe de cuerpos ni de lugares: se lo dice quien lo usa. */
 (function (raiz) {
   const css = `
-  .v-menu, .v-reloj, .v-pide { font: 14px Georgia, serif; color: #3a2414; background: rgba(255,250,240,.97); border: 1px solid #8f6a3a; border-radius: 12px; box-shadow: 0 3px 12px rgba(50,30,15,.3); }
-  .v-menu { position: fixed; z-index: 20; min-width: 170px; max-width: min(270px, 80vw); max-height: 52vh; overflow-y: auto; padding: 7px; display: none; }
-  .v-menu h3, .v-pide h3 { margin: 0 3px 2px; font-size: 14px; } .v-menu p { margin: 0 3px 6px; font-size: 12px; font-style: italic; color: #7a5a40; }
-  .v-menu button, .v-pide button, .v-reloj button { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: #fbf3e0; border: 1px solid rgba(90,60,35,.3); border-radius: 9px; padding: 7px 10px; margin-top: 4px; min-height: 36px; }
-  .v-menu button:active, .v-pide button:active, .v-reloj button:active { background: #e8d39c; }
+  .v-rueda { position: fixed; z-index: 20; left: 0; top: 0; width: 0; height: 0; display: none; pointer-events: none; font: 13px/1.12 Georgia, serif; color: #3a2414; -webkit-user-select: none; user-select: none; }
+  .v-rueda .tit { position: absolute; transform: translate(-50%, -100%); text-align: center; background: rgba(58,36,20,.9); color: #fdf3dc; border-radius: 14px; padding: 5px 13px; white-space: nowrap; font-size: 15px; animation: v-asoma .18s ease-out both; }
+  .v-rueda .tit i { display: block; font-size: 11.5px; color: #e8d3a8; max-width: 230px; white-space: normal; }
+  .v-ficha { position: absolute; width: 88px; margin-left: -44px; margin-top: -27px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: center; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: v-salta .32s cubic-bezier(.3,1.6,.5,1) both; }
+  .v-ficha b { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; margin: 0 auto; box-sizing: border-box; border-radius: 50%; font-size: 26px; font-weight: normal; background: radial-gradient(circle at 35% 28%, #fffdf4, #f6e3b4 62%, #e2bf7c); border: 2px solid #8f6a3a; box-shadow: 0 5px 0 #7a5630, 0 8px 12px rgba(40,24,10,.45); transition: transform .07s, box-shadow .07s; }
+  .v-ficha:active b { transform: translateY(5px); box-shadow: 0 0 0 #7a5630, 0 2px 5px rgba(40,24,10,.5); }
+  .v-ficha span { display: inline-block; margin-top: 8px; padding: 2px 6px; border-radius: 8px; background: rgba(255,250,238,.94); box-shadow: 0 1px 3px rgba(40,24,10,.35); max-width: 76px; }
+  @keyframes v-salta { from { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes v-asoma { from { opacity: 0; } to { opacity: 1; } }
+  .v-reloj, .v-pide { font: 14px Georgia, serif; color: #3a2414; background: rgba(255,250,240,.97); border: 1px solid #8f6a3a; border-radius: 12px; box-shadow: 0 3px 12px rgba(50,30,15,.3); }
+  .v-pide h3 { margin: 0 3px 2px; font-size: 14px; }
+  .v-pide button, .v-reloj button { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: #fbf3e0; border: 1px solid rgba(90,60,35,.3); border-radius: 9px; padding: 7px 10px; margin-top: 4px; min-height: 36px; }
+  .v-pide button:active, .v-reloj button:active { background: #e8d39c; }
   .v-pide { position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); bottom: 104px; width: min(400px, 90vw); box-sizing: border-box; padding: 9px; display: none; }
   .v-reloj { position: fixed; z-index: 19; top: 46px; left: 6px; width: min(270px, 84vw); padding: 8px; display: none; font-size: 13px; }
   .v-reloj .fila { display: flex; gap: 5px; } .v-reloj .fila button { width: auto; flex: 1; text-align: center; padding: 3px 4px; min-height: 32px; } .v-reloj button.si { background: #e8d39c; border-color: #8f6a3a; }
   .v-reloj .uno { display: flex; align-items: center; gap: 6px; margin-top: 7px; } .v-reloj .uno span { flex: 1; } .v-reloj .uno button { width: auto; margin: 0; }
   .v-globo { position: fixed; z-index: 10; pointer-events: none; font: 13px/1.25 Georgia, serif; color: #3a2414; background: rgba(255,252,244,.96); border: 1px solid rgba(90,60,35,.5); border-radius: 11px; padding: 5px 9px; max-width: 190px; width: max-content; transform: translate(-50%, -100%); display: none; }
   .v-globo.piensa { font-style: italic; opacity: .93; } .v-globo:after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(255,252,244,.96); }`;
+  /* LAS COSAS SE APRIETAN: con el dedo encima, la cosa se hunde y se enciende un aro a su alrededor; al soltar, rebota, y
+     queda marcada mientras se va hasta ella y su menú está abierto. ref: la cosa misma */
+  function Apretar(){
+    const M = new Map(); let abajo = null, sel = null;
+    const de = ref => M.get(ref) || null, marcar = ref => { if (ref && !M.has(ref)) M.set(ref, { s: 0, v: 0, h: 0, t: 0 }); return ref; };
+    return { de, refs: () => M.keys(), get abajo(){ return abajo; }, get elegida(){ return sel; },
+      baja(ref){ abajo = marcar(ref); if (ref) navigator.vibrate?.(6); }, suelta(){ if (abajo) { const e = de(abajo); if (e) e.v += 1.1; } abajo = null; }, elige(ref){ sel = marcar(ref); }, deja(){ sel = null; },
+      paso(dt){ for (const [ref, e] of M) { const si = ref === abajo || ref === sel, a = ref === abajo ? -.13 : ref === sel ? .03 : 0; e.t += dt;
+        for (let k = 0; k < 4; k++) { e.v += ((a - e.s) * 480 - e.v * 15) * dt / 4; e.s += e.v * dt / 4; } e.s = Math.max(-.2, Math.min(.2, e.s)); e.h += ((si ? 1 : 0) - e.h) * Math.min(1, dt * (si ? 18 : 7)); if (!si && e.h < .02 && Math.abs(e.s) < .003) M.delete(ref); } },
+      // (dibujar f apretada: más baja y un poco más ancha, desde el pie [x, y])
+      con(g, ref, x, y, f){ const e = de(ref); if (!e || Math.abs(e.s) < .002) return f(); g.save(); g.translate(x, y); g.scale(1 - e.s * .6, 1 + e.s); g.translate(-x, -y); try { f(); } finally { g.restore(); } },
+      // (el aro: en el suelo, alrededor del pie; en una pared, redondo)
+      aro(g, ref, x, y, r, chato = .4){ const e = de(ref); if (!e) return; const p = r * (1.08 + .05 * Math.sin(e.t * 5) - e.s * .8); g.save(); g.globalAlpha *= e.h; g.translate(x, y); g.scale(1, chato);
+        const G = g.createRadialGradient(0, 0, p * .3, 0, 0, p * 1.35); G.addColorStop(0, 'rgba(255,214,90,.55)'); G.addColorStop(.7, 'rgba(255,205,80,.4)'); G.addColorStop(1, 'rgba(255,205,80,0)'); g.fillStyle = G; g.beginPath(); g.arc(0, 0, p * 1.35, 0, 7); g.fill();
+        g.lineWidth = Math.max(1.2, r * .09); g.strokeStyle = '#fff3c4'; g.beginPath(); g.arc(0, 0, p, 0, 7); g.stroke(); g.restore(); } }; }
   function UI({ barra, onCambio }){
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     const div = c => { const d = document.createElement('div'); d.className = c; document.body.appendChild(d); return d; };
-    const menu = div('v-menu'), pide = div('v-pide'), panel = div('v-reloj'), globos = {};
+    const menu = div('v-rueda'), ap = Apretar(), pide = div('v-pide'), panel = div('v-reloj'), globos = {};
     const pon = (d, h) => { d.innerHTML = ''; for (const x of h) if (x) d.appendChild(x); }, el = (t, txt, f) => { const e = document.createElement(t); e.textContent = txt; if (f) e.onclick = f; return e; };
-    // (el menú: título, qué está haciendo, y lo que se puede hacer; junto a lo que se tocó, sin salirse de la pantalla)
-    function abrir({ titulo, sub, ops, x, y }){
+    /* (el menú de lo que se tocó: una rueda de fichas alrededor de la cosa, que salen de ella; cada una, un botón que se
+       hunde. donde: dónde está la cosa en la pantalla, en cada cuadro —la cámara todavía se mueve—) */
+    let RUEDA = null, quietaRueda = false; const FICHAS = 8;   // (con el dedo en una ficha, la rueda no se mueve)
+    menu.addEventListener('pointerdown', () => { quietaRueda = true; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { quietaRueda = false; }, true);
+    function abrir({ titulo, sub, ops, x, y, donde }){
       if (!ops.length) return cerrar();
-      pon(menu, [el('h3', titulo), sub && el('p', sub), ...ops.map(([t, f]) => el('button', t, () => { cerrar(); f(); onCambio?.(); }))]);
-      menu.style.display = 'block'; const w = menu.offsetWidth, h = menu.offsetHeight;
-      menu.style.left = Math.max(6, Math.min(innerWidth - w - 6, x + 22 + w > innerWidth ? x - w - 22 : x + 22)) + 'px'; menu.style.top = Math.max(48, Math.min(innerHeight - h - 100, y - h / 2)) + 'px'; }
-    const cerrar = () => { menu.style.display = 'none'; }, abierto = () => menu.style.display === 'block';
+      if (ops.length > FICHAS + 1) { const mas = ops.slice(FICHAS), o = { titulo, sub, x, y, donde }; ops = [...ops.slice(0, FICHAS), ['⋯ más', () => abrir({ ...o, ops: mas }), true]]; }
+      const n = ops.length, W = innerWidth, H = innerHeight, rx = Math.min(n < 5 ? 96 : 128, (W - 100) / 2), ry = n < 5 ? 96 : n < 7 ? 118 : 142;
+      // (pocas: un arco por encima; muchas: toda la vuelta)
+      const ang = k => n < 5 ? -90 + (k - (n - 1) / 2) * (n === 2 ? 66 : 58) : -90 + (n % 2 ? 0 : 180 / n) + k * 360 / n, at = ops.map((_, k) => { const a = ang(k) * Math.PI / 180; return [Math.cos(a) * rx, Math.sin(a) * ry]; });
+      const t = document.createElement('div'); t.className = 'tit'; t.textContent = titulo; if (sub) { const i = document.createElement('i'); i.textContent = sub; t.appendChild(i); }
+      const arriba = Math.min(...at.map(p => p[1])) - 38, abajo = Math.max(0, ...at.map(p => p[1])) + 72; t.style.left = '0'; t.style.top = arriba + 'px';
+      pon(menu, [t, ...ops.map(([txt, f, sigue], k) => { const m = /^([^\p{L}\p{N}\s]+)\s+(.*)$/u.exec(txt) || [0, '•', txt], b = document.createElement('button'), i = document.createElement('b'), s = document.createElement('span'); b.className = 'v-ficha'; i.textContent = m[1]; s.textContent = m[2]; b.append(i, s);
+        b.style.left = at[k][0] + 'px'; b.style.top = at[k][1] + 'px'; b.style.setProperty('--dx', -at[k][0] + 'px'); b.style.setProperty('--dy', -at[k][1] + 'px'); b.style.animationDelay = k * 22 + 'ms';
+        b.onclick = () => { navigator.vibrate?.(8); if (!sigue) cerrar(); f(); onCambio?.(); }; return b; })]);
+      menu.style.display = 'block'; const tw = t.offsetWidth / 2;
+      RUEDA = { x, y, donde, lado: Math.max(tw + 6, ...at.map(p => Math.abs(p[0]) + 48)), arriba: arriba - t.offsetHeight - 50, abajo: abajo + 54 }; ubicar(1); }
+    function ubicar(k){ const R = RUEDA; if (!R || quietaRueda) return; const p = R.donde?.() || [R.x, R.y], W = innerWidth, H = innerHeight, entre = (a, v, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
+      const x = entre(R.lado, p[0], W - R.lado), y = entre(-R.arriba, p[1], H - R.abajo); R.px = R.px == null ? x : R.px + (x - R.px) * k; R.py = R.py == null ? y : R.py + (y - R.py) * k; menu.style.transform = `translate(${R.px.toFixed(1)}px, ${R.py.toFixed(1)}px)`; }
+    const cerrar = () => { menu.style.display = 'none'; RUEDA = null; ap.deja(); }, abierto = () => menu.style.display === 'block';
     // (lo que le piden, o lo que puede contestar)
     function preguntar(titulo, ops){ if (!titulo) { pide.style.display = 'none'; return; } cerrar(); pon(pide, [el('h3', titulo), ...ops.map(([t, f]) => el('button', t, () => { pide.style.display = 'none'; f(); }))]); pide.style.display = 'block'; }
     // (los globos: cuánto dura cada uno, lo que se tarda en decirlo —el del motor: 2 s y casi medio por palabra—)
     function decir(q, t, piensa){ const g = globos[q] ||= { d: div('v-globo') }; g.d.textContent = t; g.d.classList.toggle('piensa', !!piensa); g.t = 2 + .42 * t.split(/\s+/).length; }
-    function colocar(dt, donde){ for (const [q, g] of Object.entries(globos)) { g.t -= dt; const p = g.t > 0 ? donde(q) : null; g.d.style.display = p ? 'block' : 'none'; if (p) { const m = g.d.offsetWidth / 2 + 4; g.d.style.left = Math.max(m, Math.min(innerWidth - m, p[0])) + 'px'; g.d.style.top = Math.max(g.d.offsetHeight + 46, p[1]) + 'px'; } } }
+    function colocar(dt, donde){ ubicar(Math.min(1, dt * 12)); ap.paso(dt); for (const [q, g] of Object.entries(globos)) { g.t -= dt; const p = g.t > 0 ? donde(q) : null; g.d.style.display = p ? 'block' : 'none'; if (p) { const m = g.d.offsetWidth / 2 + 4; g.d.style.left = Math.max(m, Math.min(innerWidth - m, p[0])) + 'px'; g.d.style.top = Math.max(g.d.offsetHeight + 46, p[1]) + 'px'; } } }
     // (el reloj: la hora del mundo lógico, a qué velocidad va, y qué hace cada uno)
     let V = null, ver = null, quienes = [], nombres = {}, mirando = () => null; const bR = el('button', '🕰', () => { panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; cerrar(); pintar(true); });
     let clave = '';
@@ -44,6 +80,6 @@
     addEventListener('pointerdown', e => { if (!menu.contains(e.target)) cerrar(); if (!panel.contains(e.target) && e.target !== bR) panel.style.display = 'none'; }, true);
     // (la luz de la hora: de noche, azul; al amanecer y al atardecer, apenas)
     const luz = h => { const n = h < 4.5 || h > 21.5 ? 1 : h < 6.5 ? (6.5 - h) / 2 : h > 19 ? (h - 19) / 2.5 : 0; return n > .02 ? `rgba(24,28,70,${(.42 * n).toFixed(3)})` : null; };
-    return { abrir, cerrar, abierto, preguntar, decir, colocar, reloj, pintar, luz, panel }; }
+    return { ap, abrir, cerrar, abierto, preguntar, decir, colocar, reloj, pintar, luz, panel }; }
   raiz.VivosUI = UI;
 })(this);

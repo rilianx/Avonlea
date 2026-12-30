@@ -126,3 +126,9 @@ Las piezas de adentro (dibujo, puertas, sitios, por dónde no se camina, el cami
   aquí cada orden se vuelve caminar y un gesto. Si la jugadora elige a uno de los dos, su vida espera.
 - **🕰**: la hora, pausa, ×1/×4/×15, saltar a las 6, 12, 18 o 22, qué hace cada uno y 👀 para seguirlo con la cámara.
 - El menú, los globos, el reloj y la luz de la noche son `tools/cuerpo/vivos_ui.js`, el mismo en 2D y 3D.
+
+**Las cosas se aprietan** (`vivos_ui.js`, `Apretar`): con el dedo encima, la cosa se hunde y se enciende un aro a sus
+pies; al soltar rebota, y queda marcada mientras se va hasta ella y su menú está abierto. El menú es una rueda de fichas
+que salen de la cosa misma y la siguen en la pantalla (`abrir({ …, donde })`; más de nueve: «⋯ más»). Tocarse a sí misma
+abre lo que no necesita ninguna cosa (sentarse, bailar, dejar lo que lleva, los recados). La barra de lo que hay cerca ya
+no se ve, salvo en el carrito.

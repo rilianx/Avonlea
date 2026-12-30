@@ -573,3 +573,9 @@ veces contesta la otra. En las escenas, si la línea no tiene `#cuerpo`, `Gestos
 - El menú, los globos, el reloj y la luz de la noche son `tools/cuerpo/vivos_ui.js`, el mismo en 2D y 3D.
 - En `jugar.html`, `yo` es de quién se está hablando: `comoSi(P, f)` hace que el código que mueve a la jugadora mueva a otra
   persona. `CUERPOS` son todos los que están; `GANCHO`, por donde `vivos3d.js` se engancha.
+
+**Las cosas se aprietan** (`vivos_ui.js`, `Apretar`): con el dedo encima, la cosa se hunde y se enciende un aro a sus
+pies; al soltar rebota, y queda marcada mientras se va hasta ella y su menú está abierto. El menú es una rueda de fichas
+que salen de la cosa misma y la siguen en la pantalla (`abrir({ …, donde })`; más de nueve: «⋯ más»). Tocarse a sí misma
+abre lo que no necesita ninguna cosa (sentarse, bailar, dejar lo que lleva, los recados). La barra de lo que hay cerca ya
+no se ve, salvo en el carrito.

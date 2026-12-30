@@ -50,7 +50,7 @@ function pintar(c, { ox, oy, vw, vh, t, foco, estacion }, poner, encima){
   O.otroCuadro(); O.estacion(estacion); O.afuera(true); O.anaEn(foco.x, foco.y);
   O.sueloPintar(c, ox, oy, vw, vh, t, { baldosas: true, fijo: true, vivo: true });
   const enVista = (x, y, m = 80) => x > ox - m && x < ox + vw + m && y > oy - m && y < oy + vh + m * 2, L = [];
-  for (const o of [...O.props, ...O.trees, ...O.bushes]) if (enVista(o.x, o.y, 170)) L.push({ y: o.kind === 'bridge' ? o.y - 40 : o.y, d: () => O.drawProp(c, o, t, 0) });
+  for (const o of [...O.props, ...O.trees, ...O.bushes]) if (enVista(o.x, o.y, 170)) L.push({ y: o.kind === 'bridge' ? o.y - 40 : o.y, ref: o, d: () => O.drawProp(c, o, t, 0) });
   // (el puente, debajo de quien lo cruza)
   poner(L, enVista); L.sort((a, b) => a.y - b.y).forEach(o => o.d()); encima?.();
   c.globalAlpha = .55; c.fillStyle = c.createPattern(O.paper, 'repeat'); c.fillRect(ox, oy, vw, vh); c.globalAlpha = 1; }

@@ -519,7 +519,7 @@ function dibujarPersona(c, P, res){
     O.drawPerson(c, P.p, reloj); if (P.mano) { const l = P.p.dir === 3 ? -1 : 1; cosaSuelo(c, P.mano, x + l * 8, y - 10 + (P.p.sit ? 9 : 0)); } return; }
   const f = foto(P, res); P.trasero = f.trasero; c.drawImage(f, x - f.ancho / 2, y - PIE + bajaDe(P), f.ancho, f.alto); }   // (tendida en el suelo: la foto es más ancha)
 function flechita(c, P){ if (P.carro != null && !ORIGINAL_ON) { const p = poseCarro(P), [x, y] = puntoDe(CARRO, ...p.en, p.lift + 64); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); return; } const x = P.carro != null ? asiento(P.carro)[0] : P.x, y = (P.carro != null ? asiento(P.carro)[1] : P.y) - 66 + bajaDe(P) + (P.post === 'acostada' ? 44 : P.post ? 20 : 0); c.fillStyle = 'rgba(255,240,200,.95)'; c.beginPath(); c.moveTo(x - 4, y - 6); c.lineTo(x + 4, y - 6); c.lineTo(x, y); c.fill(); }
-function personas(L, pz, res){ for (const P of GENTE) if (P.pieza === pz && !P.lejos && (ORIGINAL_ON || (P.carro == null && VACA.con !== P))) L.push({ y: P.carro != null ? asiento(P.carro)[1] + 2 : P.y + (P.post === 'sentada' ? 6 : 0), d: () => dibujarPersona(g, P, res) }); }
+function personas(L, pz, res){ for (const P of GENTE) if (P.pieza === pz && !P.lejos && (ORIGINAL_ON || (P.carro == null && VACA.con !== P))) L.push({ y: P.carro != null ? asiento(P.carro)[1] + 2 : P.y + (P.post === 'sentada' ? 6 : 0), ref: P, d: () => dibujarPersona(g, P, res) }); }
 // (la resolución de las fotos: con los dedos puestos no cambia —se rehacen al soltar—, y de muy cerca no crece más)
 let RES = 0;
 function resolucion(x){ if (!pinza || !RES) RES = Math.min(10, Math.max(1, Math.round(x * 2) / 2)); return RES; }
@@ -532,18 +532,18 @@ function cuadroAfuera(dpr, CW, CH){
   g.setTransform(Z * dpr, 0, 0, Z * dpr, -ox * Z * dpr, -oy * Z * dpr);
   const res = resolucion(Z * dpr * NIT);
   Afuera.pintar(g, { ox, oy, vw, vh, t: reloj, foco: F0, estacion: ESTACION }, (L, enVista) => {
-  if (enVista(VACA.x, VACA.y, 90)) L.push({ y: VACA.y, d: () => ORIGINAL_ON ? O.drawCow(g, VACA, reloj) : dibujarVaca(g, res) });
-  for (const h of GALLINAS) if (enVista(h.x, h.y)) L.push({ y: h.y, d: () => O.drawHen(g, h, reloj) });
-  if (enVista(GATA.x, GATA.y)) L.push({ y: GATA.y, d: () => { g.save(); g.translate(GATA.x, GATA.y); g.scale(1.6, 1.6); O.drawCat(g, { ...GATA, x: 0, y: 0 }, reloj); g.restore(); } });
-  if (!CARRO.enganchado && enVista(CABALLO.x, CABALLO.y)) L.push({ y: CABALLO.y, d: () => ORIGINAL_ON ? O.drawHorse(g, CABALLO, reloj) : dibujarCaballo(g, res) });
-  if (!ORIGINAL_ON && enVista(CARRO.x, CARRO.y, 140)) L.push({ y: CARRO.y, d: () => dibujarCarro(g, res) });
+  if (enVista(VACA.x, VACA.y, 90)) L.push({ y: VACA.y, ref: VACA, d: () => ORIGINAL_ON ? O.drawCow(g, VACA, reloj) : dibujarVaca(g, res) });
+  for (const h of GALLINAS) if (enVista(h.x, h.y)) L.push({ y: h.y, ref: h, d: () => O.drawHen(g, h, reloj) });
+  if (enVista(GATA.x, GATA.y)) L.push({ y: GATA.y, ref: GATA, d: () => { g.save(); g.translate(GATA.x, GATA.y); g.scale(1.6, 1.6); O.drawCat(g, { ...GATA, x: 0, y: 0 }, reloj); g.restore(); } });
+  if (!CARRO.enganchado && enVista(CABALLO.x, CABALLO.y)) L.push({ y: CABALLO.y, ref: CABALLO, d: () => ORIGINAL_ON ? O.drawHorse(g, CABALLO, reloj) : dibujarCaballo(g, res) });
+  if (!ORIGINAL_ON && enVista(CARRO.x, CARRO.y, 140)) L.push({ y: CARRO.y, ref: CARRO, d: () => dibujarCarro(g, res) });
   if (ORIGINAL_ON && enVista(CARRO.x, CARRO.y, 140)) { const p = { x: CARRO.x, y: CARRO.y, c8: CARRO.c8, walk: CARRO.walk, moving: CARRO.moving }, { A: Ax } = O.cartAxes(CARRO.c8);
     L.push({ y: CARRO.y - 40, d: () => O.drawCartBody(g, p, reloj, 'fondo') }, { y: CARRO.y + 1, d: () => O.drawCartBody(g, p, reloj, 'frente') });
     if (CARRO.enganchado) L.push({ y: CARRO.y + Ax[1] * 46 * 1.8 + 1, d: () => O.drawCartHorse(g, p, reloj) }); }
   if (CABALLO.guia && !ORIGINAL_ON) L.push({ y: Math.max(CABALLO.guia.P.y, CABALLO.y) + .5, d: () => cabestro(g) });
   for (const q of GRANOS) if (enVista(q.x, q.y)) L.push({ y: q.en ? q.y - 3 : q.y, d: () => dibujarGrano(g, q) });
-  for (const s of SUELO) if (s.pieza === 'afuera' && enVista(s.x, s.y)) L.push({ y: s.y - 1, d: () => cosaSuelo(g, s.k, s.x, s.y) });
-  personas(L, 'afuera', res); }, () => {
+  for (const s of SUELO) if (s.pieza === 'afuera' && enVista(s.x, s.y)) L.push({ y: s.y - 1, ref: s, d: () => cosaSuelo(g, s.k, s.x, s.y) });
+  personas(L, 'afuera', res); GANCHO.apretar?.(g, L); }, () => {
   // (un árbol delante deja verla un poco)
   for (const P of GENTE) if (P.pieza === 'afuera' && !P.lejos && Afuera.tapada(P)) { g.save(); g.globalAlpha = .5; if (P.carro != null && !ORIGINAL_ON) { if (P.carro === 0) dibujarCarro(g, res); } else if (VACA.con === P && !ORIGINAL_ON) dibujarVaca(g, res); else dibujarPersona(g, P, res); g.restore(); }
   marca(); if (F0 === YO || YO.pieza === 'afuera') flechita(g, YO); });
@@ -560,8 +560,8 @@ function cuadroPieza(dpr, CW, CH, pz){
   const S = PIEZAS[pz]; O.hervir(Math.floor(reloj * 4) % 3); O.cocinando(pz === 'cocina' && GENTE.some(P => P.pieza === 'cocina' && /avivar|revolver/.test(P.g?.nombre || '')));
   const res = ESTADO_PIEZAS.res = resolucion(ESC * dpr * NIT); S.dibujar(g, reloj);
   const L = S.cosas(g, reloj);
-  for (const s of SUELO) if (s.pieza === pz) L.push({ y: s.y - 1, d: () => cosaSuelo(g, s.k, s.x, s.y) });
-  personas(L, pz, res);
+  for (const s of SUELO) if (s.pieza === pz) L.push({ y: s.y - 1, ref: s, d: () => cosaSuelo(g, s.k, s.x, s.y) });
+  personas(L, pz, res); GANCHO.apretar?.(g, L);
   L.sort((a, b) => a.y - b.y).forEach(o => o.d());
   if (YO.pieza === pz) marca(); g.restore();
   g.globalAlpha = .9; g.fillStyle = g.createPattern(O.paper, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1;
@@ -596,10 +596,10 @@ const dedos = new Map(); let toque = null, pinza = null, ultimoToque = { t: -1e9
 const entre = () => { const [a, b] = [...dedos.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); };
 function acercar(z){ ACERCAR = Math.max(VISTA_PZ === 'afuera' ? .5 : 1, Math.min(3, z)); $('acercar').value = ACERCAR; $('vAcercar').textContent = ACERCAR.toFixed(1); }
 cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
-  if (dedos.size === 1) toque = [e.clientX, e.clientY]; else { toque = null; if (dedos.size === 2) pinza = { d: entre(), z: ACERCAR }; } });
+  if (dedos.size === 1) { toque = [e.clientX, e.clientY]; GANCHO.baja?.(e); } else { toque = null; GANCHO.suelta?.(); if (dedos.size === 2) pinza = { d: entre(), z: ACERCAR }; } });
 cv.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]);
-  if (pinza && dedos.size === 2) acercar(pinza.z * entre() / pinza.d); else if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 14) toque = null; });
-const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinza = null; const va = toque && e.type === 'pointerup'; toque = null; if (!va) return;
+  if (pinza && dedos.size === 2) acercar(pinza.z * entre() / pinza.d); else if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 14) { toque = null; GANCHO.suelta?.(); } });
+const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinza = null; const va = toque && e.type === 'pointerup'; toque = null; GANCHO.suelta?.(); if (!va) return;
   const a = performance.now(), doble = a - ultimoToque.t < 380 && Math.hypot(e.clientX - ultimoToque.x, e.clientY - ultimoToque.y) < 40; ultimoToque = { t: a, x: e.clientX, y: e.clientY };
   YO.apura = doble; if (doble && (YO.cola.length || YO.trans)) YO.corre = YO.cola.length > 0; else tocarSuelo(e); };   // (el segundo toque: al mismo lugar, pero corriendo)
 cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
