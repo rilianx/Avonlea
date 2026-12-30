@@ -35,6 +35,93 @@ marilla: Ana, cuando puedas, trae los huevos del gallinero. Y no te quedes soña
     <<deja(hechos.la_gallina_pinta)>>
 ===
 
+title: la_leche
+resumen: Ana entra con la leche, y Marilla se la recibe.
+entre: marilla ana
+si: cosas.con('ana').leche.gt(0), no(esta_haciendo('marilla', cocinar)), no(tiene_recado('ana', llevarle_la_leche)), no(tiene_recado('ana', dejar_la_leche))
+repetir: siempre
+peso: 12
+---
+marilla: ¿Ya ordeñaste? Bien. Hay que colarla antes de que se entibie.
+-> Tome, Srta. Cuthbert. Está recién ordeñada. #propia
+    marilla: Dame. Yo la cuelo, y la crema la dejamos para la mantequilla.
+    <<dar_recado('marilla', 'ana', llevarle_la_leche('ana', 'marilla'), '10m')>>
+-> La dejo en la cocina, ¿sí?
+    marilla: Junto a la alacena. Y con cuidado: ni una gota al piso.
+    <<dar_recado('marilla', 'ana', dejar_la_leche('ana'), '10m')>>
+===
+
+title: la_leche_despues
+resumen: Marilla está cocinando, y le dice a Ana dónde dejar la leche.
+entre: marilla ana
+si: cosas.con('ana').leche.gt(0), esta_haciendo('marilla', cocinar), no(tiene_recado('ana', dejar_la_leche))
+repetir: siempre
+peso: 12
+---
+marilla: Ahora no puedo soltar la olla, Ana. Déjala junto a la alacena, que después la cuelo.
+<<dar_recado('marilla', 'ana', dejar_la_leche('ana'), '10m')>>
+ana: Sí, Srta. Cuthbert.
+===
+
+title: los_huevos_en_la_mano
+resumen: Ana quiere darle los huevos a Marilla, y ella le dice dónde van.
+entre: marilla ana
+si: cosas.con('ana').huevos.gt(0), no(tiene_recado('ana', guardar('ana', 'huevos', 99, 'cocina')))
+repetir: siempre
+peso: 12
+---
+marilla: No me los des a mí, que tengo las manos ocupadas. Los huevos van en la alacena, Ana.
+<<dar_recado('marilla', 'ana', guardar('ana', 'huevos', 99, 'cocina'), '10m')>>
+ana: Los pongo de a uno, para que no se asusten.
+===
+
+title: la_lena_en_la_mano
+resumen: Ana llega con la leña, y Marilla le dice dónde va.
+entre: marilla ana
+si: cosas.con('ana').lena.gt(0), no(tiene_recado('ana', guardar('ana', 'lena', 99, 'cocina')))
+repetir: siempre
+peso: 12
+---
+marilla: La leña, junto a la estufa. Y barre las astillas, que no se barren solas.
+<<dar_recado('marilla', 'ana', guardar('ana', 'lena', 99, 'cocina'), '10m')>>
+===
+
+title: los_baldes_en_la_mano
+resumen: Ana anda con los baldes vacíos, y Marilla le recuerda su lugar.
+entre: marilla ana
+si: cosas.con('ana').baldes.gt(0), no(tiene_recado('ana', guardar('ana', 'baldes', 99, 'corral')))
+repetir: siempre
+peso: 12
+---
+marilla: ¿Qué haces con los baldes a cuestas? Su lugar es el clavo del corral, Ana.
+<<dar_recado('marilla', 'ana', guardar('ana', 'baldes', 99, 'corral'), '10m')>>
+===
+
+title: la_ropa_en_la_mano
+resumen: Ana trae la ropa limpia, y Marilla le dice dónde dejarla.
+entre: marilla ana
+si: cosas.con('ana').ropa_limpia.gt(0), no(tiene_recado('ana', guardar('ana', 'ropa_limpia', 99, 'cocina')))
+repetir: siempre
+peso: 12
+---
+marilla: Déjala en su canasto, que después la plancho. Y no la arrugues.
+<<dar_recado('marilla', 'ana', guardar('ana', 'ropa_limpia', 99, 'cocina'), '10m')>>
+===
+
+title: los_baldes
+resumen: Marilla ya lavó los baldes, y le pide a Ana que los cuelgue en su lugar.
+entre: marilla ana
+si: cosas.en('cocina').baldes.gt(0), tiempo.hora.entre(6, 20), no(tiene_recado('ana', colgar_los_baldes))
+repetir: dia
+peso: 6
+---
+marilla: Los baldes ya están lavados, Ana. Cuélgalos en su clavo, en el corral. Cada cosa en su lugar.
+<<dar_recado('marilla', 'ana', colgar_los_baldes('ana'), '8h')>>
+-> Sí, Srta. Cuthbert. #propia
+-> ¿Y si el clavo se siente solo sin ellos?
+    marilla: Los clavos no se sienten de ninguna manera. Anda, niña.
+===
+
 title: la_lena
 resumen: Marilla le avisa a Matthew que se está acabando la leña de la estufa.
 entre: marilla matthew

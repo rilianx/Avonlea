@@ -1,8 +1,8 @@
 // GENERADO por tools/lenguaje/yarn.js desde charlas/tejas_verdes.yarn: no editar a mano.
 import { charla } from './tejas_verdes.ids'
-import { arrear_la_vaca, cosas, entrar_lena, hechos, leer, noticias, recoger_huevos } from '../vidas/tejas_verdes'
-import { alguien, defCharla, deja, hizo, no, otro, quiere, rol, tiempo, tiene_recado, usando, vio, y } from '../comun/lenguaje'
-import { dar_recado } from '../comun/verbos'
+import { arrear_la_vaca, cocinar, colgar_los_baldes, cosas, dejar_la_leche, entrar_lena, hechos, leer, llevarle_la_leche, noticias, recoger_huevos } from '../vidas/tejas_verdes'
+import { alguien, defCharla, deja, esta_haciendo, hizo, no, otro, quiere, rol, tiempo, tiene_recado, usando, vio, y } from '../comun/lenguaje'
+import { dar_recado, guardar } from '../comun/verbos'
 
 export const charlas = {
   buenos_dias: defCharla(charla.buenos_dias, {
@@ -30,6 +30,95 @@ export const charlas = {
       { hace: dar_recado('marilla', 'ana', recoger_huevos('ana'), '12h') },
       { op: "Sí, Srta. Cuthbert.", propia: true, cuerpo: [] },
       { op: "¿Puedo ponerle nombre a la gallina pinta?", cuerpo: [{ q: 'marilla', t: "Las gallinas no necesitan nombre, Ana. Necesitan que alguien recoja sus huevos." }, { hace: deja(hechos.la_gallina_pinta) }] },
+    ],
+  }),
+  la_leche: defCharla(charla.la_leche, {
+    resumen: "Ana entra con la leche, y Marilla se la recibe.",
+    entre: ['marilla', 'ana'],
+    si: y(cosas.con('ana').leche.gt(0), no(esta_haciendo('marilla', cocinar)), no(tiene_recado('ana', llevarle_la_leche)), no(tiene_recado('ana', dejar_la_leche))),
+    repetir: 'siempre',
+    peso: 12,
+    hablan: ['marilla'],
+    cuerpo: [
+      { q: 'marilla', t: "¿Ya ordeñaste? Bien. Hay que colarla antes de que se entibie." },
+      { op: "Tome, Srta. Cuthbert. Está recién ordeñada.", propia: true, cuerpo: [{ q: 'marilla', t: "Dame. Yo la cuelo, y la crema la dejamos para la mantequilla." }, { hace: dar_recado('marilla', 'ana', llevarle_la_leche('ana', 'marilla'), '10m') }] },
+      { op: "La dejo en la cocina, ¿sí?", cuerpo: [{ q: 'marilla', t: "Junto a la alacena. Y con cuidado: ni una gota al piso." }, { hace: dar_recado('marilla', 'ana', dejar_la_leche('ana'), '10m') }] },
+    ],
+  }),
+  la_leche_despues: defCharla(charla.la_leche_despues, {
+    resumen: "Marilla está cocinando, y le dice a Ana dónde dejar la leche.",
+    entre: ['marilla', 'ana'],
+    si: y(cosas.con('ana').leche.gt(0), esta_haciendo('marilla', cocinar), no(tiene_recado('ana', dejar_la_leche))),
+    repetir: 'siempre',
+    peso: 12,
+    hablan: ['marilla', 'ana'],
+    cuerpo: [
+      { q: 'marilla', t: "Ahora no puedo soltar la olla, Ana. Déjala junto a la alacena, que después la cuelo." },
+      { hace: dar_recado('marilla', 'ana', dejar_la_leche('ana'), '10m') },
+      { q: 'ana', t: "Sí, Srta. Cuthbert." },
+    ],
+  }),
+  los_huevos_en_la_mano: defCharla(charla.los_huevos_en_la_mano, {
+    resumen: "Ana quiere darle los huevos a Marilla, y ella le dice dónde van.",
+    entre: ['marilla', 'ana'],
+    si: y(cosas.con('ana').huevos.gt(0), no(tiene_recado('ana', guardar('ana', 'huevos', 99, 'cocina')))),
+    repetir: 'siempre',
+    peso: 12,
+    hablan: ['marilla', 'ana'],
+    cuerpo: [
+      { q: 'marilla', t: "No me los des a mí, que tengo las manos ocupadas. Los huevos van en la alacena, Ana." },
+      { hace: dar_recado('marilla', 'ana', guardar('ana', 'huevos', 99, 'cocina'), '10m') },
+      { q: 'ana', t: "Los pongo de a uno, para que no se asusten." },
+    ],
+  }),
+  la_lena_en_la_mano: defCharla(charla.la_lena_en_la_mano, {
+    resumen: "Ana llega con la leña, y Marilla le dice dónde va.",
+    entre: ['marilla', 'ana'],
+    si: y(cosas.con('ana').lena.gt(0), no(tiene_recado('ana', guardar('ana', 'lena', 99, 'cocina')))),
+    repetir: 'siempre',
+    peso: 12,
+    hablan: ['marilla'],
+    cuerpo: [
+      { q: 'marilla', t: "La leña, junto a la estufa. Y barre las astillas, que no se barren solas." },
+      { hace: dar_recado('marilla', 'ana', guardar('ana', 'lena', 99, 'cocina'), '10m') },
+    ],
+  }),
+  los_baldes_en_la_mano: defCharla(charla.los_baldes_en_la_mano, {
+    resumen: "Ana anda con los baldes vacíos, y Marilla le recuerda su lugar.",
+    entre: ['marilla', 'ana'],
+    si: y(cosas.con('ana').baldes.gt(0), no(tiene_recado('ana', guardar('ana', 'baldes', 99, 'corral')))),
+    repetir: 'siempre',
+    peso: 12,
+    hablan: ['marilla'],
+    cuerpo: [
+      { q: 'marilla', t: "¿Qué haces con los baldes a cuestas? Su lugar es el clavo del corral, Ana." },
+      { hace: dar_recado('marilla', 'ana', guardar('ana', 'baldes', 99, 'corral'), '10m') },
+    ],
+  }),
+  la_ropa_en_la_mano: defCharla(charla.la_ropa_en_la_mano, {
+    resumen: "Ana trae la ropa limpia, y Marilla le dice dónde dejarla.",
+    entre: ['marilla', 'ana'],
+    si: y(cosas.con('ana').ropa_limpia.gt(0), no(tiene_recado('ana', guardar('ana', 'ropa_limpia', 99, 'cocina')))),
+    repetir: 'siempre',
+    peso: 12,
+    hablan: ['marilla'],
+    cuerpo: [
+      { q: 'marilla', t: "Déjala en su canasto, que después la plancho. Y no la arrugues." },
+      { hace: dar_recado('marilla', 'ana', guardar('ana', 'ropa_limpia', 99, 'cocina'), '10m') },
+    ],
+  }),
+  los_baldes: defCharla(charla.los_baldes, {
+    resumen: "Marilla ya lavó los baldes, y le pide a Ana que los cuelgue en su lugar.",
+    entre: ['marilla', 'ana'],
+    si: y(cosas.en('cocina').baldes.gt(0), tiempo.hora.entre(6, 20), no(tiene_recado('ana', colgar_los_baldes))),
+    repetir: 'dia',
+    peso: 6,
+    hablan: ['marilla'],
+    cuerpo: [
+      { q: 'marilla', t: "Los baldes ya están lavados, Ana. Cuélgalos en su clavo, en el corral. Cada cosa en su lugar." },
+      { hace: dar_recado('marilla', 'ana', colgar_los_baldes('ana'), '8h') },
+      { op: "Sí, Srta. Cuthbert.", propia: true, cuerpo: [] },
+      { op: "¿Y si el clavo se siente solo sin ellos?", cuerpo: [{ q: 'marilla', t: "Los clavos no se sienten de ninguna manera. Anda, niña." }] },
     ],
   }),
   la_lena: defCharla(charla.la_lena, {

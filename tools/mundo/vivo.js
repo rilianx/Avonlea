@@ -42,6 +42,11 @@
         mano: MANO[cu.mano] || null, cara: cu.cara || null, clave: ['hace', p.lugar, o.que, o.junto_a].join('|') }; }
     // (la jugadora maneja a uno de ellos —o lo suelta—: su vida espera, o sigue)
     function manejar(q, si){ if (si === !quienes.includes(q)) return; if (si) { quienes = quienes.filter(o => o !== q); jugadoras = [...jugadoras, q]; } else { quienes = [...quienes, q]; jugadoras = jugadoras.filter(o => o !== q); } C[q] = null; M.controlar(q, si); mirar(); }
+    const carga = q => Object.entries(W.E.cosas[q] || {}).filter(([x, n]) => n > 0 && D.cosas.tipos[x]?.en_la_mano && D.cosas.tipos[x].es !== 'libro');
+    // (un recado para ahora mismo —«Dame, yo la cuelo»: vence en diez minutos—: apenas terminan de hablar, lo hace)
+    const YA = 10, hechos = new Set();
+    function alTiro(){ for (const q of jugadoras) { if (mandadas.has(q) || M.charlas().some(c => c.quienes.includes(q))) continue;
+      const r = M.recados(q).find(r => r.hasta - r.desde <= YA && !hechos.has(q + r.desde + r.hace.verbo)); if (r) { hechos.add(q + r.desde + r.hace.verbo); mando.alTiro?.(q); V.pedir(q, r.hace.verbo, r.hace.args); } } }
     const viven = () => [...quienes, ...mandadas];
     function mirar(){   // (¿cambió algo? la orden nueva, a su cuerpo)
       let cambia = false;
@@ -53,6 +58,8 @@
       if (cambia) mando.cambio?.();
       return cambia; }
     // (alguien no llega todavía, o recién empieza: el reloj lo espera)
+    // (si la jugadora está con un quehacer, a los demás se los espera poco: que no se le quede la leche a medias porque Matthew viene lejos)
+    const PACIENCIA = 8, paciente = q => !mandadas.size || mandadas.has(q) || C[q]?.preso || C[q]?.t < PACIENCIA, prisa = () => mandadas.size && [...mandadas].every(q => C[q]?.llego && C[q].orden?.tipo === 'hace') ? 2 : 1;
     const espera = c => c && (c.preso || (c.orden && (c.orden.tipo === 'va' ? false : !c.llego || c.t < (c.orden.tipo === 'charla' ? .3 : MUESTRA))));
     const oyen = () => M.charlas().some(c => c.quienes.some(q => jugadoras.includes(q) || mando.seVe?.(q)));
     const pendiente = () => { const e = M.estado(); return e.pregunta ? { tipo: 'pregunta', de: e.pregunta.de, si: e.pregunta.si, no: e.pregunta.no, recado: e.pregunta.recado } : e.charla ? { tipo: 'charla', quienes: e.charla.quienes, ops: e.charla.ops } : null; };
@@ -60,10 +67,10 @@
     function avanza(m){ t += m; M.alTiempo(t); W.avanzarHasta(t); return mirar(); }
     function tick(dt){
       for (const q of viven()) { const c = de(q); c.t += dt; if (!c.llego && !c.preso && c.t > TARDE && c.orden?.tipo !== 'va') { mando.salta?.(q, c.orden); c.llego = true; c.t = 0; } }
-      junta += dt; if (junta < MIRA) return; const d = Math.min(junta, .5); junta = 0;
+      junta += dt; if (junta < MIRA) return; alTiro(); const d = Math.min(junta, .5); junta = 0;
       const p = pendiente(), k = p && JSON.stringify(p); if (k !== pedia) { pedia = k; mando.pregunta?.(p); }
-      if (!corre || p || viven().some(q => espera(C[q]))) return;
-      let queda = d * (oyen() ? 1 / 60 : duermen() ? vel * 25 : vel);
+      if (!corre || p || viven().some(q => espera(C[q]) && paciente(q))) return;
+      let queda = d * (oyen() ? 1 / 60 : duermen() ? vel * 25 : vel * prisa());   // (su quehacer largo —ordeñar—, al doble)
       while (queda > 1e-9) { const m = Math.min(queda, .5); queda -= m; if (avanza(m) || pendiente()) break; } }
     const V = {
       M, W, tick, estado, pendiente, nombre, lugarDe,
@@ -82,7 +89,12 @@
       // (hablarle a alguien: una charla del lenguaje, si hay alguna que corresponda ahora; dice si empezó)
       hablar(q, con){ if (M.charlas().some(c => c.quienes.includes(q) || c.quienes.includes(con))) return false; M.hacer('charlar', [q, con]); const si = M.charlas().some(c => c.quienes.includes(q)); if (!si) M.soltar(q); mirar(); return si; },
       pedir(q, verbo, args = [q]){ M.hacer(verbo, args); if (!M.pedido(q)) return false; mandadas.add(q); de(q).clave = null; mirar(); return true; },
-      soltar(q){ if (!mandadas.has(q)) return; mandadas.delete(q); C[q] = null; M.soltar(q); mirar(); },
+      // (la jugadora se pone a otra cosa a medio camino: lo que llevaba no se le cae al suelo, sigue en sus manos)
+      soltar(q){ if (!mandadas.has(q)) return; const antes = carga(q), l = lugarDe(q); mandadas.delete(q); C[q] = null; M.soltar(q);
+        for (const [x, n] of antes) { const k = n - (M.get(['cosas', q, x]) || 0), h = M.get(['cosas', l, x]) || 0; if (k > 0 && h >= k) { M.vale(['cosas', l, x], h - k); M.vale(['cosas', q, x], n); } }
+        W.E.cosas[l] = { ...W.E.cosas[l] }; for (const [x] of antes) { W.cosasDe(q)[x] = M.get(['cosas', q, x]) || 0; W.cosasDe(l)[x] = M.get(['cosas', l, x]) || 0; } mirar(); },
+      // (lo que lleva alguien en las manos: [cosa, cuántas]; y cómo se llama una cosa)
+      carga, casaDe: x => Object.keys(D.cosas.tipos[x]?.guarda || {})[0] || 'cocina', titulo: x => D.cosas.tipos[x]?.titulo || x, puede: (verbo, args) => !!D.verbos[verbo] && M.sePuede(verbo, args),
       manejar, vive: q => quienes.includes(q),
       mandada: q => mandadas.has(q),
       recados: q => M.recados(q).map(r => ({ de: r.de, verbo: r.hace.verbo, args: r.hace.args, titulo: D.verbos[r.hace.verbo]?.opcion || r.hace.verbo.replace(/_/g, ' ') })),

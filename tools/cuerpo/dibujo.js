@@ -564,6 +564,19 @@ const HERRAMIENTA = {
     linea(c, [P(taza), P(sum(taza, por(d, 4)))], '#2e2018', 1.1, 4); blob(c, capsula(P(sum(taza, [0, 0, -.6])), P(sum(taza, [0, 0, 1.4])), .95 * s, 1.15 * s), '#6b3a20');
     for (let k = 0; k < 4; k++) { const t = (boil * .06 + k * .25) % 1, q = P(sum(taza, [Math.sin(boil * .3 + k * 2) * 1.2 * t, 0, 2.5 + 15 * t])); ell(c, q[0], q[1], (.7 + 2.2 * t) * s, (.6 + 1.7 * t) * s, `rgba(235,232,225,${(.55 * (1 - t)).toFixed(2)})`); } },
 };
+// LOS UTENSILIOS DE PALO, enteros (en su lugar, apoyados; o en una mano, al caminar): pie, la punta de abajo —donde está
+// lo que trabaja—; d, hacia dónde sube el palo; x, de lado
+const LARGO_UTIL = { escoba: 31, hacha: 17, azada: 29, horqueta: 30 };
+function util(c, k, pie, d, x, P){
+  const q = (a, b) => P(sum(sum(pie, por(x, a)), por(d, b))); linea(c, [q(0, k === 'horqueta' ? 5 : 1), q(0, LARGO_UTIL[k])], PALO, 2.4, 8);
+  if (k === 'escoba') { blob(c, [q(-1.2, 6), q(1.2, 6), q(3.6, 0), q(-3.6, 0)], '#d9b860'); for (const v of [-2, -.7, .7, 2]) linea(c, [q(v * .5, 5), q(v, .4)], 'rgba(150,110,40,.6)', .6, v * 9); linea(c, [q(-1.8, 4.2), q(1.8, 4.2)], '#9a3a2c', .9, 4); }
+  else if (k === 'hacha') { blob(c, [q(-1.4, .2), q(-1.4, 3.2), q(3, 3.4), q(6.4, 5), q(6.4, -1.6), q(3, 0)], HIERRO); linea(c, [q(6.4, 4.8), q(6.4, -1.4)], '#dfe5e8', 1.3, 3); }
+  else if (k === 'azada') blob(c, [q(-.6, 0), q(-.6, 2.6), q(6.6, 1.4), q(6.6, -2.4)], HIERRO);
+  else { linea(c, [q(-2.4, 5), q(2.4, 5)], '#6e6a66', 1.3, 3); for (const v of [-2.4, -.8, .8, 2.4]) linea(c, [q(v, 5), q(v, 0)], '#6e6a66', 1, v * 7); } }
+// (el canasto de la ropa: cen, el centro de la base; la sucia, revuelta; la limpia, doblada)
+function canastoRopa(c, cen, limpia, P){
+  const an = (z, R) => anillo(sum(cen, [0, 0, z]), PLANA, R, R * .8, 16).map(P); blob(c, envoltura([...an(0, 5), ...an(6, 7)]), '#c4945a'); linea(c, [...an(3, 6), an(3, 6)[0]], 'rgba(120,80,40,.6)', .8, 3); blob(c, an(6, 6.4), '#8a6238', false);
+  (limpia ? [[-2, 0, 7, 4, '#f7f3ea'], [2, .6, 7.4, 3.8, '#cfdcea'], [0, -.6, 9, 3.6, '#fbf8f0']] : [[-2.4, .6, 6.8, 3.4, '#b9a98a'], [2.2, 0, 7, 3.6, '#8f9db0'], [0, -.8, 8.2, 3.2, '#c9a08a']]).forEach(([a, b, z, R, col], i) => blob(c, anillo(sum(cen, [a, b, z]), PLANA, R, R * (limpia ? .6 : .75), limpia ? 8 : 7).map((p, k) => { const v = P(p); return limpia ? v : [v[0], v[1] - (k * 5 + i) % 3 * .8]; }), col)); }
 function objeto(c, cosa, r, l, P, s){
   const h = r.mano[l];
   if (cosa === 'cesta') {
@@ -660,6 +673,12 @@ function objeto(c, cosa, r, l, P, s){
     }
   }
   else if (HERRAMIENTA[cosa]) HERRAMIENTA[cosa](c, r, l, P, s);
+  else if (/^palo_/.test(cosa)) { const k = cosa.slice(5), f = ap(r.R0, [0, 1, 0]), d = unit([f[0] * .1, f[1] * .1, 1]); util(c, k, sum(h, por(d, -Math.min(h[2] - 1.5, k === 'hacha' ? 9 : 15))), d, ap(r.R0, k === 'hacha' ? [0, 1, 0] : [1, 0, 0]), P); }   // (al caminar: parado, en una mano, como un bastón)
+  else if (cosa === 'ropa_sucia' || cosa === 'ropa_limpia') canastoRopa(c, sum(por(sum(h, r.mano[1 - l]), .5), [0, 0, -3]), cosa === 'ropa_limpia', P);
+  else if (cosa === 'banquito') { const o = z => anillo(sum(h, [0, 0, z]), PLANA, 4, 4, 12).map(P); for (const [a, b] of [[-2.6, -2.6], [2.6, -2.6], [0, 3]]) linea(c, [P(sum(h, [a, b, -2])), P(sum(h, [a * 1.15, b * 1.15, -8]))], '#7a5030', 1.5, a); blob(c, envoltura([...o(-2.2), ...o(-.8)]), '#7a5030'); blob(c, o(-.8), '#c08a52'); }
+  else if (cosa === 'balde_leche') {   // (lleno; con pose.vuelca, se inclina hacia adelante: colar la leche)
+    const f = ap(r.R0, [0, 1, 0]), i = (r.pose?.vuelca || 0) * RAD, C = Math.cos(i), S = Math.sin(i), gi = v => { const z = v[2] - h[2], a = (v[0] - h[0]) * f[0] + (v[1] - h[1]) * f[1], e = a * C - z * S - a; return P([v[0] + f[0] * e, v[1] + f[1] * e, h[2] + z * C + a * -S]); };
+    const top = anillo(sum(h, [0, 0, -2]), PLANA, 3.4, 3.4, 12).map(gi), bot = anillo(sum(h, [0, 0, -7.4]), PLANA, 2.8, 2.8, 12).map(gi); blob(c, envoltura([...top, ...bot]), '#9db3bf'); blob(c, top, '#6f828c'); blob(c, anillo(sum(h, [0, 0, -2.3]), PLANA, 3, 3, 12).map(gi), '#fbf8f0', false); }
   else if (cosa === 'balde' || cosa === 'maiz') { const top = sum(h, [0, 0, -2]), bot = sum(h, [0, 0, -7]); blob(c, envoltura([...anillo(top, E.v.Rz(0), 3.4, 3.4, 12), ...anillo(bot, E.v.Rz(0), 2.8, 2.8, 12)].map(P)), '#9db3bf');
     if (cosa === 'maiz') blob(c, anillo(sum(top, [0, 0, .3]), E.v.Rz(0), 2.9, 2.9, 12).map(P), '#f2bc2c'); }   // (el tarro del maíz, lleno)
 }
@@ -726,6 +745,16 @@ function suelta(c, ob, L, P, s, t, V){
     blob(c, envoltura([...top, ...bot].map(P)), '#9db3bf'); blob(c, top.map(P), '#6f828c');
     const ll = Math.max(0, Math.min(1, ob.lleno ?? 0)); if (ll > .03) blob(c, ring(0, 0, .6 + (al - 1) * ll, 2.8 + .55 * ll).map(P), '#fbf8f0', false);
     linea(c, [L(-3.4, 0, al), L(-2, 0, al + 3), L(0, 0, al + 3.8), L(2, 0, al + 3), L(3.4, 0, al)].map(P), 'rgba(80,90,100,.8)', .7, 3);
+  } else if (ob.cosa === 'baldes' || ob.cosa === 'leche') {   // (los dos, juntos: colgados del clavo, o en el suelo; con leche, llenos)
+    for (const a of (H(L(-4.4, 0, 0)) < H(L(4.4, 0, 0)) ? [-4.4, 4.4] : [4.4, -4.4])) suelta(c, { cosa: 'balde', lleno: ob.cosa === 'leche' ? .95 : 0 }, (u, v, z) => L(u + a, v, z), P, s, t, V);
+  } else if (LARGO_UTIL[ob.cosa]) {   // (apoyado: en b, hacia la pared o el poste)
+    const o = L(0, 0, 0), res = (u, v) => sum(u, por(v, -1)); util(c, ob.cosa, o, unit(res(L(ob.ladea ?? 1.5, ob.apoya ?? 5, 30), o)), unit(res(L(1, 0, 0), o)), P);
+  } else if (ob.cosa === 'regadera') HERRAMIENTA.regadera(c, { mano: [L(0, 0, 8.7)], R0: [Math.cos(.6), Math.sin(.6), 0, -Math.sin(.6), Math.cos(.6), 0, 0, 0, 1], pose: {} }, 0, P, s);
+  else if (ob.cosa === 'martillo') { linea(c, [P(L(-3, 0, 1)), P(L(3, 0, 1))], PALO, 1.9, 5); blob(c, capsula(P(L(3, -2, 1.2)), P(L(3, 2, 1.2)), .95 * s, .95 * s), HIERRO); }
+  else if (ob.cosa === 'ropa_sucia' || ob.cosa === 'ropa_limpia') canastoRopa(c, L(0, 0, 0), ob.cosa === 'ropa_limpia', P);
+  else if (ob.cosa === 'jarra') {   // (la jarra de colar la leche, con el paño en la boca; chorro: desde dónde le cae)
+    if (ob.chorro) { const q = [P(L(...ob.chorro)), P(L(ob.chorro[0] * .5, ob.chorro[1] * .4, (ob.chorro[2] + 11) / 2 + 1.5)), P(L(0, 0, 10))]; linea(c, q, 'rgba(120,110,90,.5)', 2.6 * s / 3, 4); linea(c, q, '#fdfaf2', 1.7 * s / 3, 4); }
+    const j = [ring(0, 0, 0, 2.6), ring(0, 0, 4, 3.4), ring(0, 0, 9, 2.4)]; blob(c, capsula(P(L(3, 0, 7)), P(L(5, 0, 4.6)), .55 * s, .55 * s), '#d8cdb6'); blob(c, envoltura([...j[0], ...j[1]].map(P)), '#efe8d8'); blob(c, envoltura([...j[1], ...j[2]].map(P)), '#efe8d8'); blob(c, ring(0, 0, 9.3, 3).map(P), '#fbf8f0');
   } else if (ob.cosa === 'chorros') {   // (la leche: de cada pezón al balde, mientras esa mano aprieta; salpica donde cae)
     const ll = Math.max(0, Math.min(1, ob.lleno ?? 0)), [ba, bb] = ob.balde, zc = .6 + 5 * ll;
     ob.de.forEach(([a, b, z, f], k) => { if (f < .15) return;

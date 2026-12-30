@@ -24,7 +24,7 @@
 //   hasta casi las ocho y va sola; si Diana cambia de planes en el camino, Ana sigue sola.
 import { aceptaDe, como_esta, manos_libres, individuosDe, noticiasDe, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
-import { acompañar, llevar_de_la_cuerda, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
+import { acompañar, entregar, llevar_de_la_cuerda, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
 import { dichas } from '../charlas/tejas_verdes.ids'
 
 // ---------------------------------------------------------------- cuándo
@@ -44,11 +44,19 @@ export const cosas = cosasDe({
   pan: { titulo: 'hogazas de pan', guarda: { cocina: 'alacena', cuesta_del_huerto: 'alacena' } },
   lena: { titulo: 'leños', en_la_mano: true, manos: 2, guarda: { cocina: 'leñera', granero: 'pila' } },   // (una brazada: las dos manos)   // (en la cocina, el cajón de la leña junto a la estufa)
   leche: { titulo: 'baldes de leche', en_la_mano: true, manos: 2, guarda: { cocina: 'alacena' } },   // (un balde en cada mano)
+  // (LOS BALDES: su lugar es el clavo de la cerca del corral. Quien ordeña los descuelga; llenos, son la leche; cuando se
+  // cuela, quedan lavados en la cocina, y alguien los vuelve a colgar. El banquito de ordeñar vive al lado, y no sale de ahí)
+  baldes: { titulo: 'baldes vacíos', en_la_mano: true, guarda: { corral: 'clavo', cocina: 'fregadero' } },
+  banquito: { titulo: 'el banquito de ordeñar', en_la_mano: true, guarda: { corral: 'poste' } },
+  crema: { titulo: 'jarras de crema', guarda: { cocina: 'alacena' } },   // (la leche colada, descansando: lo de arriba, para la mantequilla)
+  escoba: { titulo: 'la escoba', en_la_mano: true, manos: 2, guarda: { cocina: 'rincón' } },
+  regadera: { titulo: 'la regadera', en_la_mano: true, guarda: { huerta: 'borde' } },
   mantequilla: { titulo: 'panes de mantequilla', guarda: { cocina: 'alacena', cuesta_del_huerto: 'alacena' } },
   huevos: { titulo: 'huevos', en_la_mano: true, guarda: { cocina: 'alacena' } },
   botella: { titulo: 'la botella de cordial', en_la_mano: true, guarda: { cuarto_de_estar: 'armario' } },   // (la de la repisa de arriba: quien la saca, la lleva en la mano)
   platos_sucios: { titulo: 'platos sucios', guarda: { cocina: 'fregadero', cuesta_del_huerto: 'fregadero' } },
-  ropa_sucia: { titulo: 'prendas de ropa sucia', guarda: { cocina: 'canasto' } },
+  ropa_sucia: { titulo: 'prendas de ropa sucia', en_la_mano: true, manos: 2, guarda: { cocina: 'canasto', tejas_verdes: 'tina' } },   // (en el canasto: se lleva a la tina, con las dos manos)
+  ropa_limpia: { titulo: 'prendas de ropa limpia', en_la_mano: true, manos: 2, guarda: { cocina: 'canasto', tejas_verdes: 'tina' } },
   polvo: { titulo: 'el polvo y la tierra del piso' },   // (se ve: barrer es porque hay)
   // (los libros: cada uno, el suyo —«usa: ['libro']» es cualquiera de ellos; el que venía leyendo—)
   // (los libros de Ana y Diana se guardan en su pieza y su casa; si los sacan, van en la mano —una—. La Biblia y el
@@ -66,11 +74,11 @@ export const cosas = cosasDe({
   tablas_sueltas: { titulo: 'tablas sueltas en la cerca' },
   lechugas: { titulo: 'lechugas' },
 }, {
-  cocina: { pan: 3, lena: 4, mantequilla: 2, ropa_sucia: 6, biblia: 1, periodico: 1, polvo: 1 },
+  cocina: { pan: 3, lena: 4, mantequilla: 2, ropa_sucia: 6, biblia: 1, periodico: 1, polvo: 1, escoba: 1, crema: 1 },
   granero: { lena: 10 },
   gallinero: { gallinas: 8 },
-  corral: { tablas_sueltas: 1 },
-  huerta: { lechugas: 12, flores: 3 },
+  corral: { tablas_sueltas: 1, baldes: 2, banquito: 1 },
+  huerta: { lechugas: 12, flores: 3, regadera: 1 },
   cuesta_del_huerto: { pan: 6, mantequilla: 3, cuentos: 1, ivanhoe: 1 },
   pieza: { la_dama_de_shalott: 1, ben_hur: 1 },
 })
@@ -211,13 +219,20 @@ export const barrer = primitivo('barrer', (_q: Persona) => ({ molesta: 2, opcion
 export const amasar = primitivo('amasar', (_q: Persona) => ({ icono: '🍞', donde: 'cocina', junto_a: 'mesa', postura: 'de_pie', usa: ['harina'], dura: '40m',
   pide: en('cocina').pan.lt(3), deja: [en('cocina').pan.suma(6)] }))
 export const coser = primitivo('coser', (_q: Persona) => ({ de_conversar: true, icono: '🧵', donde: 'cocina', junto_a: 'ventana', postura: 'sentada', usa: ['aguja', 'tela'], dura: '45m' }))
-export const lavar_ropa = primitivo('lavar_ropa', (_q: Persona) => ({ icono: '🧺', donde: 'tejas_verdes', junto_a: 'tina', postura: 'agachada', usa: ['tabla', 'jabon'], dura: '1h',
-  pide: en('cocina').ropa_sucia.gt(0), deja: [en('cocina').ropa_sucia.vale(0)] }))
-// (dos baldes de leche, un pan de mantequilla)
+export const lavar_ropa = primitivo('lavar_ropa', (_q: Persona) => ({ icono: '🧺', donde: 'tejas_verdes', junto_a: 'tina', postura: 'agachada', usa: ['tabla', 'jabon'], dura: '1h', opcion: 'Lavar la ropa',
+  pide: en('tejas_verdes').ropa_sucia.gt(0), deja: [en('tejas_verdes').ropa_sucia.vale(0), en('tejas_verdes').ropa_limpia.suma(6)] }))
+// (COLAR LA LECHE: por un paño, a las jarras; la crema sube sola. Los baldes quedan lavados junto al fregadero)
+export const colar_la_leche = primitivo('colar_la_leche', (_q: Persona) => ({ se_ve: { donde: 'en la cocina, de pie junto a la mesa', alrededor: 'los dos baldes de leche; en la mesa, una jarra con un paño encima', mientras: { postura: 'de_pie', mira: 'mesa', mano: 'leche', gesto: 'colar' }, termina: { mano: null, gesto: null, seg: 10 } },
+  icono: '🥛', opcion: 'Colar la leche', donde: 'cocina', junto_a: 'mesa', postura: 'de_pie', dura: '10m',
+  pide: en('cocina').leche.gte(2), deja: [en('cocina').leche.suma(-2), en('cocina').crema.suma(1), en('cocina').baldes.suma(2)] }))
+export const avivar_el_fuego = primitivo('avivar_el_fuego', (_q: Persona) => ({ se_ve: { donde: 'en la cocina, junto a la estufa', alrededor: 'la estufa; al lado, el cajón de la leña', mientras: { postura: 'de_pie', mira: 'estufa', mano: 'leño', gesto: 'echar_al_fuego' } },
+  icono: '🔥', opcion: 'Echarle un leño a la estufa', donde: 'cocina', junto_a: 'estufa', postura: 'de_pie', dura: '4m', pide: en('cocina').lena.gt(0), empieza: [en('cocina').lena.suma(-1)] }))
+// (la crema de dos baldes de leche, un pan de mantequilla)
 export const batir_mantequilla = primitivo('batir_mantequilla', (_q: Persona) => ({ de_conversar: true, icono: '🧈', donde: 'cocina', junto_a: 'mantequera', postura: 'sentada', usa: ['mantequera'], dura: '40m',
-  pide: en('cocina').leche.gte(2), empieza: [en('cocina').leche.suma(-2)], deja: [en('cocina').mantequilla.suma(1)] }))
+  pide: en('cocina').crema.gte(1), empieza: [en('cocina').crema.suma(-1)], deja: [en('cocina').mantequilla.suma(1)] }))
 export const tejer = primitivo('tejer', (_q: Persona) => ({ de_conversar: true, icono: '🧶', donde: 'cocina', junto_a: 'ventana', postura: 'sentada', usa: ['agujas', 'lana'], dura: '30m' }))
-export const planchar = primitivo('planchar', (_q: Persona) => ({ de_conversar: true, icono: '👕', donde: 'cocina', junto_a: 'mesa', postura: 'de_pie', usa: ['plancha'], dura: '45m' }))
+export const planchar = primitivo('planchar', (_q: Persona) => ({ de_conversar: true, icono: '👕', donde: 'cocina', junto_a: 'mesa', postura: 'de_pie', usa: ['plancha'], dura: '45m',
+  pide: en('cocina').ropa_limpia.gt(0), deja: [en('cocina').ropa_limpia.vale(0)] }))   // (planchada, se reparte a las piezas)
 export const hacer_conservas = primitivo('hacer_conservas', (_q: Persona) => ({ icono: '🫙', donde: 'cocina', junto_a: 'estufa', postura: 'de_pie', usa: ['frascos', 'ciruelas'], dura: '1h',
   pide: en('cocina').lena.gt(0), empieza: [en('cocina').lena.suma(-1)] }))
 // (conversar con alguien que está ahí: la Sra. Lynde, en su casa —está siempre, mirando el camino por la ventana—)
@@ -225,12 +240,14 @@ export const conversar = primitivo('conversar', (_q: Persona, l: Lugar) => ({ de
 export const pasear = primitivo('pasear', (_q: Persona, l: Lugar) => ({ icono: '🚶', donde: l, postura: 'caminando', dura: '30m' }))
 export const regar = primitivo('regar', (_q: Persona) => ({ icono: '🌱', donde: 'huerta', postura: 'caminando', usa: ['regadera'], dura: '15m' }))
 // el campo y los animales
-// (ordeñar: la leche queda con quien ordeña, en el balde, hasta que la lleva a la cocina)
+// (ordeñar: usa los baldes y el banquito, que están en su lugar en el corral —los va a buscar primero—. La leche queda con
+// quien ordeña, en los baldes, hasta que la lleva a la cocina; el banquito vuelve al lado del poste)
 export const ordeñar = primitivo('ordeñar', (q: Persona) => ({ se_ve: { donde: 'en el corral, junto a las vacas',
     alrededor: 'las vacas, quietas, comiendo del pesebre; los dos baldes vacíos cuelgan de un clavo de la cerca',
     empieza: { postura: 'de_pie', mira: 'vacas', mano: 'dos baldes vacíos', gesto: 'descolgar', seg: 20 },
     mientras: { postura: 'agachada', mano: null, gesto: 'ordeñar' },
-    termina: { postura: 'de_pie', mano: 'leche', gesto: 'levantarse_con_carga', seg: 20 } }, icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['balde'], dura: '25m', deja: [con(q).leche.suma(2)] }))
+    termina: { postura: 'de_pie', mano: 'leche', gesto: 'levantarse_con_carga', seg: 20 } }, icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['baldes', 'banquito'], dura: '25m', opcion: 'Ordeñar la vaca',
+  pide: en('corral').baldes.gte(2), deja: [en('corral').baldes.suma(-2), con(q).leche.suma(2)] }))
 export const dar_de_comer = primitivo('dar_de_comer', (_q: Persona) => ({ icono: '🌾', donde: 'corral', postura: 'caminando', usa: ['heno'], dura: '15m' }))
 export const trabajar_el_campo = primitivo('trabajar_el_campo', (_q: Persona) => ({ icono: '🌾', donde: 'campo', postura: 'caminando', usa: ['horqueta'], dura: '1h' }))
 export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ molesta: 2, se_ve: { donde: 'en el granero, junto al tronco de partir', alrededor: 'troncos sin partir a un lado; la leña partida, apilada contra la pared', empieza: { postura: 'de_pie', mira: 'tronco', mano: 'hacha', gesto: 'poner_un_tronco', seg: 10 }, mientras: { gesto: 'hachazo' }, termina: { mano: null, gesto: 'apilar', seg: 20 } }, icono: '🪓', donde: 'granero', junto_a: 'tronco', postura: 'de_pie', usa: ['hacha'], dura: '30m',
@@ -328,8 +345,16 @@ export const visitar_a_la_sra_lynde = receta('visitar_a_la_sra_lynde', (q: Perso
 export const recoger_huevos = receta('recoger_huevos', (q: Persona) => ({ molesta: 1, opcion: 'Ir por los huevos', se_ve: ['{q} va al gallinero', 'toma los huevos', 'los lleva a la cocina y los deja ahí'], pide: en('gallinero').huevos.gt(0), pasos: { trae: llevar(q, 'huevos', 12, 'gallinero', 'cocina') } }))
 // (entrar leña del granero a la estufa: cuando queda poca, si hay partida)
 export const entrar_lena = receta('entrar_lena', (q: Persona) => ({ molesta: 1, opcion: 'Entrar la leña', se_ve: ['{q} va al granero', 'toma leña', 'la lleva a la cocina y la deja ahí'], pide: y(en('cocina').lena.lt(3), en('granero').lena.gt(0)), pasos: { trae: llevar(q, 'lena', 4, 'granero', 'cocina') } }))
+// (la ropa: el canasto a la tina, lavarla, y de vuelta a la cocina, limpia)
+export const lavar_la_ropa = receta('lavar_la_ropa', (q: Persona) => ({ icono: '🧺', opcion: 'Llevar la ropa a la tina y lavarla', pide: en('cocina').ropa_sucia.gt(0),
+  pasos: { lleva: llevar(q, 'ropa_sucia', 30, 'cocina', 'tejas_verdes'), lava: lavar_ropa(q), guarda: llevar(q, 'ropa_limpia', 30, 'tejas_verdes', 'cocina') } }))
+export const entrar_la_ropa = receta('entrar_la_ropa', (q: Persona) => ({ icono: '🧺', opcion: 'Entrar la ropa limpia', pide: en('tejas_verdes').ropa_limpia.gt(0), pasos: { trae: llevar(q, 'ropa_limpia', 30, 'tejas_verdes', 'cocina') } }))
+// (los baldes, lavados, de vuelta a su clavo)
+export const colgar_los_baldes = receta('colgar_los_baldes', (q: Persona) => ({ molesta: 1, icono: '🪣', opcion: 'Colgar los baldes en el corral', se_ve: ['{q} toma los baldes de la cocina', 'los lleva al corral', 'los cuelga en su clavo'], pide: en('cocina').baldes.gt(0), pasos: { lleva: llevar(q, 'baldes', 4, 'cocina', 'corral') } }))
+// (darle la leche a alguien: hasta donde esté, y en la mano; qué hace con ella, lo decide su vida)
+export const llevarle_la_leche = receta('llevarle_la_leche', (q: Persona, a: Persona) => ({ molesta: 0, icono: '🥛', opcion: 'Darle la leche a {a}', pide: con(q).leche.gt(0), pasos: { va: ir_a(q, mundo(a).lugar), da: entregar(q, a, 'leche', 4) } }))
 // (dejar la leche del balde en la cocina)
-export const dejar_la_leche = receta('dejar_la_leche', (q: Persona) => ({ se_ve: ['{q} va a la cocina con la leche', 'la deja ahí'], pide: con(q).leche.gt(0), pasos: { va: ir_a(q, 'cocina'), deja: poner(q, 'leche', 4) } }))
+export const dejar_la_leche = receta('dejar_la_leche', (q: Persona) => ({ molesta: 0, opcion: 'Dejar la leche en la cocina', se_ve: ['{q} va a la cocina con la leche', 'la deja ahí'], pide: con(q).leche.gt(0), pasos: { va: ir_a(q, 'cocina'), deja: poner(q, 'leche', 4) } }))
 // (volver a casa, si está afuera cuando ya es tarde)
 export const volver_a_casa = receta('volver_a_casa', (q: Persona, casa: Lugar) => ({ pasos: { vuelve: ir_a(q, casa) } }))
 
@@ -353,8 +378,12 @@ export const dia_de_marilla = receta('dia_de_marilla', (q: Persona) => ({
       { hace: barrer(q), si: y(manana, cree(q, 'cocina').polvo.gt(0)), prioridad: 3 },   // (si ve polvo: lo barrió Ana, o nadie)
       { hace: barrer(q), si: y(no_quiso('ana', q).hoy, cree(q, 'cocina').polvo.gt(0), tiempo.hora.entre(7, 18)), prioridad: 4 },   // (si Ana no quiso, barre ella)
       { hace: amasar(q), si: y(manana, no(domingo)), prioridad: 3 },   // (si queda poco pan)
-      { hace: lavar_ropa(q), si: y(lunes, manana), prioridad: 3, peso: 2 },
-      { hace: batir_mantequilla(q), si: y(o(manana, tarde), no(domingo)), prioridad: 3 },   // (si hay leche)
+      { hace: lavar_la_ropa(q), si: y(lunes, manana), prioridad: 3, peso: 2 },
+      { hace: lavar_ropa(q), si: o(manana, tarde), prioridad: 3, peso: 2 },   // (si quedó ropa en la tina: la cortaron)
+      { hace: entrar_la_ropa(q), si: tiempo.hora.entre(7, 21), prioridad: 3, peso: 2 },   // (si quedó limpia, afuera)
+      { hace: dejar_la_leche(q), prioridad: 7.5 },   // (se la pasaron: a su sitio, antes de seguir con la olla)
+      { hace: colar_la_leche(q), si: tiempo.hora.entre(6, 21.5), prioridad: 4 },   // (antes de que se entibie)
+      { hace: batir_mantequilla(q), si: y(o(manana, tarde), no(domingo)), prioridad: 3 },   // (si hay crema)
       { hace: ir_a_la_iglesia(q, 'cocina'), si: y(domingo, tiempo.hora.entre(10, 10.5), no(hizo(q, ir_a_la_iglesia).hoy)), prioridad: 7 },
       { hace: recoger_huevos(q), si: y(o(manana, tarde), no(ve(q, 'ana')), no(tiene_recado('ana', recoger_huevos)), no(hizo(q, dar_recado).desde('<', '6h'))), prioridad: 3 },   // (si Ana está, se lo pide a ella; si se lo pidió, espera; si a Ana se le pasó, los trae ella)
       // (los recados: uno cada tanto, al que está ahí; ella no espera. Los huevos y la leña los pide conversando: charlas)
@@ -378,6 +407,7 @@ export const dia_de_matthew = receta('dia_de_matthew', (q: Persona) => ({
   pasos: {
     vive: repetir(elegir(
       { hace: dormir(q, 'pieza_matthew'), si: de_noche(5.5, 21), prioridad: 9 },
+      { hace: colgar_los_baldes(q), si: o(tiempo.hora.entre(5.5, 7), tiempo.hora.entre(16.75, 18)), prioridad: 6.5 },   // (si quedaron en la cocina: sin baldes, no se ordeña)
       { hace: ordeñar(q), si: y(tiempo.hora.entre(5.5, 7), no(hizo(q, ordeñar).hoy)), prioridad: 6 },
       { hace: desayunar(q, 'cocina'), si: y(tiempo.hora.entre(7, 8), no(hizo(q, desayunar).hoy)), prioridad: 8 },
       { hace: comer(q, 'cocina'), si: y(tiempo.hora.entre(12, 13), no(hizo(q, comer).hoy)), prioridad: 8 },

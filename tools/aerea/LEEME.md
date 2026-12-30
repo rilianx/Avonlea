@@ -132,3 +132,17 @@ pies; al soltar rebota, y queda marcada mientras se va hasta ella y su menú est
 que salen de la cosa misma y la siguen en la pantalla (`abrir({ …, donde })`; más de nueve: «⋯ más»). Tocarse a sí misma
 abre lo que no necesita ninguna cosa (sentarse, bailar, dejar lo que lleva, los recados). La barra de lo que hay cerca ya
 no se ve, salvo en el carrito.
+
+## Cada cosa en su lugar (`lugares.js`)
+
+- Las cosas de trabajo tienen un sitio y ahí se ven: los baldes en la cerca, el banquito al lado del poste, la escoba en
+  el rincón de la cocina, la regadera y la azada en la huerta, el hacha al lado del tronco, la leña junto a la estufa.
+  Cuántas hay lo dice el mundo lógico (`V.cosas`); la tabla `SITIOS2` dice dónde quedan.
+- **Primero se busca, después se usa, y se devuelve.** Qué necesita cada gesto está en `UTILES` (`tools/cuerpo/gestos.js`):
+  ordeñar, los baldes y el banquito; barrer, la escoba; regar, la regadera; hachar, el hacha… `conUtiles2` devuelve
+  lo que sobra, trae lo que falta y recién ahí empieza. Vale para quien se maneja y para Marilla y Matthew.
+- **La leche**: ordeñar deja los baldes llenos en las manos (`ordeñar`, en `docs/lenguaje/vidas/tejas_verdes.ts`). Se le pasan
+  a Marilla (tocándola: «darle la leche»), que la cuela y le pide a Ana colgar los baldes en el corral; o Ana los deja en la
+  cocina. Con la leña, los huevos o la ropa en la mano, Marilla dice dónde van (las charlas `…_en_la_mano`).
+- Tocarse a sí misma: guardar en su lugar lo que lleva.
+- **Saltar mientras camina**: el botón ⤴ (con el otro dedo) o la barra espaciadora; sigue su camino por el aire.

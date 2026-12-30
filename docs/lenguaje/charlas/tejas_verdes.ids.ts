@@ -4,6 +4,13 @@ import { charlasDe } from '../comun/lenguaje'
 export const { charla, dichas } = charlasDe('tejas_verdes', [
   'buenos_dias',
   'los_huevos',
+  'la_leche',
+  'la_leche_despues',
+  'los_huevos_en_la_mano',
+  'la_lena_en_la_mano',
+  'los_baldes_en_la_mano',
+  'la_ropa_en_la_mano',
+  'los_baldes',
   'la_lena',
   'la_cerca',
   'como_te_fue',

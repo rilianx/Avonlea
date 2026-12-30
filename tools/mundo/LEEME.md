@@ -280,6 +280,11 @@ no llega en 60 s se pone en su sitio.
 `node tools/mundo/vivo_datos.js` arma `datos_vivo.js` (el lenguaje y la geografía, para la página): hay que correrlo si
 cambia el lenguaje.
 
+Las cosas, de mano en mano: `V.carga(q)` dice qué lleva alguien; `V.casaDe(cosa)`, dónde se guarda; `V.puede(verbo, args)`,
+si ahora se puede (el menú solo ofrece eso). Lo que se pasa de una persona a otra es `entregar` (verbos.ts). Un recado que
+vence en diez minutos o menos (llevar la leche, guardar lo que tiene en la mano) se hace apenas termina la charla. Mientras
+la jugadora está con un quehacer, el reloj no espera a los demás más de 8 s.
+
 ## Lo que ya mostró
 
 - **La Sra. Pye no llegaba a la playa** (desde la aldea son más de dos horas a pie). En el juego aparece ahí; el mundo

@@ -3,6 +3,8 @@
    que le hacen a la jugadora. No sabe de cuerpos ni de lugares: se lo dice quien lo usa. */
 (function (raiz) {
   const css = `
+  .v-salto { position: fixed; z-index: 8; right: 14px; bottom: 104px; width: 60px; height: 60px; border-radius: 50%; border: 2px solid #8f6a3a; background: radial-gradient(circle at 38% 30%, rgba(255,251,240,.96), rgba(236,215,164,.93)); box-shadow: 0 4px 0 rgba(120,82,40,.75), 0 7px 12px rgba(50,30,15,.28); font: 27px/1 Georgia, serif; color: #6a4322; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; padding: 0; }
+  .v-salto.abajo { transform: translateY(4px); box-shadow: 0 0 0 rgba(120,82,40,.75), 0 2px 4px rgba(50,30,15,.3); }
   .v-rueda { position: fixed; z-index: 20; left: 0; top: 0; width: 0; height: 0; display: none; pointer-events: none; font: 13px/1.12 Georgia, serif; color: #3a2414; -webkit-user-select: none; user-select: none; }
   .v-rueda .tit { position: absolute; transform: translate(-50%, -100%); text-align: center; background: rgba(58,36,20,.9); color: #fdf3dc; border-radius: 14px; padding: 5px 13px; white-space: nowrap; font-size: 15px; animation: v-asoma .18s ease-out both; }
   .v-rueda .tit i { display: block; font-size: 11.5px; color: #e8d3a8; max-width: 230px; white-space: normal; }
@@ -80,6 +82,10 @@
     addEventListener('pointerdown', e => { if (!menu.contains(e.target)) cerrar(); if (!panel.contains(e.target) && e.target !== bR) panel.style.display = 'none'; }, true);
     // (la luz de la hora: de noche, azul; al amanecer y al atardecer, apenas)
     const luz = h => { const n = h < 4.5 || h > 21.5 ? 1 : h < 6.5 ? (6.5 - h) / 2 : h > 19 ? (h - 19) / 2.5 : 0; return n > .02 ? `rgba(24,28,70,${(.42 * n).toFixed(3)})` : null; };
-    return { ap, abrir, cerrar, abierto, preguntar, decir, colocar, reloj, pintar, luz, panel }; }
+    // EL BOTÓN DE SALTAR: con el otro dedo, mientras el primero camina (salta al apretar, no al soltar)
+    function salto(f){ const b = document.createElement('button'); b.className = 'v-salto'; b.textContent = '⤴'; b.title = 'saltar (espacio)'; b.setAttribute('aria-label', 'saltar'); document.body.appendChild(b);
+      const suelta = () => b.classList.remove('abajo'); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('abajo'); navigator.vibrate?.(8); f(); });
+      for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, suelta); b.addEventListener('contextmenu', e => e.preventDefault()); return b; }
+    return { ap, salto, abrir, cerrar, abierto, preguntar, decir, colocar, reloj, pintar, luz, panel }; }
   raiz.VivosUI = UI;
 })(this);
