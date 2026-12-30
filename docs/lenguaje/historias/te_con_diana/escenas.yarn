@@ -22,7 +22,7 @@ resumen: Diana aparece en la huerta, a unos metros de la casa; Ana la ve por la 
 se_activa: visita.acerca cumplido
 ---
 narra: Por fin, Diana apareció en la huerta. #cam:entero:ana:espalda
-ana: ¡Ahí viene! #cam:medio:ana:tres_cuartos #cuerpo:ana:asomarse #cuerpo:ana:feliz
+ana: ¡Ahí viene! #cam:medio:ana:tres_cuartos #cuerpo:ana:asomarse #cuerpo:ana:feliz #cuerpo:ana:tropezar
 ===
 
 title: td_abre

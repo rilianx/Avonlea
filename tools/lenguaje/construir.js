@@ -13,7 +13,7 @@ function datos(raiz){
     execFileSync('tsc', ['-p', raiz, '--noEmit', 'false', '--outDir', out, '--module', 'commonjs', '--moduleResolution', 'node10',
       '--verbatimModuleSyntax', 'false', '--ignoreDeprecations', '6.0'], { stdio: 'pipe' });
     const req = f => require(path.join(out, f));
-    const mundo = req('comun/mundo.js'), estado = req('comun/estado.js'), ana = req('comun/ana.js');
+    const logica = req('comun/logica.js').logica, mundo = req('comun/mundo.js'), estado = req('comun/estado.js'), ana = req('comun/ana.js');
     const verbos = {};
     for (const m of ['comun/verbos.js', 'comun/actos.js']) for (const v of Object.values(req(m))) if (typeof v === 'function' && v.def) verbos[v.verbo] = v.def;
     const historias = {}, escenas = {}, voces = req('comun/voces.datos.js').voces.map(v => ({ ...v, de: 'comun' }));
@@ -51,7 +51,7 @@ function datos(raiz){
     const charlas = {};
     for (const f of fs.existsSync(path.join(raiz, 'charlas')) ? fs.readdirSync(path.join(raiz, 'charlas')).filter(f => f.endsWith('.datos.ts')) : [])
       for (const c of Object.values(req('charlas/' + f.replace(/\.ts$/, '.js')).charlas)) charlas[c.charla] = c;
-    const D = { vidas, cosas, muebles, procesos, inicio, quiere, acepta, manda, rasgos, gustos, noticias, individuos, gestos, diversiones, fantasias, ratos, ocurrencias, descuidos, torpeza, charlas, personas: mundo.personas, aspecto: mundo.aspecto, tableros: mundo.tableros, planos: mundo.planos, lugares: mundo.lugares, rutas: mundo.rutas, medios: mundo.medios, nombrables: mundo.nombrables, estados: estado.estados,
+    const D = { vidas, cosas, muebles, procesos, inicio, quiere, acepta, manda, rasgos, gustos, noticias, individuos, gestos, diversiones, fantasias, ratos, ocurrencias, descuidos, torpeza, logica, charlas, personas: mundo.personas, aspecto: mundo.aspecto, tableros: mundo.tableros, planos: mundo.planos, lugares: mundo.lugares, rutas: mundo.rutas, medios: mundo.medios, nombrables: mundo.nombrables, estados: estado.estados,
       cualidades: estado.cualidades, verbos, ana_sola: ana.ana_sola, opcion_no: ana.opcion_no, historias, escenas, voces };
     // (lo que se hace una vez —buscar en el armario, entregar algo— sin «dura»: dura lo que tarda su gesto, el cuadro de
     // «empieza», una vuelta y el de «termina». Así no hay un tiempo inventado: lo que se tenga que demorar)

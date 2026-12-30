@@ -6,7 +6,10 @@
      Humano.rayuela(av, cancha) la rayuela de verdad: tira la piedra, avanza saltando casilla por casilla, vuelve; a veces pierde
    En el 2D cada pose es una foto que se guarda: allá todo esto va por escalones (paso: 8 por descuido), y retoca dice su clave */
 (function (raiz, fabrica) { const nodo = typeof module === 'object' && module.exports, H = fabrica(raiz.Esqueleto || require('./esqueleto.js'), raiz.Gestos || require('./gestos.js'), () => raiz.LENGUAJE); if (nodo) module.exports = H; else raiz.Humano = H; })(typeof window !== 'undefined' ? window : globalThis, function (E, GE, lenguaje) {
-const al = (a, b) => a + Math.random() * (b - a), uno = L => L[Math.floor(Math.random() * L.length)], arco = u => Math.sin(Math.PI * Math.max(0, Math.min(1, u))), suave = u => u * u * (3 - 2 * u), tope = u => Math.max(0, Math.min(1, u));
+// (el azar: el de siempre; o, si P.azar, el suyo, con semilla: en una escena, los tropiezos son siempre los mismos)
+let AZAR = Math.random; const con = (P, f) => { const a = AZAR; AZAR = P.azar || Math.random; try { return f(); } finally { AZAR = a; } };
+const semilla = txt => { let a = 2166136261; for (const c of txt) a = Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const al = (a, b) => a + AZAR() * (b - a), uno = L => L[Math.floor(AZAR() * L.length)], arco = u => Math.sin(Math.PI * Math.max(0, Math.min(1, u))), suave = u => u * u * (3 - 2 * u), tope = u => Math.max(0, Math.min(1, u));
 const DS = () => lenguaje()?.descuidos || {}, torpeza = q => lenguaje()?.torpeza?.[q] ?? .4;
 
 // ---------------------------------------------------------------- el ritmo
@@ -17,7 +20,7 @@ function ritmo(P, G, t){
   return r; }
 const meseta = u => tope(Math.min(u, 1 - u) * 5);   // (entra, se queda, sale)
 // (cuánto cambia la velocidad al caminar: nunca justo la misma, y con el tropiezo)
-function andar(P, t){ const d = P.desc, h = P.humA ||= { fa: al(0, 6), fb: al(0, 6) }; let k = 1 + .07 * Math.sin(t * 1.3 + h.fa) + .05 * Math.sin(t * 3.1 + h.fb); if (d) { const u = d.t / d.dura;
+function andar(P, t){ const d = P.desc, h = P.humA ||= con(P, () => ({ fa: al(0, 6), fb: al(0, 6) })); let k = 1 + .07 * Math.sin(t * 1.3 + h.fa) + .05 * Math.sin(t * 3.1 + h.fb); if (d) { const u = d.t / d.dura;
     if (d.n === 'tropezar') k *= u < .22 ? 1.3 : 1.3 - .95 * arco((u - .22) / .78); else if (d.n === 'resbalar') k *= u < .3 ? 1.25 : 1.25 - .9 * arco((u - .3) / .7); else if (d.n === 'perder_el_paso') k *= 1 - .6 * arco(u); }
   return k; }
 // (los pies al tropezar: unos pasitos apurados para no caerse)
@@ -25,9 +28,12 @@ const pasitos = P => P.desc?.n === 'tropezar' ? .9 * arco(P.desc.t / P.desc.dura
 
 // ---------------------------------------------------------------- los descuidos
 // que: 'anda', 'corre', 'juega' (un gesto con todo el cuerpo, de pie, sin nada en las manos), 'hace' (cualquier otro) o null
-function descuido(P, q, que, dt){
+function descuido(P, q, que, dt){ return con(P, () => descuido_(P, q, que, dt)); }
+function descuido_(P, q, que, dt){
   if (P.desc) { P.desc.t += dt; const d = DS()[P.desc.n]; if (P.desc.t >= P.desc.dura || !que || !d?.cuando.includes(que)) P.desc = null; return null; }
   if (!que || !lenguaje()) return null; const T = torpeza(q); if (!T) return null; const pr = P.descProx ||= {};
+  // (el guion se lo pidió: ahora que camina)
+  if (P.pide && DS()[P.pide.n]?.cuando.includes(que)) { const n = P.pide.n; P.pide = null; pr[n] = al(...DS()[n].cada) / T; for (const k in pr) pr[k] = Math.max(pr[k], 5); P.desc = { n, t: 0, dura: al(...DS()[n].dura), lado: uno([-1, 1]), k: 1, paso: 2 }; return { n, dice: null }; }
   for (const [n, d] of Object.entries(DS())) { if (!d.cuando.includes(que)) continue; if (pr[n] == null) pr[n] = al(d.cada[0] * .3, d.cada[1]) / T; if ((pr[n] -= dt) > 0) continue;
     pr[n] = al(...d.cada) / T; for (const k in pr) if (k !== n) pr[k] = Math.max(pr[k], 5); P.desc = { n, t: 0, dura: al(...d.dura), lado: uno([-1, 1]), k: al(.65, 1.1), paso: al(1, 3) }; return { n, dice: d.dice?.length && Math.random() < (d.habla ?? .4) ? uno(d.dice) : null }; }
   return null; }
@@ -55,6 +61,26 @@ function retoca(P, p, { gesto = null, t = 0, vuelta = 2, fijo = false, libres = 
     p = suma({ ...p }, { cabeza: [v[0], v[1], v[2]], inclinar: v[3], ladear: v[2] * .4 }); }
   if (d) { let u = d.t / d.dura, e = d; if (fijo) { u = (Math.min(7, Math.floor(u * 8)) + .5) / 8; e = { ...d, k: 1 }; k += '~' + d.n + d.lado + u + (L ? 'l' : ''); } p = conDescuido(p, e, L, u); }
   return fijo ? [p, k] : p; }
+
+/* ---------------------------------------------------------------- LOS TROPIEZOS DE UNA ESCENA
+   En una escena grabada todo tiene su hora, y se ve siempre igual: los descuidos al caminar también, con semilla. Cuáles y a
+   quién, los del lenguaje (vienen en la escena: ES.descuidos, ES.torpeza); y los que pide el guion, con #cuerpo:ana:tropezar en una
+   línea: la próxima vez que camine, si es en los PIDE segundos que siguen. guion(ES) los saca de cuerpo y los deja en p.tropieza */
+const EN_ESCENA = 2.5;   // (en una escena se camina poco, de a ratos cortos: más seguido que en un día entero)
+const PIDE = 9, AL_CAMINAR = ['tropezar', 'resbalar', 'perder_el_paso'];
+function guion(ES){ for (const p of ES.pasos) if (p.cuerpo) { p.tropieza = p.cuerpo.filter(c => AL_CAMINAR.includes(c[1])); p.cuerpo = p.cuerpo.filter(c => !AL_CAMINAR.includes(c[1])); }
+  if (ES.descuidos && !lenguaje()) (typeof window !== 'undefined' ? window : globalThis).LENGUAJE = { descuidos: ES.descuidos, torpeza: Object.fromEntries(Object.entries(ES.torpeza || {}).map(([q, t]) => [q, t * EN_ESCENA])) }; return !!lenguaje(); }
+// (el plan de una persona, con la escena ya montada: que(s) dice si a esa hora 'anda', 'corre' o nada; pide: [[s, n]]) → [{ n, s, dura, … }]
+function plan(q, que, fin, pide = []){ const P = { azar: semilla('tropiezos ' + q) }, L = [], D0 = .05; let desde = null;
+  for (let s = 0; s < fin; s += D0) { if (P.pide && (P.pide.t -= D0) <= 0) P.pide = null; for (const [t, n] of pide) if (t >= s && t < s + D0) P.pide = { n, t: PIDE }; const a = que(s); if (!a) desde = null; else desde ??= s;
+    // (empieza ya lanzada, y con camino por delante para recuperarse; si no, se deja para otra vez)
+    if (!P.desc && !(a && (P.pide ? s - desde > .2 && que(s + .8) : s - desde > .45 && que(s + .6) && que(s + 1.25)))) continue;   // (lo que pide el guion, con menos: una carrera corta alcanza)
+    const pd = P.pide; if (pd && a === 'pasea') P.pide = null; const d = descuido(P, q, P.desc ? 'anda' : a === 'pasea' ? 'anda' : a, D0); if (pd && a === 'pasea' && !d) P.pide = pd; if (d) L.push({ s, ...P.desc }); }   // (paseándose no: espera a que vaya a alguna parte)
+  return L; }
+// (cuánto se atrasa, en segundos de camino, mientras le pasa: un tirón hacia adelante, casi se detiene, y lo recupera)
+const COLA = 1.1, ATRASO = { tropezar: .24, resbalar: .2, perder_el_paso: .1 };
+const enPlan = (L, s) => { const d = L?.find(d => s >= d.s && s < d.s + d.dura + COLA); return d ? { ...d, t: s - d.s } : null; };
+function atraso(d){ if (!d) return 0; const m = ATRASO[d.n] || 0, u = d.t / d.dura, v = (d.t - d.dura * .75) / (d.dura * .25 + COLA); return m * (u < .18 ? -.2 * arco(u / .18) : v <= 0 ? suave(tope((u - .18) / .57)) : 1 - suave(tope(v))); }
 
 /* ---------------------------------------------------------------- LA RAYUELA
    Todo es imaginado —en el suelo no se ve nada, ni cancha ni piedra—: se ve en cómo salta y qué mira.
@@ -114,4 +140,4 @@ function rayuela(av, cancha = {}){
       return { pose: x.pose(u), clave: `ray_${x.clave}_${n}_${u.toFixed(2)}` }; } }; }
 // (los gestos con todo el cuerpo: los de jugar sola, de pie)
 const JUEGA = new Set(Object.keys(GE.GESTOS).filter(n => GE.GESTOS[n].sola && GE.GESTOS[n].postura === 'de_pie' && GE.GESTOS[n].repite));
-return { ritmo, andar, pasitos, descuido, retoca, conDescuido, rayuela, RAYUELA: { PASO, FILAS, ANCHO, LARGO, fila }, JUEGA }; });
+return { guion, plan, enPlan, atraso, semilla, ritmo, andar, pasitos, descuido, retoca, conDescuido, rayuela, RAYUELA: { PASO, FILAS, ANCHO, LARGO, fila }, JUEGA }; });

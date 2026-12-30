@@ -28,6 +28,7 @@
 <script src="agarres.js"></script>
 <script src="colisiones.js"></script>
 <script src="casa.js"></script>
+<script src="humano.js"></script>
 <script>const ESCENAS = [];</script>
 <script>{ const e = new URLSearchParams(location.search).get('escena') || 'manana'; if (/^[a-z_]+$/.test(e)) document.write('<script src="escenas/' + e + '.js"><\/script>'); }</script>   <!-- (?escena=rachel: cuál; si no, la mañana) -->
 <script>
@@ -42,7 +43,7 @@
    - lo que dicen, en globos.
    El tiempo del juego corre más rápido que el de los gestos: los gestos se ven a su ritmo, y lo que no cambia se salta. */
 const E = Esqueleto, D = Dibujo, A = Avatares, GE = Gestos, { sum, por, ap } = E.v;
-const ES = ESCENAS[0], T0 = ES.hora * 60;
+const ES = ESCENAS[0], T0 = ES.hora * 60, HAY_TROPIEZOS = Humano.guion(ES);
 const c = document.getElementById('c'), g = c.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 function tam(){ DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }
@@ -775,6 +776,12 @@ function paso(dt){
 const enGesto = (P, r) => estadoEn(P, S) !== r ? S - r.s : P.g?.nombre === gestoDe(r) ? P.g.t : P.g && (GE.trasBuscar(P.g.nombre, 0) || GE.trasPuerta(gestoDe(r), 0) != null) ? 0 : S - r.s;   // (cuánto lleva de verdad en ese gesto: si el de antes todavía termina, nada)
 // (la puerta de adelante: cerrada hasta que alguien la abre —si en esta escena alguien la abre; si no, queda el vano, como antes—)
 const DE_PUERTA = QS.flatMap(q => PER[q].recs.filter(r => GE.trasPuerta(gestoDe(r), 0) != null).map(r => [q, r])).sort((a, b) => a[1].s - b[1].s);
+// LOS TROPIEZOS (humano.js): con la escena ya montada, cuándo camina cada una de verdad —ni del brazo, ni mareada, ni en lo apurado del camino—
+{ const pasea = (P, e, s) => { const W = e && PASEA.has(e.cuadro?.gesto) && paseoDe(P.q, e); return !!W && !!W.f(Math.max(0, s - e.s)).anda; }, pide = ES.pasos.flatMap(p => (p.tropieza || []).map(c => [p.s, ...c]));
+  for (const P of HAY_TROPIEZOS ? Object.values(PER) : []) { const mal = P.recs.find(r => MAREA.has(gestoDe(r)) || AYUDA[r.que])?.parte ?? P.recs.find(r => MAREA.has(gestoDe(r)) || AYUDA[r.que])?.s ?? Infinity;
+    const que = s => { if (s >= mal - 1 || APUROS.some(([a, b]) => s > a - 1.5 && s < b + .5)) return null; const e = estadoEn(P, s); if (pasea(P, e, s)) return 'pasea'; const a = dondeEn(P, s), b = dondeEn(P, s + .05); if (!a?.p || !b?.p || a.a !== b.a) return null;
+      const d = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]); return d < .5 || d > 12 ? null : P.recs.find(r => r.parte <= s && r.fin >= s)?.va?.corre ? 'corre' : 'anda'; };
+    P.tropiezos = Humano.plan(P.q, que, FIN, pide.filter(p => p[1] === P.q).map(p => [p[0], p[2]])); } }
 function ordenarPuerta(){ if (!DE_PUERTA.length) return; const [q0, r0] = DE_PUERTA[0]; let ang = GE.trasPuerta(gestoDe(r0), 0), pieza = r0.lugar; void q0;
   for (const [q, r] of DE_PUERTA) if (r.s <= S) { ang = GE.trasPuerta(gestoDe(r), enGesto(PER[q], r)); pieza = r.lugar; }
   CASA.hoja = { pieza, en: PLANO.afuera[pieza].en, ang }; }
@@ -784,7 +791,7 @@ function ordenarArmario(){
   const [x, y, g] = GE.SITIOS_BANQUITO[st.banquito], a = (ar.giro || 0) * Math.PI / 180;
   ar.dyn.abierto = st.abierto; if (st.botella === false) ar.dyn.botella = false; bq.en = [ar.en[0] + x * Math.cos(a) - y * Math.sin(a), ar.en[1] + x * Math.sin(a) + y * Math.cos(a), ar.en[2] || 0]; bq.giro = (ar.giro || 0) + g; }
 function persona(P, dt){
-  const e = estadoEn(P, S), d = dondeEn(P, S);
+  const e = estadoEn(P, S), tz = Humano.enPlan(P.tropiezos, S), atr = Humano.atraso(tz), d = dondeEn(P, S - atr);   // (tz: el tropiezo de ahora; se atrasa un poco, y lo recupera)
   P.visible = !!(d && d.p); if (!P.visible) { P.x = null; return; }
   if (e && e !== P.estado) { if (!(e.cuadro?.postura === 'acostada' && e.que === 'dormir') || !P.ultimo) P.ultimo = e; P.estado = e; }
   // (quien da, habla o pide perdón, se pone delante de la otra, a la distancia de los gestos de a dos)
@@ -793,7 +800,7 @@ function persona(P, dt){
   if (otro0?.visible && otro0.x != null && P.x != null && ['entregar', 'hablar', 'pedir_perdon'].includes(g0)) { const dx = P.x - otro0.x, dy = P.y - otro0.y, l = Math.hypot(dx, dy) || 1; tp = [otro0.x + dx / l * 26, otro0.y + dy / l * 26]; }
   // (pasearse esperando)
   P.paseo = null;
-  if (e && PASEA.has(e.cuadro?.gesto)) { const W = paseoDe(P.q, e); if (W && Math.hypot(tp[0] - W.si.p[0], tp[1] - W.si.p[1]) < 3) { P.paseo = { ...W.f(S - e.s), si: W.si, pu: W.pu }; tp = P.paseo.p; } }
+  if (e && PASEA.has(e.cuadro?.gesto)) { const W = paseoDe(P.q, e); if (W && Math.hypot(tp[0] - W.si.p[0], tp[1] - W.si.p[1]) < 3) { P.paseo = { ...W.f(Math.max(0, S - e.s - atr)), si: W.si, pu: W.pu }; tp = P.paseo.p; } }
   // (y si después no hace nada —Diana ya viene—: sigue hasta la próxima vez que mira por la ventana, y se queda ahí)
   else if (e && !e.que && !e.va) { const an = P.recs[P.recs.indexOf(e) - 1], W = an && PASEA.has(an.cuadro?.gesto) && an.lugar === e.lugar && paseoDe(P.q, an);
     if (W) { W.fin ??= (() => { let t = e.s - an.s; for (let i = 0; i < 400; i++, t += .05) if (W.f(t).mira === 'ventana') return t; return t; })(); const f = W.f(Math.min(S - an.s, W.fin)); P.paseo = { ...f, si: W.si, pu: W.pu }; tp = f.p; } }
@@ -848,13 +855,18 @@ function persona(P, dt){
     pose = E.andar(av, P.fase, modo, est); const ob = !deja && MANO[e?.cuadro?.mano]; if (ob) pose = GE.DEL_MOTOR.llevar(av, pose, ob);
     if (P.paseo?.manos || P.paseo?.ojo) { const vt = P.paseo.si.p, a = Math.atan2(vt[0] - P.x, vt[1] - P.y) * 180 / Math.PI - P.rumbo; pose = GE.DEL_MOTOR.dePaseo(av, pose, P.paseo, S, ((a + 540) % 360 - 180)); }
     if (gesto && GE.GESTOS[gesto]?.anda) { const C = GE.clip(av, gesto), f = C.cuadros[Math.floor(reloj * C.fps) % C.cuadros.length]; pose = { ...pose, brazos: f.brazos, cabeza: f.cabeza, inclinar: f.inclinar, mano: f.mano, manos: f.manos }; }
+    if (tz && tz.t < tz.dura && !est && !O2 && !SA) pose = Humano.conDescuido(pose, tz, !ob && !P.paseo?.manos && !P.paseo?.ojo && !pose.mano?.some(Boolean));
     if (P.g && !P.g.C.repite) P.hizo = P.g.de;   // (uno que no se repite, ya hecho: al llegar adonde va, no lo hace otra vez)
     P.g = null;
   } else {
-    if (si) { P.rumbo = suaveA(P.rumbo, si.rumbo, Math.min(1, dt * 6)); }
+    // (terminó lo que hacía ahí —avivar la estufa— y dice algo: se vuelve hacia quien la oye, no le habla a la estufa; y se queda así un momento)
+    { const yo = si && !P.g && e.cuadro?.postura !== 'sentada' && !si.sofa && !O2 && !SA && globos.find(x => x.p.q === P.q && !x.p.piensa); const O = yo && Object.values(PER).filter(o => o !== P && o.visible && o.x != null && o.area === P.area && Math.hypot(o.x - P.x, o.y - P.y) < 70).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+      if (O) P.frente = { O, e, hasta: S + 2 }; if (P.frente && (P.frente.e !== e || P.frente.hasta < S || P.g || !P.frente.O.visible)) P.frente = null; }
+    if (P.frente) P.rumbo = suaveA(P.rumbo, Math.atan2(P.frente.O.x - P.x, P.frente.O.y - P.y) * 180 / Math.PI, Math.min(1, dt * 5));
+    else if (si) { P.rumbo = suaveA(P.rumbo, si.rumbo, Math.min(1, dt * 6)); }
     const mira = e?.cuadro?.mira, otro = mira && PER[mira];
     if (otro && otro.visible && otro.x != null && !LA) P.rumbo = suaveA(P.rumbo, Math.atan2(otro.x - P.x, otro.y - P.y) * 180 / Math.PI, Math.min(1, dt * 6));
-    else if (!si && !e?.que) {   // (de pie, sin nada que hacer ni mirar: mira a quien tiene cerca —se saludan, conversan—)
+    else if (!P.frente && !si && !e?.que) {   // (de pie, sin nada que hacer ni mirar: mira a quien tiene cerca —se saludan, conversan—)
       const R = Object.values(PER).filter(R => R !== P && R.visible && R.x != null && R.area === P.area && Math.hypot(R.x - P.x, R.y - P.y) < 30 && Math.hypot(R.x - P.x, R.y - P.y) > 13).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
       if (R) P.rumbo = suaveA(P.rumbo, Math.atan2(R.x - P.x, R.y - P.y) * 180 / Math.PI, Math.min(1, dt * 4)); }
     // (el gesto: si cambia, empieza de nuevo; uno que no se repite termina antes de pasar al siguiente)

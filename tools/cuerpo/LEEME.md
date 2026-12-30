@@ -609,8 +609,9 @@ no se ve, salvo en el carrito.
   o una mariposa. `GANCHO.juegos(sitio, cuántos, cuál)` da las opciones. Dieciséis maneras de andar (`JUGANDO`, en `esqueleto.js`).
   **Nadie es un reloj** (`tools/cuerpo/humano.js`; en el lenguaje, `docs/lenguaje/vidas/descuidos.ts`): el paso y los gestos
   no llevan un ritmo parejo, y cada tanto alguien tropieza, resbala, pierde el paso, se tambalea, se equivoca o se distrae —
-  Ana mucho, Marilla casi nunca (`torpeza`)—, y a veces se le escapa algo. No pasa en lo que se hace de a dos ni en las escenas,
-  que llevan los tiempos del guión. La **rayuela** es imaginada (en el suelo no se ve nada): tira la piedra, avanza casilla por
+  Ana mucho, Marilla casi nunca (`torpeza`)—, y a veces se le escapa algo. No pasa en lo que se hace de a dos.
+  En las escenas también se tropieza, siempre en el mismo momento (va con semilla), y el guion lo puede pedir con
+  `#cuerpo:ana:tropezar` en una línea: tropieza la próxima vez que camine (`plan`, `guion`). La **rayuela** es imaginada (en el suelo no se ve nada): tira la piedra, avanza casilla por
   casilla, vuelve; a veces pisa la raya, pierde el equilibrio o se cae, y dice lo que corresponda (`al` en el paso del gesto).
 - **Las mariposas** viven en sus rincones (`rincones`: las flores junto al arroyo y la huerta) y a veces pasa alguna.
 - **Los árboles** no se transparentan: quien pasa por detrás queda detrás.

@@ -229,8 +229,8 @@
           if (opDe(ll) === 'esperar' && d.quieto) { F.fase = 5; F.lugar = lugarDe(q); return; }   // (quedarse: esperar sin irse)
           if (opDe(ll) === 'esperar') { F.fase = 2; return cumple(d.pide) ? undefined : { espera: { hasta: d.pide } }; }
           if (d.deja && d.deja.length && d.deja.every(yaEs)) return { vale: true };   // (lo que deja ya es cierto: se salta)
-          // (de a dos en un lugar —el picnic—: la que llega primero espera a la otra, hasta diez minutos)
-          if (d.pide && !cumple(d.pide) && d.juntos && F.junto && d.donde && (F.esperaOtra = (F.esperaOtra || 0) + 1) <= 20) return { espera: { min: 0.5 } };
+          // (de a dos en un lugar —el picnic, el té—: la que llega primero espera a la otra, hasta diez minutos)
+          if (d.juntos && F.junto && d.donde && ((d.pide && !cumple(d.pide)) || !cumple({ c: 'f', f: 've', args: [q, val(d.juntos)] })) && (F.esperaOtra = (F.esperaOtra || 0) + 1) <= 20) return { espera: { min: 0.5 } };
           if (d.pide && !cumple(d.pide)) { nota(`✘ ${ll.verbo}: no se puede (${nombre(ll.args[0])})`); return { vale: false }; }
           if (lleno(q, d)) { nota(`✘ ${ll.verbo}: ${d.junto_a} está ocupado (${nombre(q)})`); return { vale: false }; }
           { const x = faltaCosa(q, d, ll); if (x) { nota(`✘ ${ll.verbo}: no hay ${x} a mano (${nombre(q)})`); return { vale: false }; } }

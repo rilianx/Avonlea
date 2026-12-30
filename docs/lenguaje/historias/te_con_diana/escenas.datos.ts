@@ -22,7 +22,7 @@ export const escenas = {
     hablan: ['narra', 'ana'],
     cuerpo: [
       { q: 'narra', t: "Por fin, Diana apareció en la huerta.", camara: camara('entero', 'ana', 'espalda') },
-      { q: 'ana', t: "¡Ahí viene!", camara: camara('medio', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'asomarse'), cuerpo('ana', 'feliz')] },
+      { q: 'ana', t: "¡Ahí viene!", camara: camara('medio', 'ana', 'tres_cuartos'), cuerpo: [cuerpo('ana', 'asomarse'), cuerpo('ana', 'feliz'), cuerpo('ana', 'tropezar')] },
     ],
   }),
   td_abre: defEscena(escena.td_abre, {

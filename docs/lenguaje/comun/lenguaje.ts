@@ -234,6 +234,21 @@ export const ocurrenciasDe = <const R extends { readonly [juegoGestoAndarOPostur
 export type DefDescuido = { readonly cuando: readonly ('anda' | 'corre' | 'juega' | 'hace')[]; readonly cada: Rato; readonly dura: Rato; readonly habla?: number; readonly dice?: readonly string[] }
 export const descuidosDe = <const R extends { readonly [descuido: string]: DefDescuido }>(r: R) => ({ _descuidos: r })
 export const torpezaDe = <const R extends { readonly [quien: string]: number }>(r: R) => ({ _torpeza: r })
+// LA LÓGICA DE LAS COSAS (docs/lenguaje/comun/logica.ts): lo que el revisor comprueba en las escenas y las acciones compuestas
+export type DefLogica = {
+  readonly pide?: readonly { readonly hecho: string; readonly hace?: Duracion; readonly si_no: string }[]
+  readonly pone?: readonly string[]; readonly quita?: readonly string[]
+  readonly cosas?: readonly string[]; readonly trae?: readonly string[]
+  readonly llena?: { readonly para: 'quien' | 'mira' | 'todas'; readonly tragos: number }; readonly gasta?: number
+}
+export type Logica = {
+  readonly acciones: { readonly [verbo: string]: DefLogica }
+  readonly hay: { readonly [lugar: string]: readonly string[] }
+  readonly nombres: { readonly [enLaMano: string]: string }; readonly hechos: { readonly [hecho: string]: string }
+  readonly pendientes: { readonly [hecho: string]: string }; readonly casa: { readonly de: readonly string[]; readonly puerta: string }
+  readonly de_lejos: readonly string[]
+}
+export const logicaDe = <const L extends Logica>(l: L) => l
 export const fantasiasDe = <const F extends { readonly [id: string]: DefFantasia }>(f: F) => ({ _fantasias: f })
 // (las operaciones del motor: lo que un primitivo hace que no es durar ni cambiar el estado —esperar algo; hacer lo
 // que está en una lista, un recado; decirse una charla entre varios—. Lo demás se escribe con efectos y recetas)
@@ -427,8 +442,10 @@ export type GestoDeLinea = 'indicar' | 'ofrecer_asiento' | 'reverencia' | 'asent
   | 'preguntar' | 'entusiasmarse' | 'secretear' | 'reirse' | 'reprender' | 'consolar' | 'quejarse' | 'mostrar' | 'mostrar_izq' | 'timidez'
   | 'atender' | 'dudar' | 'contagiarse' | 'arrimarse' | 'aguantar' | 'apenarse' | 'compadecer' | 'mirar_alla' | 'mirar_alla_izq' | 'enternecerse'
 export type Cara = 'neutra' | 'feliz' | 'triste' | 'llorando' | 'enojada' | 'sorprendida' | 'asustada' | 'pensativa' | 'avergonzada' | 'preocupada' | 'mareada'
-export type Cuerpo = readonly [Persona, GestoDeLinea | Cara]
-export const cuerpo = (quien: Persona, que: GestoDeLinea | Cara): Cuerpo => [quien, que]
+export type Cuerpo = readonly [Persona, GestoDeLinea | Cara | TropiezoDeLinea]
+// (y lo que le sale mal, si el guion lo pide: tropieza la próxima vez que camine, en los segundos que siguen a esa línea)
+export type TropiezoDeLinea = 'tropezar' | 'resbalar' | 'perder_el_paso'
+export const cuerpo = (quien: Persona, que: GestoDeLinea | Cara | TropiezoDeLinea): Cuerpo => [quien, que]
 
 // el guion de una escena: líneas (con su acto), comandos, opciones de la jugadora y variaciones (<<if>>)
 export type Item =
