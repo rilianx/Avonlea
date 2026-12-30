@@ -116,9 +116,16 @@ pone('contar_un_cuento', 'sentada_suelo', 4, 'contarse un cuento, con las manos'
   const a = sen(t), b = sen(t, 2, .2), p = con('sentada_suelo', { inclinar: 7 + 4 * b, cabeza: [15 * a, 2 + 4 * b, 5 * a], brazos: [[58 + 24 * b, 26 + 18 * a, 60], [66 - 24 * b, 26 - 18 * a, 60]], piernas: [[112, 14, 116, null], [112, 14, 116, null]], cara: (t * 12 % 1 < .5 ? 'hablando:' : 'callando:') + (t < .5 ? 'asustada' : 'feliz') }); return manos(p, 'abierta'); });
 pone('escribir_en_la_tierra', 'agachada', 4, 'escribir su nombre en la tierra con un palito', (av, t) => {
   const p = con('agachada', { inclinar: 47, cabeza: [6 * sen(t), 10, 6], cara: 'pensativa' }), r = E.armar(av, p); let q = mano(av, p, 0, sum(r.rodilla[0], [0, 0, 2.5])); q = mano(av, q, 1, delSuelo(r, 5 * (t * 2 - 1) * -1 + 1.5 * sen(t, 6), 15 + 1.8 * sen(t, 5, .2), 4.4)); q.mano = [null, 'palito_abajo']; q.objetos = [{ cosa: 'letras', en: [0, 20, 0], giro: 180 }]; return manos(q, 'relajada', 'agarra'); });
-pone('escribir_una_carta', 'sentada_suelo', 4, 'escribir una carta que nadie va a leer', (av, t) => {
-  const mira = ida_y_vuelta(t, .7, .76, .9, .96), p = con('sentada_suelo', { inclinar: 14 - 6 * mira, cabeza: [16 * mira, 30 - 40 * mira, 8 * mira], cara: 'pensativa', piernas: [[116, 9, 104, null], [116, 9, 104, null]] }), r = E.armar(av, p), pap = sum(por(sum(r.rodilla[0], r.rodilla[1]), .5), [0, 0, 2]);
-  let q = mano(av, p, 0, sum(pap, ap(r.R0, [-3, -2, 0]))); q = mano(av, q, 1, sum(pap, ap(r.R0, [1.2 + 1.2 * sen(t, 8) * (1 - mira), -2 + 1.5 * t, .6]))); q.mano = ['papel', 'lapiz']; return manos(q, 'agarra'); });
+// (apoyada en el árbol: las rodillas arriba y, encima, la hoja sobre una tablita apenas inclinada, que se vea de todos lados; la izquierda la afirma por el
+// borde, la derecha escribe renglón por renglón; a ratos levanta la vista, y piensa)
+pone('escribir_una_carta', 'apoyada', 4, 'escribir una carta que nadie va a leer', (av, t) => {
+  const mira = ida_y_vuelta(t, .7, .76, .9, .96), p = con('apoyada', { inclinar: -11, cabeza: [16 * mira, 30 - 34 * mira, 7 * mira], cara: 'pensativa', piernas: [[124, 6, 112, null], [124, 6, 112, null]] }), r = E.armar(av, p);
+  const X = ap(r.R0, [1, 0, 0]), U = E.HOJA;   // (U: cuánto va hacia adelante y cuánto hacia arriba, por su alto)
+  const f = ap(r.R0, [0, 1, 0]), l = Math.hypot(f[0], f[1]) || 1, F = [f[0] / l, f[1] / l, 0], de = (a, b, z) => [0, 1, 2].map(i => X[i] * a + F[i] * (U[0] * b - U[1] * z) + (i === 2 ? U[1] * b + U[0] * z : 0));   // (en la hoja: a lo ancho, hacia arriba, y lo que sobresale)
+  const pie = sum(por(sum(r.rodilla[0], r.rodilla[1]), .5), [-F[0] * 4.6, -F[1] * 4.6, 1.5]);   // (el medio de la hoja, a lo ancho; se apoya en las rodillas)
+  const ren = Math.floor(t * 4) % 4, va = (t * 4) % 1;
+  let q = mano(av, p, 0, sum(pie, de(-4.4, 2.2, .2))); q = mano(av, q, 1, sum(sum(pie, de(-1.6 + 4 * va, 4.4 - ren * .9 + .25 * sen(t, 18), 1.5)), por(de(1.2, -.6, 1.4), 1 + 1.4 * mira)));
+  q.mano = ['papel', 'lapiz']; return manos(q, 'agarra'); });
 
 // ---------------------------------------------------------------- imaginarse otra
 pone('reverencia_de_dama', 'de_pie', 3.6, 'una reverencia, con las puntas del vestido', (av, t) => {

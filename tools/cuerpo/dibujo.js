@@ -606,8 +606,12 @@ function objeto(c, cosa, r, l, P, s){
   else if (cosa === 'hoja') { const f = ap(r.R0, [0, 1, 0]), x = ap(r.R0, [1, 0, 0]), q = (a, b, z = 0) => P(sum(h, sum(sum(por(x, a), por(f, b)), [0, 0, z]))); blob(c, [q(0, 0, .4), q(1.6, 1.4, 2), q(1.4, 1.8, 4), q(0, 2, 5.8), q(-1.4, 1.8, 4), q(-1.6, 1.4, 2)], '#7fae5a'); linea(c, [q(0, -.4, -.8), q(0, 1.9, 5)], '#4f7a3a', .7, 3); }
   else if (cosa === 'palito') { const f = ap(r.R0, [0, 1, 0]); linea(c, [P(sum(h, por(f, -1.5))), P(sum(h, sum(por(f, 5.5), [0, 0, 4.5])))], '#7a5632', 1.2, 5); }
   else if (cosa === 'palito_abajo') { const f = ap(r.R0, [0, 1, 0]); linea(c, [P(sum(h, sum(por(f, -1.4), [0, 0, 3.5]))), P([h[0] + f[0] * 1.2, h[1] + f[1] * 1.2, .3])], '#7a5632', 1.2, 5); }
-  else if (cosa === 'papel') { const f = ap(r.R0, [0, 1, 0]), x = ap(r.R0, [1, 0, 0]), q = (a, b, z = 0) => P(sum(h, sum(sum(por(x, a), por(f, b)), [0, 0, z]))); blob(c, recta([q(-.6, -1.2, .4), q(6.4, -1.2, .4), q(6.4, 4.6, 1.6), q(-.6, 4.6, 1.6)]), '#fbf7ec'); for (let i = 0; i < 4; i++) linea(c, [q(.6, 3.4 - i * 1.1, 1.5 - i * .22), q(i === 3 ? 3 : 5.4, 3.4 - i * 1.1, 1.5 - i * .22)], 'rgba(70,60,80,.5)', .5, i); }
-  else if (cosa === 'lapiz') { const x = ap(r.R0, [1, -.5, 0]); linea(c, [P(sum(h, sum(por(x, -.8), [0, 0, -.8]))), P(sum(h, sum(por(x, 1.8), [0, 0, 3.6])))], '#d9a23a', 1, 4); }
+  else if (cosa === 'papel') {   // (la hoja sobre una tablita, apenas inclinada —E.HOJA—; la mano la afirma por el borde izquierdo. Por delante se ve lo escrito; por atrás, la tabla)
+    const x = ap(r.R0, [1, 0, 0]), f0 = ap(r.R0, [0, 1, 0]), lf = Math.hypot(f0[0], f0[1]) || 1, f = [f0[0] / lf, f0[1] / lf, 0], [ua, uz] = E.HOJA, nv = [-f[0] * uz, -f[1] * uz, ua], ve = punto(nv, E.VISTA) > 0;
+    const q = (a, b, z = 0) => P(sum(h, sum(sum(por(x, a), [f[0] * ua * b, f[1] * ua * b, uz * b]), por(nv, z)))), hoja = (a0, b0, a1, b1, z) => recta([q(a0, b0, z), q(a1, b0, z), q(a1, b1, z), q(a0, b1, z)]);
+    const papel = () => { blob(c, hoja(.7, -1.6, 8.3, 4.7, .35), '#fbf7ec'); for (let i = 0; i < 4; i++) linea(c, [q(1.7, 3.6 - i * 1.3, .4), q(i === 3 ? 4.6 : 7.3, 3.6 - i * 1.3, .4)], 'rgba(70,60,80,.55)', .5, i); };
+    if (!ve) papel(); blob(c, hoja(-.1, -2.3, 9, 5.2, 0), '#b98a55'); if (ve) papel(); }
+  else if (cosa === 'lapiz') { const x = ap(r.R0, [1, 0, 0]), f = ap(r.R0, [0, 1, 0]), e = sum(sum(por(x, .62), por(f, -.45)), [0, 0, .65]); linea(c, [P(sum(h, por(e, -2))), P(sum(h, por(e, 3.6)))], '#d9a23a', 1.1, 4); linea(c, [P(sum(h, por(e, -2.5))), P(sum(h, por(e, -2)))], '#3b2a2a', .8, 5); }
   if (cosa === 'cesta') {
     const top = sum(h, [0, 0, -1.8]), bot = sum(h, [0, 0, -6.5]);
     blob(c, envoltura([...anillo(top, E.v.Rz(r.rumbo), 4, 3, 12), ...anillo(bot, E.v.Rz(r.rumbo), 3, 2.3, 12)].map(P)), '#c4945a');
