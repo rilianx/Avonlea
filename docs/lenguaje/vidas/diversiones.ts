@@ -142,7 +142,9 @@ export const diversiones = diversionesDe({
   // ---------------------------------------------------------------- con el cuerpo
   bailar_sola: { titulo: 'Bailar sola, sin música', icono: '🩰', grupo: 'cuerpo', ganas: 'activa', libro: 9, cita: "Anne's dancing feet", hace: [{ accion: 'bailar', dura: [7, 13] }], dice: ['La música va por dentro.'] },
   girar: { titulo: 'Girar y girar hasta marearse', icono: '🌪', grupo: 'cuerpo', ganas: 'activa', hace: [{ gesto: 'girar_y_girar', dura: [5, 9] }, { postura: 'sentada_suelo', dura: [3, 6] }], dice: ['¡Paren el mundo, que se me fue sin mí!'] },
-  rayuela: { titulo: 'Jugar a la rayuela', icono: '🔢', grupo: 'cuerpo', ganas: 'activa', hace: [{ gesto: 'rayuela', dura: [7, 13] }], dice: ['Tierra… uno, dos… ¡cielo!'] },
+  rayuela: { titulo: 'Jugar a la rayuela', icono: '🔢', grupo: 'cuerpo', ganas: 'activa', hace: [{ va: 'rayuela' }, { gesto: 'rayuela', dura: [22, 40], al: {
+    casi: ['¡Uy, uy, uy!', '¡No me caigo, no me caigo!'], pierde: ['¡Ay, apoyé el pie!', 'Perdí. Bueno, otra vez.'], raya: ['¡Uy, la pisé!', 'Esa raya se movió.'], cae: ['¡Ay! …No me dolió.', '¡Al suelo!'],
+    mala: ['¡Se me fue la piedra!', 'Esa no cuenta.', 'La tiré a la China.'], cielo: ['¡Cielo!', '¡Llegué al cielo!'], logra: ['¡La hice entera!', '¡Ahora la siguiente!', '¡Sin pisar ni una!'] } }], dice: ['Tierra… uno, dos… ¡cielo!', 'Aquí está el uno, y allá, el cielo.'] },
   cuerda: { titulo: 'Saltar una cuerda que no existe', icono: '🪢', grupo: 'cuerpo', ganas: 'activa', hace: [{ gesto: 'saltar_la_cuerda', dura: [6, 12] }], dice: ['…ocho, nueve, diez, ¡once!'] },
   en_un_pie: { titulo: 'Aguantar en un solo pie', icono: '🦩', grupo: 'cuerpo', ganas: 'activa', hace: [{ gesto: 'en_un_pie', dura: [6, 11] }], dice: ['Las garzas lo hacen durmiendo.'] },
   escondidas: { titulo: 'Jugar a las escondidas con nadie', icono: '🙈', grupo: 'cuerpo', ganas: 'activa', hace: [{ va: 'arbol', como: 'a_pasos_de_gigante' }, { gesto: 'esconderse', dura: [6, 11] }, { salta: 1 }], dice: ['¡Gané! Aunque nadie me buscó.'] },
@@ -249,7 +251,7 @@ export const ocurrencias = ocurrenciasDe({
   doncella_de_los_lirios: [{ hace: ['mirar_las_nubes'], piensa: 'Las doncellas también espían.' }, { hace: ['reirse_en_el_suelo'], piensa: 'Me picó una hormiga. Qué poco trágico.' }],
   bailar_sola: [{ hace: ['girar_y_girar'] }],
   girar_y_girar: [{ hace: ['marearse_en_el_suelo'], dice: '¡El mundo sigue girando!' }, { hace: ['reirse'] }, { hace: ['dando_vueltas'] }],
-  rayuela: [{ hace: ['en_un_pie'], piensa: 'No piso la raya, no piso la raya…' }, { hace: ['recoger', 'tirar_una_piedrita'], dice: 'Al cinco… ¡al cinco!' }, { hace: ['aplaudir'], dice: '¡Llegué al cielo!' }, { hace: ['sobresaltarse'], dice: '¡Uy, la pisé!' }, { hace: ['estirarse'] }],
+  rayuela: [{ hace: ['en_un_pie'], piensa: 'No piso la raya, no piso la raya…' }, { hace: ['aplaudir'] }, { hace: ['pensar'], piensa: '¿Y si el cielo quedara más lejos?' }, { hace: ['estirarse'] }],
   saltar_la_cuerda: [{ hace: ['reirse'], dice: '¡Me enredé!' }, { hace: ['estirarse'], piensa: 'Uf… cuarenta y dos.' }, { hace: ['a_la_pata_coja'] }],
   en_un_pie: [{ hace: ['sobresaltarse'], dice: '¡Casi!' }, { hace: ['a_la_pata_coja'] }, { hace: ['reirse'] }],
   esconderse: [{ hace: ['en_puntas_de_espia', 'esconderse'], piensa: 'Cambio de escondite.' }, { hace: ['acechar'], piensa: 'No me ha visto nadie.' }, { hace: ['sobresaltarse'], dice: '¡Bu!' }],

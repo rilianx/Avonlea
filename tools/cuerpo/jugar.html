@@ -61,6 +61,7 @@
 <script src="movimientos.js"></script>
 <script src="gestos.js"></script>
 <script src="gestos_sola.js"></script>
+<script src="humano.js"></script>
 <script src="colisiones.js"></script>
 <script>var ESCENAS = [];</script><script src="escenas/manana.js"></script>   <!-- (de ahí, el plano de la casa) -->
 <script src="casa.js"></script>
@@ -103,6 +104,7 @@ bSol.onclick = () => { sombras = !sombras; bSol.classList.toggle('si', sombras);
 arriba.prepend(bSol); arriba.prepend(bCara);
 // ---- la otra: alguien delante, para entregar, recibir, hablar, pedir perdón (hace lo suyo: recibe, escucha, perdona)
 let otra = { on: false, av: A.diana, x: 0, y: 0, rumbo: 0, g: null };
+const DE_A_DOS = new Set(['entregar', 'recibir', 'hablar', 'escuchar', 'pedir_perdon', 'perdonar', 'asentir', 'negar']);   // (van a la par de otra persona: sin desparejos)
 const PAR = { entregar: 'recibir', recibir: 'entregar', hablar: 'escuchar', pedir_perdon: 'perdonar', perdonar: 'pedir_perdon' }, LEJOS = 25;   // (de cuerpo a cuerpo: las caras no se topan y las manos se alcanzan)
 const bOtra = document.createElement('button'); bOtra.textContent = '👥'; bOtra.title = 'otra persona';
 bOtra.onclick = () => {
@@ -960,7 +962,9 @@ function pasoCuerpo(dt){
   if (q.m >= .12) GANCHO.manual?.();
   if (yo.modo === 'carro' || (CA.guia && yo === JUG)) {   // (arriba del carrito, o llevando al caballo: otra manera de moverse)
     if (yo.modo === 'carro') enCarro(dt); else guiando(dt); return; }
-  yo.lift = 0;
+  yo.lift = 0; const desparejo = !yo.con && !otra.on && reloj >= (yo.mareo || 0);   // (nadie es un reloj: humano.js)
+  { const G = yo.modo === 'gesto' && !DE_A_DOS.has(yo.g.nombre) && !yo.g.S ? yo.g : null, que = !desparejo ? null : G ? (Humano.JUEGA.has(G.nombre) ? 'juega' : G.C.repite && G.t > 1 ? 'hace' : null) : yo.modo === 'libre' && yo.v > 8 ? (yo.corre > .6 ? 'corre' : 'anda') : null;
+    const d = Humano.descuido(yo, qDe(yo), que, dt); if (d && yo === JUG) yo.falla = d; }
   if (!yo.ir && !yo.acercarse && yo.modo === 'libre') { yo.medio = null; yo.cosaGesto = null; yo.usa = null; }   // (lo que quedó de algo que no se hizo)
   if (yo.ir) {   // (yendo sola a su sitio: por los puntos del camino; el último, más despacio, y ahí se gira)
     if (q.m >= .12 || (yo.modo !== 'libre' && !yo.clip?.anda)) yo.ir = null;   // (saltando, sigue su camino)
@@ -993,7 +997,7 @@ function pasoCuerpo(dt){
   const quiere = (yo.modo === 'libre' || (yo.modo === 'clip' && yo.clip.anda) || (yo.modo === 'gesto' && yo.g.C.anda)) ? q.m : 0;
   const corre = mar ? 0 : Math.max(0, Math.min(1, (quiere - .62) / .25));
   const vObj = quiere < .12 ? 0 : quiere < .62 ? vw * (.55 + .45 * (quiere - .12) / .5) : vw + (vr - vw) * corre;
-  yo.v += (vObj - yo.v) * Math.min(1, dt * 6); if (yo.modo === 'clip' && yo.clip.B && yo.clip.t < yo.clip.B.vuela[1]) yo.v = yo.clip.v;   // (en el aire no se frena)
+  yo.v += (vObj * (desparejo && !(yo.ir?.pts?.length === 1 && yo.ir.vMax != null && yo.ir.vMax < 30) ? Humano.andar(yo, reloj) : 1) - yo.v) * Math.min(1, dt * 6); if (yo.modo === 'clip' && yo.clip.B && yo.clip.t < yo.clip.B.vuela[1]) yo.v = yo.clip.v;   // (en el aire no se frena)
   if (yo.ir?.vMax != null) yo.v = Math.min(yo.v, yo.ir.vMax); yo.corre += (corre - yo.corre) * Math.min(1, dt * 5);
   // (el giro: suave, y con tope —nadie se da vuelta corriendo en un instante—: caminando hasta 400°/s, corriendo 240°/s; y si
   // lo pedido queda muy de lado o atrás, frena mientras gira, como de verdad —el verificador de bruscos lo pedía—)
@@ -1015,10 +1019,10 @@ function pasoCuerpo(dt){
     if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [0, -1], s = Math.sin(r) * -u[1] + Math.cos(r) * u[0] < 0 ? -1 : 1, k = yo.v * dt * .7; yo.x = P.x + u[0] * min - u[1] * s * k; yo.y = P.y + u[1] * min + u[0] * s * k;   // (de frente, la rodea por el lado)
       if (yo.ir?.at > .5) yo.pasa = reloj + 2; } }   // (y si no hay por dónde —el pasillo—, se hacen a un lado y pasa rozando)
   const largoCiclo = E.velocidad(av, 'caminar', est) * E.marcha(av, 'caminar', est).T * (1 - yo.corre) + E.velocidad(av, 'correr') * E.marcha(av, 'correr').T * yo.corre;
-  yo.fase = (yo.fase + yo.v * dt / largoCiclo) % 1;
+  yo.fase = (yo.fase + yo.v * dt / largoCiclo + Humano.pasitos(yo) * dt) % 1;
   yo.quieto += ((yo.v < 2 ? 1 : 0) - yo.quieto) * Math.min(1, dt * 8);
   let pose = E.mezclar(E.andar(av, yo.fase, 'caminar', est), E.andar(av, yo.fase, 'correr'), yo.corre);
-  pose = E.mezclar(pose, E.POSTURAS.de_pie, yo.quieto);
+  pose = E.mezclar(pose, E.POSTURAS.de_pie, yo.quieto); if (yo.desc && yo.modo === 'libre') pose = Humano.retoca(yo, pose, { libres: !yo.lleva && !yo.carga?.length });
   let mundo = [yo.x, yo.y];
   if (yo.con) { const DM = GE.DEL_MOTOR, J = DM.JUNTAS, a = yo.rumbo * Math.PI / 180, an = yo.quieto < .5, t = reloj / 3 % 1;
     otra.x = yo.x + Math.cos(a) * J; otra.y = yo.y - Math.sin(a) * J; otra.rumbo = yo.rumbo; otra.g = null;
@@ -1026,10 +1030,10 @@ function pasoCuerpo(dt){
   if (yo.modo === 'clip') yo.hizo = { n: yo.clip.nombre, t: reloj }; else if (yo.modo === 'gesto' && yo.g.nombre !== 'hablar') yo.hizo = { n: yo.g.nombre, t: reloj };   // (lo último que hizo: contexto de lo que conversa)
   if (yo.modo === 'clip' && yo.clip.S && q.m >= .12) dejaClip();   // (si la mueven, deja de bailar)
   if (yo.sale && yo.modo !== 'clip') { yo.sale.t += dt; const k = yo.sale.t / .25; if (k >= 1 || yo.modo !== 'libre') yo.sale = null; else pose = E.mezclar(yo.sale.p, pose, k); }
-  if (yo.modo === 'clip' && yo.clip.S) { const C = yo.clip; C.t += dt; const f = C.S.cuadro(C.t).pose, k = Math.min(1, C.t / .2); pose = { ...E.mezclar(pose, f, k), manos: f.manos, cara: f.cara }; if (f.subirL) pose.subirL = f.subirL * k; }
+  if (yo.modo === 'clip' && yo.clip.S) { const C = yo.clip; C.t += dt * (desparejo ? Humano.ritmo(yo, C, C.t) : 1); const f = C.S.cuadro(C.t).pose, k = Math.min(1, C.t / .2); pose = { ...E.mezclar(pose, f, k), manos: f.manos, cara: f.cara }; if (f.subirL) pose.subirL = f.subirL * k; }
   else if (yo.modo === 'clip' && yo.clip.B) { const C = yo.clip; C.t += dt; pose = C.B.pose(C.t); if (C.t >= C.B.dur) { yo.fase = C.B.fase; yo.sale = { p: pose, t: 0 }; yo.modo = 'libre'; yo.clip = null; } }
   else if (yo.modo === 'clip') {
-    const C = yo.clip, dur = C.M.cuadros.length / C.M.fps; C.t += dt;
+    const C = yo.clip, dur = C.M.cuadros.length / C.M.fps; C.t += dt * (desparejo ? Humano.ritmo(yo, C, C.t) : 1);
     const f = E.cuadroEn(C.M, C.t, false);
     const k = Math.min(1, C.t / .15, Math.max(0, (dur - C.t) / .2));   // (entra y sale suave)
     pose = E.mezclar(pose, f, k); if (f.subirL) pose.subirL = f.subirL * k;
@@ -1054,10 +1058,12 @@ function pasoCuerpo(dt){
     otra.pose = po;
   }
   if (yo.modo === 'gesto') {
-    const G = yo.g, C = G.C, dur = C.cuadros.length / C.fps; G.t += dt;
+    const G = yo.g, C = G.C, dur = C.cuadros.length / C.fps; if (G.nombre === 'rayuela' && !G.S) { G.S = Humano.rayuela(av, yo.cancha ||= {}); G.en0 = [yo.x, yo.y, yo.rumbo]; }
+    G.t += dt * (desparejo && !DE_A_DOS.has(G.nombre) && !G.S ? Humano.ritmo(yo, G, G.t) : 1);
+    if (G.S?.lugar) { const [a, l, gi] = G.S.lugar(G.t), [x0, y0, r0] = G.en0, c = r0 * Math.PI / 180; yo.x = x0 + a * Math.sin(c) + l * Math.cos(c); yo.y = y0 + a * Math.cos(c) - l * Math.sin(c); yo.rumbo = (r0 + gi + 720) % 360; mundo = [yo.x, yo.y]; }
     if (q.m >= .12 && G.postura === 'de_pie' && !C.anda) { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
     else {
-      const f = G.S ? G.S.cuadro(G.t).pose : E.cuadroEn(C, G.t, true), k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
+      const f = G.S ? G.S.cuadro(G.t).pose : !desparejo || DE_A_DOS.has(G.nombre) ? E.cuadroEn(C, G.t, true) : Humano.retoca(yo, E.cuadroEn(C, G.t, true), { gesto: Humano.JUEGA.has(G.nombre) ? G.nombre : null, t: reloj }), k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
       const b = G.postura === 'de_pie' ? pose : { ...E.POSTURAS[G.postura], ancla: 'cadera' };
       const m = E.mezclar(b, f, k); if (f.alto != null && b.alto == null) { const z = E.armar(av, b).cadera[2]; m.alto = z + (f.alto - z) * k; }   // (lo que tiene su altura —acostada en la cama, encima del colchón—: de la de ahora a esa)
       pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)

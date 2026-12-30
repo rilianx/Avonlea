@@ -104,7 +104,7 @@ function alLado(P, Q, f){
     irPorLaCasa(pz ? pz.piso : 0, L[0] || CASA.delPlano(Q.x + 26, Q.y), null, () => { P.rumbo = rumboA(P, Q); f(); }); })); }
 function conversan(P, o){
   P.hace = true; const Q = cuerpo(o.con[0]); if (!Q || Q.lejos || !mismaPieza(P, Q)) return; if (!o.primera && Q.vive) return;   // (la empieza la otra: la espera)
-  if (Q === JUG && (JUG.modo === 'carro' || CA.guia)) return; P.hace = false; const va = () => { if (P.orden === o) { P.hace = true; caraACara(P, Q, 'hablar'); } };   // (el mundo espera a que llegue a su lado)
+  if (Q === JUG && (JUG.modo === 'carro' || CA.guia)) return; P.hace = false; const va = () => { if (P.orden === o) { P.hace = true; caraACara(P, Q, 'hablar'); const T = JUG.tras; if (Q === JUG && T) { JUG.tras = null; if (T.m === P && reloj < T.hasta) T.abre(); } } };   // (el mundo espera a que llegue a su lado)
   if (dista(P, Q) < 44 || P.modo === 'postura') { if (P.modo === 'gesto') comoSi(P, deja3); return va(); } alLado(P, Q, va); }
 const HABLAN = /hablar|escuchar|asentir/, callar = P => { if (P?.modo === 'gesto' && HABLAN.test(P.g.nombre)) comoSi(P, deja3); };
 
@@ -135,7 +135,7 @@ function finDeHabla(){ const Q = JUG.hablaCon; JUG.hablaCon = null; callar(JUG);
 const conViva = (Q, nombre, medio) => () => alLado(JUG, Q, () => { if (V.preso(Q.q) || Q.modo === 'trans') return; V.retener(Q.q); if (!caraACara(JUG, Q, nombre, medio)) return V.retener(Q.q, false); JUG.hablaCon = Q; JUG.hablaHasta = reloj + 5; });
 
 GANCHO.luz = () => { const l = ui.luz(V.hora()); return l && yo.area !== 'afuera' ? l.replace(/[\d.]+\)$/, x => (parseFloat(x) * .5).toFixed(3) + ')') : l; };
-GANCHO.manual = () => { ui.cerrar(); if (MIRA_A) { MIRA_A = null; ui.pintar(true); } JUG.espera = JUG.sigue = null; const q = qQ(JUG); if (q && V.mandada(q)) { V.soltar(q); JUG.orden = null; } if (JUG.hablaCon) finDeHabla(); };
+GANCHO.manual = () => { ui.cerrar(); JUG.tras = null; if (MIRA_A) { MIRA_A = null; ui.pintar(true); } JUG.espera = JUG.sigue = null; const q = qQ(JUG); if (q && V.mandada(q)) { V.soltar(q); JUG.orden = null; } if (JUG.hablaCon) finDeHabla(); };
 let quienEra = qDe(JUG);
 let botonSalto = null;
 GANCHO.cuadro = dt => { botonSalto?.();
@@ -228,7 +228,8 @@ function pasar3(T){
   const L = []; for (let x = pz.x + 9; x < pz.x + pz.w - 8; x += 6) for (let y = pz.y + 9; y < pz.y + pz.h - 8; y += 6) if (cabeEn(pz, x, y)) L.push([Math.abs(Math.hypot(x - pu.en[0], y - pu.en[1]) - 28), [x, y]]);
   const q = L.sort((a, b) => a[0] - b[0])[0]?.[1] || sitioLibre(pz); dePie(() => irPorLaCasa(pz.piso, q)); }
 function acercarse3(T){
-  const m = T.ref, abre = () => menu3(T); if (m === JUG) return abre();
+  const m = T.ref, abre = () => { JUG.tras = null; menu3(T); }; if (m === JUG) return abre();
+  JUG.tras = T.que === 'cuerpo' ? { m, abre, hasta: reloj + 15 } : null;   // (si justo le habla antes de llegar, el menú se abre igual)
   if (T.que === 'escalera' || (T.que === 'puerta' && (m.tipo !== 'afuera' || yo.area === 'afuera'))) return pasar3(T);
   if (T.que === 'puerta') return dePie(() => { const [x, y] = CASA.delPlano(yo.x, yo.y), pz = piezaEn(yo); if (Math.hypot(x - m.en[0], y - m.en[1]) < 32) return abre(); irPorLaCasa(0, [m.en[0], m.en[1] + Math.sign(pz.y + pz.h / 2 - m.en[1]) * 18], rumboA({ x, y }, { x: m.en[0], y: m.en[1] }), abre); });
   if (T.que === 'cuerpo' || T.que === 'otra') { if (dista(yo, m) < 46) { if (yo.modo === 'libre') yo.rumbo = rumboA(yo, m); return abre(); } if (T.que === 'cuerpo') return alLado(JUG, m, () => { if (dista(yo, m) > 70 && !T.otra && !m.lejos) { T.otra = true; return acercarse3(T); } abre(); });   // (si mientras tanto se movió: una vez más)

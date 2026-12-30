@@ -200,7 +200,7 @@ export const gestosDe = (g: { readonly [gesto: string]: DefGesto }) => ({ _gesto
 // gesto, traer algo primero—, con lo que se dice o se piensa entremedio. No tienen orden entre ellas: quien juega (o ella,
 // a su aire) las va mezclando —cuál sigue depende de dónde está, de qué hizo recién, de cómo viene de ganas y de lo que se
 // está imaginando—. Un paso con varias posibilidades (uno: […]) toma una; las duraciones son un rango, en segundos
-export type SitioJuego = 'agua' | 'vertiente' | 'arbol' | 'flores' | 'cerca' | 'vaca' | 'caballo' | 'gata' | 'gallinas' | 'huerta' | 'claro' | 'ventana' | 'espejo' | 'aqui'
+export type SitioJuego = 'agua' | 'vertiente' | 'arbol' | 'flores' | 'cerca' | 'vaca' | 'caballo' | 'gata' | 'gallinas' | 'huerta' | 'claro' | 'ventana' | 'espejo' | 'rayuela' | 'aqui'
 export type Rato = readonly [number, number]
 // (una ocurrencia: varias cosas seguidas —un gesto, 'salta', o una manera de andar: unos pasos así, y vuelve—, y lo que dice o piensa)
 export type Ocurrencia = { readonly hace: readonly string[]; readonly dice?: string; readonly piensa?: string }
@@ -210,7 +210,7 @@ export type PasoJuego =
   // (seguir una mariposa: como: de qué manera va tras ella; cerca: cómo se arrima cuando se posa; atras: cómo la alcanza si se le va lejos;
   // al_posarse: lo que hace al llegar a su lado; al_volar: cuando se le escapa; posa: hasta que se le para en el dedo)
   | { readonly sigue: 'mariposa'; readonly como: string; readonly cerca: string; readonly atras?: string; readonly dura: Rato; readonly posa?: true; readonly al_posarse: readonly Ocurrencia[]; readonly al_volar: readonly Ocurrencia[] }
-  | { readonly gesto: string; readonly dura?: Rato }
+  | { readonly gesto: string; readonly dura?: Rato; readonly al?: { readonly [suceso: string]: readonly string[] } }   // (al: lo que dice cuando pasa algo en el gesto —en la rayuela: pierde, raya, cae, casi, mala, cielo, logra—)
   | { readonly accion: string; readonly dura?: Rato }                         // (una de las acciones sueltas: bailar…)
   | { readonly postura: 'sentada_suelo' | 'boca_abajo' | 'acostada' | 'agachada' | null; readonly dura?: Rato }
   | { readonly trae: 'libro' }                                                // (lo va a buscar adonde esté)
@@ -230,6 +230,10 @@ export const ratosDe = <const R extends { readonly [id: string]: DefRatoLargo }>
 // (las ocurrencias: lo que pasa en medio de un juego, para que no sea siempre el mismo gesto. Se escriben por juego, por gesto, por
 // manera de andar o, si no, por postura; cada tanto pasa uno, y el juego sigue donde iba)
 export const ocurrenciasDe = <const R extends { readonly [juegoGestoAndarOPostura: string]: readonly Ocurrencia[] }>(r: R) => ({ _ocurrencias: r })
+// (los descuidos: tropezar, equivocarse… —cuando, cada cuánto y lo que dice—; y qué tan torpe es cada uno: vidas/descuidos.ts)
+export type DefDescuido = { readonly cuando: readonly ('anda' | 'corre' | 'juega' | 'hace')[]; readonly cada: Rato; readonly dura: Rato; readonly habla?: number; readonly dice?: readonly string[] }
+export const descuidosDe = <const R extends { readonly [descuido: string]: DefDescuido }>(r: R) => ({ _descuidos: r })
+export const torpezaDe = <const R extends { readonly [quien: string]: number }>(r: R) => ({ _torpeza: r })
 export const fantasiasDe = <const F extends { readonly [id: string]: DefFantasia }>(f: F) => ({ _fantasias: f })
 // (las operaciones del motor: lo que un primitivo hace que no es durar ni cambiar el estado —esperar algo; hacer lo
 // que está en una lista, un recado; decirse una charla entre varios—. Lo demás se escribe con efectos y recetas)

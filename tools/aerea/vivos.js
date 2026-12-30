@@ -73,7 +73,7 @@ function conversan(P, o){
   P.hace = true; const Q = cuerpo(o.con[0]); if (!Q || Q.pieza !== P.pieza) return; P.mudo = true;
   const jug = Q === YO && !Q.vive; if (!o.primera && Q.vive) return; if (jug && (Q.cola.length || Q.trans)) sueltaSitio(Q);
   if (P.post || Q.post) { for (const [X, n] of [[P, 'hablar'], [Q, 'asentir']]) { const v = GE.enPostura(n, X.post || 'de_pie'); if (!X.post) { sueltaSitio(X); X.ang = angA(X, X === P ? Q : P); } if (v && X.post !== 'acostada') { cortar(X); gesto(X, v); } } return; }
-  conOtra(P, 'hablar', null, Q); }
+  conOtra(P, 'hablar', null, Q); const T = YO.tras; if (Q === YO && T) { YO.tras = null; if (T.m === P && reloj < T.hasta) T.abre(); } }
 function terminarCharla(P){ const Q = P.g?.par; P.mudo = false; if (P.g?.nombre === 'hablar' || P.g?.nombre === 'escuchar' || /hablar|asentir/.test(P.g?.nombre || '')) cortar(P); if (Q && /escuchar|hablar/.test(Q.g?.nombre || '')) cortar(Q); }
 const quietaV = P => !P.cola.length && !P.trans && !P.tfin && !P.enUtil;
 
@@ -128,7 +128,7 @@ GANCHO.cuadro = dt => { botonSalto?.();
   V.tick(dt); ui.pintar();
   ui.colocar(dt, q => { const P = cuerpo(q); return P && seVe(q) ? [P.x * ESC + OX, (P.y - (P.post === 'acostada' || P.post === 'boca_abajo' || P.post === 'sentada_suelo' || P.post === 'apoyada' ? 40 : 64) + bajaDe(P)) * ESC + OY] : null; }); };
 // (la jugadora se pone a otra cosa: deja el recado, y la conversación)
-GANCHO.manual = () => { MIRA_A = null; YO.enUtil = false; ui.cerrar(); const q = qQ(YO); if (q && V.mandada(q)) V.soltar(q); if (YO.hablaCon) finDeHabla(YO); };
+GANCHO.manual = () => { MIRA_A = null; YO.tras = null; YO.enUtil = false; ui.cerrar(); const q = qQ(YO); if (q && V.mandada(q)) V.soltar(q); if (YO.hablaCon) finDeHabla(YO); };
 GANCHO.quien = () => { for (const P of GENTE) if (P.q === 'marilla' || P.q === 'matthew') { const suya = P !== YO; if (P.vive !== suya) { P.vive = suya; P.orden = null; V.manejar(P.q, !suya); } } };
 botonSalto = ui.salto(() => { if (!YO.post) saltar(YO); }, () => YO.mov && YO.corre);
 ui.reloj(V, { quienes: ['marilla', 'matthew'], nombres: { marilla: 'Marilla', matthew: 'Matthew' }, mirando: () => MIRA_A?.q || null, ver: q => { MIRA_A = q ? cuerpo(q) : null; if (MIRA_A?.lejos) avisar(`${MIRA_A.av.nombre} ${V.que(q)}: queda lejos.`); } });
@@ -211,8 +211,9 @@ const PUERTAS_V = {};
 GANCHO.baja = e => { const h = bajoElDedo(e); ui.ap.baja(h?.ref || null); };
 GANCHO.suelta = () => ui.ap.suelta();
 function acercarse(h, x, y){
-  const P = YO, abre = () => mostrar(h), pz = P.pieza;
+  const P = YO, abre = () => { P.tras = null; mostrar(h); }, pz = P.pieza;
   if (P.carro != null || h.quien === P) return abre();
+  P.tras = h.quien ? { m: h.quien, abre, hasta: reloj + 15 } : null;   // (si justo le habla antes de llegar, el menú se abre igual)
   if (h.quien) { const Q = h.quien; if (distA(P, Q) < 46) { if (!P.post && !P.g) P.ang = angA(P, Q); return abre(); } const l = P.x < Q.x ? -1 : 1, q = [[l * 27, 2], [-l * 27, 2], [l * 20, 20], [0, 24]].map(([a, b]) => [Q.x + a, Q.y + b]).find(p => libre(pz, ...p)) || libreCerca(pz, Q.x + l * 27, Q.y + 6); return ir(P, ...q, () => { if (distA(P, Q) > 70 && Q.pieza === P.pieza && !h.otra) { h.otra = true; return acercarse(h, x, y); } P.ang = angA(P, Q); abre(); }); }   // (si mientras tanto se movió: una vez más)
   if (h.bicho) { const a = h.bicho, d = a === VACA || a === CABALLO || a === CARRO ? 62 : 36; if (a.quieta < 1e8) a.quieta = Math.max(a.quieta || 0, 12); a.moving = false; if (distA(P, a) < d + 8) return abre(); const l = P.x < a.x ? -1 : 1, q = libreCerca('afuera', a.x + l * d * .9, a.y + 14); return ir(P, ...q, () => { P.ang = angA(P, a); abre(); }); }
   if (h.mueble) { const j = h.mueble, m = h.m; if (P.sentadaEn && Math.hypot(P.x - m.x, P.y - m.y) < 40) return abre();   // (ya está ahí, sentada: no se para)

@@ -17,8 +17,8 @@ function medirEscala(){
 // (la foto: ancha, para quien está tendida; trasero: a qué altura le queda, para sentarla en su asiento)
 let FOTOS = new Map();
 function fotoDe(av, pose, clave, dir, res, { alto = 26, escala = 1, ancha = false, sombra = true, brazos = false } = {}){   // (brazos: nada más los brazos y lo que tienen)
-  if (brazos) clave += '|brazos'; clave += `|${dir}|${res}`; let f = FOTOS.get(clave); if (f) return f;
-  if (FOTOS.size > 3000) FOTOS = new Map();
+  if (brazos) clave += '|brazos'; clave += `|${dir}|${res}`; let f = FOTOS.get(clave); if (f) { FOTOS.delete(clave); FOTOS.set(clave, f); return f; }
+  if (FOTOS.size > 1600) { let n = 200; for (const k of FOTOS.keys()) { FOTOS.delete(k); if (!--n) break; } }   // (muchas: se van las que hace más tiempo no se usan)
   Esqueleto.ponerCamara(alto, 0);
   f = document.createElement('canvas'); f.ancho = ancha ? 150 : FW; f.width = Math.ceil(f.ancho * res); f.alto = ancha ? FH + 34 : FH; f.height = Math.ceil(f.alto * res);
   try { const r = Dibujo.dibujar(f.getContext('2d'), av, pose, { x: f.width / 2, y: PIE * res, s: escala * res, dir, t: 0, sombras: false, sombra: sombra && !brazos, soloBrazos: brazos ? 20 : null }); f.trasero = r.cadera[2] - r.m.fondo * .95; } catch (e) { console.warn(e); }

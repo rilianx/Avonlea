@@ -20,6 +20,9 @@ const SITIO = {
   cerca: () => ({ x: AFUERA3.cerca[0], y: AFUERA3.cerca[1], rumbo: AFUERA3.cerca[2], ref: cosa('cerca') }),
   vaca: () => { const m = cosa('vaca'), s = delanteDe(m, JUG.x, Math.min(JUG.y, m.en[1] - 20)); return { x: s.p[0], y: s.p[1], rumbo: s.rumbo, ref: m }; },
   caballo: () => { const m = cosa('caballo'); if (CA.estado === 'enganchado' || CA.guia) return null; const s = delanteDe(m, JUG.x, JUG.y); return { x: s.p[0], y: s.p[1], rumbo: s.rumbo, ref: m }; },
+  // (la rayuela, imaginada: donde haya una franja despejada, cerca; de lado a la cámara, para que se la vea avanzar)
+  rayuela: () => { const L = Humano.RAYUELA.LARGO, cabe = (x, y, r) => { const s = Math.sin(r * Math.PI / 180), k = Math.cos(r * Math.PI / 180); for (let a = -4; a <= L + 6; a += 8) for (const l of [-11, 0, 11]) if (!libre3(x + a * s + l * k, y + a * k - l * s)) return false; return !ARB.some(t => { const u = (t.en[0] - x) * s + (t.en[1] - y) * k; return u > -22 && u < L + 22 && t.en[1] < y && y - t.en[1] < 75; }); };
+    for (let i = 0; i < 90; i++) { const R = 30 + i * 2, x = JUG.x + (Math.random() - .5) * R, y = Math.min(70, JUG.y) + (Math.random() - .5) * R, r = giroV(aDe([92, 268]) + (Math.random() - .5) * 24); if (cabe(x, y, r)) return { x, y, rumbo: r, ref: { x, y } }; } return { x: -52, y: -5, rumbo: 100, ref: { x: -52, y: -5 } }; },
   huerta: () => ({ x: AFUERA3.huerta[0], y: AFUERA3.huerta[1], rumbo: AFUERA3.huerta[2], ref: cosa('huerta') }),
   gallinas: () => SITIO.claro(),
   claro: () => { for (let k = 0; k < 40; k++) { const x = JUG.x + (Math.random() - .5) * 220, y = Math.min(20, JUG.y) + (Math.random() - .5) * 160; if (libre3(x, y) && y < 60 && [[0, 24], [0, -24], [24, 0], [-24, 0]].every(([u, v]) => libre3(x + u, y + v))) return { x, y, rumbo: giroV(aDe([140, 165, 195, 220])), ref: null }; } return { x: -30, y: -70, rumbo: 190, ref: null }; },
@@ -42,6 +45,7 @@ const m = {
     if (yo.modo === 'postura' && yo.postura !== G.postura && G.postura !== 'de_pie') return dePie(hace); hace(); }),
   accion: n => alza(() => accion(n)), salta: () => { if (JUG.modo === 'libre') como(saltar); else if (JUG.modo === 'postura') alza(saltar); },
   lleva: () => JUG.lleva === 'libro', trae: f => alza(() => { const va = () => conLibro3(f); if (cosa('libro').donde === 'otra') return; if (yo.area !== 'afuera') return irAfuera(20, 125, 180, va); va(); }), suelta: f => alza(() => { dejarLibro(); yo.sigue = f; }),
+  ocupada: () => !!JUG.g?.S?.enMedio?.(JUG.g.t), sucesos: () => { const L = JUG.g?.S?.sucesos?.splice(0) || []; const f = JUG.falla; JUG.falla = null; return [L, f]; },
   corona: si => { JUG.corona = si; }, mano: l => { const r = JUG.r; if (!r || JUG.modo !== 'gesto') return null; return r.mano[l]; }, decir: (t, p) => ui.decir('yo', t, p) };
 const mariposas = Diversiones.Mariposas({ n: 8, rincones: [0, 0, 5], u: 1, norte: 1, flores: () => [...FLO.map(m => [m.en[0] + (Math.random() - .5) * 18, m.en[1] + (Math.random() - .5) * 10, 7]), [-185 + Math.random() * 20, -66, 9]] });
 const DV = Diversiones.crear({ D: LENGUAJE, m, mariposas, barra: arriba });

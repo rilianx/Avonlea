@@ -136,7 +136,7 @@ function Diversiones({ D, m, mariposas, barra }){
     if (o.lejos && s.sitio?.x != null) { o.fase = 'vuelve'; o.t = 0; m.manera(estilo()); m.ir(s.sitio, () => { o.llego = true; }); return true; }
     o.fase = 'retoma'; o.t = 0; m.manera(fija); retoma(s); return true; }
   const retoma = s => s.p.accion ? m.accion(s.p.accion) : m.gesto(s.n0, s.sitio);
-  function algoPasa(s, n, quedan){ if (!rato || s.t < s.tRes || quedan < 10 || n === 'mariposa_en_el_dedo') return false; const suyas = OC[s.id] || OC[n] || [], post = m.lleva() ? [] : OC[m.postura() || 'de_pie'] || [];
+  function algoPasa(s, n, quedan){ if (!rato || m.ocupada?.() || s.t < s.tRes || quedan < 10 || n === 'mariposa_en_el_dedo') return false; const suyas = OC[s.id] || OC[n] || [], post = m.lleva() ? [] : OC[m.postura() || 'de_pie'] || [];
     let L = suyas.length && (post === suyas || Math.random() < .8 || !post.length) ? suyas : post; if (m.lleva()) L = L.filter(M => M.hace.every(g => LEE.test(g) || g === 'abrazar_el_libro' || andares.has(g)));
     const o = L.filter(M => !usadas.includes(M) && !M.hace.every(g => g === n)); L = o.length ? o : L; if (!L.length) { s.tRes = s.t + 20; return false; } const M = azar(L); usadas.push(M); if (usadas.length > 14) usadas.shift(); if (s.fase === 'pasea') m.corta(); ocurre(s, M); return true; }
 
@@ -150,6 +150,12 @@ function Diversiones({ D, m, mariposas, barra }){
     const { x, y } = m.pos(), b = mariposas.L.find(b => !b.mano && hyp(b.x - x, b.y - y) < 32 * m.u); if (!b) return; tBicho = rato ? 110 : 25; if (Math.random() > .5) return;
     const vuelve = S.p.gesto && (rato || Math.random() < .5) ? { id: S.id, i: Math.max(0, S.hace.findLastIndex((p, i) => i <= S.i && p.va)) } : null; m.corta(); m.decir(azar(['¡Oh! ¡Una mariposa!', '¡Mira esa! ¡Espérame!', '¿Y tú quién eres?'])); tDicho = 6; empieza(azar(['seguir_mariposa', 'volar_con_ella', 'mariposa_en_el_dedo'])); S.dijo = true; pendiente = vuelve; }
 
+  // (lo que le va pasando: en el gesto —pisó la raya, llegó al cielo—, y los descuidos —se tropezó—: lo que se le escapa decir.
+  // Si iba tras una mariposa posada, el tropezón la espanta)
+  function sucede(s){ const [L, f] = m.sucesos?.() || [[]], e = L.at(-1), que = e && s.p?.al?.[e]; if (que && tDicho < 5.5) { m.decir(azar(que)); s.dijo = true; tDicho = 6; }
+    else if (f?.dice && tDicho < 4) { m.decir(f.dice); s.dijo = true; tDicho = 6; }
+    if (f && s.p?.sigue && s.m?.posada > 0 && !s.mo && s.t > 3) { const { x, y } = m.pos(); if (hyp(s.m.x - x, s.m.y - y) < 50 * m.u) { m.corta(); seVuela(s); } } }
+
   function cuadro(dt){
     t += dt; const { x, y } = m.pos(), en = m.puede(); mariposas.cuadro(dt, m.afuera() && m.quien() ? { x, y, v: m.v?.() ?? 0, suave: !!S?.p?.sigue || S?.p?.gesto === 'mariposa_en_el_dedo' } : null);
     if (tCorona && t > tCorona) { tCorona = 0; m.corona(false); }
@@ -159,7 +165,7 @@ function Diversiones({ D, m, mariposas, barra }){
     if (rato) { rato.t += dt; if (!S && rato.t > rato.dura && !pendiente) { rato = null; if (modo === 'una') { m.corta(); return para(); } tPausa = 3; } }
     if (!S) { if ((tPausa -= dt) > 0) return; const v = pendiente; pendiente = null; if (!rato && modo === 'aire') { const k = eligeRato(); if (k) empiezaRato(k); }
       const id = v?.id || (rato ? eligeEnRato() : elige()); if (rato && id && !v) rato.hizo.push(id); if (rato && !rato.empezo) { rato.empezo = true; m.decir(rato.r.dice); tDicho = 7; } if (!id) return para(); return empieza(id, v ? { i: v.i, sigue: true } : {}); }
-    const s = S, p = s.p; s.t += dt; digo(s, dt); piensaAlgo(dt); if (S !== s) return; if (s.fase === 'va' || s.fase === 'pasea') alPasar(dt); else tDicho -= dt; seCruza(dt); if (S !== s || s.p !== p) return;
+    sucede(S); const s = S, p = s.p; s.t += dt; digo(s, dt); piensaAlgo(dt); if (S !== s) return; if (s.fase === 'va' || s.fase === 'pasea') alPasar(dt); else tDicho -= dt; seCruza(dt); if (S !== s || s.p !== p) return;
     if (s.fase === 'suelta') { if (s.t > 12) { s.fase = null; hacer(p, s, f => () => { if (S === s && s.p === p) f(); }); } }
     else if (s.fase === 'va') { if (!s.pp || s.t < s.tp || hyp(x - s.pp[0], y - s.pp[1]) > 14 * m.u) { s.pp = [x, y]; s.tp = s.t; } if (s.t - s.tp > ESPERA_IR || s.t > 150) { m.corta(); termina(); } else if (s.t > 1.5 && m.quieta() && !m.haciendo()) { s.nada = (s.nada || 0) + dt; if (s.nada > 1.5) { s.nada = 0; if (p.va && s.otra !== s.i) { s.otra = s.i; m.ir(s.sitio, () => { if (S === s && s.p === p) siguiente(); }); }   // (la distrajeron en el camino —le hablaron—: lo retoma)
         else if (p.trae) { m.corta(); termina(); } else siguiente(); } } else s.nada = 0; }
@@ -171,7 +177,7 @@ function Diversiones({ D, m, mariposas, barra }){
       if (s.post !== undefined && p.postura !== undefined) { if (s.t > (s.dura || 1) + 2) { s.post = undefined; siguiente(); } return; }
       if (h === s.n0) s.empezo ??= s.t; if (s.empezo == null) { if (s.t > 9) { s.empezo = null; m.corta(); siguiente(); } return; }
       if (s.mo ? corre(s, dt) : h === s.n0 && algoPasa(s, s.n0, s.dura - (s.t - s.empezo))) return;
-      if (s.dura ? s.t - s.empezo > s.dura || h !== s.n0 : h !== s.n0 || s.t - s.empezo > 12) { const n = s.n0; s.empezo = null; if (n === 'ponerse_la_corona') { m.corona(true); tCorona = t + 420; } if (n === 'mariposa_en_el_dedo') soltarMariposa(); if (h === n) m.corta(); siguiente(); } } }
+      if (s.dura ? s.t - s.empezo > s.dura && !(m.ocupada?.() && s.t - s.empezo < s.dura + 30) || h !== s.n0 : h !== s.n0 || s.t - s.empezo > 12) { const n = s.n0; s.empezo = null; if (n === 'ponerse_la_corona') { m.corona(true); tCorona = t + 420; } if (n === 'mariposa_en_el_dedo') soltarMariposa(); if (h === n) m.corta(); siguiente(); } } }
 
   function para(){ quieta = 0; if (!modo && !S) return; modo = null; pendiente = null; rato = null; soltarMariposa(); S = null; m.manera(fija); pinta(); }
   // (con algo en las manos no se juega: las herramientas las devuelve; lo demás, que lo deje quien la maneja)

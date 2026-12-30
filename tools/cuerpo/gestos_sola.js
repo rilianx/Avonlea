@@ -10,7 +10,7 @@ const con = (post, o) => ({ ...base(post), ...o });
 const manos = (p, a, b = a) => { p.manos = [a, b]; return p; };
 const arcoDe = (t, a, b) => t > a && t < b ? Math.sin(Math.PI * (t - a) / (b - a)) : 0;
 const G = {};
-const pone = (n, postura, vuelta, motor, pose, o = {}) => { G[n] = { postura, vuelta, repite: true, motor, pose, ...o }; };
+const pone = (n, postura, vuelta, motor, pose, o = {}) => { G[n] = { postura, vuelta, repite: true, sola: true, motor, pose, ...o }; };
 
 // ---------------------------------------------------------------- el agua
 pone('pies_en_el_agua', 'sentada_suelo', 4, 'los pies en el agua: patalea despacio', (av, t) => {

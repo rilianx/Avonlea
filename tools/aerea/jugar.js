@@ -45,6 +45,7 @@ const POSTURAS_B = [['🌿 sentarse en el suelo', 'sentada_suelo'], ['⬇ agacha
 const ACC = [['👋 saludar', 'saludar'], ['🙂 sí', 'decir que sí'], ['🙅 no', 'decir que no'], ['👍', 'pulgar arriba'], ['✋ tocar', 'tocar algo'], ['🔧 arreglar', 'arreglar de rodillas'], ['📦 empujar', 'empujar'], ['💬 conversar', 'conversar'], ['💃 bailar', 'bailar'], ['💫 caerse', 'caerse'], ['🤾 lanzar', 'lanzar']];
 const ACC_BN = [['🙇 reverencia', 'reverencia'], ['👋 adiós', 'despedirse'], ['🙌 adiós (dos manos)', 'adiós con las dos manos'], ['👉 por ahí', 'indicar el camino'], ['📣 llamar', 'llamar'], ['🙋 ¡yo!', 'responder'], ['🖐 hola', 'saludar con la mano'], ['🎉 ¡hurra!', '¡hurra!']];
 const MOTOR = [['🗣 hablar', 'hablar'], ['🙂 asentir', 'asentir'], ['🙅 negar', 'negar'], ['🍎 recoger', 'recoger'], ['📖 leer', 'leer'], ['📖 leer de pie', 'leer_de_pie'], ['🥣 comer', 'comer'], ['☕ tomar té', 'beber'], ['🧵 coser', 'coser'], ['🧹 barrer', 'barrer'], ['🥴 marearse', 'marearse'], ['😟 preocupada', 'acudir_preocupada'], ['😬 esperar nerviosa', 'esperar_nerviosa'], ['💭 soñar despierta', 'soñar']];
+const DE_A_DOS = new Set(['entregar', 'recibir', 'hablar', 'escuchar', 'pedir_perdon', 'perdonar', 'asentir', 'negar']);   // (van a la par de otra persona: sin desparejos)
 const PAR = { entregar: 'recibir', recibir: 'entregar', hablar: 'escuchar', pedir_perdon: 'perdonar', perdonar: 'pedir_perdon' };
 const existe = g => g.startsWith('p:') || !!GE.GESTOS[g];
 const NOMBRE_COSA = { botella: 'la botella', vaso: 'el vaso', taza: 'la taza', tetera: 'la tetera', libro: 'el libro', flores: 'las flores', balde: 'el balde' };
@@ -192,7 +193,8 @@ function cruzar(P, a, luego){
   if (luego) luego(); }
 // (recién mareada, o del brazo de otra —P.con: a quién lleva; Q.la: quién la lleva—: despacio, sin correr)
 const DESPACIO = 18, mareadita = P => reloj < (P.mareo || 0) || P.con || P.la, mareada = P => mareadita(P) ? 'mareada' : !P.corre && P.manera || undefined;   // (P.manera: jugando, a saltitos, de puntillas…)
-const vPaso = P => { const st = mareada(P); return st === 'mareada' ? DESPACIO : P.corre ? CORRE : st ? Math.max(16, Math.min(80, VEL * E.velocidad(P.av, 'caminar', st) / E.velocidad(P.av, 'caminar'))) : VEL; };
+const desparejo = P => !P.con && !P.la && !P.ay && P.carro == null && !mareadita(P);   // (nadie es un reloj: tools/cuerpo/humano.js)
+const vPaso = P => (desparejo(P) ? Humano.andar(P, reloj) : 1) * vJusta(P), vJusta = P => { const st = mareada(P); return st === 'mareada' ? DESPACIO : P.corre ? CORRE : st ? Math.max(16, Math.min(80, VEL * E.velocidad(P.av, 'caminar', st) / E.velocidad(P.av, 'caminar'))) : VEL; };
 function soltarla(P){ const Q = P.con || null; if (Q) { P.con = null; Q.la = null; Q.mareo = reloj + 20; } if (P.la) soltarla(P.la); }
 const alLadoDe = (P, l) => { const a = P.ang * Math.PI / 180, J = GE.DEL_MOTOR.JUNTAS * escalaBase(); return [P.x + l * Math.cos(a) * J, P.y + l * Math.sin(a) * J * Math.sin(ALTO * Math.PI / 180)]; };   // (l: 1 a su derecha, −1 a su izquierda)
 function pegadas(){ for (const P of GENTE) { const Q = P.con; if (!Q) continue; if (Q.pieza !== P.pieza || P.g || P.clip || P.post || P.trans || P.carro != null || Q.g || Q.post || Q.trans || Q.cola.length) { soltarla(P); continue; } [Q.x, Q.y] = alLadoDe(P, 1); Q.ang = P.ang; Q.mov = P.mov; Q.fase = P.fase; } }
@@ -215,7 +217,7 @@ function paso(P, dt){
   P.mov = true; P.ang = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
   if (d <= v) { P.x = w.x; P.y = w.y; P.cola.shift(); if (!P.cola.length) { P.mov = false; P.corre = false; const f = P.luego; P.luego = null; if (f) f(); } }
   else { P.x += dx / d * v; P.y += dy / d * v; }
-  P.fase = (P.fase + dt / E.marcha(P.av, P.corre && !mareada(P) ? 'correr' : 'caminar', mareada(P)).T) % 1; }
+  P.fase = (P.fase + (desparejo(P) ? Humano.andar(P, reloj) : 1) * dt / E.marcha(P.av, P.corre && !mareada(P) ? 'correr' : 'caminar', mareada(P)).T + Humano.pasitos(P) * dt) % 1; }
 // (las flechas: camina derecho, sin atravesar nada; en una puerta, pasa; en el carrito, lo lleva)
 const teclas = new Set();
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'shift') teclas.add(k); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { teclas.add(k); e.preventDefault(); } if (k === ' ') { saltar(YO); e.preventDefault(); } });
@@ -297,10 +299,13 @@ function avanzaHacer(P, dt){
   if (P.g?.par && P.g.par.g?.nombre !== PAR[P.g.nombre] && P.g.C.repite) P.g = null;   // (la otra se puso a hacer otra cosa: no sigue hablando sola)
   if (GE.DEL_MOTOR.MAREA.has(P.g?.nombre)) P.mareo = reloj + 20;
   if (P.g?.charla && !P.mudo && !P.g.par?.mudo) { const h = P.g.charla.ahora(P.g.t); if (h.dice !== P.g.dice) { P.g.dice = h.dice; avisar(h.dice + '.'); } }
-  if (P.g) { P.g.t += dt; const C = P.g.C, ar = P.pieza === 'cuarto_de_estar' && GE.trasBuscar(P.g.nombre, P.g.t); const pu = P.pieza === 'escalera' ? GE.trasPuerta(P.g.nombre, P.g.t) : null; if (pu != null) PUERTA_AB = pu; if (ar) ESTADO_PIEZAS.armario = ar;   // (las puertas y el banquito quedan como los deja)
+  { const G = P.g && !DE_A_DOS.has(P.g.nombre) && !P.g.S && !P.g.par ? P.g : null, que = !desparejo(P) || P.trans || P.salto || P.clip ? null : G ? (Humano.JUEGA.has(G.nombre) ? 'juega' : G.C.repite && G.t > 1 ? 'hace' : null) : P.mov && !P.g ? (P.corre ? 'corre' : 'anda') : null;
+    const d = Humano.descuido(P, P.q, que, dt); if (d && P === YO) P.falla = d; }
+  if (P.g?.nombre === 'rayuela' && !P.g.S) { P.g.S = Humano.rayuela(P.av, P.cancha ||= {}); P.g.en0 = [P.x, P.y, P.ang]; }
+  if (P.g) { P.g.t += dt * (desparejo(P) && !DE_A_DOS.has(P.g.nombre) && !P.g.S && !P.g.par ? Humano.ritmo(P, P.g, P.g.t) : 1); if (P.g.S?.lugar) { const [a, l, gi] = P.g.S.lugar(P.g.t), [x0, y0, r0] = P.g.en0, c = r0 * Math.PI / 180, e = escalaBase(); P.x = x0 + (a * Math.sin(c) + l * Math.cos(c)) * e; P.y = y0 - (a * Math.cos(c) - l * Math.sin(c)) * e * Math.sin(ALTO * Math.PI / 180); P.ang = (r0 + gi + 720) % 360; } const C = P.g.C, ar = P.pieza === 'cuarto_de_estar' && GE.trasBuscar(P.g.nombre, P.g.t); const pu = P.pieza === 'escalera' ? GE.trasPuerta(P.g.nombre, P.g.t) : null; if (pu != null) PUERTA_AB = pu; if (ar) ESTADO_PIEZAS.armario = ar;   // (las puertas y el banquito quedan como los deja)
      if (P.g.medio && P.g.t >= P.g.medio[0] * C.cuadros.length / C.fps) { const f = P.g.medio[1]; P.g.medio = null; f(); }   // (a mitad del gesto: la cosa pasa de un lado al otro)
     if ((!C.repite && P.g.t >= C.cuadros.length / C.fps) || (P.g.dur && P.g.t >= P.g.dur)) { const f = P.g.fin; if (P.g.nombre === 'buscar_la_botella') P.mano = 'botella'; P.g = null; if (f) f(); } }
-  if (P.clip) { P.clip.t += dt; const M = P.clip.M; if (P.clip.medio && P.clip.t >= P.clip.medio[0] * M.cuadros.length / M.fps) { const f = P.clip.medio[1]; P.clip.medio = null; f(); } if (P.clip.nombre === 'echar' && !P.clip.echado && P.clip.t > .72) { P.clip.echado = true; puñado(P); } if (!P.clip.S && P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }
+  if (P.clip) { P.clip.t += dt * (desparejo(P) ? Humano.ritmo(P, P.clip, P.clip.t) : 1); const M = P.clip.M; if (P.clip.medio && P.clip.t >= P.clip.medio[0] * M.cuadros.length / M.fps) { const f = P.clip.medio[1]; P.clip.medio = null; f(); } if (P.clip.nombre === 'echar' && !P.clip.echado && P.clip.t > .72) { P.clip.echado = true; puñado(P); } if (!P.clip.S && P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }
 // (con la otra: ir a su lado, mirarse, y cada una su parte —hablar / escuchar, entregar / recibir, pedir perdón / perdonar—)
 function conQuien(av, av2){ const a = E.armar(av, E.POSTURAS.de_pie), b = E.armar(av2, E.POSTURAS.de_pie); return { lejos: 25, dz: b.pecho[2] - a.pecho[2], mira: Math.atan2(a.cabeza[2] - b.cabeza[2], 25) * 180 / Math.PI }; }
 // (el contexto de lo que P le dice a Q: lo que hicieron hace poco, lo que llevan, y afuera, algún animal cerca que mostrar)
@@ -452,10 +457,10 @@ function poseDe(P){
   else if (P.salto) { const q = Math.floor(P.salto.t * 12); p = copia(E.cuadroEn(MOV.saltar, q / 12, false)); k = 'saltar' + q; }
   else if (P.clip?.S) { const c = P.clip.S.cuadro(Math.floor(P.clip.t * 12) / 12); p = copia(c.pose); k = P.clip.nombre + c.clave; }
   else if (P.clip) { const M = P.clip.M, q = Math.floor(P.clip.t * 10); p = copia(E.cuadroEn(M, q / 10, false)); k = P.clip.nombre + q; }
-  else if (P.g?.S) { const c = P.g.S.cuadro(Math.floor(P.g.t * 12) / 12); p = copia(c.pose); k = c.clave; }
-  else if (P.g) { const C = P.g.C, n = C.cuadros.length, j = C.repite ? Math.floor(P.g.t * C.fps) % n : Math.min(n - 1, Math.floor(P.g.t * C.fps)), q = j - j % 2; p = copia(C.cuadros[q]); k = P.g.nombre + q; }
+  else if (P.g?.S) { const c = P.g.S.cuadro(Math.floor(P.g.t * 12) / 12, true); p = copia(c.pose); k = c.clave; }
+  else if (P.g) { const C = P.g.C, n = C.cuadros.length, j = C.repite ? Math.floor(P.g.t * C.fps) % n : Math.min(n - 1, Math.floor(P.g.t * C.fps)), q = j - j % 2; p = copia(C.cuadros[q]); k = P.g.nombre + q; if (desparejo(P) && !P.g.par && !DE_A_DOS.has(P.g.nombre)) { const [p2, k2] = Humano.retoca(P, p, { gesto: Humano.JUEGA.has(P.g.nombre) ? P.g.nombre : null, t: P.g.t, vuelta: n / C.fps, fijo: true, libres: !P.mano && !P.carga?.length }); p = p2; k += k2; } }
   else if (P.con || P.la) { const i = P.mov ? Math.floor(P.fase * 12) % 12 / 12 : Math.floor(reloj / 3 % 1 * 30) / 30; p = GE.DEL_MOTOR.delBrazo(P.av, (P.con || P.la).av, P.con ? 'lleva' : 'va', P.mov ? i : null, i); k = 'delbrazo' + (P.con ? 'L' : 'V') + (P.mov ? 'a' : 'q') + i.toFixed(2); }
-  else if (P.mov) { const st = mareada(P), nF = P.manera && st ? 12 : 8, i = Math.floor(P.fase * nF) % nF, m = P.corre && !st ? 'correr' : 'caminar'; p = E.andar(P.av, i / nF, m, st); k = m + (st || '') + i; }
+  else if (P.mov) { const st = mareada(P), nF = P.manera && st ? 12 : 8, i = Math.floor(P.fase * nF) % nF, m = P.corre && !st ? 'correr' : 'caminar'; p = E.andar(P.av, i / nF, m, st); k = m + (st || '') + i; if (P.desc && desparejo(P)) { const [p2, k2] = Humano.retoca(P, copia(p), { fijo: true, libres: !P.mano && !P.carga?.length }); p = p2; k += k2; } }
   else { const post = P.post; p = post ? copia(E.transicion(P.av, ENTRAR[post].at(-1), 99, { dir: 4 }).pose) : copia(E.POSTURAS.de_pie); k = post || 'de_pie'; }   // (quieta en su postura: como queda al final de su transición)
   { const m = manoDeGuia(P); if (m != null && !P.g && !P.clip && !P.trans) { p.brazos[m] = [44, 12, 40]; p.manos = m ? ['relajada', 'puño'] : ['puño', 'relajada']; k += 'guia' + m; CABALLO.guia.mano = E.armar(P.av, p, { rumbo: dir3D(P.ang) * 45 }).mano[m]; } }   // (llevando al caballo del cabestro)
   // (de una cosa a otra —de quieta a saludar, de un gesto a caminar— no salta: en .24 s pasa de la pose que tenía a la nueva)
