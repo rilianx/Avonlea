@@ -2,6 +2,26 @@
 
 Un solo esqueleto para todos los personajes; lo que cambia es el avatar.
 
+**El 3D es el principal** (`jugar.html`): las acciones y los detalles nuevos se afinan aquí. El 2D (`tools/aerea/jugar.html`) usa el mismo
+cuerpo, los mismos gestos y el mismo lenguaje, así que los recibe solo; no se pule aparte.
+
+**Cuánto mapa aguanta** (`node tools/cuerpo/medir_mapa.js [telefono] [--lento 4] [--cerca 700]`: pone aquí los 1.712 árboles, arbustos y
+cercas del juego original y mide; en ms por cuadro, a 1366×768, sin tarjeta gráfica):
+
+| | hoy | con todo el mapa | solo lo que está a menos de 700 |
+|---|---|---|---|
+| el patio, cámara de siempre | 30 | 32 | 29 |
+| el bosque más tupido, cámara de siempre | – | 25–32 | 30 |
+| el patio, detrás de ella | 38–48 | 228–233 | 49 |
+| el bosque, detrás de ella | – | 239–248 | 48 |
+| buscar un camino de 1.200 | 48 (patio) | 10.000 (bosque) | 1.000 (bosque) |
+
+- La cámara de siempre ya se salta lo que no se ve; la de «detrás de ella» no, ni pone un límite de distancia: hay que cargar lo de cerca.
+- `camino()` mira todas las cosas en cada casilla: el buscador de prueba de `medir_mapa.js`, con caminos del mismo largo, tarda 1 a 5 ms.
+- Si algo es más ancho que el margen en que busca (70), como el arroyo, `camino()` se rinde y manda derecho, atravesando lo que haya.
+- Copiar cada árbol de una foto (`--foto`) casi no ahorra. En el bosque, las copas tapan a quien juega.
+- No están medidos: las casas del pueblo, el lago, los caminos ni más gente; tampoco un computador de verdad, con tarjeta gráfica.
+
 - `esqueleto.js` — los huesos en 3D, vistos con la cámara del juego (desde el sur, 30° arriba): las 8 direcciones
   salen de girar el mismo cuerpo. Posturas (de pie, sentada, en el suelo, agachada, acostada, sosteniendo),
   caminar y correr (los pies se apoyan quietos y las piernas salen de ahí), transiciones con el ancla fija

@@ -1,5 +1,7 @@
 # La escena, como en el juego
 
+(El playground principal es el 3D, `tools/cuerpo/jugar.html`; este recibe solo los gestos y las acciones nuevas, y no se pule aparte.)
+
 `aerea.html?escena=te` muestra una escena grabada por el motor (`tools/cuerpo/escenas/<escena>.js`, la misma que
 `tools/cuerpo/escena.html`) vista como el juego: de arriba y de frente, pero con las personas y los muebles del 3D.
 
