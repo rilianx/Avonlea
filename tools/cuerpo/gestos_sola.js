@@ -8,6 +8,7 @@ const sen = (t, n = 1, f = 0) => Math.sin((t * n + f) * 2 * Math.PI), bote = (t,
 const cara = (r, x, y, z) => sum(r.cabeza, ap(r.Rh, [r.m.cabeza * x, r.m.cabeza * y, r.m.cabeza * z]));   // (un punto de la cara, en radios de cabeza: a su derecha, adelante, arriba)
 const con = (post, o) => ({ ...base(post), ...o });
 const manos = (p, a, b = a) => { p.manos = [a, b]; return p; };
+const arcoDe = (t, a, b) => t > a && t < b ? Math.sin(Math.PI * (t - a) / (b - a)) : 0;
 const G = {};
 const pone = (n, postura, vuelta, motor, pose, o = {}) => { G[n] = { postura, vuelta, repite: true, motor, pose, ...o }; };
 
@@ -164,5 +165,38 @@ pone('mirar_por_la_ventana', 'de_pie', 5, 'los codos en el alféizar, la barbill
   const s = sen(t), p = con('de_pie', { inclinar: 19, cabeza: [16 * s, -14, 6 * s], cara: t > .5 ? 'feliz' : 'pensativa' }), r = E.armar(av, p); let q = p; for (const l of [0, 1]) q = mano(av, q, l, cara(r, (l ? 1 : -1) * .5, .95, -.7)); return manos(q, 'puño'); });
 pone('saludarse_en_el_vidrio', 'de_pie', 4, 'conversar con la del espejo', (av, t) => {
   const s = sen(t), k = ida_y_vuelta(t, .1, .3, .7, .9), p = con('de_pie', { inclinar: 7, cabeza: [6 * s, 2, 10 * s], brazos: [[10, 12, 40], [30 + 48 * k, 8, 60 - 24 * k]], cara: t * 11 % 1 < .5 ? 'hablando:feliz' : 'callando:feliz' }); return manos(p, 'relajada', 'abierta'); });
+// ---------------------------------------------------------------- los momentos: lo que pasa en medio de un juego
+pone('acechar', 'agachada', 5, 'agachada y quietísima, mirando algo de cerca', (av, t) => {
+  const s = sen(t), k = ida_y_vuelta(t, .35, .48, .7, .82), p = con('agachada', { inclinar: 40 + 7 * s, girar: 5 * s, cabeza: [13 * s, -24 - 3 * s, 9 * sen(t, 1, .2)], cara: t > .45 && t < .85 ? 'feliz' : 'sorprendida' }), r = E.armar(av, p);
+  let q = mano(av, p, 0, sum(r.rodilla[0], [0, 0, 2.2])); q = mano(av, q, 1, sum(r.rodilla[1], [0, 0, 2.2]), 1 - k); q = mano(av, q, 1, sum(boca(r), ap(r.R0, [.2, 1.2, -.2])), k); return manos(q, 'relajada', k > .5 ? 'señala' : 'relajada'); });
+pone('estirar_el_dedo', 'agachada', 5, 'estirar el dedo despacito, a ver si viene', (av, t) => {
+  const k = suave(ida_y_vuelta(t, .05, .5, .8, .95)), tiembla = k > .9 ? .35 * sen(t, 16) : 0, p = con('agachada', { inclinar: 34 + 18 * k, cabeza: [-4, -26, 6 * k], cara: k > .8 ? 'sorprendida' : 'pensativa' }), r = E.armar(av, p);
+  let q = mano(av, p, 0, sum(r.rodilla[0], [0, 0, 2.2])); q = mano(av, q, 1, delSuelo(r, 2 + tiembla, 10 + 14 * k, 5 + 6 * k)); return manos(q, 'relajada', 'señala'); });
+pone('seguir_con_la_mirada', 'de_pie', 5, 'mirar algo que vuela, con la mano de visera', (av, t) => {
+  const m = claves([[0, -26], [.35, 6], [.6, 30], [.8, 12], [1, -26]], t), a = sen(t, 2), k = 8 * Math.max(0, sen(t, 1, .1)), p = con('de_pie', { girar: m * .3, ladear: m * .08, inclinar: -4, cabeza: [m, -17 + 5 * a, 4], cara: t > .5 ? 'feliz' : 'sorprendida', piernas: [rod(k), rod(k)] }), r = E.armar(av, p);
+  const q = mano(av, p, 1, cara(r, .5, 1.05, .62)); return manos(q, 'relajada', 'abierta'); });
+pone('sobresaltarse', 'de_pie', 3.4, 'un sobresalto, y la risa', (av, t) => {
+  const h = arcoDe(t, .04, .24), c = 1 - tramo(t, .3, .55), risa = t > .5 ? bote(t, 10) : 0, p = con('de_pie', { subirL: .13 * h, inclinar: -9 * c + 7 * (1 - c), cabeza: [0, -8 * c + 6 * (1 - c) + 3 * risa, 4], brazos: [[36 + 20 * c, 20 + 42 * c, 74 - 30 * c], [36 + 20 * c, 20 + 42 * c, 74 - 30 * c]], cara: c > .4 ? 'sorprendida' : 'feliz', piernas: [[8, 6, 10 + 30 * h, null], [2, 6, 10 + 44 * h, null]] }), r = E.armar(av, p);
+  const q = c < .3 ? mano(av, p, 1, sum(boca(r), ap(r.R0, [.3, 1, -.4])), 1 - c / .3) : p; return manos(q, 'abierta'); });
+pone('reirse', 'de_pie', 2.4, 'reírse sola', (av, t) => {
+  const b = bote(t, 7), s = sen(t), p = con('de_pie', { inclinar: 9 + 6 * s + 2 * b, ladear: 3 * s, cabeza: [9 * s, 4 - 14 * Math.max(0, s) + 3 * b, 6 * s], cara: 'feliz', piernas: [rod(6 + 5 * b), rod(6 + 5 * b)] }), r = E.armar(av, p);
+  let q = mano(av, p, 1, sum(boca(r), ap(r.R0, [.4, 1.2, -.6]))); q = mano(av, q, 0, delPecho(r, 0, 5.4, -8)); return manos(q, 'abierta'); });
+pone('reirse_en_el_suelo', 'sentada_suelo', 2.4, 'reírse sola, sentada', (av, t) => {
+  const b = bote(t, 7), s = sen(t), p = con('sentada_suelo', { inclinar: 4 - 10 * s, cabeza: [8 * s, -4 - 12 * s + 3 * b, 7 * s], cara: 'feliz', piernas: [[112, 14, 116 - 10 * b, null], [112, 14, 116, null]] }), r = E.armar(av, p);
+  let q = mano(av, p, 1, sum(boca(r), ap(r.R0, [.4, 1.2, -.6]))); q = mano(av, q, 0, sum(r.rodilla[0], [0, 0, 2])); return manos(q, 'abierta'); });
+pone('abrazarse_las_rodillas', 'sentada_suelo', 5, 'abrazada a sus rodillas, meciéndose', (av, t) => {
+  const s = sen(t), p = con('sentada_suelo', { inclinar: 15 + 5 * s, ladear: 3 * sen(t, 1, .25), cabeza: [12 * sen(t, 1, .1), 6, 9], cara: t > .5 ? 'feliz' : 'pensativa', piernas: [[118, 5, 108, null], [118, 5, 108, null]] }), r = E.armar(av, p); let q = p;
+  for (const l of [0, 1]) q = mano(av, q, l, sum(por(sum(r.rodilla[0], r.rodilla[1]), .5), ap(r.R0, [(l ? 1 : -1) * 1.6, 2.4, -3.4]))); return manos(q, 'relajada'); });
+pone('estirarse', 'de_pie', 4.5, 'estirarse entera, con bostezo', (av, t) => {
+  const k = suave(ida_y_vuelta(t, .08, .38, .62, .9)), s = sen(t, 2), p = con('de_pie', { inclinar: -9 * k, ladear: 6 * s * k, cabeza: [0, -16 * k, 5 * s * k], brazos: [[10 + 150 * k, 10 + 16 * k, 30 - 16 * k], [10 + 150 * k, 10 + 16 * k, 30 - 16 * k]], cara: k > .5 ? 'dormida' : 'feliz' }); return manos(p, k > .5 ? 'puño' : 'relajada'); });
+pone('pensar', 'de_pie', 4.5, 'pensar, con el dedo en la barbilla', (av, t) => {
+  const s = sen(t), idea = t > .78, p = con('de_pie', { inclinar: 2, ladear: 3, cabeza: [idea ? 0 : 14 * s, idea ? -10 : -6, idea ? 0 : 10], cara: idea ? 'feliz' : 'pensativa', piernas: [[2, 4, 4, null], [10, 6, 16, 8 * bote(t, 6)]] }), r = E.armar(av, p);
+  let q = mano(av, p, 0, delPecho(r, 1.5, 5.4, -6.5)); q = mano(av, q, 1, idea ? cara(r, 1.5, .8, 1.1) : cara(r, .3, 1, -.75)); return manos(q, 'relajada', 'señala'); });
+pone('mostrar_a_lo_lejos', 'de_pie', 4, 'señalar algo a lo lejos', (av, t) => {
+  const k = suave(ida_y_vuelta(t, .06, .22, .78, .95)), b = bote(t, 5), p = con('de_pie', { inclinar: 6 * k, girar: -8 * k, cabeza: [6 * k, -6 * k], brazos: [[4, 12, 20], [8 + 82 * k + 3 * b * k, 8 + 8 * k, 14 - 8 * k]], cara: 'sorprendida', piernas: [rod(3 + 10 * b * k), rod(3 + 10 * b * k)] }); return manos(p, 'relajada', 'señala'); });
+pone('aplaudir', 'de_pie', 1.6, 'aplaudir a saltitos', (av, t) => {
+  const b = bote(t, 4), h = bote(t, 2), p = con('de_pie', { subirL: .05 * h, inclinar: 2, cabeza: [0, -6 + 4 * b, 6 * sen(t)], cara: 'feliz', piernas: [rod(16 * (1 - h)), rod(16 * (1 - h))] }), r = E.armar(av, p); let q = p; for (const l of [0, 1]) q = mano(av, q, l, delPecho(r, (l ? 1 : -1) * (.8 + 2.4 * b), 7, -1.5)); return manos(q, 'abierta'); });
+pone('abrazar_el_libro', 'apoyada', 5, 'el libro contra el pecho, imaginándose lo que leyó', (av, t) => {
+  const s = sen(t), p = con('apoyada', { cabeza: [14 * s, -16 + 3 * s, 8 * sen(t, 1, .2)], cara: t > .5 ? 'feliz' : 'dormida' }), r = E.armar(av, p); let q = p; for (const l of [0, 1]) q = mano(av, q, l, delPecho(r, (l ? 1 : -1) * 1.5, 5.6, -2.5 - 2.4 * l)); return manos(q, 'agarra'); });
 GE.agregar(G);
 return { NOMBRES: Object.keys(G) }; });

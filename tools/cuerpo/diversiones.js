@@ -22,26 +22,24 @@ function Mariposas({ n = 5, flores, rincones = [0], guia = 19, u, norte = 1 }){ 
   let tPasa = 12; const CERCA = 100, LEJOS = 230; const dist = (b, q) => hyp(b.x - q.x, b.y - q.y) / u;
   const bordea = (b, q, r) => { const a = Math.random() * 6.283; b.x = q.x + Math.cos(a) * r * u; b.y = q.y + Math.sin(a) * r * u; b.z = 24; b.va = Math.atan2(q.x - b.x, (q.y - b.y) * norte) * 180 / Math.PI; b.posada = 0; };
   function pasa(q){ const b = L.filter(b => !b.mano && !b.guia).sort((a, b) => dist(a, q) - dist(b, q))[0]; if (!b || dist(b, q) < CERCA) return; if (dist(b, q) > LEJOS) bordea(b, q, 200); b.posada = 0; b.huye = false; b.meta = cercaDe(q); }
-  // (la que lleva a quien la sigue: a otra flor, no muy lejos, o un trecho por el aire)
-  const guiando = b => { const F = flores().filter(f => { const l = hyp(f[0] - b.x, f[1] - b.y) / u; return l > 40 && l < 170; }); if (F.length && Math.random() < .6) return azar(F); const c = azar(flores()), a = Math.atan2(c[1] - b.y, c[0] - b.x) + (Math.random() - .5) * 2, r = (45 + Math.random() * 50) * u; return [b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, 16 + Math.random() * 10, true]; };
   function cercaDe(q){ const F = flores().filter(f => hyp(f[0] - q.x, f[1] - q.y) < 90 * u); if (F.length && Math.random() < .6) return azar(F); const a = Math.random() * 6.283, r = (25 + Math.random() * 45) * u; return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, 16 + Math.random() * 14, true]; }   // (true: en el aire, no se posa)
   function cuadro(dt, quien){ if (quien && (tPasa -= dt) <= 0) { tPasa = 20 + Math.random() * 30; pasa(quien); }
     for (const b of L) { b.fase += dt;
       if (b.mano) { const h = b.mano(); if (h) { const k = Math.min(1, dt * (b.enMano ? 30 : 3.2)); b.x += (h[0] - b.x) * k; b.y += (h[1] - b.y) * k; b.z += (h[2] + 1 - b.z) * k; const d = hyp(h[0] - b.x, h[1] - b.y) / u + Math.abs(h[2] + 1 - b.z); if (d < 2) b.enMano = true; b.abre = b.enMano ? .5 + .45 * Math.sin(b.fase * 2.2) : .5 + .5 * Math.sin(b.fase * 24); continue; } b.mano = null; b.enMano = false; }
       const d = quien ? hyp(quien.x - b.x, quien.y - b.y) / u : 1e9, susto = quien && d < (quien.suave ? 5 : 15) && quien.v > (quien.suave ? 24 : 9);
       if (b.posada > 0) { b.posada -= dt; b.abre = .5 + .48 * Math.sin(b.fase * 1.7); if (!susto && b.posada > 0) continue; b.posada = 0; b.meta = null; }
-      if (!b.meta || susto && !b.huye) { const f = b.guia ? guiando(b) : quien && !susto && d < CERCA && Math.random() < .4 ? cercaDe(quien) : lejos(b, 25); b.meta = f.slice(); b.huye = susto; }
+      if (!b.meta || susto && !b.huye) { const f = b.guia ? b.guia() : quien && !susto && d < CERCA && Math.random() < .4 ? cercaDe(quien) : lejos(b, 25); b.meta = f.slice(); b.huye = susto; }
       const dx = b.meta[0] - b.x, dy = b.meta[1] - b.y, l = hyp(dx, dy) / u, cerca = l < 9; if (b.meta[3] && l < 9) { b.meta = null; b.huye = false; continue; } if (l < 1.5 && Math.abs(b.meta[2] - b.z) < 1.5) { b.posada = b.guia ? 1.5 + Math.random() * 3 : 3 + Math.random() * 9; b.z = b.meta[2]; b.meta = null; b.huye = false; continue; }
       const quiere = Math.atan2(dx, dy * norte) * 180 / Math.PI + (cerca ? 0 : 55 * Math.sin(b.fase * 1.9 + b.i) + 25 * Math.sin(b.fase * 4.3)), g = ((quiere - b.va + 540) % 360) - 180; b.va += g * Math.min(1, dt * 4);
       const v = (cerca ? Math.max(4, l * 2.2) : b.huye ? 34 : b.guia ? guia : 15) * u * dt, r = b.va * Math.PI / 180; if (cerca) { b.x += dx / (l * u || 1) * v; b.y += dy / (l * u || 1) * v; } else { b.x += Math.sin(r) * v; b.y += Math.cos(r) * norte * v; }
       const alto = cerca ? b.meta[2] + l * .6 : 20 + 9 * Math.sin(b.fase * 1.3 + b.i * 2) + 3 * Math.sin(b.fase * 7); b.z += (alto - b.z) * Math.min(1, dt * 2.5); b.abre = .5 + .5 * Math.sin(b.fase * 22); } }
-  return { L, cuadro, cerca: (x, y) => { const q = { x, y }, b = L.slice().sort((a, b) => dist(a, q) - dist(b, q))[0]; if (dist(b, q) > 150) { bordea(b, q, 130); b.meta = null; } return b; } }; }
+  return { L, cuadro, flores, rumbo: (x, y, b) => (Math.atan2(b.x - x, (b.y - y) * norte) * 180 / Math.PI + 360) % 360, cerca: (x, y) => { const q = { x, y }, b = L.slice().sort((a, b) => dist(a, q) - dist(b, q))[0]; if (dist(b, q) > 150) { bordea(b, q, 130); b.meta = null; } return b; } }; }
 
 const GRUPOS = { andar: '🚶 Andar de otra manera', animales: '🦋 Mariposas y animales', agua: '💧 El agua', flores: '🌸 Flores y árboles', mirar: '☁ Sentarse a mirar', palabras: '📖 Leer, escribir, decir', imaginar: '👑 Imaginarse que es otra', cuerpo: '🤸 Con el cuerpo' };
 const LEE = /^leer/, ESPERA_IR = 9;   // (los segundos que se queda trabada en un camino antes de dejarlo: mientras avance, que siga, por lejos que quede)
 
 function Diversiones({ D, m, mariposas, barra }){
-  const DV = D.diversiones, F = D.fantasias, RT = D.ratos, RE = D.respiros, ids = Object.keys(DV), hechas = new Set(); try { for (const k of JSON.parse(sessionStorage.getItem('avonlea-diversiones') || '[]')) if (DV[k]) hechas.add(k); } catch (e) {}
+  const DV = D.diversiones, F = D.fantasias, RT = D.ratos, OC = D.ocurrencias, ids = Object.keys(DV), hechas = new Set(); try { for (const k of JSON.parse(sessionStorage.getItem('avonlea-diversiones') || '[]')) if (DV[k]) hechas.add(k); } catch (e) {}
   let S = null, modo = null, ganas = .6, fant = null, tFant = 0, pegada = null, tPeg = 0, fija = null, ultimas = [], ultGrupo = null, pendiente = null, prefiere = null, tDicho = 0, tBicho = 0, t = 0, quieta = 0, tocoAlgo = false, sola = true, tCorona = 0, tPausa = 0, ficha = 0, rato = null, ratosHechos = [];
   // (qué manera de andar: la del paso; si no, la de lo que se imagina; si no, la que se le pegó de antes; si no, la suya)
   const estilo = como => como || (fant && Math.random() < .8 ? azar(F[fant].anda) : pegada && t < tPeg ? pegada : null) || fija;
@@ -85,10 +83,10 @@ function Diversiones({ D, m, mariposas, barra }){
     if (m.lleva() && (p.gesto || p.accion || p.salta) && !LEE.test(p.gesto || '')) { s.fase = 'suelta'; return m.suelta(vale(() => { s.t = 0; hacer(p, s, vale); })); }   // (con el libro en la mano no se trenza una corona)
     hacer(p, s, vale); }
   function hacer(p, s, vale){
-    s.fase = null; s.t = 0; s.dura = p.dura ? (rato ? largo(p, s) : entre(p.dura)) : 0; s.res = null; s.tRes = 16 + Math.random() * 18; s.alto = null;
+    s.fase = null; s.t = 0; s.dura = p.dura ? (rato ? largo(p, s) : entre(p.dura)) : 0; s.mo = null; s.tRes = 7 + Math.random() * 7; s.n0 = null;
     if (p.va) { const q = m.sitio(p.va, s.sitio?.ref, prefiere, s.hace[s.i + 1]?.gesto); prefiere = null; if (!q) return termina(); s.sitio = q; const { x, y } = m.pos(); s.fase = 'va';
       if (p.va === 'aqui') return siguiente(); m.manera(estilo(p.como)); return m.ir(q, vale(siguiente)); }
-    if (p.anda || p.sigue) { m.manera(p.anda || p.como); s.fase = 'pasea'; s.manera = p.anda || p.como; s.ang = Math.random() * 6.28; if (p.sigue) { const { x, y } = m.pos(); s.m = mariposas.cerca(x, y); s.m.guia = !p.posa; s.pide = 0; } else if (!p.alrededor) pasea(s); else rodea(s); return; }
+    if (p.anda || p.sigue) { m.manera(p.anda || p.como); s.fase = 'pasea'; s.manera = p.anda || p.como; s.ang = Math.random() * 6.28; if (p.sigue) { const { x, y } = m.pos(); empiezaAcecho(s); } else if (!p.alrededor) pasea(s); else rodea(s); return; }
     if (p.trae) { s.fase = 'va'; m.manera(estilo()); return m.lleva() ? siguiente() : m.trae(vale(siguiente)); }
     if (p.salta) { s.fase = 'salta'; s.n = 0; return; }
     if (p.postura !== undefined) { s.fase = 'gesto'; s.post = p.postura; if (m.postura() !== p.postura) m.ponerPostura(p.postura); return; }
@@ -98,29 +96,62 @@ function Diversiones({ D, m, mariposas, barra }){
   function pasea(s){ const { x, y } = m.pos(), u = m.u; for (let k = 0; k < 26; k++) { const a = s.ang + (Math.random() - .5) * (1.6 + k * .25), r = (45 + Math.random() * 55) * u, q = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (m.libre(...q)) { s.ang = a; return m.irA(...q, () => {}); } } const c = m.sitio('claro'); if (c) m.irA(c.x, c.y, () => {}); }
   function rodea(s){ const c = s.sitio?.ref?.en ? [s.sitio.ref.en[0], s.sitio.ref.en[1]] : s.sitio?.ref ? [s.sitio.ref.x, s.sitio.ref.y] : null; if (!c) return pasea(s); if (!s.n) { const { x, y } = m.pos(); s.ang = Math.atan2(y - c[1], x - c[0]); } s.n++;
     for (let k = 0; k < 8; k++) { s.ang += .7; const q = [c[0] + Math.cos(s.ang) * 24 * m.u, c[1] + Math.sin(s.ang) * 24 * m.u]; if (m.libre(...q)) return m.irA(...q, () => {}); } }
-  function sigueA(s, dt){ const b = s.m, { x, y } = m.pos(), u = m.u, d = hyp(b.x - x, b.y - y) / u; s.pide -= dt; const tope = s.dura + (s.p.posa ? 14 : 0);
-    if (s.p.posa && s.t > 4 && (d < 16 || s.t > s.dura) && d < 34) { m.corta(); return siguiente(); }   // (ya está cerca y quieta: que se le pose)
-    if (s.t > tope) { m.corta(); b.guia = false; return siguiente(); }
-    s.parada = m.quieta() ? (s.parada || 0) + dt : 0; if (s.parada > 4.5 && !s.p.posa) { s.parada = 0; b.posada = 0; b.meta = null; }   // (si se quedó en una flor, o donde no se llega, que siga vuelo)
-    if (s.pide <= 0 && (m.quieta() || d > 24)) { const a = Math.atan2(y - b.y, x - b.x); s.pide = .9; if (d > 13) for (const [g, r] of [[0, 9], [.8, 12], [-.8, 12], [1.6, 16], [-1.6, 16], [0, 26], [.7, 30], [-.7, 30]]) { const q = [b.x + Math.cos(a + g) * r * u, b.y + Math.sin(a + g) * r * u]; if (hyp(q[0] - x, q[1] - y) > 6 * u && m.libre(...q)) { m.manera(s.manera); m.irA(...q, () => {}); break; } } } }
+  /* SEGUIR UNA MARIPOSA: va tras ella sin ruido; si se le va lejos, la alcanza como pueda; cuando se posa en una planta, se arrima
+     agazapada, se agacha y la mira de cerca (al_posarse); y al rato la mariposa se vuela, y ella reacciona (al_volar). A veces
+     la mariposa la siente antes de tiempo. Mientras vuela cerca, se queda quieta mirándola pasar */
+  const VISERA = 'seguir_con_la_mirada';
+  function dondeSePosa(b){ const u = m.u, L = mariposas.flores().filter(f => { const l = hyp(f[0] - b.x, f[1] - b.y) / u; return l > 30 && l < 130 && [[14, 0], [-14, 0], [0, 14], [0, -14]].some(([a, c]) => m.libre(f[0] + a * u, f[1] + c * u)); }); if (L.length && Math.random() < .6) return azar(L);
+    for (let k = 0; k < 20; k++) { const a = Math.random() * 6.283, r = (40 + Math.random() * 45) * u, q = [b.x + Math.cos(a) * r, b.y + Math.sin(a) * r]; if (m.libre(...q)) return [...q, 3]; } return azar(mariposas.flores()); }
+  function empiezaAcecho(s){ const { x, y } = m.pos(); s.m = mariposas.cerca(x, y); s.m.guia = () => dondeSePosa(s.m); s.m.meta = s.m.posada > 0 ? null : dondeSePosa(s.m); s.pide = 0; s.ac = 'va'; s.veces = 0; s.vuelo = 0; }
+  function sigueA(s, dt){ const b = s.m, p = s.p, { x, y } = m.pos(), u = m.u, d = hyp(b.x - x, b.y - y) / u, posada = b.posada > 0, mirando = m.haciendo() === VISERA; s.pide -= dt;
+    if (s.mo) { if (s.ac === 'mira') b.posada = Math.max(b.posada, 2); if (corre(s, dt)) return; if (s.ac !== 'mira') { s.ac = 'va'; return; }
+      s.veces++; if (p.posa && (s.veces > 1 || s.t > s.dura * .6)) return siguiente();   // (tanto la miró, que se le para en el dedo)
+      return seVuela(s); }
+    if (s.t > s.dura + (p.posa ? 14 : 0) && s.ac === 'va') { m.corta(); if (!p.posa) b.guia = false; return siguiente(); }
+    if (s.ac === 'llega') { b.posada = Math.max(b.posada, 2); s.tl += dt; if (!s.lista && s.tl < 4) return; s.ac = 'mira'; ocurre(s, azar(p.al_posarse), s.cara); return; }
+    if (posada) { b.posada = Math.max(b.posada, 2); if (mirando) return m.corta();
+      s.parada = m.quieta() ? (s.parada || 0) + dt : 0;
+      if (d < 17 || (s.parada > 2.2 && d < 45)) { m.corta(); if (Math.random() < .18 && s.t > 8) return seVuela(s); s.ac = 'llega'; s.tl = 0; s.lista = false; s.cara = { x, y, ref: b, rumbo: mariposas.rumbo(x, y, b) }; const c = s.cara; m.ir(c, () => { if (s.cara === c) s.lista = true; }); return; }
+      if (s.parada > 6) { b.posada = 0; b.meta = null; s.parada = 0; return; } }   // (donde no se llega: que siga vuelo)
+    else { s.vuelo += dt; if (d < 30 && m.quieta() && !m.haciendo() && s.vuelo > .4) { s.vuelo = -6; return m.gesto(VISERA, { x, y, ref: b }); } if (mirando) { if (d > 34) m.corta(); return; } if (d < 24) return; }
+    if (s.pide > 0) return; s.pide = posada ? 1.4 : 1; const a = Math.atan2(y - b.y, x - b.x), cerca = posada && d < 40;
+    for (const [g, r] of [[0, 12], [.7, 13], [-.7, 13], [1.5, 15], [-1.5, 15], [2.6, 15], [0, 24], [.7, 28], [-.7, 28]]) { const q = [b.x + Math.cos(a + g) * r * u, b.y + Math.sin(a + g) * r * u]; if (hyp(q[0] - x, q[1] - y) > 3 * u && m.libre(...q)) {
+      const como = cerca ? p.cerca : d > 60 && p.atras ? p.atras : p.como; if (s.va && hyp(q[0] - s.va[0], q[1] - s.va[1]) < 5 * u && s.vaComo === como && !m.quieta()) return; s.va = q; s.vaComo = como; m.manera(como); m.irA(...q, () => {}); return; } } }
+  function seVuela(s){ s.m.posada = 0; s.m.meta = dondeSePosa(s.m); s.ac = 'vuela'; s.vuelo = -3; ocurre(s, azar(s.p.al_volar), { ...m.pos(), ref: s.m }); }
+
+  /* LAS OCURRENCIAS (docs/lenguaje/vidas/diversiones.ts): en medio de un juego pasa algo —se ríe, se levanta a mirar, da unos
+     pasos de otra manera—, y el juego sigue donde iba. Se buscan por juego, por gesto o manera de andar, o por postura */
+  const andares = new Set(m.maneras().map(([k]) => k)), usadas = [];
+  function ocurre(s, M, sitio){ s.mo = { M, i: -1, sitio, lejos: false }; if ((M.dice || M.piensa) && !(rato && rato.dicho.has(M.dice || M.piensa)) && tDicho < 5) { rato?.dicho.add(M.dice || M.piensa); m.decir(M.dice || M.piensa, !M.dice); tDicho = 6; s.dijo = true; } paso(s); }
+  function paso(s){ const o = s.mo, n = o.n = o.M.hace[++o.i]; o.t = 0; o.vio = null; o.dura = 3.2 + Math.random() * 3.2; if (!n) return false;
+    if (n === 'salta') m.salta(); else if (andares.has(n)) { o.lejos = true; o.dura += 1.5; m.manera(n); vueltecita(o); } else m.gesto(n, o.sitio ?? (o.lejos ? null : s.sitio)); return true; }
+  function vueltecita(o){ const { x, y } = m.pos(), u = m.u, a0 = Math.random() * 6.283; for (let k = 0; k < 14; k++) { const a = a0 + k * 2.4, r = (22 + Math.random() * 22) * u, q = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (m.libre(...q)) return m.irA(...q, () => {}); } o.dura = 0; }
+  // (true mientras dura; al terminar, vuelve a lo que estaba haciendo)
+  function corre(s, dt){ const o = s.mo, h = m.haciendo(); o.t += dt;
+    if (o.fase === 'vuelve') { if (o.llego || o.t > 25) { o.fase = 'retoma'; o.t = 0; retoma(s); } return true; }
+    if (o.fase === 'retoma') { if (h === s.n0 || o.t > 9) { s.mo = null; s.tRes = s.t + 8 + Math.random() * 11; return h === s.n0; } return true; }
+    const n = o.n; let fin; if (n === 'salta') fin = o.t > .4 && m.quieta() && !h || o.t > 4; else if (andares.has(n)) fin = o.t > o.dura || o.t > .8 && m.quieta(); else { if (h === n) o.vio ??= o.t; fin = o.vio != null ? h !== n || o.t - o.vio > o.dura : o.t > 8; }
+    if (!fin) return true; if (paso(s)) return true;
+    if (s.fase !== 'gesto') { s.mo = null; s.tRes = s.t + 8 + Math.random() * 10; m.corta(); if (s.manera) m.manera(s.manera); return false; }
+    if (o.lejos && s.sitio?.x != null) { o.fase = 'vuelve'; o.t = 0; m.manera(estilo()); m.ir(s.sitio, () => { o.llego = true; }); return true; }
+    o.fase = 'retoma'; o.t = 0; m.manera(fija); retoma(s); return true; }
+  const retoma = s => s.p.accion ? m.accion(s.p.accion) : m.gesto(s.n0, s.sitio);
+  function algoPasa(s, n, quedan){ if (!rato || s.t < s.tRes || quedan < 10 || n === 'mariposa_en_el_dedo') return false; const suyas = OC[s.id] || OC[n] || [], post = m.lleva() ? [] : OC[m.postura() || 'de_pie'] || [];
+    let L = suyas.length && (post === suyas || Math.random() < .8 || !post.length) ? suyas : post; if (m.lleva()) L = L.filter(M => M.hace.every(g => LEE.test(g) || g === 'abrazar_el_libro' || andares.has(g)));
+    const o = L.filter(M => !usadas.includes(M) && !M.hace.every(g => g === n)); L = o.length ? o : L; if (!L.length) { s.tRes = s.t + 20; return false; } const M = azar(L); usadas.push(M); if (usadas.length > 14) usadas.shift(); if (s.fase === 'pasea') m.corta(); ocurre(s, M); return true; }
 
   // (lo que dice al pasar cerca de algo, según quién se está imaginando que es)
   function alPasar(dt){ tDicho -= dt; if (tDicho > 0 || !fant) return; const A = F[fant].al_pasar, c = m.entorno().map(([k]) => k === 'vaca' || k === 'caballo' || k === 'gata' ? 'animal' : k).find(k => A[k]); if (!c && Math.random() > dt * .06) return; const L = A[c] || A.nada; if (!L) return; m.decir(azar(L)); tDicho = 11 + Math.random() * 8; }
   function digo(s, dt){ if (s.dijo || s.t < 1.1 + (s.p.va ? 2 : 0) || tDicho > 9) return; const ult = s.i >= s.hace.length - 1 || s.p.gesto || s.p.anda || s.p.sigue; if (!ult) return; const L = [...(s.d.dice || []).map(x => [x]), ...(s.d.piensa || []).map(x => [x, true])]; if (!L.length) return; const [x, pi] = azar(L); m.decir(x, pi); s.dijo = true; tDicho = 8; }
   // (en un rato largo se le van ocurriendo cosas, cada una una vez)
   function piensaAlgo(dt){ if (!rato || (rato.tPiensa -= dt) > 0 || tDicho > 0 || S.fase === 'va' && S.t < 3) return; const L = [...rato.r.piensa.map(x => [x, true]), ...(S.d.dice || []).map(x => [x]), ...(S.d.piensa || []).map(x => [x, true])].filter(([x]) => !rato.dicho.has(x)); rato.tPiensa = 26 + Math.random() * 30; if (!L.length) return; const [x, pi] = azar(L); rato.dicho.add(x); m.decir(x, pi); tDicho = 8; }
-  // (en medio de algo largo, un momento de otra cosa en la misma postura, y sigue: true mientras tanto)
-  function respiro(s, h){ const r = s.res; if (r) { if (!r.vuelve) { if (h === r.n) r.hizo = true; if (s.t > r.hasta || r.hizo && h !== r.n) { r.vuelve = s.t; m.gesto(s.n0, s.sitio); } return true; } if (h === s.n0) { s.res = null; s.tRes = s.t + 20 + Math.random() * 22; return true; } if (s.t - r.vuelve < 9) return true; s.res = null; return false; }
-    if (h !== s.n0 || s.t < s.tRes || s.dura - (s.t - s.empezo) < 14 || LEE.test(s.n0) || s.n0 === 'mariposa_en_el_dedo') return false; const L = (RE[s.n0] || RE[m.postura() || 'de_pie'] || []).filter(g => g !== s.n0); if (!L.length) { s.tRes = 1e9; return false; } const n = azar(L); s.res = { n, hasta: s.t + 6 + Math.random() * 6 }; m.gesto(n, s.sitio); return true; }
-  // (y en medio de un paseo largo, se detiene a mirar)
-  function seDetiene(s){ if (s.alto) { if (s.t < s.alto) return true; s.alto = null; s.tRes = s.t + 14 + Math.random() * 18; m.corta(); m.manera(s.manera); return false; } if (s.t < s.tRes || s.dura - s.t < 12 || m.lleva()) return false; s.alto = s.t + 4 + Math.random() * 5; m.corta(); m.gesto(azar(RE.de_pie), null); return true; }
   // (a mitad de un paseo o mirando algo, una mariposa le pasa por delante)
-  function seCruza(dt){ tBicho -= dt; if (modo !== 'aire' || tBicho > 0 || !S || !m.afuera() || m.lleva() || S.hace.some(p => p.sigue) || ultimas.slice(-3).some(k => DV[k].hace.some(p => p.sigue))) return; if (!(S.fase === 'pasea' || S.fase === 'gesto' && S.t > 3 && S.p.dura)) return;
+  function seCruza(dt){ tBicho -= dt; if (modo !== 'aire' || tBicho > 0 || !S || S.mo || rato && S.t < 18 || !m.afuera() || m.lleva() || S.hace.some(p => p.sigue) || ultimas.slice(-3).some(k => DV[k].hace.some(p => p.sigue))) return; if (!(S.fase === 'pasea' || S.fase === 'gesto' && S.t > 3 && S.p.dura)) return;
     const { x, y } = m.pos(), b = mariposas.L.find(b => !b.mano && hyp(b.x - x, b.y - y) < 32 * m.u); if (!b) return; tBicho = rato ? 110 : 25; if (Math.random() > .5) return;
     const vuelve = S.p.gesto && (rato || Math.random() < .5) ? { id: S.id, i: Math.max(0, S.hace.findLastIndex((p, i) => i <= S.i && p.va)) } : null; m.corta(); m.decir(azar(['¡Oh! ¡Una mariposa!', '¡Mira esa! ¡Espérame!', '¿Y tú quién eres?'])); tDicho = 6; empieza(azar(['seguir_mariposa', 'volar_con_ella', 'mariposa_en_el_dedo'])); S.dijo = true; pendiente = vuelve; }
 
   function cuadro(dt){
-    t += dt; const { x, y } = m.pos(), en = m.puede(); mariposas.cuadro(dt, m.afuera() && m.quien() ? { x, y, v: m.v?.() ?? 0, suave: S?.p?.como === 'de_puntillas' || S?.p?.gesto === 'mariposa_en_el_dedo' } : null);
+    t += dt; const { x, y } = m.pos(), en = m.puede(); mariposas.cuadro(dt, m.afuera() && m.quien() ? { x, y, v: m.v?.() ?? 0, suave: !!S?.p?.sigue || S?.p?.gesto === 'mariposa_en_el_dedo' } : null);
     if (tCorona && t > tCorona) { tCorona = 0; m.corona(false); }
     if (fant && t > tFant) { fant = null; pinta(); } if (ficha > 0 && (ficha -= dt) <= 0) pinta();
     if (!modo) { quieta = tocoAlgo && en && m.quieta() && !m.haciendo() && !m.postura() ? quieta + dt : 0; if (sola && quieta > 25 && m.quien() === 'ana' && !document.hidden && !navigator.webdriver) { quieta = 0; aSuAire(); } return; }
@@ -132,14 +163,14 @@ function Diversiones({ D, m, mariposas, barra }){
     if (s.fase === 'suelta') { if (s.t > 12) { s.fase = null; hacer(p, s, f => () => { if (S === s && s.p === p) f(); }); } }
     else if (s.fase === 'va') { if (!s.pp || s.t < s.tp || hyp(x - s.pp[0], y - s.pp[1]) > 14 * m.u) { s.pp = [x, y]; s.tp = s.t; } if (s.t - s.tp > ESPERA_IR || s.t > 150) { m.corta(); termina(); } else if (s.t > 1.5 && m.quieta() && !m.haciendo()) { s.nada = (s.nada || 0) + dt; if (s.nada > 1.5) { s.nada = 0; if (p.va && s.otra !== s.i) { s.otra = s.i; m.ir(s.sitio, () => { if (S === s && s.p === p) siguiente(); }); }   // (la distrajeron en el camino —le hablaron—: lo retoma)
         else if (p.trae) { m.corta(); termina(); } else siguiente(); } } else s.nada = 0; }
-    else if (s.fase === 'pasea') { if (rato && !p.sigue && seDetiene(s)) return; if (p.sigue) return sigueA(s, dt); if (s.t > s.dura) { m.corta(); return siguiente(); }
+    else if (s.fase === 'pasea') { if (p.sigue) return sigueA(s, dt); if (s.mo ? corre(s, dt) : algoPasa(s, s.manera, s.dura - s.t)) return; if (s.t > s.dura) { m.corta(); return siguiente(); }
       if (m.quieta()) p.alrededor ? rodea(s) : pasea(s);
       if (!s.cambio && modo === 'aire' && s.t > 5 && s.dura - s.t > 4 && Math.random() < dt * .09) { s.cambio = true; if (Math.random() < .3 && m.quieta() === false) m.salta(); else m.manera(azar(fant ? F[fant].anda : ['a_saltitos', 'dando_vueltas', 'en_las_nubes', 'volando', 'en_equilibrio'])); } }   // (de repente, de otra manera)
     else if (s.fase === 'salta') { if (s.t < .3 || !m.quieta() || m.haciendo()) return; if (s.n >= p.salta) return siguiente(); s.n++; s.t = 0; m.salta(); }
     else if (s.fase === 'gesto') { const h = m.haciendo();
       if (s.post !== undefined && p.postura !== undefined) { if (s.t > (s.dura || 1) + 2) { s.post = undefined; siguiente(); } return; }
       if (h === s.n0) s.empezo ??= s.t; if (s.empezo == null) { if (s.t > 9) { s.empezo = null; m.corta(); siguiente(); } return; }
-      if (rato && p.gesto && respiro(s, h)) return;
+      if (s.mo ? corre(s, dt) : h === s.n0 && algoPasa(s, s.n0, s.dura - (s.t - s.empezo))) return;
       if (s.dura ? s.t - s.empezo > s.dura || h !== s.n0 : h !== s.n0 || s.t - s.empezo > 12) { const n = s.n0; s.empezo = null; if (n === 'ponerse_la_corona') { m.corona(true); tCorona = t + 420; } if (n === 'mariposa_en_el_dedo') soltarMariposa(); if (h === n) m.corta(); siguiente(); } } }
 
   function para(){ quieta = 0; if (!modo && !S) return; modo = null; pendiente = null; rato = null; soltarMariposa(); S = null; m.manera(fija); pinta(); }
@@ -179,7 +210,7 @@ function Diversiones({ D, m, mariposas, barra }){
     for (const [g, tit] of Object.entries(GRUPOS)) { const de = ids.filter(id => DV[id].grupo === g), t3 = el('h3', tit + ' '); t3.append(el('small', `${de.filter(id => hechas.has(id)).length} de ${de.length}`)); L.append(t3);
       for (const id of de) { const d = DV[id], hay = d.hace.every(p => !p.va || m.hay(p.va)), b = el('button', null, 'una' + (S?.id === id ? ' si' : ''), () => { cierra(); m.preparar?.(); una(id); }); b.dataset.id = id; b.append(el('span', d.icono), el('span', d.titulo), el('i', hechas.has(id) ? '✓' : hay ? '' : 'aquí no hay')); b.disabled = !hay; L.append(b); } }
     hoja.append(h, L); }
-  function pinta(){ if (!chip) return; const f = fant && F[fant], txt = rato ? `${rato.r.icono} ${rato.r.titulo}${S ? `  ·  ${S.d.icono} ${S.d.titulo}` : ''}` : S ? `${S.d.icono} ${S.d.titulo}${f && modo ? `  ·  ${f.icono} ${f.titulo}` : ''}` : modo ? '✨ a su aire…' : ''; chip.firstChild.textContent = txt; chip.classList.toggle('ve', !!modo); }
+  function pinta(){ if (!chip) return; const f = fant && F[fant], txt = rato && !S ? `${rato.r.icono} ${rato.r.titulo}` : rato ? `${S.d.icono} ${S.d.titulo}` : S ? `${S.d.icono} ${S.d.titulo}${f && modo ? `  ·  ${f.icono} ${f.titulo}` : ''}` : modo ? '✨ a su aire…' : ''; chip.firstChild.textContent = txt; chip.title = rato ? rato.r.titulo : ''; chip.classList.toggle('ve', !!modo); }
   // (la barra de arriba se vuelve a armar a veces: que el botón siga ahí)
   armar(); const poner = () => { if (!bot.isConnected) barra.insertBefore(bot, barra.children[1] || null); }; poner();
   return { cuadro: dt => { poner(); cuadro(dt); }, para, una, unRato, aSuAire, get rato(){ return rato; }, abre, elige, mariposas, puede, ids, hechas, get S(){ return S; }, get modo(){ return modo; }, get fantasia(){ return fant; }, get fija(){ return fija; }, imagina: k => { fant = k; tFant = t + 90; }, sitioDe: id => primero(DV[id]), ops: (sitio, k = 4, ref = null) => ids.filter(id => primero(DV[id]) === sitio && puede(id)).sort((a, b) => hechas.has(a) - hechas.has(b) || Math.random() - .5).slice(0, k).map(id => [`${DV[id].icono} ${DV[id].titulo[0].toLowerCase() + DV[id].titulo.slice(1)}`, () => { m.preparar?.(); una(id, ref); }]) }; }

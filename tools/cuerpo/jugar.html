@@ -968,7 +968,7 @@ function pasoCuerpo(dt){
       if (to) { const d = Math.hypot(to[0] - yo.x, to[1] - yo.y), ult = I.pts.length === 1;
         I.at = d < (I.dAnt ?? 1e9) - .05 ? 0 : (I.at || 0) + dt; I.dAnt = Math.min(d, I.dAnt ?? 1e9);   // (si no se acerca —un mueble por medio, la mesa delante de la silla—: cerca, llega; lejos, sigue con lo que viene)
         if (I.at > 1.2 && d >= 10 && I.otraVez && (I.veces || 0) < 3) { I.otraVez((I.veces || 0) + 1); return pasoCuerpo(dt); }   // (trabada lejos del sitio: busca el camino de nuevo, desde donde está)
-        if (d < (ult ? .35 : 3) || (I.at > .6 && (d < 10 || !ult))) { I.pts.shift(); I.at = 0; I.dAnt = null; if (ult) { yo.x = to[0]; yo.y = to[1]; } }
+        if (d < (ult ? .35 : 3) || (I.at > .6 && (d < 10 || (!ult && !(I.otraVez && (I.veces || 0) < 3))))) { I.pts.shift(); I.at = 0; I.dAnt = null; if (ult) { yo.x = to[0]; yo.y = to[1]; } }
         else { q = { m: yo.apura && I.pts.length > 1 ? 1 : .45, rumbo: rumboA(yo, { x: to[0], y: to[1] }) }; I.vMax = ult ? d * 3.5 : null; } }
       if (!I.pts.length) { I.vMax = 0; q = { m: 0, rumbo: yo.rumbo }; yo.rumbo = suaveA(yo.rumbo, I.rumbo, Math.min(1, dt * 8));
         if (yo.modo === 'libre' && Math.abs(((I.rumbo - yo.rumbo + 540) % 360) - 180) < 4) { yo.rumbo = I.rumbo; yo.v = 0; yo.ir = null; I.luego(); } } }
@@ -1011,7 +1011,9 @@ function pasoCuerpo(dt){
     const dx = yo.x - otra.x, dy = yo.y - otra.y, l = Math.hypot(dx, dy), min = 6 * ((yo.av.escala || 1) + (otra.av.escala || 1)) - 1.5;   // (la ropa cede un poco: se pueden rozar)
     if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [0, -1]; yo.x = otra.x + u[0] * min; yo.y = otra.y + u[1] * min; } }
   if (yo === JUG && (yo.modo === 'libre' || yo.modo === 'clip') && !yo.con) for (const P of CUERPOS) {   // (ni a Marilla o a Matthew)
-    if (P === yo || P.lejos || P.area !== yo.area || P.modo === 'trans') continue; const dx = yo.x - P.x, dy = yo.y - P.y, l = Math.hypot(dx, dy), min = 11; if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [0, -1]; yo.x = P.x + u[0] * min; yo.y = P.y + u[1] * min; } }
+    if (P === yo || P.lejos || P.area !== yo.area || P.modo === 'trans') continue; const dx = yo.x - P.x, dy = yo.y - P.y, l = Math.hypot(dx, dy), min = reloj < (yo.pasa || 0) ? 4 : 11;
+    if (l < min) { const u = l > .01 ? [dx / l, dy / l] : [0, -1], s = Math.sin(r) * -u[1] + Math.cos(r) * u[0] < 0 ? -1 : 1, k = yo.v * dt * .7; yo.x = P.x + u[0] * min - u[1] * s * k; yo.y = P.y + u[1] * min + u[0] * s * k;   // (de frente, la rodea por el lado)
+      if (yo.ir?.at > .5) yo.pasa = reloj + 2; } }   // (y si no hay por dónde —el pasillo—, se hacen a un lado y pasa rozando)
   const largoCiclo = E.velocidad(av, 'caminar', est) * E.marcha(av, 'caminar', est).T * (1 - yo.corre) + E.velocidad(av, 'correr') * E.marcha(av, 'correr').T * yo.corre;
   yo.fase = (yo.fase + yo.v * dt / largoCiclo) % 1;
   yo.quieto += ((yo.v < 2 ? 1 : 0) - yo.quieto) * Math.min(1, dt * 8);
@@ -1301,7 +1303,7 @@ function dibujar1(V){
 }
 function tick(){
   const ahora = performance.now(), total = Math.min(.2, (ahora - t0) / 1000), n = Math.max(1, Math.ceil(total / .05)), dt = total / n; t0 = ahora;   // (si los cuadros vienen lentos, varios pasos en uno: que no se vea en cámara lenta)
-  requestAnimationFrame(tick);   // (primero: si algo falla en este cuadro, el siguiente igual llega —no se queda pegada—)
+  requestAnimationFrame(tick); if (document.readyState === 'loading') return;   // (primero: si algo falla en este cuadro, el siguiente igual llega —no se queda pegada—; y mientras carga, espera)
   if (Nitidez.medir(ahora)) tam();
   try { for (let i = 0; i < n; i++) { reloj += dt; ultDt = dt; paso(dt); } ultDt = total; dibujar(); ofrecer(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
 }

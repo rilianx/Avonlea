@@ -11,7 +11,7 @@ const Afuera = (() => {
 const { GG } = O, PUMP = O.PUMP_(), PUERTA = [GG.x, GG.y + 14];
 const bloqueado = (x, y) => x < 16 || y < 40 || x > O.WW - 16 || y > O.WH - 8 || O.inLake(x, y, 6) || O.inBrook(x, y, 2) || O.inSea(x, y, 4) || O.inHouses(x, y, 2) || O.nearFence(x, y) || O.treesNear(x, y).some(t => Math.hypot(t.x - x, (t.y - y) * 1.6) < 11 * t.s) || Math.hypot(x - PUMP.x, y - PUMP.y) < 9;
 const libreMapa = (x, y) => !bloqueado(x, y);
-const ve = (a, b, lib) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4); for (let k = 1; k < n; k++) if (!lib(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; return true; };
+const ve = (a, b, lib) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2); for (let k = 1; k < n; k++) if (!lib(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; return true; };
 // (A* en una grilla —de 8 px, o 16 si es lejos— alrededor de las dos puntas; luego, recto donde se ve)
 function camino(a, z, lib = libreMapa){
   if (!lib(...z)) { let m = null; for (let r = 6; r < 120 && !m; r += 6) for (let k = 0; k < 16; k++) { const q = [z[0] + Math.cos(k / 16 * 6.283) * r, z[1] + Math.sin(k / 16 * 6.283) * r]; if (lib(...q)) { m = q; break; } } if (m) z = m; }   // (si allá no se puede, lo más cerca que se pueda)

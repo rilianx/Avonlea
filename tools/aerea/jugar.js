@@ -177,7 +177,7 @@ function ir(P, x, y, luego = null){
   if (P.carro != null) return bajarse(P, () => ir(P, x, y, luego));
   if (P.post || P.trans) return ponerPostura(P, null, () => ir(P, x, y, luego));
   cortar(P); P.luego = luego; P.cola = [];
-  const pts = caminoAfuera([P.x, P.y], [x, y], (a, b) => libre(P.pieza, a, b));
+  const pts = caminoAfuera([P.x, P.y], [x, y], P.pieza !== 'afuera' ? (a, b) => libre(P.pieza, a, b) : (a, b) => libreA(a, b) && (!enAgua(a, b, 5) || Math.hypot(a - x, b - y) < 14 || Math.hypot(a - P.x, b - P.y) < 14));   // (el agua, con un poco de orilla: que no la pise al doblar)
   for (const w of pts) P.cola.push({ x: w[0], y: w[1] });
   let L = 0, a = [P.x, P.y]; for (const w of pts) { L += Math.hypot(w[0] - a[0], w[1] - a[1]); a = w; } P.corre = P.apura ?? L > LEJOS_CORRE;
   if (!P.cola.length && luego) { P.luego = null; luego(); } }
@@ -572,7 +572,7 @@ function cuadroAfuera(dpr, CW, CH){
   // (lo que está detrás de un árbol, detrás queda: la flechita dice dónde va)
   marca(); if (F0 === YO || YO.pieza === 'afuera') flechita(g, YO); });
   return 'Avonlea · ' + (Math.hypot(F0.x - GG.x, F0.y - GG.y) < 600 ? 'Tejas Verdes' : 'el campo'); }
-function marca(){ const w = YO.carro === 0 && CARRO.meta ? { x: CARRO.meta[0], y: CARRO.meta[1] } : YO.cola[YO.cola.length - 1]; if (!w) return; g.strokeStyle = 'rgba(255,250,235,.8)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(w.x, w.y, 7, 3, 0, 0, Math.PI * 2); g.stroke(); }
+function marca(){ if (GANCHO.sola?.()) return; const w = YO.carro === 0 && CARRO.meta ? { x: CARRO.meta[0], y: CARRO.meta[1] } : YO.cola[YO.cola.length - 1]; if (!w) return; g.strokeStyle = 'rgba(255,250,235,.8)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(w.x, w.y, 7, 3, 0, 0, Math.PI * 2); g.stroke(); }
 function cuadroPieza(dpr, CW, CH, pz){
   O.afuera(false); const { w, h } = PIEZAS[pz];
   ESC = Math.min(CW / (W + 10), (CH - ARRIBA - ABAJO) / (H + 6)) * Math.max(1, ACERCAR);
@@ -719,4 +719,4 @@ setInterval(() => { const P = YO, k = [P.q, P.pieza, P.mano, P.post, P.carro, CA
 window.JUGAR = { GENTE, yo: () => YO, ponerYo: q => { YO = GENTE.find(P => P.q === q) || YO; barraArriba(); opciones(); }, hacer: (g, j) => hacer(YO, g, j), ir: (x, y) => ir(YO, x, y), irPuerta: a => irPuerta(YO, a), fotos: () => FOTOS.size,
   ops: () => [...barraCerca.querySelectorAll('button')].map(b => b.textContent), tocar: txt => [...document.querySelectorAll('button')].find(b => b.textContent.startsWith(txt))?.click(),
   VACA, CABALLO, CARRO, SUELO, GG, BARN, accion: n => accion(YO, n), postura: p => ponerPostura(YO, p) };
-requestAnimationFrame(cuadro);
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => requestAnimationFrame(cuadro)); else requestAnimationFrame(cuadro);   // (cuando ya está todo cargado: con una conexión lenta, un cuadro antes de tiempo fallaba y se quedaba pegada)

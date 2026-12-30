@@ -604,7 +604,8 @@ no se ve, salvo en el carrito.
 - **Divertirse sola** (✨ arriba; `tools/cuerpo/diversiones.js`, con los adaptadores `tools/cuerpo/diversiones3d.js` y
   `tools/aerea/diversiones2d.js`): cien juegos escritos en el lenguaje (`docs/lenguaje/vidas/diversiones.ts`, la lista en
   `docs/DIVERSIONES.md`). Se juegan en ratos largos (`ratos`, ahí mismo), de 5 a 10 minutos:
-  uno vuelve a sus juegos preferidos y entremedio hace otros, sin orden, con respiros. «▶ a su aire» encadena ratos; quieta 25 segundos, Ana empieza sola; al tocar algo o moverla, para. También salen al tocar el arroyo, las flores, un árbol
+  uno vuelve a sus juegos preferidos y entremedio hace otros, sin orden. En medio de cada juego pasan cosas
+  (`ocurrencias`: por juego, por gesto o por manera de andar), y a las mariposas se las acecha (`al_posarse`, `al_volar`). «▶ a su aire» encadena ratos; quieta 25 segundos, Ana empieza sola; al tocar algo o moverla, para. También salen al tocar el arroyo, las flores, un árbol
   o una mariposa. `GANCHO.juegos(sitio, cuántos, cuál)` da las opciones. Dieciséis maneras de andar (`JUGANDO`, en `esqueleto.js`).
 - **Las mariposas** viven en sus rincones (`rincones`: las flores junto al arroyo y la huerta) y a veces pasa alguna.
 - **Los árboles** no se transparentan: quien pasa por detrás queda detrás.
