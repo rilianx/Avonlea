@@ -10,16 +10,17 @@ const DM3 = GE.DEL_MOTOR, UTIL3 = k => !!DM3.NOMBRE_UTIL[k];
 // (k: qué; l: el lugar del lógico; en: dónde se ve; pie: dónde se para quien lo toma; alto: hasta dónde se toca; util: su
 // lugar de siempre; sin `dib`, no se dibuja aparte: la pila del granero es la del tronco)
 const SITIOS3 = [
-  { k: 'baldes', l: 'corral', en: [-100, .5, 7.5], pie: [-100, -11], rumbo: 0, alto: 14, ancho: 9, util: 1 },
-  { k: 'banquito', l: 'corral', en: [-76, -1, 0], pie: [-76, -13], rumbo: 0, dib: { a: 3.6, b: 3.6, alto: 8 }, alto: 11, ancho: 6, util: 1 },
-  { k: 'horqueta', en: [-164, -3, 0], pie: [-162, -14], rumbo: 0, dib: { giro: 0, apoya: 5, ladea: 2 }, alto: 30, ancho: 5, util: 1 },
-  { k: 'martillo', en: [-139.5, 4, 20.2], pie: [-139.5, -8], rumbo: 0, alto: 5, ancho: 5, util: 1 },
+  { k: 'baldes', l: 'corral', en: [-215, 281.5, 7.5], pie: [-215, 270], rumbo: 0, alto: 14, ancho: 9, util: 1 },
+  { k: 'banquito', l: 'corral', en: [-191, 280, 0], pie: [-191, 268], rumbo: 0, dib: { a: 3.6, b: 3.6, alto: 8 }, alto: 11, ancho: 6, util: 1 },
+  { k: 'horqueta', en: [-279, 278, 0], pie: [-277, 267], rumbo: 0, dib: { giro: 0, apoya: 5, ladea: 2 }, alto: 30, ancho: 5, util: 1 },
+  { k: 'martillo', en: [-254.5, 285, 20.2], pie: [-254.5, 273], rumbo: 0, alto: 5, ancho: 5, util: 1 },
   { k: 'regadera', l: 'huerta', en: [-152, -30, 0], pie: [-141, -32], rumbo: 270, alto: 12, ancho: 7, util: 1 },
   { k: 'azada', en: [-152, -104, 0], pie: [-141, -104], rumbo: 270, dib: { giro: 0, apoya: 2, ladea: 1.5 }, alto: 30, ancho: 5, util: 1 },
   { k: 'azada', id: 'azada@campo', en: [262, -106, 0], pie: [252, -112], rumbo: 60, dib: { giro: 0, apoya: 2, ladea: 1.5 }, alto: 30, ancho: 5, util: 1 },   // (la del campo: cada quien usa la que tiene más cerca)
-  { k: 'hacha', en: [181, 114, 0], pie: [172, 108], rumbo: 55, dib: { giro: 0, apoya: 5, ladea: 6 }, alto: 18, ancho: 7, util: 1 },
-  { k: 'lena', l: 'granero', en: [190, 139, 0], pie: [176, 143], rumbo: 95, sin: 1 },
-  { k: 'huevos', l: 'gallinero', en: [-195, 105, 0], pie: [-190, 98], rumbo: 320, sin: 1 },
+  { k: 'hacha', en: [-384, 289, 0], pie: [-393, 283], rumbo: 55, dib: { giro: 0, apoya: 5, ladea: 6 }, alto: 18, ancho: 7, util: 1 },
+  { k: 'lena', l: 'granero', en: [-375, 314, 0], pie: [-389, 316], rumbo: 95, sin: 1 },
+  { k: 'maiz', en: [-458, 318, 0], pie: [-462, 303], rumbo: 15, alto: 14, ancho: 10, util: 1, queda: 1 },   // (el saco se queda; el balde va y vuelve)
+  { k: 'huevos', l: 'gallinero', en: [-590, 233, 0], pie: [-590, 221], rumbo: 0, sin: 1 },
   { k: 'ropa_sucia', l: 'tejas_verdes', en: [-52, 150, 0], pie: [-46, 139], rumbo: 330, alto: 12, ancho: 9 },
   { k: 'ropa_limpia', l: 'tejas_verdes', en: [-92, 150, 0], pie: [-98, 139], rumbo: 30, alto: 12, ancho: 9 },
   // (en la cocina, en el plano de la casa)
@@ -95,19 +96,19 @@ function conUtiles3(ge, f){ limpia3(yo);
   if (sobra) return moverUtil3(sobra, false, () => conUtiles3(ge, f));
   if (falta) return buscar3(falta, () => conUtiles3(ge, f));
   f(); }
-// (el libro, a la mesa del patio; la botella, a su armario)
+// (el libro, al pie del manzano; la botella, a su armario)
 function aSuLugar3(luego = () => {}){
-  const P = yo, k = P.lleva; if (k === 'libro') { const me = cosa('mesa'), L = cosa('libro'), s = delanteDe(me, 9, 75); return irAfuera(s.p[0], s.p[1], s.rumbo, () => { alMedio('tomar de la mesa', .6, () => { Object.assign(L, { en: [9, 75, 25.2], giro: 18, donde: 'mesa' }); P.lleva = null; }); accion('tomar de la mesa'); P.sigue = luego; }, me); }
+  const P = yo, k = P.lleva; if (k === 'libro') { const L = cosa('libro'); return irAfuera(46, -144, 180, () => { P.cosaGesto = 'libro'; alMedio('dejar', .5, () => { Object.assign(L, { en: [46, -158, 0], giro: 18, donde: 'suelo' }); P.lleva = null; }); hacerGesto('dejar'); P.sigue = luego; }); }
   const m = MUEBLES_CASA.find(m => m.puertas), s = junto3(m); irPorLaCasa(m.piso, s.q, s.rumbo, () => { const n = GE.GESTOS.sacar_de_la_alacena ? 'sacar_de_la_alacena' : 'dejar'; yo.cosaGesto = 'botella'; alMedio(n, .55, () => { Object.assign(BOTELLA, { donde: 'armario', m: null, area: null }); delete m.botella; P.lleva = null; }); hacerGesto(n); P.sigue = luego; }); }
-const NOMBRE_LUGAR3 = { libro: 'en la mesa del patio', botella: 'en el armario', baldes: 'en su clavo', banquito: 'junto al poste', escoba: 'en su rincón', regadera: 'en la huerta', hacha: 'junto al tronco', azada: 'en la huerta', horqueta: 'en la cerca', martillo: 'en el poste' };
+const NOMBRE_LUGAR3 = { libro: 'al pie del manzano', botella: 'en el armario', baldes: 'en su clavo', banquito: 'junto al poste', escoba: 'en su rincón', regadera: 'en la huerta', hacha: 'junto al tronco', azada: 'en la huerta', horqueta: 'en la cerca', martillo: 'en el poste' };
 // (pasarle algo a alguien que lo recibe: los dos, de frente, y la cosa cambia de manos a la mitad)
 function darse3(P, o, vale){
   const Q = CUERPOS.find(X => X !== P && qQ(X) && V.estado(qQ(X))?.verbo === 'recibir'); if (!Q) { P.hace = true; return; } Q.recibe = o.cosa;
   const va = vale(() => { if (P.modo === 'trans' || Q.modo === 'trans' || Q.sigue) { P.espera = va; return; } P.cosaGesto = nombreMano3(o.cosa); P.hace = Q.hace = true; caraACara(P, Q, 'entregar'); }); alLado(P, Q, va); }
 
 // ---------------------------------------------------------------- dibujarlas, y tocarlas
-GANCHO.cosas3 = () => [...SITIOS3, ...SUELTAS3].filter(s => !s.sin && s.area === yo.area && (s.suelta ? piezaEn(yo)?.id === s.pieza : !s.pl || piezaEn(yo)?.id === 'cocina') && (s.n = cuantas3(s)) > 0).map(s => { s.ob = { cosa: s.k, en: s.en, ...s.dib, ...(s.k === 'lena' ? { quedan: Math.min(3, s.n) } : {}) }; return s; });
-const EMOJI_U = { baldes: '🪣', banquito: '🪑', escoba: '🧹', regadera: '🚿', hacha: '🪓', azada: '⛏', horqueta: '🌾', martillo: '🔨', leche: '🥛', lena: '🪵', ropa_sucia: '🧺', ropa_limpia: '🧺' };
+GANCHO.cosas3 = () => [...SITIOS3, ...SUELTAS3].filter(s => !s.sin && s.area === yo.area && (s.suelta ? piezaEn(yo)?.id === s.pieza : !s.pl || piezaEn(yo)?.id === 'cocina') && ((s.n = cuantas3(s)) > 0 || s.queda)).map(s => { s.ob = { cosa: s.k, en: s.en, ...s.dib, ...(s.queda ? { con: s.n > 0 } : {}), ...(s.k === 'lena' ? { quedan: Math.min(3, s.n) } : {}) }; return s; });
+const EMOJI_U = { baldes: '🪣', banquito: '🪑', escoba: '🧹', regadera: '🚿', hacha: '🪓', azada: '⛏', horqueta: '🌾', martillo: '🔨', maiz: '🌽', leche: '🥛', lena: '🪵', ropa_sucia: '🧺', ropa_limpia: '🧺' };
 const TITULO_U = { baldes: 'Los baldes', leche: 'La leche', lena: 'La leña', ropa_sucia: 'La ropa sucia', ropa_limpia: 'La ropa limpia' };
 const mayus = t => t[0].toUpperCase() + t.slice(1), tituloUtil = k => `${EMOJI_U[k] || '📦'} ${TITULO_U[k] || mayus(DM3.NOMBRE_UTIL[k] || V.titulo(k))}`;
 const trabajar3 = (id, n) => alzada(() => conUtiles3(n, () => id ? conCosa(cosa(id), n) : hacerGesto(n)));
@@ -123,7 +124,8 @@ function opsUtil3(s){
   if (k === 'regadera') return [['🚿 regar los canteros', alzada(() => conUtiles3('regar', () => irAfuera(...AFUERA3.huerta, () => hacerGesto('regar'))))], ...quehacer3('regar_huerta'), llevarla3(k)];
   if (k === 'azada') return [['⛏ trabajar la tierra', alzada(() => conUtiles3('azadonar', () => irAfuera(...AFUERA3.huerta, () => hacerGesto('azadonar'))))], llevarla3(k)];
   if (k === 'hacha') return [['🪓 partir leña', trabajar3('tocon', 'hachar')], llevarla3(k)];
-  if (k === 'horqueta') return [['🌾 darle heno a la vaca', alzada(() => conUtiles3('dar_de_comer', () => irAfuera(-182, 40, 60, () => hacerGesto('dar_de_comer'))))], llevarla3(k)];
+  if (k === 'horqueta') return [['🌾 darle heno a la vaca', alzada(() => conUtiles3('dar_de_comer', () => irAfuera(...AFUERA3.heno, () => hacerGesto('dar_de_comer'))))], llevarla3(k)];
+  if (k === 'maiz') return [['🌽 echarles maíz a las gallinas', () => echarMaiz3()], ...(s.n > 0 ? [llevarla3(k)] : [])];
   if (k === 'martillo') return [['🔨 clavar una tabla', alzada(() => conUtiles3('clavar', () => irAfuera(...AFUERA3.cerca, () => hacerGesto('clavar'))))], llevarla3(k)];
   if (k === 'leche') return quehacer3('colar_la_leche'); if (k === 'lena') return [...quehacer3('avivar_el_fuego'), ...quehacer3('entrar_lena')];
   if (k === 'ropa_sucia') return casa ? quehacer3('lavar_la_ropa') : quehacer3('lavar_ropa'); return casa ? quehacer3('planchar') : quehacer3('entrar_la_ropa'); }

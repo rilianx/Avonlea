@@ -27,7 +27,7 @@ function sitioLibre(pz, azar){   // (un lugar desocupado de la pieza: el más al
   const L = []; for (let x = pz.x + 9; x < pz.x + pz.w - 8; x += 6) for (let y = pz.y + 9; y < pz.y + pz.h - 8; y += 6) if (cabeEn(pz, x, y) && !CUERPOS.some(Q => Q !== yo && !Q.lejos && Q.area === 'piso' + pz.piso && Math.hypot(CASA.delPlano(Q.x, Q.y)[0] - x, CASA.delPlano(Q.x, Q.y)[1] - y) < 16)) L.push([x, y]);
   if (!L.length) return [pz.x + pz.w / 2, pz.y + pz.h / 2]; if (azar) return L[Math.floor(Math.random() * L.length)];
   const cx = pz.x + pz.w / 2, cy = pz.y + pz.h / 2; return L.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy))[0]; }
-const AFUERA3 = { cerca: [-140, -7, 0], corral: [-60, 40, 270], vaca: [-60, 40, 270], tronco: [172, 125, 90], granero: [172, 108, 60], tina: [-72, 142, 0], porche: [108, 160, 180], huerta: [-153, -66, 270], gallinero: [-195, 105, 200], arbustos: [-90, 110, 0], tejas_verdes: [20, 130, 180], campo: [245, -120, 90] };
+const AFUERA3 = { cerca: [-255, 274, 0], corral: [-172, 321, 270], vaca: [-172, 321, 270], heno: [-172, 330, 290], tronco: [-393, 300, 90], granero: [-393, 283, 60], tina: [-72, 142, 0], porche: [108, 160, 180], huerta: [-153, -66, 270], gallinero: [-545, 198, 200], arbustos: [-90, 110, 0], tejas_verdes: [20, 130, 180], campo: [245, -120, 90] };
 const LEJOS3 = 1000;
 // (un cuadrante del lógico: [x, y, hacia dónde mira]; nulo: demasiado lejos)
 function punto3(o){
@@ -61,7 +61,7 @@ function hacer3(o, listo){   // (la orden de hacer algo: hasta su sitio, y ahí.
   if (!pz) { const c = { 'ordeñar': 'vaca', lavar_ropa: 'tina', hachar: 'tocon' }[ge];   // (afuera)
     if (c && sitioGesto(cosa(c), ge)) { const m = cosa(c), S = sitioGesto(m, ge); return irAfuera(S.pie[0], S.pie[1], S.rumbo, luego(() => { yo.usa = { m, nombre: ge, S }; hacerGesto(ge); }), m); }
     let [x, y, r] = punto3(o); if (/pasear/.test(o.verbo)) { x += Math.random() * 120 - 60; y -= Math.random() * 60; r = null; }
-    if (ge === 'acodarse' || ge === 'clavar') [x, y, r] = AFUERA3.cerca; if (ge === 'regar' && o.lugar !== 'campo') [x, y, r] = AFUERA3.huerta; if (ge === 'dar_de_comer') [x, y, r] = [-182, 40, 60];
+    if (ge === 'acodarse' || ge === 'clavar') [x, y, r] = AFUERA3.cerca; if (ge === 'regar' && o.lugar !== 'campo') [x, y, r] = AFUERA3.huerta; if (ge === 'dar_de_comer') [x, y, r] = AFUERA3.heno;
     return irAfuera(x, y, r, luego(() => ge ? hacerGesto(ge) : o.postura && o.postura !== 'de_pie' && hacia(o.postura === 'sentada' ? 'sentada' : 'agachada'))); }
   const que = ge && GE.CON_QUE[GE.deQue(ge)], m = que && MUEBLES_CASA.find(q => q.cosa === que && q.lugar === pz.id && q.piso === pz.piso) || (o.verbo === 'dormir' && muebleDe(pz, 'cama'));
   if (o.verbo === 'dormir' && m && sitioGesto(m, 'dormir')) { const S = sitioGesto(m, 'dormir'); return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.rumbo, luego(() => { yo.usa = { m, nombre: 'dormir', S }; hacerGesto('dormir'); }), m); }
@@ -183,11 +183,11 @@ function pedir3(verbo, args){ const q = qQ(JUG), hace = () => { V.esta(q, lugarL
 function quehacer3(verbo){ const v = LENGUAJE.verbos[verbo], q = qQ(JUG); return v && V.puede(verbo, [q]) ? [[`${v.icono || '🧺'} ${v.opcion || verbo.replace(/_/g, ' ')}`, () => pedir3(verbo)]] : []; }
 function opsCosa3(m){
   const G = (n, t) => [t, trabajar3(m.id, n)];
-  if (m.id === 'mesa') return [G('comer', '🥣 comer'), G('beber', '☕ tomar té'), G('amasar', '🍞 amasar'), ...deBarra3(/libro/), ...deBarra3(/botella/)];
+  if (m.cosa === 'gallina') return [['🌽 echarles maíz', () => echarMaiz3()], ['👀 mirarlas', gestoSuelto('buscar_con_la_vista')]];
   if (m.id === 'vaca') return [...opsVaca3(), ['✋ acariciarla', alzada(acariciarVaca)], ['🌾 darle heno', gestoSuelto('dar_de_comer')]];
   if (m.id === 'caballo' || m.id === 'carro') return [...deBarra3(/carrito|enganchar|suba|baje/), ...(m.id === 'caballo' ? [['✋ acariciarlo', alzada(() => accion('tocar algo'))], ['🌾 darle heno', gestoSuelto('dar_de_comer')]] : [])];
   if (m.id === 'libro') return deBarra3(/libro/);
-  if (m.id === 'cerca') return [['🐄 mirar las vacas', gestoSuelto('acodarse', 0)], ['🔨 clavar una tabla', gestoSuelto('clavar', 0)]];
+  if (m.cosa === 'cerca') return [['🐄 mirar las vacas', gestoSuelto('acodarse', 0)], ['🔨 clavar una tabla', gestoSuelto('clavar', 0)]];
   const juega = (s, k) => qDe(JUG) === 'ana' || qDe(JUG) === 'diana' ? GANCHO.juegos?.(s, k, m) || [] : [];
   if (m.cosa === 'agua' || m.cosa === 'nada') return [...juega('agua', 6), ...juega('vertiente', 2)]; if (m.cosa === 'flores_del_campo') return juega('flores', 7);
   if (m.cosa === 'arbol') return [...juega('arbol', 4), [NINAS() || yo.lleva === 'libro' ? '📖 leer a la sombra' : '📖 leer bajo el árbol', alzada(() => conLibro3(() => apoyarse(m, 'leer_apoyada')))], ['💭 soñar despierta, apoyada', alzada(() => apoyarse(m, 'soñar_apoyada'))], ['🌿 sentarse a la sombra', alzada(() => apoyarse(m))]];

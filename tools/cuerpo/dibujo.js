@@ -819,6 +819,17 @@ function suelta(c, ob, L, P, s, t, V){
     if (ob.con !== false) suelta(c, { cosa: 'balde', lleno: .95, maiz: true }, (u, v, z) => L(u - 3.4, v - 3, z), P, s, t, V);
   } else if (ob.cosa === 'baldes' || ob.cosa === 'leche') {   // (los dos, juntos: colgados del clavo, o en el suelo; con leche, llenos)
     for (const a of (H(L(-4.4, 0, 0)) < H(L(4.4, 0, 0)) ? [-4.4, 4.4] : [4.4, -4.4])) suelta(c, { cosa: 'balde', lleno: ob.cosa === 'leche' ? .95 : 0 }, (u, v, z) => L(u + a, v, z), P, s, t, V);
+  } else if (ob.cosa === 'gallina') {   // (pica: de 0 a 1, la cabeza en el suelo; anda: la vuelta de las patas; gallo: con la cola y la cresta grandes)
+    const col = ob.gallo ? '#8a3f24' : ob.blanca ? '#f6f1e6' : '#c0713c', os = ob.gallo ? '#2a4a3a' : ob.blanca ? '#e4dccb' : '#a45c2e', pk = ob.pica || 0, an = ob.anda == null ? 0 : ob.anda * TAU, k = ob.gallo ? 1.15 : 1, R = (a, b, z, rx, ry) => ring(a * k, b * k, z * k, rx * k, ry * k, 10), Q = (a, b, z) => P(L(a * k, b * k, z * k)), H = p => punto(p, V), lado = H(L(0, 1, 0)) > H(L(0, 0, 0)) ? 1 : -1, sal = ob.anda == null ? 0 : Math.abs(Math.sin(an)) * .5;
+    ell(c, ...P(L(.6, .4, 0)), 5.4 * k * s, 5.4 * k * s * Math.abs(Math.sin(E.camara.alto * RAD)), 'rgba(30,40,20,.22)');
+    for (const b of [-1, 1]) { const u = ob.anda == null ? 0 : Math.sin(an + (b > 0 ? Math.PI : 0)) * 1.8; linea(c, [Q(-.2, b * 1.3, 4), Q(u, b * 1.3, .2), Q(u + 1.6, b * 1.3, 0)], '#d8962f', 1, 3 + b); }
+    const cola = () => blob(c, ob.gallo ? [Q(-3, 0, 6.5), Q(-6, 0, 13.5), Q(-9.6, 0, 12.6), Q(-10.6, 0, 7.6), Q(-7.4, 0, 8), Q(-4, 0, 4.6)] : [Q(-3, .8, 8.6), Q(-7.6, .8, 11.4), Q(-7.8, -.8, 9), Q(-4, -.8, 5.4)], os);
+    const cabeza = () => { const a = 4.4 + pk * 2.4, z = 12.4 - pk * 9.6 + sal; blob(c, envoltura([...R(2.6, 0, 7.4, 1.9, 1.9), ...R(a - .4, 0, z - .6, 1.4, 1.4)].map(P)), col); ell(c, ...Q(a, 0, z + 2.1), 1.3 * k * s, (ob.gallo ? 1.7 : 1.1) * k * s, '#cf3a30', true);
+      ell(c, ...Q(a, 0, z), 2 * k * s, 1.9 * k * s, col, true); blob(c, [Q(a + 1.7, 0, z + .7), Q(a + 4, 0, z - .2 - pk), Q(a + 1.7, 0, z - .7)], '#e0a040'); ell(c, ...Q(a + 1.7, 0, z - 1.6), .7 * k * s, 1 * k * s, '#cf3a30');
+      if (H(L(1, lado, 0)) > H(L(0, 0, 0)) - .2) ell(c, ...Q(a + .7, lado * 1.4, z + .5), .5 * k * s, .5 * k * s, '#1a1a1a'); };
+    const cuerpo = () => { blob(c, envoltura([...R(0, 0, 3.4 + sal, 2.6, 1.8), ...R(-.4, 0, 6 + sal, 5, 3.1), ...R(-.6, 0, 8.6 + sal, 3.8, 2.3)].map(P)), col); blob(c, [Q(1.8, lado * 3, 7.8 + sal), Q(-1, lado * 3.2, 8.4 + sal), Q(-4.4, lado * 2.6, 6.8 + sal), Q(-1, lado * 3.2, 4.6 + sal)], os); };
+    for (const f of H(L(1, 0, 0)) > H(L(0, 0, 0)) ? [cola, cuerpo, cabeza] : [cabeza, cuerpo, cola]) f();
+  } else if (ob.cosa === 'grano') { ell(c, ...P(L(0, 0, .2)), 1.05 * s, .8 * s, '#8a5a14'); ell(c, ...P(L(0, 0, .3)), .75 * s, .55 * s, '#ffcf3a');
   } else if (ob.cosa === 'arbol') {   // (un manzano: el tronco, la copa y las manzanas)
     if (ob.tipo && ob.tipo !== 'manzano') return arbolDe(c, ob, L, P, s, t);
     blob(c, envoltura([...ring(0, 0, 0, 4.6), ...ring(0, 0, 14, 3.2), ...ring(1, 0, 46, 2.8)].map(P)), '#7a5434'); for (const a of [-1, 1]) linea(c, [L(a * 1.4, -3, 4), L(a * 1.1, -2.6, 20), L(a, -2.4, 36)].map(P), 'rgba(70,45,25,.55)', .8, 5 + a);

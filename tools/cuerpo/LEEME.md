@@ -17,6 +17,9 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
 - Tejas Verdes por fuera (`fachada`, en `casa.js`): cada ala se pinta entera y en orden en su propia capa —muros, techo, chimenea—, y se pega en
   franjas de arriba abajo, cada una con la hondura del muro que se ve ahí: así la gente queda delante o detrás. Con la cámara quieta, la capa se
   reusa.
+- La granja, como en el 2D: entre el granero y la casa, el corral —se entra por la esquina que da a la casa—; frente al granero, el caballo, la
+  carreta y la leña; al lado, el gallinero, con las gallinas sueltas (`gallinas3d.js`: picotean, se corren si alguien les pasa por encima, y van al
+  maíz). Los sitios de cada cosa: `COSAS` (jugar.html), `SITIOS3` (lugares3d.js) y `AFUERA3` (vivos3d.js).
 - La cámara de afuera se aleja tanto como la del 2D (`zoomMin`). De lejos, los árboles son copias ya pintadas (`lejano`): se pinta uno por
   tipo y giro, y se pega donde está cada uno.
 - Con la cámara detrás de ella no se dibuja lo que queda fuera de la pantalla, a más de 720 o entre el ojo y ella.
@@ -337,8 +340,8 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
     - la mesa: comer, beber, amasar. Camina sola hasta el sitio de la mesa más cerca (dos lados, tres puestos por
       lado), se sienta si el gesto es sentada, y lo hace con la mesa del mundo: el plato, la masa y lo demás que pone
       el gesto quedan sobre esa mesa (`sitioGesto`, como `sitio` en la escena);
-    - el libro: recogerlo (de la mesa, con la mano desde el borde; del suelo, agachándose donde llega la mano). Con
-      él en la mano: leer, dejarlo (en la mesa si está cerca, donde quede la mano; si no, en el suelo) o dárselo
+    - el libro (al pie del manzano): recogerlo, agachándose donde llega la mano. Con
+      él en la mano: leer, dejarlo (en el suelo) o dárselo
       a la otra persona;
     - la vaca: ordeñarla (desde su costado, en el banquito: la vaca del gesto queda donde estaba la del mundo) o
       acariciarla. Acariciada, gira la cabeza hacia quien la acaricia, sacude las orejas, cierra los ojos a gusto, mece
@@ -524,7 +527,7 @@ la mano llega a lo que toma), y los gestos de cada verbo.
   Nieves» pegada a la ventana de Ana (cap. 4: «un cerezo enorme, tan cerca que las ramas golpeaban la casa»); los abedules
   más allá, hacia el Bosque Embrujado; y abetos lejos, al norte y al sur— dibujados como figuras planas de frente a la
   cámara, de lejos a cerca. El granero (rojo, techo a dos aguas) y el corral salen del mapa cuando la casa está en él
-  (escena.html); si no (jugar.html), de donde estarían. Solo se ven por las ventanas y las puertas de afuera.
+  (escena.html); si no (jugar.html), de `PAISAJE`, que los pone donde están ahí. Solo se ven por las ventanas y las puertas de afuera.
 - **Las sillas, a la medida** (dibujo.js, `ASIENTO_SILLA` = 11.5, `ASIENTO_SOFA` = 12.5): la silla mide 13 × 13 con el
   respaldo a 32. Quien se sienta en una silla o el sofá de la casa (jugar.html, «sentarse en…») queda con el trasero en
   el asiento —sin el banquito de la postura—, de a poco al sentarse y al pararse; Ana, de piernas cortas, con los pies

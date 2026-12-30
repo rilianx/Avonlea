@@ -31,7 +31,7 @@ const BUHARDILLAS = { pieza: { lados: ['y0'], bajo: 44, ancho: 38 }, cuarto_de_l
 const PORCHE = { de: 100, a: 220, fondo: 34, alto: 64 };
 
 /* Lo de afuera que se ve por las ventanas, en px del plano (y hacia el sur; la casa ocupa de 0 a W y de 0 a H): el granero
-   y el corral —con el mapa, de donde los pone el mapa; sin él, donde quedan respecto de la puerta del patio— y los
+   y el corral —con el mapa, de donde los pone el mapa; sin él, donde están en jugar.html— y los
    árboles de la novela: «great patriarchal willows» a un lado del patio de atrás y «prim Lombardies» al otro; el huerto
    de cerezos que se ve por la ventana del este de la cocina; los abedules de la hondonada del arroyo; la Reina de las
    Nieves, el cerezo frente a la ventana de Ana; y los abetos del bosque, detrás. Lejos de las ventanas —a 5 m o más—,
@@ -44,7 +44,7 @@ const PAISAJE = (() => { let r = 7; const R = () => (r = (r * 16807) % 214748364
   for (let k = 0; k < 9; k++) A.push({ que: 'abedul', x: 800 + R() * 140, y: 230 + R() * 220, s: .85 + R() * .3 });
   for (let x = -520; x <= 900; x += 48) for (let f = 0; f < 2; f++) A.push({ que: 'abeto', x: x + R() * 30, y: -300 - f * 55 - R() * 40, s: 1 + R() * .35 });
   for (let x = -420; x <= 800; x += 60) A.push({ que: 'abeto', x: x + R() * 30, y: 1050 + R() * 60, s: 1.1 + R() * .3 });
-  return { granero: { x: -935, y: -105, w: 300, h: 206 }, corral: { x: -271, y: -4, w: 228, h: 240 }, arboles: A }; })();
+  return { granero: { x: -508, y: 24, w: 236, h: 136, zA: 92, zL: 150 }, corral: { x: -183, y: 91, w: 163, h: 110 }, arboles: A }; })();
 
 /* Lo de adentro (en px del plano, como las piezas): lo que usa la escena —escena.html lo pasa al mundo con enPlano— y lo
    que dibuja el plano. a×b: lo que ocupa en el suelo, en px del plano (para el plano); lo demás es de la escena. */
@@ -474,7 +474,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
         if (t.que === 'cerezo') { g.fillStyle = '#e8b4c6'; for (let i = 0; i < 9; i++) { const a = i * 2.4; g.beginPath(); g.arc(pb[0] + Math.cos(a) * rr * .55, yc - .1 * rr + Math.sin(a) * rr * .4, Math.max(.6, rr * .06), 0, 7); g.fill(); } } } });
     }
     // (el granero: los muros que miran al ojo, el techo a dos aguas —el lomo de este a oeste— y los hastiales)
-    const G = P.granero; if (G && afuera(G.x + G.w / 2, G.y + G.h / 2)) { const zA = 120, zL = 190, x0 = G.x, x1 = G.x + G.w, y0 = G.y, y1 = G.y + G.h, ym = (y0 + y1) / 2;
+    const G = P.granero; if (G && afuera(G.x + G.w / 2, G.y + G.h / 2)) { const zA = G.zA || 120, zL = G.zL || 190, x0 = G.x, x1 = G.x + G.w, y0 = G.y, y1 = G.y + G.h, ym = (y0 + y1) / 2;
       const Q = (x, y, z) => W3(0, x, y, z), cara = (pts, col, m) => { const c = m; if (!ve(Q(...c, 0)) && pts.every(p => E.prof(p) < CERCA)) return; L.push({ d: E.hondura(Q(...c, 0)) - .2, f: () => poly(pts, col, COL.borde, 1) }); };
       const ojo = ojoP || [0, 0, 0];
       if (ojo[1] > y1) cara([Q(x0, y1, 0), Q(x1, y1, 0), Q(x1, y1, zA), Q(x0, y1, zA)], '#a8503c', [(x0 + x1) / 2, y1]);
@@ -542,7 +542,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
         for (let k = 0; k < 8; k++) { const c = Pp(q(-h + 2 * h * (k + .5) / 8, a + 1 + az() * 4, 3)); g.fillStyle = ['#e2747f', '#f6e7ee', '#f0b8c6'][k % 3]; g.beginPath(); g.arc(c[0], c[1], 1.25 * s, 0, 7); g.fill(); } }
       else dib(re(q, -h - 4, h + 4, a - 4.5, a - 2), Z.marco, .7); }
     for (const p of C.puertas) if (p.tipo === 'afuera' && en(p.en)) { const q = plano(p, .6);
-      if (Z.porton) { const h = Z.porton, al = 66; dib(re(q, -h, h, 0, al), Z.puerta); for (const k of [-1, 1]) for (const [a, b] of [[[k * h, 1], [0, al - 1]], [[0, 1], [k * h, al - 1]]]) trazoA(q(...a), q(...b), Z.marco, 3.2, 0); trazoA(q(0, 0), q(0, al)); tinta(re(q, -h, h, 0, al), 1.1); continue; }   // (el portón del granero: dos hojas con su equis)
+      if (Z.porton) { const h = Z.porton, al = Z.altoPorton || 66; dib(re(q, -h, h, 0, al), Z.puerta); for (const k of [-1, 1]) for (const [a, b] of [[[k * h, 1], [0, al - 1]], [[0, 1], [k * h, al - 1]]]) trazoA(q(...a), q(...b), Z.marco, 3.2, 0); trazoA(q(0, 0), q(0, al)); tinta(re(q, -h, h, 0, al), 1.1); continue; }   // (el portón del granero: dos hojas con su equis)
       const h = PUERTA / 2 - 2; poly(re(q, -h - 3, h + 3, 0, 73), Z.marco, null); tinta(re(q, -h - 3, h + 3, 0, 73), .8); dib(re(q, -h, h, 0, 70), Z.puerta); dib(re(q, -h * .62, h * .62, 40, 63), Z.vidrio, .8); trazoA(q(0, 40), q(0, 63), Z.cruz, 1, 0);
       for (const k of [-1, 1]) tinta(re(q, k * h * .16, k * h * .68, 8, 32), .7, 'rgba(60,45,25,.5)'); const c = Pp(q(h - 4, 36)); g.fillStyle = '#e2b858'; g.beginPath(); g.arc(c[0], c[1], Math.max(1.2, s * 1.1), 0, 7); g.fill(); g.strokeStyle = TINTA; g.lineWidth = .7 * KT; g.stroke(); }
   }
@@ -659,13 +659,14 @@ const AFUERA = { muro: '#f6f1e3', muroSombra: '#e8dfca', techo: '#5f9a58', techo
 /* (los vecinos: el granero, las casas del Sr. Harrison, la Sra. Lynde y Peg Bowen —mapa3d.js—: una casa de una sola ala, a medio frente y b medio
    fondo, con el frente al sur, hecha con la misma mano. Lista para dibujar3d) */
 const VECINAS = { granero: { zA: 92, zL: 150, puertas: [0], ventanas: [], hastial: true, estilo: { muro: '#b5523c', muroSombra: '#9c4432', techo: '#746e69', techoSombra: '#625d59', techoBajo: '#4a4643', marco: '#f3e7d3', cruz: '#f3e7d3', vidrio: '#5a2a20', postigo: null, puerta: '#8f3d2d', tabla: 'rgba(70,22,14,.4)', teja: 'rgba(40,34,30,.35)', flores: false, paradas: true, porton: 26 } },
+  gallinero: { zA: 34, zL: 54, puertas: [0], hastial: false, ciega: true, estilo: { muro: '#c9a878', muroSombra: '#b39265', techo: '#8d7c5b', techoSombra: '#7a6b4e', techoBajo: '#5a4e38', marco: '#efe2c6', postigo: null, puerta: '#6d4a30', tabla: 'rgba(80,50,25,.4)', teja: 'rgba(55,42,24,.42)', flores: false, paradas: true, porton: 7, altoPorton: 20 } },
   harrison: { zA: 80, zL: 128, estilo: { muro: '#e8dec6', muroSombra: '#d8ccb0', techo: '#8d7c5b', techoSombra: '#7a6b4e', techoBajo: '#5a4e38', cruz: '#6a5a3a', postigo: '#8a7350', puerta: '#7d5233', teja: 'rgba(55,42,24,.42)', flores: false } },
   lynde: { zA: 80, zL: 132, estilo: { muro: '#f3ebd8', muroSombra: '#e4d9c1', techo: '#6b8098', techoSombra: '#5b6e85', techoBajo: '#414f61', cruz: '#4f647a', postigo: '#56708a', puerta: '#7d5233', teja: 'rgba(32,44,60,.42)' } },
   peg: { zA: 72, zL: 116, estilo: { muro: '#cfbd9a', muroSombra: '#bba985', techo: '#7c6c56', techoSombra: '#6a5c49', techoBajo: '#4c4234', marco: '#e2d3b2', cruz: '#5a4a34', postigo: null, puerta: '#64492f', teja: 'rgba(45,34,22,.45)', flores: false } } };
 function vecina(m){ if (m.casa3d) return m.casa3d; const V = VECINAS[m.id] || VECINAS.harrison, { a, b } = m, A = { x0: -a, x1: a, y0: -b, y1: b, cuerpo: true, lomo: 'x', zA: V.zA, zL: V.zL }; A.zr = (x, y) => V.zL - (V.zL - V.zA) * Math.min(1, Math.abs(y) / b);
   const bordes = [[[-a, b], [a, b], [0, 1]], [[-a, -b], [a, -b], [0, -1]], [[-a, -b], [-a, b], [-1, 0]], [[a, -b], [a, b], [1, 0]]].map(([pa, pb, fuera]) => ({ pa, pb, fuera, ala: A }));
-  const ventanas = V.hastial ? [[-a, 0, 'v'], [a, 0, 'v']].map(([x, y, o]) => ({ piso: 0, en: [x, y], o, sube: 46, sinCortinas: true })) : [[-a * .56, b, 'h'], [a * .56, b, 'h'], [-a * .5, -b, 'h'], [a * .5, -b, 'h'], [-a, 0, 'v'], [a, 0, 'v']].map(([x, y, o]) => ({ piso: 0, en: [x, y], o }));
-  const C = { ALTO, alas: [A], bordes, ventanas, puertas: [{ tipo: 'afuera', en: [0, b], o: 'h' }], enPlano: (p, x, y) => [m.en[0] + x, m.en[1] - y], delPlano: (x, y) => [x - m.en[0], m.en[1] - y], enAla: (x, y, k = 0) => Math.abs(x) <= a + k && Math.abs(y) <= b + k ? A : null, estilo: { ...V.estilo, humo: m.id !== 'granero' }, porche: false, chimenea: m.id === 'granero' ? null : [a * .55, 0], pintadas: [] };
+  const ventanas = V.ciega ? [] : V.hastial ? [[-a, 0, 'v'], [a, 0, 'v']].map(([x, y, o]) => ({ piso: 0, en: [x, y], o, sube: 46, sinCortinas: true })) : [[-a * .56, b, 'h'], [a * .56, b, 'h'], [-a * .5, -b, 'h'], [a * .5, -b, 'h'], [-a, 0, 'v'], [a, 0, 'v']].map(([x, y, o]) => ({ piso: 0, en: [x, y], o }));
+  const C = { ALTO, alas: [A], bordes, ventanas, puertas: [{ tipo: 'afuera', en: [0, b], o: 'h' }], enPlano: (p, x, y) => [m.en[0] + x, m.en[1] - y], delPlano: (x, y) => [x - m.en[0], m.en[1] - y], enAla: (x, y, k = 0) => Math.abs(x) <= a + k && Math.abs(y) <= b + k ? A : null, estilo: V.estilo, porche: false, chimenea: V.estilo.porton ? null : [a * .55, 0], pintadas: [] };
   Object.defineProperty(m, 'casa3d', { value: C, enumerable: false }); return C; }
 // (¿queda escondido detrás de la casa cerrada? el punto en la pantalla, dentro de la silueta, y más lejos que la casa)
 function tapa(C, E, p){
