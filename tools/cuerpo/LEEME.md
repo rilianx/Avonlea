@@ -13,6 +13,9 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
 
 - Los caminos se buscan marcando solo las casillas de cada cosa (`marcar`); si algo ancho no deja pasar, `camino()` busca más lejos y, si no
   hay por dónde, llega lo más cerca que puede. Los viajes largos (`viaje`) entran y salen de la casa por el frente del patio.
+- Tejas Verdes por fuera (`fachada`, en `casa.js`): cada ala se pinta entera y en orden en su propia capa —muros, techo, chimenea—, y se pega en
+  franjas de arriba abajo, cada una con la hondura del muro que se ve ahí: así la gente queda delante o detrás. Con la cámara quieta, la capa se
+  reusa.
 - La cámara de afuera se aleja tanto como la del 2D (`zoomMin`). De lejos, los árboles son copias ya pintadas (`lejano`): se pinta uno por
   tipo y giro, y se pega donde está cada uno.
 - Con la cámara detrás de ella no se dibuja lo que queda fuera de la pantalla, a más de 720 o entre el ojo y ella.

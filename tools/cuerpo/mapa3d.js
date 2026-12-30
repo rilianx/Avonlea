@@ -68,6 +68,7 @@ function crear(HUELLA, D = MAPA_DATOS){
     // (la sombra de los árboles y los arbustos)
     g.beginPath(); for (const m of COSAS_) { if (m.cosa !== 'arbol' && m.cosa !== 'arbusto') continue; const [x, y] = m.en, r = (m.cosa === 'arbusto' ? 15 : m.tipo === 'abeto' ? 25 : 30) * (m.k || 1); if (prof && (prof(m.en) < r + CERCA || Math.hypot(x - cx, y - cy) > 700)) continue;
       const q = Array.from({ length: 28 }, (_, i) => { const w = i / 28 * Math.PI * 2; return P([x + 7 + Math.cos(w) * r, y + 3 + Math.sin(w) * r * .8, 0]); }); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
+    for (const m of COSAS_) { if (m.cosa !== 'edificio' || (prof && Math.hypot(m.en[0] - cx, m.en[1] - cy) > 700)) continue; const [x, y] = m.en, q = corta([[-m.a, -m.b], [m.a, -m.b], [m.a + 20, 9 - m.b], [m.a + 20, m.b + 9], [20 - m.a, m.b + 9], [-m.a, m.b]].map(([u, v]) => [x + u, y + v, 0]), prof); q.forEach((p, i) => { const c = P(p); i ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1]); }); g.closePath(); }
     g.fillStyle = 'rgba(42,72,38,.26)'; g.fill(); g.restore(); }
   /* DE LEJOS, el árbol es una copia: con la cámara quieta todos los de un tipo y un giro se ven iguales, así que se pinta uno solo —a su tamaño de
      ahora, o apenas más— y se pega donde está cada uno. Al girar la cámara o cambiar el tamaño se vuelven a pintar */
