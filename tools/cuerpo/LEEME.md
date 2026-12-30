@@ -597,5 +597,7 @@ no se ve, salvo en el carrito.
   iba a hacer. Si la tiene alguien a la vista, lo dice. Las cosas se pueden dejar en cualquier parte («⬇ dejar … aquí»: `SUELTAS3`).
 - **Saltar corriendo** (`brinco`, en `tools/cuerpo/gestos.js`): se impulsa con el pie de atrás, vuela con las piernas abiertas y
   cae en el paso en que sigue corriendo. El botón ⤴ aparece mientras corre (con el otro dedo); la barra espaciadora, siempre.
-- **Leer sin silla** (`leer_apoyada`, `leer_de_guata`): afuera, si hay un árbol cerca, sentada con la espalda en el tronco; si no,
+- **Leer sin silla** (`leer_apoyada`, `leer_de_guata`): afuera, si está al lado de un árbol, sentada con la espalda en el tronco; si no,
   Ana y Diana leen echadas de guata, moviendo las piernas. Tocando un árbol: leer, soñar despierta o sentarse a la sombra.
+- **Pantallas grandes** (`tools/cuerpo/nitidez.js`): el lienzo tiene un tope de puntos; si va a menos de 40 cuadros por segundo,
+  baja la nitidez de a poco, y si eso no ayuda la vuelve a subir.

@@ -20,9 +20,9 @@ const EN_PARED = new Set(['ventana', 'estante', 'espejo']), PLANO_ = Math.sin(26
 function huella(m){
   const p = { estufa: [6, 8], mesa: [m.ma, m.mb], caja: [m.a / 2, m.b / 2], silla: [6, 6], sofa: [(m.largo || 46) / 2, 9], cama: [12, (m.largo || 50) / 2], fregadero: [12, 6], mantequera: [5, 5], lavatorio: [6, 5] }[m.cosa]; if (!p) return null;
   const [a, b] = Math.abs(m.giro) % 180 === 90 ? [p[1], p[0]] : p; return [a, b * PLANO_]; }
-const FOTOS_M = new Map(), CAJA_M = [84, 100, 34];   // (la foto: a cada lado, arriba y abajo de donde está)
+const FOTOS_M = new Map(), CAJA_M = [84, 100, 34], CAJA_U = [34, 52, 22];   // (la foto: a cada lado, arriba y abajo de donde está)
 function fotoMueble(c, m, clave, ob, t){
-  const alto = ESTADO_PIEZAS.alto(), esc = ESTADO_PIEZAS.escala(), res = ESTADO_PIEZAS.res || Math.min(10, Math.max(1, Math.round(c.getTransform().a * 2) / 2)), k = [res, alto, esc, JSON.stringify(ob), t].join('|'), [lx, ar, ab] = CAJA_M;
+  const alto = ESTADO_PIEZAS.alto(), esc = ESTADO_PIEZAS.escala(), res = ESTADO_PIEZAS.res || Math.min(10, Math.max(1, Math.round(c.getTransform().a * 2) / 2)), k = [res, alto, esc, JSON.stringify(ob), t].join('|'), [lx, ar, ab] = clave.startsWith('util|') ? CAJA_U : CAJA_M;   // (lo chico —un balde, la azada—, en una foto chica)
   let f = FOTOS_M.get(clave); if (!f) FOTOS_M.set(clave, f = document.createElement('canvas'));
   if (f.k !== k) { f.k = k; f.width = Math.ceil(2 * lx * res); f.height = Math.ceil((ar + ab) * res);
     Esqueleto.ponerCamara(alto, 0); Dibujo.mueble(f.getContext('2d'), { ...ob, en: [0, 0, 0] }, { x: lx * res, y: ar * res, s: esc * res, t }); }

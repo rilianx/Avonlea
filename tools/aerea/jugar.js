@@ -268,7 +268,7 @@ function hacerAqui(P, nombre){
   const l = (come && hayMesa ? ['mesa'] : ['sofa', 'mesa', 'cama']).filter(j => S[j]).map(j => [j, sitioPara(P, j, true)]).filter(([, s]) => s && s.desde && libreS(s)).sort((a, b) => Math.hypot(a[1].x - P.x, a[1].y - P.y) - Math.hypot(b[1].x - P.x, b[1].y - P.y));
   if (l.length) return hacer(P, come && l[0][0] === 'mesa' ? nombre : GE.enPostura(nombre, 'sentada'), l[0][0]);
   // (sin nada en qué sentarse: afuera, si hay un árbol cerca, a su sombra, apoyada en el tronco; las niñas, si no, leen de guata; lo demás, en el suelo)
-  const ap = GE.enPostura(nombre, 'apoyada'), t = ap && P.pieza === 'afuera' && O.trees.map(t => [Math.hypot(t.x - P.x, t.y - P.y), t]).filter(([d, t]) => d < 170 && libreA(...sombra(t))).sort((a, b) => a[0] - b[0])[0]; if (t) return apoyarse2(P, t[1], ap);
+  const ap = GE.enPostura(nombre, 'apoyada'), t = ap && P.pieza === 'afuera' && O.trees.map(t => [Math.hypot(t.x - P.x, t.y - P.y), t]).filter(([d, t]) => d < 45 && libreA(...sombra(t))).sort((a, b) => a[0] - b[0])[0]; if (t) return apoyarse2(P, t[1], ap);
   const po = NINAS.has(P.q) && GE.enPostura(nombre, 'boca_abajo') ? 'boca_abajo' : 'sentada_suelo', v = GE.enPostura(nombre, po); if (po === 'boca_abajo') { const s = Math.sin(P.ang * Math.PI / 180) < 0 ? -1 : 1, cabe = s => [14, 26, 36].every(d => libre(P.pieza, P.x + s * d, P.y + d * .4)); P.ang = (cabe(s) || !cabe(-s) ? s : -s) < 0 ? 240 : 120; }   // (hacia el lado que esté despejado)
   ponerPostura(P, po, () => hacer(P, v)); }
 // (apoyarse en un árbol: delante del tronco, de cara a quien mira)
@@ -597,7 +597,7 @@ function cuadro(ahora){
   guiar(dt); manejar(dt); for (const P of GENTE) if (P.carro != null) { P.x = CARRO.x; P.y = CARRO.y + 2; }   // (en el carrito, va donde va el carrito)
   GANCHO.cuadro(dt); const pzV = GANCHO.foco().pieza;
   if (pzV !== VISTA_PZ) { CAMBIO = { antes: copiaDe(cv), dir: haciaPieza(VISTA_PZ, pzV), desde: ahora }; VISTA_PZ = pzV; opciones(); }
-  const dpr = window.devicePixelRatio || 1, CW = innerWidth, CH = innerHeight;
+  Nitidez.medir(ahora); const CW = innerWidth, CH = innerHeight, dpr = Nitidez.dpr(CW, CH);
   if (cv.width !== Math.round(CW * dpr) || cv.height !== Math.round(CH * dpr)) { cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a1d14'; g.fillRect(0, 0, cv.width, cv.height);
   const titulo = VISTA_PZ === 'afuera' ? cuadroAfuera(dpr, CW, CH) : cuadroPieza(dpr, CW, CH, VISTA_PZ);
@@ -607,7 +607,7 @@ function cuadro(ahora){
   g.font = '14px Georgia'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = '#f6efdf'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 3;
   g.fillText(titulo, VISTA_PZ === 'afuera' ? 10 : Math.max(10, OX + 4), VISTA_PZ === 'afuera' ? ARRIBA - 22 : Math.max(ARRIBA, OY) - 20); g.shadowBlur = 0;
   if (MSG && ahora < MSG.hasta) { g.font = 'italic 15px Georgia'; const w = g.measureText(MSG.t).width + 24; g.fillStyle = 'rgba(255,250,240,.95)'; g.beginPath(); g.roundRect(CW / 2 - w / 2, ARRIBA + 8, w, 28, 12); g.fill(); g.fillStyle = '#3a2414'; g.textAlign = 'center'; g.fillText(MSG.t, CW / 2, ARRIBA + 15); }
-  $('cache').textContent = `Fotos guardadas: ${FOTOS.size}.`;
+  if (cuadro.fotos !== FOTOS.size) $('cache').textContent = `Fotos guardadas: ${cuadro.fotos = FOTOS.size}.`;
   if (reloj > 8) $('ayuda').style.opacity = 0;
   requestAnimationFrame(cuadro); }
 

@@ -491,8 +491,12 @@ function translucida(c, f, alfa){
 function sombraProyectada(c, r, P, s){
   const cv = c.canvas; if (!lienzo) lienzo = document.createElement('canvas');
   if (lienzo.width !== cv.width || lienzo.height !== cv.height) { lienzo.width = cv.width; lienzo.height = cv.height; }
-  const g = lienzo.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, lienzo.width, lienzo.height); g.setTransform(c.getTransform());
-  const suelo = p => P([p[0] - LUZ[0] * p[2] / LUZ[2], p[1] - LUZ[1] * p[2] / LUZ[2], 0]), m = r.m;
+  const g = lienzo.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
+  const suelo = p => P([p[0] - LUZ[0] * p[2] / LUZ[2], p[1] - LUZ[1] * p[2] / LUZ[2], 0]), m = r.m, T = c.getTransform();
+  // (solo el pedazo de pantalla que ocupa: borrar y copiar la capa entera, por cada persona, era de lo más lento en una pantalla grande)
+  const Q = [r.cabeza, r.pecho, r.cadera, ...r.hombro, ...r.codo, ...r.mano, ...r.rodilla, ...r.tobillo, ...r.talon, ...r.punta].map(suelo).map(q => [T.a * q[0] + T.c * q[1] + T.e, T.b * q[0] + T.d * q[1] + T.f]), mg = Math.hypot(T.a, T.b) * s * (m.cabeza * 1.3 + 4) + 4;
+  const x0 = Math.max(0, Math.floor(Math.min(...Q.map(q => q[0])) - mg)), y0 = Math.max(0, Math.floor(Math.min(...Q.map(q => q[1])) - mg)), w = Math.min(cv.width, Math.ceil(Math.max(...Q.map(q => q[0])) + mg)) - x0, h = Math.min(cv.height, Math.ceil(Math.max(...Q.map(q => q[1])) + mg)) - y0;
+  if (w <= 0 || h <= 0) return; g.clearRect(x0, y0, w, h); g.setTransform(T);
   g.fillStyle = '#000'; const llenar = pts => { g.beginPath(); traza(g, pts); g.closePath(); g.fill(); };
   const tramo = (a, b, ra, rb) => llenar(capsula(suelo(a), suelo(b), ra * s, rb * s));
   for (const l of [0, 1]) {
@@ -503,7 +507,7 @@ function sombraProyectada(c, r, P, s){
   llenar(envoltura([...anilloS(r.pecho, r.Rs, m.hombros + 1, m.fondo), ...anilloS(r.cadera, r.R0, m.cadera + 1.5, m.fondo)]));
   if (r.av.look.falda) llenar(envoltura([...anilloS(r.cadera, r.R0, m.cadera + 1.5, m.fondo), ...r.rodilla.map(suelo), ...r.tobillo.map(p => suelo(sum(p, [0, 0, 2])))]));
   const hc = suelo(r.cabeza); g.beginPath(); g.ellipse(hc[0], hc[1], m.cabeza * s, m.cabeza * s * Math.max(.3, Math.sin(E.camara.alto * RAD)) * 1.1, 0, 0, TAU); g.fill();
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = .2; c.drawImage(lienzo, 0, 0); c.restore();
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = .2; c.drawImage(lienzo, x0, y0, w, h, x0, y0, w, h); c.restore();
 }
 // sin ropa, para mirar el cuerpo: un maniquí de un color, sin pelo ni sombrero
 const MANIQUI = { skin: '#efdfca', hair: '#e2ceb4', hairD: '#c8b294', dress: '#e2ceb4', dressD: '#d4bea2', estilo: 'calvo', zapatos: '#c8b294', mangas: 'largas', medias: '#e2ceb4' };
@@ -717,7 +721,7 @@ function enCapa(c, capa, clave, rect, pintar){
   let e = CAPAS.get(clave); if (!e) { e = { cv: document.createElement('canvas') }; CAPAS.set(clave, e); }
   if (e.capa !== capa) { e.capa = capa; if (e.cv.width < w || e.cv.height < h) { e.cv.width = Math.max(e.cv.width, w); e.cv.height = Math.max(e.cv.height, h); }
     const g2 = e.cv.getContext('2d'); g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, e.cv.width, e.cv.height); g2.setTransform(T.a, 0, 0, T.d, T.e - X0, T.f - Y0); pintar(g2); e.X0 = X0; e.Y0 = Y0; }
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(e.cv, e.X0, e.Y0); c.restore();
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(e.cv, 0, 0, w, h, e.X0, e.Y0, w, h); c.restore();
 }
 // (la profundidad de algo apoyado en una mesa —en: dónde, en el mundo; r: qué tan ancho—: después de las baldosas que
 // tiene debajo, para que ninguna lo tape)
@@ -1210,7 +1214,13 @@ function carrito(c, L, P, s, t, V, ob = {}){
   piso(); rueda(-cer * RB); vara(-cer * 11.5); lado(-cer * B); tabla(fr ? a0 : a1); AS.forEach((_, k) => asiento(k)); AS.forEach((_, k) => respaldo(k)); tabla(fr ? a1 : a0); lado(cer * B); vara(cer * 11.5); rueda(cer * R);
 }
 // el papel (granos), para el fondo
+// (una vez por tamaño: son miles de granos; después, se copia)
+let PAPEL = null;
 function papel(c, w, h){
+  const T = c.getTransform?.(); if (typeof document === 'undefined' || !T || T.b || T.c || T.e || T.f) return granos(c, w, h);
+  const k = [w, h, T.a, T.d].join(); if (PAPEL?.k !== k) { const l = document.createElement('canvas'); l.width = Math.max(1, Math.ceil(w * T.a)); l.height = Math.max(1, Math.ceil(h * T.d)); const G = l.getContext('2d'); G.setTransform(T.a, 0, 0, T.d, 0, 0); granos(G, w, h); PAPEL = { k, l }; }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(PAPEL.l, 0, 0); c.restore(); }
+function granos(c, w, h){
   c.fillStyle = '#f6efdf'; c.fillRect(0, 0, w, h); const r = rng(5);
   for (let n = 0; n < w * h / 60; n++) { c.fillStyle = r() < .5 ? `rgba(90,60,30,${r() * .08})` : `rgba(255,250,235,${r() * .12})`; c.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
 }

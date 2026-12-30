@@ -70,11 +70,12 @@
 <script src="../mundo/vivo.js"></script>
 <script src="../mundo/datos_vivo.js"></script>
 <script src="vivos_ui.js"></script>
+<script src="nitidez.js"></script>   <!-- (cuántos puntos pintar, según lo que aguante la máquina) -->
 <script>
 const E = Esqueleto, D = Dibujo, A = Avatares, MOV = Movimientos;
 const c = document.getElementById('c'), g = c.getContext('2d');
 let W = 0, H = 0, DPR = 1;
-function tam(){ DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }
+function tam(){ W = innerWidth; H = innerHeight; DPR = Nitidez.dpr(W, H, 2); c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }
 addEventListener('resize', tam); tam();
 
 // ---- el personaje
@@ -233,7 +234,7 @@ function hacerAqui(nombre){
 const NINAS = () => [A.ana, A.diana].includes(yo.av);
 function enElSuelo(nombre){
   const v = GE.enPostura(nombre, 'apoyada'), a = v && yo.area === 'afuera' && COSAS.filter(m => m.cosa === 'arbol').map(m => [aCosa(m, yo.x, yo.y), m]).sort((p, q) => p[0] - q[0])[0];
-  if (a && a[0] < 190) { if (yo.modo === 'postura') { yo.luego = () => apoyarse(a[1], v); hacia(null); } else apoyarse(a[1], v); return; }
+  if (a && a[0] < 38) { if (yo.modo === 'postura') { yo.luego = () => apoyarse(a[1], v); hacia(null); } else apoyarse(a[1], v); return; }
   hacerGesto((NINAS() && GE.enPostura(nombre, 'boca_abajo')) || GE.enPostura(nombre, 'sentada_suelo')); }
 // (apoyarse en el árbol: del lado que se ve; se para donde, al sentarse, la espalda queda en el tronco)
 function apoyarse(m, gesto){
@@ -1191,6 +1192,8 @@ function dibujar0(){
   try { dibujar1({ ...V, F: Dd, s: (W / 2) / (Math.tan(LENTE * Math.PI / 180) * Dd) }); }
   finally { E.perspectiva(null); E.ponerCamara(antes.alto, antes.giro); }
 }
+// (lo que queda fuera de la pantalla no se dibuja: p, su pie; con lo alto de un árbol y lo largo del carrito de margen)
+const enPantalla3 = (p, s) => p[0] > -75 * s && p[0] < W + 75 * s && p[1] > -45 * s && p[1] < H + 95 * s;
 function dibujar1(V){
   const persp = !!V;
   // (en la casa, la cámara de lejos se aleja —que se vea la pieza— y sube con quien sube la escalera)
@@ -1242,13 +1245,14 @@ function dibujar1(V){
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = cosas.length;
       sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s }, cosas, E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m))); envolver(n0); apretada(m, n0); } }
   for (const m of COSAS) { if (yo.area !== 'afuera') continue; if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
+    if (!persp && !enPantalla3(Ppt(m.en), s)) continue;
     if (m.cosa === 'arbol') { const q = E.pantalla([yo.x, yo.y, 25]), w = E.pantalla([m.en[0], m.en[1], 60]); m.dyn.claro = E.hondura([yo.x, yo.y, 0]) < E.hondura(m.en) && Math.abs(q[0] - w[0]) < 30 && Math.abs(q[1] - w[1]) < 40; }   // (si tapa a quien se mueve, la copa se aclara)
     const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined;   // (encima de la mesa: después de las baldosas de debajo)
     const fr = marco([m.en[0], m.en[1], 0], [m.en[0], m.en[1], 0]); if (!fr) continue; const n0 = cosas.length;
     sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s }, cosas, d)); envolver(n0); apretada(m, n0); }
   if (BOTELLA.donde === 'suelo' && BOTELLA.area === yo.area) { const en = BOTELLA.en, zA = yo.area === 'piso1' ? CASA.ALTO : 0, fr = marco(en, [en[0], en[1], zA]), n0 = cosas.length;
     if (fr) { sinP(() => D.mueble(g, { cosa: 'botella', en }, { ...o, x: fr.x, y: fr.y + (zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0), s: fr.s }, cosas, persp ? E.hondura([en[0], en[1], zA]) : undefined)); envolver(n0); } }
-  for (const u of GANCHO.cosas3?.() || []) { const en = u.en, fr = marco([en[0], en[1], 0], [en[0], en[1], 0]), n0 = cosas.length; if (!fr) continue;   // (lo que está en su lugar: lugares3d.js)
+  for (const u of GANCHO.cosas3?.() || []) { const en = u.en, fr = marco([en[0], en[1], 0], [en[0], en[1], 0]), n0 = cosas.length; if (!fr || (!persp && !enPantalla3(Ppt(en), s))) continue;   // (lo que está en su lugar: lugares3d.js)
     sinP(() => D.mueble(g, u.ob, { ...o, x: fr.x, y: fr.y, s: fr.s }, cosas, persp ? E.hondura([en[0], en[1], 0]) : undefined)); envolver(n0); apretada(u, n0); }
   // (lo sólido: la mesa y la vaca a la vista, y lo que trae el gesto —la vaca de quien ordeña—; con eso el sombrero se
   // ladea si choca, y el verificador anota lo que se mete en algo)
@@ -1287,9 +1291,10 @@ function dibujar1(V){
   }
 }
 function tick(){
-  const ahora = performance.now(), dt = Math.min(.05, (ahora - t0) / 1000); t0 = ahora; reloj += dt; ultDt = dt;
+  const ahora = performance.now(), total = Math.min(.2, (ahora - t0) / 1000), n = Math.max(1, Math.ceil(total / .05)), dt = total / n; t0 = ahora;   // (si los cuadros vienen lentos, varios pasos en uno: que no se vea en cámara lenta)
   requestAnimationFrame(tick);   // (primero: si algo falla en este cuadro, el siguiente igual llega —no se queda pegada—)
-  try { paso(dt); dibujar(); ofrecer(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
+  if (Nitidez.medir(ahora)) tam();
+  try { for (let i = 0; i < n; i++) { reloj += dt; ultDt = dt; paso(dt); } ultDt = total; dibujar(); ofrecer(); } catch (e) { if (!tick.visto?.has(e.message)) { (tick.visto ??= new Set()).add(e.message); console.error(e); } }
 }
 setTimeout(() => { document.getElementById('ayuda').style.opacity = 0; }, 7000);   // (la ayuda se va sola)
 </script>
