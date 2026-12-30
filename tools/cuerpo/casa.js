@@ -325,7 +325,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   }
   // (abajo, del lado abierto del tramo —el que no va contra un muro—, la baranda: un balaustre por escalón y el
   // pasamanos, que sube con la escalera; al pie, el pilar)
-  const pzE = C.plano.piezas.escalera;
+  const pzE = e && C.plano.piezas.escalera;
   if (e && pzE && vista === 'piso0' && (!R || R.id === 'escalera')) for (const xb of e.x.filter(x => Math.abs(x - pzE.x) > 5 && Math.abs(x - pzE.x - pzE.w) > 5)) {
     const PAS = 26, yA = i => e.pie + (e.cabeza - e.pie) * (i + .5) / e.pasos, zA = i => C.ALTO * (i + 1) / e.pasos;
     for (let i = 0; i < e.pasos; i++) cosas.push({ d: E.hondura(W3(0, xb, yA(i), 0)) - .6, f: () => {
@@ -336,6 +336,14 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   }
   if (e && arriba && (!R || dentroDe(R, hueco))) { if (!(persp && R && (conPortales || nivel))) poly([[e.x[0], e.y[0]], [e.x[1], e.y[0]], [e.x[1], e.y[1]], [e.x[0], e.y[1]]].map(([a, b]) => W3(1, a, b, C.ALTO)), '#5a4634', COL.borde, 1.5);
     for (const [a, b] of C.baranda()) trozos(a, b, 1, C.ALTO, C.ALTO + 14, true); }
+  /* LA CASA DE AFUERA, EN DIBUJO —como la del juego original y con la misma tinta que la gente y los árboles (dibujo.js)—: cada línea a mano,
+     de dos pasadas, que se pasa un poco en las esquinas y nunca es del todo recta. Z: sus colores (los de Tejas Verdes, o C.estilo) */
+  const Z = { ...AFUERA, ...(C.estilo || {}) }, TINTA = 'rgba(70,42,26,.78)', KT = s / 2 <= 1.4 ? s / 2 : 1.4 + (s / 2 - 1.4) * .3; let sem = 7; const az = () => { sem = (sem * 16807) % 2147483647; return sem / 2147483647; };
+  const trazoA = (a, b, col = TINTA, w = 1, pasa = .9) => { if (persp) { const da = E.prof(a) - CERCA, db = E.prof(b) - CERCA; if (da < 0 && db < 0) return; if (da < 0) a = a.map((v, k) => v + (b[k] - v) * da / (da - db)); else if (db < 0) b = b.map((v, k) => v + (a[k] - v) * db / (db - da)); }
+    const p = Pp(a), q = Pp(b), l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < .5) return; const u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], am = Math.min(l * .012, 1.5 * KT) + .25 * KT; g.strokeStyle = col; g.lineCap = 'round';
+    for (let v = 0; v < (w >= .9 ? 2 : 1); v++) { const e = pasa * KT * az(), f = pasa * KT * az(), m1 = (az() - .5) * am * 2, m2 = (az() - .5) * am * 2, j = () => (az() - .5) * .8 * KT; g.lineWidth = w * KT * (v ? .6 : 1.05); g.beginPath(); g.moveTo(p[0] - u[0] * e + j(), p[1] - u[1] * e + j());
+      g.bezierCurveTo(p[0] + u[0] * l * .33 - u[1] * m1, p[1] + u[1] * l * .33 + u[0] * m1, p[0] + u[0] * l * .67 - u[1] * m2, p[1] + u[1] * l * .67 + u[0] * m2, q[0] + u[0] * f + j(), q[1] + u[1] * f + j()); g.stroke(); } };
+  const tinta = (L, w = 1, col = TINTA) => L.forEach((a, i) => trazoA(a, L[(i + 1) % L.length], col, w)), dib = (L, fill, w = 1) => { poly(L, fill, null); tinta(L, w); };
   // (los muros)
   if (afuera) { fachada(opc.fantasma ?? 1); return; }
   /* (adentro: la cámara está dentro de la pieza donde está quien filma. Se ven sus muros del fondo, enteros —hasta el
@@ -520,22 +528,23 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
         if (adornos) cosas.push({ d: E.hondura(W3(0, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 0)), f }); else f(); }
       if (!adornos) { g.strokeStyle = COL.borde; g.lineWidth = 1; for (const p of [a, b]) { g.beginPath(); g.moveTo(...Pp(W3(0, ...p, z1))); g.lineTo(...Pp(W3(0, ...p, z2))); g.stroke(); } } }
   }
-  // (las ventanas y la puerta de afuera que caen en este trozo de fachada, un poco salidas)
+  // (las ventanas —con sus cortinas, los postigos y, abajo, una jardinera— y la puerta de este muro, un poco salidas)
   function huecosEn(p0, p1, fuera, altillo){   // (altillo: bajo el hastial del ala, arriba, una ventana más chica y sin postigos: que quepa bajo el techo)
     const en = q => { const o = Math.abs(p1[0] - p0[0]) > Math.abs(p1[1] - p0[1]) ? 0 : 1, lo = Math.min(p0[o], p1[o]), hi = Math.max(p0[o], p1[o]);
       return Math.abs(q[1 - o] - p0[1 - o]) < 1 && q[o] >= lo - .01 && q[o] < hi - .01; };
-    const sal = .6;
-    for (const v of C.ventanas) if (en(v.en)) { const ch = altillo && v.piso, z = v.piso * C.ALTO - (ch ? 5 : 0), d = v.o === 'h' ? [1, 0] : [0, 1], h = VENTANA / 2 * (ch ? .8 : 1);
-      const q = (u, zz) => W3(0, v.en[0] + d[0] * u + fuera[0] * sal, v.en[1] + d[1] * u + fuera[1] * sal, zz);
-      poly([q(-h, z + 30), q(h, z + 30), q(h, z + 64), q(-h, z + 64)], COL.ventana, COL.marco, 1.4);
-      g.strokeStyle = COL.marco; g.lineWidth = 1; g.beginPath(); g.moveTo(...Pp(q(0, z + 30))); g.lineTo(...Pp(q(0, z + 64))); g.moveTo(...Pp(q(-h, z + 47))); g.lineTo(...Pp(q(h, z + 47))); g.stroke();
-      poly([q(-h - 4, z + 28), q(h + 4, z + 28), q(h + 4, z + 30), q(-h - 4, z + 30)], '#fff', COL.marco, .8);
-      if (!ch) for (const sg of [-1, 1]) { const u0 = sg * (h + 1), u1 = sg * (h + 8); poly([q(u0, z + 30), q(u1, z + 30), q(u1, z + 64), q(u0, z + 64)], COL.postigo, COL.marco, .8);   // (los postigos verdes)
-        g.strokeStyle = 'rgba(40,60,30,.5)'; g.lineWidth = .8; g.beginPath(); for (let zz = z + 34; zz < z + 62; zz += 4) { g.moveTo(...Pp(q(u0 + sg, zz))); g.lineTo(...Pp(q(u1 - sg, zz))); } g.stroke(); } }
-    for (const p of C.puertas) if (p.tipo === 'afuera' && en(p.en)) { const d = p.o === 'h' ? [1, 0] : [0, 1], h = PUERTA / 2 - 2;
-      const q = (u, zz) => W3(0, p.en[0] + d[0] * u + fuera[0] * sal, p.en[1] + d[1] * u + fuera[1] * sal, zz);
-      poly([q(-h, 0), q(h, 0), q(h, 70), q(-h, 70)], COL.puerta, COL.marco, 1.4);
-      const pm = Pp(q(h - 4, 36)); g.fillStyle = '#d8b060'; g.beginPath(); g.arc(pm[0], pm[1], Math.max(1.2, s * .5), 0, 7); g.fill(); }
+    const plano = (v, sal) => { const d = v.o === 'h' ? [1, 0] : [0, 1]; return (u, zz, mas = 0) => W3(0, v.en[0] + d[0] * u + fuera[0] * (sal + mas), v.en[1] + d[1] * u + fuera[1] * (sal + mas), zz); }, re = (q, u0, u1, z0, z1, mas = 0) => [q(u0, z0, mas), q(u1, z0, mas), q(u1, z1, mas), q(u0, z1, mas)];
+    for (const v of C.ventanas) if (en(v.en)) { const ch = altillo && v.piso, z = v.piso * C.ALTO - (ch ? 5 : 0) + (v.sube || 0), h = VENTANA / 2 * (ch ? .8 : 1), q = plano(v, .6), a = z + 30, b = z + 64;
+      poly(re(q, -h - 2.4, h + 2.4, a - 2, b + 2.6), Z.marco, null); poly(re(q, -h, h, a, b), Z.vidrio, null);
+      if (!v.sinCortinas) for (const k of [-1, 1]) poly([q(k * h, b), q(k * h * .12, b), q(k * h * .42, z + 50), q(k * h * .72, z + 42), q(k * h, z + 40)], 'rgba(255,250,240,.88)', null);   // (las cortinas, recogidas)
+      trazoA(q(-h * .7, z + 36), q(-h * .1, z + 46), 'rgba(255,255,255,.7)', .8); tinta(re(q, -h, h, a, b), .8); trazoA(q(0, a), q(0, b), Z.cruz, 1.1, 0); trazoA(q(-h, z + 47), q(h, z + 47), Z.cruz, 1.1, 0); tinta(re(q, -h - 2.4, h + 2.4, a - 2, b + 2.6), .8);
+      if (!ch && Z.postigo) for (const k of [-1, 1]) { const u0 = k * (h + 3), u1 = k * (h + 10.5); dib(re(q, u0, u1, a - 1, b + 1.5), Z.postigo, .9); for (let zz = z + 35; zz < z + 62; zz += 6) trazoA(q(u0 + k * 1.6, zz), q(u1 - k * 1.6, zz), 'rgba(40,55,30,.5)', .6, 0); }
+      if (!v.piso && Z.flores) { dib(re(q, -h - 2, h + 2, a - 8, a - 2, 3), '#9a6c44', .8); for (let k = 0; k < 11; k++) { const c = Pp(q(-h - 1 + (2 * h + 2) * (k + .5) / 11, a - 1 + az() * 4, 3)), r = (1.5 + az()) * s; g.fillStyle = k % 2 ? '#5f8f4a' : '#74a555'; g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fill(); }
+        for (let k = 0; k < 8; k++) { const c = Pp(q(-h + 2 * h * (k + .5) / 8, a + 1 + az() * 4, 3)); g.fillStyle = ['#e2747f', '#f6e7ee', '#f0b8c6'][k % 3]; g.beginPath(); g.arc(c[0], c[1], 1.25 * s, 0, 7); g.fill(); } }
+      else dib(re(q, -h - 4, h + 4, a - 4.5, a - 2), Z.marco, .7); }
+    for (const p of C.puertas) if (p.tipo === 'afuera' && en(p.en)) { const q = plano(p, .6);
+      if (Z.porton) { const h = Z.porton, al = 66; dib(re(q, -h, h, 0, al), Z.puerta); for (const k of [-1, 1]) for (const [a, b] of [[[k * h, 1], [0, al - 1]], [[0, 1], [k * h, al - 1]]]) trazoA(q(...a), q(...b), Z.marco, 3.2, 0); trazoA(q(0, 0), q(0, al)); tinta(re(q, -h, h, 0, al), 1.1); continue; }   // (el portón del granero: dos hojas con su equis)
+      const h = PUERTA / 2 - 2; poly(re(q, -h - 3, h + 3, 0, 73), Z.marco, null); tinta(re(q, -h - 3, h + 3, 0, 73), .8); dib(re(q, -h, h, 0, 70), Z.puerta); dib(re(q, -h * .62, h * .62, 40, 63), Z.vidrio, .8); trazoA(q(0, 40), q(0, 63), Z.cruz, 1, 0);
+      for (const k of [-1, 1]) tinta(re(q, k * h * .16, k * h * .68, 8, 32), .7, 'rgba(60,45,25,.5)'); const c = Pp(q(h - 4, 36)); g.fillStyle = '#e2b858'; g.beginPath(); g.arc(c[0], c[1], Math.max(1.2, s * 1.1), 0, 7); g.fill(); g.strokeStyle = TINTA; g.lineWidth = .7 * KT; g.stroke(); }
   }
   /* (la casa por fuera, cerrada: los cuatro muros hasta el techo —los de las puntas, hasta el lomo: el hastial—, con
      ventanas y puerta, y el techo a dos aguas con su alero. Todo en trozos a la lista, cada uno con la hondura de su pie
@@ -551,44 +560,43 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
     for (let k = 0; k < nt0; k++) { const xa = de + (a - de) * k / nt0, xb = de + (a - de) * (k + 1) / nt0, xm = (xa + xb) / 2;
       cosas.push({ d: d(xm, y0 + .5) + (Math.abs(d(xb, y0) - d(xa, y0)) / 2 + 4) * frente, f: con(() => { poly([Q(xa, y1, 0), Q(xb, y1, 0), Q(xb, y1, zp), Q(xa, y1, zp)], '#8a6a48', '#8a6a48', .8); poly([Q(xa, y0, zp), Q(xb, y0, zp), Q(xb, y1, zp), Q(xa, y1, zp)], COL.porche, COL.porche, .8);
         g.strokeStyle = 'rgba(90,60,40,.3)'; g.lineWidth = 1; g.beginPath(); for (const x of [xa, xm]) seg(Q(x, y0, zp), Q(x, y1, zp)); g.stroke();
-        g.strokeStyle = COL.borde; g.beginPath(); seg(Q(xa, y1, zp), Q(xb, y1, zp)); seg(Q(xa, y1, 0), Q(xb, y1, 0)); if (!k) seg(Q(de, y0, zp), Q(de, y1, zp)); if (k === nt0 - 1) seg(Q(a, y0, zp), Q(a, y1, zp)); g.stroke(); }) }); }
+        g.strokeStyle = TINTA; g.lineWidth = KT; g.beginPath(); seg(Q(xa, y1, zp), Q(xb, y1, zp)); seg(Q(xa, y1, 0), Q(xb, y1, 0)); if (!k) seg(Q(de, y0, zp), Q(de, y1, zp)); if (k === nt0 - 1) seg(Q(a, y0, zp), Q(a, y1, zp)); g.stroke(); }) }); }
     if (hueco) cosas.push({ d: d((hueco[0] + hueco[1]) / 2, y1 + 6), f: con(() => { const [h0, h1] = hueco;   // (el escalón)
       poly([Q(h0, y1 + 8, 0), Q(h1, y1 + 8, 0), Q(h1, y1 + 8, zp / 2), Q(h0, y1 + 8, zp / 2)], '#8a6a48', COL.borde, 1); poly([Q(h0, y1, zp / 2), Q(h1, y1, zp / 2), Q(h1, y1 + 8, zp / 2), Q(h0, y1 + 8, zp / 2)], COL.porche, COL.borde, 1); }) });
     // (los pilares: en las esquinas de afuera, a los lados del hueco de la puerta y cada tanto)
     const xs = [...new Set([de + 2, a - 2, ...(hueco || []), ...Array.from({ length: Math.floor((a - de) / 50) }, (_, k) => de + 50 * (k + 1))].filter(x => x >= de + 2 && x <= a - 2 && !(hueco && x > hueco[0] + 1 && x < hueco[1] - 1)))].sort((u, v) => u - v);
-    for (const x of xs) cosas.push({ d: d(x, y1 - 2) + .01, f: con(() => { const b = Pp(Q(x, y1 - 2, zp)), t = Pp(Q(x, y1 - 2, alto)); g.strokeStyle = COL.borde; g.lineWidth = Math.max(2.4, s * 2.6); g.lineCap = 'butt'; g.beginPath(); g.moveTo(...b); g.lineTo(...t); g.stroke();
-      g.strokeStyle = COL.pilar; g.lineWidth = Math.max(1.6, s * 2); g.beginPath(); g.moveTo(...b); g.lineTo(...t); g.stroke(); }) });
+    for (const x of xs) cosas.push({ d: d(x, y1 - 2) + .01, f: con(() => { const b = Pp(Q(x, y1 - 2, zp)), t = Pp(Q(x, y1 - 2, alto)); g.strokeStyle = TINTA; g.lineWidth = s * 3 + 1.7 * KT; g.lineCap = 'butt'; g.beginPath(); g.moveTo(...b); g.lineTo(...t); g.stroke();
+      g.strokeStyle = Z.marco; g.lineWidth = s * 3; g.beginPath(); g.moveTo(...b); g.lineTo(...t); g.stroke(); }) });
     // (la baranda: adelante —sin el hueco— y a los lados; el pasamanos, el travesaño de abajo y los barrotes)
     const tramos = [[[de, y0 + 2], [de, y1 - 2]], [[a, y0 + 2], [a, y1 - 2]]];
     const cortes = [de, ...(hueco || []), a]; for (let i = 0; i < cortes.length - 1; i += hueco ? 2 : 1) tramos.push([[cortes[i], y1 - 2], [cortes[i + 1], y1 - 2]]);
     for (const [p0, p1] of tramos) { const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), n = Math.max(1, Math.ceil(L / 12));
       for (let k = 0; k < n; k++) { const q0 = [p0[0] + (p1[0] - p0[0]) * k / n, p0[1] + (p1[1] - p0[1]) * k / n], q1 = [p0[0] + (p1[0] - p0[0]) * (k + 1) / n, p0[1] + (p1[1] - p0[1]) * (k + 1) / n];
-        cosas.push({ d: d((q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2), f: con(() => { g.strokeStyle = COL.pilar; g.lineCap = 'round';
-          for (const [z, w] of [[zp + 18, 1.6], [zp + 4, 1.1]]) { g.lineWidth = Math.max(1, s * w); g.beginPath(); seg(Q(...q0, z), Q(...q1, z)); g.stroke(); }
-          g.lineWidth = Math.max(.7, s * .6); g.beginPath(); const m = Math.max(1, Math.round(Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / 4));
-          for (let j = 0; j <= m; j++) { const u = [q0[0] + (q1[0] - q0[0]) * j / m, q0[1] + (q1[1] - q0[1]) * j / m]; seg(Q(...u, zp + 4), Q(...u, zp + 18)); } g.stroke();
-          g.strokeStyle = 'rgba(90,60,40,.45)'; g.lineWidth = .8; g.beginPath(); seg(Q(...q0, zp + 18.8), Q(...q1, zp + 18.8)); g.stroke(); }) }); } }
+        cosas.push({ d: d((q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2), f: con(() => { g.lineCap = 'round'; for (const [z, w] of [[zp + 18, 2], [zp + 4, 1.3]]) for (const t of [1, 0]) { g.strokeStyle = t ? TINTA : Z.marco; g.lineWidth = s * w + t * 1.5 * KT; g.beginPath(); seg(Q(...q0, z), Q(...q1, z)); g.stroke(); } g.strokeStyle = Z.marco;
+          g.lineWidth = Math.max(.7, s * .9); g.beginPath(); const m = Math.max(1, Math.round(Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / 5));
+          for (let j = 0; j <= m; j++) { const u = [q0[0] + (q1[0] - q0[0]) * j / m, q0[1] + (q1[1] - q0[1]) * j / m]; seg(Q(...u, zp + 4), Q(...u, zp + 18)); } g.stroke(); }) }); } }
     // (el techito: una falda, del muro —más alto— a los pilares, en celdas, verdes como el techo de la casa)
     const nt = Math.ceil((a - de + 8) / 14);
     for (let k = 0; k < nt; k++) { const xa = de - 4 + (a - de + 8) * k / nt, xb = de - 4 + (a - de + 8) * (k + 1) / nt;
       const pts = [Q(xa, y0, alto + 12), Q(xb, y0, alto + 12), Q(xb, y1 + 5, alto - 2), Q(xa, y1 + 5, alto - 2)];
-      cosas.push({ d: d((xa + xb) / 2, y1 + 5) + .02, f: con(() => { poly(pts, COL.techo, COL.borde, 1); poly([pts[3], pts[2], Q(xb, y1 + 5, alto - 4), Q(xa, y1 + 5, alto - 4)], COL.techoSombra, COL.borde, .8);
-        g.strokeStyle = 'rgba(40,70,40,.3)'; g.lineWidth = 1; g.beginPath(); for (const f of [.33, .66]) seg(pts[0].map((v, j) => v + (pts[3][j] - v) * f), pts[1].map((v, j) => v + (pts[2][j] - v) * f)); g.stroke(); }) }); }
+      const cae = [pts[3], pts[2], Q(xb, y1 + 5, alto - 6), Q(xa, y1 + 5, alto - 6)], en = (f, h) => { const p = pts[0].map((v, j) => v + (pts[3][j] - v) * f), q = pts[1].map((v, j) => v + (pts[2][j] - v) * f); return p.map((v, j) => v + (q[j] - v) * h); };
+      cosas.push({ d: d((xa + xb) / 2, y1 + 5) + .02, f: con(() => { sem = 91 + k * 57; poly(pts, Z.techo, Z.techo, .8); poly(cae, Z.marco, Z.marco, .6); for (const f of [.3, .62]) trazoA(en(f, 0), en(f, 1), Z.teja, .8, 0); for (let n = 0; n < 3; n++) { const h = az() * .8, f = [.04, .34, .66][n]; trazoA(en(f, h), en(f + .2, h + .12), Z.teja, .65, 0); }
+        trazoA(pts[0], pts[1], TINTA, 1, 0); trazoA(pts[3], pts[2], TINTA, 1, 0); trazoA(cae[3], cae[2], TINTA, 1, 0); if (!k) { trazoA(pts[0], pts[3]); trazoA(cae[0], cae[3]); } if (k === nt - 1) { trazoA(pts[1], pts[2]); trazoA(cae[1], cae[2]); } }) }); }
   }
   function fachada(alfa){
     const con = f => () => { g.save(); g.globalAlpha = alfa; f(); g.restore(); }, al = 9, T = g.getTransform(), W = g.canvas.width, H = g.canvas.height, ojo = persp ? E.perspectiva().ojo : null;
     const mira = (n, p) => (ojo ? (ojo[0] - p[0]) * n[0] + (ojo[1] - p[1]) * n[1] + (ojo[2] - p[2]) * n[2] : E.VISTA[0] * n[0] + E.VISTA[1] * n[1] + E.VISTA[2] * n[2]) > 1e-6;   // (¿esa cara mira a la cámara?)
     const normal = ([a, b, c]) => { const u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; return n[2] < 0 ? n.map(v => -v) : n; };   // (la de una falda: hacia arriba)
-    const linea = (a, b, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); seg(a, b); g.stroke(); }, mez = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f), fino = Math.max(.6, Math.min(1.2, s * .3));
+    const mez = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
     // (la sombra en el suelo, hacia donde caen las de los árboles)
     cosas.push({ d: -1e8, f: con(() => { g.beginPath(); for (const A of C.alas) { const a = W3(0, A.x0, A.y0, 0), b = W3(0, A.x1, A.y1, 0), x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), L = recorte([[x0, y0], [x1, y0], [x1 + 24, y0 + 11], [x1 + 24, y1 + 11], [x0 + 24, y1 + 11], [x0, y1]].map(q => [...q, 0])); L.forEach((q, i) => { const c = Pp(q); i ? g.lineTo(...c) : g.moveTo(...c); }); g.closePath(); } g.fillStyle = 'rgba(42,72,38,.26)'; g.fill(); }) });
-    const est = AMUEBLADO.find(m => m.cosa === 'estufa' && m.piso === 0), ch = est ? [est.en[0], est.en[1]] : [C.W * .2, C.H * .62], aCh = C.enAla(...ch) || C.alas[0];   // (la chimenea, sobre la cocina)
+    const est = AMUEBLADO.find(m => m.cosa === 'estufa' && m.piso === 0), ch = C.chimenea !== undefined ? C.chimenea : est ? [est.en[0], est.en[1]] : [C.W * .2, C.H * .62], aCh = ch && (C.enAla(...ch) || C.alas[0]), PINTADAS = C.pintadas || (C.pintadas = []);   // (la chimenea, sobre la cocina)
     C.alas.forEach((A, ia) => { const X = A.lomo === 'x', Z0 = C.alas[0], junto = (x, y) => !A.cuerpo && Z0 && C.enAla(x, y, .5) === Z0;
       const lados = [[[A.x0, A.y0], [A.x1, A.y0], [0, -1]], [[A.x1, A.y0], [A.x1, A.y1], [1, 0]], [[A.x1, A.y1], [A.x0, A.y1], [0, 1]], [[A.x0, A.y1], [A.x0, A.y0], [-1, 0]]].map(([a, b, n]) => { const o = W3(0, ...a, 0), q = W3(0, a[0] + n[0], a[1] + n[1], 0); return { a, b, n, punta: X ? !n[1] : !n[0], ve: mira([q[0] - o[0], q[1] - o[1], 0], o) }; });
       // (el techo, en el sentido del lomo —u— y de través —v—; el alero sale al, menos donde el ala se junta con el cuerpo)
       const u0 = (X ? A.x0 : A.y0) - (junto(...(X ? [A.x0 - 1, (A.y0 + A.y1) / 2] : [(A.x0 + A.x1) / 2, A.y0 - 1])) ? 0 : al), u1 = (X ? A.x1 : A.y1) + (junto(...(X ? [A.x1 + 1, (A.y0 + A.y1) / 2] : [(A.x0 + A.x1) / 2, A.y1 + 1])) ? 0 : al);
       const m = X ? (A.y0 + A.y1) / 2 : (A.x0 + A.x1) / 2, v0 = (X ? A.y0 : A.x0) - al, v1 = (X ? A.y1 : A.x1) + al, ancho = (X ? A.y1 - A.y0 : A.x1 - A.x0) / 2, cae = (A.zL - A.zA) / ancho, zr = v => A.zL - cae * Math.abs(v - m), R3 = (u, v, dz = 0) => W3(0, ...(X ? [u, v] : [v, u]), zr(v) + dz);
-      const faldas = [[v0, X ? COL.techoSombra : COL.techo], [v1, X ? COL.techo : COL.techoSombra]].map(([v, col]) => { const L = [R3(u0, v), R3(u1, v), R3(u1, m), R3(u0, m)]; return { v, col, L, ve: mira(normal(L), L[0]) }; });
+      const faldas = [[v0, X ? Z.techoSombra : Z.techo], [v1, X ? Z.techo : Z.techoSombra]].map(([v, col]) => { const L = [R3(u0, v), R3(u1, v), R3(u1, m), R3(u0, m)]; return { v, col, L, ve: mira(normal(L), L[0]) }; });
       const alto = A === aCh ? Math.max(A.zL, ...C.alas.filter(B => ch[0] > B.x0 - 12 && ch[0] < B.x1 + 12 && ch[1] > B.y0 - 12 && ch[1] < B.y1 + 12).map(B => B.zL)) + 16 : A.zL;
       // (dónde cae en la pantalla, en puntos de la pantalla de verdad; lo que se sale no se pinta)
       const caja = [A.x0 - al - 3, A.x1 + al + 3].flatMap(x => [A.y0 - al - 3, A.y1 + al + 3].flatMap(y => [0, alto + 2].map(z => W3(0, x, y, z)))), corta = persp && caja.some(q => E.prof(q) < CERCA), Q = corta ? [] : caja.map(Pp), dx = v => T.a * v + T.e, dy = v => T.d * v + T.f;
@@ -609,29 +617,56 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       F.sort((a, b) => a[0] - b[0]); if (!F.length) F.push([0, w, E.hondura(W3(0, (A.x0 + A.x1) / 2, (A.y0 + A.y1) / 2, 0))]); F[0][0] = Math.min(0, F[0][0]); F[F.length - 1][1] = Math.max(w, F[F.length - 1][1]);
       F.forEach(([a, b, d], i) => { const xa = Math.max(0, i ? a : 0), xb = Math.min(w, i < F.length - 1 ? F[i + 1][0] : b); if (xb > xa) cosas.push({ d, f: () => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = alfa; g.drawImage(cv, xa, 0, xb - xa, h, X0 + xa, Y0, xb - xa, h); g.restore(); } }); });
       /* (el ala entera, en orden: la falda que da la espalda, los muros con sus ventanas, las faldas que se ven, y la chimenea) */
-      function pintar(){
-        for (const f of faldas) if (!f.ve) poly(f.L, '#3f6340', COL.borde, 1);
-        for (const l of lados) { if (!l.ve) continue; const pt = (f, z) => W3(0, l.a[0] + (l.b[0] - l.a[0]) * f, l.a[1] + (l.b[1] - l.a[1]) * f, z);
-          poly([pt(0, 0), pt(1, 0), pt(1, A.zA), ...(l.punta ? [pt(.5, A.zL)] : []), pt(0, A.zA)], l.punta ? COL.muroSombra : COL.muro, COL.borde, 1);
-          g.strokeStyle = 'rgba(120,100,70,.17)'; g.lineWidth = fino; g.beginPath(); for (let z = 8; z < (l.punta ? A.zL - 3 : A.zA); z += 8) { const e = z > A.zA ? (z - A.zA) / (A.zL - A.zA) / 2 : 0; seg(pt(e, z), pt(1 - e, z)); } g.stroke();   // (las tablas)
-          for (const B of C.bordes) if ((B.ala || Z0) === A && B.fuera[0] === l.n[0] && B.fuera[1] === l.n[1]) huecosEn(B.pa, B.pb, B.fuera, l.punta && !A.cuerpo); }
-        const canto = (a, b) => poly([a, b, [b[0], b[1], b[2] - 3.4], [a[0], a[1], a[2] - 3.4]], COL.pilar, COL.borde, .8);   // (la tabla blanca del borde del techo)
-        for (const f of faldas) { if (!f.ve) continue; const lv = lados.find(l => !l.punta && (X ? l.n[1] : l.n[0]) === Math.sign(f.v - m));
-          if (lv?.ve) canto(f.L[0], f.L[1]); for (const [u, i, j] of [[u0, 0, 3], [u1, 1, 2]]) if (lados.find(l => l.punta && (X ? l.n[0] : l.n[1]) === (u === u0 ? -1 : 1))?.ve) canto(f.L[i], f.L[j]);
-          poly(f.L, f.col, COL.borde, 1.2); g.strokeStyle = 'rgba(40,70,40,.26)'; g.lineWidth = fino; g.beginPath(); for (let k = 1; k < 9; k++) seg(mez(f.L[0], f.L[3], k / 9), mez(f.L[1], f.L[2], k / 9)); g.stroke(); }   // (las hileras de tejas)
+      function pintar(){ sem = 7 + ia * 131;
+        const manchas = (L, n, cols) => { const pts = recorte(L); if (pts.length < 3) return; g.save(); g.beginPath(); pts.forEach((p, i) => { const q = Pp(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.clip();   // (la acuarela, dispareja)
+          for (let k = 0; k < n; k++) { const f = az(), h = az(), a = mez(L[0], L[1], f), b = mez(L[3] || L[0], L[2], f), p = mez(a, b, h); if (persp && E.prof(p) < CERCA) continue; const c = Pp(p), r = (14 + 22 * az()) * s, q = g.createRadialGradient(...c, 0, ...c, r); q.addColorStop(0, cols[k % cols.length]); q.addColorStop(1, cols[k % cols.length].replace(/[\d.]+\)$/, '0)')); g.fillStyle = q; g.fillRect(c[0] - r, c[1] - r, 2 * r, 2 * r); } g.restore(); };
+        for (const f of faldas) if (!f.ve) dib(f.L, Z.techoBajo);
+        for (const l of lados) { if (!l.ve) continue; const pt = (f, z) => W3(0, l.a[0] + (l.b[0] - l.a[0]) * f, l.a[1] + (l.b[1] - l.a[1]) * f, z), M = [pt(0, 0), pt(1, 0), pt(1, A.zA), ...(l.punta ? [pt(.5, A.zL)] : []), pt(0, A.zA)], largo = Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]);
+          poly(M, l.punta ? Z.muroSombra : Z.muro, null); manchas([pt(0, 0), pt(1, 0), pt(1, A.zA), pt(0, A.zA)], 9, Z.paradas ? ['rgba(90,25,15,.13)', 'rgba(230,140,100,.12)'] : ['rgba(190,160,110,.16)', 'rgba(255,255,255,.3)', 'rgba(150,140,120,.12)']);
+          const tope = f => l.punta ? A.zA + (A.zL - A.zA) * (1 - Math.abs(f - .5) * 2) : A.zA;
+          if (Z.paradas) for (let k = 1, n = Math.round(largo / 11); k < n; k++) trazoA(pt(k / n, 0), pt(k / n, tope(k / n) - 1), Z.tabla, .7, 0);   // (las tablas: acostadas, o paradas en el granero)
+          else for (let z = 9; z < (l.punta ? A.zL - 5 : A.zA - 2); z += 9) { const e = z > A.zA ? (z - A.zA) / (A.zL - A.zA) / 2 : 0, w = 1 - e; let f = e; while (f < w - .01) { const h = Math.min(w, f + (50 + 90 * az()) / largo); trazoA(pt(f, z), pt(h - Math.min(.012, (h - f) / 3), z), Z.tabla, .7, 0); f = h; } }
+          tinta(M, 1.1);
+          for (const B of C.bordes) if ((B.ala || Z0) === A && B.fuera[0] === l.n[0] && B.fuera[1] === l.n[1]) huecosEn(B.pa, B.pb, B.fuera, l.punta && !A.cuerpo);
+          // (el pasto al pie, para que no salga del suelo como una caja; en la puerta y en el porche, no)
+          const pu = C.puertas.filter(p => p.tipo === 'afuera' && Math.abs((p.en[0] - l.a[0]) * l.n[0] + (p.en[1] - l.a[1]) * l.n[1]) < 1).map(p => Math.hypot(p.en[0] - l.a[0], p.en[1] - l.a[1]));
+          if (!(C.porche !== false && l.punta && !A.cuerpo)) for (let d = 2; d < largo - 1; d += 3 + 5 * az()) { if (pu.some(x => Math.abs(x - d) < (Z.porton || PUERTA / 2) + 3)) continue; const f = d / largo, hz = 3 + 6 * az(); for (const k of [-1, 0, 1]) trazoA(pt(f, 0), pt(Math.max(0, Math.min(1, f + k * 1.8 / largo)), hz * (k ? .75 : 1)), k ? '#5f8f45' : '#74a452', 1.3, 0);
+            if (Z.flores && az() < .3) { const c = Pp(pt(f, hz + 1)); g.fillStyle = ['#fdf8ee', '#e58fa4', '#f2cf5c'][Math.floor(az() * 3)]; g.beginPath(); g.arc(c[0], c[1], 1.3 * s, 0, 7); g.fill(); } } }
+        const canto = (a, b) => dib([a, b, [b[0], b[1], b[2] - 4], [a[0], a[1], a[2] - 4]], Z.marco, .8);   // (la tabla del borde del techo)
+        for (const f of faldas) { if (!f.ve) continue; const lv = lados.find(l => !l.punta && (X ? l.n[1] : l.n[0]) === Math.sign(f.v - m)), [a, b, c, d] = f.L;
+          if (lv?.ve) canto(a, b); for (const [u, i, j] of [[u0, 0, 3], [u1, 1, 2]]) if (lados.find(l => l.punta && (X ? l.n[0] : l.n[1]) === (u === u0 ? -1 : 1))?.ve) canto(f.L[i], f.L[j]);
+          poly(f.L, f.col, null); manchas(f.L, 14, ['rgba(255,255,210,.13)', 'rgba(20,50,30,.12)', 'rgba(190,215,120,.12)']);
+          for (let k = 1; k < 7; k++) trazoA(mez(a, d, k / 7), mez(b, c, k / 7), Z.teja, .8, 0);   // (las hileras de tejas, y sus rayitas de lápiz, por manchones)
+          const lu = u1 - u0; for (let n = 0; n < lu / 7; n++) { const u = az(), v = az(); for (let k = 0, m2 = 1 + Math.floor(az() * 4); k < m2; k++) { const uu = u + k * 5 / lu, fi = (Math.floor(v * 7) + .15) / 7; if (uu > .97) break; const p = mez(a, b, uu), q = mez(d, c, uu), p2 = mez(a, b, uu + 1.6 / lu), q2 = mez(d, c, uu + 1.6 / lu); trazoA(mez(p, q, fi), mez(p2, q2, fi + .095), Z.teja, .65, 0); } }
+          tinta(f.L, 1.15); }
         // (donde el techo del ala entra en el del cuerpo: el alero de él, que pasa por encima, a cada lado del lomo)
         if (!A.cuerpo && Z0.lomo === 'x' && !X) { const sur = Math.abs(A.y0 - Z0.y1) < 1, k = sur ? Z0.y1 : Z0.y0, sg = sur ? 1 : -1; if ((sur || Math.abs(A.y1 - Z0.y0) < 1) && lados.find(l => l.n[1] === sg)?.ve) { const cB = (Z0.zL - Z0.zA) / ((Z0.y1 - Z0.y0) / 2), D = A.zL - Z0.zA, t0 = Math.max(0, D / cae), t1 = Math.max(0, (D + cB * al) / cae), t2 = ancho + al;
-          if (t1 < t2) for (const q of [-1, 1]) { const V = (t, e) => W3(0, m + q * t, k + sg * e, Z0.zA - cB * e); poly([V(t0, 0), V(t2, 0), V(t2, al), V(t1, al)], sur ? COL.techo : COL.techoSombra, null); canto(V(t1, al), V(t2, al)); } } }
+          if (t1 < t2) for (const q of [-1, 1]) { const V = (t, e) => W3(0, m + q * t, k + sg * e, Z0.zA - cB * e); poly([V(t0, 0), V(t2, 0), V(t2, al), V(t1, al)], sur ? Z.techo : Z.techoSombra, null); canto(V(t1, al), V(t2, al)); } } }
         if (A === aCh) { const h = 10, zb = (u, v) => { const q = X ? v : u, f = faldas[q < m ? 0 : 1]; return f.ve ? zr(q) : A.zL; }, CH = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([u, v]) => [ch[0] + u, ch[1] + v]);
           CH.forEach((p, i) => { const q = CH[(i + 1) % 4], n = [q[1] - p[1], p[0] - q[0]], a0 = W3(0, ...p, 0), a1 = W3(0, p[0] + n[0], p[1] + n[1], 0); if (!mira([a1[0] - a0[0], a1[1] - a0[1], 0], a0)) return;
-            const vp = X ? p[1] : p[0], vq = X ? q[1] : q[0], cruza = (vp - m) * (vq - m) < 0, f = cruza ? (m - vp) / (vq - vp) : 0; const cara = (z0, z1, col) => poly([W3(0, ...p, z0 ?? zb(...p)), ...(z0 == null && cruza ? [W3(0, p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, A.zL)] : []), W3(0, ...q, z0 ?? zb(...q)), W3(0, ...q, z1), W3(0, ...p, z1)], col, COL.borde, 1);
-            cara(null, alto - 6, n[0] ? '#97452f' : '#a8503c'); cara(alto - 6, alto, n[0] ? '#7d3727' : '#8d4231');
-            g.strokeStyle = 'rgba(60,25,18,.22)'; g.lineWidth = fino; g.beginPath(); for (let z = Math.ceil((Math.max(zb(...p), zb(...q)) + 2) / 5) * 5; z < alto - 7; z += 5) seg(W3(0, ...p, z), W3(0, ...q, z)); g.stroke(); });   // (los ladrillos)
-          poly(CH.map(q => W3(0, ...q, alto)), '#6e3a2e', COL.borde, 1); } } });
-    porche(con);
+            const vp = X ? p[1] : p[0], vq = X ? q[1] : q[0], cruza = (vp - m) * (vq - m) < 0, f = cruza ? (m - vp) / (vq - vp) : 0;
+            dib([W3(0, ...p, zb(...p)), ...(cruza ? [W3(0, p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, A.zL)] : []), W3(0, ...q, zb(...q)), W3(0, ...q, alto), W3(0, ...p, alto)], n[0] ? '#96573f' : '#a9684f');
+            for (let z = Math.max(zb(...p), zb(...q)) + 4, k = 0; z < alto - 4; z += 6, k++) for (let t = k % 2 ? .1 : .3; t < .9; t += .42) if (az() < .75) trazoA(W3(0, ...mez(p, q, t), z), W3(0, ...mez(p, q, t + .2), z), 'rgba(70,30,20,.4)', .7, 0); });   // (unos ladrillos)
+          dib(CH.map(q => W3(0, ...q, alto)), '#6e4032'); } } });
+    if (C.porche !== false) porche(con);
+    // (el humo de la chimenea: sube, se abre y se borra)
+    if (aCh && Z.humo !== false && !persp) { const A = aCh, z0 = Math.max(A.zL, ...C.alas.filter(B => ch[0] > B.x0 - 12 && ch[0] < B.x1 + 12 && ch[1] > B.y0 - 12 && ch[1] < B.y1 + 12).map(B => B.zL)) + 18, t = o.t || 0;
+      cosas.push({ d: Math.max(...C.alas.flatMap(B => [[B.x0, B.y0], [B.x1, B.y0], [B.x1, B.y1], [B.x0, B.y1]]).map(q => E.hondura(W3(0, ...q, 0)))), f: con(() => { const c = Pp(W3(0, ...ch, z0)); for (let k = 0; k < 6; k++) { const u = (t * .11 + k / 6) % 1; g.fillStyle = `rgba(250,248,240,${(.55 * Math.min(1, u * 6) * (1 - u)).toFixed(3)})`; g.beginPath(); g.arc(c[0] + (u * 20 + Math.sin(u * 7 + k) * 4) * s, c[1] - u * 58 * s, (4 + u * 9) * s, 0, 7); g.fill(); } }) }); }
   }
 }
-const PINTADAS = [];
+/* (los colores de afuera, los de la casa del juego original) */
+const AFUERA = { muro: '#f6f1e3', muroSombra: '#e8dfca', techo: '#5f9a58', techoSombra: '#4f8650', techoBajo: '#3f6340', marco: '#fbf8ee', cruz: '#6f8f5a', vidrio: '#aacbd6', postigo: '#5c9452', puerta: '#9ab07a', tabla: 'rgba(110,85,60,.3)', teja: 'rgba(35,65,35,.42)', flores: true };
+/* (los vecinos: el granero, las casas del Sr. Harrison, la Sra. Lynde y Peg Bowen —mapa3d.js—: una casa de una sola ala, a medio frente y b medio
+   fondo, con el frente al sur, hecha con la misma mano. Lista para dibujar3d) */
+const VECINAS = { granero: { zA: 92, zL: 150, puertas: [0], ventanas: [], hastial: true, estilo: { muro: '#b5523c', muroSombra: '#9c4432', techo: '#746e69', techoSombra: '#625d59', techoBajo: '#4a4643', marco: '#f3e7d3', cruz: '#f3e7d3', vidrio: '#5a2a20', postigo: null, puerta: '#8f3d2d', tabla: 'rgba(70,22,14,.4)', teja: 'rgba(40,34,30,.35)', flores: false, paradas: true, porton: 26 } },
+  harrison: { zA: 80, zL: 128, estilo: { muro: '#e8dec6', muroSombra: '#d8ccb0', techo: '#8d7c5b', techoSombra: '#7a6b4e', techoBajo: '#5a4e38', cruz: '#6a5a3a', postigo: '#8a7350', puerta: '#7d5233', teja: 'rgba(55,42,24,.42)', flores: false } },
+  lynde: { zA: 80, zL: 132, estilo: { muro: '#f3ebd8', muroSombra: '#e4d9c1', techo: '#6b8098', techoSombra: '#5b6e85', techoBajo: '#414f61', cruz: '#4f647a', postigo: '#56708a', puerta: '#7d5233', teja: 'rgba(32,44,60,.42)' } },
+  peg: { zA: 72, zL: 116, estilo: { muro: '#cfbd9a', muroSombra: '#bba985', techo: '#7c6c56', techoSombra: '#6a5c49', techoBajo: '#4c4234', marco: '#e2d3b2', cruz: '#5a4a34', postigo: null, puerta: '#64492f', teja: 'rgba(45,34,22,.45)', flores: false } } };
+function vecina(m){ if (m.casa3d) return m.casa3d; const V = VECINAS[m.id] || VECINAS.harrison, { a, b } = m, A = { x0: -a, x1: a, y0: -b, y1: b, cuerpo: true, lomo: 'x', zA: V.zA, zL: V.zL }; A.zr = (x, y) => V.zL - (V.zL - V.zA) * Math.min(1, Math.abs(y) / b);
+  const bordes = [[[-a, b], [a, b], [0, 1]], [[-a, -b], [a, -b], [0, -1]], [[-a, -b], [-a, b], [-1, 0]], [[a, -b], [a, b], [1, 0]]].map(([pa, pb, fuera]) => ({ pa, pb, fuera, ala: A }));
+  const ventanas = V.hastial ? [[-a, 0, 'v'], [a, 0, 'v']].map(([x, y, o]) => ({ piso: 0, en: [x, y], o, sube: 46, sinCortinas: true })) : [[-a * .56, b, 'h'], [a * .56, b, 'h'], [-a * .5, -b, 'h'], [a * .5, -b, 'h'], [-a, 0, 'v'], [a, 0, 'v']].map(([x, y, o]) => ({ piso: 0, en: [x, y], o }));
+  const C = { ALTO, alas: [A], bordes, ventanas, puertas: [{ tipo: 'afuera', en: [0, b], o: 'h' }], enPlano: (p, x, y) => [m.en[0] + x, m.en[1] - y], delPlano: (x, y) => [x - m.en[0], m.en[1] - y], enAla: (x, y, k = 0) => Math.abs(x) <= a + k && Math.abs(y) <= b + k ? A : null, estilo: { ...V.estilo, humo: m.id !== 'granero' }, porche: false, chimenea: m.id === 'granero' ? null : [a * .55, 0], pintadas: [] };
+  Object.defineProperty(m, 'casa3d', { value: C, enumerable: false }); return C; }
 // (¿queda escondido detrás de la casa cerrada? el punto en la pantalla, dentro de la silueta, y más lejos que la casa)
 function tapa(C, E, p){
   // (cada ala por separado, y también la galería de atrás —su techo tapa a quien pasa detrás—: el punto, dentro de su
@@ -672,5 +707,5 @@ function puente(g, C, E, P, s, L, gente = []){   // (gente: un árbol delante de
     g.strokeStyle = '#6a4a32'; g.lineWidth = 7 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(...pb); g.lineTo(pc[0], pc[1] + R * .3); g.stroke();
     for (const [dx, dy, rx, ry, col] of [[.3, .15, .7, .55, '#e3c9d2'], [-.35, .1, .65, .5, '#e3c9d2'], [0, -.15, .8, .65, '#f3ecee']]) { g.fillStyle = col; g.beginPath(); g.ellipse(pc[0] + dx * R, pc[1] + dy * R, rx * R, ry * R, 0, 0, 7); g.fill(); }
     g.fillStyle = '#e8b4c6'; for (let j = 0; j < 9; j++) { const w = j * 2.4 + i; g.beginPath(); g.arc(pc[0] + Math.cos(w) * R * .55, pc[1] - .1 * R + Math.sin(w) * R * .4, R * .06, 0, 7); g.fill(); } g.restore(); } }); } }
-return { crear, dibujar3d, arroyo, puente, tapa, usar, AMUEBLADO, VISTAS, BUHARDILLAS, PORCHE, K7, K_MAPA, ALTO, PUERTA, VENTANA, CORTE, COL };
+return { crear, dibujar3d, vecina, arroyo, puente, tapa, usar, AMUEBLADO, VISTAS, BUHARDILLAS, PORCHE, K7, K_MAPA, ALTO, PUERTA, VENTANA, CORTE, COL };
 });

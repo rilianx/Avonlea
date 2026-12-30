@@ -7,8 +7,9 @@ cuerpo, los mismos gestos y el mismo lenguaje, así que los recibe solo; no se p
 
 **El mundo** — los alrededores de Tejas Verdes, donde están en el juego original: `mapa_exportar.js` lee el mapa del 2D y escribe
 `mapa_datos.js` (árboles, campos, caminos, el granero, las casas del Sr. Harrison, la Sra. Lynde y Peg Bowen; 10 KB en total); `mapa3d.js` lo carga por partes (en `COSAS`, lo del patio
-y lo que queda a menos de 760, o hasta donde se vea) y pinta el suelo: el pasto, los sembrados, los caminos y las sombras, con los colores del 2D. Los edificios y los
-árboles, en `dibujo.js`. Los caminos son una lista de adyacencia: los cruces del grafo del mundo
+y lo que queda a menos de 760, o hasta donde se vea) y pinta el suelo: el pasto, los sembrados, los caminos y las sombras, con los colores del 2D. Los árboles,
+en `dibujo.js`; el granero y las casas, en `casa.js` (`VECINAS`: alto, colores), con la misma mano que Tejas Verdes. Su tamaño está en
+`mapa_exportar.js`, y el de los árboles en `GRANDES` (`mapa3d.js`), a la escala de la casa. Los caminos son una lista de adyacencia: los cruces del grafo del mundo
 lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA` y `VECINOS` en `mapa_exportar.js`.
 
 - Los caminos se buscan marcando solo las casillas de cada cosa (`marcar`); si algo ancho no deja pasar, `camino()` busca más lejos y, si no

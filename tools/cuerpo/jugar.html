@@ -247,7 +247,7 @@ function enElSuelo(nombre){
 // (apoyarse en el árbol: del lado que se ve; se para donde, al sentarse, la espalda queda en el tronco)
 function apoyarse(m, gesto){
   const rumbo = (E.camara.giro + 180 + 18) % 360, a = rumbo * Math.PI / 180, f = [Math.sin(a), Math.cos(a)], fin = E.transicion(yo.av, 'sentarse_apoyada', 99, { rumbo, x: 0, y: 0 }), r = E.armar(yo.av, fin.pose, { rumbo, x: 0, y: 0 });
-  const atras = Math.max(...[r.pecho, r.cadera].map(p => -(p[0] - r.cadera[0]) * f[0] - (p[1] - r.cadera[1]) * f[1])) + r.m.fondo * .8 + 3.4, x = m.en[0] + f[0] * atras - fin.x, y = m.en[1] + f[1] * atras - fin.y;
+  const atras = Math.max(...[r.pecho, r.cadera].map(p => -(p[0] - r.cadera[0]) * f[0] - (p[1] - r.cadera[1]) * f[1])) + r.m.fondo * .8 + 3.4 * (m.k || 1), x = m.en[0] + f[0] * atras - fin.x, y = m.en[1] + f[1] * atras - fin.y;
   irA(x, y, rumbo, () => { yo.x = x; yo.y = y; yo.rumbo = rumbo; if (gesto) hacerGesto(gesto); else hacia('apoyada'); }, m); }
 function hacerGesto(nombre){
   dejaClip();
@@ -337,7 +337,7 @@ const COSAS = [
   { id: 'arroyo', cosa: 'nada', en: [92, -223, 0], giro: 0, nombre: 'el arroyo', emoji: '💧' },
   ...[[-102, -203], [2, -243], [-20, -247], [196, -230]].map(([x, y], i) => ({ id: 'juncos' + i, cosa: 'juncos', en: [x, y, 0], giro: i * 40 })),
   ...[[-20, -112], [-122, -168], [150, -165], [218, -64], [12, -186]].map(([x, y], i) => ({ id: 'flores' + i, cosa: 'flores_del_campo', en: [x, y, 0], giro: i * 50, nombre: 'las flores del campo', emoji: '🌼' })),
-  { id: 'arbol', cosa: 'arbol', en: [62, -150, 0], giro: 0, nombre: 'el manzano', emoji: '🌳' }, { id: 'arbol2', cosa: 'arbol', en: [246, 28, 0], giro: 70, nombre: 'el manzano', emoji: '🌳' },
+  { id: 'arbol', cosa: 'arbol', k: 1.4, en: [62, -150, 0], giro: 0, nombre: 'el manzano', emoji: '🌳' }, { id: 'arbol2', cosa: 'arbol', k: 1.4, en: [246, 28, 0], giro: 70, nombre: 'el manzano', emoji: '🌳' },
 ];
 const cosa = id => COSAS.find(m => m.id === id);
 // ---- la casa de Tejas Verdes (casa.js, con el plano de los dos pisos): al norte del patio, con la puerta de la cocina
@@ -386,7 +386,7 @@ const piezaEn = P => { if (!CASA || P.area === 'afuera') return null; const [px,
   return CASA.piezas.find(p => p.piso === piso && px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h) || null; };
 const HUELLA = { mesa: m => ({ c: [0, 0], h: [m.ma || 24, m.mb || 12], blando: .4 }), vaca: m => ({ c: [7, 0], h: [36, 10], blando: 1.2 }),
   carrito: m => ({ c: [-1, 0], h: [13, 18], blando: .3 }), caballo: m => ({ c: [-2, 0], h: [27, 7.5], blando: .8 }),
-  cerca: m => ({ c: [0, 0], h: [m.a + 2, 1.5], blando: .3 }), tocon: () => ({ c: [0, 0], h: [6, 6], blando: .3 }), arbol: () => ({ c: [0, 0], h: [4, 4], blando: .3 }), tina: () => ({ c: [0, 0], h: [10, 10], blando: .3 }), cantero: () => ({ c: [0, 0], h: [22, 13], blando: 2 }), agua: m => ({ c: [0, 0], h: [m.rx * .9, m.ry * .86], blando: 3 }), nada: () => ({ c: [0, 0], h: [92, 8], blando: 3 }),
+  cerca: m => ({ c: [0, 0], h: [m.a + 2, 1.5], blando: .3 }), tocon: () => ({ c: [0, 0], h: [6, 6], blando: .3 }), arbol: m => ({ c: [0, 0], h: [4 * (m.k || 1), 4 * (m.k || 1)], blando: .3 }), tina: () => ({ c: [0, 0], h: [10, 10], blando: .3 }), cantero: () => ({ c: [0, 0], h: [22, 13], blando: 2 }), agua: m => ({ c: [0, 0], h: [m.rx * .9, m.ry * .86], blando: 3 }), nada: () => ({ c: [0, 0], h: [92, 8], blando: 3 }),
   arbusto: () => ({ c: [0, 0], h: [9, 6], blando: 2 }), letrero: () => ({ c: [0, 0], h: [2, 2], blando: .3 }), edificio: m => ({ c: [0, 0], h: [m.a, m.b], blando: .3 }) };
 for (const m of COSAS) { if (HUELLA[m.cosa]) m.huella = HUELLA[m.cosa](m); m.dyn = {}; }
 const MAPA = Mapa3D.crear(HUELLA);   // (los alrededores: en COSAS está lo del patio y, de lo demás, lo que queda cerca de quien juega)
@@ -1217,11 +1217,11 @@ function dibujar0(){
   finally { E.perspectiva(null); E.ponerCamara(antes.alto, antes.giro); }
 }
 // (lo que queda fuera de la pantalla no se dibuja: p, su pie; con lo alto de un árbol y lo largo del carrito de margen)
-const anchura = m => m.cosa === 'edificio' ? 2.2 : m.k > 1 ? m.k : 1;
+const anchura = m => m.cosa === 'edificio' ? 3 : m.k > 1 ? m.k : 1;
 // (con el ojo en el mundo: 0, no se ve —detrás, a los lados o demasiado lejos—; menos de 1, se va borrando a lo lejos)
 const LEJOS_OJO = 720, aLoLejos = (m, V, Ppt, s) => { const p = E.prof(m.en); if (p < 8) return 0; const k = V.F / p, d = Math.hypot(m.en[0] - yo.x, m.en[1] - yo.y); return d > LEJOS_OJO || !enPantalla3(Ppt(m.en), s * k * anchura(m)) || (m.delMapa && p < E.prof([yo.x, yo.y, 0]) - 14 && Math.abs(Ppt(m.en)[0] - W / 2) < 60 * s * k) ? 0 : Math.min(1, (LEJOS_OJO - d) / 45); };   // (y lo que queda entre el ojo y ella, no: taparía todo)
 // (¿un granero o una casa la tapa?: está detrás, y cae en lo que ocupa en la pantalla. Entonces se ve a través, como Tejas Verdes)
-const laTapa = (m, Ppt, s) => { if (m.cosa !== 'edificio' || E.hondura([yo.x, yo.y, 0]) > E.hondura(m.en)) return false; const p = Ppt([yo.x, yo.y, 25]), Q = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [0, 90].map(z => Ppt([m.en[0] + a * m.a, m.en[1] + b * m.b, z])))), X = Q.map(q => q[0]), Y = Q.map(q => q[1]); return p[0] > Math.min(...X) && p[0] < Math.max(...X) && p[1] > Math.min(...Y) && p[1] < Math.max(...Y); };
+const laTapa = (m, Ppt, s) => { if (m.cosa !== 'edificio' || E.hondura([yo.x, yo.y, 0]) > E.hondura(m.en)) return false; const p = Ppt([yo.x, yo.y, 25]), Q = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [0, 140].map(z => Ppt([m.en[0] + a * m.a, m.en[1] + b * m.b, z])))), X = Q.map(q => q[0]), Y = Q.map(q => q[1]); return p[0] > Math.min(...X) && p[0] < Math.max(...X) && p[1] > Math.min(...Y) && p[1] < Math.max(...Y); };
 // (hasta dónde se ve el suelo —con la cámara de lejos—: hasta ahí se carga el mapa)
 const alcance = () => { const s = escala1() * zoomVe(false); return Math.max(MAPA.LEJOS, Math.min(1700, Math.hypot(W / 2 / s, H * .62 / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180)))) + 110)); };
 const enPantalla3 = (p, s) => p[0] > -75 * s && p[0] < W + 75 * s && p[1] > -45 * s && p[1] < H + 95 * s;
@@ -1259,7 +1259,7 @@ function dibujar1(V){
      afuera, lo del patio; a la lista que se le da) */
   const poblar = (pid, area, L) => { const env = n0 => { for (let i = n0; i < L.length; i++) { const f = L[i].f; L[i].f = () => sinP(f); } };
     for (const P of CUERPOS) if (P !== yo && !P.lejos && P.area === area && (area === 'afuera' || piezaEn(P)?.id === pid)) cuerpoDe(P, L, []);   // (y quien esté ahí)
-    if (area === 'afuera') { for (const m of COSAS) { if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
+    if (area === 'afuera') { for (const m of COSAS) { if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue; if (m.cosa === 'edificio') { Casa.dibujar3d(g, Casa.vecina(m), o, L, 'afuera', E); continue; }
         const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined, fr = marco([m.en[0], m.en[1], 0], [m.en[0], m.en[1], 0]); if (!fr) continue; const n0 = L.length;
         sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s }, L, d)); env(n0); } return; }
     const zA = area === 'piso1' ? CASA.ALTO : 0;
@@ -1278,6 +1278,7 @@ function dibujar1(V){
   for (const m of COSAS) { if (yo.area !== 'afuera') continue; if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
     if (m.cosa === 'nada' || (!persp && m.cosa !== 'agua' && !enPantalla3(Ppt(m.en), s * anchura(m)))) continue;
     const vel = persp && m.cosa !== 'agua' ? aLoLejos(m, V, Ppt, s) : laTapa(m, Ppt, s) ? .3 : 1; if (!vel) continue;
+    if (m.cosa === 'edificio') { Casa.dibujar3d(g, Casa.vecina(m), o, cosas, 'afuera', E, { fantasma: vel }); continue; }   // (el granero y las casas: con la misma mano que Tejas Verdes)
     const d = m.id === 'libro' && m.donde === 'mesa' ? D.sobreMesa(me, m.en, 4.5) : undefined;   // (encima de la mesa: después de las baldosas de debajo)
     if (!persp) { const n0 = cosas.length; if (MAPA.lejano(m, o, cosas, D, DPR)) { const c = cosas[n0], f = c.f; c.f = () => f(g); apretada(m, n0); continue; } }   // (los árboles, de lejos: una copia)
     const fr = marco([m.en[0], m.en[1], 0], [m.en[0], m.en[1], 0]); if (!fr) continue; const n0 = cosas.length;
