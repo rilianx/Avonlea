@@ -110,12 +110,16 @@ const unit = a => por(a, 1 / (largo(a) || 1));
 
 // dibujar a alguien: c, el avatar, la pose; o: { x, y (dónde queda en la pantalla el origen del mundo), s (escala),
 // dir o rumbo, mundo: [x, y] (dónde está en el mundo), t (segundos: el temblor del lápiz), sombra }
+/* (dónde cae cada punto: sin perspectiva, todo parejo a la escala s; con ella —o.pers: { ojo, F, x, y, s, z }—, cada punto
+   donde de verdad cae, igual que el piso y los muros de la pieza: así, al girar la cámara, nada se corre ni cambia de forma) */
+const proyeccion = (o, s) => { const e = o.pers; return e ? p => { const q = E.desdeOjo(e, e.z ? [p[0], p[1], p[2] + e.z] : p); return [e.x + q[0] * e.s, e.y + q[1] * e.s]; } : p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; }; };
+const haciaElOjo = (o, p) => { const e = o.pers; if (!e) return E.VISTA; const d = [e.ojo[0] - p[0], e.ojo[1] - p[1], e.ojo[2] - p[2] - (e.z || 0)], l = Math.hypot(...d) || 1; return d.map(v => v / l); };   // (desde dónde se lo mira)
 function dibujar(c, av, pose, o = {}){
   const s = o.s || 2; K = s / 2; KL = trazo(K); boil = Math.floor((o.t || 0) * 6);
   const r = E.armar(av, pose, { dir: o.dir ?? 4, rumbo: o.rumbo, x: o.mundo?.[0] || 0, y: o.mundo?.[1] || 0 });
-  const L = o.sinRopa ? MANIQUI : av.look, m = r.m, V = E.VISTA;
+  const L = o.sinRopa ? MANIQUI : av.look, m = r.m, V = haciaElOjo(o, r.pecho);
   r.apunta = pose.apunta ? sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, pose.apunta)) : null;   // (hacia dónde apunta lo que tiene en la mano: la cuchara, adentro de la olla)
-  const P = p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; };
+  const P = proyeccion(o, s);
   const dz = o.dz || 0, H = p => E.hondura(dz ? [p[0], p[1], p[2] + dz] : p);   // (dz: alzada —arriba del carrito—; para el orden con lo demás)
   let deBrazo = false; const partes = [], meter = (d, f) => partes.push({ d, f, brazo: deBrazo });   // (o.soloBrazos: nada más los brazos con la mano a más de esa altura, y lo que tienen —para pintarlos sobre una mesa que tapa el resto—)
   const fw = ap(r.R0, [0, 1, 0]), de_frente = punto(fw, V);   // (>0: mira hacia la cámara)
@@ -1328,22 +1332,41 @@ function granos(c, w, h){
 // de las personas)
 function mueble(c, ob, o = {}, partes, d){
   const s = o.s || 2; K = s / 2; KL = trazo(K); boil = Math.floor((o.t || 0) * 6);
-  const P = p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; };
+  const P = proyeccion(o, s);
   const g = (ob.giro || 0) * RAD, ex = [Math.cos(g), Math.sin(g), 0], ey = [-Math.sin(g), Math.cos(g), 0], w = ob.en;
   const L = (a, b, z) => sum(w, sum(sum(por(ex, a), por(ey, b)), [0, 0, z]));
-  if (!partes) return suelta(c, ob, L, P, s, o.t || 0, E.VISTA);
+  const V = haciaElOjo(o, L(0, 0, (ob.alto || 20) / 2)), sEn = q => o.pers ? s * Math.max(6, E.profDe(o.pers, w)) / Math.max(6, E.profDe(o.pers, q)) : s;   // (sEn: el grueso de cada pieza, a la distancia de esa pieza)
+  if (!partes) return suelta(c, ob, L, P, s, o.t || 0, V);
   if (ob.cosa === 'alfombra' || ob.cosa === 'agua') d = -1e9;   // (en el suelo: antes que todo lo que se para encima)
   const pz = piezas(ob), n0 = partes.length;
   const capa = {};   // (una capa por cosa y por cuadro: la comparten sus piezas)
-  if (pz) for (const [q, parte] of pz) partes.push({ d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, s, o.t || 0, E.VISTA) });
+  if (pz) for (const [q, parte] of pz) partes.push({ d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, /^tabla|^cuerpo/.test(parte) ? s : sEn(L(...q)), o.t || 0, V) });
   // (lo que hay sobre la mesa: cada cosa entera y una sola vez, después de toda la tabla —si la dibujara cada baldosa, saldría cortada o doble—)
   if (pz && ob.cosa === 'mesa') for (const [a, b, cosa, n, pico] of ob.cosas || []) { const al = ob.alto || 25, en = L(a, b, al + .1); let h = E.hondura(en);
     for (let k = 0; k < TABLA[0] * TABLA[1]; k++) { const q = baldosa(ob, k); h = Math.max(h, E.hondura(L(q[4], q[5], al))); }
-    partes.push({ d: h + .02 + E.hondura(en) * 1e-4, f: () => encima(c, cosa, en, P, s, n, pico) }); }
-  if (!pz) partes.push({ d: d ?? E.hondura(w), f: () => suelta(c, ob, L, P, s, o.t || 0, E.VISTA) });
+    partes.push({ d: h + .02 + E.hondura(en) * 1e-4, f: () => encima(c, cosa, en, P, sEn(en), n, pico) }); }
+  if (!pz) partes.push({ d: d ?? E.hondura(w), f: () => suelta(c, ob, L, P, s, o.t || 0, V) });
   conLapiz(partes, n0);
 }
+/* QUIÉN TAPA A QUIÉN. Cada pieza va por la distancia de su centro, y con cosas grandes eso falla: el centro de una mesa larga
+   queda más cerca que una silla que está delante de ella. Entre dos cosas que no se tocan hay siempre una recta en el piso
+   que las separa: la que queda del lado del ojo va delante, entera. Lo que se toca —quien está sentado, su silla y la mesa—
+   se mueve junto y sigue pieza por pieza.
+   grupos: [{ es: sus cuatro esquinas en el piso, z, alto, items: sus piezas de la lista }]; ojo: [x, y] (muy lejos, si no hay
+   perspectiva); Pt: del mundo a la pantalla; ve: si un punto está delante del ojo. Cambia la «d» de las piezas */
+const casco = P => { P = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const m = L => { const o = []; for (const p of L) { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (p[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (p[0] - o[o.length - 2][0]) <= 0) o.pop(); o.push(p); } o.pop(); return o; }; return [...m(P), ...m(P.reverse())]; };
+const seTapan = (A, B) => { let m = 1e9; for (const Q of [A, B]) for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = (a[0] - b[0]) / l; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+  for (const q of A) { const v = q[0] * nx + q[1] * ny; if (v < a0) a0 = v; if (v > a1) a1 = v; } for (const q of B) { const v = q[0] * nx + q[1] * ny; if (v < b0) b0 = v; if (v > b1) b1 = v; } m = Math.min(m, Math.min(a1, b1) - Math.max(a0, b0)); if (m <= 0) return m; } return m; };   // (cuántos píxeles se tapan)
+function delante(A, B, ojo){ for (const [X, Y, si] of [[A, B, 1], [B, A, -1]]) for (let i = 0; i < 4; i++) { const a = X[i], b = X[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = q => ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])) / l; if (Y.every(q => f(q) <= .3)) return f(ojo) >= 0 ? si : -si; } return 0; }   // (1: A delante; −1: B; 0: se tocan)
+const esquinas = (en, giro, c, h) => { const g = (giro || 0) * RAD, C = Math.cos(g), S = Math.sin(g); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const u = c[0] + a * h[0], v = c[1] + b * h[1]; return [en[0] + u * C - v * S, en[1] + u * S + v * C]; }); };
+const ALTOS = { silla: 25, sofa: 20, cama: 20, mantequera: 18, fregadero: 26, estufa: 30, banquito: 9 };
+function ordenar(grupos, ojo, Pt, ve){
+  const G = grupos.filter(o => o.items.length); for (const o of G) { const T = o.es.flatMap(([x, y]) => [[x, y, o.z], [x, y, o.z + o.alto]]); o.casco = ve && !T.every(ve) ? null : casco(T.map(Pt)); o.junto = o; o.d0 = Math.min(...o.items.map(x => x.d)); o.d1 = Math.max(...o.items.map(x => x.d)); o.mas = 0; }
+  const raiz = o => { while (o.junto !== o) o = o.junto; return o; }, R = [];
+  for (let i = 0; i < G.length; i++) for (let j = 0; j < i; j++) { const A = G[i], B = G[j]; if (A.z !== B.z || !A.casco || !B.casco || seTapan(A.casco, B.casco) < 1) continue; const f = delante(A.es, B.es, ojo); if (!f) raiz(A).junto = raiz(B); else R.push(f > 0 ? [A, B] : [B, A]); }
+  for (let n = 0, cambia = true; cambia && n < 12; n++) { cambia = false; for (const [X, Y] of R) { const x = raiz(X), y = raiz(Y); if (x === y) continue; const falta = Y.d1 + y.mas - X.d0 - x.mas; if (falta >= 0) { x.mas += falta + .02; cambia = true; } } }
+  for (const o of G) { const m = raiz(o).mas; if (m) for (const x of o.items) x.d += m; } }
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
+return { CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
 });

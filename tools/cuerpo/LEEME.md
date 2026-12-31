@@ -590,6 +590,13 @@ elige la manera según el contexto (`contexto`: lo que acaban de hacer, lo que l
 contexto, una al azar de las que van con ellas (Marilla reta; dos niñas se cuentan secretos), sin repetir la de recién; y a
 veces contesta la otra. En las escenas, si la línea no tiene `#cuerpo`, `Gestos.tono` la elige por lo que dice.
 
+## Al girar la cámara (`revisar_vistas.js`)
+
+Dentro de una pieza, los muebles se dibujan con la misma perspectiva que el piso y los muros, punto por punto (`o.pers`,
+`proyeccion` en `dibujo.js`); las personas van sin deformarse, a la escala de donde están. Quién tapa a quién lo decide
+`Dibujo.ordenar`: entre dos cosas que no se tocan, la que queda del lado del ojo. `node tools/cuerpo/revisar_vistas.js [piezas]`
+gira la cámara en cada pieza y avisa si un mueble se corre de su sitio o queda sobrepuesto a otro.
+
 ## Marilla y Matthew, y el menú al tocar
 
 - **Tocar el suelo**: camina hasta ahí; dos toques seguidos, corriendo. `rayo3` pasa del punto de la pantalla al mundo y

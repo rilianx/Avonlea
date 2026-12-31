@@ -52,6 +52,10 @@ const pantalla = p => { if (PERSP) return enPerspectiva(p); const x = cg * p[0] 
 let PERSP = null;
 const perspectiva = o => { const a = PERSP; if (o !== undefined) PERSP = o; return a; };
 const prof = p => { const o = PERSP?.ojo || [0, 0, 0], d0 = p[0] - o[0], d1 = p[1] - o[1], d2 = p[2] - o[2], y = sg * d0 + cg * d1; return y * ca - d2 * sa; };
+// (lo mismo, con el ojo que se le da —o: { ojo, F }—, sin ponerlo: para dibujar algo suelto en la perspectiva de la pieza.
+// Lo que queda al lado del ojo o detrás se va por el borde, no se da vuelta)
+const profDe = (o, p) => (sg * (p[0] - o.ojo[0]) + cg * (p[1] - o.ojo[1])) * ca - (p[2] - o.ojo[2]) * sa;
+function desdeOjo(o, p){ const d0 = p[0] - o.ojo[0], d1 = p[1] - o.ojo[1], d2 = p[2] - o.ojo[2], y = sg * d0 + cg * d1, k = o.F / Math.max(6, y * ca - d2 * sa); return [(cg * d0 - sg * d1) * k, -(d2 * ca + y * sa) * k]; }
 function enPerspectiva(p){ const o = PERSP.ojo, d0 = p[0] - o[0], d1 = p[1] - o[1], d2 = p[2] - o[2];
   const x = cg * d0 - sg * d1, y = sg * d0 + cg * d1, hondo = Math.max(.5, y * ca - d2 * sa), u = d2 * ca + y * sa, k = PERSP.F / hondo;
   return [x * k, -u * k]; }
@@ -387,6 +391,6 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
 
 const HOJA = [.97, .24];   // (la hoja en que se escribe, sobre las rodillas: cuánto va hacia adelante y cuánto hacia arriba)
 return { HOJA, cuadroEn, volcada, bocaDe, MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
-  medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, perspectiva, prof, piernaHasta,
+  medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, perspectiva, prof, profDe, desdeOjo, piernaHasta,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });
