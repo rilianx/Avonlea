@@ -85,9 +85,9 @@ const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, mand
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') terminarCharla(P); cumplir(q, o); },
   dice(q, t, piensa){ if (seVe(q)) ui.decir(q, t, piensa); },
   seVe, cambio: () => ui.pintar(),
-  salta(q, o){ const P = cuerpo(q); if (!P || !o) return; sueltaSitio(P); terminarTrans(P); P.post = null; P.sentadaEn = null; P.lejos = false; cortar(P); P.nOrden = (P.nOrden || 0) + 1;   // (no llegó: se lo pone ahí)
+  salta(q, o){ const P = cuerpo(q); if (!P || !o) return; sueltaSitio(P); terminarTrans(P); P.post = null; P.sentadaEn = null; P.lejos = false; cortar(P); P.abrio = !o.abre; P.nOrden = (P.nOrden || 0) + 1;   // (no llegó: se lo pone ahí)
     if (PIEZAS[o.lugar] && o.lugar !== 'afuera') { P.pieza = o.lugar; [P.x, P.y] = PIEZAS[o.lugar].libres[0]; } else { P.pieza = 'afuera'; const [x, y] = puntoV(o); if (Math.hypot(x - GG.x, y - GG.y) > LEJOS_V) P.lejos = true; else [P.x, P.y] = libreCerca('afuera', x, y); }
-    if (o.tipo === 'hace') { hacerOrden(P, o); P.hace = true; } },
+    if (o.tipo === 'hace') { hacerOrden(P, P.abrio ? o : { ...o, gesto: o.abre }); P.hace = true; } },
   pregunta(p){
     if (!p) return ui.preguntar(null);
     if (YO.q !== 'ana') return setTimeout(() => V.decideSola(), 600);
