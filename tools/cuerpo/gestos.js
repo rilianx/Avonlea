@@ -907,7 +907,46 @@ function brinco(av, anda, fase, k = 1){
     for (const q of p.piernas) q[2] = Math.max(0, q[2]);
     const alto = h0 + (h1 - h0) * suave(t / DUR) + (s > 0 && s < 1 ? 4 * s * (1 - s) * .5 * k * m.L : 0);
     p.alto = Math.max(alto, cadera(p)); return p; } }; }   // (cadera(p): con el pie más bajo en el suelo; menos que eso, lo atravesaría)
-const DEL_MOTOR = { brinco, paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, conCosa, PAREJA, UTILES, NOMBRE_UTIL, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
+/* ACOSTARSE, DE VERDAD. Una curva que pasa por las claves sin detenerse en ellas (como la del brinco): cada clave, [cuándo, pose,
+   y lo demás que cambia: números] */
+const vecDe = p => [p.inclinar || 0, p.girar || 0, p.cabeza?.[0] || 0, p.cabeza?.[1] || 0, ...p.brazos.flat(), ...p.piernas.flatMap(q => [q[0], q[1], q[2], q[3] ?? q[2] - q[0]])];
+function curva(K, t){
+  t = Math.max(K[0][0], Math.min(K[K.length - 1][0], t)); let j = 0; while (j < K.length - 2 && t > K[j + 1][0]) j++;
+  const v = k => [...vecDe(k[1]), ...(k[2] || [])], B = v(K[j]), C = v(K[j + 1]), tb = K[j][0], tc = K[j + 1][0], d = tc - tb, u = (t - tb) / d, u2 = u * u, u3 = u2 * u;
+  const A = j ? v(K[j - 1]) : null, D = j < K.length - 2 ? v(K[j + 2]) : null;   // (en las puntas, parte y llega quieta)
+  const x = B.map((b, i) => { const a = A ? (C[i] - A[i]) / (tc - K[j - 1][0]) : 0, e = D ? (D[i] - b) / (K[j + 2][0] - tb) : 0, lim = (m, p, q) => p * q <= 0 ? 0 : Math.sign(m) * Math.min(Math.abs(m), 3 * Math.abs(p), 3 * Math.abs(q));   // (sin pasarse de las claves)
+    const de = (C[i] - b) / d, an = A ? (b - A[i]) / (tb - K[j - 1][0]) : de, si = D ? (D[i] - C[i]) / (K[j + 2][0] - tc) : de;
+    return (2 * u3 - 3 * u2 + 1) * b + (u3 - 2 * u2 + u) * d * lim(a, an, de) + (3 * u2 - 2 * u3) * C[i] + (u3 - u2) * d * lim(e, de, si); });
+  return { pose: { inclinar: x[0], girar: x[1], cabeza: [x[2], x[3]], brazos: [x.slice(4, 7), x.slice(7, 10)], piernas: [x.slice(10, 14), x.slice(14, 18)], ancla: 'cadera' }, mas: x.slice(18) }; }
+/* en el suelo: las manos atrás, se apoya en los codos con una rodilla arriba, baja la espalda y al final la cabeza, y estira la pierna */
+const AL_SUELO = [[0, () => base('sentada_suelo')],
+  [.5, () => ({ inclinar: -20, cabeza: [0, 14], brazos: [[-40, 28, 34], [-40, 28, 34]], piernas: [[88, 8, 10, 0], [104, 9, 48, null]] })],
+  [1.05, () => ({ inclinar: -46, girar: 5, cabeza: [0, 24], brazos: [[-46, 26, 62], [-46, 26, 62]], piernas: [[90, 7, 8, 0], [120, 9, 88, null]] })],
+  [1.65, () => ({ inclinar: -72, girar: 2, cabeza: [0, 20], brazos: [[-22, 26, 50], [-22, 26, 50]], piernas: [[90, 6, 6, 0], [120, 8, 84, null]] })],
+  [2.3, () => base('acostada')]], DEL_SUELO_DUR = 2;
+E.TRANSICIONES.acostarse.dur = 2.3; E.TRANSICIONES.incorporarse.dur = DEL_SUELO_DUR;
+{ const antes = E.transicion; E.transicion = (av, nombre, seg, o = {}) => { if (nombre !== 'acostarse' && nombre !== 'incorporarse') return antes(av, nombre, seg, o);
+  const s = antes(av, nombre, 0, o), k = Math.max(0, Math.min(1, seg / E.TRANSICIONES[nombre].dur)), t = 2.3 * (nombre === 'acostarse' ? k : 1 - k);   // (la cadera, donde estaba)
+  return { ...s, pose: curva(AL_SUELO.map(([a, f]) => [a, f()]), t).pose }; }; }
+/* en la cama: de espaldas a ella, se sienta en el borde, apoya las manos, sube las piernas girando y se recuesta en la almohada.
+   S: { p: dónde queda la cadera acostada, rumbo: el de acostada, lado: [ux, uy] hacia dónde se baja, alto: del colchón }
+   → { dur, pie: dónde se para, rumbo: hacia dónde mira ahí, en(t): { pose, x, y, rumbo } }. Para levantarse, al revés: en(dur − t) */
+function aLaCama(av, S){
+  const CAMA = S.alto ?? 14, rumbo = (Math.atan2(S.lado[0], S.lado[1]) * 180 / Math.PI + 360) % 360, giro = ((S.rumbo - rumbo + 540) % 360) - 180, T0 = E.TRANSICIONES.sentarse.dur;
+  const fin = clip(av, 'dormir').cuadros[0], m = E.medidas(av), borde = 12, fuera = Math.min(9.5, borde + 1.2 - m.muslo * .45), h0 = CAMA + .35 + m.fondo * .95, h1 = E.armar(av, fin, { rumbo: S.rumbo }).cadera[2] + CAMA - 14;
+  const sit = E.transicion(av, 'sentarse', T0, { rumbo, x: 0, y: 0 }), pie = [S.p[0] + S.lado[0] * fuera - sit.x, S.p[1] + S.lado[1] * fuera - sit.y], sube = h0 - E.armar(av, sit.pose, { rumbo }).cadera[2];
+  const d = giro > 0 ? 1 : 0, dos = (cerca, lejos) => d ? [lejos, cerca] : [cerca, lejos];   // (la pierna que sube primero: la del lado de los pies de la cama)
+  const K = [[0, base('sentada'), [h0, fuera, 0]],
+    [.3, { inclinar: 8, cabeza: [0, 10], brazos: [[-10, 20, 14], [-10, 20, 14]], piernas: [[90, 6, 86, null], [90, 6, 86, null]] }, [h0, fuera, .02]],
+    [.8, { inclinar: -18, cabeza: [0, 10], brazos: [[-34, 24, 12], [-34, 24, 12]], piernas: dos([112, 5, 34, 0], [106, 5, 58, 0]) }, [h0, fuera * .8, .34]],
+    [1.3, { inclinar: -34, cabeza: [0, 16], brazos: [[-44, 24, 30], [-44, 24, 30]], piernas: dos([102, 6, 18, 0], [112, 6, 40, 0]) }, [h0, fuera * .3, .86]],
+    [1.8, { inclinar: -58, cabeza: [0, 22], brazos: [[-42, 26, 58], [-42, 26, 58]], piernas: dos([92, 5, 8, 0], [114, 7, 60, null]) }, [(h0 + h1) / 2, 0, 1]],
+    [2.6, fin, [h1, 0, 1]]], T1 = 2.6;
+  return { dur: T0 + T1, pie, rumbo, en(t){
+    if (t < T0) { const s = E.transicion(av, 'sentarse', Math.max(0, t), { rumbo, x: pie[0], y: pie[1] }), k = suave(Math.max(0, Math.min(1, t / T0))); s.pose.asiento = null; s.pose.subir = sube * k; return { pose: s.pose, x: s.x, y: s.y, rumbo }; }
+    const { pose, mas: [alto, l, g] } = curva(K, t - T0); pose.alto = alto; pose.almohada = t > T0 + 1.9;
+    return { pose, x: S.p[0] + S.lado[0] * l, y: S.p[1] + S.lado[1] * l, rumbo: (rumbo + giro * g + 360) % 360 }; } }; }
+const DEL_MOTOR = { aLaCama, brinco, paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, conCosa, PAREJA, UTILES, NOMBRE_UTIL, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
 // (los gestos que se agregan desde otro archivo —gestos_sola.js: lo que hace quien juega sola—, y con qué se arman)
 const agregar = G => Object.assign(GESTOS, G), PARTES = { sum, ap, por, base, mano, delPecho, delSuelo, boca, claves, ida_y_vuelta, tramo, suave };

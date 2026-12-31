@@ -9,7 +9,7 @@
      conversar (hablar) y qué tareas toma (pedir: el motor hace los pasos, y su cuerpo los ejecuta).
    Es una aproximación: el lógico cuenta en minutos y cuadrantes; el real, en segundos y pasos. Un minuto lógico es un
    segundo (vel); mientras se conversa a la vista, el reloj va como el de verdad; de noche, cuando todos duermen, rápido.
-   mando: { orden(q, o), dice(q, texto, piensa), salta(q, o)?, seVe(q)?, cambio()? } */
+   mando: { orden(q, o), dice(q, texto, piensa), salta(q, o)?, ocupa(q)? (levantándose de la cama: ese rato no es atraso), seVe(q)?, cambio()? } */
 (function (raiz) {
   const enNode = typeof module !== 'undefined' && !!module.exports;
   const { Motor } = enNode ? require('../lenguaje/motor.js') : raiz, { Mundo } = enNode ? require('./mundo.js') : raiz, { MundoMinimo } = enNode ? require('./mundo_minimo.js') : raiz;
@@ -66,7 +66,7 @@
     const duermen = () => quienes.every(q => estado(q)?.verbo === 'dormir');
     function avanza(m){ t += m; M.alTiempo(t); W.avanzarHasta(t); return mirar(); }
     function tick(dt){
-      for (const q of viven()) { const c = de(q); c.t += dt; if (!c.llego && !c.preso && c.t > TARDE && c.orden?.tipo !== 'va') { mando.salta?.(q, c.orden); c.llego = true; c.t = 0; } }
+      for (const q of viven()) { const c = de(q); if (!mando.ocupa?.(q)) c.t += dt; if (!c.llego && !c.preso && c.t > TARDE && c.orden?.tipo !== 'va') { mando.salta?.(q, c.orden); c.llego = true; c.t = 0; } }
       junta += dt; if (junta < MIRA) return; alTiro(); const d = Math.min(junta, .5); junta = 0;
       const p = pendiente(), k = p && JSON.stringify(p); if (k !== pedia) { pedia = k; mando.pregunta?.(p); }
       if (!corre || p || viven().some(q => espera(C[q]) && paciente(q))) return;

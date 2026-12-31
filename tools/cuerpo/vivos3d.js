@@ -70,8 +70,8 @@ function hacer3(o, listo){   // (la orden de hacer algo: hasta su sitio, y ahí.
     if (ge === 'acodarse' || ge === 'clavar') [x, y, r] = AFUERA3.cerca; if (ge === 'regar' && o.lugar !== 'campo') [x, y, r] = AFUERA3.huerta; if (ge === 'dar_de_comer') [x, y, r] = AFUERA3.heno;
     return irAfuera(x, y, r, luego(() => ge ? hacerGesto(ge) : o.postura && o.postura !== 'de_pie' && hacia(o.postura === 'sentada' ? 'sentada' : 'agachada'))); }
   const que = ge && GE.CON_QUE[GE.deQue(ge)], m = que && MUEBLES_CASA.find(q => q.cosa === que && q.lugar === pz.id && q.piso === pz.piso) || (o.verbo === 'dormir' && muebleDe(pz, 'cama'));
-  if (o.verbo === 'dormir' && m && sitioGesto(m, 'dormir')) { const S = sitioGesto(m, 'dormir'); return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.rumbo, luego(() => { yo.usa = { m, nombre: 'dormir', S }; hacerGesto('dormir'); }), m); }
-  if (m && sitioGesto(m, ge)) { const S = sitioGesto(m, ge); yo.vaA = S.p; yo.vaSilla = S.silla; return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.rumbo, luego(() => { yo.usa = { m, nombre: ge, S }; hacerGesto(ge); }), m); }
+  if (o.verbo === 'dormir' && m && sitioGesto(m, 'dormir')) { const S = sitioGesto(m, 'dormir'); return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.llega ?? S.rumbo, luego(() => { yo.usa = { m, nombre: 'dormir', S }; hacerGesto('dormir'); }), m); }
+  if (m && sitioGesto(m, ge)) { const S = sitioGesto(m, ge); yo.vaA = S.p; yo.vaSilla = S.silla; return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.llega ?? S.rumbo, luego(() => { yo.usa = { m, nombre: ge, S }; hacerGesto(ge); }), m); }
   const mc = !ge && o.postura === 'sentada' && o.junto_a === 'mesa' && MESA_DE_COMER.has(pz.id) && muebleDe(pz, 'mesa'), Sc = mc && sitioGesto(mc, 'comer');   // (a esperar en la mesa: donde va a comer)
   if (Sc?.silla) { yo.vaA = Sc.p; yo.vaSilla = Sc.silla; return irPorLaCasa(mc.piso, CASA.delPlano(...Sc.pie), Sc.rumbo, luego(() => { yo.silla = Sc.silla; hacia('sentada'); }), mc); }
   if ((ge && (GE.SE_SIENTA.has(GE.deQue(ge)) || G.postura === 'sentada')) || (!ge && o.postura === 'sentada')) { const s = (o.junto_a === 'mesa' && MUEBLES_CASA.find(q => q.lugar === pz.id && q.piso === pz.piso && q.id === 'silla_' + qDe(yo) && !ocupado3(q))) || asiento3(pz), v = ge && GE.enPostura(ge, 'sentada'); if (s) { sentarseEn(s, v || undefined); if (yo.ir) { const f = yo.ir.luego; yo.ir.luego = luego(f); } return; }
@@ -135,6 +135,7 @@ const CASITA = /[?&]casa\b/.test(location.search) || !(navigator.webdriver || /[
 const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, ...(CASITA ? PRIMEROS : {}), mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') { for (const x of P.orden.con) callar(cuerpo(x)); callar(P); } if (P === JUG) GANCHO.juega?.(false); if (o?.verbo === 'llamar_a_la_mesa') aLaMesa3(q); cumplir(q, o); },
   dice(q, t, piensa){ porDecir.push({ q, t, piensa, t0: reloj }); }, seVe, cambio: () => ui.pintar(),
+  ocupa(q){ const P = cuerpo(q); return P?.modo === 'trans' && !!P.trans?.C; },
   salta(q, o){ const P = cuerpo(q); if (!P || !o || (P === JUG && !JUG.vive)) return; if (o.tipo === 'charla') { P.hace = true; return; } ponerEn(P, o); cumplir(q, o); },
   pregunta(p){ if (!p) return ui.preguntar(null); if (qDe(JUG) !== 'ana' || JUG.vive) return setTimeout(() => V.decideSola(), 600);
     if (p.tipo === 'charla') ui.preguntar('¿Qué dice Ana?', p.ops.map((t, i) => ['💬 ' + t, () => V.elegir(i)]));
@@ -143,7 +144,7 @@ window.VIVO = V;
 // (Marilla llama a comer: se oye en toda la casa y en el patio)
 let llamo3 = -1e9; function aLaMesa3(q){ const L = LENGUAJE.logica.llamados.a_la_mesa[q]; if (!L) return; llamo3 = reloj; const t = L[Math.floor(Math.random() * L.length)]; setTimeout(() => seVe(q) ? ui.decir(q, t) : ui.decir('lejos', `📣 ${cuerpo(q)?.av.nombre || q}, desde la cocina: ${t}`), 900); }
 // (ponerlo ahí, sin caminar: al empezar el día, o si algo no lo dejó llegar)
-function ponerEn(P, o){ Object.assign(P, { ir: null, luego: null, despues: null, espera: null, medio: null, g: null, clip: null, trans: null, cola: [], postura: null, usa: null, silla: null, modo: 'libre', v: 0, utiles: [], sigue: null, lejos: false, r: null, ajuste: null });
+function ponerEn(P, o){ Object.assign(P, { ir: null, luego: null, despues: null, espera: null, medio: null, g: null, clip: null, trans: null, cola: [], postura: null, usa: null, enCama: null, silla: null, modo: 'libre', v: 0, utiles: [], sigue: null, lejos: false, r: null, ajuste: null });
   comoSi(P, () => { const pz = PIEZA3(o.lugar); if (pz) { P.area = 'piso' + pz.piso; P.lift = pz.piso ? CASA.ALTO : 0; [P.x, P.y] = CASA.enPlano(0, ...sitioLibre(pz)); } else { const [x, y, , l] = punto3(o); P.area = 'afuera'; P.lift = 0; P.x = x; P.y = y; P.lejos = !!l; } }); }
 // (hablarle a alguien: una charla del lenguaje, si hay una para ahora; si no, de lo que está haciendo)
 function hablarle(Q){

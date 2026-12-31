@@ -602,6 +602,14 @@ viene a su silla y empiezan a comer cuando están todos (`llamar_a_la_mesa`, `se
 - Las pruebas (Playwright) lo ven como con `?todos`; con `?casa`, como quien juega.
 - Las sillas están guardadas bajo su mesa y salen cuando alguien se va a sentar (`Dibujo.acomoda`).
 
+## Acostarse y levantarse
+
+En la cama (`GE.DEL_MOTOR.aLaCama`, gestos.js; la lleva `pasoCama`, jugar.html): se llega al lado que tenga lugar, de espaldas a
+ella; se sienta en el borde, sube las piernas girando, se recuesta y se tapa. Para levantarse, lo mismo al revés, y siempre: si
+la llaman, la mueven o le toca otra cosa mientras duerme (`yo.enCama`), primero se levanta y después eso; ese rato no le cuenta
+como atraso (`ocupa`, mundo/vivo.js). En el suelo: las manos atrás, los codos, la espalda y al final la cabeza. Las claves del suelo
+están en gestos.js (`AL_SUELO`) y mandan sobre las de `TRANSICIONES.acostarse` de esqueleto.js.
+
 ## Lo que no cambia se pinta una vez (adentro de la casa)
 
 Con la cámara quieta, el piso, las paredes y lo que se ve por las puertas quedan guardados (`FONDO`), y los muebles seguidos, en
