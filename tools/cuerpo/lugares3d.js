@@ -28,6 +28,8 @@ const SITIOS3 = [
   { k: 'baldes', l: 'cocina', pl: [106, 246], de: [119, 249], dib: { giro: 90 }, alto: 11, ancho: 9 },
   { k: 'leche', l: 'cocina', pl: [186, 173], de: [186, 186], alto: 11, ancho: 9 },
   { k: 'lena', l: 'cocina', pl: [129, 175], de: [129, 188], dib: { cosa: 'leña' }, alto: 9, ancho: 8 },
+  { k: 'huevos', l: 'cocina', pl: [197, 187], de: [186, 193], alto: 8, ancho: 7 },
+  { k: 'flores', l: 'cocina', pl: [174, 232], de: [193, 234], sin: 1, mesa: [20, 0] },   // (en su florero, sobre la mesa)
   { k: 'ropa_sucia', l: 'cocina', pl: [208, 198], de: [196, 198], alto: 12, ancho: 9 },
   { k: 'ropa_limpia', l: 'cocina', pl: [208, 213], de: [195, 211], alto: 12, ancho: 9 },
 ];
@@ -39,7 +41,10 @@ const sitioDe3 = (k, l) => SITIOS3.find(s => s.k === k && s.l === zonaDe3(l));
 const pasa3 = (P, v, k) => P.mitad && P.orden?.tipo === 'hace' && P.orden.verbo === v && (!k || P.orden.cosa === k);
 // (lo que quedó tirado por ahí, fuera de su lugar: un sitio más, donde esté)
 const SUELTAS3 = [], suelta3 = k => SUELTAS3.find(s => s.k === k);
+// (hay una sola cesta para los huevos, un canasto para cada ropa y un par de baldes: si alguien los trae, no hay otros iguales esperando)
+const DE_A_UNA = new Set(['huevos', 'leche', 'ropa_sucia', 'ropa_limpia']);
 const cuantas3 = s => { if (s.suelta) return 1; if (!s.l) return s.tomada ? 0 : 1; if (s.util && (suelta3(s.k) || CUERPOS.some(P => P.utiles?.includes(s.k)))) return 0;
+  if (DE_A_UNA.has(s.k) && CUERPOS.some(P => pasa3(P, 'tomar', s.k) || (qQ(P) && !pasa3(P, 'poner', s.k) && V.carga(qQ(P)).some(x => x[0] === s.k)))) return 0;
   let n = V.cosas(s.l)[s.k] || 0; for (const P of CUERPOS) if (P.orden && zonaDe3(P.orden.lugar) === s.l) { if (pasa3(P, 'tomar', s.k)) n = 0; if (pasa3(P, 'poner', s.k)) n = Math.max(n, 1); } return n; };
 // (lo que alguien lleva: los utensilios, y su carga)
 function carga3(P){ const q = P === JUG || qDe(P) !== qQ(JUG) ? qQ(P) : null; let L = q ? V.carga(q).map(x => x[0]) : []; const o = P.orden;
@@ -50,10 +55,35 @@ const limpia3 = P => { if (P.utiles?.includes('baldes') && (V.cosas('corral').ba
 function llevan3(){ const ib = SUELTAS3.findIndex(s => s.k === 'baldes'); if (ib >= 0 && (V.cosas('corral').baldes || 0) < 1) SUELTAS3.splice(ib, 1);
   for (const s of SITIOS3) if (s.tomada && !suelta3(s.k) && !CUERPOS.some(P => P.utiles?.includes(s.k))) s.tomada = false;
   for (const P of CUERPOS) { const o = P.orden;
-    if (o?.tipo === 'hace' && P.hace && !P.mitad && POR_MITADES.test(o.verbo)) { if (P.modo === 'gesto' && /^(recoger|dejar|entregar|recibir)$/.test(P.g.nombre)) { P.gesticula = true; if (P.g.t >= P.g.C.cuadros.length / P.g.C.fps * .52) P.mitad = true; } else if (P.gesticula || (quieta3(P) && reloj - P.t0 > 3)) P.mitad = true; }
+    if (o?.tipo === 'hace' && P.hace && !P.mitad && POR_MITADES.test(o.verbo)) { if (P.modo === 'gesto' && /^(recoger|dejar|entregar|recibir|poner_en_la_mesa)$/.test(P.g.nombre)) { P.gesticula = true; if (P.g.t >= P.g.C.cuadros.length / P.g.C.fps * .52) P.mitad = true; } else if (P.gesticula || (quieta3(P) && reloj - P.t0 > 3)) P.mitad = true; }
     limpia3(P);
     P.carga = carga3(P);
-    if (P.sigue && P.modo === 'libre' && !P.ir && !P.medio) { const f = P.sigue; P.sigue = null; comoSi(P, f); } } }
+    if (P.sigue && P.modo === 'libre' && !P.ir && !P.medio) { const f = P.sigue; P.sigue = null; comoSi(P, f); }
+    ronda3(P); }
+  { const s = SITIOS3.find(s => s.mesa), m = MUEBLES_CASA.find(m => m.id === 'mesa' && m.lugar === s.l); if (cuantas3(s) > 0) m.dyn.florero = s.mesa; } }
+/* LO QUE SE HACE ANDANDO (postura: 'caminando', en el lenguaje): nadie barre siempre el mismo rincón, ni riega siempre el mismo
+   repollo. Cada tanto (seg), unos pasos hasta otro sitio de por ahí, y sigue. Sin gesto propio, en cada parada hace alguna cosa de `para` */
+const HUERTA3 = [[-153, -66, 270], [-153, -92, 270], [-172, -26, 180], [-198, -26, 180], [-205, -112, 0], [-178, -112, 0]], unoDe = L => L[Math.floor(Math.random() * L.length)];
+const RONDAS3 = {
+  barrer: { seg: 12, a: P => { const pz = piezaEn(P); return pz && CASA.enPlano(0, ...sitioLibre(pz, true)); } },
+  regar: { seg: 10, a: () => unoDe(HUERTA3) },
+  trabajar_el_campo: { seg: 14, a: P => { const [x, y, r] = AFUERA3.campo; return [x + Math.random() * 70 - 35, y - Math.random() * 60, r]; } },
+  jugar_en_la_huerta: { seg: 2.5, a: () => unoDe(HUERTA3), para: ['oler_una_flor', 'mirar_hormigas', 'besar_un_brote', 'admirar', 'cantar', 'girar_y_girar', 'seguir_con_la_mirada'] },
+  pasear: { seg: 3, a: P => { const [x, y] = P.paseo ||= [P.x, P.y], g = Math.random() * 6.28; return [x + Math.cos(g) * (35 + Math.random() * 45), y + Math.sin(g) * (25 + Math.random() * 35)]; }, para: [null, null, 'pensar', 'estirarse'], nina: [null, 'escuchar_el_bosque', 'sentir_el_viento', 'admirar'] },
+};
+// (ya llegó, y el reloj está esperando a otro que viene lejos: que no se quede tieso —mira por ahí, se estira; con las manos ocupadas, unos pasos—)
+const MIENTRAS = ['seguir_con_la_mirada', 'pensar', 'estirarse', 'seguir_con_la_mirada'];
+function mientras3(P){ const o = P.orden, q = qQ(P); if (o?.tipo !== 'va' || !P.hace || P.lejos || !q || (P === JUG && !P.vive) || V.preso(q) || P.g || P.modo !== 'libre' || !quieta3(P)) { if (!P.g) P.quietaDesde = reloj; return; }
+  if (reloj - (P.quietaDesde ??= reloj) < 1.5) return; P.quietaDesde = reloj + 3;
+  if (!P.carga?.length) return comoSi(P, () => hacerGesto(unoDe(MIENTRAS)));
+  const g = Math.random() * 6.28, x = P.x + Math.cos(g) * 22, y = P.y + Math.sin(g) * 22, pz = piezaEn(P); if (pz ? cabeEn(pz, ...CASA.delPlano(x, y)) : !CASA.dentro(...CASA.delPlano(x, y))) comoSi(P, () => irAfuera(x, y, null, () => {})); }
+function ronda3(P){ mientras3(P); const o = P.orden, R = o?.tipo === 'hace' && P.hace && !P.lejos && (P !== JUG || P.vive) && RONDAS3[o.verbo], q = R && qQ(P);
+  if (!R || !q || V.preso(q)) { if (!R) P.paseo = P.ronda = null; return; }
+  if (P.ronda?.n !== P.nOrden) { P.ronda = { n: P.nOrden, t: reloj }; P.paseo = null; }
+  if (P.ir || P.sigue || P.modo === 'trans' || P.espera || P.luego || P.despues) { P.ronda.t = reloj; return; }
+  if (reloj - P.ronda.t < (R.para && P.g ? Math.max(4, Math.min(8, P.g.C.cuadros.length / P.g.C.fps)) : R.seg)) return;
+  const a = R.a(P); if (!a) return; const n = P.nOrden, sigue = f => () => { if (P.nOrden === n) f(); };
+  comoSi(P, () => dePie(sigue(() => irAfuera(a[0], a[1], a[2] ?? null, sigue(() => { P.ronda.t = reloj; const g = R.para ? unoDe(R.nina && P.av.escala < .9 ? R.nina : R.para) : o.gesto; if (g && GE.GESTOS[g]) hacerGesto(g); }))))); }
 // ---------------------------------------------------------------- ir a buscar, y devolver (en comoSi: «yo» es quien lo hace)
 function irSitio3(s, luego){ const pa = s.pie, d = Math.hypot(pa[0] - yo.x, pa[1] - yo.y); if (yo.area === s.area && d < 3) { yo.rumbo = s.rumbo; return luego(); }
   if (s.area !== 'afuera') irPorLaCasa(s.area === 'piso1' ? 1 : 0, CASA.delPlano(...pa), s.rumbo, luego); else irAfuera(pa[0], pa[1], s.rumbo, luego); if (!yo.ir) luego(); }
@@ -104,7 +134,7 @@ const NOMBRE_LUGAR3 = { libro: 'al pie del manzano', botella: 'en el armario', b
 // (pasarle algo a alguien que lo recibe: los dos, de frente, y la cosa cambia de manos a la mitad)
 function darse3(P, o, vale){
   const Q = CUERPOS.find(X => X !== P && qQ(X) && V.estado(qQ(X))?.verbo === 'recibir'); if (!Q) { P.hace = true; return; } Q.recibe = o.cosa;
-  const va = vale(() => { if (P.modo === 'trans' || Q.modo === 'trans' || Q.sigue) { P.espera = va; return; } P.cosaGesto = nombreMano3(o.cosa); P.hace = Q.hace = true; caraACara(P, Q, 'entregar'); }); alLado(P, Q, va); }
+  const va = vale(() => { if (P.modo === 'trans' || Q.modo === 'trans' || Q.sigue) { P.espera = va; return; } P.cosaGesto = nombreMano3(o.cosa); P.hace = Q.hace = true; caraACara(P, Q, 'entregar', () => { P.mitad = Q.mitad = true; }); }); alLado(P, Q, va); }
 
 // ---------------------------------------------------------------- dibujarlas, y tocarlas
 GANCHO.cosas3 = () => [...SITIOS3, ...SUELTAS3].filter(s => !s.sin && s.area === yo.area && (s.suelta ? piezaEn(yo)?.id === s.pieza : !s.pl || piezaEn(yo)?.id === 'cocina') && ((s.n = cuantas3(s)) > 0 || s.queda)).map(s => { s.ob = { cosa: s.k, en: s.en, ...s.dib, ...(s.queda ? { con: s.n > 0 } : {}), ...(s.k === 'lena' ? { quedan: Math.min(3, s.n) } : {}) }; return s; });

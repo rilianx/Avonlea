@@ -269,7 +269,7 @@ function pasoCama(T, dt){
 let TOMA = null;
 function tomaDeOrdeñe(dt){
   const G = JUG.modo === 'gesto' && JUG.g?.nombre === 'ordeñar' && !JUG.vive, c = E.camara, dif = (a, b) => ((a - b + 540) % 360) - 180;
-  if (G && !TOMA) TOMA = { de: [c.alto, c.giro], a: [25, (JUG.rumbo + 100) % 360], ult: [c.alto, c.giro], va: true };
+  if (G && !TOMA) TOMA = { de: [c.alto, c.giro], a: [38, (JUG.rumbo + 100) % 360], ult: [c.alto, c.giro], va: true };
   if (!TOMA) return; if (Math.abs(TOMA.ult[0] - c.alto) > .6 || Math.abs(dif(TOMA.ult[1], c.giro)) > .6) TOMA.suelta = true;   // (la movieron)
   if (!G && TOMA.va) { TOMA.va = false; if (!TOMA.suelta) TOMA.a = TOMA.de; }
   const da = TOMA.a[0] - c.alto, dg = dif(TOMA.a[1], c.giro), k = Math.min(1, dt * 3);
@@ -1128,7 +1128,7 @@ function pasoCuerpo(dt){
       Object.assign(pose, { mano: f.mano, manos: f.manos, cara: f.cara, objetos: k > .3 ? f.objetos : undefined, apunta: f.apunta, corona: f.corona });
       if (G.nombre === 'ordeñar') { pose = GE.leche(av, pose, GE.cuantaLeche(yo, dt, reloj, window.VIVO, typeof qDe === 'function' ? qDe(yo) : null), yo.leche.seg); if (yo.leche.k >= 1 && !yo.leche.manda) { yo.modo = 'libre'; yo.g = null; } }   // (los dos baldes llenos: se termina)
       if (G.postura !== 'de_pie') { pose.ancla = 'cadera'; mundo = yo.anclaPostura; }
-      if (pose.mano) { pose.mano = GE.DEL_MOTOR.conCosa(pose.mano, G.cosa || 'manzana'); const o = yo.carga?.find(k => k !== G.cosa); if (o && !pose.mano[0] && /^(recoger|dejar)$/.test(G.nombre)) pose.mano[0] = GE.DEL_MOTOR.PAREJA[o]?.[1] || o; }   // (la manzana de los gestos: lo que de verdad se toma o se da)
+      if (pose.mano) { pose.mano = GE.DEL_MOTOR.conCosa(pose.mano, G.cosa || 'manzana'); const o = yo.carga?.find(k => k !== G.cosa); if (o && !pose.mano[0] && /^(recoger|dejar)$/.test(G.nombre)) pose.mano[0] = GE.DEL_MOTOR.enUna(o); }   // (la manzana de los gestos: lo que de verdad se toma o se da)
       if (yo.medio?.nombre === G.nombre && G.t >= dur * yo.medio.f) { const h = yo.medio.hacer; yo.medio = null; h(); }
       if (yo.usa?.nombre === G.nombre && pose.objetos) {   // (la cosa del gesto es la del mundo: la mesa se queda —con lo que el gesto le pone—; la vaca, la del gesto)
         const m = yo.usa.m, S = yo.usa.S;
@@ -1368,13 +1368,21 @@ function dibujar1(V){
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = cosas.length;
       const dM = E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m); { sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(m.lado && { colcha: null }) }, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s, pers: fr.pers }, cosas, dM)); envolver(n0); }
       if (m.lado) Cama3d.pintar(g, m, Ppt, zA, cosas, E.hondura, s, dM); if (persp && !SE_MUEVE.has(m.cosa)) marcaFijo(cosas, n0, [m.id, m.en, m.asiento, JSON.stringify(m.dyn), Cama3d.clave(m)].join()); apretada(m, n0); if (m.huella) grupos.push(D.grupoDe(m, zA, cosas.slice(n0).filter(q => !q.ropa))); } }
+  /* (una cerca larga, con alguien al lado: de a tramos, cada uno con su hondura —un poste y su pedazo de tabla, recortado de la cerca
+     entera—; con una sola, la del medio, quien está al otro lado de una punta salía por delante) */
+  const enTramos = (m, n0) => { if (cosas.length !== n0 + 1 || !m.a) return; const g0 = (m.giro || 0) * Math.PI / 180, C = Math.cos(g0), S = Math.sin(g0), al = (x, y) => [(x - m.en[0]) * C + (y - m.en[1]) * S, (y - m.en[1]) * C - (x - m.en[0]) * S];
+    const L = [...CUERPOS.filter(P => !P.lejos && P.area === 'afuera').map(P => [P.x, P.y]), ...['vaca', 'caballo'].map(cosa).filter(Boolean).map(q => q.en)].map(q => al(q[0], q[1])).filter(([u, v]) => Math.abs(u) < m.a + 40 && Math.abs(v) < 40); if (!L.length) return;
+    const c0 = cosas.pop(), en = u => [m.en[0] + u * C, m.en[1] + u * S, 0], h0 = E.hondura([m.en[0], m.en[1], 0]), n = Math.round(m.a / 15), w = m.a / n, X = u => Ppt(en(u))[0], ancho = Math.abs(X(m.a) - X(-m.a)) / (2 * n);
+    if (ancho < 3.6 * s) { const u = Math.max(-m.a, Math.min(m.a, L.sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))[0][0])); cosas.push({ ...c0, d: c0.d + E.hondura(en(u)) - h0 }); return; }   // (vista de punta)
+    for (let k = -n; k <= n; k++) { const a = k === -n ? null : X((k - .5) * w), b = k === n ? null : X((k + .5) * w), haciaX = X(1) > X(0) ? 1 : -1, x0 = a ?? (b - haciaX * 1e4), x1 = b ?? (a + haciaX * 1e4);
+      cosas.push({ ...c0, d: c0.d + E.hondura(en(k * w)) - h0, f: () => { g.save(); g.beginPath(); g.rect(Math.min(x0, x1) - .3, -1e4, Math.abs(x1 - x0) + .6, 3e4); g.clip(); c0.f(); g.restore(); } }); } };
   for (const m of COSAS) { if (yo.area !== 'afuera') continue; if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
     if (m.cosa === 'nada' || (!persp && m.cosa !== 'agua' && !enPantalla3(Ppt(m.en), s * anchura(m)))) continue;
     const vel = persp && m.cosa !== 'agua' ? aLoLejos(m, V, Ppt, s) : laTapa(m, Ppt, s) ? .3 : 1; if (!vel) continue;
     if (m.cosa === 'edificio') { Casa.dibujar3d(g, Casa.vecina(m), o, cosas, 'afuera', E, { fantasma: vel }); continue; }   // (el granero y las casas: con la misma mano que Tejas Verdes)
     if (!persp) { const n0 = cosas.length; if (MAPA.lejano(m, o, cosas, D, DPR)) { const c = cosas[n0], f = c.f; c.f = () => f(g); apretada(m, n0); continue; } }   // (los árboles, de lejos: una copia)
     const fr = marco([m.en[0], m.en[1], 0], [m.en[0], m.en[1], 0]); if (!fr) continue; const n0 = cosas.length;
-    sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas)); envolver(n0); apretada(m, n0);
+    sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas)); envolver(n0); apretada(m, n0); if (m.cosa === 'cerca') enTramos(m, n0);
     if (vel < 1) for (let i = n0; i < cosas.length; i++) { const f = cosas[i].f; cosas[i].f = () => { g.globalAlpha = vel; f(); g.globalAlpha = 1; }; } }
   if (BOTELLA.donde === 'suelo' && BOTELLA.area === yo.area) { const en = BOTELLA.en, zA = yo.area === 'piso1' ? CASA.ALTO : 0, fr = marco(en, [en[0], en[1], zA]), n0 = cosas.length;
     if (fr) { sinP(() => D.mueble(g, { cosa: 'botella', en }, { ...o, x: fr.x, y: fr.y + (zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0), s: fr.s, pers: fr.pers }, cosas, persp ? E.hondura([en[0], en[1], zA]) : undefined)); envolver(n0); } }

@@ -475,7 +475,7 @@ function poseDe(P){
   if (P.pieza !== 'afuera') { p.sinSombrero = true; k += 'adentro'; }   // (en la casa, sin sombrero, como en el 3D)
   // (lo que tiene en las manos: la cosa del gesto, lo suyo —P.mano— y lo que lleva —P.carga: los baldes, la leña, la escoba; lugares.js—)
   const DM = GE.DEL_MOTOR, ob = MANO[P.mano], cg = P.g?.cosa && (MANO[P.g.cosa] || P.g.cosa), lleva = [...(ob ? [ob] : []), ...(P.carga || [])];
-  if (p.mano) { p.mano = DM.conCosa(p.mano, cg || ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : 'manzana')); const o = P.carga?.find(k => k !== cg); if (o && !p.mano[0] && /^(recoger|dejar)$/.test(P.g?.nombre)) p.mano[0] = DM.PAREJA[o]?.[1] || o; }
+  if (p.mano) { p.mano = DM.conCosa(p.mano, cg || ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : 'manzana')); const o = P.carga?.find(k => k !== cg); if (o && !p.mano[0] && /^(recoger|dejar)$/.test(P.g?.nombre)) p.mano[0] = DM.enUna(o); }
   if (lleva.length && !p.mano?.some(Boolean) && !/acostada|boca_abajo/.test(P.post || '') && !P.trans && !DM.UTILES[GE.deQue(P.g?.nombre || '')]) p = DM.llevar(P.av, { ...p, brazos: p.brazos.map(b => [...b]) }, lleva.length > 1 ? lleva.slice(0, 2) : lleva[0]);
   if (/marea/.test(P.g?.nombre || '')) p.cara = 'mareada';
   if (P.vive && P.post === 'acostada') { p.cara = 'dormida'; k += 'dormida'; }

@@ -122,6 +122,8 @@ export const gestos = gestosDe({
   apilar: { mueve: 'deja el hacha apoyada, junta los trozos partidos en los brazos y los apila contra la pared', vuelta: 5, una_vez: true },
   arrear: { mueve: 'camina detrás de la vaca agitando los brazos; la vaca avanza unos pasos y se detiene a comer', vuelta: 4 },
   revisar_tablas: { mueve: 'empuja con una mano las tablas de la cerca, una por una, buscando las sueltas', vuelta: 3, una_vez: true },
+  rezar: { mueve: 'de rodillas junto a la cama, las manos juntas y la cabeza baja', vuelta: 7 },
+  descansar: { mueve: 'sentada, las manos en la falda; mira a un lado y a otro', vuelta: 9 },
   clavar: { mueve: 'sujeta la tabla con una mano y le da martillazos al clavo con la otra', vuelta: 2 },
   empujar_la_tabla: { mueve: 'empuja la tabla arreglada para ver que no se mueve, y se endereza', vuelta: 2, una_vez: true },
   abrir_el_libro: { mueve: 'se sienta, abre el libro sobre las rodillas y busca la página', vuelta: 3, una_vez: true },
@@ -206,7 +208,7 @@ export const pasa_solo = procesos(
 // ---------------------------------------------------------------- las acciones (las hace el mundo)
 
 export const dormir = primitivo('dormir', (_q: Persona, cama: Lugar) => ({ se_ve: { donde: 'en {cama}, en la cama', alrededor: 'la pieza a oscuras o con poca luz; la ropa del día doblada en una silla', empieza: { postura: 'acostada', mira: 'cama', mano: null, gesto: 'acomodarse', seg: 10 }, mientras: { gesto: 'respirar_dormida' } }, callado: true, icono: '💤', donde: cama, junto_a: 'cama', postura: 'acostada', dura: '1h' }))
-export const descansar = primitivo('descansar', (_q: Persona) => ({ de_conversar: true, icono: '🪑', postura: 'sentada', dura: '15m' }))
+export const descansar = primitivo('descansar', (_q: Persona) => ({ se_ve: { mientras: { postura: 'sentada', gesto: 'descansar' } }, de_conversar: true, icono: '🪑', postura: 'sentada', dura: '15m' }))
 // (en la mesa, cada uno en su casa: comer ensucia un plato; el desayuno es pan con mantequilla, si hay)
 export const desayunar = primitivo('desayunar', (_q: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, sentada a la mesa', alrededor: 'en la mesa, un plato de avena, una taza y el pan', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: 'sentarse', seg: 10 }, mientras: { mano: 'cuchara', gesto: 'comer' }, termina: { mano: null, gesto: 'apartar_el_plato', seg: 10 } }, de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', postura: 'sentada', usa: ['taza'], dura: '25m',
   deja: [en(casa).platos_sucios.suma(1), si(en(casa).pan.gt(0), en(casa).pan.suma(-1)), si(en(casa).mantequilla.gt(0), en(casa).mantequilla.suma(-1))] }))
@@ -278,7 +280,7 @@ export const jugar_en_la_huerta = primitivo('jugar_en_la_huerta', (_q: Persona) 
 export const jugar_sola = primitivo('jugar_sola', (_q: Persona) => ({ opcion: 'Jugar sola', icono: '✨', donde: 'tejas_verdes', postura: 'caminando', dura: '2h' }))
 export const sonar_despierta = primitivo('sonar_despierta', (_q: Persona) => ({ icono: '☁️', donde: 'pieza', junto_a: 'ventana', postura: 'sentada', dura: '20m' }))
 export const mirar_las_vacas = primitivo('mirar_las_vacas', (_q: Persona) => ({ icono: '🐄', donde: 'corral', junto_a: 'cerca', postura: 'de_pie', dura: '15m' }))
-export const rezar = primitivo('rezar', (_q: Persona) => ({ callado: true, icono: '🙏', donde: 'pieza', junto_a: 'cama', postura: 'agachada', dura: '5m' }))
+export const rezar = primitivo('rezar', (_q: Persona) => ({ se_ve: { donde: 'en la pieza, junto a la cama', alrededor: 'la colcha, la ventana ya oscura', empieza: { postura: 'de_pie', mira: 'cama', seg: 3 }, mientras: { postura: 'agachada', gesto: 'rezar' }, termina: { postura: 'de_pie', seg: 3 } }, callado: true, icono: '🙏', donde: 'pieza', junto_a: 'cama', postura: 'agachada', dura: '5m' }))
 export const estudiar = primitivo('estudiar', (_q: Persona, l: Lugar) => ({ callado: true, icono: '✏️', donde: l, junto_a: 'mesa', postura: 'sentada', usa: ['pizarra'], dura: '30m' }))
 // (con otra: si se ven; si una se va, la otra deja)
 // LAS ESTACIONES: en invierno se patina en el estanque helado de los Barry y se anda en trineo por la cuesta; en

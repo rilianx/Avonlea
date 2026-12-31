@@ -86,7 +86,9 @@
       // (cuánto lleva de lo que hace, de 0 a 1: así se llenan los baldes. null: no lo está haciendo ahora —va llegando, o lo cortó una charla—)
       avance(q, verbo){ const o = W.E.personas[q]?.ocupado; return o && o.que.split(' ')[0] === verbo && o.hasta > o.desde ? Math.max(0, Math.min(1, (t - o.desde) / (o.hasta - o.desde))) : null; },
       // ---- del real al lógico
-      llego(q){ const c = C[q]; if (c && !c.llego) { c.llego = true; c.t = 0; } },
+      llego(q){ const c = C[q]; if (!c || c.llego) return; c.llego = true; c.t = 0;
+        // (el cuerpo ya está donde iba y al reloj le faltaba camino: llegó, y sigue con lo suyo —que no se quede parado ahí—. Quien va con otro, o en la calesa, no)
+        const p = W.E.personas[q], v = p?.viaje; if (c.orden?.tipo === 'va' && v && v.llega > t && (!p.en || p.en === 'nada') && (!p.sigue || p.sigue === 'nadie') && !Object.values(W.E.personas).some(x => x.sigue === q) && !mando.lejos?.(q)) Object.assign(v, { llega: t, pasos: null }); },
       retener(q, si = true, callada = false){ const c = de(q); if (c.preso === si) return; c.preso = si; if (callada) { c.llego = false; c.t = 0; } else if (!si && c.orden) { c.llego = false; c.t = 0; mando.orden(q, c.orden); } },
       preso: q => !!C[q]?.preso,
       esta(q, l){ if (l && !mandadas.has(q) && lugarDe(q) !== l) { W.poner(q, l); M.alTiempo(t); mirar(); } },

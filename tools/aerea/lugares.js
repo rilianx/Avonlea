@@ -24,6 +24,7 @@ const SITIOS2 = [
   { k: 'escoba', l: 'cocina', x: 57, y: 86, pie: [-4, 12, 10], dib: { giro: 0, apoya: 3, ladea: 2 }, alto: 34, ancho: 7, util: 1 },
   { k: 'baldes', l: 'cocina', x: 17, y: 145, pie: [15, 2, 275], alto: 13, ancho: 12 },
   { k: 'leche', l: 'cocina', x: 177, y: 88, pie: [0, 12, 0], alto: 13, ancho: 12 },
+  { k: 'huevos', l: 'cocina', x: 193, y: 98, pie: [-8, 9, 30], alto: 9, ancho: 9 },
   { k: 'lena', l: 'cocina', x: 103, y: 87, pie: [0, 12, 0], dib: { cosa: 'leña' }, alto: 11, ancho: 10 },
   { k: 'ropa_sucia', l: 'cocina', x: 205, y: 116, pie: [-14, 5, 80], alto: 14, ancho: 10 },
   { k: 'ropa_limpia', l: 'cocina', x: 16, y: 184, pie: [15, 1, 275], alto: 14, ancho: 10 },
@@ -37,14 +38,39 @@ const zonaDe2 = l => GEOGRAFIA.lugares[l]?.zona || l, sitioDe2 = (k, l) => SITIO
 const pasa2 = (P, v, k) => P.mitad && P.orden?.tipo === 'hace' && P.orden.verbo === v && P.orden.cosa === k;   // (a mitad de tomar o de dejar algo, ya cambió de manos; el lógico lo anota al terminar)
 // (lo que quedó tirado por ahí, fuera de su lugar: un sitio más, donde esté)
 const SUELTAS2 = [], suelta2 = k => SUELTAS2.find(s => s.k === k);
+// (hay una sola cesta para los huevos, un canasto para cada ropa y un par de baldes: si alguien los trae, no hay otros iguales esperando)
+const DE_A_UNA = new Set(['huevos', 'leche', 'ropa_sucia', 'ropa_limpia']);
 const cuantas2 = s => { if (s.suelta) return 1; if (s.util && suelta2(s.k)) return 0; if (s.util && GENTE.some(P => P.utiles?.includes(s.k))) return 0; if (!s.l) return 1;
+  if (DE_A_UNA.has(s.k) && GENTE.some(P => pasa2(P, 'tomar', s.k) || (qQ(P) && !pasa2(P, 'poner', s.k) && V.carga(qQ(P)).some(x => x[0] === s.k)))) return 0;
   let n = V.cosas(s.l)[s.k] || 0; for (const P of GENTE) if (P.orden && zonaDe2(P.orden.lugar) === s.l) { if (pasa2(P, 'tomar', s.k)) n = 0; if (pasa2(P, 'poner', s.k)) n = Math.max(n, 1); } return n; };
 function carga2(P){ const q = qQ(P); let L = q ? V.carga(q).map(x => x[0]) : []; const o = P.orden;
   if (P.mitad && o?.tipo === 'hace') { if (o.verbo === 'tomar' && o.cosa && !L.includes(o.cosa)) L.push(o.cosa); if (/^(poner|entregar|regalar)$/.test(o.verbo)) L = L.filter(x => x !== o.cosa); if (o.verbo === 'recibir' && P.recibe && !L.includes(P.recibe)) L.push(P.recibe); }
   return [...(P.utiles || []), ...L].map(nombreMano2); }
 const POR_MITADES = /^(tomar|poner|entregar|regalar|recibir)$/;
 const limpia2 = P => { if (P.utiles?.includes('baldes') && (V.cosas('corral').baldes || 0) < 1) P.utiles = P.utiles.filter(k => k !== 'baldes'); };   // (los que ordeñó llenos ya son la leche)
-const llevan2 = () => { const ib = SUELTAS2.findIndex(s => s.k === 'baldes'); if (ib >= 0 && (V.cosas('corral').baldes || 0) < 1) SUELTAS2.splice(ib, 1); for (const P of GENTE) { limpia2(P); P.carga = carga2(P); } };
+const llevan2 = () => { const ib = SUELTAS2.findIndex(s => s.k === 'baldes'); if (ib >= 0 && (V.cosas('corral').baldes || 0) < 1) SUELTAS2.splice(ib, 1); for (const P of GENTE) { limpia2(P); P.carga = carga2(P); ronda2(P); }
+  const M = ESTADO_PIEZAS.mesa.cocina ||= [], i = M.findIndex(c => c.mundo), hay = (V.cosas('cocina').flores || 0) > 0 || GENTE.some(P => P.mitad && P.orden?.verbo === 'poner' && P.orden.cosa === 'flores'); if (hay && i < 0) M.push({ k: 'flores', p: [15, 4], mundo: true }); else if (!hay && i >= 0) M.splice(i, 1); };   // (el florero, en la mesa)
+/* LO QUE SE HACE ANDANDO (postura: 'caminando', en el lenguaje), como en 3D: cada tanto (seg), unos pasos hasta otro sitio de por
+   ahí, y sigue con lo mismo; sin gesto propio, en cada parada hace alguna cosa de `para` */
+const unoDe = L => L[Math.floor(Math.random() * L.length)], cantero2 = () => { const b = unoDe(O.BEDS); return [b.x, b.y + 23, 0]; };
+const RONDAS2 = {
+  barrer: { seg: 12, a: P => unoDe(PIEZAS[P.pieza].libres) }, regar: { seg: 10, a: cantero2 },
+  trabajar_el_campo: { seg: 14, a: P => [P.paseo[0] + Math.random() * 90 - 45, P.paseo[1] + Math.random() * 50 - 25, 90] },
+  jugar_en_la_huerta: { seg: 2.5, a: cantero2, para: ['oler_una_flor', 'mirar_hormigas', 'besar_un_brote', 'admirar', 'cantar', 'girar_y_girar', 'seguir_con_la_mirada'] },
+  pasear: { seg: 3, a: P => [P.paseo[0] + Math.random() * 130 - 65, P.paseo[1] + Math.random() * 90 - 45], para: [null, null, 'pensar', 'estirarse'], nina: [null, 'escuchar_el_bosque', 'sentir_el_viento', 'admirar'] },
+};
+// (ya llegó, y el reloj está esperando a otro que viene lejos: que no se quede tieso —mira por ahí, se estira; con las manos ocupadas, unos pasos—)
+const MIENTRAS = ['seguir_con_la_mirada', 'pensar', 'estirarse', 'seguir_con_la_mirada'];
+function mientras2(P){ const o = P.orden, q = qQ(P); if (o?.tipo !== 'va' || P.lejos || !q || (P === YO && !P.vive) || V.preso(q) || P.g || P.clip || P.post || !quietaV(P)) { if (!P.g) P.quietaDesde = reloj; return; }
+  if (reloj - (P.quietaDesde ??= reloj) < 1.5) return; P.quietaDesde = reloj + 3;
+  if (!P.carga?.length) return hacer(P, unoDe(MIENTRAS)); const [x, y] = libreCerca(P.pieza, P.x + rnd(-26, 26), P.y + rnd(-18, 18)); ir(P, x, y); }
+function ronda2(P){ mientras2(P); const o = P.orden, R = o?.tipo === 'hace' && P.hace && !P.lejos && (P !== YO || P.vive) && RONDAS2[o.verbo], q = R && qQ(P);
+  if (!R || !q || V.preso(q)) { if (!R) P.paseo = P.ronda = null; return; }
+  if (P.ronda?.n !== P.nOrden) { P.ronda = { n: P.nOrden, t: reloj }; P.paseo = [P.x, P.y]; }
+  if (!quietaV(P)) { P.ronda.t = reloj; return; }
+  if (reloj - P.ronda.t < (R.para && P.g ? Math.max(4, Math.min(8, P.g.C.cuadros.length / P.g.C.fps)) : R.seg)) return;
+  const [x, y, r] = R.a(P), [u, v] = libreCerca(P.pieza, x, y), n = P.nOrden, sigue = () => { if (P.nOrden !== n) return; P.ronda.t = reloj; if (r != null) P.ang = r; const g = R.para ? unoDe(R.nina && NINAS.has(P.q) ? R.nina : R.para) : o.gesto; if (!g || !GE.GESTOS[g]) return; if (GE.GESTOS[g].postura === 'agachada') ponerPostura(P, 'agachada', () => gesto(P, g)); else hacer(P, g); };
+  cortar(P); P.ronda.t = reloj; const va = () => { if (P.nOrden === n) ir(P, u, v, sigue); }; if (P.post) ponerPostura(P, null, va); else va(); }
 // ---------------------------------------------------------------- ir a buscar, y devolver
 function irSitio2(P, s, luego){ irAPieza(P, s.pz, () => { const x = s.x + s.pie[0], y = s.y + s.pie[1], q = libreCerca(s.pz, x, y), va = () => { P.ang = s.pie[2]; luego(); }; if (Math.hypot(P.x - q[0], P.y - q[1]) < 3 && !P.post && !P.trans) { cortar(P); P.cola = []; return va(); } ir(P, ...q, va); }); }
 const util2 = k => SITIOS2.find(s => s.util && s.k === k), enSuLugar2 = k => { const s = util2(k); return !!s && cuantas2(s) > 0; };

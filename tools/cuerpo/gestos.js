@@ -121,6 +121,7 @@ function sitioOrdeñe(av){
   cacheOrdeñe.set(k, mejor); return mejor;
 }
 const tramo = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));   // (0 antes de a, 1 después de b)
+const CERCA = 20.6;   // (el alto de la tabla de arriba de la cerca)
 const MESA = 25;   // (el alto de la mesa de la cocina, desde el suelo)
 // sentada a la mesa: quien es bajita (Ana, Diana) se sienta en una silla más alta, con los pies colgando, para que el
 // pecho le quede sobre la tabla como a una persona grande (unos 5 más arriba); las piernas, un poco hacia atrás
@@ -348,23 +349,31 @@ const GESTOS = {
   // (el azadón: arriba, sobre el hombro; cae delante, y tira la tierra hacia uno)
   azadonar: { postura: 'de_pie', vuelta: 2.4, repite: true, motor: 'trabajar_el_campo', pose(av, t){
     const K = [[0, 0], [.34, 1], [.44, 1], [.6, 2], [.86, 3], [1, 0]], at = pos => claves(K.map(([u, i]) => [u, pos[i]]), t);
-    let p = base('de_pie'); p.inclinar = at([14, 0, 28, 22]); p.cabeza = [0, at([14, 6, 12, 18])]; p.piernas = [[16, 5, 12, null], [-10, 5, 10, null]]; const r = E.armar(av, p);
-    p = mano(av, p, 0, at([delPecho(r, -1.5, 5, -11), delPecho(r, .5, 6, -4), delPecho(r, -1, 6, -10), delPecho(r, -1, 3, -10)])); p = mano(av, p, 1, at([delPecho(r, 1.5, 9, -13), delPecho(r, 2, 8.5, 2), delPecho(r, 1, 11.5, -11), delPecho(r, 1, 8.5, -14)]));
+    const alta = Math.max(0, Math.min(1, ((av.escala || 1) - .7) / .3)), baja = at([.1, 0, 1, .8]), fl = baja * (14 + 22 * alta); let p = base('de_pie'); p.inclinar = at([20, 0, 40 + 22 * alta, 38 + 20 * alta]); p.cabeza = [0, at([14, 6, 2, 6])]; p.piernas = [[16 + fl, 5, 12 + 1.7 * fl, null], [-10 + fl, 5, 10 + 1.5 * fl, null]]; const r = E.armar(av, p), suelo = (y, x) => [delSuelo(r, -x, y - 7.3, 14), delSuelo(r, x, y, 10.2)], [a2, b2] = suelo(12, 1), [a3, b3] = suelo(8, 1);   // (el golpe y el tirón: la hoja, en la tierra, con cualquier estatura)
+    p = mano(av, p, 0, at([delPecho(r, -1.5, 5, -11), delPecho(r, .5, 6, -4), a2, a3])); p = mano(av, p, 1, at([delPecho(r, 1.5, 9, -13), delPecho(r, 2, 8.5, 2), b2, b3]));
     p.mano = ['azada', null]; p.manos = ['agarra', 'agarra']; p.cara = 'neutra'; return p; } },
   // (el hacha arriba de la cabeza con las dos manos, cae, el leño se parte en dos; y otro leño)
   hachar: { postura: 'de_pie', vuelta: 3, repite: true, motor: 'partir_lena (hachazo)', pose(av, t){
     const K = [[0, 0], [.3, 1], [.42, 1], [.52, 2], [.68, 2], [1, 0]], at = pos => claves(K.map(([u, i]) => [u, pos[i]]), t);
-    let p = base('de_pie'); p.inclinar = at([8, -6, 30]); p.cabeza = [0, at([22, 4, 14])]; p.piernas = [[8, 12, 12, null], [8, 12, 12, null]]; const r = E.armar(av, p);
-    p = mano(av, p, 0, at([delPecho(r, -1, 6, -11), delPecho(r, -.8, 5, 8), delPecho(r, -.8, 7, -9)])); p = mano(av, p, 1, at([delPecho(r, 1.2, 8, -8), delPecho(r, .8, 2, 11.5), delPecho(r, .8, 11.5, -9.5)]));
+    const alta = Math.max(0, Math.min(1, ((av.escala || 1) - .7) / .3)), fl = at([.1, 0, 1]) * (8 + 22 * alta); let p = base('de_pie'); p.inclinar = at([8, -6, 38 + 18 * alta]); p.cabeza = [0, at([22, 4, 4])]; p.piernas = [[8 + fl, 12, 12 + 1.7 * fl, null], [8 + fl, 12, 12 + 1.7 * fl, null]]; const r = E.armar(av, p);   // (el golpe: el filo llega al tronco, con cualquier estatura)
+    p = mano(av, p, 0, at([delPecho(r, -1, 6, -11), delPecho(r, -.8, 5, 8), delSuelo(r, -.8, 2.5, 18.4)])); p = mano(av, p, 1, at([delPecho(r, 1.2, 8, -8), delPecho(r, .8, 2, 11.5), delSuelo(r, .8, 8.5, 15.4)]));
     p.mano = ['hacha', null]; p.manos = ['agarra', 'agarra']; p.cara = t > .4 && t < .6 ? 'triste' : 'neutra'; p.objetos = [{ cosa: 'tocon', en: [0, 21, 0], abre: t < .5 ? 0 : Math.min(1, (t - .5) / .12), prof: [0, 0, 4] }]; return p; } },
-  // (en cuclillas frente a la cerca: una mano sujeta la tabla, la otra martilla)
+  // (de pie a la cerca —a 11, la tabla de arriba a CERCA de alto—: una mano sujeta la tabla, la otra martilla el clavo por arriba)
   clavar: { postura: 'de_pie', vuelta: 1.4, repite: true, motor: 'arreglar_cerca (clavar)', pose(av, t){
-    let p = E.mezclar(base('de_pie'), base('agachada'), .7); p.cabeza = [0, 4]; const r = E.armar(av, p), g = ida_y_vuelta(t, 0, .42, .5, .62);
-    p = mano(av, p, 0, delPecho(r, -3.5, 10, -3)); p = mano(av, p, 1, delPecho(r, 2.2, 7.5 + .6 * (1 - g), -2.6 + 5.5 * g)); p.mano = [null, 'martillo']; p.manos = ['abierta', 'agarra']; p.cara = 'neutra'; return p; } },
-  // (acodado en la cerca, mirando los animales; se acomoda de a ratos)
+    let p = E.mezclar(base('de_pie'), base('agachada'), av.escala > .9 ? .3 : .12); const g = ida_y_vuelta(t, 0, .42, .5, .62); p.inclinar = 24 - 5 * g; p.cabeza = [6, 14]; const r = E.armar(av, p);
+    p = mano(av, p, 0, delSuelo(r, -5.5, 11, CERCA + .6)); p = mano(av, p, 1, delSuelo(r, 2.6, 8 - 2 * g, CERCA + 2.4 + 11 * g)); p.mano = [null, 'martillo']; p.manos = ['agarra', 'agarra']; p.cara = 'neutra'; return p; } },
+  // (acodado en la cerca, mirando los animales: los antebrazos sobre la tabla de arriba; se acomoda de a ratos)
   acodarse: { postura: 'de_pie', vuelta: 8, repite: true, motor: 'mirar_las_vacas', pose(av, t){
-    let p = base('de_pie'); const g = Math.sin(t * 2 * Math.PI); p.inclinar = 15 + g; p.cabeza = [16 * g, -8]; p.piernas = [[2, 3, 4, null], [-12, 3, 16, null]]; const r = E.armar(av, p);
-    p = mano(av, p, 0, delPecho(r, -1.6, 8, -4.5)); p = mano(av, p, 1, delPecho(r, 1.6, 8.4, -4)); p.manos = ['relajada', 'relajada']; p.cara = 'neutra'; return p; } },
+    let p = base('de_pie'); const g = Math.sin(t * 2 * Math.PI), alta = Math.max(0, E.armar(av, p).pecho[2] - 30); p.inclinar = Math.min(42, 14 + 2.2 * alta) + g; p.cabeza = [16 * g, -6 - Math.min(20, alta)]; p.piernas = [[2, 3, 4, null], [-12, 3, 16, null]]; const r = E.armar(av, p);
+    p = mano(av, p, 0, delSuelo(r, -1.4, 13, CERCA + 1.2)); p = mano(av, p, 1, delSuelo(r, 1.6, 13.6, CERCA + 1.6)); p.manos = ['relajada', 'relajada']; p.cara = 'neutra'; return p; } },
+  // (de rodillas junto a la cama, las manos juntas y la cabeza baja)
+  rezar: { postura: 'de_pie', vuelta: 7, repite: true, motor: 'rezar', pose(av, t){
+    let p = base('de_pie'); const g = Math.sin(t * 2 * Math.PI); p.piernas = [[4, 3, 94, -60], [4, 3, 94, -60]]; p.inclinar = 7 + g; p.cabeza = [0, 24 + 2 * g]; const r = E.armar(av, p);
+    for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * .9, 6.6, -2.2)); p.manos = ['palma', 'palma']; p.cara = 'dormida'; return p; } },
+  // (sentada, sin hacer nada: las manos en la falda, y mira a un lado y a otro)
+  descansar: { postura: 'sentada', vuelta: 9, repite: true, motor: 'descansar', pose(av, t){
+    let p = base('sentada'); const g = Math.sin(t * 2 * Math.PI), m = claves([[0, 0], [.2, 0], [.32, 28], [.5, 28], [.62, -18], [.82, -18], [1, 0]], t); p.inclinar = 1 + g; p.cabeza = [m, 4 + 2 * g]; const r = E.armar(av, p);
+    p = mano(av, p, 0, delSuelo(r, -1.6, 8, r.cadera[2] + 4.6)); p = mano(av, p, 1, delSuelo(r, 1.4, 8.6, r.cadera[2] + 5.6)); p.manos = ['relajada', 'relajada']; p.cara = 'neutra'; return p; } },
   // (anda por la huerta con la regadera: la inclina y el agua cae)
   regar: { postura: 'de_pie', vuelta: 4, repite: true, motor: 'regar', pose(av, t){
     let p = base('de_pie'); const g = Math.sin(t * 2 * Math.PI); p.girar = 14 * g; p.inclinar = 9; p.cabeza = [8 * g, 22]; const r = E.armar(av, p);
@@ -710,7 +719,7 @@ for (const [n, posts] of Object.entries(EN_POSTURA)) for (const post of posts) {
 const deQue = n => { for (const s of Object.values(NOMBRE_POST)) if (n?.endsWith(s) && EN_POSTURA[n.slice(0, -s.length)]) return n.slice(0, -s.length); return n; };   // (leer_en_el_suelo → leer)
 const enPostura = (n, post) => { n = deQue(n); if (n === 'marearse' && post === 'sentada') return 'mareada_en_el_sofa'; const v = n + NOMBRE_POST[post]; return GESTOS[v] ? v : (GESTOS[n]?.postura === post ? n : null); };
 // (lo que se hace sentada donde haya; y lo que se hace con un mueble —o con la vaca—: hay que ir hasta él)
-const SE_SIENTA = new Set(['leer', 'coser', 'soñar', 'comer', 'beber', 'tejer', 'fumar_pipa']), CON_QUE = { comer: 'mesa', beber: 'mesa', amasar: 'mesa', arreglar_la_mesa: 'mesa', planchar: 'mesa', colar: 'mesa', revolver: 'estufa', avivar: 'estufa', fregar: 'fregadero', batir: 'mantequera', dormir: 'cama', ordeñar: 'vaca' };
+const SE_SIENTA = new Set(['descansar', 'leer', 'coser', 'soñar', 'comer', 'beber', 'tejer', 'fumar_pipa']), CON_QUE = { comer: 'mesa', beber: 'mesa', amasar: 'mesa', arreglar_la_mesa: 'mesa', planchar: 'mesa', colar: 'mesa', revolver: 'estufa', avivar: 'estufa', fregar: 'fregadero', batir: 'mantequera', dormir: 'cama', ordeñar: 'vaca' };
 function clip(av, nombre, x = {}){
   x = { lejos: 26, dz: 0, mira: 0, ...x }; for (const q of ['lejos', 'dz', 'mira']) x[q] = Math.round(x[q]);
   const k = (av.nombre || '') + '|' + JSON.stringify(av.medidas || {}) + (av.escala || 1) + (av.gordura || 0) + '|' + nombre + '|' + JSON.stringify(x);
@@ -843,20 +852,22 @@ const tono = texto => (TONOS.find(([re]) => re.test(texto || '')) || [0, 'contar
 const GESTO = { ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', alzar_la_voz: 'linea_alzar_la_voz', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
   revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
-  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', arreglar_la_mesa: 'arreglar_la_mesa', amasar: 'amasar', batir: 'batir', colar: 'colar', respirar_dormida: 'dormir', acomodarse: 'dormir',
+  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', arreglar_la_mesa: 'arreglar_la_mesa', amasar: 'amasar', batir: 'batir', colar: 'colar', rezar: 'rezar', descansar: 'descansar', respirar_dormida: 'dormir', acomodarse: 'dormir',
   sacar_de_la_alacena: 'sacar_de_la_alacena', poner_en_la_mesa: 'poner_en_la_mesa',
   servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', abrir_la_puerta: 'abrir_la_puerta', cerrar_la_puerta: 'cerrar_la_puerta', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
   pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', un_sorbo: 'un_sorbo',
   un_trago: 'un_trago', un_sorbo_lento: 'un_sorbo_lento', servirse: 'servirse', hacer_te: 'revolver', servir_te: 'servir_te', levantarse_mareada: 'marearse',
   descansar_mareada: 'mareada_en_el_sofa', sentarse_ayudada: 'mareada_en_el_sofa', ayudar_a_sentarse: 'acudir_preocupada', /* (cómo quedan; mientras la sienta, ver sentarla) */ acudir_preocupada: 'acudir_preocupada', sostener_del_brazo: 'llevar_del_brazo', llevar_del_brazo: 'llevar_del_brazo', dejarse_llevar: 'dejarse_llevar', mirar_desde_la_puerta: 'mirar_desde_la_puerta', mirar_irse: 'mirar_irse', detenerse_mareada: 'marearse' };
 for (const [n, posts] of Object.entries(EN_POSTURA)) for (const p of posts) GESTO[n + NOMBRE_POST[p]] = n + NOMBRE_POST[p];   // (y en el lenguaje: gesto: 'leer_en_el_suelo')
-const POR_VERBO = { barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar',
+const POR_VERBO = { rezar: 'rezar', descansar: 'descansar', barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar',
   tejer: 'tejer', fumar_pipa: 'fumar_pipa', trabajar_el_campo: 'azadonar', partir_lena: 'hachar', arreglar_cerca: 'clavar', mirar_las_vacas: 'acodarse', regar: 'regar', lavar_ropa: 'lavar_ropa', planchar: 'planchar', hacer_conservas: 'revolver' };
 const MANO = { 'leño': 'tronco', 'lena': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'leche', 'baldes': 'baldes', 'dos baldes vacíos': 'baldes', 'ropa_sucia': 'ropa_sucia', 'ropa_limpia': 'ropa_limpia', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'tazas': 'tazas', 'cordial': 'vaso', 'tetera': 'tetera' };
 const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa', 'dejarse_llevar', 'sentarse_ayudada']);   // (después de estos gestos, se camina mareada)
 // (lo que un gesto deja en blanco en las manos —'manzana', lo que diga el motor; 'otra', en la otra mano, si son dos—)
 // (LO QUE VA DE A DOS, o de una manera cuando se camina: los baldes, uno en cada mano; lo de palo, parado como un bastón)
-const PAREJA = { baldes: ['balde', 'balde'], leche: ['balde_leche', 'balde_leche'], ...Object.fromEntries(['escoba', 'hacha', 'azada', 'horqueta'].map(k => [k, [null, 'palo_' + k]])) };
+// (EN UNA SOLA MANO, los dos baldes juntos: la otra queda libre para el banquito, o para tomar algo)
+const DE_UNA = { baldes: 'dos_baldes', leche: 'dos_baldes_leche' }, enUna = k => DE_UNA[k] || PAREJA[k]?.[1] || k;
+const PAREJA = { baldes: [null, 'dos_baldes'], leche: ['balde_leche', 'balde_leche'], ...Object.fromEntries(['escoba', 'hacha', 'azada', 'horqueta'].map(k => [k, [null, 'palo_' + k]])) };
 // (LOS UTENSILIOS de cada gesto: están en su lugar; quien los necesita los va a buscar primero, y después los devuelve)
 const UTILES = { ordeñar: ['baldes', 'banquito'], barrer: ['escoba'], regar: ['regadera'], hachar: ['hacha'], azadonar: ['azada'], dar_de_comer: ['horqueta'], clavar: ['martillo'], echar: ['maiz'] };
 const NOMBRE_UTIL = { baldes: 'los baldes', banquito: 'el banquito', escoba: 'la escoba', regadera: 'la regadera', hacha: 'el hacha', azada: 'la azada', horqueta: 'la horqueta', martillo: 'el martillo', maiz: 'el balde del maíz' };
@@ -865,7 +876,7 @@ const conCosa = (manos, cosa) => { const M = manos.map(x => enMano(x, cosa)), D2
 const enMano = (x, cosa) => x === 'manzana' ? (cosa === 'tazas' ? 'taza_vacia' : PAREJA[cosa]?.[1] || cosa) : x === 'otra' ? (cosa === 'tazas' ? 'taza_vacia' : null) : x;
 // (lo que lleva quien no está haciendo un gesto con eso: lo de la mesa, con el antebrazo por delante; lo demás, colgando)
 function llevar(av, p, cosa){
-  if (Array.isArray(cosa)) { if (cosa.length < 2) return llevar(av, p, cosa[0]); p.mano = [cosa[1], PAREJA[cosa[0]]?.[1] || cosa[0]].map(k => PAREJA[k]?.[1] || k); p.manos = ['agarra', 'agarra']; return p; }   // (dos cosas: una en cada mano)
+  if (Array.isArray(cosa)) { if (cosa.length < 2) return llevar(av, p, cosa[0]); p.mano = [cosa[1], cosa[0]].map(enUna); p.manos = ['agarra', 'agarra']; return p; }   // (dos cosas: una en cada mano)
   if (PAREJA[cosa]) { p.mano = [...PAREJA[cosa]]; p.manos = p.mano.map(k => k ? 'agarra' : 'relajada'); if (/^palo_(escoba|azada|horqueta)/.test(p.mano[1] || '')) { const r = E.armar(av, p); p = mano(av, p, 1, delPecho(r, 6.5, 5, -9)); } return p; }
   if (/^ropa_/.test(cosa)) { p.mano = [null, cosa]; p.manos = ['agarra', 'agarra']; const r = E.armar(av, p); for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, 5.4 * (l ? 1 : -1), 10, -11)); return p; }   // (el canasto, con los dos brazos por delante)
   const dos = cosa === 'tazas'; p.mano = dos ? ['taza_vacia', 'taza_vacia'] : [null, cosa]; if (!/^(vaso|taza|tazas|botella|tetera)$/.test(cosa)) return p;
@@ -955,7 +966,7 @@ function aLaCama(av, S){
     if (t < T0) { const s = E.transicion(av, 'sentarse', Math.max(0, t), { rumbo, x: pie[0], y: pie[1] }), k = suave(Math.max(0, Math.min(1, t / T0))); s.pose.asiento = null; s.pose.subir = sube * k; return { pose: s.pose, x: s.x, y: s.y, rumbo }; }
     const { pose, mas: [alto, l, g] } = curva(K, t - T0); pose.alto = alto;
     return { pose, x: S.p[0] + S.lado[0] * l, y: S.p[1] + S.lado[1] * l, rumbo: (rumbo + giro * g + 360) % 360 }; } }; }
-const DEL_MOTOR = { aLaCama, brinco, paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, conCosa, PAREJA, UTILES, NOMBRE_UTIL, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
+const DEL_MOTOR = { enUna, aLaCama, brinco, paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, conCosa, PAREJA, UTILES, NOMBRE_UTIL, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
 // (los gestos que se agregan desde otro archivo —gestos_sola.js: lo que hace quien juega sola—, y con qué se arman)
 // LA LECHE: cuánto lleva ordeñado (k, de 0 a 1), puesto en la pose de «ordeñar». Se llena el primer balde; lleno, lo corre a su
@@ -974,18 +985,69 @@ function leche(av, pose, k, seg = 150){
 function cuantaLeche(P, dt, ahora, V, q){
   const manda = !!(V && q && V.orden(q)?.verbo === 'ordeñar'), L = P.leche && ahora - P.leche.t < 40 && P.leche.k < 1 ? P.leche : { k: 0 }, seg = LECHE_MIN / (V?.vel || .1), k = manda ? V.avance(q, 'ordeñar') ?? L.k : Math.min(1, L.k + dt / seg);
   P.leche = { k, t: ahora, manda, seg }; return k; }
-/* LA MISMA COSA, siempre con el mismo dibujo: el banquito y los baldes que se llevan en la mano —o en que se sienta quien ordeña— son
-   los mismos que están en el suelo (la cosa suelta de dibujo.js, puesta donde va la mano); si no, al tomarlos cambiaban de forma */
-const TABURETE = { cosa: 'banquito', a: 3.6, b: 3.6, alto: 5.2 }, EN_MANO = { banquito: { ...TABURETE, baja: 5.4, fuera: 2.4 }, balde: { cosa: 'balde', baja: 9.6 }, balde_leche: { cosa: 'balde', lleno: .95, baja: 9.6 }, maiz: { cosa: 'balde', lleno: .95, maiz: true, baja: 9.6 } };
+/* LA MISMA COSA, siempre con el mismo dibujo: el banquito y los baldes son los mismos en el suelo, en la mano y mientras se usan (si no,
+   al tomarlos cambiaban de forma). El banquito es la cosa suelta de dibujo.js, puesta donde va la mano. EL BALDE se dibuja aquí: la pared
+   de adelante tapa lo de adentro, así que la leche sólo se ve por la boca, y va subiendo; el asa llega hasta la mano que lo lleva */
+const TABURETE = { cosa: 'banquito', a: 3.6, b: 3.6, alto: 5.2 }, LARGO_ASA = 9.4;
+const BALDES = { balde: { n: 1 }, balde_leche: { n: 1, lleno: .9 }, maiz: { n: 1, lleno: .9, maiz: true }, dos_baldes: { n: 2 }, dos_baldes_leche: { n: 2, lleno: .9 } };   // (cuántos cuelgan de esa mano)
+// L(a, b, z): un punto del balde (z desde su base); asa: dónde se toma, si no está parada en su sitio; de: los chorros que le caen
+function balde(D, c, P, L, s, ob, t){
+  const al = 6, anillo = (z, R, n = 22) => Array.from({ length: n }, (_, k) => P(L(Math.cos(k / n * 2 * Math.PI) * R, Math.sin(k / n * 2 * Math.PI) * R, z)));
+  const boca = anillo(al, 3.4), pie = anillo(0, 2.8), ll = Math.max(0, Math.min(1, ob.lleno || 0)), zl = .5 + (al - 1.1) * ll, traza = Q => { c.beginPath(); Q.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], q[1])); c.closePath(); };
+  D.blob(c, D.casco([...boca, ...pie]), '#9db3bf'); const aro = anillo(al * .62, 3.18), med = (boca[0][0] + boca[11][0]) / 2, ab = pie[0][1] + pie[11][1] > boca[0][1] + boca[11][1];
+  if (ab) D.linea(c, aro.filter(q => q[1] >= (aro[0][1] + aro[11][1]) / 2).sort((a, b) => a[0] - b[0]), 'rgba(80,95,108,.55)', .8, 5);
+  D.blob(c, boca, '#6f828c');
+  c.save(); traza(boca); c.clip(); traza(anillo(0, 2.8)); c.fillStyle = '#586a74'; c.fill();   // (el fondo)
+  if (ll > .015) { const R = 2.8 + .6 * zl / al; traza(anillo(zl, R)); c.fillStyle = ob.maiz ? '#f2bc2c' : '#fbf8f0'; c.fill(); c.strokeStyle = 'rgba(70,42,26,.35)'; c.lineWidth = Math.max(.6, .16 * s); c.stroke(); }
+  c.restore();
+  if (ob.de) { const yb = (boca[0][1] + boca[11][1]) / 2; c.save(); c.beginPath(); boca.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], q[1])); c.closePath(); c.moveTo(-1e4, -1e4); c.lineTo(1e4, -1e4); c.lineTo(1e4, yb); let u = [...boca].sort((a, b) => b[0] - a[0]); for (const q of u.filter(q => q[1] <= yb)) c.lineTo(q[0], q[1]); c.lineTo(-1e4, yb); c.closePath(); c.clip();   // (los chorros: por el aire, y adentro sólo por la boca)
+    ob.de.forEach(([a, b, z, f], k) => { if (f < .15) return; const fa = a * .2, fb = b * .2, pts = [0, .25, .5, .75, 1].map(u => P(L(a + (fa - a) * u + .25 * Math.sin(t * 40 + u * 9 + k), b + (fb - b) * u, z + (zl - z) * (u * u * .6 + u * .4)))); D.linea(c, pts, 'rgba(255,255,250,.95)', Math.max(1, .55 * s * f), k + 7);
+      const q = P(L(fa, fb, zl)); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(q[0], q[1], 1.1 * s * f, .45 * s * f, 0, 0, 7); c.fill();
+      for (let j = 0; j < 3; j++) { const ph = (t * 5 + j / 3 + k * .5) % 1, an = j * 2.1 + k, g = P(L(fa + Math.cos(an) * 1.4 * ph, fb + Math.sin(an) * 1.4 * ph, zl + 1.6 * Math.sin(ph * Math.PI))); c.beginPath(); c.arc(g[0], g[1], .22 * s, 0, 7); c.fill(); } }); c.restore(); }
+  const m = ob.asa || [0, 0, al + 3.6], A = (x, f, h) => P(L(x * (1 - f) + m[0] * f, m[1] * f, al + (m[2] - al) * h)); D.linea(c, [A(-3.4, 0, 0), A(-3.4, .3, .62), A(-3.4, .72, .95), A(0, 1, 1), A(3.4, .72, .95), A(3.4, .3, .62), A(3.4, 0, 0)], 'rgba(70,80,90,.9)', .9, 3); }
+// (LA REGADERA, colgando de la mano —el origen, el asa—: y hacia adelante; v: lo que se inclina. Entera, con su pico hasta la flor)
+function regadera(D, c, P, L0, s, v, t){
+  const i = v * E.RAD, C = Math.cos(i), S = Math.sin(i), L = (x, y, z) => L0(x, y * C + z * S, z * C - y * S), an = (z, R) => Array.from({ length: 16 }, (_, k) => P(L(Math.cos(k / 8 * Math.PI) * R, Math.sin(k / 8 * Math.PI) * R, z)));
+  const tubo = () => { for (const [col, w] of [['#3b2417', 1.75], ['#7fa08a', 1.05]]) D.linea(c, [P(L(0, 2, -6.6)), P(L(0, 5.4, -4.6)), P(L(0, 8.2, -.9))], col, w * 1.35 * s / 1, 2); const q = P(L(0, 8.6, -.5)); D.ell(c, q[0], q[1], 1.5 * s, 1.15 * s, '#4f6f5a', true); };
+  const cuerpo = () => { D.blob(c, D.casco([...an(-2.8, 2.5), ...an(-9, 3.1)]), '#7fa08a'); D.blob(c, an(-2.8, 2.5), '#5f7f6b'); };
+  const atras = E.hondura(L(0, 8, -1)) < E.hondura(L(0, 0, -6)); if (atras) tubo(); cuerpo(); if (!atras) tubo();
+  D.linea(c, [P(L(0, -2.4, -3)), P(L(0, -2, -.4)), P(L(0, 0, .3)), P(L(0, 1.8, -.4)), P(L(0, 2.3, -3))], '#4f6f5a', 1.4, 4);
+  if (i > .3) { const p0 = L(0, 8.6, -.5), f = sum(L0(0, 1, 0), por(L0(0, 0, 0), -1)), x = sum(L0(1, 0, 0), por(L0(0, 0, 0), -1)); for (let k = 0; k < 9; k++) { const u = (t * 1.7 + k * .29) % 1, l = (k % 3 - 1) * 1.1, en = w => { const e = sum(por(x, l * (1 + w)), por(f, .6 + 5 * Math.sqrt(w))); return P([p0[0] + e[0], p0[1] + e[1], p0[2] * (1 - w * w)]); }; D.linea(c, [en(u), en(Math.min(1, u + .16))], 'rgba(120,175,215,.95)', 1.1, k); } } }
+// (LA CESTA CON LOS HUEVOS, en el suelo: la misma que se lleva en la mano)
+function cestaHuevos(D, c, P, L, s){ const an = (z, R) => Array.from({ length: 16 }, (_, k) => P(L(Math.cos(k / 8 * Math.PI) * R, Math.sin(k / 8 * Math.PI) * R * .78, z))); D.blob(c, D.casco([...an(4.7, 4), ...an(0, 3)]), '#c4945a'); D.blob(c, an(4.7, 4), '#8f6638');
+  for (const [a, b] of [[-1.5, 1], [1.4, 1], [0, -.2], [-1.9, -1], [1.8, -1.1]].sort((u, v) => E.hondura(L(...u, 0)) - E.hondura(L(...v, 0)))) { const q = P(L(a, b, 4.9)); D.ell(c, q[0], q[1], 1.15 * s, .95 * s, a > 1 ? '#e9c9a4' : '#fbf3e4', true); } }
+// (lo de la pose que va con estos dibujos, aparte: los baldes —sueltos o en la mano—, y el banquito)
 function mismaCosa(av, pose){
-  const lleva = [0, 1].filter(l => EN_MANO[pose.mano?.[l]] && !pose.vuelca), ordeña = pose.asiento === 'silla' && pose.objetos?.some(o => o.cosa === 'vaca'); if (!lleva.length && !ordeña) return pose;
-  const p = { ...pose, objetos: [...(pose.objetos || [])] };
+  const lleva = [0, 1].filter(l => BALDES[pose.mano?.[l]] || pose.mano?.[l] === 'banquito' || pose.mano?.[l] === 'regadera'), ordeña = pose.asiento === 'silla' && pose.objetos?.some(o => o.cosa === 'vaca'), hay = pose.objetos?.some(o => o.cosa === 'balde'); if (!lleva.length && !ordeña && !hay) return null;
+  const ch = pose.objetos?.find(o => o.cosa === 'chorros'), p = { ...pose, objetos: (pose.objetos || []).filter(o => o.cosa !== 'balde' && o !== ch) }, B = [];
+  for (const o of pose.objetos || []) if (o.cosa === 'balde') B.push({ ...o, de: ch && Math.hypot(o.en[0] - ch.balde[0], o.en[1] - ch.balde[1]) < 1.5 ? ch.de.map(([a, b, z, f]) => [a - o.en[0], b - o.en[1], z - (o.en[2] || 0), f]) : null, prof: ch && o.en[1] === ch.balde[1] ? ch.prof : null });
   if (ordeña) { p.asiento = null; p.objetos.push({ ...TABURETE, en: [0, 0, 0], antes: -1.5 }); }
-  if (lleva.length) { const r = E.armar(av, pose), v = l => [0, 1, 2].map(i => r.mano[l][i] - (i < 2 ? r.cadera[i] : 0)), ejes = [[1, 0, 0], [0, 1, 0]].map(e => ap(r.R0, e)); p.mano = [...pose.mano]; p.manos = [...(pose.manos || ['relajada', 'relajada'])];
-    for (const l of lleva) { const { baja, fuera = 0, ...ob } = EN_MANO[pose.mano[l]], d = v(l), [x, y] = ejes.map(e => e[0] * d[0] + e[1] * d[1] + e[2] * d[2]);
-      p.mano[l] = null; p.manos[l] = 'agarra'; p.objetos.push({ ...ob, en: [x + (l ? 1 : -1) * fuera, y, d[2] - baja], giro: 90, prof: [0, 0, baja], antes: .8 }); } }
-  return p; }
-if (typeof window !== 'undefined' && window.Dibujo) { const D = window.Dibujo, dibujar = D.dibujar; D.dibujar = (c, av, pose, o) => dibujar(c, av, mismaCosa(av, pose), o); }
+  if (lleva.length) { const r = E.armar(av, pose), ejes = [[1, 0, 0], [0, 1, 0]].map(e => ap(r.R0, e)); p.mano = [...pose.mano]; p.manos = [...(pose.manos || ['relajada', 'relajada'])];
+    for (const l of lleva) { const k = pose.mano[l], d = [r.mano[l][0] - r.cadera[0], r.mano[l][1] - r.cadera[1]], [x, y] = ejes.map(e => e[0] * d[0] + e[1] * d[1]), z = r.mano[l][2], x1 = l ? 1 : -1; p.mano[l] = null; p.manos[l] = 'agarra';
+      if (k === 'banquito') { p.objetos.push({ ...TABURETE, en: [x + x1 * 2.4, y, z - 5.4], giro: 90, prof: [0, 0, 5.4], antes: .8 }); continue; }
+      if (k === 'regadera') { B.push({ regadera: pose.vuelca || 0, en: [x, y, z], mas: .8 }); continue; }
+      const { n, ...q } = BALDES[k], v = pose.vuelca && n === 1 ? pose.vuelca : 0, sube = Math.max(0, LARGO_ASA + .4 - z);   // (nunca bajo el suelo: el asa se acorta)
+      for (const e of n === 2 ? [-1, 1] : [0]) { const X = n === 2 ? x1 * (1.9 + e * 1.9) : 0, Y = e * 2.5, gi = n === 2 ? x1 * 50 : v ? 0 : 90, C = Math.cos(gi * E.RAD), S = Math.sin(gi * E.RAD);   // (los dos juntos: uno adelante y afuera, el otro atrás y adentro, las asas en la misma mano)
+        B.push({ ...q, en: [x + X, y + Y, z - LARGO_ASA + sube], giro: gi, asa: [-X * C - Y * S, X * S - Y * C, LARGO_ASA - sube], prof: [x, y, z], mas: .8, vuelca: v }); } } }
+  return { p, B }; }
+if (typeof window !== 'undefined' && window.Dibujo) { const D = window.Dibujo, { dibujar, mueble } = D;
+  // (el lápiz del dibujo, al tamaño que toca: lo deja puesto una cosa que no pinta nada)
+  const lapiz = (c, o, en) => { const L = []; mueble(c, { cosa: 'lápiz', en }, o, L); return L[0]?.f || (() => {}); };
+  D.dibujar = (c, av, pose, o = {}) => { const m = mismaCosa(av, pose); if (!m) return dibujar(c, av, pose, o); if (!m.B.length) return dibujar(c, av, m.p, o);
+    const L = o.partes || [], r = dibujar(c, av, m.p, { ...o, partes: L }), s = o.s || 2, P = D.proyeccion(o, s), pie = [r.cadera[0], r.cadera[1], 0], en3 = q => sum(pie, ap(r.R0, q)), H = q => E.hondura([q[0], q[1], q[2] + (o.dz || 0)]);
+    for (const b of m.B) { const g = (b.giro || 0) * E.RAD, C = Math.cos(g), S = Math.sin(g), i = (b.vuelca || 0) * E.RAD, Ci = Math.cos(i), Si = Math.sin(i), eje = b.asa?.[2] || 0, w = en3([b.en[0], b.en[1], b.en[2] || 0]);
+      const Lb = (x, y, z) => { if (i) { const h = z - eje; [y, z] = [y * Ci - h * Si, eje + h * Ci + y * Si]; if (h < 0) y = -y + 0; } return en3([b.en[0] + x * C - y * S, b.en[1] + x * S + y * C, (b.en[2] || 0) + z]); };
+      const pone = lapiz(c, o, w); L.push({ d: Math.max(H(w), b.prof ? H(en3(b.prof)) : -1e9) + (b.mas || 0), f: () => { pone(); if (b.regadera != null) regadera(D, c, P, (x, y, z) => en3([b.en[0] + x, b.en[1] + y, b.en[2] + z]), s, b.regadera, o.t || 0); else balde(D, c, P, Lb, s, b, o.t || 0); } }); }
+    if (!o.partes) L.sort((a, b) => a.d - b.d).forEach(p => p.f()); return r; };
+  D.mueble = (c, ob, o = {}, partes, d) => {
+    if (ob.cosa === 'mesa' && ob.florero) { const n0 = partes?.length, g = (ob.giro || 0) * E.RAD, [a, b] = ob.florero, f = { cosa: 'flores', florero: true, z: ob.alto || 25, en: [ob.en[0] + a * Math.cos(g) - b * Math.sin(g), ob.en[1] + a * Math.sin(g) + b * Math.cos(g), ob.en[2] || 0] }; mueble(c, ob, o, partes, d);   // (el florero, sobre la mesa: después de toda la tabla)
+      return mueble(c, f, o, partes, partes ? Math.max(...partes.slice(n0).map(p => p.d)) + .05 : d); }
+    if (ob.cosa === 'regadera' || ob.cosa === 'huevos') { const s = o.s || 2, P = D.proyeccion(o, s), g = (ob.giro ?? 35) * E.RAD, C = Math.cos(g), S = Math.sin(g), w = ob.en, z0 = ob.cosa === 'regadera' ? 9 : 0, pone = lapiz(c, o, w), L = (x, y, z) => [w[0] + x * C - y * S, w[1] + x * S + y * C, (w[2] || 0) + z0 + z], f = () => { pone(); if (z0) regadera(D, c, P, L, s, 0, o.t || 0); else cestaHuevos(D, c, P, L, s); }; if (partes) partes.push({ d: d ?? E.hondura(w), f }); else f(); return; }
+    const uno = { balde: 1, baldes: 1, leche: 1 }[ob.cosa], maiz = ob.cosa === 'maiz' && ob.con !== false; if (!uno && !maiz) return mueble(c, ob, o, partes, d);
+    if (maiz) mueble(c, { ...ob, con: false }, o, partes, d);
+    const s = o.s || 2, P = D.proyeccion(o, s), g = (ob.giro || 0) * E.RAD, C = Math.cos(g), S = Math.sin(g), w = ob.en, pone = lapiz(c, o, w), At = (a, b) => (x, y, z) => { x += a; y += b; return [w[0] + x * C - y * S, w[1] + x * S + y * C, (w[2] || 0) + z]; };
+    const f = () => { pone(); const L = (maiz ? [[-3.4, -3]] : ob.cosa === 'balde' ? [[0, 0]] : [[-4.4, 0], [4.4, 0]]).map(q => At(...q)).sort((a, b) => E.hondura(a(0, 0, 0)) - E.hondura(b(0, 0, 0))); for (const l of L) balde(D, c, P, l, s, maiz ? BALDES.maiz : ob.cosa === 'leche' ? BALDES.balde_leche : ob, o.t || 0); };
+    if (partes) partes.push({ d: (d ?? E.hondura(w)) + (maiz ? .01 : 0), f }); else f(); }; }
 const agregar = G => Object.assign(GESTOS, G), PARTES = { sum, ap, por, base, mano, delPecho, delSuelo, boca, claves, ida_y_vuelta, tramo, suave };
 return { agregar, TABURETE, leche, cuantaLeche, LECHE_MIN, PARTES, DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

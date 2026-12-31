@@ -43,7 +43,8 @@ function sentarseV(P, gestoN){
 function hacerOrden(P, o){
   const ge = o.gesto, pz = P.pieza, S = PIEZAS[pz].sitios, j = S[o.junto_a] ? o.junto_a : S[JUNTO_V[o.junto_a]] ? JUNTO_V[o.junto_a] : null, G = GE.GESTOS[ge];
   if (o.verbo === 'entregar' || o.verbo === 'regalar') return darse2(P, o); if (o.verbo === 'recibir') return;
-  if (POR_MITADES.test(o.verbo) && o.cosa && ge) { const s = sitioDe2(o.cosa, o.lugar), h = () => hacer(P, ge, null, { cosa: nombreMano2(o.cosa), medio: [.5, () => { P.mitad = true; }] }); return s ? irSitio2(P, s, h) : h(); }
+  if (POR_MITADES.test(o.verbo) && o.cosa && ge) { if (o.cosa === 'flores' && o.verbo === 'poner' && S.mesa) return hacer(P, 'poner_en_la_mesa', 'mesa', { cosa: 'flores', medio: [.55, () => { P.mitad = true; }] });
+    const s = sitioDe2(o.cosa, o.lugar), h = () => hacer(P, ge, null, { cosa: nombreMano2(o.cosa), medio: [.5, () => { P.mitad = true; }] }); return s ? irSitio2(P, s, h) : h(); }
   if (pz === 'afuera') { const p = puntoV(o); if (p[2] != null) P.ang = p[2];
     if (o.verbo === 'ordeñar') return ordeñar(P); if (o.verbo === 'dar_de_comer') return darHeno(P, VACA);
     if (o.verbo === 'mirar_las_vacas' || o.verbo === 'arreglar_cerca') P.ang = 0;
@@ -84,7 +85,7 @@ const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && P.pieza === V
 const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') terminarCharla(P); cumplir(q, o); },
   dice(q, t, piensa){ if (seVe(q)) ui.decir(q, t, piensa); },
-  seVe, cambio: () => ui.pintar(),
+  seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
   salta(q, o){ const P = cuerpo(q); if (!P || !o) return; sueltaSitio(P); terminarTrans(P); P.post = null; P.sentadaEn = null; P.lejos = false; cortar(P); P.abrio = !o.abre; P.nOrden = (P.nOrden || 0) + 1;   // (no llegó: se lo pone ahí)
     if (PIEZAS[o.lugar] && o.lugar !== 'afuera') { P.pieza = o.lugar; [P.x, P.y] = PIEZAS[o.lugar].libres[0]; } else { P.pieza = 'afuera'; const [x, y] = puntoV(o); if (Math.hypot(x - GG.x, y - GG.y) > LEJOS_V) P.lejos = true; else [P.x, P.y] = libreCerca('afuera', x, y); }
     if (o.tipo === 'hace') { hacerOrden(P, P.abrio ? o : { ...o, gesto: o.abre }); P.hace = true; } },
