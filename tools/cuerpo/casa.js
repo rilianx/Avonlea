@@ -54,7 +54,7 @@ const AMUEBLADO = [
   // la ventana del oeste, la del patio de atrás; el sofá —«the lounge», donde Matthew dormita— bajo la del este, la del
   // huerto, «greened over by a tangle of vines»; la alacena con repisas; la mantequera; la alfombra trenzada a la puerta)
   { lugar: 'cocina', id: 'estufa', cosa: 'estufa', piso: 0, en: [150, 177], giro: 90, alto: 22, tubo: 80, respaldo: true, frente: 0, lejos: 13 },
-  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [154, 232], giro: 0, alto: 25, ma: 28, mb: 16 },   // (56 × 32: unos 1,55 × 0,9 m)
+  { lugar: 'cocina', id: 'mesa', cosa: 'mesa', piso: 0, en: [154, 232], giro: 0, alto: 25, ma: 28, mb: 16, mantel: 'cuadros' },   // (56 × 32: unos 1,55 × 0,9 m)
   { lugar: 'cocina', id: 'silla_ana', cosa: 'silla', piso: 0, en: [154, 259], giro: 90 },
   { lugar: 'cocina', id: 'silla_marilla', cosa: 'silla', piso: 0, en: [170, 207], giro: -90 },
   { lugar: 'cocina', id: 'silla_matthew', cosa: 'silla', piso: 0, en: [138, 207], giro: -90 },
@@ -73,13 +73,13 @@ const AMUEBLADO = [
   { lugar: 'escalera', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 5, mb: 9, en: [107, 22], giro: 0 },
   // (la sala, la de las visitas: el sofá, una mesita, un sillón, la alfombra; el cuarto de estar, el de todos los días)
   { lugar: 'sala', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [46, 8], giro: 0 },
-  { lugar: 'sala', id: 'mesita', cosa: 'mesa', piso: 0, alto: 22, ma: 9, mb: 9, en: [46, 36], giro: 0 },
+  { lugar: 'sala', id: 'mesita', cosa: 'mesa', piso: 0, alto: 22, ma: 9, mb: 9, en: [46, 36], giro: 0, mantel: 'encaje' },
   { lugar: 'sala', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#9a5a4a', tapa: '#b06e5c', en: [84, 76], giro: 0 },
   { lugar: 'sala', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [46, 52], giro: 0, a: 50, b: 34, colores: ['#6a3a4a', '#c9a46a', '#7a8a5a', '#a8644a', '#d8c08a'] },
   { lugar: 'cuarto_de_estar', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [252, 50], giro: -90 },
   // (la mesita del té, con dos sillas: Ana al sur, la visita al norte —donde Diana se toma el cordial, cap. 16—)
   { lugar: 'cuarto_de_estar', id: 'ventana', cosa: 'ventana', piso: 0, en: [178, 2], giro: 0, frente: 0, lejos: 14 },   // (la del frente: por ahí se ve venir a Diana)
-  { lugar: 'cuarto_de_estar', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 13, mb: 10, en: [208, 48], giro: 0 },
+  { lugar: 'cuarto_de_estar', id: 'mesa', cosa: 'mesa', piso: 0, alto: 24, ma: 13, mb: 10, en: [208, 48], giro: 0, mantel: 'encaje' },
   { lugar: 'cuarto_de_estar', id: 'silla_ana', cosa: 'silla', piso: 0, en: [208, 70], giro: 90 },
   { lugar: 'cuarto_de_estar', id: 'silla_visita', cosa: 'silla', piso: 0, en: [208, 26], giro: -90 },
   { lugar: 'cuarto_de_estar', id: 'sillon', cosa: 'caja', piso: 0, a: 14, b: 14, alto: 12, color: '#6a7a4a', tapa: '#7e8e5c', en: [246, 14], giro: 0 },
@@ -414,11 +414,18 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
         aguada(Q, ta, tb, zf, zt, 34, piso ? ['rgba(225,245,240,.24)', 'rgba(40,85,95,.12)', 'rgba(200,215,170,.15)'] : ['rgba(255,245,255,.26)', 'rgba(95,70,130,.12)', 'rgba(235,190,205,.17)']);
         aguada(Q, ta, tb, z0, zf, 30, ['rgba(255,255,255,.2)', 'rgba(50,60,95,.12)']);
         for (const [z1, z2, al] of [[zt - 5, zt, .07], [zt - 11, zt, .05], [z0, z0 + 8, .07]]) poly(re(ta, tb, z1, z2), `rgba(60,40,70,${al})`, null);   // (la sombra bajo el cielo y contra el piso)
-        // (el papel: ramitos a mano, ninguno igual a otro; arriba, la pared pintada a brochazos)
-        if (COL.dibujito[piso]) { const F = [[], [], []]; for (let t = Math.ceil(ta / 9) * 9, n = Math.ceil(ta / 9); t < tb; t += 9, n++) for (let z = zf + 7, f = 0; z < zt - 2; z += 11, f++) { sem = Math.abs(n * 7919 + f * 104729) + 13; az(); az(); const q = Q(t + (f % 2) * 4.5 + az() * 1.4 - .7, z + az() * 1.4 - .7); if (E.prof(q) < CERCA + 4) continue; const pq = Pp(q); if (noVe(pq[0] - 25, pq[1] - 25, pq[0] + 25, pq[1] + 25)) continue; F[az() < .3 ? 2 : 1].push([pq, Math.min(9, escalaEn(q)) * (.8 + az() * .35), az() * 6.3]); }
-          const T = F[1].concat(F[2]); g.strokeStyle = 'rgba(95,125,95,.6)'; g.lineCap = 'round'; for (const [c0, r] of T.slice(0, 1)) g.lineWidth = Math.max(.6, r * .32); g.beginPath(); for (const [[x, y], r] of T) { g.moveTo(x, y + r * .5); g.quadraticCurveTo(x + r * .3, y + r * 1.4, x - r * .2, y + r * 2.4); g.moveTo(x, y + r * 1.6); g.lineTo(x + r * .9, y + r * 1.1); g.moveTo(x, y + r * 1.9); g.lineTo(x - r * .9, y + r * 1.4); } g.stroke();
-          for (const [i, col] of [[1, 'rgba(120,85,150,.62)'], [2, 'rgba(200,110,140,.62)']]) { g.fillStyle = col; g.beginPath(); for (const [[x, y], r, w] of F[i]) for (let k = 0; k < 4; k++) { const a = w + k * 1.571, px = x + Math.cos(a) * r * .62, py = y + Math.sin(a) * r * .62; g.moveTo(px + r * .46, py); g.arc(px, py, r * .46, 0, 7); } g.fill(); }
-          g.fillStyle = 'rgba(250,235,180,.85)'; g.beginPath(); for (const [[x, y], r] of T) { g.moveTo(x + r * .28, y); g.arc(x, y, r * .28, 0, 7); } g.fill(); }
+        /* (el papel mural: impreso en la pared —cada ramito va en el plano del muro, se achata y se inclina con él, todos
+           derechos y a la misma distancia, en tonos del mismo papel—, sobre unas franjas apenas más claras; arriba, la
+           pared pintada a brochazos) */
+        if (COL.dibujito[piso]) { const F = [[], []];
+          for (let n = Math.ceil(ta / 9) - 1; n * 9 < tb; n++) { const a = Math.max(ta, n * 9 - 2.2), b = Math.min(tb, n * 9 + 2.2); if (b > a) poly(re(a, b, zf, zt), 'rgba(255,248,255,.13)', null); }
+          for (let n = Math.ceil(ta / 9), t = n * 9; t < tb; n++, t += 9) for (let f = 0, z = zf + 8 + (n & 1) * 5.5; z < zt - 2; f++, z += 11) { const q = Q(t, z); if (E.prof(q) < CERCA + 4) continue; const c = Pp(q); if (noVe(c[0] - 25, c[1] - 25, c[0] + 25, c[1] + 25)) continue;
+            const u = Pp(Q(t + 1, z)), v = Pp(Q(t, z + 1)); F[(n + f * 2) % 5 === 0 ? 1 : 0].push([c[0], c[1], u[0] - c[0], u[1] - c[1], v[0] - c[0], v[1] - c[1]]); }   // (el centro, y cuánto es en la pantalla un paso a lo largo del muro y uno hacia arriba)
+          const T = F[0].concat(F[1]), en = (m, a, b) => [m[0] + m[2] * a + m[4] * b, m[1] + m[3] * a + m[5] * b], linea = (m, L) => L.forEach(([a, b], k) => g[k ? 'lineTo' : 'moveTo'](...en(m, a, b)));
+          const hoja = (m, a, b, r) => { for (let k = 0; k < 8; k++) g[k ? 'lineTo' : 'moveTo'](...en(m, a + r * Math.cos(k * .7854), b + r * Math.sin(k * .7854))); g.closePath(); };
+          g.lineCap = 'round'; g.lineWidth = Math.max(.5, .24 * (T.length ? Math.max(...T.map(m => Math.min(Math.hypot(m[2], m[3]) + .01, Math.hypot(m[4], m[5])))) : 1)); g.strokeStyle = 'rgba(98,112,120,.42)'; g.beginPath(); for (const m of T) { linea(m, [[0, -.5], [.1, -1.5], [-.1, -2.6]]); linea(m, [[0, -1.7], [.9, -1.1]]); linea(m, [[0, -2], [-.9, -1.4]]); } g.stroke();
+          for (const [i, col] of [[0, 'rgba(118,92,150,.42)'], [1, 'rgba(178,104,142,.42)']]) { g.fillStyle = col; g.beginPath(); for (const m of F[i]) { hoja(m, .62, 0, .46); hoja(m, 0, .62, .46); hoja(m, -.62, 0, .46); hoja(m, 0, -.62, .46); } g.fill(); }
+          g.fillStyle = 'rgba(240,228,205,.6)'; g.beginPath(); for (const m of T) hoja(m, 0, 0, .28); g.fill(); }
         else for (let t = Math.ceil(ta / 7) * 7, n = Math.ceil(ta / 7); t < tb; t += 7, n++) { sem = Math.abs(n * 7919) + 29; az(); az(); const z = zf + 6 + az() * (zt - zf - 20), l = 5 + az() * 13; if (az() < .6) raya(Q(t, z), Q(t + .8, Math.min(zt - 2, z + l)), az() < .5 ? 'rgba(235,250,245,.4)' : 'rgba(40,80,90,.2)', .8, 0); }
         for (let t = Math.ceil(ta / 9) * 9; t < tb; t += 9) raya(Q(t, z0 + 4), Q(t, zf - 2), 'rgba(50,45,75,.36)', .7, 0);   // (las tablas del friso)
         // (la moldura del friso y el zócalo: dos tablas, con su canto)

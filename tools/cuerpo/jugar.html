@@ -48,7 +48,7 @@
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="barra" id="arriba"></div>
-<div id="ayuda">Arrastra para caminar (más lejos: corre) · toca una cosa, un animal o a alguien: se acerca, y sale lo que puede hacer · 🕰 la hora, y qué hacen Marilla y Matthew · doble toque o ⤴: salta · con dos dedos: acercar, o girar la cámara<br><small>Maneras 🎞: Bandai Namco Research Motion Dataset (CC BY-NC 4.0)</small></div>
+<div id="ayuda">Toca el suelo para ir ahí (dos toques: corriendo), o arrastra · toca una cosa, un animal o a alguien: sale lo que puede hacer, y va · 🕰 la hora, y qué hacen Marilla y Matthew · ⤴: salta · con dos dedos: acercar, o girar la cámara<br><small>Maneras 🎞: Bandai Namco Research Motion Dataset (CC BY-NC 4.0)</small></div>
 <div class="barra" id="abajo"></div>
 <div id="medidas"></div>
 <div id="camara"><label>altura <span id="vAlto"></span>°</label><input type="range" id="cAlto" min="-40" max="90" step="1"><label>giro <span id="vGiro"></span>°</label><input type="range" id="cGiro" min="0" max="359" step="1"><label>acercar ×<span id="vZoom">1</span></label><input type="range" id="cZoom" min=".5" max="3" step=".05" value="1"><button id="cJuego">como en el juego</button><p>o con dos dedos: los separas o los juntas y acercas o alejas; los dos juntos de lado la giran, arriba y abajo la suben o la bajan</p></div>
@@ -900,9 +900,9 @@ for (const modo of ['caminar', 'correr']) {
   sel.onchange = () => { if (sel.value) E.MANERA_FIJA[modo] = sel.value; else delete E.MANERA_FIJA[modo]; sel.blur(); };
   sel.onkeydown = e => e.stopPropagation();
   arriba.appendChild(sel); }
-// ---- el dedo: arrastrar es el joystick; lejos, corre; doble toque, salta
+// ---- el dedo: un toque, ir ahí (dos, corriendo) o el menú de lo que haya (vivos3d.js); arrastrar es el joystick; lejos, corre
 const R = () => Math.min(W, H) * .16;   // (cuánto hay que arrastrar para correr del todo)
-let dedo = null, ultimoToque = 0, toqueAbajo = 0;
+let dedo = null, ultimoToque = { t: -1e9, x: 0, y: 0 }, toqueAbajo = 0;
 // dos dedos: si se separan o se juntan, acercan o alejan; si van juntos, mueven la cámara (de lado la giran alrededor, arriba
 // y abajo la suben o la bajan). Lo primero que hacen decide, hasta soltar: así al acercar no se gira sin querer
 const dedos = new Map(); let gesto = null;
@@ -912,8 +912,7 @@ c.addEventListener('pointerdown', e => {
   try { c.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (dedos.size >= 2) { dedo = null; GANCHO.suelta?.(); gesto = { m: medio(), d: entre(), z: zoom, que: null }; return; }
   const ahora = performance.now();
-  if (ahora - ultimoToque < 300) saltar();
-  ultimoToque = ahora; toqueAbajo = ahora;
+  toqueAbajo = ahora;
   dedo = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; GANCHO.baja?.(e.clientX, e.clientY);
 });
 c.addEventListener('pointermove', e => {
@@ -923,7 +922,8 @@ c.addEventListener('pointermove', e => {
     if (G.que === 'zoom') ponerZoom(G.z * d / G.d); else { moverCamara(E.camara.alto + (m[1] - G.m[1]) * .35, E.camara.giro - (m[0] - G.m[0]) * .45); G.m = m; } return; }
   if (dedo && e.pointerId === dedo.id) { dedo.x = e.clientX; dedo.y = e.clientY; if (Math.hypot(dedo.x - dedo.x0, dedo.y - dedo.y0) >= 10) { dedo.arrastra = true; GANCHO.suelta?.(); } }
 });
-const soltar = e => { if (e.type === 'pointerup' && dedo && e.pointerId === dedo.id && performance.now() - toqueAbajo < 900 && Math.hypot(dedo.x - dedo.x0, dedo.y - dedo.y0) < 10 && GANCHO.tocar?.(e.clientX, e.clientY)) ultimoToque = 0;   // (un toque, sin arrastrar: lo que haya ahí)
+const soltar = e => { if (e.type === 'pointerup' && dedo && e.pointerId === dedo.id && performance.now() - toqueAbajo < 900 && !dedo.arrastra) {   // (un toque, sin arrastrar; doble: el segundo, enseguida y casi en el mismo sitio)
+    const t = performance.now(), doble = t - ultimoToque.t < 380 && Math.hypot(e.clientX - ultimoToque.x, e.clientY - ultimoToque.y) < 36; ultimoToque = { t: doble ? -1e9 : t, x: e.clientX, y: e.clientY }; GANCHO.tocar?.(e.clientX, e.clientY, doble); }
   GANCHO.suelta?.();
   dedos.delete(e.pointerId); if (dedos.size < 2) gesto = null; if (dedo && e.pointerId === dedo.id) dedo = null; };
 c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
@@ -948,7 +948,7 @@ function saltar(){ dejaClip(); if (yo.modo !== 'libre') return; const av = yo.av
   yo.clip = { M: SALTO, t: 0, nombre: 'saltar', anda: true, B, v: yo.v * 1.12 }; yo.modo = 'clip'; }
 // el teclado (en el computador): flechas o WASD, Mayús corre, espacio salta
 const teclas = new Set();
-addEventListener('keydown', e => { teclas.add(e.key.toLowerCase()); if (e.key === ' ') { saltar(); e.preventDefault(); } });
+addEventListener('keydown', e => { teclas.add(e.key.toLowerCase()); if (e.key === ' ') { if (GANCHO.salta) GANCHO.salta(); else saltar(); e.preventDefault(); } });
 addEventListener('keyup', e => teclas.delete(e.key.toLowerCase()));
 // lo que pide el jugador: hacia dónde (en el mundo) y cuánto (0 quieto … 1 corre)
 function pedido(){
@@ -959,6 +959,9 @@ function pedido(){
     dx = k('arrowright') + k('d') - k('arrowleft') - k('a'); dy = k('arrowdown') + k('s') - k('arrowup') - k('w');
     if (dx || dy) m = teclas.has('shift') ? 1 : .45;
   }
+  // (en el carrito, hacia donde se tocó: hasta llegar cerca, o si no hay cómo)
+  if (yo.modo === 'carro' && CA.meta && m < .12) { const M = CA.meta, d = Math.hypot(M.x - yo.x, M.y - yo.y); if (d < (M.d ?? 1e9) - 3) { M.d = d; M.t = reloj; }
+    if (d < 34 || reloj - M.t > 5) CA.meta = null; else return { m: M.corre && d > 90 ? 1 : .55, rumbo: rumboA(yo, M) }; }
   return { m, rumbo: (Math.atan2(dx, -dy) * 180 / Math.PI + (VISTA_GIRO ?? E.camara.giro) + 360) % 360 };   // (arriba en la pantalla: lo que la cámara tiene al fondo)
 }
 
@@ -975,7 +978,7 @@ function paso(dt){ moverHoja(dt);
 // (un cuerpo, un cuadro: el de quien se maneja —con lo que pide el dedo— o el de quien vive solo)
 function pasoCuerpo(dt){
   const av = yo.av; let q = yo === JUG ? pedido() : { m: 0, rumbo: yo.rumbo };
-  if (q.m >= .12) GANCHO.manual?.();
+  if (q.m >= .12 && !(yo === JUG && CA.meta)) GANCHO.manual?.();
   if (yo.modo === 'carro' || (CA.guia && yo === JUG)) {   // (arriba del carrito, o llevando al caballo: otra manera de moverse)
     if (yo.modo === 'carro') enCarro(dt); else guiando(dt); return; }
   yo.lift = 0; const desparejo = !yo.con && !otra.on && reloj >= (yo.mareo || 0);   // (nadie es un reloj: humano.js)
@@ -989,7 +992,7 @@ function pasoCuerpo(dt){
         I.at = d < (I.dAnt ?? 1e9) - .05 ? 0 : (I.at || 0) + dt; I.dAnt = Math.min(d, I.dAnt ?? 1e9);   // (si no se acerca —un mueble por medio, la mesa delante de la silla—: cerca, llega; lejos, sigue con lo que viene)
         if (I.at > 1.2 && d >= 10 && I.otraVez && (I.veces || 0) < 3) { I.otraVez((I.veces || 0) + 1); return pasoCuerpo(dt); }   // (trabada lejos del sitio: busca el camino de nuevo, desde donde está)
         if (d < (ult ? .35 : 3) || (I.at > .6 && (d < 10 || (!ult && !(I.otraVez && (I.veces || 0) < 3))))) { I.pts.shift(); I.at = 0; I.dAnt = null; if (ult) { yo.x = to[0]; yo.y = to[1]; } }
-        else { q = { m: yo.apura && I.pts.length > 1 ? 1 : .45, rumbo: rumboA(yo, { x: to[0], y: to[1] }) }; I.vMax = ult ? d * 3.5 : null; } }
+        else { q = { m: yo.apura && (I.pts.length > 1 || d > 26) ? 1 : .45, rumbo: rumboA(yo, { x: to[0], y: to[1] }) }; I.vMax = ult ? d * 3.5 : null; } }
       if (!I.pts.length) { I.vMax = 0; q = { m: 0, rumbo: yo.rumbo }; yo.rumbo = suaveA(yo.rumbo, I.rumbo, Math.min(1, dt * 8));
         if (yo.modo === 'libre' && Math.abs(((I.rumbo - yo.rumbo + 540) % 360) - 180) < 4) { yo.rumbo = I.rumbo; yo.v = 0; yo.ir = null; I.luego(); } } }
   }
@@ -1184,6 +1187,11 @@ function ojoCamara(){
 }
 /* (lo que se puede tocar, donde quedó en la pantalla en este cuadro: vivos3d.js mira qué hay bajo el dedo; y las cabezas,
    para los globos de lo que dicen) */
+// (del punto de la pantalla al mundo: por dónde pasa esa recta a la altura z; null, si no pasa —el cielo—)
+let VISTA_TOQUE = null;
+function rayo3(px, py, z){ const v = VISTA_TOQUE; if (!v) return null; const X = (px - v.sx) / v.s, Y = (py - v.sy) / v.s, cg = Math.cos(v.giro), sg = Math.sin(v.giro), ca = Math.cos(v.alto), sa = Math.sin(v.alto);
+  if (!v.ojo) { if (sa < .05) return null; const a = X, b = (-Y - z * ca) / sa; return [cg * a + sg * b, cg * b - sg * a]; }
+  const u = -Y / v.F, a = X / v.F, b = ca + u * sa, c = u * ca - sa, t = (z - v.ojo[2]) / c; if (!(t > 0) || t > 4000) return null; return [v.ojo[0] + (cg * a + sg * b) * t, v.ojo[1] + (cg * b - sg * a) * t]; }
 let TOCABLES = []; const NO_SE_TOCA = new Set(['juncos', 'edificio', 'arbusto', 'letrero']);
 function anotarTocables(Ppt, persp, s, V){
   TOCABLES = []; const pz = piezaEn(yo), zP = yo.area === 'piso1' ? CASA.ALTO : 0;
@@ -1237,6 +1245,7 @@ function dibujar1(V){
   const envolver = n0 => { if (persp) for (let i = n0; i < cosas.length; i++) { const f = cosas[i].f; cosas[i].f = () => sinP(f); } };
   // (todo pieza por pieza en una sola lista —las patas de la mesa, la cabeza de la vaca, cada brazo—, de lo más lejos a lo más cerca)
   const o = { x: sx, y: sy, s, t: reloj }, cosas = [];
+  VISTA_TOQUE = { sx, sy, s, ojo: persp ? V.ojo : null, F: persp ? V.F : 0, giro: E.camara.giro * Math.PI / 180, alto: E.camara.alto * Math.PI / 180 };
   /* (otra persona del mundo, con la pose que ya tiene: P.dibujo) */
   const alza0 = z => z && !persp ? (E.pantalla([0, 0, z])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
   const aLaVista = P => !P.lejos && P.dibujo && P.area === yo.area && (!persp || piezaEn(P)?.id === piezaEn(yo)?.id);
@@ -1306,6 +1315,8 @@ function dibujar1(V){
   // (los demás que estén a la vista: en la misma pieza, o en el mismo piso con la cámara de lejos)
   for (const P of CUERPOS) if (P !== yo && !P.visto && aLaVista(P)) { const n0 = cosas.length; cuerpoDe(P, cosas, solidos); apretada(P, n0); }
   apretada(yo, nY, nY1); GANCHO.aros?.(g, cosas);
+  { const w = JUG.toque && yo === JUG ? CA.meta ? [CA.meta.x, CA.meta.y] : JUG.ir?.pts[JUG.ir.pts.length - 1] : null, z = yo.area === 'piso1' ? CASA.ALTO : 0;   // (adónde va: un aro en el suelo)
+    if (w && !(persp && E.prof([w[0], w[1], z]) < 14)) cosas.push({ d: E.hondura([w[0], w[1], z]) - 6, f: () => { const R = 6 + .7 * Math.sin(reloj * 5); g.beginPath(); for (let i = 0; i <= 20; i++) { const a = i * Math.PI / 10, p = Ppt([w[0] + Math.cos(a) * R, w[1] + Math.sin(a) * R, z + .3]); g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); } g.lineWidth = 4; g.strokeStyle = 'rgba(70,45,25,.3)'; g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,250,235,.95)'; g.stroke(); } }); }
   cosas.sort((a, b) => a.d - b.d).forEach(x => x.f());
   anotarTocables(Ppt, persp, s, V);
   if (GANCHO.luz) { const l = GANCHO.luz(); if (l) { g.fillStyle = l; g.fillRect(0, 0, W, H); } }

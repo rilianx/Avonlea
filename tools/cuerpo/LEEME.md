@@ -592,7 +592,14 @@ veces contesta la otra. En las escenas, si la línea no tiene `#cuerpo`, `Gestos
 
 ## Marilla y Matthew, y el menú al tocar
 
-- **Tocar algo** (una cosa, un animal, alguien): se acerca y sale un menú con lo que puede hacer con eso; con las personas,
+- **Tocar el suelo**: camina hasta ahí; dos toques seguidos, corriendo. `rayo3` pasa del punto de la pantalla al mundo y
+  `destino3` busca el sitio libre más cercano (si el dedo da en una pared, al pie de ella; por una puerta, al otro lado).
+  Arriba del carrito, lo lleva. El botón ⤴ (saltar) está siempre a la vista; arrastrar sigue siendo el joystick.
+- **Llamar a alguien** (`llamar`): para conversar, primero lo llama por su nombre; se detiene, se da vuelta y contesta; recién
+  entonces se acerca y conversan. Qué se dicen está en el lenguaje (`logica.llamados`, `docs/lenguaje/comun/logica.ts`). Si la
+  jugadora se va a otra cosa, vuelve a lo suyo.
+- **Tocar algo** (una cosa, un animal, alguien): sale al tiro, esté cerca o lejos, un menú con lo que puede hacer con eso, y al
+  elegir va y lo hace (dos toques: además se acerca corriendo); con las personas,
   conversar, saludar, darle o pedirle lo que llevan, pedir perdón, perdonar. Las preguntas que le hacen a Ana salen abajo, y
   si acepta un recado (🧺) lo puede hacer desde el menú o la barra.
 - **Marilla y Matthew viven su día** (`vivos3d.js`): lo decide el mundo lógico (`tools/mundo/vivo.js`; ver `tools/mundo/LEEME.md`) y

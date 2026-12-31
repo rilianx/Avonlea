@@ -130,7 +130,7 @@ GANCHO.cuadro = dt => { botonSalto?.();
 // (la jugadora se pone a otra cosa: deja el recado, y la conversación)
 GANCHO.manual = () => { MIRA_A = null; YO.tras = null; YO.enUtil = false; ui.cerrar(); const q = qQ(YO); if (q && V.mandada(q)) V.soltar(q); if (YO.hablaCon) finDeHabla(YO); };
 GANCHO.quien = () => { for (const P of GENTE) if (P.q === 'marilla' || P.q === 'matthew') { const suya = P !== YO; if (P.vive !== suya) { P.vive = suya; P.orden = null; V.manejar(P.q, !suya); } } };
-botonSalto = ui.salto(() => { if (!YO.post) saltar(YO); }, () => YO.mov && YO.corre);
+botonSalto = ui.salto(() => { if (!YO.post) saltar(YO); }, () => !YO.post && YO.carro == null);
 ui.reloj(V, { quienes: ['marilla', 'matthew'], nombres: { marilla: 'Marilla', matthew: 'Matthew' }, mirando: () => MIRA_A?.q || null, ver: q => { MIRA_A = q ? cuerpo(q) : null; if (MIRA_A?.lejos) avisar(`${MIRA_A.av.nombre} ${V.que(q)}: queda lejos.`); } });
 
 // ---------------------------------------------------------------- tocar algo: acercarse, y el menú

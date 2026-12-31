@@ -111,9 +111,9 @@ GANCHO.cosas3 = () => [...SITIOS3, ...SUELTAS3].filter(s => !s.sin && s.area ===
 const EMOJI_U = { baldes: '🪣', banquito: '🪑', escoba: '🧹', regadera: '🚿', hacha: '🪓', azada: '⛏', horqueta: '🌾', martillo: '🔨', maiz: '🌽', leche: '🥛', lena: '🪵', ropa_sucia: '🧺', ropa_limpia: '🧺' };
 const TITULO_U = { baldes: 'Los baldes', leche: 'La leche', lena: 'La leña', ropa_sucia: 'La ropa sucia', ropa_limpia: 'La ropa limpia' };
 const mayus = t => t[0].toUpperCase() + t.slice(1), tituloUtil = k => `${EMOJI_U[k] || '📦'} ${TITULO_U[k] || mayus(DM3.NOMBRE_UTIL[k] || V.titulo(k))}`;
-const trabajar3 = (id, n) => alzada(() => conUtiles3(n, () => id ? conCosa(cosa(id), n) : hacerGesto(n)));
-// (y volver adonde estaba, si tuvo que ir por algo)
-const aqui3 = (n, r) => alzada(() => { const x = yo.x, y = yo.y, a = yo.area, ru = r ?? yo.rumbo; conUtiles3(n, () => Math.hypot(yo.x - x, yo.y - y) < 6 && yo.area === a ? (yo.rumbo = ru, hacerGesto(n)) : a === 'afuera' ? irAfuera(x, y, ru, () => hacerGesto(n)) : irPorLaCasa(a === 'piso1' ? 1 : 0, CASA.delPlano(x, y), ru, () => hacerGesto(n))); });
+const trabajar3 = (id, n) => sola3(() => conUtiles3(n, () => id ? conCosa(cosa(id), n) : hacerGesto(n)));
+// (ahí —donde está quien elige; o, desde el menú de una cosa, a su lado—: va si no está, y vuelve si tuvo que ir por algo)
+const aqui3 = (n, r) => { const x = yo.x, y = yo.y, a = yo.area, ru = r ?? yo.rumbo; return sola3(() => { conUtiles3(n, () => Math.hypot(yo.x - x, yo.y - y) < 6 && yo.area === a ? (yo.rumbo = ru, hacerGesto(n)) : a === 'afuera' ? irAfuera(x, y, ru, () => hacerGesto(n)) : irPorLaCasa(a === 'piso1' ? 1 : 0, CASA.delPlano(x, y), ru, () => hacerGesto(n))); }); };
 const llevarla3 = k => [`✋ tomar ${DM3.NOMBRE_UTIL[k]}`, alzada(() => buscar3(k, () => {}))];
 function opsUtil3(s){
   const k = s.k, casa = s.l === 'cocina';

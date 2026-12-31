@@ -50,4 +50,10 @@ export const logica = logicaDe({
   casa: { de: ['ana', 'marilla', 'matthew'], puerta: 'puerta_abierta' },
   // (lo que en el cuerpo de una línea hace que se oiga desde otra pieza)
   de_lejos: ['alzar_la_voz', 'llamar', 'gritar'],
+  // (para conversar con quien anda en lo suyo: lo llama por su nombre, se detiene, se da vuelta y contesta; después se acerca.
+  // {q}: quien llama)
+  llamados: {
+    dice: { ana: { marilla: '¡Marilla!', matthew: '¡Matthew!', diana: '¡Diana!' }, diana: { marilla: '¡Srta. Cuthbert!', matthew: '¡Sr. Cuthbert!', ana: '¡Ana!' }, marilla: { matthew: '¡Matthew!' }, matthew: { marilla: '¡Marilla!' } },
+    responde: { marilla: ['¿Sí, {q}?', '¿Qué pasa, {q}?', 'Aquí estoy. Dime.'], matthew: ['¿Eh? Ah, {q}.', 'Dime, {q}.', 'Bueno... aquí estoy.'], ana: ['¡Dime, {q}!', '¡Aquí estoy!'], diana: ['¡Sí, {q}!', '¡Dime!'] },
+  },
 })

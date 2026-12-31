@@ -733,6 +733,26 @@ function arbolDe(c, ob, L0, P, s, t){ const e = ob.k || 1, L = (x, y, z) => L0(x
   blob(c, envoltura([...ring(0, 5), ...ring(14, 3.6), ...ring(46, 3)].map(P)), flor ? '#7a5a44' : '#6f4c30'); const en = B.map(([x, y, z, r]) => [...P(L(x, y, z)), r * S]), disco = (x, y, r, col) => { c.beginPath(); c.arc(x + vai, y, r, 0, TAU); c.fillStyle = col; c.fill(); };
   for (const [x, y, r] of en) disco(x, y, r + .55 * K, INK); for (const [x, y, r] of en) disco(x, y, r, flor ? '#f3dcdf' : '#558b48'); for (const [x, y, r] of en) ell(c, x + vai - r * .22, y - r * .3, r * .52, r * .42, flor ? 'rgba(255,250,248,.7)' : 'rgba(140,190,105,.36)');
   if (flor) for (let k = 0; k < 14; k++) { const [x, y, r] = en[k % en.length], w = k * 2.4; ell(c, x + vai + Math.cos(w) * r * .62, y + Math.sin(w) * r * .55, 1.5 * S, 1.3 * S, k % 3 ? '#fffaf6' : '#e9b9c4'); } }
+/* (EL MANTEL que cuelga —ob.mantel: 'cuadros', el de la cocina; 'encaje', el de las visitas—: cae por los cuatro lados con
+   sus pliegues, más largo en las esquinas; arriba, el dibujo tejido, en el plano de la tabla. Se ven los lados que dan al ojo) */
+const CAE = 6.4, TELA = { cuadros: ['#f6f1e6', '#e6dfd2', 'rgba(86,120,172,.3)'], encaje: ['#f8f1e2', '#e9dec9', 'rgba(150,118,90,.4)'] };
+function mantel(c, ob, L, P, s, al, ma, mb){
+  const [tela, lado, hilo] = TELA[ob.mantel] || TELA.cuadros, A = ma + .5, B = mb + .5, Q = [[-A, -B], [A, -B], [A, B], [-A, B]], z = al + .15, paso = 4;
+  Q.forEach((u, i) => { const v = Q[(i + 1) % 4], l = Math.hypot(v[0] - u[0], v[1] - u[1]), nx = (v[1] - u[1]) / l, ny = -(v[0] - u[0]) / l, a = P(L(...u, z)), b = P(L(...v, z)), h = P(L(...u, z - CAE));
+    if ((b[0] - a[0]) * (h[1] - a[1]) - (b[1] - a[1]) * (h[0] - a[0]) <= 0) return;   // (este lado no se ve)
+    const n = Math.max(6, Math.round(l / 2.2)), en = (f, w) => { const o = (.35 + .55 * Math.sin(f * l * .95 + i * 2)) * w, e = Math.pow(Math.abs(2 * f - 1), 7), x = u[0] + (v[0] - u[0]) * f, y = u[1] + (v[1] - u[1]) * f; return P(L(x + nx * o, y + ny * o, z - w * (CAE + 1.7 * e + .3 * Math.sin(f * l * .95 + i * 2)))); };
+    const F = Array.from({ length: n + 1 }, (_, k) => k / n), borde = w => F.map(f => en(f, w));
+    blob(c, recta([...borde(0), ...borde(1).reverse()]), i % 2 ? lado : mixto(tela, lado));
+    c.strokeStyle = hilo; c.lineCap = 'butt';
+    const traza = L2 => { c.beginPath(); L2.forEach((p, k) => c[k ? 'lineTo' : 'moveTo'](p[0], p[1])); c.stroke(); };
+    if (ob.mantel === 'cuadros') { c.lineWidth = 1.5 * s; for (const w of [.3, .78]) traza(borde(w)); const m = Math.round(l / paso); for (let k = 0; k <= m; k += 1) { const f = Math.min(1, Math.max(0, .5 + (k - m / 2) * paso / l)); if (f > 0 && f < 1) traza([en(f, 0), en(f, .5), en(f, 1)]); } }
+    else { c.lineWidth = .35 * s; for (const w of [.72, .86]) traza(borde(w)); c.fillStyle = hilo; for (const f of F.slice(1, -1)) { const p = en(f, .79); c.beginPath(); c.arc(p[0], p[1], .3 * s, 0, TAU); c.fill(); } } });
+  blob(c, recta(Q.flatMap((u, i) => { const v = Q[(i + 1) % 4]; return [0, .04, .96].map(f => P(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z))); })), tela, false);
+  const seg = (a, b) => { const p = P(L(...a, z)), q = P(L(...b, z)); c.beginPath(); c.moveTo(...p); c.lineTo(...q); c.stroke(); }; c.strokeStyle = hilo; c.lineCap = 'butt';
+  if (ob.mantel === 'cuadros') { c.lineWidth = 1.5 * s; for (let a = -Math.floor(A / paso) * paso + (Math.round(2 * A / paso) % 2 ? paso / 2 : 0); a < A; a += paso) if (a > -A) seg([a, -B], [a, B]); for (let b = -Math.floor(B / paso) * paso; b < B; b += paso) if (b > -B) seg([-A, b], [A, b]); }
+  else { c.lineWidth = .35 * s; for (const e of [2, 2.8]) for (const [a, b] of [[[-A + e, -B + e], [A - e, -B + e]], [[A - e, -B + e], [A - e, B - e]], [[A - e, B - e], [-A + e, B - e]], [[-A + e, B - e], [-A + e, -B + e]]]) seg(a, b); }
+  c.strokeStyle = 'rgba(95,70,50,.45)'; c.lineWidth = .3 * s; for (let i = 0; i < 4; i++) seg(Q[i], Q[(i + 1) % 4]); }   // (el doblez, en el canto)
+const mixto = (a, b) => '#' + [1, 3, 5].map(i => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('');
 function piezas(ob){
   if (ob.cosa === 'mesa') { const al = ob.alto || 25, ma = ob.ma || 24, mb = ob.mb || 12;
     return [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b], k) => [[a * (ma - 1.2), b * (mb - 1.2), al * .4], 'pata' + k])
@@ -890,7 +910,7 @@ function suelta(c, ob, L, P, s, t, V){
     const tab = (z, e = 0) => { const A = ma + e, B = mb + e, q = [[-A, -B], [A, -B], [A, B], [-A, B]], out = [];   // (con puntos junto a las esquinas: que queden rectas)
       q.forEach((u, i) => { const v = q[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z)); }); return out; };
     blob(c, recta(envoltura([...tab(al - 1.4), ...tab(al)].map(P))), madera); blob(c, tab(al).map(P), '#b98a58');
-    blob(c, tab(al + .05, -1.5).map(P), '#efe6d6', false);   // (el mantel)
+    if (ob.mantel) mantel(c, ob, L, P, s, al, ma, mb); else blob(c, tab(al + .05, -1.5).map(P), '#efe6d6', false);   // (el mantel; sin uno que cuelgue, una carpeta)
     if (ob.masa) { const [a, b, f] = ob.masa, cen = L(a, b, al + .7); blob(c, Array.from({ length: 14 }, (_, k) => P(sum(cen, [Math.cos(k / 14 * TAU) * 3.6 * f, Math.sin(k / 14 * TAU) * 3 / Math.sqrt(f), Math.max(0, Math.sin(k / 14 * TAU)) * .6]))), '#f0d9a8');
       for (let k = 0; k < 6; k++) ell(c, ...P(L(a + Math.cos(k * 2.1) * 6, b + Math.sin(k * 3.3) * 4, al + .1)), .5 * s, .4 * s, 'rgba(255,255,255,.8)'); }   // (la harina)
     for (const pl of ob.platos || []) suelta(c, { cosa: 'plato', en: pl }, L, P, s, t, V);
@@ -899,8 +919,8 @@ function suelta(c, ob, L, P, s, t, V){
       blob(c, ani(3.6, 16).map(P), '#f7f4ec'); blob(c, ani(2.3, 12).map(P), '#d9b77a', false); }
     };
     if (!pt) todo();
-    else { const [u0, u1, v0, v1] = baldosa(ob, +pt.slice(5), 1.2 / s), c0 = c; recortar(c0, L, P, u0, u1, v0, v1, al - 2.2, al + (ob.masa ? 1.8 : .5));   // (una baldosa: su recorte de la tabla entera)
-      enCapa(c0, ob.capa, 'mesa', caja(L, P, -ma - 4, ma + 4, -mb - 4, mb + 4, al - 3, al + 8), g2 => { c = g2; todo(); c = c0; }); c0.restore(); }
+    else { const [u0, u1, v0, v1] = baldosa(ob, +pt.slice(5), 1.2 / s), c0 = c; recortar(c0, L, P, u0, u1, v0, v1, al - (ob.mantel ? CAE + 3 : 2.2), al + (ob.masa ? 1.8 : .5));   // (una baldosa: su recorte de la tabla entera)
+      enCapa(c0, ob.capa, 'mesa', caja(L, P, -ma - 4, ma + 4, -mb - 4, mb + 4, al - (ob.mantel ? CAE + 4 : 3), al + 8), g2 => { c = g2; todo(); c = c0; }); c0.restore(); }
   } else if (ob.cosa === 'plato') { const [a, b, z] = ob.en, cen = L(a, b, z), ani = (R, n) => Array.from({ length: n }, (_, k) => sum(cen, [Math.cos(k / n * TAU) * R, Math.sin(k / n * TAU) * R, 0]));
     blob(c, ani(3.6, 16).map(P), '#f7f4ec'); blob(c, ani(2.3, 12).map(P), '#d9b77a', false);
   } else if (ob.cosa === 'flores') {   // (unas matas con flores, en el suelo; o, con «florero», en un jarro)

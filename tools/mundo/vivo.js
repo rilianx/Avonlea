@@ -82,7 +82,7 @@
       orden: q => C[q]?.orden || null,
       // ---- del real al lógico
       llego(q){ const c = C[q]; if (c && !c.llego) { c.llego = true; c.t = 0; } },
-      retener(q, si = true){ const c = de(q); if (c.preso === si) return; c.preso = si; if (!si && c.orden) { c.llego = false; c.t = 0; mando.orden(q, c.orden); } },
+      retener(q, si = true, callada = false){ const c = de(q); if (c.preso === si) return; c.preso = si; if (callada) { c.llego = false; c.t = 0; } else if (!si && c.orden) { c.llego = false; c.t = 0; mando.orden(q, c.orden); } },
       preso: q => !!C[q]?.preso,
       esta(q, l){ if (l && !mandadas.has(q) && lugarDe(q) !== l) { W.poner(q, l); M.alTiempo(t); mirar(); } },
       responder(si){ M.responder(si); pedia = null; mirar(); }, elegir(i){ M.elegirCharla(i); pedia = null; mirar(); }, decideSola(){ decide(); pedia = null; mirar(); },

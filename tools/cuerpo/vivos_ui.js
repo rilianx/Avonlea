@@ -60,9 +60,9 @@
       const arriba = Math.min(...at.map(p => p[1])) - 38, abajo = Math.max(0, ...at.map(p => p[1])) + 72; t.style.left = '0'; t.style.top = arriba + 'px';
       pon(menu, [t, ...ops.map(([txt, f, sigue], k) => { const m = /^([^\p{L}\p{N}\s]+)\s+(.*)$/u.exec(txt) || [0, '•', txt], b = document.createElement('button'), i = document.createElement('b'), s = document.createElement('span'); b.className = 'v-ficha'; i.textContent = m[1]; s.textContent = m[2]; b.append(i, s);
         b.style.left = at[k][0] + 'px'; b.style.top = at[k][1] + 'px'; b.style.setProperty('--dx', -at[k][0] + 'px'); b.style.setProperty('--dy', -at[k][1] + 'px'); b.style.animationDelay = k * 22 + 'ms';
-        b.onclick = () => { navigator.vibrate?.(8); if (!sigue) cerrar(); f(); onCambio?.(); }; return b; })]);
+        b.onclick = e => { if (e.isTrusted && performance.now() - RUEDA?.t < 330) return; navigator.vibrate?.(8); if (!sigue) cerrar(); f(); onCambio?.(); }; return b; })]);
       menu.style.display = 'block'; const tw = t.offsetWidth / 2;
-      RUEDA = { x, y, donde, lado: Math.max(tw + 6, ...at.map(p => Math.abs(p[0]) + 48)), arriba: arriba - t.offsetHeight - 50, abajo: abajo + 54 }; ubicar(1); }
+      RUEDA = { x, y, donde, t: performance.now(), lado: Math.max(tw + 6, ...at.map(p => Math.abs(p[0]) + 48)), arriba: arriba - t.offsetHeight - 50, abajo: abajo + 54 }; ubicar(1); }
     function ubicar(k){ const R = RUEDA; if (!R || quietaRueda) return; const p = R.donde?.() || [R.x, R.y], W = innerWidth, H = innerHeight, entre = (a, v, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
       const x = entre(R.lado, p[0], W - R.lado), y = entre(-R.arriba, p[1], H - R.abajo); R.px = R.px == null ? x : R.px + (x - R.px) * k; R.py = R.py == null ? y : R.py + (y - R.py) * k; menu.style.transform = `translate(${R.px.toFixed(1)}px, ${R.py.toFixed(1)}px)`; }
     const cerrar = () => { menu.style.display = 'none'; RUEDA = null; ap.deja(); }, abierto = () => menu.style.display === 'block';
@@ -84,11 +84,11 @@
     addEventListener('pointerdown', e => { if (!menu.contains(e.target)) cerrar(); if (!panel.contains(e.target) && e.target !== bR) panel.style.display = 'none'; }, true);
     // (la luz de la hora: de noche, azul; al amanecer y al atardecer, apenas)
     const luz = h => { const n = h < 4.5 || h > 21.5 ? 1 : h < 6.5 ? (6.5 - h) / 2 : h > 19 ? (h - 19) / 2.5 : 0; return n > .02 ? `rgba(24,28,70,${(.42 * n).toFixed(3)})` : null; };
-    // EL BOTÓN DE SALTAR: aparece mientras corre (corre(): sí o no; se queda un momento más); con el otro dedo, salta al apretar
-    function salto(f, corre){ let hasta = 0; const b = document.createElement('button'); b.className = 'v-salto'; b.textContent = '⤴'; b.title = 'saltar (espacio)'; b.setAttribute('aria-label', 'saltar'); document.body.appendChild(b);
+    // EL BOTÓN DE SALTAR: siempre a la vista mientras se pueda saltar (puede(): sí o no); salta al apretar, también corriendo
+    function salto(f, puede){ const b = document.createElement('button'); b.className = 'v-salto'; b.textContent = '⤴'; b.title = 'saltar (espacio)'; b.setAttribute('aria-label', 'saltar'); document.body.appendChild(b);
       const suelta = () => b.classList.remove('abajo'); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('abajo'); navigator.vibrate?.(8); f(); });
       for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, suelta); b.addEventListener('contextmenu', e => e.preventDefault());
-      return () => { const t = performance.now(); if (corre()) hasta = t + 450; b.classList.toggle('ve', t < hasta); }; }
+      return () => { b.classList.toggle('ve', !!puede()); }; }
     return { ap, salto, abrir, cerrar, abierto, preguntar, decir, colocar, reloj, pintar, luz, panel }; }
   raiz.VivosUI = UI;
 })(this);
