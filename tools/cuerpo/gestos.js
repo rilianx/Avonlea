@@ -940,8 +940,11 @@ function aLaCama(av, S){
     [.3, { inclinar: 8, cabeza: [0, 10], brazos: [[-10, 20, 14], [-10, 20, 14]], piernas: [[90, 6, 86, null], [90, 6, 86, null]] }, [h0, fuera, .02]],
     [.8, { inclinar: -18, cabeza: [0, 10], brazos: [[-34, 24, 12], [-34, 24, 12]], piernas: dos([112, 5, 34, 0], [106, 5, 58, 0]) }, [h0, fuera * .8, .34]],
     [1.3, { inclinar: -34, cabeza: [0, 16], brazos: [[-44, 24, 30], [-44, 24, 30]], piernas: dos([102, 6, 18, 0], [112, 6, 40, 0]) }, [h0, fuera * .3, .86]],
-    [1.8, { inclinar: -58, cabeza: [0, 22], brazos: [[-42, 26, 58], [-42, 26, 58]], piernas: dos([92, 5, 8, 0], [114, 7, 60, null]) }, [(h0 + h1) / 2, 0, 1]],
-    [2.6, fin, [h1, 0, 1]]], T1 = 2.6;
+    [1.95, { inclinar: 34, cabeza: [0, 4], brazos: [[78, 8, 14], [78, 8, 14]], piernas: [[92, 4, 6, 0], [92, 4, 6, 0]] }, [h0, 0, 1]],   // (se estira hacia los pies: la colcha está allá)
+    [2.25, { inclinar: 36, cabeza: [0, 6], brazos: [[78, 8, 14], [78, 8, 14]], piernas: [[92, 4, 6, 0], [92, 4, 6, 0]] }, [h0, 0, 1]],
+    [3.2, { inclinar: -34, cabeza: [0, 22], brazos: [[50, 8, 70], [50, 8, 70]], piernas: [[90, 4, 4, 0], [90, 4, 4, 0]] }, [(h0 * 2 + h1) / 3, 0, 1]],
+    [4.1, { ...fin, brazos: [[34, 8, 96], [34, 8, 96]] }, [h1, 0, 1]],
+    [4.6, fin, [h1, 0, 1]]], T1 = 4.6;
   return { dur: T0 + T1, pie, rumbo, en(t){
     if (t < T0) { const s = E.transicion(av, 'sentarse', Math.max(0, t), { rumbo, x: pie[0], y: pie[1] }), k = suave(Math.max(0, Math.min(1, t / T0))); s.pose.asiento = null; s.pose.subir = sube * k; return { pose: s.pose, x: s.x, y: s.y, rumbo }; }
     const { pose, mas: [alto, l, g] } = curva(K, t - T0); pose.alto = alto;
