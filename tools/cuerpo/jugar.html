@@ -265,6 +265,16 @@ function pasoCama(T, dt){
   if (va && T.t >= C.dur) { yo.usa = { m: e.m, nombre: 'dormir', S: e.S }; yo.g = { nombre: 'dormir', C: GE.clip(yo.av, 'dormir'), t: .26, postura: 'de_pie' }; yo.modo = 'gesto'; }
   if (!va && T.t >= C.dur) { yo.enCama = null; yo.modo = 'libre'; [yo.x, yo.y] = C.pie; yo.rumbo = C.rumbo; if (T.ir) { yo.ir = T.ir; T.ir.otraVez?.(0); } T.luego?.(); }
   return { pose, mundo: [s.x, s.y] }; }
+// (al ordeñar, la toma: la cámara va sola hacia su izquierda, de donde se ven los baldes, y al terminar vuelve; si alguien la mueve mientras tanto, se queda ahí)
+let TOMA = null;
+function tomaDeOrdeñe(dt){
+  const G = JUG.modo === 'gesto' && JUG.g?.nombre === 'ordeñar' && !JUG.vive, c = E.camara, dif = (a, b) => ((a - b + 540) % 360) - 180;
+  if (G && !TOMA) TOMA = { de: [c.alto, c.giro], a: [25, (JUG.rumbo + 100) % 360], ult: [c.alto, c.giro], va: true };
+  if (!TOMA) return; if (Math.abs(TOMA.ult[0] - c.alto) > .6 || Math.abs(dif(TOMA.ult[1], c.giro)) > .6) TOMA.suelta = true;   // (la movieron)
+  if (!G && TOMA.va) { TOMA.va = false; if (!TOMA.suelta) TOMA.a = TOMA.de; }
+  const da = TOMA.a[0] - c.alto, dg = dif(TOMA.a[1], c.giro), k = Math.min(1, dt * 3);
+  if (!TOMA.suelta && Math.abs(da) + Math.abs(dg) > .3) moverCamara(c.alto + da * k, c.giro + dg * k); else if (!TOMA.va) { TOMA = null; return; }
+  TOMA.ult = [c.alto, c.giro]; }
 function hacerGesto(nombre){
   if (yo.enCama && yo.modo !== 'trans') return deLaCama3(nombre === 'dormir' ? null : () => hacerGesto(nombre));
   dejaClip();
@@ -994,7 +1004,7 @@ function pedido(){
 const suaveA = (a, b, k) => { const d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; };
 const CAM = { x: 0, y: 0 };
 let t0 = performance.now(), reloj = 0;
-function paso(dt){ moverHoja(dt);
+function paso(dt){ moverHoja(dt); tomaDeOrdeñe(dt);
   for (const m of [...COSAS, ...MUEBLES_CASA]) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que el gesto le cambia a la cosa: en cada cuadro, de nuevo)
   { const V = cosa('vaca');   // (acariciada: unos segundos mira a quien la acarició —dónde está ahora, en el marco de la vaca—)
     if (V.caricia && reloj - V.caricia.t0 < 6) { const [u, v] = enCosa(V, yo.x, yo.y); V.dyn.caricia = { a: u + V.huella.c[0], b: v + V.huella.c[1], t0: V.caricia.t0 }; } else V.caricia = null; }
@@ -1115,6 +1125,7 @@ function pasoCuerpo(dt){
       const m = E.mezclar(b, f, k); if (f.alto != null && b.alto == null) { const z = E.armar(av, b).cadera[2]; m.alto = z + (f.alto - z) * k; }   // (lo que tiene su altura —acostada en la cama, encima del colchón—: de la de ahora a esa)
       pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)
       Object.assign(pose, { mano: f.mano, manos: f.manos, cara: f.cara, objetos: k > .3 ? f.objetos : undefined, apunta: f.apunta, corona: f.corona });
+      if (G.nombre === 'ordeñar') { pose = GE.leche(av, pose, GE.cuantaLeche(yo, dt, reloj, window.VIVO, typeof qDe === 'function' ? qDe(yo) : null)); if (yo.leche.k >= 1 && !yo.leche.manda) { yo.modo = 'libre'; yo.g = null; } }   // (los dos baldes llenos: se termina)
       if (G.postura !== 'de_pie') { pose.ancla = 'cadera'; mundo = yo.anclaPostura; }
       if (pose.mano) { pose.mano = GE.DEL_MOTOR.conCosa(pose.mano, G.cosa || 'manzana'); const o = yo.carga?.find(k => k !== G.cosa); if (o && !pose.mano[0] && /^(recoger|dejar)$/.test(G.nombre)) pose.mano[0] = GE.DEL_MOTOR.PAREJA[o]?.[1] || o; }   // (la manzana de los gestos: lo que de verdad se toma o se da)
       if (yo.medio?.nombre === G.nombre && G.t >= dur * yo.medio.f) { const h = yo.medio.hacer; yo.medio = null; h(); }

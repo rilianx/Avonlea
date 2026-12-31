@@ -221,7 +221,7 @@ const GESTOS = {
     for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.6, Math.min(12, x.lejos / 2), -5 + x.dz / 2), w);
     p.manos = ['abierta', 'abierta']; p.cara = t > .45 ? 'feliz' : 'triste'; return p; } },
   // (en el banquito junto a la vaca, la ubre delante; las manos alternadas, arriba y abajo; el balde entre los pies se
-  // va llenando, y al lado, uno lleno)
+  // va llenando —cuánto, lo dice leche()—, y al lado espera el otro)
   ordeñar: { postura: 'banquito', vuelta: 8, repite: true, motor: 'ordeñar', pose(av, t){
     const S = sitioOrdeñe(av);
     let p = { ...base('sentada'), inclinar: S.inc, cabeza: [0, S.nod], piernas: [[100, 22, 128, null], [100, 22, 128, null]], asiento: 'silla', ancla: 'pies' };
@@ -230,7 +230,7 @@ const GESTOS = {
     p.manos = ['agarra', 'agarra'];
     // (la leche: de cada pezón —bajo la mano— al balde, con fuerza mientras esa mano baja apretando)
     const de = [0, 1].map(l => { const sn = Math.sin(fase + l * Math.PI); return [(l ? 1 : -1) * 2, y, 17.6 - 1.4 * sn - 2.2, Math.max(0, sn)]; });
-    p.objetos = [{ cosa: 'vaca', en: [13, S.D, 0], antes: -4, ordeñe: { a: -13, b: -S.D } }, { cosa: 'balde', en: [0, yb, 0], lleno: t }, { cosa: 'balde', en: [-9, 5, 0], lleno: 1 },
+    p.objetos = [{ cosa: 'vaca', en: [13, S.D, 0], antes: -4, ordeñe: { a: -13, b: -S.D } }, { cosa: 'balde', en: [0, yb, 0], lleno: t }, { cosa: 'balde', en: [9, 5, 0], lleno: 0 },
       { cosa: 'chorros', en: [0, 0, 0], de, balde: [0, yb], lleno: t, prof: [0, yb, 7] }];
     return p; } },
   // (barre andando: sólo los brazos, sobre lo que hagan las piernas; la paja va de un lado a otro en el suelo, delante)
@@ -952,6 +952,21 @@ function aLaCama(av, S){
 const DEL_MOTOR = { aLaCama, brinco, paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, conCosa, PAREJA, UTILES, NOMBRE_UTIL, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 
 // (los gestos que se agregan desde otro archivo —gestos_sola.js: lo que hace quien juega sola—, y con qué se arman)
+// LA LECHE: cuánto lleva ordeñado (k, de 0 a 1), puesto en la pose de «ordeñar». Se llena el primer balde; lleno, lo corre a su
+// izquierda y acerca el otro, vacío, que esperaba a su derecha; y con los dos llenos se termina. LECHE_SEG: lo que dura, en
+// segundos, cuando no lo manda el lenguaje (ahí: 25 minutos, a un segundo cada uno)
+const LECHE_SEG = 25, CAMBIO = [.47, .53];
+function leche(av, pose, k){
+  const ch = pose.objetos?.find(o => o.cosa === 'chorros'); if (!ch) return pose;
+  const yb = ch.balde[1], c = Math.max(0, Math.min(1, (k - CAMBIO[0]) / (CAMBIO[1] - CAMBIO[0]))), a = tramo(c, .12, .5), b = tramo(c, .55, .88), l1 = Math.min(1, k / CAMBIO[0]), l2 = Math.max(0, Math.min(1, (k - CAMBIO[1]) / (1 - CAMBIO[1])));
+  const uno = [-9 * a, yb + (5 - yb) * a, 2 * Math.sin(a * Math.PI)], dos = [9 * (1 - b), 5 + (yb - 5) * b, 2 * Math.sin(b * Math.PI)];
+  let p = { ...pose, objetos: [...pose.objetos.filter(o => o.cosa !== 'balde' && o !== ch), { cosa: 'balde', en: uno, lleno: l1 }, { cosa: 'balde', en: dos, lleno: l2 }, ...(c === 0 || (c === 1 && k < 1) ? [{ ...ch, lleno: c ? l2 : l1 }] : [])] };
+  if (c > 0 && c < 1) { const r = E.armar(av, p), asa = q => delSuelo(r, q[0], q[1], q[2] + 10.5); p = mano(av, p, 0, asa(uno), ida_y_vuelta(c, 0, .12, .5, .7)); p = mano(av, p, 1, asa(dos), ida_y_vuelta(c, .4, .55, .88, 1)); }
+  return p; }
+// (cuánta lleva alguien: lo que dice el lenguaje —V: el mundo en vivo—; si lo cortó una charla, sigue donde iba; y si nadie lo manda, a su paso)
+function cuantaLeche(P, dt, ahora, V, q){
+  const manda = !!(V && q && V.orden(q)?.verbo === 'ordeñar'), L = P.leche && ahora - P.leche.t < 40 && P.leche.k < 1 ? P.leche : { k: 0 }, k = manda ? V.avance(q, 'ordeñar') ?? L.k : Math.min(1, L.k + dt / LECHE_SEG);
+  P.leche = { k, t: ahora, manda }; return k; }
 const agregar = G => Object.assign(GESTOS, G), PARTES = { sum, ap, por, base, mano, delPecho, delSuelo, boca, claves, ida_y_vuelta, tramo, suave };
-return { agregar, PARTES, DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
+return { agregar, leche, cuantaLeche, LECHE_SEG, PARTES, DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

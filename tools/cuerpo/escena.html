@@ -898,8 +898,8 @@ function persona(P, dt){
       const cosa = MANO[e?.cuadro?.mano] || (otro && MANO[estadoEn(otro, S)?.cuadro?.mano]) || 'manzana';   // (lo que da, recibe o recoge: lo que dice el motor)
       if (pose.mano) pose.mano = pose.mano.map(x => GE.DEL_MOTOR.enMano(x, cosa));
       // (lo que se llena con el tiempo —el balde de leche—: según cuánto lleva haciéndolo, no la vuelta del gesto)
-      if (e && pose.objetos?.some(o => o.cosa === 'chorros')) { const sig = P.recs.find(x => x.s > e.s)?.s ?? FIN, ll = Math.min(.92, (S - e.s) / Math.max(60, sig - e.s));
-        for (const o of pose.objetos) if (o.cosa === 'chorros' || (o.cosa === 'balde' && o.lleno < 1)) o.lleno = ll; }
+      if (e && pose.objetos?.some(o => o.cosa === 'chorros')) { const sig = P.recs.find(x => x.s > e.s)?.s ?? FIN, ll = Math.min(1, (S - e.s) / Math.max(60, sig - e.s));
+        pose = GE.leche(av, pose, ll); }
     } else {
       const po = e?.cuadro?.postura; pose = JSON.parse(JSON.stringify(quietaEn(av, e))); if (po === 'acostada' && P.cama) Object.assign(pose, { inclinar: -90, cabeza: [0, -6], almohada: true });   // (en la cama, con almohada; en el suelo, no)
      

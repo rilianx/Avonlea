@@ -59,7 +59,7 @@
       return cambia; }
     // (alguien no llega todavía, o recién empieza: el reloj lo espera)
     // (si la jugadora está con un quehacer, a los demás se los espera poco: que no se le quede la leche a medias porque Matthew viene lejos)
-    const PACIENCIA = 8, paciente = q => !mandadas.size || mandadas.has(q) || C[q]?.preso || C[q]?.t < PACIENCIA, prisa = () => mandadas.size && [...mandadas].every(q => C[q]?.llego && C[q].orden?.tipo === 'hace') ? 2 : 1;
+    const PACIENCIA = 8, paciente = q => !mandadas.size || mandadas.has(q) || C[q]?.preso || C[q]?.t < PACIENCIA, prisa = () => mandadas.size && [...mandadas].every(q => C[q]?.llego && C[q].orden?.tipo === 'hace' && C[q].orden.verbo !== 'ordeñar') ? 2 : 1;
     const espera = c => c && (c.preso || (c.orden && (c.orden.tipo === 'va' ? false : !c.llego || c.t < (c.orden.tipo === 'charla' ? .3 : MUESTRA))));
     const oyen = () => M.charlas().some(c => c.quienes.some(q => jugadoras.includes(q) || mando.seVe?.(q)));
     const pendiente = () => { const e = M.estado(); return e.pregunta ? { tipo: 'pregunta', de: e.pregunta.de, si: e.pregunta.si, no: e.pregunta.no, recado: e.pregunta.recado } : e.charla ? { tipo: 'charla', quienes: e.charla.quienes, ops: e.charla.ops } : null; };
@@ -70,7 +70,7 @@
       junta += dt; if (junta < MIRA) return; alTiro(); const d = Math.min(junta, .5); junta = 0;
       const p = pendiente(), k = p && JSON.stringify(p); if (k !== pedia) { pedia = k; mando.pregunta?.(p); }
       if (!corre || p || viven().some(q => espera(C[q]) && paciente(q))) return;
-      let queda = d * (oyen() ? 1 / 60 : duermen() ? vel * 25 : vel * prisa());   // (su quehacer largo —ordeñar—, al doble)
+      let queda = d * (oyen() ? 1 / 60 : duermen() ? vel * 25 : vel * prisa());   // (su quehacer largo —barrer, lavar—, al doble; ordeñar no: que se vea subir la leche)
       while (queda > 1e-9) { const m = Math.min(queda, .5); queda -= m; if (avanza(m) || pendiente()) break; } }
     const V = {
       M, W, tick, estado, pendiente, nombre, lugarDe,
@@ -80,6 +80,8 @@
       // (al empezar, o al volver: qué hace cada uno ahora)
       empezar(){ reg = M.registro.length; mirar(); },
       orden: q => C[q]?.orden || null,
+      // (cuánto lleva de lo que hace, de 0 a 1: así se llenan los baldes. null: no lo está haciendo ahora —va llegando, o lo cortó una charla—)
+      avance(q, verbo){ const o = W.E.personas[q]?.ocupado; return o && o.que.split(' ')[0] === verbo && o.hasta > o.desde ? Math.max(0, Math.min(1, (t - o.desde) / (o.hasta - o.desde))) : null; },
       // ---- del real al lógico
       llego(q){ const c = C[q]; if (c && !c.llego) { c.llego = true; c.t = 0; } },
       retener(q, si = true, callada = false){ const c = de(q); if (c.preso === si) return; c.preso = si; if (callada) { c.llego = false; c.t = 0; } else if (!si && c.orden) { c.llego = false; c.t = 0; mando.orden(q, c.orden); } },
