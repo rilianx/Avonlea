@@ -487,7 +487,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       g.save(); g.beginPath(); pr.forEach((p, i) => { const q = Pp(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.clip(); const xs = pr.map(p => Pp(p)), vano = [0, 1].map(k => Math.max(VE[k], Math.min(...xs.map(q => q[k])))).concat([0, 1].map(k => Math.min(VE[k + 2], Math.max(...xs.map(q => q[k]))))); if (vano[2] <= vano[0] || vano[3] <= vano[1]) { g.restore(); continue; }   // (el vano, fuera de la pantalla)
       const sub = [];
       if (!P.a) { g.fillStyle = '#cfe2ea'; g.fillRect(-1e4, -1e4, 2e4, 2e4);
-        const L = 6000; poly([[-L, -L], [L, -L], [L, L], [-L, L]].map(([a, b]) => W3(0, a, b, 0)), '#b4c98c', null);
+        const L = 6000; poly([[-L, -L], [L, -L], [L, L], [-L, L]].map(([a, b]) => W3(0, a, b, 0)), (typeof window !== 'undefined' && window.PASTO_FUERA) || '#b4c98c', null);
         paisaje(sub, P.fuera); opc.poblar(null, 'afuera', sub, vano, g); }
       else { const v2 = P.piso ? 'piso1' : 'piso0'; g.fillStyle = '#2a1d14'; g.fillRect(-1e4, -1e4, 2e4, 2e4);
         dibujar3d(g, C, o, sub, v2, E, { pieza: P.a, nivel: 1, vano }); opc.poblar(P.a, v2, sub, vano, g); }

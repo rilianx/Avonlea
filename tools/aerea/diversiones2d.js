@@ -63,7 +63,7 @@ const pinta3 = (g, ob, x, y, z = 0, k = 1) => { E.ponerCamara(ALTO, 0); const L 
 const TELAS = new Map(); function tela(g, ob, clave, [lx, ar, ab], fps, res){ let c = TELAS.get(clave); if (!c) TELAS.set(clave, c = document.createElement('canvas')); const k = Math.floor(reloj * fps) + '|' + res; if (c.k !== k) { c.k = k; c.width = Math.ceil(2 * lx * res); c.height = Math.ceil((ar + ab) * res); const G = c.getContext('2d'); G.scale(res, res); pinta3(G, ob, lx, ar, 0, ob.k || 1); } g.drawImage(c, ob.x - lx, ob.y - ar, 2 * lx, ar + ab); }
 GANCHO.campo = (g, L, enVista) => { const res = Math.min(4, ESTADO_PIEZAS.res || RES || 2);
   if (enVista(AG.x + 60, AG.y - 40, 190)) { L.push({ y: -1e9, ref: AG, d: () => tela(g, AG, 'agua', [230, 100, 40], 8, res) }); JUN.forEach((j, i) => L.push({ y: j.y, d: () => tela(g, j, 'junco' + i, [16, 26, 6], 5, res) })); }
-  FLO.forEach((f, i) => { if (enVista(f.x, f.y)) L.push({ y: f.y + 3, ref: f, d: () => tela(g, f, 'flor' + i, [34, 30, 16], 5, res) }); });
+  if (!window.Naturaleza?.ropa || Naturaleza.ropa.suelo === 'verde') FLO.forEach((f, i) => { if (enVista(f.x, f.y)) L.push({ y: f.y + 3, ref: f, d: () => tela(g, f, 'flor' + i, [34, 30, 16], 5, res) }); });
   for (const b of mariposas.L) if (enVista(b.x, b.y)) L.push({ y: b.y + (b.enMano ? 8 : 0), ref: b, d: () => pinta3(g, { cosa: 'mariposa', va: b.va, abre: b.abre, color: b.color, k: 1.35 }, b.x, b.y, b.z, 1.7) }); };
 GANCHO.juegos = (s, k, ref) => DV.ops(s, k, ref);
 const deMariposa = () => ['seguir_mariposa', 'mariposa_en_el_dedo', 'volar_con_ella'].map(id => [`${LENGUAJE.diversiones[id].icono} ${LENGUAJE.diversiones[id].titulo.toLowerCase()}`, () => { m.preparar(); DV.una(id); }]);
@@ -72,5 +72,5 @@ GANCHO.tocaCampo = (x, y, c) => {
   for (const f of FLO) if (Math.hypot(x - f.x, (y - f.y + 5) * 1.5) < 20) c.push({ p: 9, titulo: '🌼 Las flores del campo', a: cercaDe(f.x - 12, f.y - 5) || [YO.x, YO.y], mira: f, ops: () => DV.ops('flores', 7, f) });
   if (GANCHO.agua(x, y, 4)) { const o = Math.hypot(x - VER[0], y - VER[1]) < 30 ? VER : [AG.x, AG.y]; c.push({ p: 10, titulo: '💧 El arroyo', a: cercaDe(o[0] - 10, o[1] - 24) || [YO.x, YO.y], mira: { x: o[0], y: o[1] }, ops: () => [...DV.ops('agua', 6), ...DV.ops('vertiente', 2)] }); } };
 const antes = GANCHO.manual, cuadro0 = GANCHO.cuadro; GANCHO.manual = solo => { if (solo !== true) DV.para(); antes(); }; GANCHO.flecha = () => DV.para(); GANCHO.sola = () => !!DV.modo; GANCHO.cuadro = dt => { cuadro0(dt); DV.cuadro(dt); };
-return Object.assign(DV, { m, libre2, alcanza, arboles }); })();
+return Object.assign(DV, { m, mariposas, libre2, alcanza, arboles }); })();
 window.DIV = DIV;

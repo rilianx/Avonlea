@@ -18,7 +18,8 @@ const AFUERA_V = {
   cerca: () => [CORRAL.x + CORRAL.w * .3, CORRAL.y + CORRAL.h + 7, 0], tronco: () => [BARN.x + 118, BARN.y + 62, 90], tina: () => alaVista(GG.x + 104, GG.y + 40, 90), porche: () => alaVista(GG.x + 40, GG.y + 14, 180),
   huerta: () => { const b = O.BEDS[Math.floor(reloj / 9) % O.BEDS.length]; return [b.x - 24, b.y + 8, 90]; }, gallinero: () => [GALLINAS[2].x, GALLINAS[2].y - 26, 180] };
 const JUNTO_V = { 'leñera': 'estufa', repisa: 'alacena', canasto: 'alacena', estante: 'ventana', armario: 'armario', tapete: 'mesa', olla: 'estufa' };   // (lo que aquí no está: al lado de qué)
-function puntoV(o){ const l = o.lugar, z = GEOGRAFIA.lugares[l]?.zona; const f = AFUERA_V[o.junto_a] || (o.tipo !== 'va' && AFUERA_V[z]); if (f) return f(); const [x, y] = mapaDe(l); return [x, y, null]; }
+function puntoV(o){ const l = o.lugar, z = GEOGRAFIA.lugares[l]?.zona; const f = AFUERA_V[o.junto_a] || (o.tipo !== 'va' && AFUERA_V[z]); if (f) return f(); if (l === 'corral' || l === GEOGRAFIA.alias.corral) return [CORRAL.x + CORRAL.w * .24, CORRAL.y + CORRAL.h + 14, 0]; const [x, y] = mapaDe(l);   // (al corral: a la tranquera)
+  return [x, y, null]; }
 const lugarLogico = P => { if (P.pieza !== 'afuera') return P.pieza; const i = Math.floor((P.x - TBV.x0) / TBV.c), j = Math.floor((P.y - TBV.y0) / TBV.c), c = `c:${i},${j}`; return GEOGRAFIA.lugares[c] ? c : null; };
 
 // ---------------------------------------------------------------- los cuerpos cumplen las órdenes
@@ -32,7 +33,8 @@ function volverDeLejos(P){ if (P.lejos) { P.lejos = false; } }
 function irALugar(P, o, luego){
   volverDeLejos(P); const n = P.nOrden, sigue = f => () => { if (P.nOrden === n) f(); };
   if (PIEZAS[o.lugar] && o.lugar !== 'afuera') return irAPieza(P, o.lugar, sigue(luego));
-  irAPieza(P, 'afuera', sigue(() => { let [x, y] = puntoV(o); const d = Math.hypot(x - GG.x, y - GG.y);
+  irAPieza(P, 'afuera', sigue(() => { let [x, y] = (VACA.guia?.P === P && VACA.adonde?.(o.lugar)) || puntoV(o); const d = Math.hypot(x - GG.x, y - GG.y);   // (con la vaca: adonde hay pasto)
+   
     if (d > LEJOS_V) { const k = 620 / d, [u, v] = libreCerca('afuera', GG.x + (x - GG.x) * k, GG.y + (y - GG.y) * k); return ir(P, u, v, sigue(() => { P.lejos = true; luego(); })); }   // (se va por el camino, hasta que se pierde de vista)
     [x, y] = libreCerca('afuera', x, y); if (distA(P, { x, y }) < 4) return luego(); ir(P, x, y, sigue(luego)); })); }
 const sueltaSitio = P => { P.cola = []; P.luego = null; };
@@ -82,7 +84,7 @@ const quietaV = P => !P.cola.length && !P.trans && !P.tfin && !P.enUtil;
 const ui = VivosUI({ barra: arriba, onCambio: () => setTimeout(opciones, 50) });
 let MIRA_A = null, tEsta = 0, ultimaCh = null;
 const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && P.pieza === VISTA_PZ && (P.pieza !== 'afuera' || (Math.abs(P.x * ESC + OX - innerWidth / 2) < innerWidth * .6 && Math.abs(P.y * ESC + OY - innerHeight / 2) < innerHeight * .6)); };
-const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, mando: {
+const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, ...(+(/[?&]dia=(\d+)/.exec(location.search) || [])[1] ? { dia: +/[?&]dia=(\d+)/.exec(location.search)[1] } : {}), mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') terminarCharla(P); cumplir(q, o); },
   dice(q, t, piensa){ if (seVe(q)) ui.decir(q, t, piensa); },
   seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
@@ -180,7 +182,7 @@ function tocado(x, y){
   for (const s of [...SITIOS2, ...SUELTAS2]) if (!s.sin && s.pz === pz && Math.abs(x - s.x) < s.ancho && y > s.y - s.alto - 2 && y < s.y + 6 && cuantas2(s) > 0) c.push({ p: 1 + Math.abs(x - s.x) / 5, titulo: tituloUtil(s.k), util: s, a: [s.x + s.pie[0], s.y + s.pie[1]], mira: s, ops: () => opsUtil2(P, s) });
   if (pz === 'afuera') {
     const bicho = (a, t, w, h, ops, m) => { if (a && Math.abs(x - a.x) < w && y > a.y - h && y < a.y + 10) c.push({ p: 5 + Math.abs(x - a.x) / 4, titulo: t, bicho: a, a: m, ops }); };
-    bicho(VACA, '🐄 La vaca', 42, 50, () => [...opsVaca2(P), ['✋ acariciarla', () => acariciar(P, VACA)], ['🌾 darle heno', trabajo2(P, 'dar_de_comer')[1]]]);
+    bicho(VACA, '🐄 La vaca', 42, 50, () => [...opsVaca2(P), ['✋ acariciarla', () => acariciar(P, VACA)], ['🌾 darle heno', trabajo2(P, 'dar_de_comer')[1]], ...quehacer('llevar_a_pastear'), ...quehacer('traer_la_vaca')]);
     if (!CARRO.enganchado) bicho(CABALLO, '🐴 El caballo', 36, 60, () => CABALLO.guia ? deBarra(/soltar el caballo/) : [['✋ acariciarlo', () => acariciar(P, CABALLO)], ['🌾 darle heno', () => conUtiles2(P, 'dar_de_comer', () => darHeno(P, CABALLO))], ['🔗 engancharlo al carrito', () => engancharCaballo(P)]]);
     bicho(CARRO, '🛞 El carrito', 40, 44, () => deBarra(/carrito|manejar|subirse|enganchar|traer el caballo|que suba|bajarse/));
     for (const h of GALLINAS) bicho(h, '🐔 Las gallinas', 11, 20, () => [trabajo2(P, 'echar'), ...quehacer('recoger_huevos')]);

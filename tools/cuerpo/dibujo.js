@@ -1108,7 +1108,7 @@ function tronco(c, a, b, P, s, ra = 1.25){
 // lugar, cargando el peso en las otras.
 function vaca(c, L0, P, s, t, V, ob = {}){
   const H = p => punto(p, V), blanco = '#f3eee2', mancha = '#5a3a28', piel = '#e9a99c';
-  const o0 = L0(0, 0, 0), sd = ((o0[0] * 12.9898 + o0[1] * 78.233) % 97 + 97) % 97 / 97;
+  const o0 = L0(0, 0, 0), sd = ob.sd ?? ((o0[0] * 12.9898 + o0[1] * 78.233) % 97 + 97) % 97 / 97;   // (ob.sd: si camina, siempre la misma)
   const hs = n => { const v = Math.sin(n * 127.1 + sd * 311.7) * 43758.5453; return v - Math.floor(v); };
   const ru = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hs(i) * (1 - u) + hs(i + 1) * u; };   // (ruido suave, 0..1)
   const tt = t + sd * 50;
@@ -1175,6 +1175,7 @@ function vaca(c, L0, P, s, t, V, ob = {}){
       if (parpado && gusto > .5) linea(c, [[e[0] - .8 * s, e[1] - .2 * s], [e[0], e[1] + .3 * s], [e[0] + .8 * s, e[1] - .2 * s]], '#2a1a12', 1.2, b);   // (a gusto: los ojos cerrados, curvos)
       else if (parpado) linea(c, [[e[0] - .7 * s, e[1]], [e[0] + .7 * s, e[1]]], '#2a1a12', 1.2, b);
       else { ell(c, e[0], e[1], .7 * s, .85 * s, '#2a1a12'); ell(c, e[0] + .25 * s, e[1] - .3 * s, .22 * s, .22 * s, '#fff'); } }
+    if (ob.cabestro) { ob.cabestro.en = Hd(37.4, 0, 30.2); for (const [q, w] of [[[Hd(38.6, -4.1, 35.2), Hd(39, -2.6, 37), Hd(39, 2.6, 37), Hd(38.6, 4.1, 35.2)], 1.3], ...[-1, 1].filter(b => H(Hd(0, b, 0)) - H(Hd(0, 0, 0)) > -.3).flatMap(b => [[[Hd(38.6, b * 4.1, 35.2), Hd(38.2, b * 3.5, 31.6), Hd(37.4, 0, 30.2)], 1.3], [[Hd(38.6, b * 4.1, 34.8), Hd(33.6, b * 4.5, 37.6), Hd(31.8, b * 3.2, 41)], 1.3]])]) linea(c, q.map(P), '#8a5a34', w, 6); }   // (el cabestro: ob.cabestro.en queda en su argolla, para la cuerda)
     if (muu > .02) { const m = P(Hd(48, 0, 39)); c.save(); c.globalAlpha = Math.min(1, muu); c.font = `italic ${Math.max(10, 3.4 * s)}px Georgia`; c.fillStyle = '#5a3a28';
       c.fillText('muu…', m[0] + (P(Hd(49, 0, 39))[0] < m[0] ? -4.2 * s : .6 * s), m[1] - 1.2 * s); c.restore(); }   // (muge: delante del hocico)
   };

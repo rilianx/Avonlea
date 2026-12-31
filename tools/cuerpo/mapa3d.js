@@ -9,11 +9,19 @@
 'use strict';
 const Mapa3D = (() => {
 const LEJOS = 760, PASO = 90;   // (hasta dónde se carga; cada cuánto que se avanza se vuelve a mirar)
-const COLOR = { pasto: ['#98ba60', 'rgba(70,100,40,.25)'], heno: ['#aabf62', 'rgba(80,100,40,.3)'], arado: ['#9a7a54', 'rgba(70,45,25,.42)'], trigo: ['#e0c872', 'rgba(140,105,40,.36)'], rastrojo: ['#cdb973', 'rgba(120,95,50,.3)'] };
+let COLOR = { pasto: ['#98ba60', 'rgba(70,100,40,.25)'], heno: ['#aabf62', 'rgba(80,100,40,.3)'], arado: ['#9a7a54', 'rgba(70,45,25,.42)'], trigo: ['#e0c872', 'rgba(140,105,40,.36)'], rastrojo: ['#cdb973', 'rgba(120,95,50,.3)'] };
 /* EL PASTO, con los colores del juego original: un verde con manchas de acuarela (MANCHAS, que se repiten cada LADO) y, encima, matas y florcitas
    —siempre las mismas en el mismo lugar—. Sin el ojo en el mundo, el suelo se ve siempre inclinado igual: se pinta una vez y se copia ladeado */
-const VERDE = '#86b058', LADO = 840, azar = n => { let a = n >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const MANCHAS = (() => { const r = azar(4242); return Array.from({ length: 46 }, () => { const c = r(); return { x: r() * LADO, y: r() * LADO, r: 45 + r() * 120, c: c < .42 ? '158,198,98' : c < .74 ? '104,148,62' : '188,202,104' }; }); })();
+let VERDE = '#86b058'; const LADO = 840, azar = n => { let a = n >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const MANCHAS = (() => { const r = azar(4242); return Array.from({ length: 46 }, () => { const c = r(); return { x: r() * LADO, y: r() * LADO, r: 45 + r() * 120, n: c < .42 ? 0 : c < .74 ? 1 : 2, get c(){ return TONO.manchas[this.n]; } }; }); })();
+/* EL SUELO DE CADA ESTACIÓN (Mapa3D.vestir; cuál toca, naturaleza.ts): el pasto y sus manchas, las matas —y cuántas asoman—, las florcitas, los campos y los caminos */
+const DE_VERANO = COLOR, SUELOS = {
+  verde: { pasto: '#86b058', manchas: ['158,198,98', '104,148,62', '188,202,104'], mata: 'rgba(62,100,40,.55)', asoman: 1, flor: ['#fdf8ee', '#f0c4d2', '#f4dc7c'], camino: ['#c39f68', '#ddbd86'], campos: {} },
+  dorado: { pasto: '#a5ab5c', manchas: ['196,180,92', '128,134,64', '208,196,112'], mata: 'rgba(112,98,40,.55)', asoman: 1, flor: ['#cdb6e0', '#f6f0e2', '#b79bd2'], camino: ['#b8945e', '#d6b57e'], campos: { trigo: ['#cdb973', 'rgba(120,95,50,.3)'], heno: ['#b7ae64', 'rgba(110,95,45,.3)'], pasto: ['#a9ad60', 'rgba(100,95,45,.25)'] } },
+  seco: { pasto: '#a59d6c', manchas: ['180,168,116', '134,126,86', '192,182,132'], sombra: 'rgba(70,60,35,.12)', mata: 'rgba(105,88,50,.5)', asoman: .8, flor: null, camino: ['#a98a5c', '#c9ab7a'], campos: { trigo: ['#bfae78', 'rgba(110,90,55,.3)'], heno: ['#b0a56e', 'rgba(105,90,55,.28)'], pasto: ['#a8a06c', 'rgba(100,90,55,.25)'] } },
+  nieve: { pasto: '#ecf1f5', manchas: ['255,255,255', '208,221,233', '228,236,243'], sombra: 'rgba(90,110,140,.13)', mata: 'rgba(138,118,84,.5)', asoman: .3, flor: null, camino: ['#c3bdb1', '#dcd7cc'], campos: Object.fromEntries(['pasto', 'heno', 'arado', 'trigo', 'rastrojo'].map(k => [k, ['#e4ebf0', k === 'arado' ? 'rgba(120,105,90,.34)' : 'rgba(150,150,140,.24)']])) } };
+let TONO = SUELOS.verde, VISTE = 0;
+function vestir(suelo){ TONO = SUELOS[suelo] || SUELOS.verde; VERDE = TONO.pasto; COLOR = { ...DE_VERANO, ...TONO.campos }; TEJA = null; VISTE++; }
 let TEJA = null;
 function teja(){ if (TEJA) return TEJA; const cv = document.createElement('canvas'), k = .5; cv.width = cv.height = LADO * k; const c = cv.getContext('2d'); c.scale(k, k); c.fillStyle = VERDE; c.fillRect(0, 0, LADO, LADO);
   for (const m of MANCHAS) for (const dx of [-LADO, 0, LADO]) for (const dy of [-LADO, 0, LADO]) { const x = m.x + dx, y = m.y + dy; if (x + m.r < 0 || y + m.r < 0 || x - m.r > LADO || y - m.r > LADO) continue; const q = c.createRadialGradient(x, y, 0, x, y, m.r); q.addColorStop(0, `rgba(${m.c},.42)`); q.addColorStop(1, `rgba(${m.c},0)`); c.fillStyle = q; c.fillRect(x - m.r, y - m.r, m.r * 2, m.r * 2); }
@@ -29,10 +37,10 @@ function pasto(g, P, prof, cx, cy, s, W, H){
       for (const [k, al] of [[.95, .1], [.6, .13]]) { const q = Array.from({ length: 14 }, (_, n) => { const w = n / 14 * Math.PI * 2; return P([x + Math.cos(w) * m.r * k, y + Math.sin(w) * m.r * k, 0]); }); if (q.every(p => p[0] < 0) || q.every(p => p[0] > W) || q.every(p => p[1] > H) || q.every(p => p[1] < 0)) break; g.beginPath(); q.forEach((p, n) => n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = `rgba(${m.c},${al})`; g.fill(); } }
     if (hor > 0) { const c = g.createLinearGradient(0, 0, 0, hor); c.addColorStop(0, '#bcd9e4'); c.addColorStop(1, '#edf1df'); g.fillStyle = c; g.fillRect(0, 0, W, hor); } } }
 /* las matas y las florcitas, de pie: todas las de un color, de un solo trazo (va: si ahí hay pasto) */
-function matas(g, P, prof, cx, cy, s, W, H, rx, va){ const C = 40, F = [['#fdf8ee', []], ['#f0c4d2', []], ['#f4dc7c', []]]; g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; const B = [], CUANTAS = prof || s > 2 ? 3 : s > 1.2 ? 2 : 1;   // (de lejos, menos: son puntitos)
+function matas(g, P, prof, cx, cy, s, W, H, rx, va){ const C = 40, F = (TONO.flor || ['', '', '']).map(c => [c, []]); g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; const B = [], CUANTAS = prof || s > 2 ? 3 : s > 1.2 ? 2 : 1;   // (de lejos, menos: son puntitos)
   for (let i = Math.floor((cx - rx) / C); i <= Math.ceil((cx + rx) / C); i++) for (let j = Math.floor((cy - rx) / C); j <= Math.ceil((cy + rx) / C); j++) { if (!prof) { const q = P([(i + .5) * C, (j + .5) * C, 0]), m = 30 * s + 24; if (q[0] < -m || q[0] > W + m || q[1] < -m || q[1] > H + m) continue; } const r = azar((i * 73856093) ^ (j * 19349663)); for (let n = 0; n < CUANTAS; n++) { const x = (i + r()) * C, y = (j + r()) * C, t = r(), p = [x, y, 0]; let k = s / 3; if (prof) { const d = prof(p); if (d < 10) continue; k = Math.min(3, 60 / d); }
-    const q = P(p); if (q[0] < -12 || q[0] > W + 12 || q[1] < -12 || q[1] > H + 24 || !va(x, y)) continue; if (t < .78) B.push([q[0], q[1], k * (.75 + t * .5)]); else F[Math.floor((t - .78) / .0734) % 3][1].push([q[0], q[1], 2.1 * k]); } }
-  g.beginPath(); for (const [x, y, k] of B) { g.moveTo(x - 3.2 * k, y - 4.4 * k); g.lineTo(x - 1.2 * k, y); g.lineTo(x - .2 * k, y - 6.6 * k); g.moveTo(x + 1 * k, y); g.lineTo(x + 3.2 * k, y - 5 * k); } g.strokeStyle = 'rgba(62,100,40,.55)'; g.lineWidth = Math.max(.8, 1.05 * s / 3); g.stroke();
+    const q = P(p); if (q[0] < -12 || q[0] > W + 12 || q[1] < -12 || q[1] > H + 24 || !va(x, y)) continue; if (t < .78) { if (t < .78 * TONO.asoman) B.push([q[0], q[1], k * (.75 + t * .5)]); } else if (TONO.flor) F[Math.floor((t - .78) / .0734) % 3][1].push([q[0], q[1], 2.1 * k]); } }
+  g.beginPath(); for (const [x, y, k] of B) { g.moveTo(x - 3.2 * k, y - 4.4 * k); g.lineTo(x - 1.2 * k, y); g.lineTo(x - .2 * k, y - 6.6 * k); g.moveTo(x + 1 * k, y); g.lineTo(x + 3.2 * k, y - 5 * k); } g.strokeStyle = TONO.mata; g.lineWidth = Math.max(.8, 1.05 * s / 3); g.stroke();
   for (const [col, L] of F) { g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y - r); g.arc(x, y - r, r, 0, Math.PI * 2); } g.fillStyle = col; g.fill(); } g.restore(); }
 const GRANDES = 1.4;   // (los árboles, a la escala de la casa: unos cuatro metros y medio)
 const NOMBRE = { f: ['en_flor', 'el árbol en flor', '🌸'], m: ['manzano', 'el manzano', '🌳'], r: ['roble', 'el roble', '🌳'], p: ['abeto', 'el abeto', '🌲'] };
@@ -65,16 +73,16 @@ function crear(HUELLA, D = MAPA_DATOS){
     // (los caminos: primero todos los bordes, después toda la tierra: donde se juntan no queda costura)
     const pedazos = []; for (const C of CINTAS) { let r = []; const fin = () => { if (r.length > 1) pedazos.push(r); r = []; }; for (const p of C) { const m = p[0]; if (Math.hypot(m[0] - cx, m[1] - cy) > R || (prof && (prof(p[0]) < CERCA || prof(p[1]) < CERCA))) fin(); else r.push(p); } fin(); }
     for (const n of CRUCES) { const [x, y] = ND[n]; if (Math.hypot(x - cx, y - cy) < R && (!prof || prof([x, y, 0]) > CERCA + ANCHO)) { const q = Array.from({ length: 21 }, (_, i) => { const w = i / 20 * Math.PI * 2; return [x + Math.cos(w) * ANCHO, y + Math.sin(w) * ANCHO, 0]; }); pedazos.push(q.slice(0, 11).map((p, i) => [p, q[20 - i]])); } }   // (los cruces y las puntas, redondos)
-    for (const [borde, col] of [[true, '#c39f68'], [false, '#ddbd86']]) for (const r of pedazos) { trazar([...r.map(p => p[0]), ...r.map(p => p[1]).reverse()], true); if (borde) { g.strokeStyle = col; g.lineWidth = Math.max(1.2, 1.5 * s / 3); g.stroke(); } else { g.fillStyle = col; g.fill(); } }
+    for (const [borde, col] of [[true, TONO.camino[0]], [false, TONO.camino[1]]]) for (const r of pedazos) { trazar([...r.map(p => p[0]), ...r.map(p => p[1]).reverse()], true); if (borde) { g.strokeStyle = col; g.lineWidth = Math.max(1.2, 1.5 * s / 3); g.stroke(); } else { g.fillStyle = col; g.fill(); } }
     // (la sombra de los árboles y los arbustos)
     g.beginPath(); for (const m of COSAS_) { if (m.cosa !== 'arbol' && m.cosa !== 'arbusto') continue; const [x, y] = m.en, r = (m.cosa === 'arbusto' ? 15 : m.tipo === 'abeto' ? 25 : 30) * (m.k || 1); if (prof && (prof(m.en) < r + CERCA || Math.hypot(x - cx, y - cy) > 700)) continue;
       const q = Array.from({ length: 28 }, (_, i) => { const w = i / 28 * Math.PI * 2; return P([x + 7 + Math.cos(w) * r, y + 3 + Math.sin(w) * r * .8, 0]); }); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
-    g.fillStyle = 'rgba(42,72,38,.26)'; g.fill(); g.restore(); }
+    g.fillStyle = TONO.sombra || 'rgba(42,72,38,.26)'; g.fill(); g.restore(); }
   /* DE LEJOS, el árbol es una copia: con la cámara quieta todos los de un tipo y un giro se ven iguales, así que se pinta uno solo —a su tamaño de
      ahora, o apenas más— y se pega donde está cada uno. Al girar la cámara o cambiar el tamaño se vuelven a pintar */
   let COPIAS = new Map(), DE = ''; const DE_LEJOS = 2.2, SALTO = 1.15, CAJA = { x: 48 * GRANDES, arriba: 116 * GRANDES, abajo: 46 * GRANDES };
   function lejano(m, o, L, D, dpr){ if (!m.delMapa || o.s > DE_LEJOS || (m.cosa !== 'arbol' && m.cosa !== 'arbusto')) return false;
-    const e = SALTO ** Math.ceil(Math.log(o.s) / Math.log(SALTO)), de = [e.toFixed(3), E.camara.alto, E.camara.giro, dpr].join(); if (de !== DE) { DE = de; COPIAS.clear(); }
+    const e = SALTO ** Math.ceil(Math.log(o.s) / Math.log(SALTO)), de = [e.toFixed(3), E.camara.alto, E.camara.giro, dpr, VISTE].join(); if (de !== DE) { DE = de; COPIAS.clear(); }
     const tipo = m.tipo || m.cosa, giro = tipo === 'abeto' ? 0 : m.giro, clave = tipo + giro; let cv = COPIAS.get(clave);
     if (!cv) { cv = document.createElement('canvas'); cv.width = Math.ceil(CAJA.x * 2 * e * dpr); cv.height = Math.ceil((CAJA.arriba + CAJA.abajo) * e * dpr); const c = cv.getContext('2d'), l = []; c.scale(dpr, dpr);
       D.mueble(c, { cosa: m.cosa, tipo: m.tipo, k: GRANDES, giro, en: [0, 0, 0] }, { x: CAJA.x * e, y: CAJA.arriba * e, s: e, t: 0 }, l); l.sort((a, b) => a.d - b.d).forEach(x => x.f()); COPIAS.set(clave, cv); }
@@ -86,5 +94,5 @@ function crear(HUELLA, D = MAPA_DATOS){
   let COSAS_ = [];
   return { cosas: L, cerca, lejano, suelo, pasto, matas, hayPasto, zona: D.zona, LEJOS };
 }
-return { crear };
+return { crear, vestir };
 })();

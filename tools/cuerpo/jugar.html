@@ -61,6 +61,7 @@
 <script src="movimientos.js"></script>
 <script src="gestos.js"></script>
 <script src="gestos_sola.js"></script>
+<script src="naturaleza.js"></script>
 <script src="humano.js"></script>
 <script src="colisiones.js"></script>
 <script>var ESCENAS = [];</script><script src="escenas/manana.js"></script>   <!-- (de ahí, el plano de la casa) -->
@@ -1180,7 +1181,7 @@ function suelo(s){
 // (el suelo del campo: el pasto, los sembrados y los caminos, y las matas; P: del mundo a la pantalla; prof, con el ojo en el mundo; rw: cuánto alrededor)
 const enLaCasa = (x, y) => { if (!CASA || Math.abs(x) > 140 || y < 170 || y > 500) return false; const [px, py] = CASA.delPlano(x, y); return CASA.dentro(px, py) || (px > Casa.PORCHE.de - 4 && px < Casa.PORCHE.a + 4 && py > 0 && py < CASA.H + Casa.PORCHE.fondo + 12); };
 function pintarSuelo(P, prof, cx, cy, s, rw){ const AG = cosa('agua'); MAPA.pasto(g, P, prof, cx, cy, s, W, H); MAPA.suelo(g, P, prof, cx, cy, s);
-  MAPA.matas(g, P, prof, cx, cy, s, W, H, rw, (x, y) => MAPA.hayPasto(x, y) && !enLaCasa(x, y) && !(Math.abs(y - AG.en[1]) < 24 && x > AG.en[0] - 56 && x < AG.en[0] + 245)); }
+  GANCHO.enElSuelo?.(g, P, prof, cx, cy, s, W, H); MAPA.matas(g, P, prof, cx, cy, s, W, H, rw, (x, y) => MAPA.hayPasto(x, y) && !enLaCasa(x, y) && !(Math.abs(y - AG.en[1]) < 24 && x > AG.en[0] - 56 && x < AG.en[0] + 245)); }
 // (las riendas: de cada mano —arriba del carrito— al bocado del caballo, de su lado; caen un poco en el medio)
 function riendas(cosas, r, s, X, Y, X0, Y0){
   const Cb = cosa('caballo'), gg = Cb.giro * RADg, B = D.CABALLO_BOCA, P = (p, z0) => { const q = E.pantalla(p); return [(z0 ? X : X0) + q[0] * s, (z0 ? Y : Y0) + q[1] * s]; };
@@ -1258,7 +1259,8 @@ function anotarTocables(Ppt, persp, s, V){
     const e = CASA.escalera; if (e && dir && (piso ? pz.id === 'pasillo' : pz.id === 'escalera')) pon('escalera', e, CASA.enPlano(0, (e.x[0] + e.x[1]) / 2, piso ? e.cabeza : e.pie), zP, piso ? 12 : 36, 11); }
   if (BOTELLA.donde === 'suelo' && BOTELLA.area === yo.area) pon('botella', BOTELLA, BOTELLA.en, zP, 12, 5);
   for (const u of GANCHO.cosas3?.() || []) pon('util', u, u.en, u.en[2], u.alto, u.ancho);
-  if (yo.area === 'afuera') for (const b of GANCHO.mariposas?.() || []) pon('mariposa', b, [b.x, b.y], b.z - 3, 6, 5); }
+  if (yo.area === 'afuera') for (const b of GANCHO.mariposas?.() || []) pon('mariposa', b, [b.x, b.y], b.z - 3, 6, 5);
+  if (yo.area === 'afuera') for (const b of GANCHO.aves?.() || []) pon('ave', b, [b.x, b.y], b.z - 2, 11, 6); }
 function dibujar(){ const f = GANCHO.foco?.(); if (!f || f === JUG) return dibujar0(); yo = f; try { dibujar0(); } finally { yo = JUG; } }
 function dibujar0(){
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1390,6 +1392,7 @@ function dibujar1(V){
     sinP(() => D.mueble(g, u.ob, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas, persp ? E.hondura([en[0], en[1], 0]) : undefined)); envolver(n0); if (persp && yo.area !== 'afuera') marcaFijo(cosas, n0, 'u' + en + JSON.stringify(u.ob)); apretada(u, n0); }
   if (yo.area === 'afuera') for (const q of GANCHO.granos?.() || []) { const en = [q.x, q.y, q.z], fr = marco([q.x, q.y, 0], [q.x, q.y, 0]), n0 = cosas.length; if (!fr || (!persp && !enPantalla3(Ppt(en), s))) continue; sinP(() => D.mueble(g, { cosa: 'grano', en }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas)); envolver(n0); }   // (el maíz: gallinas3d.js)
   if (yo.area === 'afuera') for (const b of GANCHO.mariposas?.() || []) { const en = [b.x, b.y, b.z], fr = marco([b.x, b.y, 0], [b.x, b.y, 0]), n0 = cosas.length; if (!fr || (!persp && !enPantalla3(Ppt(en), s))) continue; sinP(() => D.mueble(g, { cosa: 'mariposa', en, va: b.va, abre: b.abre, color: b.color, k: 1.5 }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas, E.hondura(en) + (b.enMano ? 6 : 0))); envolver(n0); }
+  if (yo.area === 'afuera') for (const u of GANCHO.sueltas?.() || []) { const en = u.en, fr = marco([en[0], en[1], 0], [en[0], en[1], 0]), n0 = cosas.length; if (!fr || (!persp && !enPantalla3(Ppt(en), s))) continue; sinP(() => D.mueble(g, u.ob.cosa === 'soga' ? u.ob : { ...u.ob, en }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas, u.d)); envolver(n0); }   // (lo que cae de los árboles, los pájaros, la cuerda: naturaleza3d.js)
   // (lo sólido: la mesa y la vaca a la vista, y lo que trae el gesto —la vaca de quien ordeña—; con eso el sombrero se
   // ladea si choca, y el verificador anota lo que se mete en algo)
   const CO = Colisiones, solidos = yo.area !== 'afuera' ? MUEBLES_CASA.filter(m => m.area === yo.area && CO.FORMAS[m.cosa]).map(m => yo.area === 'piso1' ? { ...m, en: [m.en[0], m.en[1], 0] } : m) : COSAS.filter(m => CO.FORMAS[m.cosa] && !m.dyn.oculto && (!m.delMapa || aLado(m))).map(m => ({ ...m, ...m.dyn }));
@@ -1418,6 +1421,7 @@ function dibujar1(V){
   { const w = JUG.toque && yo === JUG ? CA.meta ? [CA.meta.x, CA.meta.y] : JUG.ir?.pts[JUG.ir.pts.length - 1] : null, z = yo.area === 'piso1' ? CASA.ALTO : 0;   // (adónde va: un aro en el suelo)
     if (w && !(persp && E.prof([w[0], w[1], z]) < 14)) cosas.push({ d: E.hondura([w[0], w[1], z]) - 6, f: () => { const R = 6 + .7 * Math.sin(reloj * 5); g.beginPath(); for (let i = 0; i <= 20; i++) { const a = i * Math.PI / 10, p = Ppt([w[0] + Math.cos(a) * R, w[1] + Math.sin(a) * R, z + .3]); g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); } g.lineWidth = 4; g.strokeStyle = 'rgba(70,45,25,.3)'; g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,250,235,.95)'; g.stroke(); } }); }
   pintarLista(cosas.sort((a, b) => a.d - b.d), persp && V.pz && FONDO.quieta);
+  GANCHO.nieve?.(g, Ppt, persp, s);
   anotarTocables(Ppt, persp, s, V);
   if (GANCHO.luz) { const l = GANCHO.luz(); if (l) { g.fillStyle = l; g.fillRect(0, 0, W, H); } }
   if (yo !== JUG) return;
@@ -1440,6 +1444,6 @@ function tick(){
 setTimeout(() => { document.getElementById('ayuda').style.opacity = 0; }, 7000);   // (la ayuda se va sola)
 </script>
 <script src="lugares3d.js"></script>   <!-- (cada cosa en su lugar: se va a buscar, se usa, se devuelve) -->
-<script src="vivos3d.js"></script><script src="diversiones.js"></script><script src="diversiones3d.js"></script><script src="gallinas3d.js"></script>   <!-- (Marilla y Matthew, con su día; y el menú al tocar algo) -->
+<script src="vivos3d.js"></script><script src="diversiones.js"></script><script src="diversiones3d.js"></script><script src="gallinas3d.js"></script><script src="naturaleza3d.js"></script>   <!-- (Marilla y Matthew, con su día; y el menú al tocar algo) -->
 <script>tick();</script>
 </body></html>

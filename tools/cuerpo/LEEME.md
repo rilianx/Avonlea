@@ -691,3 +691,12 @@ no se ve, salvo en el carrito.
   casilla, vuelve; a veces pisa la raya, pierde el equilibrio o se cae, y dice lo que corresponda (`al` en el paso del gesto).
 - **Las mariposas** viven en sus rincones (`rincones`: las flores junto al arroyo y la huerta) y a veces pasa alguna.
 - **Los árboles** no se transparentan: quien pasa por detrás queda detrás.
+
+## La naturaleza (naturaleza.js, naturaleza3d.js)
+
+- Qué pasa en cada mes lo dice el lenguaje (`docs/lenguaje/vidas/naturaleza.ts`): cómo está la copa de cada árbol, qué cae y cuánto por
+  minuto, cuánto queda en el suelo, qué parte de los días nieva, y qué pájaros hay, a qué horas y cuántos.
+- `naturaleza.js` lo mueve y lo dibuja, y lo usan el 3D y el 2D: el viento con sus rachas, pétalos, hojas y copos; los pájaros que saltan,
+  picotean, cantan y se van si alguien se acerca rápido; las golondrinas, la gaviota y los gansos de paso.
+- `naturaleza3d.js` viste el campo (`Mapa3D.vestir`) y lleva a Dolly: de la cuerda, detrás de quien la lleva, o sola hasta su lugar.
+- `?dia=N` (o el 🕰) empieza el mundo ese día; el 1 es el 1 de junio.

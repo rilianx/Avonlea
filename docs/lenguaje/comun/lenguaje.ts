@@ -233,6 +233,14 @@ export const ocurrenciasDe = <const R extends { readonly [juegoGestoAndarOPostur
 // (los descuidos: tropezar, equivocarse… —cuando, cada cuánto y lo que dice—; y qué tan torpe es cada uno: vidas/descuidos.ts)
 export type DefDescuido = { readonly cuando: readonly ('anda' | 'corre' | 'juega' | 'hace')[]; readonly cada: Rato; readonly dura: Rato; readonly habla?: number; readonly dice?: readonly string[] }
 export const descuidosDe = <const R extends { readonly [descuido: string]: DefDescuido }>(r: R) => ({ _descuidos: r })
+// LA NATURALEZA: lo que pasa solo, mes a mes —las copas, lo que cae de los árboles, la nieve, los pájaros— (vidas/naturaleza.ts)
+export type Copa = 'flor' | 'florece' | 'verde' | 'fruta' | 'dorada' | 'rala' | 'desnuda' | 'brotes'
+type Arbol = 'en_flor' | 'manzano' | 'roble'
+export interface DefMes { readonly suelo: 'verde' | 'dorado' | 'seco' | 'nieve'; readonly nieva?: number; readonly mariposas: boolean; readonly copa: { readonly [a in Arbol]: Copa }
+  readonly cae: { readonly [a in Arbol]?: { readonly que: 'petalo' | 'hoja'; readonly por_minuto: number; readonly en_el_suelo: number } } }
+export interface DefAve { readonly titulo: string; readonly anda: 'a_saltos' | 'en_el_aire' | 'de_paso'; readonly cuantos: number; readonly horas: readonly [number, number]; readonly meses: 'todos' | readonly Mes[]; readonly canta?: boolean }
+export interface DefNaturaleza { readonly meses: { readonly [m in Mes]: DefMes }; readonly aves: { readonly [ave: string]: DefAve }; readonly dice: { readonly [de in 'petalo' | 'hoja' | 'nieve' | 'ave']: readonly string[] } }
+export const naturalezaDe = <const N extends DefNaturaleza>(n: N) => ({ _naturaleza: n })
 export const torpezaDe = <const R extends { readonly [quien: string]: number }>(r: R) => ({ _torpeza: r })
 // LA LÓGICA DE LAS COSAS (docs/lenguaje/comun/logica.ts): lo que el revisor comprueba en las escenas y las acciones compuestas
 export type DefLogica = {

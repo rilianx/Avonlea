@@ -78,7 +78,7 @@
     const V = {
       REAL, NORMAL, M, W, tick, estado, pendiente, nombre, lugarDe,
       get corre(){ return corre; }, set corre(v){ corre = v; }, get vel(){ return vel; }, set vel(v){ vel = v; },
-      ahora: () => t, dia: () => geo && ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][(Math.floor(t / 1440) + 1) % 7],
+      ahora: () => t, fecha: () => ({ mes: M.get(['tiempo', 'mes']), estacion: M.get(['tiempo', 'estacion']), n: Math.floor(t / 1440) + 1 }), dia: () => geo && ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][(Math.floor(t / 1440) + 1) % 7],
       reloj: () => `${String(Math.floor(t % 1440 / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`, hora: () => t % 1440 / 60,
       // (al empezar, o al volver: qué hace cada uno ahora)
       empezar(){ reg = M.registro.length; mirar(); },

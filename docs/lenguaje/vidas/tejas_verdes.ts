@@ -182,13 +182,15 @@ export const noticias = noticiasDe({
 const sabe = noticias.sabe
 // (alguien la cuidó desde ayer)
 const hizo_cuidar = (q: 'ana' | 'diana') => q === 'ana' ? o(hizo('marilla', cuidar).desde('<', '1d'), hizo('diana', cuidar).desde('<', '1d')) : hizo('ana', cuidar).desde('<', '1d')
+// (alguien la lleva de la cuerda)
+const la_llevan = o(vacas.donde('dolly').es('ana'), vacas.donde('dolly').es('marilla'), vacas.donde('dolly').es('matthew'), vacas.donde('dolly').es('diana'))
 export const pasa_solo = procesos(
   // (la vaca que se escapa —la primera misión: nadie obliga a nadie; si nadie hace nada, vuelve sola al atardecer—)
   { hora: 22, titulo: 'la cerca del corral se suelta un poco más', deja: [si(en('corral').tablas_sueltas.lt(4), en('corral').tablas_sueltas.suma(1))] },
   { hora: 5, titulo: 'una vaca se sale del corral por la cerca floja, de madrugada', se_nota: true, si: y(no(invierno), en('corral').tablas_sueltas.gte(3), vacas.donde('dolly').es('corral'), no(hechos.la_vaca_se_salio.desde('<', '3d'))), probabilidad: .6,
     deja: [vacas.donde('dolly').vale('huerta'), hechos.la_vaca_se_salio.deja] },
   { hora: 16, titulo: 'la vaca suelta se come las lechugas de la huerta', se_nota: true, si: vacas.donde('dolly').es('huerta'), deja: [en('huerta').lechugas.suma(-6), hechos.la_vaca_se_comio_la_huerta.deja] },
-  { hora: 19.5, titulo: 'la vaca vuelve sola al corral, al atardecer', se_nota: true, si: vacas.donde('dolly').es('huerta'), deja: [vacas.donde('dolly').vale('corral')] },
+  { hora: 19.5, titulo: 'la vaca vuelve sola al corral, al atardecer', se_nota: true, si: y(no(vacas.donde('dolly').es('corral')), no(la_llevan)), deja: [vacas.donde('dolly').vale('corral')] },
   { hora: 6, titulo: 'florecen las flores del borde de la huerta', si: y(crece, en('huerta').flores.lt(3)), deja: [en('huerta').flores.suma(1)] },
   { hora: 5, titulo: 'se marchitan las flores del florero', si: en('cocina').flores.gt(0), deja: [en('cocina').flores.vale(0)] },
   // (a veces una de las niñas amanece resfriada —no más de una vez cada dos semanas—; se mejora a los dos días, o al
@@ -270,6 +272,11 @@ export const partir_lena = primitivo('partir_lena', (_q: Persona) => ({ molesta:
 // (traer a Dolly de vuelta al corral: le pone la cuerda donde esté, y la lleva; si otro ya la trajo, nada)
 export const arrear_la_vaca = receta('arrear_la_vaca', (q: Persona) => ({ se_ve: ['{q} va hasta Dolly, en la huerta', 'le pone la cuerda', 'la lleva al corral y la suelta'], icono: '🐄',
   pide: vacas.donde('dolly').es('huerta'), pasos: { trae: llevar_de_la_cuerda(q, 'dolly', 'corral') } }))
+// (sacarla a pastear al campo, de la cuerda; y traerla de donde esté. Si nadie la trae, vuelve sola al atardecer)
+export const llevar_a_pastear = receta('llevar_a_pastear', (q: Persona) => ({ se_ve: ['{q} va al corral', 'le pone la cuerda a Dolly', 'la lleva al campo y la suelta'], icono: '🪢', opcion: 'Llevarla a pastear',
+  pide: vacas.donde('dolly').es('corral'), pasos: { lleva: llevar_de_la_cuerda(q, 'dolly', 'campo') } }))
+export const traer_la_vaca = receta('traer_la_vaca', (q: Persona) => ({ se_ve: ['{q} va hasta Dolly', 'le pone la cuerda', 'la lleva al corral y la suelta'], icono: '🪢', opcion: 'Llevarla al corral',
+  pide: o(vacas.donde('dolly').es('campo'), y(no(vacas.donde('dolly').es('corral')), no(la_llevan))), pasos: { trae: llevar_de_la_cuerda(q, 'dolly', 'corral') } }))
 // (arreglar la cerca: las tablas sueltas, firmes otra vez)
 export const arreglar_cerca = primitivo('arreglar_cerca', (_q: Persona) => ({ se_ve: { donde: 'en el corral, junto a la cerca', alrededor: 'unas tablas sueltas, colgando de la cerca', empieza: { postura: 'de_pie', mira: 'cerca', mano: 'martillo', gesto: 'revisar_tablas', seg: 15 }, mientras: { postura: 'agachada', gesto: 'clavar' }, termina: { postura: 'de_pie', mano: null, gesto: 'empujar_la_tabla', seg: 10 } }, pide: en('corral').tablas_sueltas.gt(0), deja: [en('corral').tablas_sueltas.vale(0)], icono: '🔨', donde: 'corral', junto_a: 'cerca', postura: 'agachada', usa: ['martillo'], dura: '40m' }))
 export const fumar_pipa = primitivo('fumar_pipa', (_q: Persona) => ({ de_conversar: true, icono: '🪈', donde: 'tejas_verdes', junto_a: 'porche', postura: 'sentada', usa: ['pipa'], dura: '30m' }))

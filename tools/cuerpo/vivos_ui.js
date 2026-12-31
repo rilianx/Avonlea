@@ -73,6 +73,8 @@
     function colocar(dt, donde){ ubicar(Math.min(1, dt * 12)); ap.paso(dt); for (const [q, g] of Object.entries(globos)) { g.t -= dt; const p = g.t > 0 ? donde(q) : null; g.d.style.display = p ? 'block' : 'none'; if (p) { const m = g.d.offsetWidth / 2 + 4; g.d.style.left = Math.max(m, Math.min(innerWidth - m, p[0])) + 'px'; g.d.style.top = Math.max(g.d.offsetHeight + 46, p[1]) + 'px'; } } }
     // (el reloj: la hora del mundo lógico, a qué velocidad va, y qué hace cada uno)
     let V = null, ver = null, quienes = [], nombres = {}, mirando = () => null; const bR = el('button', '🕰', () => { panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; cerrar(); pintar(true); });
+    // (otra estación: el mundo empieza de nuevo, ese día —?dia=, contado desde el 1 de junio—)
+    const ESTACIONES = [[354, '🌸 mayo', 'primavera'], [8, '☀ junio', 'verano'], [132, '🍂 octubre', 'otoño'], [229, '❄ enero', 'invierno']], irAlDia = d => { const u = new URL(location.href); u.searchParams.set('dia', d); location.href = u.href; };
     let clave = '';
     function reloj(v, o){ V = v; ({ ver, quienes, nombres, mirando } = o); }
     function pintar(ya){ if (!V) return; const t = `🕰 ${V.dia().slice(0, 3)} ${V.reloj()}`; if (bR.textContent !== t) bR.textContent = t; if (!bR.isConnected) barra.prepend(bR);
@@ -80,6 +82,7 @@
       const fila = L => { const f = document.createElement('div'); f.className = 'fila'; for (const [t, g, si] of L) { const b = el('button', t, () => { g(); pintar(true); }); if (si) b.className = 'si'; f.appendChild(b); } return f; };
       pon(panel, [fila([[V.corre ? '⏸' : '▶', () => { V.corre = !V.corre; }], ...[[V.REAL, 'real'], [V.NORMAL, '×1'], [V.NORMAL * 10, '×10'], [V.NORMAL * 60, '×60']].map(([n, t]) => [t, () => { V.vel = n; V.corre = true; }, V.corre && V.vel === n])]),
         fila([[6, '🌅 6:00'], [12, '☀ 12:00'], [18, '🌇 18:00'], [22, '🌙 22:00']].map(([h, t]) => [t, () => V.hastaLas(h)])),
+        fila(ESTACIONES.map(([d, t, e]) => [t, () => irAlDia(d), V.fecha().estacion === e])),
         ...quienes.map(q => { const d = document.createElement('div'); d.className = 'uno'; d.append(el('span', `${V.icono(q)} ${nombres[q]}: ${V.que(q)}`), el('button', mirando() === q ? '↩ volver' : '👀 ver', () => { ver(mirando() === q ? null : q); pintar(true); })); return d; })]); }
     addEventListener('pointerdown', e => { if (!menu.contains(e.target)) cerrar(); if (!panel.contains(e.target) && e.target !== bR) panel.style.display = 'none'; }, true);
     // (la luz de la hora: de noche, azul; al amanecer y al atardecer, apenas)

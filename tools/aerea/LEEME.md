@@ -171,3 +171,8 @@ no se ve, salvo en el carrito.
   casilla, vuelve; a veces pisa la raya, pierde el equilibrio o se cae, y dice lo que corresponda (`al` en el paso del gesto).
 - **Las mariposas** viven en sus rincones (`rincones`: las flores junto al arroyo y la huerta) y a veces pasa alguna.
 - **Los árboles** no se transparentan: quien pasa por detrás queda detrás.
+
+## La naturaleza (naturaleza2d.js)
+
+- Lo mismo que en el 3D (`../cuerpo/naturaleza.js`), sobre el mapa del juego: el suelo y los árboles son los del juego en su estación; en
+  noviembre, marzo y abril, que el juego no tiene, las copas ralas, desnudas o con brotes se dibujan aquí. Dolly sale por la tranquera, de la cuerda.
