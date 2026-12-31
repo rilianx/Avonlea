@@ -19,7 +19,7 @@ const K7 = 1.0;          // (px del plano → mundo: la cocina, 250×160 —una 
 const K_MAPA = 1.4 * 300 / 260;      // (la escala del mapa —el patio, el granero, los caminos—: la de antes; la casa, más chica, se
                          // pone en su rectángulo del mapa con la puerta del patio donde estaba)
 const ALTO = 80;         // (un piso, en el mundo: del suelo al suelo de arriba)
-const PUERTA = 30, VENTANA = 22, ESC_ANCHO = 26, ESC_PASOS = 12;   // (en px del plano)
+const PUERTA = 30, VENTANA = 22, ESC_ANCHO = 26, ESC_PASOS = 12, ESC_PIE = 30, ESC_LARGO = 70;   // (en px del plano)
 
 /* Las buhardillas: piezas de arriba bajo el techo de la casa. El cielo baja hacia los lados —lados: los muros más bajos,
    de «bajo» de alto; el cielo llega a lo alto a «ancho» px de ellos—. La pieza de Ana es la del hastial del este: la
@@ -198,10 +198,11 @@ function crear(TB){
     if (t < M.b) r.push([t, M.b]); return r; };
 
   /* (la escalera, como en las casas de campo de la época —un tramo recto, empinado y corto, pegado a un muro del
-     vestíbulo—: su cabeza es la puerta escalera–pasillo —el rombo—; su pie, el muro de enfrente del vestíbulo. Sube de
+     vestíbulo—: su cabeza es la puerta escalera–pasillo —el rombo—; su pie, hacia el muro de enfrente, a un paso (ESC_PIE) de él. Sube de
      z 0 a z ALTO. y: [el menor, el mayor]; pie y cabeza, en y; s, hacia dónde sube) */
   const pB = PL.puertas.find(([a, b]) => [a, b].includes('escalera') && PL.piezas[a === 'escalera' ? b : a]?.piso === 1), pzE = PL.piezas.escalera;
-  const escalera = pB && pzE ? (() => { const [cx, cab] = pB[2], arr = Math.abs(cab - pzE.y) > Math.abs(pzE.y + pzE.h - cab), pie = arr ? pzE.y + 4 : pzE.y + pzE.h - 4;
+  const escalera = pB && pzE ? (() => { const [cx, cab] = pB[2], arr = Math.abs(cab - pzE.y) > Math.abs(pzE.y + pzE.h - cab), muro = arr ? pzE.y : pzE.y + pzE.h, libre = Math.max(4, Math.min(ESC_PIE, Math.abs(muro - cab) - ESC_LARGO)), pie = muro + (arr ? libre : -libre);   // (delante del primer escalón, piso libre: dónde pararse para subir)
+   
     return { x: [cx - ESC_ANCHO / 2, cx + ESC_ANCHO / 2], y: [Math.min(pie, cab), Math.max(pie, cab)], pie, cabeza: cab, s: Math.sign(cab - pie), pasos: ESC_PASOS }; })() : null;
   // (la altura del suelo en un punto del piso de abajo: en la escalera, el escalón; arriba del tramo, ya el piso de arriba)
   const zEscalera = (px, py) => { const e = escalera; if (!e || px < e.x[0] - 6 || px > e.x[1] + 6 || (py - e.pie) * e.s < -2) return 0;
@@ -337,6 +338,8 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
         re(.14, .46, 6, 30, '#9aad78'); re(.54, .86, 6, 30, '#9aad78');
         if (i === 2) { const c0 = Q(.89, cara ? ge + 1.2 : -1.2, 30); if (E.prof(c0) > CERCA) { const q = Pp(c0), r = Math.max(1.4, 1.1 * s * (persp ? 150 / E.prof(c0) * .5 : 1)); g.fillStyle = '#d8b060'; g.strokeStyle = COL.borde; g.lineWidth = 1; g.beginPath(); g.arc(q[0], q[1], Math.min(r, 14), 0, 7); g.fill(); g.stroke(); } } } }); } }
   if (!afuera) { if (arriba && !R) caja(0, C.ALTO); if (!(R && persp)) suelos(arriba ? 1 : 0, R); }
+  // (madera torneada, de las barandas: cada palo, con su grueso según la distancia —el borde de tinta y adentro el color—)
+  const listo = (a, b, w, col) => { if (persp && (E.prof(a) < CERCA + 3 || E.prof(b) < CERCA + 3)) return; const k = escalaEn(a.map((v, i) => (v + b[i]) / 2)), an = Math.min(26, Math.max(1.2, w * k)); g.lineCap = 'round'; for (const [c, l] of [[TINTA, an + 1.6], [col, an]]) { g.beginPath(); seg(a, b); g.strokeStyle = c; g.lineWidth = l; g.stroke(); } };
   // (la escalera: abajo, los escalones —cada uno, un trozo—; arriba, el hueco y la baranda)
   const e = C.escalera;
   if (e && vista === 'piso0' && (!R || R.id === 'escalera')) for (let i = 0; i < e.pasos; i++) {
@@ -344,21 +347,26 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
     const pts = (a, b, zz) => [W3(0, e.x[0], a, zz), W3(0, e.x[1], a, zz), W3(0, e.x[1], b, zz), W3(0, e.x[0], b, zz)];
     cosas.push({ d: E.hondura(W3(0, (e.x[0] + e.x[1]) / 2, y1, 0)) - .5, f: () => {
       const z1 = C.ALTO * i / e.pasos, sube = e.cabeza > e.pie ? 1 : -1, CR = COL.costado, X = (x, y, zz) => W3(0, x, y, zz), T = pts(y1 - sube * 1.2, y2, z), medio = t => e.x[0] + (e.x[1] - e.x[0]) * t;
-      if (!ojoP || (ojoP[1] - y1) * sube < 0) { poly([X(e.x[0], y1, 0), X(e.x[1], y1, 0), X(e.x[1], y1, z), X(e.x[0], y1, z)], '#e6dcc6', null); raya(X(e.x[0], y1, z1), X(e.x[1], y1, z1), TINTA, .9, 0); }   // (la contrahuella; de cada cara, solo la que mira al ojo)
+      if (!ojoP || (ojoP[1] - y1) * sube < 0) { poly([X(e.x[0], y1, z1), X(e.x[1], y1, z1), X(e.x[1], y1, z), X(e.x[0], y1, z)], '#e6dcc6', null); raya(X(e.x[0], y1, z1), X(e.x[1], y1, z1), TINTA, .9, 0); }   // (la contrahuella; de cada cara, solo la que mira al ojo)
       for (const x of e.x) { if (ojoP && (ojoP[0] - x) * (x - medio(.5)) < 0) continue; const L = [X(x, y1, 0), X(x, y2, 0), X(x, y2, z), X(x, y1, z)]; poly(L, CR, CR, .8); raya(X(x, y1, z), X(x, y2, z), TINTA, .9, 0); raya(X(x, y1, z1), X(x, y1, z), TINTA, .9, 0); if (i % 2) raya(X(x, y1, 0), X(x, y1, z1), 'rgba(50,45,75,.36)', .7, 0); }   // (el costado, de tablas, como el friso)
       tabla(T, COL.escalon, .9);
       sem = i * 7919 + 5; az(); az(); const v = .15 + az() * .3, w = y1 + (y2 - y1) * (.35 + az() * .3); raya(X(medio(v), w, z), X(medio(v + .3), w, z), 'rgba(90,50,20,.3)', .6, 0); } });
   }
+  // (la espalda del tramo, bajo la cabeza: cerrada con tablas, con la puertita del cuartito de abajo)
+  if (e && vista === 'piso0' && (!R || R.id === 'escalera')) cosas.push({ d: E.hondura(W3(0, (e.x[0] + e.x[1]) / 2, e.cabeza, 0)) + .5, f: () => { if (ojoP && (ojoP[1] - e.cabeza) * e.s < 0) return;
+    const X = (x, z, f = 0) => W3(0, x, e.cabeza + e.s * f, z), [xa, xb] = e.x, re = (x0, x1, z0, z1, f) => [X(x0, z0, f), X(x1, z0, f), X(x1, z1, f), X(x0, z1, f)]; tabla(re(xa, xb, 0, C.ALTO), COL.costado, 1);
+    for (let x = xa + 5; x < xb - 1; x += 5) raya(X(x, 1), X(x, C.ALTO - 1), 'rgba(50,45,75,.36)', .7, 0);
+    tabla(re(xa + 5, xb - 5, 0, 46, .3), COL.marcoMadera, 1); tabla(re(xa + 7, xb - 7, 1, 44, .4), COL.jamba, .8); raya(X(xa + 8, 23, .5), X(xb - 8, 23, .5), 'rgba(80,45,20,.6)', .8, 0);
+    const p = X(xb - 9, 25, .6); if (!persp || E.prof(p) > CERCA) { const q = Pp(p), r = Math.max(1, Math.min(6, .8 * escalaEn(p))); g.fillStyle = '#d8b060'; g.strokeStyle = TINTA; g.lineWidth = 1; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); g.stroke(); } } });
   // (abajo, del lado abierto del tramo —el que no va contra un muro—, la baranda: un balaustre por escalón y el
   // pasamanos, que sube con la escalera; al pie, el pilar)
   const pzE = e && C.plano.piezas.escalera;
   if (e && pzE && vista === 'piso0' && (!R || R.id === 'escalera')) for (const xb of e.x.filter(x => Math.abs(x - pzE.x) > 5 && Math.abs(x - pzE.x - pzE.w) > 5)) {
     const PAS = 26, yA = i => e.pie + (e.cabeza - e.pie) * (i + .5) / e.pasos, zA = i => C.ALTO * (i + 1) / e.pasos;
-    for (let i = 0; i < e.pasos; i++) cosas.push({ d: E.hondura(W3(0, xb, yA(i), 0)) - .6, f: () => {
-      g.beginPath(); seg(W3(0, xb, yA(i), zA(i)), W3(0, xb, yA(i), zA(i) + PAS)); g.strokeStyle = COL.borde; g.lineWidth = 1.6; g.stroke();
-      if (i < e.pasos - 1) { g.beginPath(); seg(W3(0, xb, yA(i), zA(i) + PAS), W3(0, xb, yA(i + 1), zA(i + 1) + PAS)); g.strokeStyle = '#6a4a30'; g.lineWidth = 3; g.stroke(); }
-      if (i === 0) { const y0 = e.pie + (e.cabeza - e.pie) * .2 / e.pasos; poly([W3(0, xb - 2, y0, 0), W3(0, xb + 2, y0, 0), W3(0, xb + 2, y0, PAS + 12), W3(0, xb - 2, y0, PAS + 12)], '#7a5638', COL.borde);
-        g.beginPath(); seg(W3(0, xb, y0, PAS + 10), W3(0, xb, yA(0), zA(0) + PAS)); g.strokeStyle = '#6a4a30'; g.lineWidth = 3; g.stroke(); } } });
+    for (let i = 0; i < e.pasos; i++) cosas.push({ d: E.hondura(W3(0, xb, yA(i), 0)) - .4, f: () => {
+      listo(W3(0, xb, yA(i), zA(i)), W3(0, xb, yA(i), zA(i) + PAS), .9, '#efe6d2');
+      if (i < e.pasos - 1) listo(W3(0, xb, yA(i), zA(i) + PAS), W3(0, xb, yA(i + 1), zA(i + 1) + PAS), 1.9, '#8a5a34');
+      if (i === 0) { const y0 = e.pie - (e.cabeza - e.pie) * .1 / e.pasos; listo(W3(0, xb, y0, PAS + 9), W3(0, xb, yA(0), zA(0) + PAS), 1.9, '#8a5a34'); listo(W3(0, xb, y0, 0), W3(0, xb, y0, PAS + 11), 3, '#8a5a34'); listo(W3(0, xb, y0, PAS + 12.5), W3(0, xb, y0, PAS + 13), 4.2, '#a06a3e'); } } });
   }
   if (e && arriba && (!R || dentroDe(R, hueco))) { if (!(persp && R && (conPortales || nivel))) poly([[e.x[0], e.y[0]], [e.x[1], e.y[0]], [e.x[1], e.y[1]], [e.x[0], e.y[1]]].map(([a, b]) => W3(1, a, b, C.ALTO)), '#5a4634', COL.borde, 1.5);
     for (const [a, b] of C.baranda()) trozos(a, b, 1, C.ALTO, C.ALTO + 14, true); }
@@ -533,7 +541,8 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       const um = (h.t0 + h.t1) / 2; g.strokeStyle = COL.marco; g.lineWidth = 1; g.beginPath();
       if (um > u0 && um < u1) { g.moveTo(...Pp(P(um, z1 + 30))); g.lineTo(...Pp(P(um, z1 + 64))); }
       g.moveTo(...Pp(P(u0, z1 + 47))); g.lineTo(...Pp(P(u1, z1 + 47))); g.stroke(); } }
-  function palo(p0, p1, piso, z1, z2){ g.strokeStyle = COL.baranda; g.lineWidth = Math.max(1, s * .5); g.beginPath(); g.moveTo(...Pp(W3(piso, ...p0, z2))); g.lineTo(...Pp(W3(piso, ...p1, z2))); g.stroke();
+  function palo(p0, p1, piso, z1, z2){ if (persp) { listo(W3(piso, ...p0, z1), W3(piso, ...p0, z2 + 10), .9, '#efe6d2'); listo(W3(piso, ...p0, z2 + 10), W3(piso, ...p1, z2 + 10), 1.9, '#8a5a34'); return; }
+    g.strokeStyle = COL.baranda; g.lineWidth = Math.max(1, s * .5); g.beginPath(); g.moveTo(...Pp(W3(piso, ...p0, z2))); g.lineTo(...Pp(W3(piso, ...p1, z2))); g.stroke();
     g.lineWidth = Math.max(.8, s * .3); g.beginPath(); g.moveTo(...Pp(W3(piso, ...p0, z1))); g.lineTo(...Pp(W3(piso, ...p0, z2))); g.stroke(); }
   // (un trozo de muro cortado: las dos caras —la de atrás primero— y el corte arriba)
   function losa(p0, p1, piso, z1, z2, gr){ const dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * gr / K7 / 2, ny = dx / l * gr / K7 / 2;

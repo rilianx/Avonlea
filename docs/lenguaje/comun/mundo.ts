@@ -101,7 +101,7 @@ export const planos = {
     },
     puertas: [['escalera', 'sala', [100, 46]], ['escalera', 'pieza_matthew', [100, 130]], ['escalera', 'cuarto_de_estar', [160, 46]],
       ['escalera', 'cocina', [117, 168]], ['cocina', 'despensa', [183, 168]],
-      ['escalera', 'pasillo', [145, 84]],   // (el rombo: arriba del último escalón)
+      ['escalera', 'pasillo', [145, 64]],   // (el rombo: arriba del último escalón)
       ['pasillo', 'pieza_marilla', [100, 46]], ['pasillo', 'pieza', [160, 46]], ['pasillo', 'cuarto_de_huespedes', [100, 130]],
       ['pasillo', 'cuarto_de_la_cocina', [117, 168]], ['cuarto_de_la_cocina', 'cuarto_de_costura', [183, 168]]],
     // (la puerta de la cocina, al patio —la primera: la del mapa; el plano es la casa del mapa, a escala— y la de adelante)

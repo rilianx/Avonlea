@@ -356,7 +356,7 @@ const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.cosa).map(({ ab, ...m }
 // (lo que no se atraviesa, por piso, en px del plano: los muros macizos —con las ventanas— y las barandas de la escalera)
 const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
   for (const M of CASA.muros[piso]) for (const [a, b] of CASA.macizos(M, false)) t.push(M.o === 'h' ? [a, M.k, b, M.k] : [M.k, a, M.k, b]);
-  if (e) { const pie = e.pie + e.s * 22;   // (abajo, los costados de la escalera —abiertos al pie: se entra por el lado o por delante—)
+  if (e) { const pie = e.pie + e.s * 5;   // (abajo, los costados de la escalera: se entra por delante)
     if (piso === 0) t.push([e.x[0], pie, e.x[0], e.cabeza], [e.x[1], pie, e.x[1], e.cabeza], [e.x[0], e.cabeza, e.x[1], e.cabeza]);   // (y la cabeza: por abajo, del otro lado, es el respaldo alto del tramo)
     else for (const [a, b] of [[[e.x[0], e.y[0]], [e.x[0], e.y[1]]], [[e.x[1], e.y[0]], [e.x[1], e.y[1]]], [[e.x[0], e.pie], [e.x[1], e.pie]]]) t.push([...a, ...b]); }   // (arriba, la baranda del hueco; se baja por la cabeza)
   if (piso === 0) { const { de, a, fondo } = Casa.PORCHE, H = CASA.H, y1 = H + fondo - 2, pu = Object.values(CASA.plano.afuera || {})[0]?.en, h = pu ? [pu[0] - Casa.PUERTA / 2 - 2, pu[0] + Casa.PUERTA / 2 + 2] : null;   // (la baranda del porche; se entra por delante de la puerta)
