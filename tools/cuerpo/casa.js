@@ -323,7 +323,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       if (persp) continue;
       const cc = Pp(W3(piso, p.x + 6, p.y + 12, z)); g.fillStyle = 'rgba(90,60,40,.45)'; g.font = `${Math.max(9, s * 2.4)}px Georgia`; g.fillText(p.id.replace('_', ' '), cc[0], cc[1]); } };
   const R = !afuera && opc.pieza ? C.piezas.find(p => p.id === opc.pieza && p.piso === (arriba ? 1 : 0)) : null;
-  if (R && conPortales) portales();
+  if (R && conPortales && opc.fondo !== false) portales();   // (fondo: false —quien dibuja ya tiene guardado lo de atrás y las paredes—: solo lo que va a la lista)
   /* (la hoja de la puerta de adelante —C.hoja: en qué pieza, dónde y cuántos grados abierta; la pone quien usa la casa—: gira
      hacia adentro sobre la bisagra de la derecha, mirando hacia afuera. En tres tiras, cada una con su hondura: quien está al lado
      queda delante o detrás de lo que corresponde. Verde como la de afuera, con un vidrio arriba y la manilla) */
@@ -376,7 +376,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
      techo, con ventanas, y las puertas como vanos oscuros con su dintel—; los que quedan detrás de la cámara no; lo de
      las otras piezas, tampoco: está del otro lado de los muros) */
   const piso = arriba ? 1 : 0, z0 = piso * C.ALTO;
-  if (R && persp) { const pinta = () => { suelos(piso, R); adentro(); }; if (nivel || !conPortales) return pinta();
+  if (R && persp) { if (opc.fondo === false) return; const pinta = () => { suelos(piso, R); adentro(); }; if (nivel || !conPortales || opc.directo) return pinta();
     /* (el piso y las paredes no se mueven: con la cámara quieta se pintan una vez, en una hoja aparte —con sus vanos, por donde se ve lo de atrás—, y se reusan) */
     const T = g.getTransform(), k = [R.id, piso, g.canvas.width, g.canvas.height, T.a, T.e, T.f, ...[[0, 0, 0], [90, 0, 0], [0, 90, 0], [0, 0, 60]].flatMap(q => { const w = [ojoP[0] + q[0], ojoP[1] + q[1], ojoP[2] + q[2]]; return [E.prof(W3(0, ...w)).toFixed(2)]; }), ...ojoP.map(v => v.toFixed(2)), s.toFixed(3), FP, sx.toFixed(1), sy.toFixed(1), ...E.pantalla(W3(0, R.x + R.w / 2, R.y, z0 + 40)).map(v => v.toFixed(2))].join(), H = C.hojaQuieta ||= {}, g0 = g;
     if (H.k !== k) { H.k = k; H.lista = false; return pinta(); }
@@ -482,9 +482,9 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       const sub = [];
       if (!P.a) { g.fillStyle = '#cfe2ea'; g.fillRect(-1e4, -1e4, 2e4, 2e4);
         const L = 6000; poly([[-L, -L], [L, -L], [L, L], [-L, L]].map(([a, b]) => W3(0, a, b, 0)), '#b4c98c', null);
-        paisaje(sub, P.fuera); opc.poblar(null, 'afuera', sub); }
+        paisaje(sub, P.fuera); opc.poblar(null, 'afuera', sub, vano, g); }
       else { const v2 = P.piso ? 'piso1' : 'piso0'; g.fillStyle = '#2a1d14'; g.fillRect(-1e4, -1e4, 2e4, 2e4);
-        dibujar3d(g, C, o, sub, v2, E, { pieza: P.a, nivel: 1, vano }); opc.poblar(P.a, v2, sub); }
+        dibujar3d(g, C, o, sub, v2, E, { pieza: P.a, nivel: 1, vano }); opc.poblar(P.a, v2, sub, vano, g); }
       sub.sort((x, y) => x.d - y.d).forEach(x => x.f()); g.restore(); }
   }
   /* (el paisaje, para verlo por una ventana: los árboles —de frente a la cámara, a la escala de su distancia—, el granero

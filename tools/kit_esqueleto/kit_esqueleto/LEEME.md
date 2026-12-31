@@ -11,6 +11,9 @@ carpeta y se abre `index.html`.
 | `personajes.js` | cuatro cuerpos de partida: niña, niño, mujer y hombre |
 | `index.html` | el taller: ver los huesos, mover cada articulación, cambiar medidas, copiar la pose o guardarla en PNG |
 | `ejemplo.html` | lo mínimo para tener a alguien caminando |
+| `hoja.html` | todas las poses y movimientos en una hoja, para comparar antes y después de un cambio |
+| `revisar.js` | `node revisar.js`: comprueba que nada se haya roto (usa `contrato.json`) |
+| `CLAUDE.md` | las reglas para mejorarlo en otra sesión: Claude las lee solo |
 
 ## Usarlo
 
@@ -55,6 +58,12 @@ Ejes: x al este, y al norte, z hacia arriba.
 ## Un personaje nuevo
 
 Copia uno de `personajes.js` y cambia `tipo`, `escala`, `gordura`, `medidas` y los colores de `look`.
+
+## Mejorarlo aparte, y traerlo de vuelta
+
+Abre una sesión nueva con esta carpeta (o con el .zip) y pide el cambio; las reglas están en `CLAUDE.md`. Cuando vuelva, en el
+proyecto del juego: `node tools/kit_esqueleto/traer.js <carpeta o .zip>` revisa el kit y, si está bien, pone `esqueleto.js` y
+`dibujo.js` en su lugar.
 
 ## De dónde sale
 

@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Hoja de poses</title><style>body{margin:0;background:#f4ecda}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="esqueleto.js"></script><script src="dibujo.js"></script><script src="movimientos.js"></script><script src="personajes.js"></script>
+<script>
+// todo de una mirada, para comparar antes y después de un cambio. ?maniqui: sin ropa y con los huesos · ?quien=mujer
+const E = Esqueleto, Q = new URLSearchParams(location.search), av = Personajes[Q.get('quien')] || Personajes.nina, filas = [], och = [0, 1, 2, 3, 4, 5, 6, 7];
+for (const k of Object.keys(E.POSTURAS)) filas.push([k.replace(/_/g, ' '), och.map(d => [av, E.POSTURAS[k], d])]);
+for (const m of ['caminar', 'correr']) { filas.push([m + ', de lado', och.map(i => [av, E.andar(av, i / 8, m), 2])]); filas.push([m + ', las ocho direcciones', och.map(d => [av, E.andar(av, .15, m), d])]); }
+for (const [k, T] of Object.entries(E.TRANSICIONES)) filas.push([k.replace(/_/g, ' '), och.map(i => { const r = E.transicion(av, k, T.dur * i / 7, { dir: 3 }); return [av, r.pose, 3, [r.x, r.y]]; })]);
+filas.push(['los cuerpos', Object.values(Personajes).flatMap(a => [[a, E.POSTURAS.de_pie, 4], [a, E.POSTURAS.de_pie, 2]]).slice(0, 8)]);
+for (const [k, M] of Object.entries(Movimientos)) filas.push([k, och.map(i => [av, M.cuadros[Math.floor(i / 8 * M.cuadros.length)], 3])]);
+const s = 2, an = 130, al = 150, k = 2, c = document.getElementById('c'), g = c.getContext('2d'); c.width = 8 * an * k; c.height = filas.length * al * k; c.style.width = 8 * an + 'px'; g.scale(k, k);
+filas.forEach(([t, L], i) => { g.fillStyle = i % 2 ? '#f4ecda' : '#efe5cf'; g.fillRect(0, i * al, 8 * an, al); g.fillStyle = '#6a4e3a'; g.font = '14px Georgia'; g.fillText(t, 8, i * al + 18); L.forEach(([a, p, d, mundo], j) => Dibujo.dibujar(g, a, p, { x: (j + .5) * an, y: (i + 1) * al - 18, s, dir: d, t: 0, mundo: mundo || [0, 0], sinRopa: Q.has('maniqui') })); });
+</script></html>

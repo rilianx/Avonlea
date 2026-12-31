@@ -602,6 +602,13 @@ viene a su silla y empiezan a comer cuando están todos (`llamar_a_la_mesa`, `se
 - Las pruebas (Playwright) lo ven como con `?todos`; con `?casa`, como quien juega.
 - Las sillas están guardadas bajo su mesa y salen cuando alguien se va a sentar (`Dibujo.acomoda`).
 
+## Lo que no cambia se pinta una vez (adentro de la casa)
+
+Con la cámara quieta, el piso, las paredes y lo que se ve por las puertas quedan guardados (`FONDO`), y los muebles seguidos, en
+hojas (`pintarLista`; `x.fijo` dice qué es y cómo está: si cambia, se pinta de nuevo). Lo que se mueve solo va en `SE_MUEVE`.
+Para que la cámara esté quieta, no sigue cada paso: se corre cuando la persona se acerca al borde (`encuadre`). Mientras se
+mueve, el fondo se pinta con la mitad de los puntos.
+
 ## Al girar la cámara (`revisar_vistas.js`)
 
 Dentro de una pieza, los muebles se dibujan con la misma perspectiva que el piso y los muros, punto por punto (`o.pers`,

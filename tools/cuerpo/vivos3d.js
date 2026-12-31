@@ -337,7 +337,7 @@ function alSuelo3(x, y){
 // (la cosa bajo el dedo se hunde, y el aro: en el suelo, a sus pies —detrás de ella—; en lo de la pared, a su alrededor)
 GANCHO.baja = (x, y) => ui.ap.baja(bajo3(x, y)?.ref || null); GANCHO.suelta = () => ui.ap.suelta();
 const FONDO3 = new Map();
-GANCHO.apretada = (g, ref, o) => { if (!ui.ap.de(ref)) return; FONDO3.set(ref, Math.min(FONDO3.get(ref) ?? 1e9, o.d)); const T = TOCABLES.find(t => t.ref === ref), f = o.f; if (T) o.f = () => ui.ap.con(g, ref, T.x, T.y1, f); };
+GANCHO.apretada = (g, ref, o) => { if (!ui.ap.de(ref)) return; FONDO3.set(ref, Math.min(FONDO3.get(ref) ?? 1e9, o.d)); const T = TOCABLES.find(t => t.ref === ref), f = o.f; o.fijo = null; if (T) o.f = () => ui.ap.con(g, ref, T.x, T.y1, f); };
 GANCHO.aros = (g, cosas) => { for (const r of ui.ap.refs()) { const T = TOCABLES.find(t => t.ref === r); if (!T) continue; const pared = D.EN_LA_PARED.has(r.cosa);
     cosas.push({ d: (FONDO3.get(r) ?? E.hondura(T.en3)) - .01, f: () => ui.ap.aro(g, r, T.x, pared ? (T.y0 + T.y1) / 2 : T.y1, Math.max(14, T.w * (T.w > 60 ? 1 : 1.2)), pared ? 1 : Math.max(.22, Math.sin(E.camara.alto * Math.PI / 180))) }); } FONDO3.clear(); };
 // (en la barra de abajo: hablarle a quien esté cerca, y los recados de Ana)
