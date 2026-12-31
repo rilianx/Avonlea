@@ -1250,7 +1250,7 @@ const aLado = m => Math.abs(m.en[0] - yo.x) < 160 + (m.a || 0) && Math.abs(m.en[
      cuando (REPASO: más seguido, si hay alguien a la vista)
    - los muebles seguidos en la lista del pintor —sin nadie entremedio— quedan juntos en una hoja (x.fijo: qué es y cómo está)
    Con la cámara en movimiento, el fondo se pinta con la mitad de los puntos: mientras se mueve, no se nota */
-const FONDO = { cv: null, k: '', lista: false, t: 0, gente: [] }, REPASO = { gente: .12, nadie: .4 }, HOJAS = { L: [], antes: new Set(), aux: null }, MAX_HOJAS = 5;
+const FONDO = { cv: null, k: '', lista: false, t: 0, gente: [] }, REPASO = { gente: .045, nadie: .25 }, HOJAS = { L: [], antes: new Set(), aux: null }, MAX_HOJAS = 5;
 const lienzo = (H, w, h) => { H.cv ||= document.createElement('canvas'); if (H.cv.width !== w || H.cv.height !== h) { H.cv.width = w; H.cv.height = h; H.k = ''; } return H.cv.getContext('2d'); };
 const calca = (a, cv, w = c.width, h = c.height) => { a.save(); a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.drawImage(cv, 0, 0, w, h); a.restore(); };
 const limpia = a => { a.save(); a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, a.canvas.width, a.canvas.height); a.restore(); };
@@ -1263,7 +1263,8 @@ function conFondo(V, pinta){   // (pinta(g, opc): la casa; opc.fondo false: solo
   const m = Math.max(.5, Math.min(1, 1 / DPR)), a = m < 1 ? lienzo(F.mitad ||= {}, Math.round(c.width * m), Math.round(c.height * m)) : null; F.k = k;
   if (!a) return pinta(g, { directo: true }); a.setTransform(DPR * m, 0, 0, DPR * m, 0, 0); a.fillStyle = '#2a1d14'; a.fillRect(0, 0, W, H); pinta(a, { directo: true }); calca(g, a.canvas); }
 function pintarLista(L, quieta){
-  if (!quieta) { HOJAS.antes.clear(); for (const x of L) x.f(); return; }
+  if (!quieta) { HOJAS.antes.clear(); for (const h of HOJAS.L) h.k = '';   // (se movió la cámara: lo guardado ya no calza)
+    for (const x of L) x.f(); return; }
   const usadas = new Set(), ahora = new Set(); let n = 0;
   for (let i = 0; i < L.length;) { if (!L[i].fijo) { L[i++].f(); continue; }
     let j = i, k = ''; while (j < L.length && L[j].fijo) k += L[j++].fijo + '|'; const tramo = L.slice(i, j); i = j; ahora.add(k);

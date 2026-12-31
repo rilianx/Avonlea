@@ -608,6 +608,8 @@ Con la cámara quieta, el piso, las paredes y lo que se ve por las puertas queda
 hojas (`pintarLista`; `x.fijo` dice qué es y cómo está: si cambia, se pinta de nuevo). Lo que se mueve solo va en `SE_MUEVE`.
 Para que la cámara esté quieta, no sigue cada paso: se corre cuando la persona se acerca al borde (`encuadre`). Mientras se
 mueve, el fondo se pinta con la mitad de los puntos.
+`node tools/cuerpo/revisar_hojas.js [piezas]` comprueba que lo guardado se vea igual que pintado de nuevo: quieta, después de
+girar la cámara y con gente andando.
 
 ## Al girar la cámara (`revisar_vistas.js`)
 
