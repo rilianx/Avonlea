@@ -65,6 +65,7 @@
 <script src="colisiones.js"></script>
 <script>var ESCENAS = [];</script><script src="escenas/manana.js"></script>   <!-- (de ahí, el plano de la casa) -->
 <script src="casa.js"></script>
+<script src="cama3d.js"></script>
 <script src="mapa_datos.js"></script><script src="mapa3d.js"></script>   <!-- (los alrededores: el bosque, los campos, el granero) -->
 <script src="../lenguaje/mundo_simulado.js"></script>
 <script src="../lenguaje/motor.js"></script>
@@ -253,19 +254,17 @@ function apoyarse(m, gesto){
 function sillas3(dt){ D.acomoda(MUEBLES_CASA, m => { for (const Q of CUERPOS) { if (Q.lejos || Q.area !== m.area) continue; const S = Q.usa?.S || null;
   if (Q.silla === m && Q.modo !== 'libre') { const h = Q.r?.cadera && (Q.modo === 'gesto' || Q.modo === 'postura') ? Q.r.cadera[2] - Q.r.m.fondo * .95 - (Q.lift || 0) : 0; return { en: S?.silla === m ? S.p : null, alto: h > 0 && h < 30 ? h : 0 }; }
   if ((Q.ir?.m === m || (Q.ir && Q.vaSilla === m)) && Math.hypot(Q.x - m.casa[0], Q.y - m.casa[1]) < 40) return {}; } return null; }, dt); }
-/* (en la cama: GE.DEL_MOTOR.aLaCama. Entra desde el lado —sentarse, subir las piernas, recostarse, taparse—, y sale igual al revés,
-   pase lo que pase: si algo la saca de ahí —la llaman, la mueven, toca hacer otra cosa—, primero se levanta, y después eso) */
-function aLaCama3(){ const { m, S } = yo.usa, C = GE.DEL_MOTOR.aLaCama(yo.av, S); yo.enCama = { m, S, C }; yo.modo = 'trans'; yo.v = 0; yo.trans = { n: 'a_la_cama', t: 0, C }; }
+/* (ir a dormir: Cama3d.rutina —el biombo, el camisón, abrir la cama, sentarse, recostarse, taparse—; y levantarse, lo mismo al revés, un
+   poco más rápido, pase lo que pase: si algo la saca de ahí —la llaman, la mueven, toca hacer otra cosa—, primero se levanta y después eso) */
+function aLaCama3(){ const { m, S } = yo.usa, C = Cama3d.rutina(yo.av, S); yo.enCama = { m, S, C, st: C.en(0).st }; yo.modo = 'trans'; yo.v = 0; yo.trans = { n: 'a_la_cama', t: 0, C }; }
 function deLaCama3(luego){ const e = yo.enCama; yo.g = null; yo.usa = null; yo.sale = null; yo.modo = 'trans'; yo.v = 0; yo.trans = { n: 'de_la_cama', t: 0, C: e.C, luego, ir: yo.ir, de: yo.dibujo?.pose }; yo.ir = null; }
 function pasoCama(T, dt){
-  const e = yo.enCama, va = T.n === 'a_la_cama', QUITA = .5; T.t += dt; const s = T.C.en(va ? T.t : T.C.dur - Math.max(0, T.t - QUITA)); let pose = s.pose;
-  if (!va) { if (T.de && T.t < QUITA) pose = { ...E.mezclar(T.de, pose, T.t / QUITA), ancla: 'cadera', cara: 'dormida' };   // (abre los ojos, se destapa, y se levanta)
-    if (e.frazada && T.t < QUITA) pose.objetos = [tapada(e.frazada, 1 - T.t / QUITA)]; }
-  yo.rumbo = s.rumbo; [yo.x, yo.y] = va || T.t < T.C.dur ? e.S.p : T.C.pie;
-  if (va && T.t >= T.C.dur) { yo.usa = { m: e.m, nombre: 'dormir', S: e.S }; yo.g = { nombre: 'dormir', C: GE.clip(yo.av, 'dormir'), t: .26, tapa: 0, postura: 'de_pie' }; yo.modo = 'gesto'; }
-  if (!va && T.t >= T.C.dur + QUITA) { yo.enCama = null; yo.modo = 'libre'; [yo.x, yo.y] = T.C.pie; yo.rumbo = T.C.rumbo; if (T.ir) { yo.ir = T.ir; T.ir.otraVez?.(0); } T.luego?.(); }
+  const e = yo.enCama, va = T.n === 'a_la_cama', C = T.C; T.t += dt * (va ? 1 : 1.3); const s = C.en(va ? T.t : C.dur - T.t); let pose = s.pose; e.st = s.st;
+  if (!va && T.de && T.t < .7) pose = { ...E.mezclar(T.de, pose, T.t / .7), ancla: 'cadera', cara: T.t < .5 ? 'dormida' : undefined };   // (abre los ojos, se destapa, y se levanta)
+  yo.rumbo = s.rumbo; [yo.x, yo.y] = va || T.t < C.dur ? e.S.p : C.pie;
+  if (va && T.t >= C.dur) { yo.usa = { m: e.m, nombre: 'dormir', S: e.S }; yo.g = { nombre: 'dormir', C: GE.clip(yo.av, 'dormir'), t: .26, postura: 'de_pie' }; yo.modo = 'gesto'; }
+  if (!va && T.t >= C.dur) { yo.enCama = null; yo.modo = 'libre'; [yo.x, yo.y] = C.pie; yo.rumbo = C.rumbo; if (T.ir) { yo.ir = T.ir; T.ir.otraVez?.(0); } T.luego?.(); }
   return { pose, mundo: [s.x, s.y] }; }
-const tapada = (o, k) => ({ ...o, desde: o.hasta + (o.desde - o.hasta) * k });   // (la frazada, subida hasta k)
 function hacerGesto(nombre){
   if (yo.enCama && yo.modo !== 'trans') return deLaCama3(nombre === 'dormir' ? null : () => hacerGesto(nombre));
   dejaClip();
@@ -374,6 +373,7 @@ const MUEBLES_CASA = CASA ? Casa.AMUEBLADO.filter(m => m.cosa).map(({ ab, ...m }
 // (sus huellas, en el mundo y giradas con el mueble —las de la escena—: la cama es angosta de costado y larga de pies a cabeza)
 { const HC = { cama: m => [12, (m.largo || 50) / 2], mesa: m => [m.ma || 24, m.mb || 12], estufa: () => [5, 8], fregadero: () => [12, 5.5], caja: m => [m.a / 2, m.b / 2], mantequera: () => [4.5, 4.5], sofa: m => [(m.largo || 46) / 2, 8], lavatorio: () => [6, 5], silla: () => [6, 6] };
   for (const m of MUEBLES_CASA) if (HC[m.cosa]) m.huella = { c: [0, 0], h: HC[m.cosa](m), blando: m.cosa === 'cama' ? 2.5 : .3 }; }
+Cama3d.preparar(MUEBLES_CASA);   // (el biombo de cada cama)
 // (lo que no se atraviesa, por piso, en px del plano: los muros macizos —con las ventanas— y las barandas de la escalera)
 const TRAMOS_CASA = CASA ? [0, 1].map(piso => { const t = [], e = CASA.escalera;
   for (const M of CASA.muros[piso]) for (const [a, b] of CASA.macizos(M, false)) t.push(M.o === 'h' ? [a, M.k, b, M.k] : [M.k, a, M.k, b]);
@@ -487,10 +487,8 @@ function sitioGesto(m, nombre){
     const s = cacheSitio.get(k), d = Math.hypot(s.pie[0] - yo.x, s.pie[1] - yo.y) + (!sent && m.cosa === 'mesa' && conSilla(s.pie) ? 1e4 : 0) + (CUERPOS.some(Q => Q !== yo && !Q.lejos && ((Q.usa?.m === m && Math.hypot(Q.usa.S.p[0] - s.p[0], Q.usa.S.p[1] - s.p[1]) < 15) || (Q.ir?.m === m && Q.vaA && Math.hypot(Q.vaA[0] - s.p[0], Q.vaA[1] - s.p[1]) < 15))) ? 5e3 : 0) + (silla ? (Math.hypot(s.p[0] - (silla.casa || silla.en)[0], s.p[1] - (silla.casa || silla.en)[1]) > 14 ? 1e5 : silla.id === suya ? -2e3 : /^silla_/.test(silla.id) ? 40 : 0) : sent && m.cosa === 'mesa' ? 3e3 : 0);   // (y donde ya está otra persona, no)
     if (!mejor || d < mejor.d) mejor = { ...s, d, silla: silla || null };
   }
-  if (nombre === 'dormir' && mejor && m.lugar) {   // (la cama: se llega al lado que tenga lugar, el más cerca, y de espaldas a ella)
-    const pz = PIEZA3(m.lugar), a = mejor.rumbo * Math.PI / 180, L = [1, -1].map(l => { const lado = [Math.cos(a) * l, -Math.sin(a) * l], S = { ...mejor, lado, alto: m.alto || 14 }, C = GE.DEL_MOTOR.aLaCama(av, S), q = CASA.delPlano(...C.pie), c = CASA.delPlano(m.en[0] + lado[0] * 26, m.en[1] + lado[1] * 26);
-      return [Math.hypot(C.pie[0] - yo.x, C.pie[1] - yo.y) + (q[0] < pz.x + 5 || q[0] > pz.x + pz.w - 5 || q[1] < pz.y + 5 || q[1] > pz.y + pz.h - 5 ? 1e5 : cabeEn(pz, ...c) ? 0 : 1e3), { ...S, pie: C.pie, llega: C.rumbo }]; }).sort((p, q) => p[0] - q[0]);
-    if (L[0][0] < 1e5) mejor = L[0][1]; }
+  if (nombre === 'dormir' && mejor && m.lado) {   // (la cama: se llega a su lado libre, donde el biombo)
+    const a = mejor.rumbo * Math.PI / 180, sube = m.largo > 52 ? 3 : 0, S = { ...mejor, p: [mejor.p[0] - Math.sin(a) * sube, mejor.p[1] - Math.cos(a) * sube], lado: m.lado, alto: m.alto || 14 }, C = Cama3d.rutina(av, S); mejor = { ...S, pie: C.pie, llega: C.rumbo }; }
   return mejor;
 }
 // (hacer un gesto del motor con una cosa del mundo: ir a su sitio, y ahí)
@@ -1130,7 +1128,7 @@ function pasoCuerpo(dt){
           const { cosa, en, giro, prof, antes, alto, plato, ...dyn } = o;
           if (dyn.masa) { const rg = (S.G - (m.giro || 0)) * Math.PI / 180, [a, b, f] = dyn.masa; dyn.masa = [a * Math.cos(rg) - b * Math.sin(rg) + S.dx * Math.cos(rg), a * Math.sin(rg) + b * Math.cos(rg), f]; }
           Object.assign(m.dyn, dyn); return false; });
-        if (yo.enCama) { G.tapa = Math.min(1, (G.tapa ?? 1) + dt / .8); pose.objetos = pose.objetos.map(o => o.cosa !== 'frazada' ? o : (yo.enCama.frazada = { ...o, z: o.z + (m.alto || 14) - 14 }, tapada(yo.enCama.frazada, G.tapa * G.tapa * (3 - 2 * G.tapa)))).filter(o => o.cosa !== 'zzz' || G.tapa >= 1); }   // (se tapa)
+        if (yo.enCama) { pose.objetos = pose.objetos.filter(o => o.cosa !== 'frazada'); pose.almohada = false; }   // (la colcha y la almohada, las de su cama)
         if (m.cosa === 'mesa' && S.plato && G.nombre === 'comer') m.platos.push([S.plato[0] - m.en[0], S.plato[1] - m.en[1], (m.alto || 25) + .2]);
       }
       if (!C.repite && G.t >= dur) { yo.modo = G.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; }
@@ -1241,7 +1239,7 @@ function anotarTocables(Ppt, persp, s, V){
   for (const P of CUERPOS) { P.tope = null; if (P !== yo && !P.visto) continue; const c = P.cadera || [P.x, P.y], ech = P.g && /dormir|acostad/.test(P.g.nombre) || /acostada|boca_abajo/.test(P.postura || ''); pon('cuerpo', P, c, P.lift || 0, ech ? 24 : (P.r ? P.r.cabeza[2] : 45) + 9, ech ? 17 : 8); P.tope = TOCABLES[TOCABLES.length - 1]?.ref === P ? TOCABLES[TOCABLES.length - 1].t : null; }
   if (yo.area === 'afuera') { if (otra.on) pon('otra', otra, [otra.x, otra.y], 0, 52, 8);
     for (const m of COSAS) if (!m.dyn.oculto && !NO_SE_TOCA.has(m.cosa) && (!m.delMapa || Math.hypot(m.en[0] - yo.x, m.en[1] - yo.y) < 420) && !(m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) pon('cosa', m, m.en, m.id === 'libro' ? m.en[2] || 0 : 0, { mesa: 27, vaca: 38, caballo: 52, carrito: 30, libro: 5, cerca: 22, tocon: 18, tina: 18, cantero: 8, gallina: 14, arbol: 80, agua: 3, nada: 3, juncos: 0, flores_del_campo: 9 }[m.cosa] ?? 20, { mesa: 24, vaca: 24, caballo: 20, carrito: 18, libro: 6, cerca: 45, tocon: 13, tina: 12, cantero: 22, gallina: 7, arbol: 13, agua: 44, nada: 80, juncos: 0, flores_del_campo: 16 }[m.cosa] || 10); }
-  else for (const m of MUEBLES_CASA) if (m.area === yo.area && m.lugar === pz?.id && m.cosa !== 'alfombra') { const pared = D.EN_LA_PARED.has(m.cosa); pon('mueble', m, m.en, zP + (pared ? 28 : 0), pared ? 34 : (m.alto || { silla: 26, sofa: 26, estufa: 30, cama: 22 }[m.cosa] || 22) + 4, { mesa: (m.ma || 24) * .9, cama: 17, sofa: 18, silla: 7, caja: (m.a || 14) / 2, estante: (m.a || 26) / 2, estufa: 9, ventana: 13 }[m.cosa] || 10); }
+  else for (const m of MUEBLES_CASA) if (m.area === yo.area && m.lugar === pz?.id && m.cosa !== 'alfombra' && m.cosa !== 'biombo') { const pared = D.EN_LA_PARED.has(m.cosa); pon('mueble', m, m.en, zP + (pared ? 28 : 0), pared ? 34 : (m.alto || { silla: 26, sofa: 26, estufa: 30, cama: 22 }[m.cosa] || 22) + 4, { mesa: (m.ma || 24) * .9, cama: 17, sofa: 18, silla: 7, caja: (m.a || 14) / 2, estante: (m.a || 26) / 2, estufa: 9, ventana: 13 }[m.cosa] || 10); }
   // (las puertas y la escalera: por ahí se pasa)
   if (CASA) { const piso = yo.area === 'piso1' ? 1 : 0, dir = pz && [pz.id];
     for (const pu of CASA.puertas) if (pu.piso === piso && (yo.area === 'afuera' ? pu.tipo === 'afuera' : pu.de?.includes(pz?.id) && (pu.tipo === 'afuera' || pu.de.every(q => CASA.piezas.find(p => p.id === q)?.piso === piso)))) pon('puerta', pu, CASA.enPlano(0, ...pu.en), zP, 50, 9);
@@ -1328,9 +1326,10 @@ function dibujar1(V){
     const CO = Colisiones; if (P.r) { P.som = sombreroSuave(P.som, CO.sombrero(P.r, sol)); if (P.som) P.dibujo.pose.sombrero = P.som; }
     if (RESTR) { const A0 = CO.ajustar(p => E.armar(P.av, p, { dir: 4, rumbo: P.rumbo, x: mx, y: my }), P.dibujo.pose, sol, { dz: z, prev: P.ajuste }); P.ajuste = A0.d; P.dibujo.pose = A0.pose; }
     const az = anclaDe(P), fr = marco([mx, my, az], [mx, my, z + az]); if (!fr) return; const n0 = L.length; P.visto = true;
-    P.r = sinP(() => D.dibujar(g1, P.av, P.dibujo.pose, { x: fr.x, y: fr.y + alza0(z), dz: z, s: fr.s, rumbo: P.rumbo, mundo: [mx, my], t: reloj + (P.desfase || 0), sinRopa, sombras: sombras && (!z || P.area !== 'afuera'), partes: L })); P.cadera = [P.r.cadera[0], P.r.cadera[1]]; P.rEn = [P.x, P.y];
+    P.r = sinP(() => D.dibujar(g1, Cama3d.vestida(P), P.dibujo.pose, { x: fr.x, y: fr.y + alza0(z), dz: z, s: fr.s, rumbo: P.rumbo, mundo: [mx, my], t: reloj + (P.desfase || 0), sinRopa, sombras: sombras && (!z || P.area !== 'afuera'), partes: L })); P.cadera = [P.r.cadera[0], P.r.cadera[1]]; P.rEn = [P.x, P.y];
     if (persp) for (let i = n0; i < L.length; i++) { const f = L[i].f; L[i].f = () => sinP(f); } };
   for (const P of CUERPOS) P.visto = false;
+  Cama3d.alDia(MUEBLES_CASA, CUERPOS);
   const apretada = (ref, a, b = cosas.length) => { if (GANCHO.apretada) for (let i = a; i < b; i++) GANCHO.apretada(g, ref, cosas[i]); };   // (lo que está bajo el dedo se hunde: vivos_ui.js, Apretar)
   const conQuienDuerme = m => m.cosa === 'cama' && CUERPOS.some(P => !P.lejos && (P.usa?.m === m || P.enCama?.m === m)) ? 34 : 0;   // (con alguien acostado, la cama entera va antes: si no, la cabecera le tapa la cabeza)
   /* (lo que hay en una pieza —o afuera—, para verlo por una puerta, el hueco de la escalera o una ventana: sus muebles y,
@@ -1345,7 +1344,8 @@ function dibujar1(V){
     for (const m of MUEBLES_CASA) { if (m.area !== area || m.lugar !== pid || m.dyn?.oculto || (persp && vano && !seVeEn([m.en[0], m.en[1], zA], m, vano, Math.max(38, (m.ma || 0) + 10)))) continue;
       if (D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (E.prof(en3) > 8) D.mueble(g1, { ...m, en: en3 }, o, L, E.hondura(en3)); continue; }
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = L.length;
-      sinP(() => D.mueble(g1, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, L, E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m))); env(n0); } };
+      const dM = E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m); if (m.cosa !== 'biombo') { sinP(() => D.mueble(g1, { ...m, ...m.dyn, ...(m.lado && { colcha: null }) }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, L, dM)); env(n0); }
+      if (m.lado || m.cosa === 'biombo') Cama3d.pintar(g1, m, Ppt, zA, L, E.hondura, s, dM); } };
   if (CASA) {   // (la casa: afuera, entera y cerrada —si tapa a quien se mueve, se ve a través—; adentro, la casa de muñecas, y los muebles del piso)
     const vista = yo.area, detras = vista === 'afuera' && Casa.tapa(CASA, E, [yo.x, yo.y, 30]);
     const laCasa = (g1, opc) => Casa.dibujar3d(g1, CASA, o, cosas, vista, E, { fantasma: detras ? .3 : 1, pieza: piezaEn(yo)?.id, poblar, ...opc });
@@ -1354,7 +1354,8 @@ function dibujar1(V){
     if (vista !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === vista && (!persp || m.lugar === pz?.id) && !m.dyn?.oculto) {   // (con el ojo en la pieza: solo lo de esa pieza)
       if (persp && D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (E.prof(en3) > 8) { const n1 = cosas.length; D.mueble(g, { ...m, en: en3 }, o, cosas, E.hondura(en3)); marcaFijo(cosas, n1, m.id + JSON.stringify(m.dyn)); } continue; }   // (lo colgado en la pared: con perspectiva de verdad, que calce con el muro)
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = cosas.length;
-      sinP(() => D.mueble(g, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s, pers: fr.pers }, cosas, E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m))); envolver(n0); if (persp && !SE_MUEVE.has(m.cosa)) marcaFijo(cosas, n0, [m.id, m.en, m.asiento, JSON.stringify(m.dyn)].join()); apretada(m, n0); if (m.huella) grupos.push(D.grupoDe(m, zA, cosas.slice(n0))); } }
+      const dM = E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m); if (m.cosa !== 'biombo') { sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(m.lado && { colcha: null }) }, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s, pers: fr.pers }, cosas, dM)); envolver(n0); }
+      if (m.lado || m.cosa === 'biombo') Cama3d.pintar(g, m, Ppt, zA, cosas, E.hondura, s, dM); if (persp && !SE_MUEVE.has(m.cosa)) marcaFijo(cosas, n0, [m.id, m.en, m.asiento, JSON.stringify(m.dyn), Cama3d.clave(m)].join()); apretada(m, n0); if (m.huella && !(m.de?.st?.biombo > .02)) grupos.push(D.grupoDe(m, zA, cosas.slice(n0))); } }
   for (const m of COSAS) { if (yo.area !== 'afuera') continue; if (m.dyn.oculto || (m.id === 'libro' && (m.donde === 'yo' || m.donde === 'otra'))) continue;
     if (m.cosa === 'nada' || (!persp && m.cosa !== 'agua' && !enPantalla3(Ppt(m.en), s * anchura(m)))) continue;
     const vel = persp && m.cosa !== 'agua' ? aLoLejos(m, V, Ppt, s) : laTapa(m, Ppt, s) ? .3 : 1; if (!vel) continue;
@@ -1386,7 +1387,7 @@ function dibujar1(V){
   { const oz = otra.carro ? otra.lift || 0 : 0, om = otra.carro ? otra.mundo : [otra.x, otra.y], fr = otra.on && yo.area === 'afuera' ? marco([om[0], om[1], 0], [om[0], om[1], oz]) : null, n0 = cosas.length;
     otra.r = fr ? sinP(() => D.dibujar(g, otra.av, otra.pose || E.POSTURAS.de_pie, { x: fr.x, y: fr.y + alza(oz), dz: oz, s: fr.s, rumbo: otra.rumbo, mundo: om, t: reloj + 1.7, sinRopa, sombras: sombras && !(otra.carro && otra.lift), partes: cosas })) : null; envolver(n0); apretada(otra, n0); }
   const lift = alza(yo.lift), wm = yo.dibujo.mundo, azY = anclaDe(yo), frY = marco([wm[0], wm[1], azY], [wm[0], wm[1], (yo.lift || 0) + azY]) || { x: sx, y: sy, s }, nY = cosas.length;
-  const cuerpo = sinP(() => D.dibujar(g, yo.av, yo.dibujo.pose, { x: frY.x, y: frY.y + lift, dz: yo.lift || 0, s: frY.s, rumbo: yo.rumbo, mundo: wm, t: reloj, sinRopa, cara, sombras: sombras && (!yo.lift || yo.area !== 'afuera'), partes: cosas })); envolver(nY); const nY1 = cosas.length;
+  const cuerpo = sinP(() => D.dibujar(g, Cama3d.vestida(yo), yo.dibujo.pose, { x: frY.x, y: frY.y + lift, dz: yo.lift || 0, s: frY.s, rumbo: yo.rumbo, mundo: wm, t: reloj, sinRopa, cara, sombras: sombras && (!yo.lift || yo.area !== 'afuera'), partes: cosas })); envolver(nY); const nY1 = cosas.length;
   if (!persp && yo.modo === 'carro' && CA.arriba?.fase === 'sentada' && CA.estado === 'enganchado') riendas(cosas, cuerpo, s, sx, sy + lift, sx, sy);
   yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]]; yo.r = cuerpo; yo.rEn = [yo.x, yo.y];
   // (los demás que estén a la vista: en la misma pieza, o en el mismo piso con la cámara de lejos)

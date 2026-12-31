@@ -282,7 +282,7 @@ const GESTOS = {
     return p; } },
   // (acostada en la cama, tapada hasta el pecho: respira —la frazada sube y baja—; de vez en cuando se acomoda; las z)
   dormir: { postura: 'de_pie', vuelta: 8, repite: true, motor: 'dormir (respirar_dormida, acomodarse)', pose(av, t){
-    let p = { ...base('acostada'), inclinar: -90, cabeza: [0, -6], almohada: true }; const r0 = E.armar(av, p), CAMA = 14, se = ida_y_vuelta(t, .55, .62, .7, .78);
+    let p = { ...base('acostada'), inclinar: -90, cabeza: [0, -6], brazos: [[3, 3, 12], [3, 3, 12]], almohada: true }; const r0 = E.armar(av, p), CAMA = 14, se = ida_y_vuelta(t, .55, .62, .7, .78);
     p.alto = r0.cadera[2] + CAMA; p.cabeza = [14 * se, -6];
     const r = E.armar(av, p), base0 = [r.cadera[0], r.cadera[1], 0], ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]);
     const loc = q => { const d = sum(q, por(base0, -1)); return [d[0] * ex[0] + d[1] * ex[1], d[0] * ey[0] + d[1] * ey[1], q[2]]; };
@@ -944,7 +944,7 @@ function aLaCama(av, S){
     [2.6, fin, [h1, 0, 1]]], T1 = 2.6;
   return { dur: T0 + T1, pie, rumbo, en(t){
     if (t < T0) { const s = E.transicion(av, 'sentarse', Math.max(0, t), { rumbo, x: pie[0], y: pie[1] }), k = suave(Math.max(0, Math.min(1, t / T0))); s.pose.asiento = null; s.pose.subir = sube * k; return { pose: s.pose, x: s.x, y: s.y, rumbo }; }
-    const { pose, mas: [alto, l, g] } = curva(K, t - T0); pose.alto = alto; pose.almohada = t > T0 + 1.9;
+    const { pose, mas: [alto, l, g] } = curva(K, t - T0); pose.alto = alto;
     return { pose, x: S.p[0] + S.lado[0] * l, y: S.p[1] + S.lado[1] * l, rumbo: (rumbo + giro * g + 360) % 360 }; } }; }
 const DEL_MOTOR = { aLaCama, brinco, paseo, dePaseo, delCamino, AYUDA, JUNTAS, delBrazo, sentarla, AYUDANTE, ALADO, soltado, enMano, conCosa, PAREJA, UTILES, NOMBRE_UTIL, llevar, dejarEn, GESTO, POR_VERBO, MANO, MAREA };
 

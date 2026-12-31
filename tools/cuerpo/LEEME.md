@@ -604,10 +604,11 @@ viene a su silla y empiezan a comer cuando están todos (`llamar_a_la_mesa`, `se
 
 ## Acostarse y levantarse
 
-En la cama (`GE.DEL_MOTOR.aLaCama`, gestos.js; la lleva `pasoCama`, jugar.html): se llega al lado que tenga lugar, de espaldas a
-ella; se sienta en el borde, sube las piernas girando, se recuesta y se tapa. Para levantarse, lo mismo al revés, y siempre: si
-la llaman, la mueven o le toca otra cosa mientras duerme (`yo.enCama`), primero se levanta y después eso; ese rato no le cuenta
-como atraso (`ocupa`, mundo/vivo.js). En el suelo: las manos atrás, los codos, la espalda y al final la cabeza. Las claves del suelo
+En la cama (`Cama3d.rutina`, cama3d.js): una línea de tiempo sin memoria. Va al lado libre, se cambia detrás del biombo (agachada: del
+vestido se pasa de una vez al camisón; nunca se ve a nadie sin ropa), cuelga el vestido, abre la cama, se da vuelta, se sienta
+(`GE.DEL_MOTOR.aLaCama`), deja las botas en el suelo, se recuesta y se tapa con la colcha de esa cama. Levantarse es la misma línea al
+revés, y siempre: si la llaman, la mueven o le toca otra cosa mientras duerme (`yo.enCama`), primero se levanta y después eso; ese rato
+no le cuenta como atraso (`ocupa`, mundo/vivo.js). En el suelo: las manos atrás, los codos, la espalda y al final la cabeza. Las claves del suelo
 están en gestos.js (`AL_SUELO`) y mandan sobre las de `TRANSICIONES.acostarse` de esqueleto.js.
 
 ## Lo que no cambia se pinta una vez (adentro de la casa)
