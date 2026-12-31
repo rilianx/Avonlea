@@ -138,15 +138,25 @@ function rutaPiezas(de, a){
   const r = [A]; while (prev[r[0]] != null) r.unshift(prev[r[0]]); return r[0] === D ? r : [D, A]; }
 
 // ---------------------------------------------------------------- las paredes, el piso y las puertas, con los colores del 3D
-const COL_PZ = { piso: '#a5654a', raya: 'rgba(80,40,25,.35)', papel: ['#bdb8d8', '#8fb0b2'], dibujo: 'rgba(110,80,130,.42)', friso: ['#a3aecb', '#7d9fa2'], madera: '#8a5a36', maderaO: '#6e4528' };
+const COL_PZ = { piso: '#a5654a', papel: ['#bdb8d8', '#8fb0b2'], friso: ['#a3aecb', '#7d9fa2'], madera: '#8a5a36', maderaO: '#6e4528' };
 function fondo(c, S){
   const { piso, w: W, h: H } = S, zf = MURO - 24;
-  c.fillStyle = COL_PZ.piso; c.fillRect(0, 0, W, H); c.strokeStyle = COL_PZ.raya; c.lineWidth = .8;
-  for (let y = MURO, j = 0; y < H; y += 11, j++) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = (j % 2) * 36 + 12; x < W; x += 72) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 11); c.stroke(); } }
+  /* (con la misma mano que el 3D —casa.js—: el trazo que se curva, la acuarela dispareja, los ramitos del papel; todo sale de una semilla, la misma en cada cuadro) */
+  let sem = 7 + S.nombre.length * 977; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647; az(); az();
+  const raya = (x0, y0, x1, y1, col = 'rgba(70,42,26,.78)', w = .9) => { const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l, m = () => (az() - .5) * Math.min(1.6, l * .02), a = m(), b = m(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.bezierCurveTo(x0 + (x1 - x0) * .33 + nx * a, y0 + (y1 - y0) * .33 + ny * a, x0 + (x1 - x0) * .67 + nx * b, y0 + (y1 - y0) * .67 + ny * b, x1, y1); c.stroke(); };
+  const aguada = (y0, y1, paso, cols) => { c.save(); c.beginPath(); c.rect(0, y0, W, y1 - y0); c.clip(); for (let x = 0; x < W; x += paso) for (let y = y0; y < y1; y += paso) { const px = x + az() * paso, py = y + az() * paso, r = paso * (.6 + .5 * az()), k = cols[Math.floor(az() * cols.length)], G = c.createRadialGradient(px, py, 0, px, py, r); G.addColorStop(0, k); G.addColorStop(1, k.replace(/[\d.]+\)$/, '0)')); c.fillStyle = G; c.fillRect(px - r, py - r, 2 * r, 2 * r); } c.restore(); };
+  c.fillStyle = COL_PZ.piso; c.fillRect(0, 0, W, H);
+  for (let y = MURO; y < H; y += 11) { let x = 0, n = 20 + az() * 50; while (x < W) { const x1 = Math.min(W, x + n), t = az(); c.fillStyle = t < .5 ? `rgba(255,205,150,${(.14 * (1 - t * 2)).toFixed(3)})` : `rgba(60,25,10,${(.17 * (t - .5) * 2).toFixed(3)})`; c.fillRect(x, y, x1 - x, 11);
+      if (x) raya(x, y, x, y + 11, 'rgba(60,30,15,.45)', .7); if (x1 - x > 24) raya(x + 5, y + 3 + t * 5, x + (x1 - x) * (.4 + .3 * t), y + 3.6 + t * 5, 'rgba(60,30,15,.2)', .6); x = x1; n = 45 + az() * 45; } if (y > MURO) raya(0, y, W, y, 'rgba(60,30,15,.5)', .8); }
+  aguada(MURO, H, 46, ['rgba(255,215,160,.16)', 'rgba(60,25,10,.13)', 'rgba(150,70,40,.12)']);
   c.fillStyle = COL_PZ.papel[piso]; c.fillRect(0, 0, W, zf);
-  if (!piso) { c.fillStyle = COL_PZ.dibujo; for (let j = 0; j < 4; j++) for (let x = 8 + (j % 2) * 9; x < W; x += 18) { const y = 7 + j * 14; c.beginPath(); c.moveTo(x, y - 3.4); c.lineTo(x + 2.2, y); c.lineTo(x, y + 3.4); c.lineTo(x - 2.2, y); c.fill(); } }
-  c.fillStyle = COL_PZ.friso[piso]; c.fillRect(0, zf, W, MURO - zf); c.strokeStyle = 'rgba(60,60,90,.25)'; for (let x = 6; x < W; x += 12) { c.beginPath(); c.moveTo(x, zf + 1); c.lineTo(x, MURO); c.stroke(); }
-  line(c, [[0, zf], [W, zf]], '#6a4a3a', 1, 1); c.fillStyle = COL_PZ.madera; c.fillRect(0, MURO - 3.5, W, 3.5); line(c, [[0, MURO], [W, MURO]], '#4a2e1c', 1, 2);
+  aguada(0, zf, 34, piso ? ['rgba(225,245,240,.24)', 'rgba(40,85,95,.12)', 'rgba(200,215,170,.15)'] : ['rgba(255,245,255,.26)', 'rgba(95,70,130,.12)', 'rgba(235,190,205,.17)']);
+  if (!piso) for (let j = 0; j < 5; j++) for (let x = 7 + (j % 2) * 7; x < W; x += 14) { const px = x + az() * 2 - 1, y = 5 + j * 11 + az() * 1.6, r = 1.25 * (.85 + az() * .3), w = az() * 6.3, rosa = az() < .3; if (y + r * 2.4 > zf) continue;   // (el papel: ramitos, ninguno igual a otro)
+    c.strokeStyle = 'rgba(95,125,95,.6)'; c.lineWidth = .5; c.beginPath(); c.moveTo(px, y); c.quadraticCurveTo(px + r * .3, y + r * 1.4, px - r * .2, y + r * 2.4); c.moveTo(px, y + r * 1.6); c.lineTo(px + r * .9, y + r * 1.1); c.moveTo(px, y + r * 1.9); c.lineTo(px - r * .9, y + r * 1.4); c.stroke();
+    c.fillStyle = rosa ? 'rgba(200,110,140,.62)' : 'rgba(120,85,150,.62)'; c.beginPath(); for (let k = 0; k < 4; k++) { const a = w + k * 1.571, qx = px + Math.cos(a) * r * .62, qy = y + Math.sin(a) * r * .62; c.moveTo(qx + r * .46, qy); c.arc(qx, qy, r * .46, 0, 7); } c.fill(); c.fillStyle = 'rgba(250,235,180,.85)'; c.beginPath(); c.arc(px, y, r * .28, 0, 7); c.fill(); }
+  else for (let x = 4; x < W; x += 7) { const y = 3 + az() * (zf - 20), l = 5 + az() * 12; if (az() < .6) raya(x, y, x + .8, y + l, az() < .5 ? 'rgba(235,250,245,.4)' : 'rgba(40,80,90,.2)', .8); }
+  c.fillStyle = COL_PZ.friso[piso]; c.fillRect(0, zf, W, MURO - zf); aguada(zf, MURO, 26, ['rgba(255,255,255,.2)', 'rgba(50,60,95,.12)']); for (let x = 6; x < W; x += 9) raya(x, zf + 2, x, MURO - 4, 'rgba(50,45,75,.36)', .7);
+  for (const [y0, y1, col] of [[zf - 1.5, zf + 1.5, piso ? '#93b2b3' : '#b9c0da'], [MURO - 4, MURO, piso ? '#6d8f93' : '#8f9bbd']]) { c.fillStyle = col; c.fillRect(0, y0, W, y1 - y0); raya(0, y0, W, y0); raya(0, y1, W, y1); }   // (la moldura y el zócalo)
   c.fillStyle = 'rgba(40,20,10,.13)'; c.fillRect(0, MURO, W, 4);
   for (const d of Object.values(S.puertas)) puerta(c, d); }
 function puerta(c, d){

@@ -17,6 +17,9 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
 - Tejas Verdes por fuera (`fachada`, en `casa.js`): cada ala se pinta entera y en orden en su propia capa —muros, techo, chimenea—, y se pega en
   franjas de arriba abajo, cada una con la hondura del muro que se ve ahí: así la gente queda delante o detrás. Con la cámara quieta, la capa se
   reusa.
+- Por dentro, la casa con la misma mano que por fuera (casa.js: `raya`, `aguada`, `tabla`): el papel con ramitos, el friso y el piso de tablas, los
+  marcos con veta. El pulso de cada línea sale de dónde está en el mundo, así no tiembla al moverse la cámara; con la cámara quieta, el piso y las
+  paredes se pintan una vez y se reusan (`hojaQuieta`). En el 2D, lo mismo (tools/aerea/piezas.js, `fondo`).
 - La granja, como en el 2D: entre el granero y la casa, el corral —se entra por la esquina que da a la casa—; frente al granero, el caballo, la
   carreta y la leña; al lado, el gallinero, con las gallinas sueltas (`gallinas3d.js`: picotean, se corren si alguien les pasa por encima, y van al
   maíz). Los sitios de cada cosa: `COSAS` (jugar.html), `SITIOS3` (lugares3d.js) y `AFUERA3` (vivos3d.js).
