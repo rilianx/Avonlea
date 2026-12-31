@@ -1,0 +1,73 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taller del esqueleto</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font:15px Georgia,serif;color:#3a2414;background:#f4ecda;display:flex;height:100vh;height:100dvh}
+#vista{flex:1;min-width:0;min-height:0;position:relative} canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#panel{width:330px;overflow:auto;padding:12px 14px;background:#fbf6ea;border-left:1px solid #d9c8a6}
+h1{font-size:19px;margin:0 0 8px} h2{font-size:15px;margin:16px 0 4px} label{display:grid;grid-template-columns:112px 1fr 38px;gap:8px;align-items:center;min-height:28px}
+label output{text-align:right;font-variant-numeric:tabular-nums} input[type=range]{width:100%;accent-color:#8a5a34}
+select,button{font:inherit;color:inherit;background:#fff;border:1px solid #b9a27e;border-radius:8px;padding:6px 10px;min-height:36px} select{width:100%} button{cursor:pointer} button.si{background:#e8d29c}
+.fila{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0} #aviso{min-height:1.3em;color:#7a5230;font-size:13px}
+@media(max-width:720px){body{flex-direction:column}#panel{width:auto;height:52%;border-left:0;border-top:1px solid #d9c8a6}}
+</style></head><body>
+<div id="vista"><canvas id="c"></canvas></div>
+<div id="panel"><h1>Taller del esqueleto</h1>
+<select id="quien" aria-label="cuerpo"></select>
+<div class="fila" id="modos"></div>
+<h2>Movimiento</h2><select id="mov" aria-label="movimiento"></select>
+<div class="fila"><button id="pausa">⏸ pausa</button><button id="posar">✋ posar desde aquí</button></div>
+<div class="fila"><button id="copiar">copiar la pose</button><button id="png">guardar PNG</button></div><div id="aviso" role="status"></div>
+<h2>Pose</h2><div id="pose"></div><h2>Medidas</h2><div id="medidas"></div><button id="deCero">medidas de partida</button></div>
+<script src="esqueleto.js"></script><script src="dibujo.js"></script><script src="movimientos.js"></script><script src="personajes.js"></script>
+<script>
+const E = Esqueleto, D = Dibujo, $ = id => document.getElementById(id), g = $('c').getContext('2d'), Q = new URLSearchParams(location.search);
+let modo = Q.get('modo') || 'huesos', rumbo = 150, t = 0, corre = true, pose = null, av;   // (pose: la que se está armando a mano; null: manda el movimiento)
+// ---- los movimientos: qué pose a los t segundos
+const MOVS = {}, grupo = (n, L) => { const o = document.createElement('optgroup'); o.label = n; for (const [k, f] of L) { MOVS[k] = f; o.append(new Option(k.replace(/_/g, ' '), k)); } $('mov').append(o); };
+grupo('Andar', ['caminar', 'correr'].map(k => [k, t => ({ pose: E.andar(av, (t / E.marcha(av, k).T) % 1, k) })]));
+grupo('Posturas', Object.keys(E.POSTURAS).map(k => [k, () => ({ pose: E.POSTURAS[k] })]));
+grupo('Transiciones', Object.keys(E.TRANSICIONES).map(k => [k + ' ', t => { const T = E.TRANSICIONES[k]; return E.transicion(av, k, Math.min(T.dur, t % (T.dur + 1)), { rumbo }); }]));
+grupo('Grabados (CC0)', Object.entries(Movimientos).map(([k, M]) => ['▸ ' + k, t => ({ pose: M.cuadros[Math.floor(t * M.fps) % M.cuadros.length] })]));
+// ---- los controles
+const barra = (en, nombre, [a, b], paso, lee, pone) => { const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output'), n = document.createElement('span');
+  n.textContent = nombre; Object.assign(i, { type: 'range', min: a, max: b, step: paso }); l.append(n, i, o); $(en).append(l); i.oninput = () => { pone(+i.value); o.textContent = i.value; };
+  return () => { const v = lee(); i.value = v; o.textContent = +(+v).toFixed(paso < 1 ? 1 : 0); }; };
+const actual = () => pose || MOVS[$('mov').value](t).pose, copia = p => JSON.parse(JSON.stringify(p)), mia = () => { if (!pose) { pose = copia(actual()); botones(); } return pose; };
+const R = E.RANGOS, dePose = [['inclinar', R.inclinar, 'inclinar'], ['girar', R.girar, 'girar'], ['cabeza: girar', R.cabezaGirar, 'cabeza', 0], ['cabeza: bajar', R.cabezaBajar, 'cabeza', 1]].map(([n, r, k, i]) =>
+  barra('pose', n, r, 1, () => (i == null ? actual()[k] : actual()[k]?.[i]) || 0, v => { const p = mia(); if (i == null) p[k] = v; else (p[k] ||= [0, 0])[i] = v; }));
+for (const [k, n, J] of [['brazos', 'brazo', [['adelante', 'brazoAdelante'], ['afuera', 'brazoAfuera'], ['codo', 'codo']]], ['piernas', 'pierna', [['adelante', 'piernaAdelante'], ['afuera', 'piernaAfuera'], ['rodilla', 'rodilla'], ['tobillo', 'tobillo']]]])
+  for (const l of [0, 1]) { const h = document.createElement('h2'); h.textContent = `${n} ${k === 'brazos' ? ['izquierdo', 'derecho'][l] : ['izquierda', 'derecha'][l]}`; $('pose').append(h); J.forEach(([j, r], i) => dePose.push(barra('pose', j, R[r], 1, () => actual()[k][l][i] || 0, v => { mia()[k][l][i] = v; }))); }
+const deMedidas = Object.keys(E.TIPOS.mujer).filter(k => E.MEDIDAS[k]).map(k => barra('medidas', E.MEDIDAS[k], [0, Math.ceil(E.TIPOS.hombre[k] * 2) || 4], .1, () => E.medidas(av)[k], v => { (av.medidas ||= {})[k] = v; }));
+const refresca = () => { for (const f of dePose) f(); }, mide = () => { for (const f of deMedidas) f(); };
+for (const [k, n] of [['huesos', '🦴 huesos'], ['maniqui', 'maniquí'], ['vestido', 'vestido']]) { const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.onclick = () => { modo = k; botones(); }; $('modos').append(b); }
+function botones(){ for (const b of $('modos').children) b.classList.toggle('si', b.dataset.k === modo); $('posar').classList.toggle('si', !!pose); $('pausa').textContent = corre ? '⏸ pausa' : '▶ seguir'; }
+for (const [k, v] of Object.entries(Personajes)) $('quien').add(new Option(v.nombre, k));
+$('quien').onchange = () => { av = copia(Personajes[$('quien').value]); mide(); }; $('deCero').onclick = $('quien').onchange;
+$('mov').onchange = () => { pose = null; t = 0; corre = true; botones(); refresca(); };
+$('pausa').onclick = () => { corre = !corre; if (corre) pose = null; botones(); refresca(); };
+$('posar').onclick = () => { if (pose) { pose = null; corre = true; } else { mia(); corre = false; } botones(); refresca(); };
+const avisa = x => { $('aviso').textContent = x; };
+$('copiar').onclick = async () => { const p = JSON.stringify(actual(), (k, v) => typeof v === 'number' ? +v.toFixed(1) : v); try { await navigator.clipboard.writeText(p); avisa('Copiada: se usa tal cual en Dibujo.dibujar(g, quien, pose, …)'); } catch (e) { avisa(p); } };
+$('png').onclick = () => { const c = document.createElement('canvas'); c.width = c.height = 900; pinta(c.getContext('2d'), 900, 900, false); const a = document.createElement('a'); a.download = 'pose.png'; a.href = c.toDataURL(); a.click(); };
+{ let x0 = null; const c = $('c'); c.onpointerdown = e => { x0 = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (x0 != null) { rumbo = (rumbo - (e.clientX - x0) * .7 + 360) % 360; x0 = e.clientX; } }; c.onpointerup = c.onpointercancel = () => { x0 = null; }; }
+// ---- los huesos: E.armar da cada articulación en 3D; E.pantalla la lleva al papel
+function huesos(g, p, o){
+  const r = E.armar(av, p, { rumbo: o.rumbo, x: o.mundo[0], y: o.mundo[1] }), P = q => { const [x, y] = E.pantalla(q); return [o.x + x * o.s, o.y + y * o.s]; }, L = [], h = (a, b, col) => L.push([a, b, col]);
+  h(r.cadera, r.pecho, '#8a5a34'); h(r.pecho, r.cuello, '#8a5a34'); h(r.cuello, r.cabeza, '#8a5a34'); h(r.hombro[0], r.hombro[1], '#8a5a34'); h(r.cad[0], r.cad[1], '#8a5a34');
+  for (const l of [0, 1]) { const col = ['#3f78a8', '#c0582e'][l]; h(r.hombro[l], r.codo[l], col); h(r.codo[l], r.muneca[l], col); h(r.muneca[l], r.mano[l], col); h(r.cad[l], r.rodilla[l], col); h(r.rodilla[l], r.tobillo[l], col); h(r.tobillo[l], r.talon[l], col); h(r.talon[l], r.punta[l], col); }
+  L.sort((a, b) => E.hondura(a[0]) + E.hondura(a[1]) - E.hondura(b[0]) - E.hondura(b[1])); g.lineCap = 'round';
+  const c = P(r.cabeza); g.beginPath(); g.arc(c[0], c[1], r.m.cabeza * o.s, 0, 7); g.fillStyle = 'rgba(232,210,156,.45)'; g.fill(); g.strokeStyle = '#8a5a34'; g.lineWidth = o.s * .35; g.stroke();
+  for (const [a, b, col] of L) { const A = P(a), B = P(b); g.strokeStyle = col; g.lineWidth = o.s * 1.1; g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.stroke(); for (const q of [A, B]) { g.beginPath(); g.arc(q[0], q[1], o.s * .95, 0, 7); g.fillStyle = '#fffaf0'; g.fill(); g.lineWidth = o.s * .35; g.stroke(); } }
+}
+function pinta(g, W, H, papel){
+  if (papel) { g.fillStyle = '#f4ecda'; g.fillRect(0, 0, W, H); }
+  const r = pose ? { pose } : MOVS[$('mov').value](t), s = Math.min(W / 90, H / 82), o = { x: W / 2, y: H * .84, s, rumbo, t: corre ? t : 0, mundo: [r.x || 0, r.y || 0] };
+  if (modo === 'huesos') huesos(g, r.pose, o); else D.dibujar(g, av, r.pose, { ...o, sinRopa: modo === 'maniqui' });
+}
+$('quien').value = Q.get('quien') || 'nina'; $('quien').onchange(); $('mov').value = Q.get('mov') || 'caminar'; botones(); refresca();
+let antes = 0, n = 0;
+requestAnimationFrame(function cuadro(ms){
+  requestAnimationFrame(cuadro); if (corre) t += Math.min(.05, (ms - antes) / 1000); antes = ms;
+  const c = $('c'), k = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * k) || c.height !== Math.round(H * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
+  g.setTransform(k, 0, 0, k, 0, 0); pinta(g, W, H, true); if (corre && !pose && ++n % 6 === 0) refresca();
+});
+</script></body></html>

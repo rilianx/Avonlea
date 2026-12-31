@@ -1,0 +1,12 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Lo mínimo</title><canvas id="c" width="500" height="260"></canvas>
+<script src="esqueleto.js"></script><script src="dibujo.js"></script><script src="personajes.js"></script>
+<script>
+const g = document.getElementById('c').getContext('2d'), quien = Personajes.nina, s = 2.2;
+requestAnimationFrame(function cuadro(ms){
+  const t = ms / 1000, vuelta = Esqueleto.marcha(quien, 'caminar').T;         // cuánto dura un ciclo de caminar
+  const pose = Esqueleto.andar(quien, (t / vuelta) % 1, 'caminar');            // la pose de este instante
+  const x = (Esqueleto.velocidad(quien, 'caminar') * t * s) % 560 - 30;        // avanza justo lo que dan los pasos
+  g.clearRect(0, 0, 500, 260); Dibujo.dibujar(g, quien, pose, { x, y: 220, s, dir: 2, t });
+  requestAnimationFrame(cuadro);
+});
+</script></html>
