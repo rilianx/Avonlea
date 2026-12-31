@@ -54,6 +54,7 @@ export const logica = logicaDe({
   // {q}: quien llama)
   llamados: {
     dice: { ana: { marilla: '¡Marilla!', matthew: '¡Matthew!', diana: '¡Diana!' }, diana: { marilla: '¡Srta. Cuthbert!', matthew: '¡Sr. Cuthbert!', ana: '¡Ana!' }, marilla: { matthew: '¡Matthew!' }, matthew: { marilla: '¡Marilla!' } },
+    a_la_mesa: { marilla: ['¡A la mesa! ¡Ana, Matthew! Que se enfría.', '¡Ana! ¡Matthew! ¡A comer!', '¡La comida está servida! Ana, lávate las manos.'] },   // (lo que grita quien llama a comer)
     responde: { marilla: ['¿Sí, {q}?', '¿Qué pasa, {q}?', 'Aquí estoy. Dime.'], matthew: ['¿Eh? Ah, {q}.', 'Dime, {q}.', 'Bueno... aquí estoy.'], ana: ['¡Dime, {q}!', '¡Aquí estoy!'], diana: ['¡Sí, {q}!', '¡Dime!'] },
   },
 })

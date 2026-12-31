@@ -834,7 +834,7 @@ const tono = texto => (TONOS.find(([re]) => re.test(texto || '')) || [0, 'contar
 // ---------------------------------------------------------------- del motor al gesto
 // (lo que dice el cuadro del motor —su gesto, o lo que está haciendo; lo que tiene en la mano— → el gesto y la cosa de aquí.
 // Lo usan las dos escenas: la del 3D, escena.html, y la del juego, tools/aerea/aerea.html)
-const GESTO = { ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
+const GESTO = { ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', alzar_la_voz: 'linea_alzar_la_voz', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
   revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', colar: 'colar', respirar_dormida: 'dormir', acomodarse: 'dormir',

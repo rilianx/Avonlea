@@ -919,7 +919,7 @@
       for (const [x, l] of Object.entries({ ...(ini.lugares || {}), ...((escenario.vidas && D.inicio?.[escenario.vidas]) || {}), ...(escenario.lugares || {}) })) set(['mundo', x, 'lugar'], l);   // (y si hay vidas, donde empieza cada uno: inicioDe)
       for (const [c, v] of Object.entries({ ...(ini.estado || {}), ...(escenario.estado || {}) })) if (v === null) delete S[k(c.split('.'))]; else set(c.split('.'), v);
       // (las vidas de ese lugar —escenario.vidas: 'tejas_verdes'—: cada uno, su día; y donde duerme cada uno, si el escenario no dice)
-      for (const [q, ll] of Object.entries((escenario.vidas && D.vidas?.[escenario.vidas]) || {})) tareas.push({ id: sigId++, pila: [marco(ll, {})], despierta: t, quien: q, vida: ll });
+      for (const [q, ll] of Object.entries((escenario.vidas && D.vidas?.[escenario.vidas]) || {})) if (!escenario.sin?.includes(q)) tareas.push({ id: sigId++, pila: [marco(ll, {})], despierta: t, quien: q, vida: ll });   // (escenario.sin: quien todavía no aparece)
     }
 
     return {

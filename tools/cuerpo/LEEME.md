@@ -590,6 +590,18 @@ elige la manera según el contexto (`contexto`: lo que acaban de hacer, lo que l
 contexto, una al azar de las que van con ellas (Marilla reta; dos niñas se cuentan secretos), sin repetir la de recién; y a
 veces contesta la otra. En las escenas, si la línea no tiene `#cuerpo`, `Gestos.tono` la elige por lo que dice.
 
+## La casa de muñecas (`jugar.html`)
+
+Son los primeros días de Ana en Tejas Verdes: Diana todavía no aparece y no hay escuela (`hechos.primeros_dias`, en
+`docs/lenguaje/vidas/tejas_verdes.ts`; lo pone `PRIMEROS`, en `vivos3d.js`). Marilla, Matthew y también Ana viven su día. A
+Ana se le puede pedir algo —tocar un lugar, una cosa, a alguien—: lo hace, y al rato de no pedirle nada sigue con lo suyo
+(`muneca3`; los ratos, en `RATO3`). El botón 🪆 dice qué hace, y la deja quieta o la suelta. Marilla llama a la mesa, cada uno
+viene a su silla y empiezan a comer cuando están todos (`llamar_a_la_mesa`, `sentarse_a_la_mesa`).
+
+- `jugar.html?todos`: el playground de antes, con todos los personajes y los botones para probar el dibujo; Ana, quieta.
+- Las pruebas (Playwright) lo ven como con `?todos`; con `?casa`, como quien juega.
+- Las sillas están guardadas bajo su mesa y salen cuando alguien se va a sentar (`Dibujo.acomoda`).
+
 ## Al girar la cámara (`revisar_vistas.js`)
 
 Dentro de una pieza, los muebles se dibujan con la misma perspectiva que el piso y los muros, punto por punto (`o.pers`,

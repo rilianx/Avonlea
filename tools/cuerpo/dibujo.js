@@ -761,6 +761,7 @@ function piezas(ob){
   if (ob.cosa === 'mesa') { const al = ob.alto || 25, ma = ob.ma || 24, mb = ob.mb || 12;
     return [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b], k) => [[a * (ma - 1.2), b * (mb - 1.2), al * .4], 'pata' + k])
       .concat(Array.from({ length: TABLA[0] * TABLA[1] }, (_, k) => { const q = baldosa(ob, k); return [[q[4], q[5], al], 'tabla' + k]; })); }
+  if (ob.cosa === 'silla' && ob.metida) return [[[0, 0, 5], 'asiento'], [[-6, 0, 22], 'respaldo']];   // (guardada: el asiento va debajo de la mesa, y el respaldo, afuera)
   if (ob.cosa === 'vaca') return [[17, 6, 8], [17, -6, 8], [-18, 6, 8], [-18, -6, 8]].map((q, k) => [q, 'pata' + k])
     .concat(TRAMOS.slice(1).map((a1, k) => [[Math.max(-30, Math.min(28, (TRAMOS[k] + a1) / 2)), 0, 30], 'cuerpo' + k]), [[[33, 0, 33], 'cabeza'], [[-29, 0, 28], 'cola']]);
   if (ob.cosa === 'caballo') return [[14, 5, 9], [14, -5, 9], [-17, 5, 9], [-17, -5, 9]].map((q, k) => [q, 'pata' + k])
@@ -1043,10 +1044,11 @@ function suelta(c, ob, L, P, s, t, V){
     const tras = () => { for (const b of [-B + .6, B - .6]) blob(c, capsula(P(L(-A + .6, b, as)), P(L(-A + .6, b, al)), .55 * s, .5 * s), mad);
       for (const z of [as + 7, as + 12.5, al - 1]) blob(c, capsula(P(L(-A + .6, -B + .6, z)), P(L(-A + .6, B - .6, z)), .55 * s, .55 * s), mad); };
     const atrasLejos = H(L(-A, 0, 0)) < H(L(A, 0, 0));
-    if (atrasLejos) tras();
+    if (ob.parte === 'respaldo') return tras();
+    if (atrasLejos && !ob.parte) tras();
     for (const [a, b] of [[-A, -B], [A, -B], [A, B], [-A, B]].sort((u, v) => H(L(u[0], u[1], 0)) - H(L(v[0], v[1], 0)))) blob(c, capsula(P(L(a * .85, b * .85, 0)), P(L(a * .85, b * .85, as)), .55 * s, .55 * s), mad);
     bloque(A, B, as - 1.2, as, 0, 0, mad, cl);
-    if (!atrasLejos) tras();
+    if (!atrasLejos && !ob.parte) tras();
   } else if (ob.cosa === 'banquito') {   // (el banquito de tres tablas, para alcanzar lo de arriba: cuatro patas y la tapa)
     const A = ob.a || 4.5, B = ob.b || 4.5, al = ob.alto || 9, mad = '#7a5030';
     for (const [a, b] of [[-A, -B], [A, -B], [A, B], [-A, B]].sort((u, v) => H(L(u[0], u[1], 0)) - H(L(v[0], v[1], 0)))) blob(c, capsula(P(L(a * .86, b * .86, 0)), P(L(a * .74, b * .74, al - 1)), .7 * s, .7 * s), mad);
@@ -1360,7 +1362,25 @@ const seTapan = (A, B) => { let m = 1e9; for (const Q of [A, B]) for (let i = 0;
 function delante(A, B, ojo){ for (const [X, Y, si] of [[A, B, 1], [B, A, -1]]) for (let i = 0; i < 4; i++) { const a = X[i], b = X[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = q => ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])) / l; if (Y.every(q => f(q) <= .3)) return f(ojo) >= 0 ? si : -si; } return 0; }   // (1: A delante; −1: B; 0: se tocan)
 const esquinas = (en, giro, c, h) => { const g = (giro || 0) * RAD, C = Math.cos(g), S = Math.sin(g); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const u = c[0] + a * h[0], v = c[1] + b * h[1]; return [en[0] + u * C - v * S, en[1] + u * S + v * C]; }); };
 const ALTOS = { silla: 25, sofa: 20, cama: 20, mantequera: 18, fregadero: 26, estufa: 30, banquito: 9 };
+/* LAS SILLAS, GUARDADAS: mientras nadie las usa, metidas bajo su mesa, con el respaldo asomado; cuando alguien viene a
+   sentarse, sale. acomoda(muebles, quien, dt): quien(m) dice adónde sale —[x, y], y a qué altura se sienta— o null */
+const huellaDe = m => m.metida ? { c: [-6.2, 0], h: [.6, 6.5] } : m.huella;   // (guardada, lo que estorba es el respaldo)
+function guardada(m, muebles){
+  if (m.mete) return m.mete; const [x, y] = m.casa, g = (m.giro || 0) * RAD, u = [Math.cos(g), Math.sin(g)]; let mejor = null;
+  for (const n of muebles) { if (n.cosa !== 'mesa' || n.lugar !== m.lugar || (n.piso ?? n.area) !== (m.piso ?? m.area)) continue; const d = [n.en[0] - x, n.en[1] - y], a = d[0] * u[0] + d[1] * u[1], l = Math.abs(d[0] * u[1] - d[1] * u[0]), q = ((n.giro || 0) * RAD) - g, C = Math.abs(Math.cos(q)), S = Math.abs(Math.sin(q)), A = n.ma || 24, B = n.mb || 12, h = A * C + B * S, w = A * S + B * C;
+    if (a > 0 && a < h + 22 && l < w && (!mejor || a < mejor.a)) mejor = { a, mueve: Math.max(0, a - h + Math.min(4.5, h - 7)) }; }
+  return m.mete = mejor ? [x + u[0] * mejor.mueve, y + u[1] * mejor.mueve] : [x, y]; }
+function acomoda(muebles, quien, dt){
+  for (const m of muebles) { if (m.cosa !== 'silla') continue; m.casa ||= [m.en[0], m.en[1]]; const s = guardada(m, muebles), q = quien(m), a = q?.en || (q ? m.casa : s), k = dt == null ? 1 : Math.min(1, dt * (q ? 9 : 5));
+    m.en = [m.en[0] + (a[0] - m.en[0]) * k, m.en[1] + (a[1] - m.en[1]) * k, m.en[2] || 0];
+    m.metida = !q && (s[0] !== m.casa[0] || s[1] !== m.casa[1]) && Math.hypot(m.en[0] - s[0], m.en[1] - s[1]) < 5;
+    const h = Math.max(ASIENTO_SILLA, q?.alto || 0); m.asiento = (m.asiento || ASIENTO_SILLA) + (h - (m.asiento || ASIENTO_SILLA)) * k; m.alto = ASIENTO_SILLA + 21 + (m.asiento - ASIENTO_SILLA) * .6; } }
+// (en la lista de lo que se dibuja: el respaldo de una silla guardada es una cosa aparte; el asiento, justo antes que su mesa)
+function grupoDe(m, z, items){ const h = huellaDe(m); return { es: esquinas(m.en, m.giro, h.c, h.h), z, alto: m.alto || ALTOS[m.cosa] || 20, m, items: m.metida ? items.slice(1) : items, bajo: m.metida ? items[0] : null }; }
 function ordenar(grupos, ojo, Pt, ve){
+  ordena(grupos, ojo, Pt, ve);
+  for (const o of grupos) if (o.bajo) { const M = grupos.filter(n => n.m?.cosa === 'mesa' && n.m.lugar === o.m.lugar && n.z === o.z && n.items.length).sort((a, b) => Math.hypot(a.m.en[0] - o.m.en[0], a.m.en[1] - o.m.en[1]) - Math.hypot(b.m.en[0] - o.m.en[0], b.m.en[1] - o.m.en[1]))[0]; if (M) o.bajo.d = Math.min(...M.items.map(x => x.d)) - .005; } }
+function ordena(grupos, ojo, Pt, ve){
   const G = grupos.filter(o => o.items.length); for (const o of G) { const T = o.es.flatMap(([x, y]) => [[x, y, o.z], [x, y, o.z + o.alto]]); o.casco = ve && !T.every(ve) ? null : casco(T.map(Pt)); o.junto = o; o.d0 = Math.min(...o.items.map(x => x.d)); o.d1 = Math.max(...o.items.map(x => x.d)); o.mas = 0; }
   const raiz = o => { while (o.junto !== o) o = o.junto; return o; }, R = [];
   for (let i = 0; i < G.length; i++) for (let j = 0; j < i; j++) { const A = G[i], B = G[j]; if (A.z !== B.z || !A.casco || !B.casco || seTapan(A.casco, B.casco) < 1) continue; const f = delante(A.es, B.es, ojo); if (!f) raiz(A).junto = raiz(B); else R.push(f > 0 ? [A, B] : [B, A]); }
@@ -1368,5 +1388,5 @@ function ordenar(grupos, ojo, Pt, ve){
   for (const o of G) { const m = raiz(o).mas; if (m) for (const x of o.items) x.d += m; } }
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
+return { CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
 });

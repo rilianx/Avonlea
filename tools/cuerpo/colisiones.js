@@ -187,7 +187,7 @@ function Registro(clave, max = 400){
 // ---- el botón ⚠ (cuántos hay) y su lista: volver a cada uno (alIr), descargar el JSON, borrar, pausar el registro
 function panel(barra, reg, alIr, nombre = 'colisiones', opc = {}){   // (opc: icono, titulo, en —«mano derecha en la mesa» / «… al correr»—; el de los movimientos bruscos usa el mismo)
   const icono = opc.icono || '⚠', titulo = opc.titulo || 'colisiones', en = opc.en ?? 'en';
-  const b = document.createElement('button'); b.title = titulo + ' registradas'; barra.appendChild(b);
+  const b = document.createElement('button'); b.title = titulo + ' registradas'; b.className = 'prueba'; barra.appendChild(b);
   const pn = document.createElement('div'); pn.style.cssText = 'position:fixed;right:8px;top:52px;max-width:min(440px,94vw);max-height:62vh;overflow:auto;background:rgba(251,246,234,.97);border:1px solid #b9a27e;border-radius:10px;padding:8px 10px;font:13px Georgia,serif;color:#3a2414;display:none;z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.18)';
   document.body.appendChild(pn);
   const contar = () => { const n = reg.lista().length; b.textContent = icono + ' ' + n; b.classList.toggle('si', pn.style.display !== 'none'); };

@@ -26,4 +26,7 @@ export const { charla, dichas } = charlasDe('tejas_verdes', [
   'la_vaca_marilla',
   'gracias_por_la_vaca',
   'la_huerta_comida',
+  'la_bendicion',
+  'primera_noche_buena',
+  'hay_ninas',
 ] as const)

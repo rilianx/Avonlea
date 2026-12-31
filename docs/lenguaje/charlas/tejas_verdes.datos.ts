@@ -1,6 +1,6 @@
 // GENERADO por tools/lenguaje/yarn.js desde charlas/tejas_verdes.yarn: no editar a mano.
 import { charla } from './tejas_verdes.ids'
-import { arrear_la_vaca, cocinar, colgar_los_baldes, cosas, dejar_la_leche, entrar_lena, hechos, leer, llevarle_la_leche, noticias, recoger_huevos } from '../vidas/tejas_verdes'
+import { arrear_la_vaca, cocinar, colgar_los_baldes, cosas, dejar_la_leche, entrar_lena, hechos, leer, llamar_a_la_mesa, llevarle_la_leche, noticias, recoger_huevos } from '../vidas/tejas_verdes'
 import { alguien, defCharla, deja, esta_haciendo, hizo, no, otro, quiere, rol, tiempo, tiene_recado, usando, vio, y } from '../comun/lenguaje'
 import { dar_recado, guardar } from '../comun/verbos'
 
@@ -312,6 +312,46 @@ export const charlas = {
       { op: "Lo siento, Srta. Cuthbert. Me quedé pensando en otra cosa.", propia: true, cuerpo: [{ q: 'marilla', t: "Siempre en otra cosa. Las lechugas no crecen de un día para otro." }] },
       { op: "Pensé que era una vaca encantada, que venía a buscar algo…", cuerpo: [{ q: 'marilla', t: "Encantada o no, se comió las lechugas." }] },
       { hace: quiere('marilla', 'ana').suma(-1) },
+    ],
+  }),
+  la_bendicion: defCharla(charla.la_bendicion, {
+    resumen: "En la mesa, Marilla le pide a Ana que dé las gracias.",
+    entre: ['marilla', 'ana'],
+    si: y(hizo('marilla', llamar_a_la_mesa).desde('<', '40m'), tiempo.hora.entre(18, 19)),
+    repetir: 'dia',
+    peso: 6,
+    hablan: ['marilla'],
+    cuerpo: [
+      { q: 'marilla', t: "Ana, las gracias. Y cortas, que la sopa no espera." },
+      { op: "Gracias, Señor, por esta comida, y por no tener que comerla en el orfanato. Amén.", propia: true, cuerpo: [{ q: 'marilla', t: "Hum. Amén. Come." }] },
+      { op: "Gracias por todo lo que hay en la mesa… menos por los nabos.", cuerpo: [{ q: 'marilla', t: "¡Ana Shirley! Por los nabos también." }] },
+    ],
+  }),
+  primera_noche_buena: defCharla(charla.primera_noche_buena, {
+    resumen: "Matthew le pregunta a Ana si está contenta en Tejas Verdes.",
+    entre: ['matthew', 'ana'],
+    si: y(hechos.primeros_dias, tiempo.hora.entre(9, 20)),
+    repetir: 'una_vez',
+    peso: 5,
+    hablan: ['matthew'],
+    cuerpo: [
+      { q: 'matthew', t: "Bueno, Ana... ¿estás contenta aquí?" },
+      { op: "¡Oh, Sr. Cuthbert! Ya tengo un cerezo con nombre y una ventana al este.", propia: true, cuerpo: [{ q: 'matthew', t: "Pues... me alegro. Sí, me alegro mucho." }] },
+      { op: "Todavía no me lo creo. ¿Y si es un sueño?", cuerpo: [{ q: 'matthew', t: "Bueno, a mí no me lo parece." }] },
+    ],
+  }),
+  hay_ninas: defCharla(charla.hay_ninas, {
+    resumen: "Ana le pregunta a Marilla si va a tener una amiga del alma.",
+    entre: ['ana', 'marilla'],
+    si: y(hechos.primeros_dias, tiempo.hora.entre(9, 20)),
+    repetir: 'una_vez',
+    peso: 4,
+    hablan: ['ana', 'marilla'],
+    cuerpo: [
+      { q: 'ana', t: "Srta. Cuthbert, ¿cree que alguna vez tendré una amiga del alma?" },
+      { q: 'marilla', t: "¿Una qué?" },
+      { q: 'ana', t: "Una amiga íntima. Un espíritu afín de verdad." },
+      { q: 'marilla', t: "En la Cuesta del Huerto vive una niña de tu edad. Ya la conocerás, si te portas bien." },
     ],
   }),
 }

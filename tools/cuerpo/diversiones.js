@@ -160,7 +160,7 @@ function Diversiones({ D, m, mariposas, barra }){
     t += dt; const { x, y } = m.pos(), en = m.puede(); mariposas.cuadro(dt, m.afuera() && m.quien() ? { x, y, v: m.v?.() ?? 0, suave: !!S?.p?.sigue || S?.p?.gesto === 'mariposa_en_el_dedo' } : null);
     if (tCorona && t > tCorona) { tCorona = 0; m.corona(false); }
     if (fant && t > tFant) { fant = null; pinta(); } if (ficha > 0 && (ficha -= dt) <= 0) pinta();
-    if (!modo) { quieta = tocoAlgo && en && m.quieta() && !m.haciendo() && !m.postura() ? quieta + dt : 0; if (sola && quieta > 25 && m.quien() === 'ana' && !document.hidden && !navigator.webdriver) { quieta = 0; aSuAire(); } return; }
+    if (!modo) { quieta = tocoAlgo && en && m.quieta() && !m.haciendo() && !m.postura() ? quieta + dt : 0; if (sola && m.sola?.() !== false && quieta > 25 && m.quien() === 'ana' && !document.hidden && !navigator.webdriver) { quieta = 0; aSuAire(); } return; }
     if (!en) return para(); if (m.pausa?.()) { if (modo === 'una' && !rato) return para(); S = null; soltarMariposa(); return; }   // (le están hablando: después sigue)
     if (rato) { rato.t += dt; if (!S && rato.t > rato.dura && !pendiente) { rato = null; if (modo === 'una') { m.corta(); return para(); } tPausa = 3; } }
     if (!S) { if ((tPausa -= dt) > 0) return; const v = pendiente; pendiente = null; if (!rato && modo === 'aire') { const k = eligeRato(); if (k) empiezaRato(k); }

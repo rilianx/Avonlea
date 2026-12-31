@@ -34,7 +34,7 @@ const SITIO = {
 const como = f => comoSi(JUG, f), alza = (f) => como(() => dePie(f));
 const m = {
   u: 1, nombre: () => JUG.av.nombre, quien: () => qDe(JUG), pos: () => ({ x: JUG.x, y: JUG.y }), v: () => JUG.v, afuera: () => JUG.area === 'afuera',
-  puede: () => JUG.modo !== 'carro' && !CA.guia && !JUG.con && (qDe(JUG) === 'ana' || qDe(JUG) === 'diana'), pausa: () => !!JUG.hablaCon || (V.mandada(qDe(JUG)) && !!JUG.orden),
+  puede: () => JUG.modo !== 'carro' && !CA.guia && !JUG.con && (qDe(JUG) === 'ana' || qDe(JUG) === 'diana'), sola: () => !JUG.vive && !CASITA, pausa: () => !!JUG.hablaCon || (V.mandada(qDe(JUG)) && !!JUG.orden),
   cargada: () => (JUG.lleva && JUG.lleva !== 'libro') || JUG.carga?.length > (JUG.utiles?.length || 0) ? 'mano' : JUG.utiles?.length ? 'utiles' : null, ordena: f => alza(() => conUtiles3(null, f)), preparar: () => GANCHO.manual(true),
   hay: s => s !== 'gata' && (s === 'ventana' || s === 'espejo' ? !!CASA && !!SITIO[s]() : !!SITIO[s] && !!SITIO[s]()), sitio: (s, otro, pref, ge) => como(() => SITIO[s]?.(otro, pref, ge) || null), libre: libre3,
   entorno: () => JUG.area !== 'afuera' ? [] : COSAS.filter(m => ['vaca', 'caballo', 'arbol', 'agua', 'nada', 'flores_del_campo'].includes(m.cosa) && aCosa(m, JUG.x, JUG.y) < 26).map(m => [{ nada: 'agua', flores_del_campo: 'flores' }[m.cosa] || m.cosa, m]),
@@ -55,6 +55,8 @@ const mariposas = Diversiones.Mariposas({ n: 8, rincones: [0, 0, 5], u: 1, norte
 const DV = Diversiones.crear({ D: LENGUAJE, m, mariposas, barra: arriba });
 const antes = GANCHO.manual, cuadro = GANCHO.cuadro; GANCHO.manual = solo => { if (solo !== true) DV.para(); antes(); }; GANCHO.cuadro = dt => { cuadro(dt); DV.cuadro(dt); };
 GANCHO.mariposas = () => mariposas.L;
+// (en su día, a jugar a su aire: vivos3d.js)
+GANCHO.juega = si => { if (si) DV.aSuAire(); else if (DV.modo) { m.corta(); DV.para(); } }; GANCHO.juega.jugando = () => !!DV.modo;
 GANCHO.juegos = (s, k, ref) => s === 'mariposa' ? ['seguir_mariposa', 'mariposa_en_el_dedo', 'volar_con_ella'].map(id => [`${LENGUAJE.diversiones[id].icono} ${LENGUAJE.diversiones[id].titulo.toLowerCase()}`, () => { m.preparar(); DV.una(id); }]) : DV.ops(s, k, ref);
 // (los botones de abajo también la devuelven a quien juega)
 abajo.addEventListener('click', e => { if (e.target.closest('button') && e.target.id !== 'bBuscar') DV.para(); }, true);

@@ -327,3 +327,46 @@ marilla: Ana, la vaca se comió media huerta. Y tú la viste… ¿por qué no le
     marilla: Encantada o no, se comió las lechugas.
 <<quiere('marilla', 'ana').suma(-1)>>
 ===
+
+// ---- los primeros días, y en la mesa
+
+title: la_bendicion
+resumen: En la mesa, Marilla le pide a Ana que dé las gracias.
+entre: marilla ana
+si: hizo('marilla', llamar_a_la_mesa).desde('<', '40m'), tiempo.hora.entre(18, 19)
+repetir: dia
+peso: 6
+---
+marilla: Ana, las gracias. Y cortas, que la sopa no espera.
+-> Gracias, Señor, por esta comida, y por no tener que comerla en el orfanato. Amén. #propia
+    marilla: Hum. Amén. Come.
+-> Gracias por todo lo que hay en la mesa… menos por los nabos.
+    marilla: ¡Ana Shirley! Por los nabos también.
+===
+
+title: primera_noche_buena
+resumen: Matthew le pregunta a Ana si está contenta en Tejas Verdes.
+entre: matthew ana
+si: hechos.primeros_dias, tiempo.hora.entre(9, 20)
+repetir: una_vez
+peso: 5
+---
+matthew: Bueno, Ana... ¿estás contenta aquí?
+-> ¡Oh, Sr. Cuthbert! Ya tengo un cerezo con nombre y una ventana al este. #propia
+    matthew: Pues... me alegro. Sí, me alegro mucho.
+-> Todavía no me lo creo. ¿Y si es un sueño?
+    matthew: Bueno, a mí no me lo parece.
+===
+
+title: hay_ninas
+resumen: Ana le pregunta a Marilla si va a tener una amiga del alma.
+entre: ana marilla
+si: hechos.primeros_dias, tiempo.hora.entre(9, 20)
+repetir: una_vez
+peso: 4
+---
+ana: Srta. Cuthbert, ¿cree que alguna vez tendré una amiga del alma?
+marilla: ¿Una qué?
+ana: Una amiga íntima. Un espíritu afín de verdad.
+marilla: En la Cuesta del Huerto vive una niña de tu edad. Ya la conocerás, si te portas bien.
+===

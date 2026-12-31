@@ -1064,7 +1064,7 @@ function dibujar1(F, VISTA, PZ, enPersp){
     const en = [m.en[0], m.en[1], z];
     if (enPersp && D.EN_LA_PARED.has(m.cosa)) { if (E.prof(en) > 8) D.mueble(g, { ...m, ...m.dyn, en }, o, cosas, E.hondura(pr)); continue; }   // (lo colgado en la pared: con perspectiva de verdad)
     const fr = marco(en, en); if (!fr) continue; const n0 = cosas.length;
-    sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(z ? { en } : {}) }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas, E.hondura(pr))); envolver(n0); if (m.huella && m.area !== 'afuera') grupos.push({ es: D.esquinas(m.en, m.giro, m.huella.c, m.huella.h), z, alto: m.alto || D.ALTOS[m.cosa] || 20, items: cosas.slice(n0) }); }
+    sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(z ? { en } : {}) }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas, E.hondura(pr))); envolver(n0); if (m.huella && m.area !== 'afuera') grupos.push(D.grupoDe(m, z, cosas.slice(n0))); }
   if (florero && S >= florero.s && seVe('piso0', 'cocina')) { const me = mueble('cocina', 'mesa'); cosas.push({ d: D.sobreMesa(me, [me.en[0] + 6, me.en[1] + 2, 25], 3), f: () => { const en = [me.en[0] + 6, me.en[1] + 2, 25], fr = marco(en, en); if (fr) sinP(() => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers })); } }); }
   // (lo sólido, para el sombrero que choca y el verificador: los muebles a la vista y lo que traen los gestos —la vaca
   // de quien ordeña—, pasado al mundo)
@@ -1116,6 +1116,9 @@ function pelicula(){
       const y0 = H - f - Math.max(70, H * .14); g.font = `italic ${Math.round(Math.min(30, W / 16))}px Georgia`; g.fillText(letrero.txt, 22, y0);
       g.font = `${Math.round(Math.min(17, W / 26))}px Georgia`; g.fillText(letrero.hora, 24, y0 + 26); g.restore(); } }
 }
+// (las sillas donde nadie se sienta en toda la escena, guardadas bajo su mesa)
+{ const usadas = new Set(); for (const q of QS) for (const r of PER[q].recs) { if (r.va || r.cuadro?.postura !== 'sentada') continue; const p = sitio(q, r, gestoDe(r))?.p; if (p) for (const m of MUEBLES) if (m.cosa === 'silla' && Math.hypot(m.en[0] - p[0], m.en[1] - p[1]) < 18) usadas.add(m); }
+  const alto = new Map(MUEBLES.filter(m => m.cosa === 'silla').map(m => [m, [m.asiento, m.alto]])); D.acomoda(MUEBLES, m => usadas.has(m) ? {} : null); for (const [m, [a, b]] of alto) Object.assign(m, { asiento: a, alto: b }); }
 function cuadro(ahora){ const dt = Math.max(0, Math.min(.05, (ahora - antes) / 1000)); antes = ahora; requestAnimationFrame(cuadro);   // (primero: si algo falla en un cuadro, el siguiente igual llega)
   try { paso(dt); dibujar(); } catch (e) { if (!cuadro.visto?.has(e.message)) { (cuadro.visto ??= new Set()).add(e.message); console.error(e); } } }
 requestAnimationFrame(cuadro);

@@ -15,9 +15,9 @@ async function mira(b, id){
     const pz = CASA.piezas.find(q => q.id === id); if (!pz) return { vistas: 0, sitio: [], orden: [] };
     VIVO.corre = false; for (const P of AGENTES) P.lejos = true; JUG.area = 'piso' + pz.piso; JUG.lift = pz.piso ? CASA.ALTO : 0; const zA = JUG.lift;
     let anota = null;
-    const m0 = D.mueble; D.mueble = (g, ob, o, L, d) => { const n = L?.length; m0(g, ob, o, L, d); if (anota && L && ob.huella && ob.lugar === id) anota.push({ ob, o, items: L.slice(n) }); };
+    const m0 = D.mueble; D.mueble = (g, ob, o, L, d) => { const n = L?.length; m0(g, ob, o, L, d); if (anota && L && ob.huella && ob.lugar === id) anota.push({ ob, o, items: L.slice(ob.metida ? n + 1 : n) }); };
     const dib = D.dibujar; let yoD = null; D.dibujar = (g, av, pose, o) => { const n = o.partes?.length, r = dib(g, av, pose, o); if (anota && o.partes) yoD = o.partes.slice(n); return r; };
-    const { casco, seTapan, delante } = D, esq = ob => D.esquinas(ob.en, ob.giro, ob.huella.c, ob.huella.h);
+    const { casco, seTapan, delante } = D, esq = ob => (h => D.esquinas(ob.en, ob.giro, h.c, h.h))(D.huellaDe(ob));   // (la silla guardada bajo la mesa: su respaldo)
     const sitio = {}, orden = {}; let vistas = 0;
     const L = []; for (let x = pz.x + 10; x < pz.x + pz.w - 8; x += 14) for (let y = pz.y + 10; y < pz.y + pz.h - 8; y += 14) if (cabeEn(pz, x, y)) L.push([x, y]);
     const sitios = L.length ? [0, .3, .6, .99].map(k => L[Math.floor(k * L.length)]) : [];

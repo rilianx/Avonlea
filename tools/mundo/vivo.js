@@ -14,12 +14,12 @@
   const enNode = typeof module !== 'undefined' && !!module.exports;
   const { Motor } = enNode ? require('../lenguaje/motor.js') : raiz, { Mundo } = enNode ? require('./mundo.js') : raiz, { MundoMinimo } = enNode ? require('./mundo_minimo.js') : raiz;
   const MIRA = .1, MUESTRA = 2.6, TARDE = 60;   // (cada cuánto se mira, en segundos; cuánto se ve cada cosa, por lo menos; y cuánto se espera a un cuerpo que no llega)
-  function Vivo({ D, geo, mapas, quienes = ['marilla', 'matthew'], jugadoras = ['ana', 'diana'], dia = 8, hora = 7, semilla = 1, mando }){
+  function Vivo({ D, geo, mapas, quienes = ['marilla', 'matthew'], jugadoras = ['ana', 'diana'], dia = 8, hora = 7, semilla = 1, sin = [], pasado = {}, mando }){
     const { GESTO, POR_VERBO, MANO } = mapas;
     const W = Mundo(geo); MundoMinimo.mundo = W; MundoMinimo.viajes = {}; MundoMinimo.cosas_t = {};
     let t = (dia - 1) * 1440 + 5 * 60; W.E.t = t;
     // (la madrugada, de una vez: así, a la hora en que se empieza, ya hicieron lo de antes)
-    const M = Motor(D, { dia, hora: 5, vidas: 'tejas_verdes', historias: [], semilla }, MundoMinimo);
+    const M = Motor(D, { dia, hora: 5, vidas: 'tejas_verdes', historias: [], semilla, sin, estado: pasado }, MundoMinimo);
     const decide = () => { for (let k = 0; k < 20; k++) { const e = M.estado(); if (!e.pregunta && !e.charla) return; M.decideSola(); if (M.estado().charla) M.elegirCharla(0); } };
     M.alTiempo(t); for (const q of jugadoras) M.controlar(q);   // (la hora primero: si no, el motor correría solo hasta el final)
     const fin = (dia - 1) * 1440 + hora * 60; for (; t < fin; t = Math.min(fin, t + 1)) { M.alTiempo(t); decide(); W.avanzarHasta(t); }

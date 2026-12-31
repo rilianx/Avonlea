@@ -248,7 +248,7 @@ export type Logica = {
   readonly pendientes: { readonly [hecho: string]: string }; readonly casa: { readonly de: readonly string[]; readonly puerta: string }
   readonly de_lejos: readonly string[]
   // (para conversar con quien anda en lo suyo: primero se le llama —se detiene y contesta— y recién entonces uno se acerca)
-  readonly llamados: { readonly dice: Readonly<Record<string, Readonly<Record<string, string>>>>; readonly responde: Readonly<Record<string, readonly string[]>> }
+  readonly llamados: { readonly dice: Readonly<Record<string, Readonly<Record<string, string>>>>; readonly a_la_mesa: Readonly<Record<string, readonly string[]>>; readonly responde: Readonly<Record<string, readonly string[]>> }
 }
 export const logicaDe = <const L extends Logica>(l: L) => l
 export const fantasiasDe = <const F extends { readonly [id: string]: DefFantasia }>(f: F) => ({ _fantasias: f })
