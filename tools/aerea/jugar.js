@@ -502,7 +502,7 @@ function dibujarVaca(c, res){
   const P = VACA.con;
   if (P) { const V = GE.clip(P.av, 'ordeñar').cuadros[0].objetos.find(o => o.cosa === 'vaca').en;   // (ordeñándola: el gesto trae a la vaca, el banquito y los baldes)
     const f = lienzo('vaca', P.q, res, (G, o) => { const [u, v] = rotar(90, -V[0], -V[1]), y = o.y - v * o.s * Math.sin(ALTO * RADg); sombraDe(G, o, { ang: 90 }, [[0, 0, 28, 13]]);
-      D.dibujar(G, P.av, GE.leche(P.av, { ...copia(E.cuadroEn(P.g.C, P.g.t, true)), objetos: copia(P.g.C.cuadros[Math.floor(P.g.t * P.g.C.fps) % P.g.C.cuadros.length].objetos) }, P.leche?.k || 0), { x: o.x + u * o.s, y, s: o.s, dir: 0, t: reloj, sombras: false }); });
+      D.dibujar(G, P.av, GE.leche(P.av, { ...copia(E.cuadroEn(P.g.C, P.g.t, true)), objetos: copia(P.g.C.cuadros[Math.floor(P.g.t * P.g.C.fps) % P.g.C.cuadros.length].objetos) }, P.leche?.k || 0, P.leche?.seg), { x: o.x + u * o.s, y, s: o.s, dir: 0, t: reloj, sombras: false }); });
     return pegar(c, 'vaca', VACA.x, VACA.y, f); }
   pegar(c, 'vaca', VACA.x, VACA.y, lienzo('vaca', '', res, (G, o, cosas) => { sombraDe(G, o, VACA, [[0, 0, 28, 13]]);
     D.mueble(G, { cosa: 'vaca', en: [0, 0, 0], giro: 90 - VACA.ang, paso: VACA.paso, anda: VACA.anda, pasta: !VACA.moving && !VACA.caricia, caricia: VACA.caricia }, o, cosas); })); }

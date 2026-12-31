@@ -313,8 +313,8 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
   ordeña (sin transparencia). Al ordeñar, el director abre el plano para que entre la vaca. La leche cae en chorros
   de cada pezón mientras esa mano aprieta, salpica en el balde, y el balde se llena según el tiempo que lleva ordeñando:
   `Gestos.leche(av, pose, k)` pone la leche según cuánto lleva (k, de 0 a 1): lleno el primero, lo corre a su izquierda, acerca el
-  otro y lo llena; con los dos llenos, termina. Son los 25 minutos de `ordeñar` en el lenguaje (`V.avance`), a un segundo cada uno;
-  sin el lenguaje, `LECHE_SEG`. Si se lo pide quien juega, la cámara va sola hacia su izquierda y después vuelve (`tomaDeOrdeñe`).
+  otro y lo llena; con los dos llenos, termina. Son los 15 minutos de `ordeñar` en el lenguaje (`V.avance`), a diez segundos cada
+  uno; sin el lenguaje, `LECHE_MIN`. Si se lo pide quien juega, la cámara va sola hacia su izquierda y después vuelve (`tomaDeOrdeñe`).
   **La vaca** (`vaca()` en `dibujo.js`): un barril con la cruz y las caderas marcadas y la panza caída; las patas de
   atrás con el corvejón; un cuello largo y una cabeza alargada que gira y se alza desde la cruz. La ubre cuelga bajo
   la panza y se dibuja antes que el cuerpo, así que sólo asoma por abajo. Se mueve sola, con ruido suave y una semilla

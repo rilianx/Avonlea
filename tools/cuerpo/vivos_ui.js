@@ -78,7 +78,7 @@
     function pintar(ya){ if (!V) return; const t = `🕰 ${V.dia().slice(0, 3)} ${V.reloj()}`; if (bR.textContent !== t) bR.textContent = t; if (!bR.isConnected) barra.prepend(bR);
       if (panel.style.display !== 'block') return; const k = [V.corre, V.vel, mirando(), ...quienes.map(q => V.que(q))].join('|'); if (k === clave && !ya) return; clave = k;
       const fila = L => { const f = document.createElement('div'); f.className = 'fila'; for (const [t, g, si] of L) { const b = el('button', t, () => { g(); pintar(true); }); if (si) b.className = 'si'; f.appendChild(b); } return f; };
-      pon(panel, [fila([[V.corre ? '⏸' : '▶', () => { V.corre = !V.corre; }], ...[[1, '×1'], [4, '×4'], [15, '×15']].map(([n, t]) => [t, () => { V.vel = n; V.corre = true; }, V.corre && V.vel === n])]),
+      pon(panel, [fila([[V.corre ? '⏸' : '▶', () => { V.corre = !V.corre; }], ...[[V.REAL, 'real'], [V.NORMAL, '×1'], [V.NORMAL * 10, '×10'], [V.NORMAL * 60, '×60']].map(([n, t]) => [t, () => { V.vel = n; V.corre = true; }, V.corre && V.vel === n])]),
         fila([[6, '🌅 6:00'], [12, '☀ 12:00'], [18, '🌇 18:00'], [22, '🌙 22:00']].map(([h, t]) => [t, () => V.hastaLas(h)])),
         ...quienes.map(q => { const d = document.createElement('div'); d.className = 'uno'; d.append(el('span', `${V.icono(q)} ${nombres[q]}: ${V.que(q)}`), el('button', mirando() === q ? '↩ volver' : '👀 ver', () => { ver(mirando() === q ? null : q); pintar(true); })); return d; })]); }
     addEventListener('pointerdown', e => { if (!menu.contains(e.target)) cerrar(); if (!panel.contains(e.target) && e.target !== bR) panel.style.display = 'none'; }, true);

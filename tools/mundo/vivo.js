@@ -7,13 +7,14 @@
      de camino a lo que ya debería estar haciendo—), que alguien está ocupado con la jugadora (retener), dónde está la
      jugadora (esta: así Marilla le habla cuando entra a la cocina), qué contestó (responder, elegir), qué empieza a
      conversar (hablar) y qué tareas toma (pedir: el motor hace los pasos, y su cuerpo los ejecuta).
-   Es una aproximación: el lógico cuenta en minutos y cuadrantes; el real, en segundos y pasos. Un minuto lógico es un
-   segundo (vel); mientras se conversa a la vista, el reloj va como el de verdad; de noche, cuando todos duermen, rápido.
+   Es una aproximación: el lógico cuenta en minutos y cuadrantes; el real, en segundos y pasos. Un minuto lógico son
+   diez segundos (vel, en minutos por segundo: .1; con REAL, un minuto es un minuto); mientras se conversa a la vista, el reloj
+   va como el de verdad; de noche, cuando todos duermen, rápido (salvo con REAL).
    mando: { orden(q, o), dice(q, texto, piensa), salta(q, o)?, ocupa(q)? (levantándose de la cama: ese rato no es atraso), seVe(q)?, cambio()? } */
 (function (raiz) {
   const enNode = typeof module !== 'undefined' && !!module.exports;
   const { Motor } = enNode ? require('../lenguaje/motor.js') : raiz, { Mundo } = enNode ? require('./mundo.js') : raiz, { MundoMinimo } = enNode ? require('./mundo_minimo.js') : raiz;
-  const MIRA = .1, MUESTRA = 2.6, TARDE = 60;   // (cada cuánto se mira, en segundos; cuánto se ve cada cosa, por lo menos; y cuánto se espera a un cuerpo que no llega)
+  const MIRA = .1, MUESTRA = 2.6, TARDE = 60, REAL = 1 / 60, NORMAL = .1;   // (cada cuánto se mira, en segundos; cuánto se ve cada cosa, por lo menos; y cuánto se espera a un cuerpo que no llega)
   function Vivo({ D, geo, mapas, quienes = ['marilla', 'matthew'], jugadoras = ['ana', 'diana'], dia = 8, hora = 7, semilla = 1, sin = [], pasado = {}, mando }){
     const { GESTO, POR_VERBO, MANO } = mapas;
     const W = Mundo(geo); MundoMinimo.mundo = W; MundoMinimo.viajes = {}; MundoMinimo.cosas_t = {};
@@ -24,7 +25,7 @@
     M.alTiempo(t); for (const q of jugadoras) M.controlar(q);   // (la hora primero: si no, el motor correría solo hasta el final)
     const fin = (dia - 1) * 1440 + hora * 60; for (; t < fin; t = Math.min(fin, t + 1)) { M.alTiempo(t); decide(); W.avanzarHasta(t); }
     M.alTiempo(t); decide(); W.avanzarHasta(t);
-    let vel = 1, corre = true, junta = 0, reg = M.registro.length, mandadas = new Set(), pedia = null;
+    let vel = NORMAL, corre = true, junta = 0, reg = M.registro.length, mandadas = new Set(), pedia = null;
     const C = {};   // (por persona: la orden de ahora, si el cuerpo llegó, hace cuánto, quién lo retiene)
     const de = q => (C[q] ||= { orden: null, clave: null, llego: true, t: 0, preso: false });
     const lugarDe = q => W.E.personas[q]?.lugar;
@@ -64,16 +65,18 @@
     const oyen = () => M.charlas().some(c => c.quienes.some(q => jugadoras.includes(q) || mando.seVe?.(q)));
     const pendiente = () => { const e = M.estado(); return e.pregunta ? { tipo: 'pregunta', de: e.pregunta.de, si: e.pregunta.si, no: e.pregunta.no, recado: e.pregunta.recado } : e.charla ? { tipo: 'charla', quienes: e.charla.quienes, ops: e.charla.ops } : null; };
     const duermen = () => quienes.every(q => estado(q)?.verbo === 'dormir');
+    // (lo cortito —tomar algo, dejarlo, cruzar la casa— ya se vio entero: el resto de su minuto pasa volando, que nadie se quede parado esperando)
+    const yaEsta = q => { const c = C[q], p = W.E.personas[q]; if (!c?.llego || c.preso || !p) return false; return p.viaje ? c.orden?.tipo === 'va' && (p.viaje.llega - t <= 1 || !!mando.seVe?.(q)) : !!p.ocupado && c.orden?.tipo === 'hace' && p.ocupado.hasta - p.ocupado.desde <= 2 && c.t >= MUESTRA; };
     function avanza(m){ t += m; M.alTiempo(t); W.avanzarHasta(t); return mirar(); }
     function tick(dt){
       for (const q of viven()) { const c = de(q); if (!mando.ocupa?.(q)) c.t += dt; if (!c.llego && !c.preso && c.t > TARDE && c.orden?.tipo !== 'va') { mando.salta?.(q, c.orden); c.llego = true; c.t = 0; } }
       junta += dt; if (junta < MIRA) return; alTiro(); const d = Math.min(junta, .5); junta = 0;
       const p = pendiente(), k = p && JSON.stringify(p); if (k !== pedia) { pedia = k; mando.pregunta?.(p); }
       if (!corre || p || viven().some(q => espera(C[q]) && paciente(q))) return;
-      let queda = d * (oyen() ? 1 / 60 : duermen() ? vel * 25 : vel * prisa());   // (su quehacer largo —barrer, lavar—, al doble; ordeñar no: que se vea subir la leche)
+      let queda = d * (oyen() ? REAL : duermen() ? (vel > REAL ? Math.max(1, vel) * 25 : vel) : viven().some(yaEsta) ? Math.max(1, vel) : vel * prisa());   // (su quehacer largo —barrer, lavar—, al doble; ordeñar no: que se vea subir la leche)
       while (queda > 1e-9) { const m = Math.min(queda, .5); queda -= m; if (avanza(m) || pendiente()) break; } }
     const V = {
-      M, W, tick, estado, pendiente, nombre, lugarDe,
+      REAL, NORMAL, M, W, tick, estado, pendiente, nombre, lugarDe,
       get corre(){ return corre; }, set corre(v){ corre = v; }, get vel(){ return vel; }, set vel(v){ vel = v; },
       ahora: () => t, dia: () => geo && ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][(Math.floor(t / 1440) + 1) % 7],
       reloj: () => `${String(Math.floor(t % 1440 / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`, hora: () => t % 1440 / 60,

@@ -286,7 +286,7 @@ dos sentidos:
   qué contesta (`responder`, `elegir`), con quién habla (`hablar`), qué recado hace (`pedir`: el motor da los pasos y su
   cuerpo los hace) y que alguien está ocupado con ella (`retener`).
 
-Es una aproximación: un minuto lógico es un segundo; si se conversa a la vista, el reloj va como el de verdad; si duermen,
+Es una aproximación: un minuto lógico son diez segundos (`vel`; en el 🕰, también en tiempo real, ×10 y ×60); si se conversa a la vista, el reloj va como el de verdad; si duermen,
 rápido. Un lugar del lógico que no está en el playground se hace cerca, o se va por el camino hasta perderse de vista. Quien
 no llega en 60 s se pone en su sitio.
 

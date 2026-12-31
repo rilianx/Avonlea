@@ -259,7 +259,7 @@ export const ordeñar = primitivo('ordeñar', (q: Persona) => ({ se_ve: { donde:
     alrededor: 'las vacas, quietas, comiendo del pesebre; los dos baldes vacíos cuelgan de un clavo de la cerca',
     empieza: { postura: 'de_pie', mira: 'vacas', mano: 'dos baldes vacíos', gesto: 'descolgar', seg: 20 },
     mientras: { postura: 'agachada', mano: null, gesto: 'ordeñar' },
-    termina: { postura: 'de_pie', mano: 'leche', gesto: 'levantarse_con_carga', seg: 20 } }, icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['baldes', 'banquito'], dura: '25m', opcion: 'Ordeñar la vaca',
+    termina: { postura: 'de_pie', mano: 'leche', gesto: 'levantarse_con_carga', seg: 20 } }, icono: '🥛', donde: 'corral', junto_a: 'vacas', postura: 'agachada', usa: ['baldes', 'banquito'], dura: '15m', opcion: 'Ordeñar la vaca',
   pide: en('corral').baldes.gte(2), deja: [en('corral').baldes.suma(-2), con(q).leche.suma(2)] }))
 export const dar_de_comer = primitivo('dar_de_comer', (_q: Persona) => ({ icono: '🌾', donde: 'corral', postura: 'caminando', usa: ['heno'], dura: '15m' }))
 export const trabajar_el_campo = primitivo('trabajar_el_campo', (_q: Persona) => ({ icono: '🌾', donde: 'campo', postura: 'caminando', usa: ['horqueta'], dura: '1h' }))

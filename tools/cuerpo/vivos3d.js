@@ -60,6 +60,7 @@ function deja3(){ yo.sigue = null; yo.ir = null; yo.acercarse = null; yo.luego =
 function dePie(f){ deja3(); if (yo.modo === 'trans') { yo.espera = () => dePie(f); return; } if (yo.modo === 'postura') { yo.luego = f; hacia(null); return; } f(); }
 const ocupado3 = m => CUERPOS.some(Q => Q !== yo && !Q.lejos && (Q.silla === m || Q.ir?.m === m || (Q.postura === 'sentada' && Math.hypot(Q.x - m.en[0], Q.y - m.en[1]) < 14)));
 const asiento3 = pz => MUEBLES_CASA.filter(m => m.lugar === pz.id && m.piso === pz.piso && (m.cosa === 'silla' || m.cosa === 'sofa') && !ocupado3(m)).sort((a, b) => (a.cosa === 'sofa' ? 0 : 1) - (b.cosa === 'sofa' ? 0 : 1) || Math.hypot(a.en[0] - yo.x, a.en[1] - yo.y) - Math.hypot(b.en[0] - yo.x, b.en[1] - yo.y))[0];
+const ACOSTADA3 = /^(dormir|guardar_cama)$/;   // (dormir, o enferma en la cama)
 function hacer3(o, listo){   // (la orden de hacer algo: hasta su sitio, y ahí. listo: ya lo está haciendo)
   const ge = GE.GESTOS[o.gesto] ? o.gesto : null, G = ge && GE.GESTOS[ge], pz = PIEZA3(o.lugar), luego = f => () => { f?.(); listo(); };
   if (o.verbo === 'jugar_sola' && yo === JUG && GANCHO.juega) return irAfuera(20, 60, null, luego(() => GANCHO.juega(true)));   // (a lo que se le ocurra: diversiones3d.js)
@@ -69,8 +70,8 @@ function hacer3(o, listo){   // (la orden de hacer algo: hasta su sitio, y ahí.
     let [x, y, r] = punto3(o); if (/pasear/.test(o.verbo)) { x += Math.random() * 120 - 60; y -= Math.random() * 60; r = null; }
     if (ge === 'acodarse' || ge === 'clavar') [x, y, r] = AFUERA3.cerca; if (ge === 'regar' && o.lugar !== 'campo') [x, y, r] = AFUERA3.huerta; if (ge === 'dar_de_comer') [x, y, r] = AFUERA3.heno;
     return irAfuera(x, y, r, luego(() => ge ? hacerGesto(ge) : o.postura && o.postura !== 'de_pie' && hacia(o.postura === 'sentada' ? 'sentada' : 'agachada'))); }
-  const que = ge && GE.CON_QUE[GE.deQue(ge)], m = que && MUEBLES_CASA.find(q => q.cosa === que && q.lugar === pz.id && q.piso === pz.piso) || (o.verbo === 'dormir' && muebleDe(pz, 'cama'));
-  if (o.verbo === 'dormir' && m && sitioGesto(m, 'dormir')) { const S = sitioGesto(m, 'dormir'); return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.llega ?? S.rumbo, luego(() => { yo.usa = { m, nombre: 'dormir', S }; hacerGesto('dormir'); }), m); }
+  const que = ge && GE.CON_QUE[GE.deQue(ge)], m = que && MUEBLES_CASA.find(q => q.cosa === que && q.lugar === pz.id && q.piso === pz.piso) || (ACOSTADA3.test(o.verbo) && muebleDe(pz, 'cama'));
+  if (ACOSTADA3.test(o.verbo) && m && sitioGesto(m, 'dormir')) { const S = sitioGesto(m, 'dormir'); return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.llega ?? S.rumbo, luego(() => { yo.usa = { m, nombre: 'dormir', S }; hacerGesto('dormir'); }), m); }
   if (m && sitioGesto(m, ge)) { const S = sitioGesto(m, ge); yo.vaA = S.p; yo.vaSilla = S.silla; return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.llega ?? S.rumbo, luego(() => { yo.usa = { m, nombre: ge, S }; hacerGesto(ge); }), m); }
   const mc = !ge && o.postura === 'sentada' && o.junto_a === 'mesa' && MESA_DE_COMER.has(pz.id) && muebleDe(pz, 'mesa'), Sc = mc && sitioGesto(mc, 'comer');   // (a esperar en la mesa: donde va a comer)
   if (Sc?.silla) { yo.vaA = Sc.p; yo.vaSilla = Sc.silla; return irPorLaCasa(mc.piso, CASA.delPlano(...Sc.pie), Sc.rumbo, luego(() => { yo.silla = Sc.silla; hacia('sentada'); }), mc); }
@@ -187,7 +188,7 @@ function muneca3(si){
   JUG.vive = si; JUG.orden = null; if (!si) V.esta('ana', lugarLogico(JUG) || 'tejas_verdes'); V.manejar('ana', !si); pintaMuneca(); }
 function sola3s(dt){
   if (!CASITA || JUG.vive || tomada3 || qDe(JUG) !== 'ana') return; const JU = GANCHO.juega;
-  if (ui.abierto() || JUG.modo === 'carro' || CA.guia || JUG.con || JUG.llama || JUG.hablaCon || V.mandada('ana') || V.pendiente() || JU?.jugando() || dedo || teclas.size || V.M.charlas().some(c => c.quienes.includes('ana')) || JUG.ir || JUG.modo === 'trans' || JUG.modo === 'clip') { quieta3s = 0; return; }
+  if (ui.abierto() || JUG.modo === 'carro' || CA.guia || JUG.con || JUG.llama || JUG.hablaCon || V.mandada('ana') || V.pendiente() || JU?.jugando() || dedo || teclas.size || V.M.charlas().some(c => c.quienes.includes('ana')) || JUG.ir || JUG.modo === 'trans' || JUG.modo === 'clip' || JUG.g?.nombre === 'ordeñar') { quieta3s = 0; return; }
   quieta3s += dt; if (quieta3s > (reloj - llamo3 < 60 ? RATO3.a_comer : JUG.modo === 'libre' ? RATO3.libre : RATO3.ocupada)) muneca3(true); }
 const bMuneca = document.createElement('button'); let txM = ''; bMuneca.title = 'Ana: que viva sola, o que se quede quieta hasta que le pidas algo';
 function pintaMuneca(){ const t = JUG.vive ? `🪆 Ana: ${V.que('ana')}` : tomada3 ? '🪆 quieta' : '🪆 contigo'; if (t !== txM) bMuneca.textContent = txM = t; bMuneca.classList.toggle('si', !!JUG.vive); }

@@ -953,10 +953,11 @@ const DEL_MOTOR = { aLaCama, brinco, paseo, dePaseo, delCamino, AYUDA, JUNTAS, d
 
 // (los gestos que se agregan desde otro archivo —gestos_sola.js: lo que hace quien juega sola—, y con qué se arman)
 // LA LECHE: cuánto lleva ordeñado (k, de 0 a 1), puesto en la pose de «ordeñar». Se llena el primer balde; lleno, lo corre a su
-// izquierda y acerca el otro, vacío, que esperaba a su derecha; y con los dos llenos se termina. LECHE_SEG: lo que dura, en
-// segundos, cuando no lo manda el lenguaje (ahí: 25 minutos, a un segundo cada uno)
-const LECHE_SEG = 25, CAMBIO = [.47, .53];
-function leche(av, pose, k){
+// izquierda y acerca el otro, vacío, que esperaba a su derecha; y con los dos llenos se termina. LECHE_MIN: lo que dura, en
+// minutos del reloj, cuando no lo manda el lenguaje (ahí, lo mismo); seg: lo que dura todo, en segundos (el cambio de balde toma siempre algo menos de dos)
+const LECHE_MIN = 15;
+function leche(av, pose, k, seg = 150){
+  const CAMBIO = [.5 - Math.min(.06, .9 / seg), .5 + Math.min(.06, .9 / seg)];
   const ch = pose.objetos?.find(o => o.cosa === 'chorros'); if (!ch) return pose;
   const yb = ch.balde[1], c = Math.max(0, Math.min(1, (k - CAMBIO[0]) / (CAMBIO[1] - CAMBIO[0]))), a = tramo(c, .12, .5), b = tramo(c, .55, .88), l1 = Math.min(1, k / CAMBIO[0]), l2 = Math.max(0, Math.min(1, (k - CAMBIO[1]) / (1 - CAMBIO[1])));
   const uno = [-9 * a, yb + (5 - yb) * a, 2 * Math.sin(a * Math.PI)], dos = [9 * (1 - b), 5 + (yb - 5) * b, 2 * Math.sin(b * Math.PI)];
@@ -965,8 +966,8 @@ function leche(av, pose, k){
   return p; }
 // (cuánta lleva alguien: lo que dice el lenguaje —V: el mundo en vivo—; si lo cortó una charla, sigue donde iba; y si nadie lo manda, a su paso)
 function cuantaLeche(P, dt, ahora, V, q){
-  const manda = !!(V && q && V.orden(q)?.verbo === 'ordeñar'), L = P.leche && ahora - P.leche.t < 40 && P.leche.k < 1 ? P.leche : { k: 0 }, k = manda ? V.avance(q, 'ordeñar') ?? L.k : Math.min(1, L.k + dt / LECHE_SEG);
-  P.leche = { k, t: ahora, manda }; return k; }
+  const manda = !!(V && q && V.orden(q)?.verbo === 'ordeñar'), L = P.leche && ahora - P.leche.t < 40 && P.leche.k < 1 ? P.leche : { k: 0 }, seg = LECHE_MIN / (V?.vel || .1), k = manda ? V.avance(q, 'ordeñar') ?? L.k : Math.min(1, L.k + dt / seg);
+  P.leche = { k, t: ahora, manda, seg }; return k; }
 const agregar = G => Object.assign(GESTOS, G), PARTES = { sum, ap, por, base, mano, delPecho, delSuelo, boca, claves, ida_y_vuelta, tramo, suave };
-return { agregar, leche, cuantaLeche, LECHE_SEG, PARTES, DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
+return { agregar, leche, cuantaLeche, LECHE_MIN, PARTES, DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });
