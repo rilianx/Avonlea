@@ -604,9 +604,8 @@ viene a su silla y empiezan a comer cuando están todos (`llamar_a_la_mesa`, `se
 
 ## Acostarse y levantarse
 
-En la cama (`Cama3d.rutina`, cama3d.js): una línea de tiempo sin memoria. Va al lado libre y se cambia detrás del biombo, cerrado
-por los cuatro lados: los botones, el vestido por arriba y al biombo, el camisón por la cabeza (al agacharse el cuerpo pasa de una vez del
-vestido al camisón; nunca se dibuja a nadie sin ropa), abre la cama, se da vuelta, se sienta
+En la cama (`Cama3d.rutina`, cama3d.js): una línea de tiempo sin memoria. Va al lado libre, toma el camisón de
+debajo de la almohada y se lo pone por encima de la ropa (nadie se desviste), abre la cama, se da vuelta, se sienta
 (`GE.DEL_MOTOR.aLaCama`), deja las botas en el suelo, se estira, agarra la colcha con las dos manos (`borde`) y
 se la sube mientras se recuesta. Levantarse es la misma línea al
 revés, y siempre: si la llaman, la mueven o le toca otra cosa mientras duerme (`yo.enCama`), primero se levanta y después eso; ese rato
