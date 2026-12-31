@@ -60,12 +60,12 @@ function hacerOrden(P, o){
   ponerPostura(P, o.postura === 'agachada' ? 'agachada' : null); }
 const DE_LA_CASA = new Set(['botella', 'vaso', 'taza', 'tetera', 'plato', 'libro', 'flores', 'cuchara', 'tela']);
 function cumplir(q, o){
-  const P = cuerpo(q); if (!P) return; P.nOrden = (P.nOrden || 0) + 1; P.orden = o; P.t0 = reloj; P.hace = P.mitad = P.enUtil = false;
+  const P = cuerpo(q); if (!P) return; P.nOrden = (P.nOrden || 0) + 1; P.orden = o; P.abrio = !o?.abre; P.t0 = reloj; P.hace = P.mitad = P.enUtil = false;
   if (!o) { sueltaSitio(P); cortar(P); return conUtiles2(P, null, () => {}); }   // (terminó: lo que usó, a su lugar)
   P.apura = !!o.corre; if (o.tipo !== 'charla') P.mano = DE_LA_CASA.has(o.mano) ? o.mano : null;   // (lo que lleva de verdad: lugares.js)
   if (o.tipo === 'va') return conUtiles2(P, null, () => { P.t0 = reloj; irALugar(P, o, () => {}); });
   if (o.tipo === 'charla') return conversan(P, o);
-  const n = P.nOrden, seguir = () => { if (P.nOrden !== n) return; if (o.verbo === 'recibir') { if (P.g?.nombre !== 'recibir') { sueltaSitio(P); cortar(P); } P.hace = true; return; } conUtiles2(P, o.gesto, () => { if (P.nOrden !== n) return; hacerOrden(P, o); P.hace = true; }); };
+  const n = P.nOrden, seguir = () => { if (P.nOrden !== n) return; if (o.verbo === 'recibir') { if (P.g?.nombre !== 'recibir') { sueltaSitio(P); cortar(P); } P.hace = true; return; } conUtiles2(P, o.gesto, () => { if (P.nOrden !== n) return; hacerOrden(P, P.abrio ? o : { ...o, gesto: o.abre }); P.hace = true; }); };
   // (lo mismo que hacía, en la misma silla: solo cambia el gesto; si no, va)
   if (P.pieza === o.lugar) return seguir(); irALugar(P, o, seguir); }
 // (una charla del lenguaje: quien la empieza se acerca y se hablan; sentadas, así como están. Si es con la jugadora, van a ella)
@@ -114,6 +114,7 @@ GANCHO.luz = () => { const l = ui.luz(V.hora()); return l && VISTA_PZ !== 'afuer
 let botonSalto = null;
 GANCHO.cuadro = dt => { botonSalto?.();
   llevan2(); for (const P of GENTE) { const q = qQ(P); if (q && (P.vive || V.mandada(q))) { if (P.orden && (P.hace || P.orden.tipo === 'va') && quietaV(P)) V.llego(q);
+      if (P.orden?.abre && !P.abrio && P.hace && !P.g && !P.clip && quietaV(P) && !V.preso(P.q)) { P.abrio = true; P.t0 = reloj; hacerOrden(P, P.orden); continue; }   // (ya llamó: ahora, lo que hace mientras los espera)
       // (los que terminan pronto lo suyo —clavar una vez, servir— y siguen con eso: otra vez)
       if (P.orden?.tipo === 'hace' && P.hace && P.orden.gesto && !P.g && !P.clip && quietaV(P) && reloj - P.t0 > 4 && !V.preso(P.q) && !/dormir|dejar|recoger|entregar|recibir/.test(P.orden.verbo + P.orden.gesto)) { P.t0 = reloj; hacerOrden(P, P.orden); } }
   }

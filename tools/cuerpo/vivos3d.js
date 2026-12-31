@@ -81,7 +81,7 @@ function hacer3(o, listo){   // (la orden de hacer algo: hasta su sitio, y ahí.
   const [q, r] = j ? (s => [s.q, s.rumbo])(junto3(j)) : ge === 'barrer' ? [sitioLibre(pz, true), null] : ya ? [CASA.delPlano(yo.x, yo.y), yo.rumbo] : [sitioLibre(pz), null];
   const hace = luego(() => ge ? (POR_MITADES.test(o.verbo) && o.cosa && (yo.cosaGesto = nombreMano3(o.cosa)), hacerGesto(ge)) : o.postura === 'agachada' && hacia('agachada')); if (ya && !j && ge !== 'barrer') return hace(); irPorLaCasa(pz.piso, q, r, hace); }
 function cumplir(q, o){
-  const P = cuerpo(q); if (!P) return; P.nOrden = (P.nOrden || 0) + 1; P.orden = o; P.t0 = reloj; P.hace = false; P.mitad = P.gesticula = false; P.sigue = null; const n = P.nOrden, vale = f => () => { if (P.nOrden === n) f(); };
+  const P = cuerpo(q); if (!P) return; P.nOrden = (P.nOrden || 0) + 1; P.orden = o; P.t0 = reloj; P.hace = false; P.abrio = !o?.abre; P.mitad = P.gesticula = false; P.sigue = null; const n = P.nOrden, vale = f => () => { if (P.nOrden === n) f(); };
   comoSi(P, () => {
     if (!o) return dePie(vale(() => conUtiles3(null, () => {})));   // (terminó: lo que usó, a su lugar)
     if (o.tipo === 'charla') return conversan(P, o);
@@ -96,7 +96,7 @@ function cumplir(q, o){
     const me = P.silla && P.modo === 'postura' && P.postura === 'sentada' && piezaEn(P)?.id === o.lugar && GE.CON_QUE[GE.deQue(o.gesto || '')] === 'mesa' && muebleDe(piezaEn(P), 'mesa'), Sm = me && sitioGesto(me, o.gesto); if (Sm?.silla && Sm.silla === P.silla && Math.hypot(Sm.p[0] - P.x, Sm.p[1] - P.y) < 14) { P.hace = true; Object.assign(P, { x: Sm.p[0], y: Sm.p[1], rumbo: Sm.rumbo, usa: { m: me, nombre: o.gesto, S: Sm } }); hacerGesto(o.gesto); return; }
     const v = P.silla && (P.modo === 'postura' || P.modo === 'gesto') && piezaEn(P)?.id === o.lugar && !GE.CON_QUE[GE.deQue(o.gesto || '')] && (o.gesto ? GE.enPostura(o.gesto, 'sentada') : o.postura === 'sentada' && 'nada');
     if (v) { deja3(); P.hace = true; if (v !== 'nada') hacerGesto(v); return; }
-    dePie(vale(() => { P.lejos = false; pone(); conUtiles3(o.gesto, vale(() => hacer3(o, vale(() => { P.hace = true; })))); })); }); }
+    dePie(vale(() => { P.lejos = false; pone(); conUtiles3(o.gesto, vale(() => hacer3(P.abrio ? o : { ...o, gesto: o.abre }, vale(() => { P.hace = true; })))); })); }); }
 const LLEVA3 = { vaso: 'vaso', taza: 'taza', libro: 'libro', plato: 'plato', flores: 'flores', pan: 'pan', manzana: 'manzana' };
 // (cara a cara: los dos con lo suyo —hablar y escuchar, entregar y recibir—; sentadas, así como están)
 function caraACara(P, Q, nombre, medio){
@@ -203,8 +203,10 @@ GANCHO.cuadro = dt => { botonSalto?.(); llamando(dt); if (JUG.toque && !JUG.ir &
     if (P.espera && P.modo !== 'trans') { const f = P.espera; P.espera = null; comoSi(P, f); }
     const q = qQ(P), o = P.orden; if (!q || !o || !(P.vive || V.mandada(q))) continue; if (P === JUG && GANCHO.juega?.jugando()) { if (P.vive && P.hace) V.llego(q); continue; }
     if (P.hace && quieta3(P)) V.llego(q);
+    // (ya llamó: ahora, lo que hace mientras los espera)
+    if (o.abre && !P.abrio && P.hace && !P.g && P.modo === 'libre' && quieta3(P) && !V.preso(q)) { P.abrio = true; comoSi(P, () => hacer3(o, () => {})); continue; }
     // (los que terminan pronto lo suyo —clavar una vez, servir— y siguen con eso: otra vez)
-    if (o.tipo === 'hace' && P.hace && !P.lejos && GE.GESTOS[o.gesto] && !P.g && P.modo !== 'clip' && quieta3(P) && reloj - P.t0 > 4 && !V.preso(q) && !/dormir|dejar|recoger|llamar_a/.test(o.verbo + o.gesto)) { P.t0 = reloj; const v = P.modo === 'postura' ? GE.enPostura(o.gesto, P.postura) : o.gesto; if (v) comoSi(P, () => hacerGesto(v)); }
+    if (o.tipo === 'hace' && P.hace && !P.lejos && GE.GESTOS[o.gesto] && !P.g && P.modo !== 'clip' && quieta3(P) && reloj - P.t0 > 4 && !V.preso(q) && !/dormir|dejar|recoger/.test(o.verbo + o.gesto)) { P.t0 = reloj; const v = P.modo === 'postura' ? GE.enPostura(o.gesto, P.postura) : o.gesto; if (v) comoSi(P, () => hacerGesto(v)); }
     if (P.vive && acostada(P) && Math.floor(reloj / 5) !== Math.floor((reloj - dt) / 5) && seVe(q)) ui.decir(q, '💤'); }
   const ch = qj && V.M.charlas().find(c => c.quienes.includes(qj)); tEsta3 += dt;
   if (tEsta3 > .4) { tEsta3 = 0; if (qj && !JUG.vive && !V.mandada(qj)) { const Q = ch && cuerpo(ch.quienes.find(q => q !== qj)), cerca = AGENTES.find(P => P.vive && !P.lejos && JUG.area === 'afuera' && P.area === 'afuera' && dista(P, JUG) < 60);

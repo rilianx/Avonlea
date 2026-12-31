@@ -649,6 +649,7 @@ function mirarVentana(m){
 }
 // (la puerta de adelante: abrirla o cerrarla, con el gesto; si está cerrada y alguien pasa, se abre sola)
 const EN_PUERTA = CASA?.plano.afuera?.escalera?.en; if (EN_PUERTA) CASA.hoja = { pieza: 'escalera', en: EN_PUERTA, ang: GE.ABRE.tope };
+if (CASA?.plano.afuera?.cocina) CASA.hojas = [{ pieza: 'cocina', en: CASA.plano.afuera.cocina.en, ang: 174 }];   // (la del patio: de día, siempre abierta, plegada contra la pared)
 function puertaDeAdelante(nombre){ const de = [EN_PUERTA[0], EN_PUERTA[1] + 18], w = CASA.enPlano(0, ...de), f = CASA.enPlano(0, ...EN_PUERTA);
   irPorLaCasa(0, de, rumboA({ x: w[0], y: w[1] }, { x: f[0], y: f[1] }), () => hacerGesto(nombre)); }
 function moverHoja(dt){ const h = CASA?.hoja; if (!h) return; const u = yo.modo === 'gesto' && yo.g ? GE.trasPuerta(yo.g.nombre, yo.g.t) : null; if (u != null) { h.ang = u; return; }

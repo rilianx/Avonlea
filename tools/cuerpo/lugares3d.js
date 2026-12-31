@@ -11,7 +11,7 @@ const DM3 = GE.DEL_MOTOR, UTIL3 = k => !!DM3.NOMBRE_UTIL[k];
 // lugar de siempre; sin `dib`, no se dibuja aparte: la pila del granero es la del tronco)
 const SITIOS3 = [
   { k: 'baldes', l: 'corral', en: [-215, 281.5, 7.5], pie: [-215, 270], rumbo: 0, alto: 14, ancho: 9, util: 1 },
-  { k: 'banquito', l: 'corral', en: [-191, 280, 0], pie: [-191, 268], rumbo: 0, dib: { a: 3.6, b: 3.6, alto: 8 }, alto: 11, ancho: 6, util: 1 },
+  { k: 'banquito', l: 'corral', en: [-191, 280, 0], pie: [-191, 268], rumbo: 0, dib: { a: 3.6, b: 3.6, alto: 5.2 }, alto: 11, ancho: 6, util: 1 },
   { k: 'horqueta', en: [-279, 278, 0], pie: [-277, 267], rumbo: 0, dib: { giro: 0, apoya: 5, ladea: 2 }, alto: 30, ancho: 5, util: 1 },
   { k: 'martillo', en: [-254.5, 285, 20.2], pie: [-254.5, 273], rumbo: 0, alto: 5, ancho: 5, util: 1 },
   { k: 'regadera', l: 'huerta', en: [-152, -30, 0], pie: [-141, -32], rumbo: 270, alto: 12, ancho: 7, util: 1 },

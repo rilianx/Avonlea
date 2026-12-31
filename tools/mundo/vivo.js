@@ -39,7 +39,7 @@
       const o = p.ocupado, antes = C[q]?.hacia; if (!o) return antes && antes.lugar === p.lugar && M.haciendo(q).includes(antes.verbo) ? antes : null;   // (lo cortó una charla y sigue con lo mismo: el mundo ya no lo anota)
       const [verbo, cosa] = o.que.split(' '), cu = o.cuadros?.find(c => c.cual === 'mientras') || o.cuadros?.[0] || W.cuadro(q);
       if (verbo === 'charlar') return null;
-      return { tipo: 'hace', lugar: p.lugar, verbo, cosa, junto_a: o.junto_a || null, postura: cu.postura || 'de_pie', gesto: GESTO[cu.gesto] || POR_VERBO[verbo] || null, motor: cu.gesto || null,
+      return { tipo: 'hace', lugar: p.lugar, verbo, cosa, junto_a: o.junto_a || null, postura: cu.postura || 'de_pie', gesto: GESTO[cu.gesto] || POR_VERBO[verbo] || null, motor: cu.gesto || null, abre: o.cuadros?.some(c => c.cual === 'empieza' && c.gesto === 'alzar_la_voz') ? GESTO.alzar_la_voz : null,   // (abre: primero llama en voz alta; después, lo de «mientras»)
         mano: MANO[cu.mano] || null, cara: cu.cara || null, clave: ['hace', p.lugar, o.que, o.junto_a].join('|') }; }
     // (la jugadora maneja a uno de ellos —o lo suelta—: su vida espera, o sigue)
     function manejar(q, si){ if (si === !quienes.includes(q)) return; if (si) { quienes = quienes.filter(o => o !== q); jugadoras = [...jugadoras, q]; } else { quienes = [...quienes, q]; jugadoras = jugadoras.filter(o => o !== q); } C[q] = null; M.controlar(q, si); mirar(); }
@@ -66,7 +66,7 @@
     const pendiente = () => { const e = M.estado(); return e.pregunta ? { tipo: 'pregunta', de: e.pregunta.de, si: e.pregunta.si, no: e.pregunta.no, recado: e.pregunta.recado } : e.charla ? { tipo: 'charla', quienes: e.charla.quienes, ops: e.charla.ops } : null; };
     const duermen = () => quienes.every(q => estado(q)?.verbo === 'dormir');
     // (lo cortito —tomar algo, dejarlo, cruzar la casa— ya se vio entero: el resto de su minuto pasa volando, que nadie se quede parado esperando)
-    const yaEsta = q => { const c = C[q], p = W.E.personas[q]; if (!c?.llego || c.preso || !p) return false; return p.viaje ? c.orden?.tipo === 'va' && (p.viaje.llega - t <= 1 || !!mando.seVe?.(q)) : !!p.ocupado && c.orden?.tipo === 'hace' && p.ocupado.hasta - p.ocupado.desde <= 2 && c.t >= MUESTRA; };
+    const yaEsta = q => { const c = C[q], p = W.E.personas[q]; if (!c?.llego || c.preso || !p) return false; return p.viaje ? c.orden?.tipo === 'va' && (p.viaje.llega - t <= 1 || !!mando.seVe?.(q)) : !!p.ocupado && c.orden?.tipo === 'hace' && !c.orden.abre && p.ocupado.hasta - p.ocupado.desde <= 2 && c.t >= MUESTRA; };
     function avanza(m){ t += m; M.alTiempo(t); W.avanzarHasta(t); return mirar(); }
     function tick(dt){
       for (const q of viven()) { const c = de(q); if (!mando.ocupa?.(q)) c.t += dt; if (!c.llego && !c.preso && c.t > TARDE && c.orden?.tipo !== 'va') { mando.salta?.(q, c.orden); c.llego = true; c.t = 0; } }

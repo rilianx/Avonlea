@@ -324,19 +324,25 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       const cc = Pp(W3(piso, p.x + 6, p.y + 12, z)); g.fillStyle = 'rgba(90,60,40,.45)'; g.font = `${Math.max(9, s * 2.4)}px Georgia`; g.fillText(p.id.replace('_', ' '), cc[0], cc[1]); } };
   const R = !afuera && opc.pieza ? C.piezas.find(p => p.id === opc.pieza && p.piso === (arriba ? 1 : 0)) : null;
   if (R && conPortales && opc.fondo !== false) portales();   // (fondo: false —quien dibuja ya tiene guardado lo de atrás y las paredes—: solo lo que va a la lista)
+  /* (EL TABLERO de una puerta de la casa: el mismo por dentro y por fuera, abierta o cerrada. q(u, z): u, de la bisagra al
+     canto; se pinta de u0 a u1. El vidrio arriba con su cruz, los dos paneles abajo y la manilla) */
+  function tablero(q, u0, u1, color, vidrio, zt, c0){
+    const re = (a0, a1, z1, z2, col) => { const x0 = Math.max(u0, a0), x1 = Math.min(u1, a1); if (x1 <= x0) return; poly([q(x0, z1), q(x1, z1), q(x1, z2), q(x0, z2)], col, null);
+      g.strokeStyle = COL.marco; g.lineWidth = 1.2; g.beginPath(); seg(q(x0, z1), q(x1, z1)); seg(q(x0, z2), q(x1, z2)); if (x0 === a0) seg(q(x0, z1), q(x0, z2)); if (x1 === a1) seg(q(x1, z1), q(x1, z2)); g.stroke(); };
+    re(0, 1, 0, 36, color); re(0, .16, 36, 62, color); re(.84, 1, 36, 62, color); re(0, 1, 62, zt, color); re(.16, .84, 36, 62, vidrio);
+    if (u0 <= .5 && u1 >= .5) { g.strokeStyle = COL.marco; g.lineWidth = 1.4; g.beginPath(); seg(q(.5, 36), q(.5, 62)); g.stroke(); }
+    re(.14, .46, 6, 30, 'rgba(70,90,40,.16)'); re(.54, .86, 6, 30, 'rgba(70,90,40,.16)');
+    if (u1 === 1 && (!persp || E.prof(c0) > CERCA)) { const p = Pp(c0), r = Math.max(1.4, 1.1 * s * (persp ? 150 / E.prof(c0) * .5 : 1)); g.fillStyle = '#d8b060'; g.strokeStyle = COL.borde; g.lineWidth = 1; g.beginPath(); g.arc(p[0], p[1], Math.min(r, 14), 0, 7); g.fill(); g.stroke(); } }
   /* (la hoja de la puerta de adelante —C.hoja: en qué pieza, dónde y cuántos grados abierta; la pone quien usa la casa—: gira
      hacia adentro sobre la bisagra de la derecha, mirando hacia afuera. En tres tiras, cada una con su hondura: quien está al lado
      queda delante o detrás de lo que corresponde. Verde como la de afuera, con un vidrio arriba y la manilla) */
-  if (C.hoja && persp && R && R.id === C.hoja.pieza) { const { en, ang } = C.hoja, m = PUERTA / 2 - 1.5, a = ang * Math.PI / 180, gr = GRUESO * .8, sg = Math.abs(en[1] - R.y) < 1 ? 1 : -1, zt = DINTEL - 1, ge = 1.6;   // (sg: hacia dónde queda la pieza)
+  for (const H of hojasDe(C)) if (persp && R && R.id === H.pieza) { const { en, ang } = H, m = PUERTA / 2 - 1.5, a = ang * Math.PI / 180, gr = GRUESO * .8, sg = Math.abs(en[1] - R.y) < 1 ? 1 : -1, zt = DINTEL - 1, ge = 1.6;   // (sg: hacia dónde queda la pieza)
     const Q = (u, f, z) => W3(0, en[0] + sg * (m - u * 2 * m * Math.cos(a) - f * Math.sin(a)), en[1] + sg * (gr + u * 2 * m * Math.sin(a) - f * Math.cos(a)), z);   // (u: de la bisagra al canto; f: el grueso)
     const cara = ojoP && (() => { const nx = sg * Math.sin(a), ny = sg * Math.cos(a); return (ojoP[0] - en[0] - sg * m) * nx + (ojoP[1] - en[1] - sg * gr) * ny > 0 ? 0 : ge; })();   // (la cara que se ve)
     for (let i = 0; i < 3; i++) { const u0 = i / 3, u1 = (i + 1) / 3, um = (u0 + u1) / 2;
-      cosas.push({ d: E.hondura(Q(um, ge / 2, 0)), f: () => { const re = (a0, a1, z1, z2, col, bo) => { const x0 = Math.max(u0, a0), x1 = Math.min(u1, a1); if (x1 <= x0) return; poly([Q(x0, cara, z1), Q(x1, cara, z1), Q(x1, cara, z2), Q(x0, cara, z2)], col, null);
-          g.strokeStyle = bo || COL.marco; g.lineWidth = 1.2; g.beginPath(); seg(Q(x0, cara, z1), Q(x1, cara, z1)); seg(Q(x0, cara, z2), Q(x1, cara, z2)); if (x0 === a0) seg(Q(x0, cara, z1), Q(x0, cara, z2)); if (x1 === a1) seg(Q(x1, cara, z1), Q(x1, cara, z2)); g.stroke(); };
-        if (i === 2) poly([Q(1, 0, 0), Q(1, ge, 0), Q(1, ge, zt), Q(1, 0, zt)], '#8fa070', COL.marco, 1);
-        re(0, 1, 0, 36, '#a9bb86'); re(0, .16, 36, 62, '#a9bb86'); re(.84, 1, 36, 62, '#a9bb86'); re(0, 1, 62, zt, '#a9bb86'); re(.16, .84, 36, 62, 'rgba(214,232,238,.45)');
-        re(.14, .46, 6, 30, '#9aad78'); re(.54, .86, 6, 30, '#9aad78');
-        if (i === 2) { const c0 = Q(.89, cara ? ge + 1.2 : -1.2, 30); if (E.prof(c0) > CERCA) { const q = Pp(c0), r = Math.max(1.4, 1.1 * s * (persp ? 150 / E.prof(c0) * .5 : 1)); g.fillStyle = '#d8b060'; g.strokeStyle = COL.borde; g.lineWidth = 1; g.beginPath(); g.arc(q[0], q[1], Math.min(r, 14), 0, 7); g.fill(); g.stroke(); } } } }); } }
+      cosas.push({ d: E.hondura(Q(um, ge / 2, 0)), f: () => {
+        if (i === 2) poly([Q(1, 0, 0), Q(1, ge, 0), Q(1, ge, zt), Q(1, 0, zt)], '#839a64', COL.marco, 1);
+        tablero((u, z) => Q(u, cara, z), u0, u1, AFUERA.puerta, 'rgba(214,232,238,.45)', zt, Q(.89, cara ? ge + 1.2 : -1.2, 30)); } }); } }
   if (!afuera) { if (arriba && !R) caja(0, C.ALTO); if (!(R && persp)) suelos(arriba ? 1 : 0, R); }
   // (madera torneada, de las barandas: cada palo, con su grueso según la distancia —el borde de tinta y adentro el color—)
   const listo = (a, b, w, col) => { if (persp && (E.prof(a) < CERCA + 3 || E.prof(b) < CERCA + 3)) return; const k = escalaEn(a.map((v, i) => (v + b[i]) / 2)), an = Math.min(26, Math.max(1.2, w * k)); g.lineCap = 'round'; for (const [c, l] of [[TINTA, an + 1.6], [col, an]]) { g.beginPath(); seg(a, b); g.strokeStyle = c; g.lineWidth = l; g.stroke(); } };
@@ -585,8 +591,11 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       else dib(re(q, -h - 4, h + 4, a - 4.5, a - 2), Z.marco, .7); }
     for (const p of C.puertas) if (p.tipo === 'afuera' && en(p.en)) { const q = plano(p, .6);
       if (Z.porton) { const h = Z.porton, al = Z.altoPorton || 66; dib(re(q, -h, h, 0, al), Z.puerta); for (const k of [-1, 1]) for (const [a, b] of [[[k * h, 1], [0, al - 1]], [[0, 1], [k * h, al - 1]]]) trazoA(q(...a), q(...b), Z.marco, 3.2, 0); trazoA(q(0, 0), q(0, al)); tinta(re(q, -h, h, 0, al), 1.1); continue; }   // (el portón del granero: dos hojas con su equis)
-      const h = PUERTA / 2 - 2; poly(re(q, -h - 3, h + 3, 0, 73), Z.marco, null); tinta(re(q, -h - 3, h + 3, 0, 73), .8); dib(re(q, -h, h, 0, 70), Z.puerta); dib(re(q, -h * .62, h * .62, 40, 63), Z.vidrio, .8); trazoA(q(0, 40), q(0, 63), Z.cruz, 1, 0);
-      for (const k of [-1, 1]) tinta(re(q, k * h * .16, k * h * .68, 8, 32), .7, 'rgba(60,45,25,.5)'); const c = Pp(q(h - 4, 36)); g.fillStyle = '#e2b858'; g.beginPath(); g.arc(c[0], c[1], Math.max(1.2, s * 1.1), 0, 7); g.fill(); g.strokeStyle = TINTA; g.lineWidth = .7 * KT; g.stroke(); }
+      /* (la misma hoja que se ve por dentro —C.hoja—, con lo abierta que esté: gira hacia adentro sobre su bisagra, y por el hueco se ve la penumbra de la casa) */
+      const h = PUERTA / 2 - 1.5, H = hojasDe(C).find(x => Math.hypot(x.en[0] - p.en[0], x.en[1] - p.en[1]) < 1), a = (H?.ang || 0) * Math.PI / 180, sg = -(fuera[1] || fuera[0]), zt = DINTEL - 1, ho = (u, z) => q(sg * (h - u * 2 * h * Math.cos(a)), z, -u * 2 * h * Math.sin(a));
+      poly(re(q, -h - 3, h + 3, 0, 73), Z.marco, null); tinta(re(q, -h - 3, h + 3, 0, 73), .8);
+      if (a > .02) { poly(re(q, -h, h, 0, zt), '#6d5a63', null); g.save(); g.beginPath(); recorte(re(q, -h, h, 0, zt)).map(Pp).forEach((v, k) => g[k ? 'lineTo' : 'moveTo'](...v)); g.closePath(); g.clip(); poly([q(-h, 0), q(h, 0), q(h, 0, -40), q(-h, 0, -40)], '#8a5238', null); tablero(ho, 0, 1, Z.puerta, 'rgba(190,212,220,.6)', zt, ho(.89, 30)); g.restore(); tinta(re(q, -h, h, 0, zt), .8); }
+      else { tablero(ho, 0, 1, Z.puerta, Z.vidrio, zt, ho(.89, 30)); tinta(re(q, -h, h, 0, zt), 1); } }
   }
   /* (la casa por fuera, cerrada: los cuatro muros hasta el techo —los de las puntas, hasta el lomo: el hastial—, con
      ventanas y puerta, y el techo a dos aguas con su alero. Todo en trozos a la lista, cada uno con la hondura de su pie
@@ -697,6 +706,8 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   }
 }
 /* (los colores de afuera, los de la casa del juego original) */
+// (las hojas de las puertas de afuera: C.hoja, la de adelante; C.hojas, las demás)
+const hojasDe = C => [C.hoja, ...(C.hojas || [])].filter(Boolean);
 const AFUERA = { muro: '#f6f1e3', muroSombra: '#e8dfca', techo: '#5f9a58', techoSombra: '#4f8650', techoBajo: '#3f6340', marco: '#fbf8ee', cruz: '#6f8f5a', vidrio: '#aacbd6', postigo: '#5c9452', puerta: '#9ab07a', tabla: 'rgba(110,85,60,.3)', teja: 'rgba(35,65,35,.42)', flores: true };
 /* (los vecinos: el granero, las casas del Sr. Harrison, la Sra. Lynde y Peg Bowen —mapa3d.js—: una casa de una sola ala, a medio frente y b medio
    fondo, con el frente al sur, hecha con la misma mano. Lista para dibujar3d) */

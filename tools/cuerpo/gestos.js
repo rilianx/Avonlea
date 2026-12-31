@@ -378,6 +378,12 @@ const GESTOS = {
     let p = base('de_pie'); const g = Math.sin(t * 2 * Math.PI); p.inclinar = 12; p.cabeza = [6 * g, 24]; const r = E.armar(av, p);
     p = mano(av, p, 0, delSuelo(r, -6.5, 9, MESA + 1.4)); p = mano(av, p, 1, delSuelo(r, 2.5 + 3.6 * g, 10.5 + 1.2 * Math.cos(t * 2 * Math.PI), MESA + 4)); p.mano = ['tela', 'plancha']; p.manos = ['abierta', 'agarra']; p.cara = 'neutra';
     p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
+  // (de pie a la mesa: pasa el paño en redondo, y después alisa el mantel con las dos manos, del medio hacia los lados)
+  arreglar_la_mesa: { postura: 'de_pie', vuelta: 6, repite: true, motor: 'arreglar_la_mesa', pose(av, t){
+    let p = base('de_pie'); const g = t * 6 * Math.PI, w = ida_y_vuelta(t, .5, .6, .92, 1), a = ida_y_vuelta(t, .62, .86, .92, 1); p.inclinar = 18; p.girar = 5 * Math.sin(g) * (1 - w); p.cabeza = [6 * Math.sin(g) * (1 - w), 22]; const r = E.armar(av, p), z = MESA + 3.2;
+    const paño = [3 + 3.4 * Math.cos(g), 14.5 + 2 * Math.sin(g)], quieta = [-6, 12.5], lisa = l => [(l ? 1 : -1) * (2 + 6 * a), 15.5 - 1.5 * a];
+    for (const l of [0, 1]) { const b = l ? paño : quieta, c = lisa(l); p = mano(av, p, l, delSuelo(r, b[0] + (c[0] - b[0]) * w, b[1] + (c[1] - b[1]) * w, z)); }
+    p.mano = [null, 'tela']; p.manos = ['abierta', 'agarra']; p.cara = 'neutra'; p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }]; return p; } },
   // (de pie a la mesa: colar la leche —la derecha inclina el balde, la izquierda sostiene la jarra, con el paño en la boca—)
   colar: { postura: 'de_pie', vuelta: 5, repite: true, motor: 'colar_la_leche', pose(av, t){
     let p = base('de_pie'); const w = ida_y_vuelta(t, .08, .3, .72, .92); p.inclinar = 10; p.cabeza = [-3, 24]; const r = E.armar(av, p), y = 16;
@@ -704,7 +710,7 @@ for (const [n, posts] of Object.entries(EN_POSTURA)) for (const post of posts) {
 const deQue = n => { for (const s of Object.values(NOMBRE_POST)) if (n?.endsWith(s) && EN_POSTURA[n.slice(0, -s.length)]) return n.slice(0, -s.length); return n; };   // (leer_en_el_suelo → leer)
 const enPostura = (n, post) => { n = deQue(n); if (n === 'marearse' && post === 'sentada') return 'mareada_en_el_sofa'; const v = n + NOMBRE_POST[post]; return GESTOS[v] ? v : (GESTOS[n]?.postura === post ? n : null); };
 // (lo que se hace sentada donde haya; y lo que se hace con un mueble —o con la vaca—: hay que ir hasta él)
-const SE_SIENTA = new Set(['leer', 'coser', 'soñar', 'comer', 'beber', 'tejer', 'fumar_pipa']), CON_QUE = { comer: 'mesa', beber: 'mesa', amasar: 'mesa', planchar: 'mesa', colar: 'mesa', revolver: 'estufa', avivar: 'estufa', fregar: 'fregadero', batir: 'mantequera', dormir: 'cama', ordeñar: 'vaca' };
+const SE_SIENTA = new Set(['leer', 'coser', 'soñar', 'comer', 'beber', 'tejer', 'fumar_pipa']), CON_QUE = { comer: 'mesa', beber: 'mesa', amasar: 'mesa', arreglar_la_mesa: 'mesa', planchar: 'mesa', colar: 'mesa', revolver: 'estufa', avivar: 'estufa', fregar: 'fregadero', batir: 'mantequera', dormir: 'cama', ordeñar: 'vaca' };
 function clip(av, nombre, x = {}){
   x = { lejos: 26, dz: 0, mira: 0, ...x }; for (const q of ['lejos', 'dz', 'mira']) x[q] = Math.round(x[q]);
   const k = (av.nombre || '') + '|' + JSON.stringify(av.medidas || {}) + (av.escala || 1) + (av.gordura || 0) + '|' + nombre + '|' + JSON.stringify(x);
@@ -837,7 +843,7 @@ const tono = texto => (TONOS.find(([re]) => re.test(texto || '')) || [0, 'contar
 const GESTO = { ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', alzar_la_voz: 'linea_alzar_la_voz', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
   revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
-  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', amasar: 'amasar', batir: 'batir', colar: 'colar', respirar_dormida: 'dormir', acomodarse: 'dormir',
+  recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', arreglar_la_mesa: 'arreglar_la_mesa', amasar: 'amasar', batir: 'batir', colar: 'colar', respirar_dormida: 'dormir', acomodarse: 'dormir',
   sacar_de_la_alacena: 'sacar_de_la_alacena', poner_en_la_mesa: 'poner_en_la_mesa',
   servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', abrir_la_puerta: 'abrir_la_puerta', cerrar_la_puerta: 'cerrar_la_puerta', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
   pasearse_nerviosa: 'esperar_nerviosa', poner_tetera: 'avivar', servir_y_dar: 'servir_y_dar', conversar_sentada: 'conversar_sentada', un_sorbo: 'un_sorbo',
@@ -968,6 +974,18 @@ function leche(av, pose, k, seg = 150){
 function cuantaLeche(P, dt, ahora, V, q){
   const manda = !!(V && q && V.orden(q)?.verbo === 'ordeñar'), L = P.leche && ahora - P.leche.t < 40 && P.leche.k < 1 ? P.leche : { k: 0 }, seg = LECHE_MIN / (V?.vel || .1), k = manda ? V.avance(q, 'ordeñar') ?? L.k : Math.min(1, L.k + dt / seg);
   P.leche = { k, t: ahora, manda, seg }; return k; }
+/* LA MISMA COSA, siempre con el mismo dibujo: el banquito y los baldes que se llevan en la mano —o en que se sienta quien ordeña— son
+   los mismos que están en el suelo (la cosa suelta de dibujo.js, puesta donde va la mano); si no, al tomarlos cambiaban de forma */
+const TABURETE = { cosa: 'banquito', a: 3.6, b: 3.6, alto: 5.2 }, EN_MANO = { banquito: { ...TABURETE, baja: 5.4, fuera: 2.4 }, balde: { cosa: 'balde', baja: 9.6 }, balde_leche: { cosa: 'balde', lleno: .95, baja: 9.6 }, maiz: { cosa: 'balde', lleno: .95, maiz: true, baja: 9.6 } };
+function mismaCosa(av, pose){
+  const lleva = [0, 1].filter(l => EN_MANO[pose.mano?.[l]] && !pose.vuelca), ordeña = pose.asiento === 'silla' && pose.objetos?.some(o => o.cosa === 'vaca'); if (!lleva.length && !ordeña) return pose;
+  const p = { ...pose, objetos: [...(pose.objetos || [])] };
+  if (ordeña) { p.asiento = null; p.objetos.push({ ...TABURETE, en: [0, 0, 0], antes: -1.5 }); }
+  if (lleva.length) { const r = E.armar(av, pose), v = l => [0, 1, 2].map(i => r.mano[l][i] - (i < 2 ? r.cadera[i] : 0)), ejes = [[1, 0, 0], [0, 1, 0]].map(e => ap(r.R0, e)); p.mano = [...pose.mano]; p.manos = [...(pose.manos || ['relajada', 'relajada'])];
+    for (const l of lleva) { const { baja, fuera = 0, ...ob } = EN_MANO[pose.mano[l]], d = v(l), [x, y] = ejes.map(e => e[0] * d[0] + e[1] * d[1] + e[2] * d[2]);
+      p.mano[l] = null; p.manos[l] = 'agarra'; p.objetos.push({ ...ob, en: [x + (l ? 1 : -1) * fuera, y, d[2] - baja], giro: 90, prof: [0, 0, baja], antes: .8 }); } }
+  return p; }
+if (typeof window !== 'undefined' && window.Dibujo) { const D = window.Dibujo, dibujar = D.dibujar; D.dibujar = (c, av, pose, o) => dibujar(c, av, mismaCosa(av, pose), o); }
 const agregar = G => Object.assign(GESTOS, G), PARTES = { sum, ap, por, base, mano, delPecho, delSuelo, boca, claves, ida_y_vuelta, tramo, suave };
-return { agregar, leche, cuantaLeche, LECHE_MIN, PARTES, DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
+return { agregar, TABURETE, leche, cuantaLeche, LECHE_MIN, PARTES, DEL_MOTOR, GESTOS, clip, FPS, ARMARIO, BANQUITO, SITIOS_BANQUITO, trasBuscar, ABRE, trasPuerta, enPostura, deQue, SE_SIENTA, CON_QUE, LINEA, retocar, PASOS, seguir, CHARLAS, charla, contexto, tono };
 });

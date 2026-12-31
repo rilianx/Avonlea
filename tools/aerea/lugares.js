@@ -10,7 +10,7 @@ const DM2 = GE.DEL_MOTOR, KC = CORRAL.y + CORRAL.h, B0 = O.BEDS[0], BN = O.BEDS[
 // (k: qué; l: el lugar del lógico; x, y: dónde está en el suelo —sube: cuánto más arriba cuelga—; pie: dónde se para quien lo toma, y hacia dónde mira; util: su lugar de siempre)
 const SITIOS2 = [
   { k: 'baldes', l: 'corral', x: CORRAL.x + CORRAL.w * .76, y: KC + 2, sube: 7, pie: [0, 13, 0], alto: 20, ancho: 13, util: 1 },
-  { k: 'banquito', l: 'corral', x: CORRAL.x + CORRAL.w * .92, y: KC + 5, pie: [0, 12, 0], dib: { a: 3.6, b: 3.6, alto: 8 }, alto: 12, ancho: 9, util: 1 },
+  { k: 'banquito', l: 'corral', x: CORRAL.x + CORRAL.w * .92, y: KC + 5, pie: [0, 12, 0], dib: { a: 3.6, b: 3.6, alto: 5.2 }, alto: 12, ancho: 9, util: 1 },
   { k: 'horqueta', x: CORRAL.x + CORRAL.w * .08, y: KC + 4, pie: [4, 12, 0], dib: { giro: 0, apoya: 3, ladea: 2 }, alto: 34, ancho: 7, util: 1 },
   { k: 'martillo', x: CORRAL.x + CORRAL.w * .24, y: KC + 2, sube: 11, pie: [0, 13, 0], alto: 20, ancho: 7, util: 1 },
   { k: 'regadera', l: 'huerta', x: B0.x - 30, y: B0.y + 14, pie: [0, 10, 0], alto: 14, ancho: 9, util: 1 },
