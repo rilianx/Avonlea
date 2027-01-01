@@ -1121,7 +1121,7 @@ function pasoCuerpo(dt){
       yo.x = pies[0]; yo.y = pies[1];   // (la siguiente transición empieza con los pies ahí)
       yo.anclaPostura = [s.x, s.y]; empezarTrans(); } }
   }
-  if (yo.modo === 'postura') { pose = { ...E.POSTURAS[yo.postura], ancla: 'cadera' }; mundo = yo.anclaPostura; }
+  if (yo.modo === 'postura') { pose = { ...E.posturaDe(av, yo.postura), ancla: 'cadera' }; mundo = yo.anclaPostura; }
   if (otra.on && !otra.carro) {   // (la otra: de pie, mirando; o haciendo lo suyo mientras yo hace lo mío)
     if (yo.modo !== 'gesto') otra.g = null;
     let po = yo.con ? otra.delBrazo : { ...E.POSTURAS.de_pie };
@@ -1138,7 +1138,7 @@ function pasoCuerpo(dt){
     if (q.m >= .12 && G.postura === 'de_pie' && !C.anda) { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
     else {
       const f = G.S ? G.S.cuadro(G.t).pose : !desparejo || DE_A_DOS.has(G.nombre) ? E.cuadroEn(C, G.t, true) : Humano.retoca(yo, E.cuadroEn(C, G.t, true), { gesto: Humano.JUEGA.has(G.nombre) ? G.nombre : null, t: reloj }), k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
-      const b = G.postura === 'de_pie' ? pose : { ...E.POSTURAS[G.postura], ancla: 'cadera' };
+      const b = G.postura === 'de_pie' ? pose : { ...E.posturaDe(av, G.postura), ancla: 'cadera' };
       const m = E.mezclar(b, f, k); if (f.alto != null && b.alto == null) { const z = E.armar(av, b).cadera[2]; m.alto = z + (f.alto - z) * k; }   // (lo que tiene su altura —acostada en la cama, encima del colchón—: de la de ahora a esa)
       pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)
       Object.assign(pose, { mano: f.mano, manos: f.manos, cara: f.cara, objetos: k > .3 ? f.objetos : undefined, posada: f.posada && !G.cosa ? { ...f.posada, cosa: G.suelta || 'manzana' } : undefined, apunta: f.apunta, corona: f.corona });

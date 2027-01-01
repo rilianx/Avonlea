@@ -7,8 +7,9 @@ var Cama3d = (() => {
   const RAD = Math.PI / 180, D = Dibujo, E = Esqueleto, ale = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, tr = (t, a, b) => ale((t - a) / (b - a));
   const LAT = 24;   // (desde el eje de la cama hacia su lado libre: hasta dónde se llega)
   // (toma el camisón de debajo de la almohada, se lo pasa por la cabeza y le cae hasta los tobillos; después abre la cama y se da vuelta)
-  const PRE = { paso: [0, .5], toma: [.4, .95], alza: [1, 1.5], pone: [1.5, 2.2], cambia: 2.05, destapa: [2.3, 3.3], gira: [3.4, 4], fin: 4 };
-  const AGARRA = [1.7, 2.15], SUBE = [2.15, 4.1], SUELTA = [4.1, 4.5];   // (ya con las piernas arriba: toma la colcha, se la sube mientras se recuesta, y mete los brazos)
+  const PRE = { paso: [0, .6], toma: [.5, 1.2], alza: [1.3, 1.95], pone: [1.95, 2.9], cambia: 2.72, destapa: [3.05, 4.25], gira: [4.4, 5.3], fin: 5.3 };
+  // (ya con las piernas arriba: las dos manos toman la colcha; una se la sube mientras baja sobre el otro codo; tendida, tira con las dos y mete los brazos. [desde, llega, suelta, hasta])
+  const SUBE = [4.5, 7.35], TIRA = { apoya: [[3.75, 4.15, 4.5, 4.8], [6.7, 7.1, 7.4, 7.9]], otra: [[3.75, 4.15, 7.4, 7.9]] };
   // (la ropa de dormir: un camisón largo, hasta los tobillos)
   const cache = new Map();
   function vestida(P){ const st = P.enCama?.st; if (!st?.camison) return P.av; const k = P.av.nombre + !!st.botas; if (!cache.has(k)) { const L = P.av.look;
@@ -20,10 +21,10 @@ var Cama3d = (() => {
     let falta = 0;
     return { dur, pie: Q, rumbo: mira, en(t){
       const c = t - PRE.fin, abre = tr(t, ...PRE.destapa), tapa = tr(c, T0 + SUBE[0], T0 + SUBE[1]);
-      const st = { camison: t > PRE.cambia, botas: c > T0 + .25 ? botas : null, zapatos: av.look.botas || av.look.zapatos || '#5b3a28',
-        abre: abre * (1 - tapa), bulto: tr(c, T0 + 1, T0 + 1.9), m: { h: m.hombros + 2.6, f: m.fondo * 2 }, ocupa: c > T0 * .8 };
-      if (c >= 0) { const s = C.en(Math.min(c, C.dur)), w = tr(c, T0 + AGARRA[0], T0 + AGARRA[1]) * (1 - tr(c, T0 + SUELTA[0], T0 + SUELTA[1]));
-        if (w > 0) { const o = { rumbo: s.rumbo, x: s.x, y: s.y }, B = borde(S.m, st); for (const l of [0, 1]) { const h = E.armar(av, s.pose, o).hombro[l], q = B(l ? 1 : -1, h), a = E.alcanzar(av, s.pose, l, q, o); falta = a.falta; s.pose.brazos[l] = s.pose.brazos[l].map((v, i) => v + (a.pose.brazos[l][i] - v) * w); } s.pose.manos = w > .6 ? ['agarra', 'agarra'] : undefined; }
+      const st = { camison: t > PRE.cambia, botas: c > T0 + .6 ? botas : null, zapatos: av.look.botas || av.look.zapatos || '#5b3a28',
+        abre: abre * (1 - tapa), bulto: tr(c, T0 + 2.4, T0 + 3.5), m: { h: m.hombros + 2.6, f: m.fondo * 2 }, ocupa: c > T0 * .8 };
+      if (c >= 0) { const s = C.en(Math.min(c, C.dur)), ww = [0, 1].map(l => Math.max(...TIRA[l === C.a ? 'apoya' : 'otra'].map(q => tr(c, T0 + q[0], T0 + q[1]) * (1 - tr(c, T0 + q[2], T0 + q[3])))));
+        if (Math.max(...ww) > 0) { const o = { rumbo: s.rumbo, x: s.x, y: s.y }, B = borde(S.m, st); for (const l of [0, 1]) { const w = ww[l]; if (!w) continue; const h = E.armar(av, s.pose, o).hombro[l], q = B(l ? 1 : -1, h), a = E.alcanzar(av, s.pose, l, q, o); falta = a.falta; s.pose.brazos[l] = s.pose.brazos[l].map((v, i) => v + (a.pose.brazos[l][i] - v) * w); } if (Math.max(...ww) > .6) s.pose.manos = ww.map((w, l) => w > .6 ? 'agarra' : s.pose.manos?.[l] || 'relajada'); }
         return { ...s, st, falta }; }
       const k = tr(t, ...PRE.paso), x = Q[0] + (C.pie[0] - Q[0]) * k, y = Q[1] + (C.pie[1] - Q[1]) * k; let p = pie, rumbo = mira;
       if (t < PRE.pone[1]) {

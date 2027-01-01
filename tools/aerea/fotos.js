@@ -36,7 +36,7 @@ function vueltaDe(av, sel){ if (sel === 'andar') return E.marcha(av, 'caminar').
 function poseDe(av, sel, u, aj){
   let p;
   if (sel === 'andar') p = E.andar(av, u % 1, 'caminar');
-  else if (sel.startsWith('p:')) { p = JSON.parse(JSON.stringify(E.POSTURAS[sel.slice(2)])); if (/sentada/.test(sel)) p.ancla = 'cadera'; }
+  else if (sel.startsWith('p:')) { p = JSON.parse(JSON.stringify(E.posturaDe(av, sel.slice(2)))); if (/sentada/.test(sel)) p.ancla = 'cadera'; }
   else { const C = GE.clip(av, sel.slice(2)); p = JSON.parse(JSON.stringify(C.cuadros[Math.floor((u % 1) * C.cuadros.length)])); }
   const ob = MANO[aj.mano];
   if (p.mano) p.mano = p.mano.map(x => Gestos.DEL_MOTOR.enMano(x, ob || (/alacena|en_la_mesa/.test(sel) ? 'vaso' : 'manzana')));

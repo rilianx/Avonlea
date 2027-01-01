@@ -409,7 +409,7 @@ if (!new URLSearchParams(location.search).has('real')) {
 ES.pasos.sort((a, b) => a.s - b.s);
 for (const q of QS) PER[q] = { q, av: avDe(q), recs: ST[q].recs, wp: ST[q].wp, x: null, y: null, rumbo: 180, fase: 0, pose: null, g: null, mueve: 0, cara: 'neutra', ultimo: null };
 // (quieta, sin gesto: su postura; a la mesa, sentada tan alta como cuando conversa)
-function quietaEn(av, r){ const po = r?.cuadro?.postura; return po === 'sentada' && r.junto_a === 'mesa' ? GE.clip(av, 'conversar_sentada').cuadros[0] : E.POSTURAS[po] || E.POSTURAS.de_pie; }
+function quietaEn(av, r){ const po = r?.cuadro?.postura; return po === 'sentada' && r.junto_a === 'mesa' ? GE.clip(av, 'conversar_sentada').cuadros[0] : E.posturaDe(av, po) || E.POSTURAS.de_pie; }
 // LO QUE SE TOMA Y SE DEJA en la cocina —agarres.js—: todo de una vez, con los tiempos de los registros ya montados
 const MUEBLES_A = Object.fromEntries(['mesa', 'alacena'].map(id => [id, MUEBLES.find(m => m.lugar === 'cocina' && m.id === id)]).filter(x => x[1]));
 const sentadaEn = q => { const r = PER[q]?.recs.find(r => r.lugar === 'cocina' && r.junto_a === 'mesa' && !r.va && r.cuadro?.postura === 'sentada'); if (!r) return null; const s = sitio(q, r, gestoDe(r)); return { q, av: avDe(q), x: s.p[0], y: s.p[1], rumbo: s.rumbo }; };

@@ -108,7 +108,7 @@ pone('barbilla_en_las_manos', 'sentada_suelo', 6, 'la barbilla en las manos, so�
   const s = sen(t), p = con('sentada_suelo', { inclinar: 18, cabeza: [7 * s, 2, 5 * s], cara: t > .55 && t < .85 ? 'feliz' : 'pensativa', piernas: [[116, 9, 104, null], [116, 9, 104, null]] }), r = E.armar(av, p); let q = p;
   for (const l of [0, 1]) q = mano(av, q, l, cara(r, (l ? 1 : -1) * .62, .75, -.62)); return manos(q, 'puño'); });
 pone('mirar_de_guata', 'boca_abajo', 5, 'de guata en el pasto, la cara en las manos', (av, t) => {
-  const p = con('boca_abajo', { cabeza: [14 * sen(t), -30, 5 * sen(t)], cara: t > .5 ? 'feliz' : 'pensativa', piernas: [0, 1].map(l => [-84, 5, 66 + 38 * sen(t, 2, l * .5), 30]) }), r = E.armar(av, p); let q = p;
+  const g = E.deGuata(av, 'cara'), p = Object.assign(g, { cabeza: [14 * sen(t), g.cabeza[1], 5 * sen(t)], cara: t > .5 ? 'feliz' : 'pensativa', piernas: [0, 1].map(l => [g.piernas[l][0], 5, 66 + 38 * sen(t, 2, l * .5), 30]) }), r = E.armar(av, p); let q = p;
   for (const l of [0, 1]) q = mano(av, q, l, cara(r, (l ? 1 : -1) * .6, .7, -.7)); return manos(q, 'puño'); });
 pone('sentir_el_viento', 'de_pie', 5, 'los ojos cerrados, los brazos al viento', (av, t) => {
   const s = sen(t), p = con('de_pie', { inclinar: -6 + 3 * s, ladear: 4 * sen(t, 1, .25), cabeza: [6 * s, -14, 6 * s], brazos: [[-14, 58 + 7 * s, 8], [-14, 58 - 7 * s, 8]], cara: 'dormida' }); return manos(p, 'abierta'); });
