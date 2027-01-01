@@ -745,6 +745,7 @@ function libro(c, r, P, s, gris){
 // los brazos, los muslos y el suelo. Con memoria (o.cuelga, ver EL VIENTO Y LO QUE CUELGA) además
 // se mece: se atrasa al girar o correr. Sin memoria, cae hasta quedar quieto: el mismo dibujo siempre para la misma pose.
 const PELO = { mechones: 11, nudos: 7, peso: 300, aire: 2, largos: [.80, .93, .86, 1.02, .95, 1.06, .92, 1.0, .84, .95, .78] };
+const CADA_TRENZA = 120;   // (segundos, al menos, entre una vez que se le viene una trenza adelante y la otra: las demás veces vuelven solas a la espalda)
 function peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena, trenzas, casco = 1 }, est = {}, dt = 0, quieto = false){
   if (quieto && est.nudos) return est;
   const n = trenzas ? 6 : PELO.nudos, lgo = trenzas ? rad * 2.7 : rad * melena, raiz = [], tam = [], sigue = [], grueso = trenzas ? .25 : .10, suave_ = trenzas ? 26 : 46;
@@ -783,8 +784,8 @@ function peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena, trenzas, casco = 1 }, 
         const e = M[k - 1], d = res(p, e); if (pesa && i !== toma) { const l = Math.hypot(...d) || 1e-6, ho = Math.hypot(d[0], d[1]); if (d[2] > -.68 * l && ho > 1e-6) { d[0] *= .733 * l / ho; d[1] *= .733 * l / ho; d[2] = -.68 * l; } }   // (la trenza pesa: vuela hasta unos 47°, no más)
         const c = tam[i] / (Math.hypot(...d) || 1e-6); M[k] = [e[0] + d[0] * c, e[1] + d[1] * c, e[2] + d[2] * c]; } }); } }
   if (trenzas) { const f = est.nudos.map(M => punto(res(M[n - 1], r.pecho), ey)); if (dt && est.f && !nuevo) f.forEach((x, i) => { pasa[i] = Math.max(0, pasa[i] - dt); if (i === toma || (sc && sc.l === i)) return;
-      if (!atras) { if (x > m.fondo * .5 && !del[i] && !est.baja) { est.baja = true; est.vez = (est.vez || 0) + 1; const v = est.vez % 5; for (const j of [0, 1]) if (v === 0 || v === j + 1) del[j] = true; } }   // (al agacharse: una, la otra, las dos, o ninguna)
-      else if (est.v0 > 60 && est.v1 < 15 && !del[i] && !(est.hace > 0)) { est.hace = 3; est.vez = (est.vez || 0) + 1; const j = est.vez % 2; if (!del[j]) { pasa[j] = .4; del[j] = true; } } });   // (al frenar de golpe viniendo corriendo: una)
+      if (!atras) { if (x > m.fondo * .5 && !del[i] && !est.baja) { est.baja = true; if (est.hace > 0) return; est.hace = CADA_TRENZA; est.vez = (est.vez || 0) + 1; const v = est.vez % 5; for (const j of [0, 1]) if (v === 0 || v === j + 1) del[j] = true; } }   // (al agacharse: una, la otra, las dos, o ninguna)
+      else if (est.v0 > 60 && est.v1 < 15 && !del[i] && !(est.hace > 0)) { est.hace = CADA_TRENZA; est.vez = (est.vez || 0) + 1; const j = est.vez % 2; if (!del[j]) { pasa[j] = .4; del[j] = true; } } });   // (al frenar de golpe viniendo corriendo: una)
     if (atras) est.baja = false; est.f = f; est.hace = Math.max(0, (est.hace || 0) - dt); if (dt && !nuevo) { const V = Math.hypot(raiz[0][0] - r0[0][0], raiz[0][1] - r0[0][1]) / dt; est.v1 = V; est.v0 = Math.max(V, (est.v0 || 0) - 110 * dt); } }
   if (asienta) est.antes = est.nudos.map(M => M.map(p => [...p]));
   est.raiz = raiz[R5]; est.raices = raiz; est.sigue = sigue; if (!trenzas) est.quieta = [0, 1].map(j => { const i = PELO.mechones + j; return sum(sigue[i], por(Hu, -tam[i] * (n - 2))); });

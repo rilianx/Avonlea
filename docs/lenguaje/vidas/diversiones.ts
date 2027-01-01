@@ -224,7 +224,7 @@ export const ocurrencias = ocurrenciasDe({
   mirar_las_nubes: [{ hace: ['reirse_en_el_suelo'], dice: '¡Se le cayó la nariz a esa!' }, { hace: ['mirar_de_guata'] }, { hace: ['abrazarse_las_rodillas'], piensa: 'Esa trae lluvia.' }],
   barbilla_en_las_manos: [{ hace: ['abrazarse_las_rodillas'] }, { hace: ['estirarse', 'barbilla_en_las_manos'] }, { hace: ['recoger', 'deshojar_una_margarita'] }, { hace: ['contar_con_los_dedos'], piensa: 'Un cerro, dos cerros…' }, { hace: ['mostrar_a_lo_lejos'], dice: '¡Un velero!' }],
   mirar_de_guata: [{ hace: ['acechar'], piensa: '¿Qué camina ahí?' }, { hace: ['mirar_las_nubes'] }, { hace: ['soplar_un_diente_de_leon'] }],
-  sentir_el_viento: [{ hace: ['volando'], dice: '¡Me lleva!' }, { hace: ['girar_y_girar'] }, { hace: ['escuchar_el_bosque'], piensa: 'Viene del mar.' }],
+  sentir_el_viento: [{ hace: ['volando'], dice: '¡Me lleva!' }, { hace: ['girar_y_girar'] }, { hace: ['echarse_la_trenza', 'sentir_el_viento'] }, { hace: ['escuchar_el_bosque'], piensa: 'Viene del mar.' }],
   quedarse_callada: [{ hace: ['reirse_en_el_suelo'], dice: '¡Perdí!' }, { hace: ['abrazarse_las_rodillas'], piensa: 'Ya casi. Un minuto más.' }, { hace: ['estirarse'] }],
   contar_con_los_dedos: [{ hace: ['abrazarse_las_rodillas'] }, { hace: ['reirse_en_el_suelo'], dice: '¡Me quedé sin dedos!' }, { hace: ['admirar'] }],
   mirar_por_la_ventana: [{ hace: ['saludarse_en_el_vidrio'] }, { hace: ['lanzar_besos'], dice: '¡Buenos días, cerezo!' }, { hace: ['mostrar_a_lo_lejos'], piensa: 'Por ahí llegué yo.' }, { hace: ['estirarse'] }],
@@ -270,7 +270,7 @@ export const ocurrencias = ocurrenciasDe({
   tragica: [{ hace: ['desmayo_tragico'], dice: '¡Ay de mí!' }, { hace: ['suspirar'] }, { hace: ['rezar_de_monja'] }],
   volando: [{ hace: ['girar_y_girar'] }, { hace: ['salta'] }, { hace: ['sentir_el_viento'] }, { hace: ['aletear_como_abeja'] }],
   de_hada: [{ hace: ['oler_una_flor'], piensa: 'Aquí duerme otra.' }, { hace: ['girar_y_girar'] }, { hace: ['soplar_un_diente_de_leon'] }],
-  de_pie: [{ hace: ['admirar'] }, { hace: ['sentir_el_viento'] }, { hace: ['echarse_la_trenza'] }, { hace: ['estirarse'] }, { hace: ['pensar'] }],
+  de_pie: [{ hace: ['admirar'] }, { hace: ['sentir_el_viento'] }, { hace: ['estirarse'] }, { hace: ['pensar'] }],
   sentada_suelo: [{ hace: ['abrazarse_las_rodillas'] }, { hace: ['barbilla_en_las_manos'] }],
   agachada: [{ hace: ['acechar'] }, { hace: ['mirar_hormigas'] }],
 })

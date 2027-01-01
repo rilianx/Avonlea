@@ -59,7 +59,8 @@ const suelta = p => !p.mano?.some(Boolean) && !p.objetos?.length && !p.asiento;
 function trenza(P, pose, dt, libre = true){ const del = P.cuelga?.pelo?.del, T = P.trz ||= { esp: 0, l: -1, t: 0 };
   if (T.l < 0) { const l = del ? del.findIndex((x, i) => x && !pose.mano?.[i]) : -1; if (l < 0 || !libre || !suelta({ ...pose, asiento: null }) || Math.abs(pose.inclinar || 0) > 25) { T.esp = l < 0 ? 0 : Math.max(0, T.esp - dt); return pose; }
     if ((T.esp += dt) < (T.cuando ??= al(.7, 2.2))) return pose; Object.assign(T, { l, t: 0, esp: 0, cuando: null }); }
-  T.t += dt; const u = T.t / 1.5, l = T.l; if (u >= 1 || !libre || pose.mano?.[l]) { T.l = -1; return pose; } return GE.echarTrenza(P.av, pose, l, u); }
+  T.t += dt; const u = T.t / 1.5, l = T.l; if (u >= 1 || !libre || pose.mano?.[l]) { T.l = -1; if (del) del[l] = false; return pose; }   // (si la interrumpen, no insiste: la trenza vuelve sola)
+  return GE.echarTrenza(P.av, pose, l, u); }
 // fijo: para las fotos, por escalones → [pose, clave]; si no, sigue el tiempo de corrido
 function retoca(P, p, { gesto = null, t = 0, vuelta = 2, fijo = false, libres = true } = {}){
   const d = P.desc, L = libres && suelta(p); let k = '';
