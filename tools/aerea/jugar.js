@@ -462,7 +462,7 @@ function poseDe(P){
   else if (P.g?.S) { const c = P.g.S.cuadro(Math.floor(P.g.t * 12) / 12, true); p = copia(c.pose); k = c.clave; }
   else if (P.g) { const C = P.g.C, n = C.cuadros.length, j = C.repite ? Math.floor(P.g.t * C.fps) % n : Math.min(n - 1, Math.floor(P.g.t * C.fps)), q = j - j % 2; p = copia(C.cuadros[q]); k = P.g.nombre + q; if (desparejo(P) && !P.g.par && !DE_A_DOS.has(P.g.nombre)) { const [p2, k2] = Humano.retoca(P, p, { gesto: Humano.JUEGA.has(P.g.nombre) ? P.g.nombre : null, t: P.g.t, vuelta: n / C.fps, fijo: true, libres: !P.mano && !P.carga?.length }); p = p2; k += k2; } }
   else if (P.con || P.la) { const i = P.mov ? Math.floor(P.fase * 12) % 12 / 12 : Math.floor(reloj / 3 % 1 * 30) / 30; p = GE.DEL_MOTOR.delBrazo(P.av, (P.con || P.la).av, P.con ? 'lleva' : 'va', P.mov ? i : null, i); k = 'delbrazo' + (P.con ? 'L' : 'V') + (P.mov ? 'a' : 'q') + i.toFixed(2); }
-  else if (P.mov) { const st = mareada(P), nF = P.manera && st ? 12 : 8, i = Math.floor(P.fase * nF) % nF, m = P.corre && !st ? 'correr' : 'caminar'; p = E.andar(P.av, i / nF, m, st); k = m + (st || '') + i; if (P.desc && desparejo(P)) { const [p2, k2] = Humano.retoca(P, copia(p), { fijo: true, libres: !P.mano && !P.carga?.length }); p = p2; k += k2; } }
+  else if (P.mov) { const st = mareada(P), nF = P.manera && st ? 12 : 8, i = Math.floor(P.fase * nF) % nF, m = P.corre && !st ? 'correr' : 'caminar'; p = E.andar(P.av, i / nF, m, st); k = m + (st || P.av.manera?.[m] || '') + i; if (P.desc && desparejo(P)) { const [p2, k2] = Humano.retoca(P, copia(p), { fijo: true, libres: !P.mano && !P.carga?.length }); p = p2; k += k2; } }
   else { const post = P.post; p = post ? copia(E.transicion(P.av, ENTRAR[post].at(-1), 99, { dir: 4 }).pose) : copia(E.POSTURAS.de_pie); k = post || 'de_pie'; }   // (quieta en su postura: como queda al final de su transición)
   { const m = manoDeGuia(P); if (m != null && !P.g && !P.clip && !P.trans) { const va = guiaDe(P) === VACA; p.brazos[m] = va ? [-14, 16, 22] : [44, 12, 40]; p.manos = m ? ['relajada', 'puño'] : ['puño', 'relajada']; k += (va ? 'cuerda' : 'guia') + m; guiaDe(P).guia.mano = E.armar(P.av, p, { rumbo: dir3D(P.ang) * 45 }).mano[m]; } }   // (llevando al caballo del cabestro)
   // (de una cosa a otra —de quieta a saludar, de un gesto a caminar— no salta: en .24 s pasa de la pose que tenía a la nueva)
@@ -606,7 +606,7 @@ function cuadro(ahora){
   guiar(dt); manejar(dt); for (const P of GENTE) if (P.carro != null) { P.x = CARRO.x; P.y = CARRO.y + 2; }   // (en el carrito, va donde va el carrito)
   GANCHO.cuadro(dt); const pzV = GANCHO.foco().pieza;
   if (pzV !== VISTA_PZ) { CAMBIO = { antes: copiaDe(cv), dir: haciaPieza(VISTA_PZ, pzV), desde: ahora }; VISTA_PZ = pzV; opciones(); }
-  Nitidez.medir(ahora); const CW = innerWidth, CH = innerHeight, dpr = Nitidez.dpr(CW, CH);
+  Nitidez.medir(ahora); const CW = innerWidth, CH = innerHeight - (window.Arbol?.tapa || 0), dpr = Nitidez.dpr(CW, CH);
   if (cv.width !== Math.round(CW * dpr) || cv.height !== Math.round(CH * dpr)) { cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a1d14'; g.fillRect(0, 0, cv.width, cv.height);
   const titulo = VISTA_PZ === 'afuera' ? cuadroAfuera(dpr, CW, CH) : cuadroPieza(dpr, CW, CH, VISTA_PZ);
@@ -677,7 +677,7 @@ function opsAfuera(P){
   if (Math.hypot(P.x - PUMP.x, P.y - PUMP.y) < 70 && !P.mano) ops.push(['💧 sacar agua de la bomba', () => ir(P, PUMP.x - 16, PUMP.y + 8, () => { P.ang = 90; accion(P, 'empujar', { fin: () => { if (!P.mano) { P.mano = 'balde'; avisar('Un balde de agua.'); } } }); })]);
   return ops; }
 function opciones(){
-  GANCHO.opciones(); barraCerca.innerHTML = ''; abajo.innerHTML = '';
+  GANCHO.opciones(); barraCerca.innerHTML = ''; abajo.innerHTML = ''; if (window.Arbol?.boton) abajo.append(Arbol.boton);
   const P = YO, pz = P.pieza, ops = pz === 'afuera' ? opsAfuera(P) : [];
   if (pz !== 'afuera') for (const [txt, ge, j] of QUE[pz] || []) if (existe(ge)) ops.push([txt, () => GANCHO.conUtiles(P, ge, () => hacer(P, ge, j, ge === 'sacar_de_la_alacena' ? { medio: [.5, () => { P.mano ||= 'vaso'; }] } : {}), !!j)]);
   if (P.carro == null) {

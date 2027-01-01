@@ -7,6 +7,8 @@
      sentada o de pie, qué tiene en la mano, con qué gesto, qué deja en la mesa. Aquí solo se decide dónde se para
      (cada pieza tiene sus sitios: junto a la estufa, las sillas de la mesa…) y por dónde camina (rodeando los muebles).
    - Las líneas van en globos; la narración, arriba.
+   - 🎥: la vista se acerca y se aleja sola, según las intenciones de cámara del guion (cuerpo/intencion.js); con dos dedos
+     —o la rueda— manda quien mira, hasta el doble toque.
    ?escena=te; &casa (las tres piezas); &pausa. Para probar: AEREA.irA(segundos), AEREA.estado(). */
 'use strict';
 const E = Esqueleto, D = Dibujo, GE = Gestos, { GESTO, POR_VERBO, MANO, MAREA } = GE.DEL_MOTOR;
@@ -187,14 +189,14 @@ const ocupada = P => (P.cola.length > 0 && !P.paseo) || !!ayudando(P);
    motor sin nadie que hable es una elipsis: pasa el tiempo, pero sin cortes; nadie salta de un lugar a otro ni se va a negro) */
 const LUEGO = 12, TOPE = 2.5, ELIPSIS = 40, PACIENCIA = 25, leer = d => 1.2 + d.length * .05;
 const GRUPOS = []; for (const p of ES.pasos) { const u = GRUPOS[GRUPOS.length - 1]; if (u && u.s === p.s) u.pasos.push(p); else GRUPOS.push({ s: p.s, pasos: [p] }); }
-const R = { vozN: 0, narro: -9, ultima: -9, sVoz: 0, t: 0, i: 0, voz: 0, hold: 0, globos: [], fin: false, s: 0, elipsis: false, foco: null, cam: null };
+const R = { vozN: 0, narro: -9, ultima: -9, sVoz: 0, t: 0, i: 0, voz: 0, hold: 0, globos: [], fin: false, s: 0, elipsis: false, foco: null, cam: null, toma: null };
 const haceAlgo = p => !!p.que && !p.va && p.cuadro?.cual !== 'termina';
 function empezar(k){
   const G = GRUPOS[k], sigG = GRUPOS[k + 1]; R.s = G.s;
   for (const p of G.pasos) {
     if (p.dice) {   // (la narración va arriba, por su cuenta: no hace esperar a las voces más que un momento)
       const nar = p.q === 'narra', desde = Math.max(R.t, nar ? R.vozN : R.voz, nar ? 0 : R.narro + 1.2), hasta = desde + leer(p.dice); if (nar) { R.vozN = hasta; R.narro = desde; } else { R.voz = hasta; R.quien = p.q; }
-      R.ultima = desde; R.sVoz = G.s; for (const [q, n] of p.tropieza || []) if (PER[q]) PER[q].pide = { n, t: 9 }; R.globos.push({ q: p.q, dice: p.dice, cuerpo: p.cuerpo || [], desde, hasta }); continue; }
+      R.ultima = desde; R.sVoz = G.s; for (const [q, n] of p.tropieza || []) if (PER[q]) PER[q].pide = { n, t: 9 }; R.globos.push({ q: p.q, dice: p.dice, cuerpo: p.cuerpo || [], desde, hasta, cam: GUION_CAM.find(x => x.p === p) }); continue; }
     const P = PER[p.q]; if (!P) continue; if (!(p.va && P.rec?.va?.a === p.va.a) && !G.pasos.some(x => x.va?.corre && x.q !== p.q)) R.foco = p.q;   // (la vista, con quien empieza algo; si alguien corre, con ella)
     { const s = ES.pasos.find(x => x.q === p.q && !x.dice && x.s > p.s); P.rato = haceAlgo(p) && s ? Math.min(s.s - p.s, TOPE) : 0; P.quieta = R.t; }   // (lo que hace se ve un rato, desde que llega)
     hacer(P, p, ES.pasos.find(x => x.q === p.q && !x.dice && x.s > p.s && !(p.va && x.va?.a === p.va.a))); }
@@ -229,7 +231,7 @@ function avanzar(dt){
   while (R.i < GRUPOS.length && (R.i === 0 || puedeSeguir())) empezar(R.i++);
   if (R.i >= GRUPOS.length && R.t > Math.max(R.voz, R.vozN) + 3) { const van = Object.values(PER).filter(ocupada); if (!van.length || (van.every(P => P.pieza === 'campo' && P.rec?.va) && R.t > Math.max(R.voz, R.vozN) + 10)) R.fin = true; }   // (quien se va caminando lejos: un rato más, y termina)
   R.globos = R.globos.filter(g => g.hasta > R.t); }
-function reiniciar(){ PUERTA_AB = 0; Object.assign(R, { vozN: 0, narro: -9, ultima: -9, sVoz: 0, t: 0, i: 0, voz: 0, hold: 0, globos: [], fin: false, s: 0, elipsis: false, foco: null, cam: null }); for (const q of QS) PER[q] = nueva(q); AG = agarresNuevos(); ESTADO_PIEZAS.armario = { abierto: 0, banquito: 'antes' }; }
+function reiniciar(){ PUERTA_AB = 0; Object.assign(R, { vozN: 0, narro: -9, ultima: -9, sVoz: 0, t: 0, i: 0, voz: 0, hold: 0, globos: [], fin: false, s: 0, elipsis: false, foco: null, cam: null, toma: null }); for (const q of QS) PER[q] = nueva(q); AG = agarresNuevos(); ESTADO_PIEZAS.armario = { abierto: 0, banquito: 'antes' }; }
 function irA(t){ if (t < R.t) reiniciar(); while (R.t < t && !R.fin) avanzar(Math.min(.05, t - R.t)); }
 reiniciar();
 
@@ -290,9 +292,11 @@ function dibujarPersona(c, P, brazos = false){
   const p = P.p, [pose, k] = P.foto, T = P.trans; let ang = p.ang;
   if (P.mira && !p.moving && !p.sit && !P.paseo && !ayudando(P) && !llevaA(P) && PER[P.mira]?.visible && PER[P.mira].pieza === P.pieza) ang = anguloA(P, PER[P.mira]);   // (mira a quien le dice el motor)
   else { const O = deFrente(P); if (O) ang = anguloA(P, O); }
-  const res = Math.min(10, Math.max(1, Math.round(c.getTransform().a * 2) / 2)), f = fotoDe(P.av, pose, P.q + '|' + k, dir3D(ang), res, { escala: escala3(), brazos });
+  const ka = c.getTransform().a, cerca = ka > 8, res = cerca ? 2 : Math.max(1, Math.round(ka * 2) / 2), f = fotoDe(P.av, pose, P.q + '|' + k, dir3D(ang), res, { escala: escala3(), brazos });
   const s = P.ay ? Math.min(1, Math.max(0, (vaEn(P) - .3) / .56)) : !P.asiento ? 0 : T ? (q => T.n === 'sentarse' ? q : 1 - q)(Math.max(0, Math.min(1, (R.t - T.t0) / E.TRANSICIONES[T.n].dur))) : p.sit ? 1 : 0;
   P.sube = s * Math.max(0, ((P.ay?.s || P.asiento)?.alto || D.ASIENTO_SILLA) - f.trasero) * escala3() * Math.cos(26 * RAD);   // (sentada: el trasero, a la altura del asiento)
+  // (de cerca, sin foto: dibujada en la pantalla misma, nítida; una foto de ese tamaño, por pose, sería enorme)
+  if (cerca) { deCerca(c, P.av, pose, dir3D(ang), p.x, p.y - P.sube, { escala: escala3(), brazos }); return; }
   c.drawImage(f, p.x - f.ancho / 2, p.y - PIE - P.sube, f.ancho, f.alto); }
 function dibujarPieza(c, pz, t){
   const S = PIEZAS[pz]; for (const q of QS) if (PER[q].visible && PER[q].pieza === pz) PER[q].foto = poseDe(PER[q]);
@@ -304,7 +308,9 @@ function dibujarPieza(c, pz, t){
   L.sort((a, b) => a.y - b.y).forEach(o => o.d()); }
 // (el campo: la vista del juego, siguiendo a quienes están; si una se va, se queda con la que mira)
 function dibujarCampo(dpr, dt){
-  const Vs = QS.map(q => PER[q]).filter(P => P.visible && P.pieza === 'campo'), CW = cv.width / dpr, CH = cv.height / dpr, Z = Math.max(1.1, Math.min(3.2, Math.min(CW / (12 * O.T), (CH - 108) / (9 * O.T)))) * LUPA.z, vw = CW / Z, vh = CH / Z;
+  const Vs = QS.map(q => PER[q]).filter(P => P.visible && P.pieza === 'campo'), CW = cv.width / dpr, CH = cv.height / dpr, Z0 = Math.max(1.1, Math.min(3.2, Math.min(CW / (12 * O.T), (CH - 108) / (9 * O.T)))), m0 = R.cam || Vs[0]?.p || { x: 0, y: 0 };
+  if (!LUPA.mia) { const A = camaraSola(Z0, m0.x * 2, m0.y * 2, PAUSA ? 0 : dt); LUPA.z = A.z; LUPA.x = (m0.x - A.x) * Z0 * A.z; LUPA.y = (m0.y - A.y) * Z0 * A.z; }
+  const Z = Z0 * LUPA.z, vw = CW / Z, vh = CH / Z;
   let F = Vs; if (F.length > 1 && Math.max(...F.map(P => P.p.x)) - Math.min(...F.map(P => P.p.x)) > CW / Z * LUPA.z * .55) F = F.filter(P => !P.rec?.va).slice(0, 1); if (!F.length) F = Vs.slice(0, 1);
   const m = { x: F.reduce((s, P) => s + P.p.x, 0) / F.length, y: F.reduce((s, P) => s + P.p.y, 0) / F.length - 20 }, C = R.cam ||= { ...m }, w = Math.min(1, dt * 1.8), lejos = Math.hypot(m.x - C.x, m.y - C.y) > 400; C.x += (m.x - C.x) * (lejos ? 1 : w); C.y += (m.y - C.y) * (lejos ? 1 : w);
   const ox = Math.max(0, Math.min(O.WW - vw, C.x - vw / 2 - LUPA.x / Z)), oy = Math.max(0, Math.min(O.WH - vh, C.y - vh / 2 - LUPA.y / Z)), k = Z * dpr;
@@ -314,24 +320,60 @@ function dibujarCampo(dpr, dt){
   const hay = l => enMapa(l) && Math.hypot(enMapa(l)[0] - C.x, enMapa(l)[1] - C.y) < 260, l = Object.keys(ES.lugares).find(hay); PIEZAS.campo.nombre = l ? ES.lugares[l].nombre : 'afuera';
   return Object.fromEntries(Vs.map(P => [P.q, [(P.p.x - ox) * k, (P.p.y - 56 - oy) * k]])); }
 // (un globo, en pantalla, sobre la cabeza: como en el juego)
+let TECHO = 56;   // (debajo de la narración, si la hay)
 function globo(x, y, texto, ancho){
   g.font = '14px Georgia, serif'; const pal = texto.split(' '), ls = []; let l = '';
   for (const w of pal) { const n = l ? l + ' ' + w : w; if (g.measureText(n).width > ancho && l) { ls.push(l); l = w; } else l = n; } if (l) ls.push(l);
   const w = Math.max(...ls.map(s => g.measureText(s).width)) + 16, h = ls.length * 18 + 10;
-  let bx = Math.max(6, Math.min(cv.width - w - 6, x - w / 2)); const by = Math.max(56, y - h - 10);
+  let bx = Math.max(6, Math.min(cv.width - w - 6, x - w / 2)); const by = Math.max(TECHO, y - h - 10);
   g.fillStyle = '#fffdf6'; g.strokeStyle = 'rgba(70,42,26,.6)'; g.lineWidth = 1.2;
   g.beginPath(); g.roundRect(bx, by, w, h, 7); g.fill(); g.stroke();
   g.beginPath(); g.moveTo(x - 6, by + h - .5); g.lineTo(x, by + h + 8); g.lineTo(x + 6, by + h - .5); g.fill(); g.beginPath(); g.moveTo(x - 6, by + h); g.lineTo(x, by + h + 8); g.lineTo(x + 6, by + h); g.stroke();
   g.fillStyle = '#3a2414'; g.textAlign = 'center'; g.textBaseline = 'top'; ls.forEach((s, i) => g.fillText(s, bx + w / 2, by + 6 + i * 18)); }
+/* LA CÁMARA DEL GUION: lo que se quiere contar en cada línea (#intencion:, o un plano dicho, #cam:) lo decide
+   cuerpo/intencion.js, igual que en 3D; aquí el plano es cuánto se acerca la vista y a quién. De un plano a otro de la misma
+   persona, se acerca; a otra, corta. Mientras nadie manda, la pieza entera. */
+const GUION_CAM = Intencion.guion(ES.pasos, p => leer(p.dice));
+const ALTO2 = { entero: 92, dos: 92, hombro: 66, medio: 54, primer_plano: 36, primerisimo: 25, detalle: 34, calma: 128 };   // (cuánto del mundo entra a lo alto, en px del juego: una persona mide 56)
+const juntas2 = (a, b) => !!(PER[a]?.visible && PER[b]?.visible && PER[a].pieza === PER[b].pieza && Math.hypot(PER[a].p.x - PER[b].p.x, PER[a].p.y - PER[b].p.y) < 150);
+const MUNDO2 = { anda: q => !!PER[q]?.p.moving && !PER[q].paseo, manos: q => !!(PER[q]?.mano || PER[q]?.pose?.mano?.some(Boolean)), afuera: q => PER[q]?.pieza === 'campo', juntas: juntas2 };
+// (el plano de ahora: el de la última línea que lo pide; se olvida un rato después de dicha)
+function tomaAhora(){
+  for (const b of R.globos) if (b.cam && b.desde <= R.t && (!R.toma || b.desde >= R.toma.desde) && R.toma?.g !== b.cam) R.toma = { g: b.cam, desde: b.desde, hasta: b.hasta, L: null };
+  const T = R.toma; if (T?.g.c?.[0] === 'director') return null;
+  // (nadie manda: bajo techo, con sitio, quien hace algo —y la otra, si está cerca—; afuera, el campo)
+  if (!T || R.t > T.hasta + 1.6) { const A = PER[R.foco]; if (!T || !A?.visible || A.pieza === 'campo') return null; const B = QS.find(q => q !== A.q && juntas2(q, A.q)); return { plano: 'calma', A, B: PER[B], k: [0, 'calma', A.q] }; }
+  T.L ??= T.g.int ? Intencion.planos(T.g, MUNDO2) : [[0, ...T.g.c]]; const t = R.t - T.desde; let k = T.L[0]; for (const x of T.L) if (x[0] <= t) k = x;
+  if (T.g.int) { const a = Intencion.abre(T.g, k, t, MUNDO2); if (a) T.L.push(k = a); }
+  const qs = k.slice(2).filter(q => PER[q]); return qs.length ? { plano: k[1], A: PER[qs[0]], B: PER[qs[1]], k } : null; }
+// (adónde mira: el centro, en px de la pieza, y cuánto entra; null: la pieza entera)
+function miraDe(T){
+  const { A } = T; if (!A.visible || A.pieza !== MOSTRADA || !ALTO2[T.plano]) return null; const B = T.B && juntas2(A.q, T.B.q) ? T.B : null, alto = P => P.p.y - P.sube2;
+  for (const P of [A, B]) if (P) P.sube2 = P.p.sit ? 33 : 43;   // (la cara, sobre los pies)
+  let quiero = ALTO2[T.plano], ancho = quiero * .8, x = A.p.x, y = A.p.y - A.sube2;
+  if (T.plano === 'dos' && B) { x = (A.p.x + B.p.x) / 2; y = (A.p.y + B.p.y) / 2 - 28; quiero = Math.max(quiero, Math.abs(A.p.y - B.p.y) + 84); ancho = Math.abs(A.p.x - B.p.x) + 60; }
+  else if (T.plano === 'calma') { y = A.p.y - 28; if (B) { x = (A.p.x + B.p.x) / 2; y = (A.p.y + B.p.y) / 2 - 28; ancho = Math.abs(A.p.x - B.p.x) + 70; } }
+  else if (T.plano === 'entero' || T.plano === 'dos') { y = A.p.y - 28; if (A.p.moving) quiero *= 1.25; }
+  else if (T.plano === 'hombro' && B) { x += (B.p.x - A.p.x) * .25; y = alto(A) + 10; ancho = 70; }
+  else if (T.plano === 'medio') y += 12; else if (T.plano === 'detalle') y += A.p.sit ? 14 : 20; else y += 3;
+  return { x, y, quiero, ancho }; }
+// (la cámara: en AUTO, cuánto se acerca —z, sobre la pieza entera— y el centro; kb: los puntos de pantalla por px, sin acercar)
+const AUTO = { si: true, x: 0, y: 0, z: 1, q: null, k: null };
+function camaraSola(kb, w, h, dt){
+  const CW = cv.clientWidth, CH = cv.clientHeight - 108, T = AUTO.si && !LUPA.mia && VISTA === 'una' ? tomaAhora() : null, m = T && miraDe(T);
+  const z = m ? Math.max(1, Math.min(18, CH / m.quiero, CW / m.ancho) / kb) : 1, a = m && z > 1.02 ? { x: m.x, y: m.y, z } : { x: w / 2, y: h / 2, z: 1 }, quien = a.z > 1 ? T.A.q : null;
+  // (a otra persona, a otra pieza: corta; a la misma, o a la pieza entera: se acerca o se aleja en un momento)
+  if (AUTO.pz !== MOSTRADA || (quien && AUTO.q && quien !== AUTO.q && T.plano !== 'dos' && T.plano !== 'calma')) Object.assign(AUTO, a); else { const u = 1 - Math.exp(-dt * VEL * 5); AUTO.z *= (a.z / AUTO.z) ** u; AUTO.x += (a.x - AUTO.x) * u; AUTO.y += (a.y - AUTO.y) * u; if (Math.abs(AUTO.z / a.z - 1) < .004) AUTO.z = a.z; }
+  AUTO.q = quien; AUTO.pz = MOSTRADA; return AUTO; }
 // (dos dedos —o la rueda—: acercar y alejar; de cerca, un dedo corre la vista; doble toque, entera otra vez)
-const LUPA = { z: 1, x: 0, y: 0 }, dedos = new Map(); let pinza = null, toqueAntes = 0;
+const LUPA = { z: 1, x: 0, y: 0, mia: false }, dedos = new Map(); let pinza = null, toqueAntes = 0;
 const juntos = () => { const v = [...dedos.values()], n = v.length; return { x: v.reduce((s, q) => s + q[0], 0) / n, y: v.reduce((s, q) => s + q[1], 0) / n, d: n > 1 ? Math.max(20, Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1])) : 1 }; };
 // (x, y: cuánto se corre el centro, en puntos de la pantalla; el punto de debajo de los dedos se queda ahí)
-function lupa(z, cx, cy, dx = 0, dy = 0){ z = Math.max(1, Math.min(4, z)); const CW = cv.clientWidth, CH = cv.clientHeight, mx = cx - CW / 2, my = cy - CH / 2, f = z / LUPA.z, lx = CW * (z - 1) / 2, ly = CH * (z - 1) / 2;
+function lupa(z, cx, cy, dx = 0, dy = 0){ LUPA.mia = true; z = Math.max(1, Math.min(4, z)); const CW = cv.clientWidth, CH = cv.clientHeight, mx = cx - CW / 2, my = cy - CH / 2, f = z / LUPA.z, lx = CW * (z - 1) / 2, ly = CH * (z - 1) / 2;
   LUPA.x = Math.max(-lx, Math.min(lx, mx - (mx - LUPA.x) * f + dx)); LUPA.y = Math.max(-ly, Math.min(ly, my - (my - LUPA.y) * f + dy)); LUPA.z = z; }
 cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} dedos.set(e.pointerId, [e.clientX, e.clientY]); pinza = juntos();
-  if (dedos.size === 1) { const a = performance.now(); if (a - toqueAntes < 300) Object.assign(LUPA, { z: 1, x: 0, y: 0 }); toqueAntes = a; } });
-cv.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]); const j = juntos(); lupa(LUPA.z * j.d / pinza.d, j.x, j.y, j.x - pinza.x, j.y - pinza.y); pinza = j; });
+  if (dedos.size === 1) { const a = performance.now(); if (a - toqueAntes < 300) Object.assign(LUPA, { z: 1, x: 0, y: 0, mia: false }); toqueAntes = a; } });
+cv.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId) || (dedos.size === 1 && !LUPA.mia)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]); const j = juntos(); lupa(LUPA.z * j.d / pinza.d, j.x, j.y, j.x - pinza.x, j.y - pinza.y); pinza = j; });
 const soltar = e => { dedos.delete(e.pointerId); pinza = dedos.size ? juntos() : null; };
 cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
 cv.addEventListener('wheel', e => { e.preventDefault(); lupa(LUPA.z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
@@ -345,7 +387,9 @@ function cuadro(ahora){
   { const v = piezaVista(); if ((VISTA === 'una' || v === 'campo' || MOSTRADA === 'campo') && v !== MOSTRADA) { CAMBIO = MOSTRADA && !PAUSA ? { antes: copiaDe(cv), dir: VISTA === 'una' ? haciaPieza(MOSTRADA, v) : null, desde: ahora } : null; MOSTRADA = v; } }
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a1d14'; g.fillRect(0, 0, cv.width, cv.height);
   const arriba = 52 * dpr, abajo = 56 * dpr, fuera = piezaVista() === 'campo', piezas = VISTA === 'casa' && !fuera ? ORDEN_CASA : [piezaVista()];
-  const sep = 14, AW = piezas.reduce((m, p) => m + (PIEZAS[p].w || W) + sep, -sep), k0 = Math.min(cv.width / ((piezas.length > 1 ? AW : W) + 14), (cv.height - arriba - abajo) / (H + 10)), k = k0 * LUPA.z;
+  const sep = 14, AW = piezas.reduce((m, p) => m + (PIEZAS[p].w || W) + sep, -sep), k0 = Math.min(cv.width / ((piezas.length > 1 ? AW : W) + 14), (cv.height - arriba - abajo) / (H + 10)); let k = k0 * LUPA.z;
+  if (!LUPA.mia && !fuera && piezas.length === 1) { const { w, h } = PIEZAS[piezas[0]], kb = k0 / dpr, C = camaraSola(kb, w, h, PAUSA ? 0 : dt), K = kb * C.z, tope = (v, lim) => Math.max(-Math.max(0, lim), Math.min(Math.max(0, lim), v));
+    LUPA.z = C.z; LUPA.x = tope((AW / 2 - C.x) * K, (w * K - CW) / 2); LUPA.y = (52 - 56) / 2 * (1 - C.z) + tope((h / 2 - C.y) * K, (h * K - (CH - 108)) / 2); k = k0 * LUPA.z; }
   const ox = (cv.width - AW * k) / 2 + LUPA.x * dpr, oy0 = cv.height / 2 + (arriba - abajo) / 2 * LUPA.z - H * k / 2 + LUPA.y * dpr, donde = {};
   if (fuera) Object.assign(donde, dibujarCampo(dpr, dt)); else O.afuera(false);
   if (!fuera) piezas.forEach((pz, i) => {
@@ -360,7 +404,7 @@ function cuadro(ahora){
   if (CAMBIO && !deslizar(g, cv, CAMBIO, ahora)) CAMBIO = null;
   // (la narración, la pieza, la hora, lo que hace cada una)
   const nr = [...R.globos].reverse().find(b => b.q === 'narra' && b.desde <= t), N = document.getElementById('narra');
-  N.style.display = nr ? 'block' : 'none'; if (nr) N.textContent = '✨ ' + nr.dice;
+  N.style.display = nr ? 'block' : 'none'; if (nr) N.textContent = '✨ ' + nr.dice; TECHO = nr ? N.offsetTop + N.offsetHeight + 6 : 56;
   document.getElementById('donde').textContent = VISTA === 'casa' && !fuera ? 'Tejas Verdes' : fuera && PIEZAS.campo.nombre !== 'afuera' ? PIEZAS.campo.nombre : 'Tejas Verdes · ' + PIEZAS[MOSTRADA].nombre;
   const [h, m] = String(ES.hora ?? 15).split(':').map(Number), tot = h * 60 + (m || 0) + R.s / 60;
   document.getElementById('reloj').textContent = `${String(Math.floor(tot / 60) % 24).padStart(2, '0')}:${String(Math.floor(tot % 60)).padStart(2, '0')}`;
@@ -375,10 +419,11 @@ const ponP = () => { bP.textContent = PAUSA ? '▶' : '⏸'; }, ponVi = () => { 
 bP.onclick = () => { PAUSA = !PAUSA; ponP(); };
 bV.onclick = () => { VEL = VEL === 1 ? 2 : VEL === 2 ? 4 : 1; bV.textContent = '×' + VEL; };
 bVi.onclick = () => { VISTA = VISTA === 'casa' ? 'una' : 'casa'; ponVi(); };
+const bC = document.getElementById('bCam'); bC.onclick = () => { AUTO.si = !AUTO.si; bC.classList.toggle('no', !AUTO.si); Object.assign(LUPA, { z: 1, x: 0, y: 0, mia: false }); };
 document.getElementById('bQue').onclick = () => document.getElementById('quehacen').classList.toggle('oculto');
 let arrastra = false;
 rg.oninput = () => { arrastra = true; const k = Math.floor(rg.value / 1000 * GRUPOS.length); reiniciar(); while (R.i < k && !R.fin) avanzar(.1); };
 rg.onchange = () => { arrastra = false; };
-window.AEREA = { irA, reiniciar, avanzar, R, PER, get AG(){ return AG; }, GRUPOS, pausar: v => { PAUSA = v; ponP(); }, vista: v => { VISTA = v; ponVi(); },
+window.AEREA = { LUPA, AUTO, toma: tomaAhora, irA, reiniciar, avanzar, R, PER, get AG(){ return AG; }, GRUPOS, pausar: v => { PAUSA = v; ponP(); }, vista: v => { VISTA = v; ponVi(); },
   estado: () => QS.map(q => ({ q, pieza: PER[q].pieza, x: Math.round(PER[q].p.x), y: Math.round(PER[q].p.y), visible: PER[q].visible, sentada: PER[q].p.sit, mano: PER[q].mano, que: PER[q].rec?.que })) };
 requestAnimationFrame(cuadro);

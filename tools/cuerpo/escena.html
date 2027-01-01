@@ -25,7 +25,7 @@
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
 <script src="gestos.js"></script><script src="gestos_sola.js"></script>   <!-- (los de las acciones de todos los días: chapotear, secarse...) -->
-<script src="agarres.js"></script>
+<script src="agarres.js"></script><script src="intencion.js"></script>   <!-- (qué plano pide cada intención de cámara) -->
 <script src="colisiones.js"></script>
 <script src="casa.js"></script>
 <script src="humano.js"></script><script src="nitidez.js"></script><script src="hojas.js"></script>
@@ -574,19 +574,25 @@ function ladoLibre(P, k){
    —frente, tres_cuartos, perfil, espalda—, la altura —picado, normal, contrapicado—, desde dónde —desde_puerta,
    desde_ventana, desde_<mueble>— y si se mueve —fija, sigue, acerca—. Adentro, el ojo va dentro de la pieza, a la
    distancia que da ese encuadre con el lente; afuera, la cámara de siempre, con el zoom del encuadre. */
-const GUION_CAM = ES.pasos.filter(p => p.camara).map(p => ({ s: p.s, c: p.camara }));
+// (y si el guion dice la intención —#intencion:conversar:ana:diana—, los planos los elige intencion.js, al llegar a esa línea, según lo que esté pasando)
+const GUION_CAM = Intencion.guion(ES.pasos, leer);
+const MUNDO_CAM = { afuera: q => PER[q]?.area === 'afuera', anda: q => { const P = PER[q]; return !!P && !P.paseo && (P.mueve > .5 || !!estadoEn(P, S)?.va); }, manos: q => !!(PER[q]?.pose?.mano?.some(Boolean) || PER[q]?.pose?.objetos?.length),
+  juntas: (a, b) => { const A = PER[a], B = PER[b]; return !!A?.visible && !!B?.visible && A.x != null && B.x != null && A.area === B.area && Math.hypot(A.x - B.x, A.y - B.y) < 130; } };
 const LADO_CAM = { frente: 0, tres_cuartos: 35, perfil: 90, espalda: 180 }, ALTURA_CAM = { picado: 52, normal: 20, contrapicado: 4 };
 // (lo que abarca a lo ancho cada encuadre, en el mundo —adentro, de ahí sale a qué distancia va el ojo—; el zoom afuera; la altura de lo que se mira)
 const ENCUADRE = { general: { ancho: 0, zm: .62, alto: 50, z: 28 }, entero: { ancho: 100, zm: 1.25, alto: 18, z: 30 }, medio: { ancho: 62, zm: 1.9, alto: 16, z: 'pecho' },
-  primer_plano: { ancho: 40, zm: 2.6, alto: 12, z: 'cabeza' }, detalle: { ancho: 34, zm: 2.8, alto: 40, z: 'mano' }, dos: { ancho: 95, zm: 1.5, alto: 22, z: 34 }, hombro: { ancho: 60, zm: 2.1, alto: 14, z: 'cabeza' } };
+  primer_plano: { ancho: 34, zm: 2.9, alto: 12, z: 'cabeza' }, primerisimo: { ancho: 22, zm: 4.2, alto: 8, z: 'cabeza' }, detalle: { ancho: 34, zm: 2.8, alto: 40, z: 'mano' }, dos: { ancho: 95, zm: 1.5, alto: 22, z: 34 }, hombro: { ancho: 60, zm: 2.1, alto: 14, z: 'cabeza' } };
 // (lo apurado: cuánto —0 a 1—, para subir la cámara mientras pasa)
 const apuro = () => { const x = APUROS.find(([a, b]) => S > a - 1 && S < b + 1); return x ? Math.min(1, (S - x[0] + 1) / 2.5, (x[1] + 1 - S) / 2.5) : 0; };
 function leerCam(c){
-  const T = { plano: ENCUADRE[c[0]] ? c[0] : 'entero', habla: c[0] === 'hombro', quienes: [], lado: null, altura: null, desde: null, mov: null };
+  const T = { plano: ENCUADRE[c[0]] ? c[0] : 'entero', habla: c[0] === 'hombro' && ESTILO !== 'fija', quienes: [], lado: null, altura: null, desde: null, mov: null };
   for (const x of c.slice(1)) { if (x in LADO_CAM) T.lado = x; else if (x in ALTURA_CAM) T.altura = x; else if (x.startsWith('desde_')) T.desde = x.slice(6); else if (['fija', 'sigue', 'acerca'].includes(x)) T.mov = x; else T.quienes.push(x); }
-  if (T.habla) { T.plano = 'dos'; T.lado = null; }   // (sin cortes no hay contraplano: sería dar la vuelta con cada línea; queda en las dos, arrimada a quien habla)
+  if (T.habla) { T.plano = 'dos'; T.lado = null; }   // (con la cámara que viaja no hay contraplano: sería dar la vuelta con cada línea; queda en las dos, arrimada a quien habla. Con las fijas, que cortan, sí)
   return T; }
-function camGuion(){ let g = null; for (const x of GUION_CAM) { if (x.s > S + 1e-6) break; g = x; } return g && g.c[0] !== 'director' ? g : null; }
+function camGuion(){ let g = null; for (const x of GUION_CAM) { if (x.s > S + 1e-6) break; g = x; }
+  if (!g || g.c?.[0] === 'director') return null; if (!g.int) return g;
+  const t = S - g.s; g.L ??= Intencion.planos(g, MUNDO_CAM).map(([t, ...c]) => ({ t, c })); let k = g.L[0]; for (const x of g.L) if (x.t <= t) k = x;
+  const a = Intencion.abre(g, [k.t, ...k.c], t, MUNDO_CAM); if (a) { k = { t: a[0], c: a.slice(1) }; g.L.push(k); } return k; }
 const alturaDe = (P, que) => { const r = P.r, z0 = P.z || 0, h = v => v > z0 + 2 && v < z0 + 70 ? v - z0 : v;   // (de lo dibujado: la cabeza, el pecho, la mano derecha; si no, lo de una persona)
   if (que === 'cabeza') return r?.cabeza ? h(r.cabeza[2]) + 1 : 44; if (que === 'pecho') return r?.pecho ? h(r.pecho[2]) : 34; if (que === 'mano') return r?.mano ? h(r.mano[1][2]) : 26; return que; };
 // (el punto desde donde mira el ojo, si el guion lo dice: la puerta de la pieza, su ventana, un mueble)
@@ -722,7 +728,9 @@ function dirigirGuion(G, dt){
    pide un plano que esta no da, o si quien importa se sale del cuadro o queda tapado. Las que ya se usaron se vuelven a usar
    (TRIPODES): una conversación va y viene entre las mismas. Adentro, el trípode va en las esquinas o a media pared; afuera,
    más adelante por donde van, para que crucen el cuadro. */
-let TRIPODE = null; const TRIPODES = [];
+// (dónde está, en el mundo, algo de la mesa)
+const COSA_EN = o => { const m = MUEBLES_A.mesa; return m && [m.en[0] + o[0], m.en[1] + o[1], (m.alto || 25) + (o[2] === 'botella' ? 12 : 6)]; };
+let TRIPODE = null; const TRIPODES = [], ancho0 = p => p === 'primerisimo' ? 21 : 32;
 function conTripode(C, f){   // (mira por esa cámara: f recibe ve(p) → [x, y, hondura] en la pantalla)
   const a0 = E.camara.alto, g0 = E.camara.giro, s = Math.min(W, H) / 150 * C.zm; E.ponerCamara(C.alto, C.giro);
   const a = E.perspectiva(C.dist ? { ojo: C.ojo, F: C.dist } : null), c0 = E.pantalla([C.x, C.y, C.z]);
@@ -731,7 +739,7 @@ function conTripode(C, f){   // (mira por esa cámara: f recibe ve(p) → [x, y,
 function tripode(T){
   const P = PER[T.suj], pz = piezaDe(P), donde = pz ? pz.id : 'afuera', O0 = T.otro && PER[T.otro], O = O0?.visible && O0.x != null && O0.area === P.area && (!pz || piezaDe(O0)?.id === donde) && Math.hypot(O0.x - P.x, O0.y - P.y) < (pz ? 190 : 900) ? O0 : null;
   const fr = franja(), util = H - 2 * fr, y0 = fr + Math.min(58, util * .2), y1 = H - fr, zP = P.z || 0, cab = R => [R.x, R.y, (R.z || 0) + alturaDe(R, 'cabeza') + 9], pecho = R => [R.x, R.y, (R.z || 0) + alturaDe(R, 'cabeza') - 12];
-  const anda = !P.paseo && (P.mueve > .5 || (pz ? [0, 1.5, 3] : [0]).some(d => estadoEn(P, S + d)?.va)), ap = apuro(), dos = T.plano === 'dos' && O, rP = P.rumbo * Math.PI / 180, va = [Math.sin(rP), Math.cos(rP)], seVa = dos && !pz && anda && !(O.mueve > .2) && !estadoEn(O, S)?.va;   // (anda: camina, o está por caminar; seVa: una se va y la otra la mira irse)
+  const anda = !P.paseo && (P.mueve > .5 || (pz ? [0, 1.5, 3] : [0]).some(d => estadoEn(P, S + d)?.va)), ap = apuro(), dos = T.plano === 'dos' && O, hombro = T.plano === 'hombro' && O, cerca = ['primer_plano', 'primerisimo', 'detalle'].includes(T.plano), rP = P.rumbo * Math.PI / 180, va = [Math.sin(rP), Math.cos(rP)], seVa = dos && !pz && anda && !(O.mueve > .2) && !estadoEn(O, S)?.va;   // (anda: camina, o está por caminar; seVa: una se va y la otra la mira irse)
   // ¿se ve a quien importa? (0: bien; 1: tapado o al borde; 2: fuera del cuadro)
   const afueraDe = (C, L, mx = .05) => conTripode(C, ve => L.reduce((n, p) => { const q = ve(p); return n + (!q ? 2 : q[0] < W * mx || q[0] > W * (1 - mx) || q[1] < fr + 4 || q[1] > y1 - 4 ? 1 : 0); }, 0));
   const TALL = pz ? MUEBLES.filter(m => m.lugar === pz.id && (m.alto || 0) > 30) : [];
@@ -742,15 +750,17 @@ function tripode(T){
     if (trasHoja(pz, C.ojo, p)) return true;
     for (let f = .08; f < .9; f += .06) { const q = C.ojo.map((v, i) => v + (p[i] - v) * f); if (TALL.some(m => enHuella(m, ...q))) return true; }
     return false; };
-  const importa = dos && !T.habla ? [cab(P), pecho(P), cab(O), pecho(O)] : [cab(P), pecho(P)];
+  // (de cerca: la cara —o las manos—, donde están de verdad, que al inclinarse se van para adelante)
+  const cara = R => { const m = R.r?.mano, c = T.plano === 'detalle' ? m && m[0].map((v, i) => (v + m[1][i]) / 2) : R.r?.cabeza, k = R.rEn || [R.x, R.y]; return c ? [R.x + c[0] - k[0], R.y + c[1] - k[1], T.plano === 'detalle' ? c[2] : (R.z || 0) + alturaDe(R, 'cabeza')] : [R.x, R.y, cab(R)[2] - (T.plano === 'detalle' ? 24 : 9)]; };
+  const importa = cerca ? [cara(P)] : dos && !T.habla ? [cab(P), pecho(P), cab(O), pecho(O)] : [cab(P), pecho(P)];
   const C0 = TRIPODE && TRIPODE.donde === donde && TRIPODE.W === W && TRIPODE.H === H ? TRIPODE : null, lleva = reloj - (TRIPODE?.desde ?? -99);
   const mal = C0 ? Math.max(afueraDe(C0, importa, .02) ? 2 : 0, tapado(C0, P) ? 1 : 0) : 3;
   if (mal) tripode.mal = (tripode.mal || 0) + 1; else tripode.mal = 0;
   const para = T.plano + (dos ? [P.q, O.q].sort().join() : P.q) + (seVa ? ' se va' : ''), nueva = T.visto !== true && !(C0 && !mal && C0.para === para); T.visto = true;
   const elegir = !C0 || (seVa ? C0.para !== para : nueva || (mal === 2 && lleva > .8) || (mal === 1 && lleva > 2.5 && tripode.mal > (pz ? 25 : 40)));   // (la que se va sale del cuadro: se pierde de vista)
   if (elegir) {
-    const ancho = { general: 999, entero: 100, medio: 64, primer_plano: 44, detalle: 38, dos: 95 }[T.plano], px = W / (ancho * (W < H ? .78 : 1) * (anda && !dos ? 1.35 : 1)), cuerpo = { general: 70, entero: 50, medio: 34, primer_plano: 25, detalle: 24, dos: 42 }[T.plano];
-    const mA = dos ? T.habla && pz ? [P.x * .65 + O.x * .35, P.y * .65 + O.y * .35] : [(P.x + O.x) / 2, (P.y + O.y) / 2] : [P.x, P.y], zc = Math.max(cab(P)[2], dos ? cab(O)[2] : 0), L = []; let k0 = Math.min(px, (y1 - y0) / cuerpo);   // (k0: cuántos píxeles por unidad se quieren)
+    const ancho = { general: 999, entero: 100, medio: 64, primer_plano: 36, primerisimo: 21, detalle: 30, dos: 95, hombro: 52 }[T.plano], px = W / (ancho * (W < H ? .78 : 1) * (anda && !dos ? 1.35 : 1)), cuerpo = { general: 70, entero: 50, medio: 34, primer_plano: 21, primerisimo: 12, detalle: 18, dos: 42, hombro: 28 }[T.plano];
+    const mA = dos ? T.habla && pz ? [P.x * .65 + O.x * .35, P.y * .65 + O.y * .35] : [(P.x + O.x) / 2, (P.y + O.y) / 2] : hombro ? [P.x * .86 + O.x * .14, P.y * .86 + O.y * .14] : cerca ? importa[0] : [P.x, P.y], zc = Math.max(cab(P)[2], dos ? cab(O)[2] : 0), L = []; let k0 = Math.min(px, (y1 - y0) / cuerpo);   // (k0: cuántos píxeles por unidad se quieren)
     if (pz) {
       const z0 = pz.piso * ALTO, m = 11, ps = [[0, 0], [1, 0], [1, 1], [0, 1], [.5, 0], [1, .5], [.5, 1], [0, .5]].map(([a, b]) => enPlano(pz.piso, pz.x + m + a * (pz.w - 2 * m), pz.y + m + b * (pz.h - 2 * m)));
       const pd = T.desde0 && puntoDesde(pz, T.desde0); if (pd) { const [a, b] = CASA.delPlano(pd[0], pd[1]); ps.push(Object.assign(enPlano(pz.piso, Math.max(pz.x + m, Math.min(pz.x + pz.w - m, a)), Math.max(pz.y + m, Math.min(pz.y + pz.h - m, b))), { pide: true })); }
@@ -759,34 +769,47 @@ function tripode(T){
         for (const r of [45, 65, 90]) for (let d = 0; d < 360; d += 30) pon(mA[0] + Math.sin((P.rumbo + d) * Math.PI / 180) * r, mA[1] + Math.cos((P.rumbo + d) * Math.PI / 180) * r);
         if (V) for (const [A, B] of [[P, V], [V, P]]) { const l = Math.hypot(B.x - A.x, B.y - A.y) || 1, u = [(B.x - A.x) / l, (B.y - A.y) / l]; for (const k of [-25, -21, -17, 17, 21, 25]) for (const f of [6, 12, 20, 32]) pon(B.x + u[0] * f - u[1] * k, B.y + u[1] * f + u[0] * k, 7); } }
       const cen = enPlano(pz.piso, pz.x + pz.w / 2, pz.y + pz.h / 2), gen = T.plano === 'general' || anda;   // (si camina, la pieza entera: que la cruce sin cortar)
-      for (const q of ps) { const ojo = [q[0], q[1], z0 + (T.altura === 'picado' || gen ? 72 : T.altura === 'contrapicado' ? 16 : Math.min(74, (zc - z0) + 9))]; if (TALL.some(t => enHuella(t, ojo[0], ojo[1], 0))) continue;
+      for (const q of ps) { const ojo = [q[0], q[1], z0 + (T.altura === 'picado' || gen ? 72 : T.altura === 'contrapicado' ? 16 : T.plano === 'detalle' ? zc - z0 + 2 : Math.min(74, (zc - z0) + (cerca ? -6 : hombro ? 2 : 9)))]; if (TALL.some(t => enHuella(t, ojo[0], ojo[1], 0))) continue;
         const mxy = gen ? [(mA[0] + cen[0]) / 2, (mA[1] + cen[1]) / 2] : mA, h = Math.hypot(ojo[0] - mxy[0], ojo[1] - mxy[1]); if (h < (q.suelto ? 24 : 30)) continue;
         const min = W / 2 / Math.tan((q.suelto ? 48 : 43) * Math.PI / 180) / h, k = Math.max(gen ? 0 : k0, min), mira = [...mxy, zc - Math.min((H * .55 - y0) / k, cuerpo * .6)];   // (en una pantalla alta sobra lugar: no se mira el piso)
+        if (cerca) mira[2] = importa[0][2] + (T.plano === 'primer_plano' ? -3 : 0);   // (la cara, en el medio)
          if (gen) mira[2] = z0 + 30;
         const dz = ojo[2] - mira[2], dist = Math.hypot(h, dz); L.push({ ojo, x: mira[0], y: mira[1], z: mira[2], dist, giro: Math.atan2(mira[0] - ojo[0], mira[1] - ojo[1]) * 180 / Math.PI, alto: Math.atan2(dz, h) * 180 / Math.PI, zm: k * 150 / Math.min(W, H), pide: q.pide && !anda, suelto: q.suelto }); } }
     else {
-      k0 = Math.min(k0, (seVa ? .62 : T.plano === 'general' ? .6 : anda ? .68 : 1.7) * Math.min(W, H) / 150); if (T.plano !== 'general') k0 += (.45 * Math.min(W, H) / 150 - k0) * ap; if (dos && !seVa) k0 = Math.min(k0, W * .62 / (Math.hypot(P.x - O.x, P.y - O.y) + 40));
+      k0 = Math.min(k0, (seVa ? .62 : T.plano === 'general' ? .6 : anda ? .68 : 1.7) * Math.min(W, H) / 150); if (cerca) k0 = Math.min(px, (y1 - y0) / cuerpo); if (T.plano !== 'general' && !cerca) k0 += (.45 * Math.min(W, H) / 150 - k0) * ap; if (dos && !seVa) k0 = Math.min(k0, W * .62 / (Math.hypot(P.x - O.x, P.y - O.y) + 40));
       // (ad: lo que falta hasta el centro del cuadro: empieza en un borde y lo cruza entero)
       const b0 = seVa ? [O.x, O.y] : mA;
-      for (const al of anda ? [30, 42, 54] : [20, 32, 46]) for (let d = -180; d < 180; d += 20) { if (seVa && Math.abs(d) < 160) continue; const dr = d * Math.PI / 180, ad = anda ? Math.min(W * .4 / (Math.abs(Math.sin(dr)) + .01), util * .36 / (Math.abs(Math.cos(dr)) * Math.sin(al * Math.PI / 180) + .01)) / k0 : 0, mx = b0[0] + va[0] * ad, my = b0[1] + va[1] * ad;
-        L.push({ x: mx, y: my, z: zP + (anda ? 24 : zc - zP - Math.min((H * .55 - y0) / k0, 30)), dist: 0, alto: al, giro: P.rumbo + 180 + d, zm: k0 * 150 / Math.min(W, H), ad }); } }
+      for (const al of anda ? [30, 42, 54] : cerca ? [7, 14, 24] : [20, 32, 46]) for (let d = -180; d < 180; d += 20) { if (seVa && Math.abs(d) < 160) continue; const dr = d * Math.PI / 180, ad = anda ? Math.min(W * .4 / (Math.abs(Math.sin(dr)) + .01), util * .36 / (Math.abs(Math.cos(dr)) * Math.sin(al * Math.PI / 180) + .01)) / k0 : 0, mx = b0[0] + va[0] * ad, my = b0[1] + va[1] * ad;
+        L.push({ x: mx, y: my, z: cerca ? importa[0][2] - (T.plano === 'primer_plano' ? 3 : 0) : zP + (anda ? 24 : zc - zP - Math.min((H * .55 - y0) / k0, 30)), dist: 0, alto: al, giro: P.rumbo + 180 + d, zm: k0 * 150 / Math.min(W, H), ad }); } }
     for (const C of L) Object.assign(C, { donde, W, H });
     const lado = T.lado0 ? LADO_CAM[T.lado0] : 35, pasos = anda && !pz ? [.3, .6, .9, 1.2, 1.5, 1.8] : [], suelta = T.plano === 'general' || (anda && pz);
     const nota = C => { const a = angulo(P, C.ojo ? { x: C.ojo[0], y: C.ojo[1] } : { x: P.x - Math.sin(C.giro * Math.PI / 180), y: P.y - Math.cos(C.giro * Math.PI / 180) }), da = difA(a, P.rumbo);
-      let n = afueraDe(C, importa) * 45 + (C.pide ? T.plano === 'general' ? -15 : -40 : 0) + (C.suelto ? 12 : 0) + (da > 115 && T.lado0 !== 'espalda' && !dos && !seVa ? 25 : 0);
-      const k = conTripode(C, ve => ve(pecho(P))?.[3]) || .1; if (!suelta) n += Math.abs(Math.log2(k / k0)) * 42 + (anda ? 0 : Math.abs((conTripode(C, ve => ve(dos ? [(P.x + O.x) / 2, (P.y + O.y) / 2, pecho(P)[2]] : pecho(P)))?.[0] ?? 0) / W - .5) * 70); else n += Math.max(0, Math.log2(k * 150 / W)) * 30;
+      let n = afueraDe(C, importa) * (anda ? 45 : 80) + (C.pide ? T.plano === 'general' ? -15 : -40 : 0) + (C.suelto ? 12 : 0) + (da > 115 && T.lado0 !== 'espalda' && !dos && !seVa ? 25 : 0);
+      const k = conTripode(C, ve => ve(pecho(P))?.[3]) || .1; if (!suelta) n += Math.abs(Math.log2(k / k0)) * 42 + (anda ? 0 : Math.abs((conTripode(C, ve => ve(dos ? [(P.x + O.x) / 2, (P.y + O.y) / 2, pecho(P)[2]] : cerca ? importa[0] : pecho(P)))?.[0] ?? 0) / W - .5) * 70); else n += Math.max(0, Math.log2(k * 150 / W)) * 30;
       if (dos && !seVa) { const b = difA(a, angulo(P, O)), po = difA(angulo(O, C.ojo ? { x: C.ojo[0], y: C.ojo[1] } : { x: O.x - Math.sin(C.giro * Math.PI / 180), y: O.y - Math.cos(C.giro * Math.PI / 180) }), O.rumbo); n += Math.max(0, Math.abs(90 - b) - 35) * (Math.hypot(P.x - O.x, P.y - O.y) < 20 && difA(P.rumbo, O.rumbo) < 50 ? .1 : .9) + Math.max(0, da - 80) * .35 + Math.max(0, po - 95) * .25 + (tapado(C, O) ? 90 : 0); }
       else if (!seVa) n += Math.abs(da - lado) * (T.plano === 'general' ? .12 : .32);
+      // (en una conversación no se cruza la línea entre las dos: siempre del mismo lado; y por sobre el hombro, el ojo detrás de la que escucha, con ella en el borde del cuadro)
+      const V = T.otro ? O : null, eje = V && EJE[[P.q, V.q].sort().join()]; if (eje && !dos && C.ojo) { const [A, B] = [P, V].sort((a, b) => a.q < b.q ? -1 : 1); if (Math.sign((B.x - A.x) * (C.ojo[1] - A.y) - (B.y - A.y) * (C.ojo[0] - A.x)) === -eje) n += 45; }
+      if (hombro) { const b = difA(a, angulo(P, O)); n += Math.abs(b - 24) * .9 + (b < 11 ? 40 : 0) + (C.ojo && Math.hypot(C.ojo[0] - P.x, C.ojo[1] - P.y) < Math.hypot(O.x - P.x, O.y - P.y) + 4 ? 30 : 0); }
+      // (de cerca, que en el fondo no quede nadie cortado por el cuello; ni una botella justo delante de la cara)
+      if (cerca && pz) { for (const R of Object.values(PER)) if (R !== P && R.visible && R.x != null && R.area === P.area) { const q = conTripode(C, ve => [ve(pecho(R)), ve([R.x, R.y, cab(R)[2] - 4])]), en = q => q && q[0] > W * .04 && q[0] < W * .96; if (en(q[0]) && q[0][1] > fr && (!q[1] || q[1][1] < fr + 6)) n += 30; }
+        if (T.plano !== 'detalle') n += conTripode(C, ve => { const c = ve(importa[0]); return c ? (MUEBLES_A.mesa?.cosas || []).reduce((n, o) => { const p = COSA_EN(o), q = p && /^(botella|tetera)/.test(o[2]) && ve(p); return n + (q && q[2] < c[2] - 4 && Math.abs(q[0] - c[0]) < (q[3] * 3 + c[3] * 6) && q[1] < c[1] + c[3] * 6 ? 90 : 0); }, 0) : 0; }); }
       if (tapado(C, P)) n += 110; if (pz && escaleraEntre(pz, C.ojo, [C.x, C.y])) n += 200;
       for (const f of pasos) { const p = [P.x + va[0] * C.ad * f, P.y + va[1] * C.ad * f, 30]; n += afueraDe(C, [p]) * 10 + (conTripode(C, () => Casa.tapa(CASA, E, p) || (AF && AF.tapa(p))) ? 16 : 0); }
       if (pz && anda) for (const d of [18, 36, 60]) { const [a, b] = CASA.delPlano(P.x + va[0] * d, P.y + va[1] * d); if (a > pz.x && a < pz.x + pz.w && b > pz.y && b < pz.y + pz.h) n += Math.min(1, afueraDe(C, [[P.x + va[0] * d, P.y + va[1] * d, cab(P)[2]]])) * 30; }   // (y adonde va a estar enseguida)
       if (!C.dist) n += (C.alto - 20) * .3; return n; };
     let m = null; for (const C of L) { const n = nota(C); if (!m || n < m.n) m = { n, C }; }
-    for (const C of TRIPODES) if (C.donde === donde && C.W === W && C.H === H && (pz || C === C0)) { C.ad ??= 0; const n = nota(Object.assign(C, { pide: false })) - (C === C0 ? (mal === 2 ? 0 : 26) : 14); if (!m || n < m.n) m = { n, C }; }
-    if (m) m.C.para = para;
+    for (const C of TRIPODES) if (C.donde === donde && C.W === W && C.H === H && (pz || C === C0)) { C.ad ??= 0; if (C.para !== para && (cerca || C.cerca || (!suelta && Math.abs(Math.log2((conTripode(C, ve => ve(pecho(P))?.[3]) || .1) / k0)) > .5))) continue;   // (una cámara ya usada, solo si da este plano; las de cerca, cada una para lo suyo)
+       const n = nota(Object.assign(C, { pide: false })) - (C === C0 ? (mal === 2 ? 0 : 26) : 14); if (!m || n < m.n) m = { n, C }; }
+    // (desde ningún lado se le ve la cara —habla en la puerta, hacia afuera—: de cerca sería una nuca; mejor las dos)
+    if (m && (cerca || hombro) && T.plano !== 'detalle' && difA(angulo(P, m.C.ojo ? { x: m.C.ojo[0], y: m.C.ojo[1] } : { x: P.x - Math.sin(m.C.giro * Math.PI / 180), y: P.y - Math.cos(m.C.giro * Math.PI / 180) }), P.rumbo) > 112) { T.plano = O ? 'dos' : 'medio'; T.visto = false; return tripode(T); }
+    if (m) { m.C.para = para; m.C.cerca = cerca; }
     if (m && m.C !== TRIPODE) { TRIPODE = m.C; TRIPODE.desde = reloj; if (!TRIPODES.includes(m.C)) TRIPODES.push(m.C); if (TRIPODES.length > 40) TRIPODES.shift(); }
     else if (TRIPODE && !nueva) TRIPODE.desde = reloj; tripode.mal = 0; }
-  const C = TRIPODE; VIAJE = QUIERE = null; PIEZA_CAM = pz ? pz.id : null; CAM.x = C.x; CAM.y = C.y; CAM.z = C.z; CAM.dist = C.dist; zoom = C.zm; E.ponerCamara(C.alto, C.giro);
+  const C = TRIPODE; VIAJE = QUIERE = null;
+  // (de cerca, quien está en la cámara la gira apenas sobre el trípode, para que la cara no se le vaya del cuadro cuando se inclina o se mece)
+  if (cerca && !elegir) { const q = importa[0], dz = T.plano === 'primer_plano' ? -3 : 0, d = [q[0] - C.x, q[1] - C.y, q[2] + dz - C.z], l = Math.hypot(...d), libre = ancho0(T.plano) * .1; if (l > libre) { const f = (l - libre) / l * .06; C.x += d[0] * f; C.y += d[1] * f; C.z += d[2] * f;
+    if (C.ojo) { const dx = C.x - C.ojo[0], dy = C.y - C.ojo[1], h = Math.hypot(dx, dy), v = C.ojo[2] - C.z; C.giro = Math.atan2(dx, dy) * 180 / Math.PI; C.alto = Math.atan2(v, h) * 180 / Math.PI; C.zm *= Math.hypot(h, v) / C.dist; C.dist = Math.hypot(h, v); } } } PIEZA_CAM = pz ? pz.id : null; CAM.x = C.x; CAM.y = C.y; CAM.z = C.z; CAM.dist = C.dist; zoom = C.zm; E.ponerCamara(C.alto, C.giro);
 }
 /* LA VISTA FIJA (?vista=fija, o el botón 🏠): para revisar las acciones, no para verlas como película. La cámara mira
    siempre desde el mismo ángulo —alto, como una casa de muñecas sin la pared de adelante— y encuadra la pieza entera
@@ -1187,10 +1210,15 @@ function dibujar1(F, VISTA, PZ, enPersp){
   if (REG.encendido) verificar(solidos, deGesto);
   // (los globos: lo que dicen, sobre la cabeza)
   g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = '14px Georgia'; const techo = sigue === 'director' ? franja() + 18 : 40;   // (debajo de la franja negra)
+  // (las caras que se ven, en la pantalla: un globo no va encima de ninguna)
+  const caras = Object.values(PER).filter(P => P.visible && P.r).map(P => { const a = E.pantalla(sum(P.r.cabeza, [0, 0, P.zDib || 0])), b = E.pantalla(sum(P.r.cabeza, [0, 0, 9 + (P.zDib || 0)])), y = sy + a[1] * s + (P.lift || 0); return [sx + a[0] * s, y, Math.abs(a[1] - b[1]) * s]; }).filter(([x, y, r]) => r > 24 && x > -r && x < W + r), narrando = globos.some(x => x.p.q === 'narra');
+  const tapaCara = (x, y, w, h) => caras.reduce((n, [cx, cy, r]) => n + Math.max(0, Math.min(x + w, cx + r * .9) - Math.max(x, cx - r * .9)) * Math.max(0, Math.min(y + h, cy + r) - Math.max(y, cy - r * .55)) / (r * r), 0);
   for (const gl of globos) { const P = PER[gl.p.q]; if (!P?.visible || !P.r || globos.some(x => x.p.q === gl.p.q && x.p.s > gl.p.s)) continue;   // (de cada una, lo último que dijo)
     const q = E.pantalla(sum(P.r.cabeza, [0, 0, 14 + (P.zDib || 0)])), x = sx + q[0] * s, y = sy + q[1] * s + (P.lift || 0);
     const pal = gl.p.dice.split(' '), lin = []; let l = ''; for (const w of pal) { if (g.measureText(l + ' ' + w).width > Math.min(260, W * .6) && l) { lin.push(l); l = w; } else l = l ? l + ' ' + w : w; } lin.push(l);
-    const w = Math.max(...lin.map(t => g.measureText(t).width)) + 16, h = lin.length * 18 + 10, bx = Math.max(6, Math.min(W - w - 6, x - w / 2)), by = Math.max(techo, y - h - 12);
+    const w = Math.max(...lin.map(t => g.measureText(t).width)) + 16, h = lin.length * 18 + 10, bx0 = Math.max(6, Math.min(W - w - 6, x - w / 2)), by0 = Math.max(techo, y - h - 12);
+    // (si ahí tapa una cara: arriba a un lado, al costado, o abajo; y en el mismo sitio mientras dure el plano)
+    let bx = bx0, by = by0; if (tapaCara(bx, by, w, h) > .05) { const ab = H - Math.max(franja(), 40) - h - 12, me = (techo + ab) / 2, L = [[8, techo], [W - w - 8, techo], [8, me], [W - w - 8, me], ...(narrando ? [] : [[(W - w) / 2, ab], [8, ab], [W - w - 8, ab]])].map(([a, b], i) => ({ a, b, n: tapaCara(a, b, w, h) * 10 + i * .1 + Math.hypot(a + w / 2 - x, b - y) / W * .3 })), k = gl.sitio && gl.toma === TRIPODE ? L[gl.sitio - 1] : null, m = k && k.n < 1 ? k : L.reduce((p, q) => q.n < p.n ? q : p); gl.sitio = L.indexOf(m) + 1; gl.toma = TRIPODE; bx = m.a; by = m.b; }
     g.fillStyle = 'rgba(255,253,246,.95)'; g.strokeStyle = '#7a5a3e'; g.lineWidth = 1.2; g.beginPath(); g.roundRect(bx, by, w, h, 9); g.fill(); g.stroke();
     if (y - 4 > by + h) { g.beginPath(); g.moveTo(Math.min(Math.max(x, bx + 10), bx + w - 10) - 6, by + h); g.lineTo(x, y - 4); g.lineTo(Math.min(Math.max(x, bx + 10), bx + w - 10) + 6, by + h); g.fill(); }
     g.fillStyle = '#4a2e1c'; lin.forEach((t, i) => g.fillText(t, bx + 8, by + 20 + i * 18));

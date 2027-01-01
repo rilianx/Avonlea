@@ -7,9 +7,10 @@
   #donde { top: 10px; left: 10px; }
   #reloj { top: 10px; right: 10px; }
   #narra { top: 52px; left: 50%; transform: translateX(-50%); max-width: min(620px, 62vw); text-align: center; font-style: italic; display: none; }
-  #controles { bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; padding: 4px 8px; }
+  #controles { bottom: 10px; left: 50%; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100vw - 12px); display: flex; gap: 6px; align-items: center; padding: 4px 8px; }
   #controles button { white-space: nowrap; font: inherit; font-size: 14px; background: #f3e6cc; color: #3a2414; border: 1px solid rgba(90,60,35,.35); border-radius: 8px; padding: 2px 9px; cursor: pointer; }
-  #controles input { width: min(320px, 40vw); accent-color: #8a5e3c; }
+  #controles input { flex: 0 1 auto; min-width: 40px; width: min(320px, 40vw); accent-color: #8a5e3c; }
+  #controles button.no { opacity: .45; }
   #quehacen { bottom: 52px; left: 10px; font-size: 12px; line-height: 1.35; padding: 5px 10px; max-width: 46vw; opacity: .92; }
   #quehacen.oculto { display: none; }
 </style></head><body>
@@ -18,13 +19,13 @@
 <div class="pill" id="narra"></div>
 <div class="pill" id="reloj">--:--</div>
 <div class="pill" id="quehacen"></div>
-<div class="pill" id="controles"><button id="bPausa">⏸</button><button id="bVel">×1</button><button id="bVista">🏠 una pieza</button><button id="bQue">📝</button><input type="range" id="tiempo" min="0" max="1000" value="0"></div>
+<div class="pill" id="controles"><button id="bPausa">⏸</button><button id="bVel">×1</button><button id="bVista">🏠 una pieza</button><button id="bCam" title="que la vista se acerque sola">🎥</button><button id="bQue">📝</button><input type="range" id="tiempo" min="0" max="1000" value="0"></div>
 <script src="../cuerpo/estilos_bn.js"></script>
 <script src="../cuerpo/esqueleto.js"></script>
 <script src="../cuerpo/avatares.js"></script>
 <script src="../cuerpo/dibujo.js"></script>
 <script src="../cuerpo/gestos.js"></script><script src="../cuerpo/gestos_sola.js"></script>
-<script src="../cuerpo/agarres.js"></script>
+<script src="../cuerpo/agarres.js"></script><script src="../cuerpo/intencion.js"></script>
 <script src="../cuerpo/casa.js"></script>
 <script src="../cuerpo/humano.js"></script>
 <script src="dibujo_original.js"></script>

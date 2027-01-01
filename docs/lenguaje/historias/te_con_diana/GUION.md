@@ -16,7 +16,8 @@ la estufa en [150, 177], la mesa en [154, 232] con la silla de Ana al sur [154, 
 camina desde su casa). La animación los muestra cuando pasa algo; lo que sólo es esperar, se salta sin que se note (nadie cambia
 de lugar de golpe) y lo que es puro camino se ve apurado.
 
-**Sin cortes**: la cámara no salta de un plano a otro: viaja. Conversando, queda en las dos, arrimada a quien habla.
+**Con cortes**: cada plano es una cámara quieta, en un trípode, y se corta de uno a otro. El `.yarn` dice qué se quiere contar
+(`#intencion:`) y el motor elige el plano; los de este guion son la guía, y quedan con `#cam:` los que tienen que ser exactos.
 
 **Lenguaje corporal**: lo que hace el cuerpo mientras se dice una línea va entre paréntesis antes de la línea. En el
 `.yarn` es la etiqueta `#cuerpo:<quién>:<gesto o cara>` de la línea (puede haber varias, y de quien escucha).
@@ -31,6 +32,7 @@ la línea con que empieza.
 | entero | la persona de pies a cabeza |
 | medio | de la cintura para arriba |
 | primer_plano | la cara |
+| primerisimo | los ojos y la boca |
 | detalle | las manos, con lo que tienen |
 | dos | las dos personas juntas |
 | hombro | la primera persona, por encima del hombro de la segunda (el contraplano) |

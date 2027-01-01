@@ -368,6 +368,21 @@ GANCHO.aros = (g, cosas) => { for (const r of ui.ap.refs()) { const T = TOCABLES
 GANCHO.opciones = () => [...AGENTES.filter(P => P.vive && !P.lejos && !acostada(P) && mismaPieza(P, JUG) && dista(P, JUG) < 60).map(P => [`🗣 conversar con ${P.av.nombre}`, () => hablarle(P)]),
   ...(qDe(JUG) === 'ana' && !V.mandada('ana') ? V.recados('ana').map(r => [`🧺 ${r.titulo}`, () => V.pedir('ana', r.verbo, r.args)]) : [])];
 
+// ---------------------------------------------------------------- 🌳 todas las acciones, en un árbol (arbol.js)
+// (las hace quien se maneja, desde lo que esté haciendo. Las maneras de andar quedan puestas, y da unos pasos para que se vean)
+const PASEO3 = [0, 180, 90, -90, 45, -45, 135, -135];
+function unosPasos3(corre){ const d = corre ? 260 : 130; JUG.apura = corre; const pz = piezaEn(yo);
+  if (pz) { let m = null; for (let a = pz.x + 10; a < pz.x + pz.w - 8; a += 6) for (let b = pz.y + 10; b < pz.y + pz.h - 8; b += 6) { const w = CASA.enPlano(pz.piso, a, b), l = Math.hypot(w[0] - yo.x, w[1] - yo.y); if (l > (m?.l || 20) && cabeEn(pz, a, b)) m = { l, q: [a, b] }; } return m && irPorLaCasa(pz.piso, m.q); }
+  const va = g => { const a = (yo.rumbo + g) * Math.PI / 180; return [yo.x + Math.sin(a) * d, yo.y + Math.cos(a) * d]; }, sirve = p => !CASA.dentro(...CASA.delPlano(...p)) && !MAPA.enAgua(p[0], p[1], 20) && COSAS.every(m => !m.huella || aCosa(m, ...p) > RADIO + 6), p = PASEO3.map(va).find(sirve); if (p) irAfuera(...p); }
+Arbol.panel({ barra: abajo, E, GE, M: MOV, medida: tam,
+  gesto: (n, asi) => { GANCHO.manual(); if (JUG.g?.nombre === n && JUG.modo === 'gesto') return hacerGesto(n); if (!asi) { if (JUG.modo === 'gesto' || JUG.modo === 'clip') deja3(); return hacerAqui(n); } const f = () => hacerGesto(n); if (JUG.postura && JUG.postura === GE.GESTOS[n].postura) { deja3(); return f(); } alzada(f)(); },
+  postura: p => { GANCHO.manual(); if (JUG.modo === 'gesto' || JUG.modo === 'clip') deja3(); hacia(p); },
+  graba: n => { GANCHO.manual(); alzada(() => accion(n))(); }, capturada: n => { GANCHO.manual(); alzada(() => accionBN(n))(); }, salta: () => salta3(),
+  manera: (m, e) => { GANCHO.manual(); delete E.MANERA_FIJA[m]; const av = yo.av; av.manera0 ??= av.manera || null; av.manera = { ...av.manera, [m]: e }; alzada(() => unosPasos3(m === 'correr'))(); },
+  cosa: (k, deja) => { const u = k === 'escoba' || k === 'regadera' ? k : null; GANCHO.manual();
+    if (k === 'libro') { const L = cosa('libro'); if (deja) return yo.lleva === 'libro' && (alzada(dejarLibro)(), true); return L.donde === 'suelo' && yo.area === 'afuera' && Math.hypot(L.en[0] - yo.x, L.en[1] - yo.y) < 420 && (alzada(recogerLibro)(), true); }
+    if (!u) return false; const tiene = JUG.utiles?.includes(u); if (deja) return tiene && (alzada(() => conUtiles3(null, () => {}))(), true); if (!tiene) alzada(() => buscar3(u, () => {}))(); return true; } });
+
 // ---------------------------------------------------------------- a vivir (cada uno, donde está a esta hora)
 V.empezar(); for (const P of AGENTES) { const o = V.orden(P.q); if (o && !lejano3(P, o)) { ponerEn(P, o); cumplir(P.q, o); } }
 if (CASITA) { muneca3(true); const o = V.orden('ana'); if (o) { ponerEn(JUG, o); JUG.rumbo = 180; cumplir('ana', o); } }   // (y Ana, en lo suyo)

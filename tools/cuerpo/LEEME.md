@@ -715,3 +715,15 @@ no se ve, salvo en el carrito.
   picotean, cantan y se van si alguien se acerca rápido; las golondrinas, la gaviota y los gansos de paso.
 - `naturaleza3d.js` viste el campo (`Mapa3D.vestir`) y lleva a Dolly: de la cuerda, detrás de quien la lleva, o sola hasta su lugar.
 - `?dia=N` (o el 🕰) empieza el mundo ese día; el 1 es el 1 de junio.
+
+## El árbol de acciones (`acciones.js`, `arbol.js`)
+
+- 🌳 en `jugar.html` y en `../aerea/jugar.html`: todo lo que puede hacer quien se está jugando, en un árbol (cuerpo, manos,
+  andar, bailar…), con buscador; las acciones con variantes las muestran como botones. Es el mismo árbol del taller: la clasificación está en
+  `acciones.js`; `arbol.js` es el panel, y cada juego le dice cómo se hace cada cosa.
+
+## Las intenciones de cámara (`intencion.js`)
+
+- Qué plano pide cada `#intencion:` del guion (docs/LENGUAJE.md, §9.3). `escena.html` pone el trípode (`tripode`): de cerca
+  evita que quede algo delante de la cara, que alguien salga cortado o que se vea la nuca; los globos no tapan caras.
+  `../aerea/aerea.js` acerca la vista (`tomaAhora`, `miraDe`).

@@ -45,13 +45,21 @@ marcados *nada nuevo* (las pausas de más), y ✂ donde el tiempo va apurado. Se
 
     node tools/cuerpo/hoja_revision.js te --salida trazas/te_con_diana_revision.webp
 
+## La cámara: intenciones
+
+Casi todas las líneas dicen qué se quiere contar —`#intencion:conversar:ana:diana`, `#intencion:malestar:diana:fuerte`— y el
+motor elige el plano (la lista, en `docs/LENGUAJE.md`, §9.3). Las pocas que necesitan un plano exacto llevan `#cam:`.
+
+En 3D la cámara está en un trípode y corta de un plano a otro; en 2D la vista se acerca y corta con las mismas intenciones
+(el botón 🎥 lo apaga; con dos dedos manda quien mira, hasta el doble toque).
+
 ## La etiqueta de cámara
 
 `#cam:<plano>:<persona>[:<otra>][:<lado>][:<altura>][:desde_<algo>][:<movimiento>]`
 
 | | valores |
 |---|---|
-| plano | `general` (la pieza entera), `entero` (de pies a cabeza), `medio` (de la cintura), `primer_plano` (la cara), `detalle` (las manos), `dos` (las dos), `hombro` (por encima del hombro de la otra) |
+| plano | `general` (la pieza entera), `entero` (de pies a cabeza), `medio` (de la cintura), `primer_plano` (la cara), `primerisimo` (los ojos y la boca), `detalle` (las manos), `dos` (las dos), `hombro` (por encima del hombro de la otra) |
 | lado | `frente`, `tres_cuartos`, `perfil`, `espalda` |
 | altura | `picado` (desde arriba), `normal`, `contrapicado` (desde abajo) |
 | desde | `desde_puerta`, `desde_ventana`, `desde_<mueble>` (p. ej. `desde_sofa`) |

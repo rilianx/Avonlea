@@ -1,19 +1,22 @@
 // Las escenas de «Diana viene a tomar el té, con resultados trágicos» (capítulo 16), en Yarn Spinner (docs/LENGUAJE.md
-// §9), traducidas del guion (GUION.md). Las líneas siguen el libro, acortadas. La etiqueta #cam: de una línea es el plano
-// que empieza con ella (encuadre, a quién mira, lado, altura, desde dónde, movimiento) y sigue hasta el próximo; las
-// etiquetas #cuerpo:<quién>:<gesto o cara> son el lenguaje corporal mientras se dice (de quien habla o de quien escucha).
+// §9), traducidas del guion (GUION.md). Las líneas siguen el libro, acortadas.
+// La etiqueta #intencion: es lo que se quiere contar con la cámara (conversar, reaccion, cuidar…): el plano lo elige el
+// motor, y las que son de dos siguen en las líneas que vienen. Con #cam:, el plano lo dice el guion: empieza con la línea
+// (encuadre, a quién mira, lado, altura, desde dónde, movimiento) y sigue hasta el próximo. Las etiquetas
+// #cuerpo:<quién>:<gesto o cara> son el lenguaje corporal mientras se dice (de quien habla o de quien escucha).
 // Hablar no detiene: los encargos siguen mientras se dice. Los momentos son los de los encargos de historia.ts: espera
 // (Ana se pasea), visita.acerca (Diana aparece en la huerta), visita.llega (llegó a la puerta), te.va (Ana llegó a la
-// cocina), te.pone (pone el té), te.busca.busca (abre el armario y no la encuentra), te.busca.sube (arrima el banquito), te.busca.saca (arriba del banquito, la ve y la saca), te.sirve, bebe.uno.prueba (el
-// primer sorbo; «qué rico», después), bebe.pausa, bebe.dos, te.hace (el té está listo), bebe.tres, bebe.marea (hasta que se levanta) , se_va.se_sienta, se_va.descansa (en el sofá: hasta que terminan de conversar), se_va.otra_vez
-// (Ana la para) y se_va.va (ya afuera).
+// cocina), te.pone (pone el té), te.busca.busca (abre el armario y no la encuentra), te.busca.sube (arrima el banquito),
+// te.busca.saca (arriba del banquito, la ve y la saca), te.sirve, bebe.uno.prueba (el primer sorbo; «qué rico», después),
+// bebe.pausa, bebe.dos, te.hace (el té está listo), bebe.tres, bebe.marea (hasta que se levanta), se_va.se_sienta,
+// se_va.descansa (en el sofá: hasta que terminan de conversar), se_va.otra_vez (Ana la para) y se_va.va (ya afuera).
 
 title: td_espera
 resumen: Marilla se fue a Carmody; Ana espera a Diana en el cuarto de estar, paseándose de la ventana al medio de la pieza.
 se_activa: espera empieza
 ---
-narra: Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té. #cam:entero:ana:espalda
-narra: Con su segundo mejor vestido, la esperaba en el cuarto de estar: se asomaba a la ventana, se paseaba de un lado a otro, volvía a la ventana.
+narra: Marilla se fue a Carmody esa tarde, y Ana tenía permiso para invitar a Diana a tomar el té. #intencion:situar:ana
+narra: Con su segundo mejor vestido, la esperaba en el cuarto de estar: se asomaba a la ventana, se paseaba de un lado a otro, volvía a la ventana. #intencion:accion:ana
 narra: (Ana va y viene.) #cam:general:ana:desde_puerta
 ===
 
@@ -21,8 +24,8 @@ title: td_ve
 resumen: Diana aparece en la huerta, a unos metros de la casa; Ana la ve por la ventana.
 se_activa: visita.acerca cumplido
 ---
-narra: Por fin, Diana apareció en la huerta. #cam:entero:ana:espalda
-ana: ¡Ahí viene! #cam:medio:ana:tres_cuartos #cuerpo:ana:asomarse #cuerpo:ana:feliz #cuerpo:ana:tropezar
+narra: Por fin, Diana apareció en la huerta. #intencion:descubrir:ana
+ana: ¡Ahí viene! #intencion:reaccion:ana:fuerte #cuerpo:ana:asomarse #cuerpo:ana:feliz #cuerpo:ana:tropezar
 ===
 
 title: td_abre
@@ -36,11 +39,11 @@ title: td_saludos
 resumen: Diana llega a la puerta de adelante; se saludan muy formales, como dos señoras de visita, y Ana la hace pasar a la cocina.
 se_activa: visita.llega cumplido
 ---
-narra: Diana venía también con su segundo mejor vestido, muy seria. #cam:entero:diana:frente
-ana: ¿Cómo está su madre? #cam:dos:ana:diana:perfil #cuerpo:ana:reverencia
-diana: Muy bien, gracias. ¿Supongo que el Sr. Cuthbert está llevando papas al barco esta tarde? #cam:hombro:diana:ana #cuerpo:diana:asentir
-ana: Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también. #cam:hombro:ana:diana #cuerpo:ana:manos_juntas
-diana: Bastante buena, gracias. #cam:hombro:diana:ana #cuerpo:diana:asentir
+narra: Diana venía también con su segundo mejor vestido, muy seria. #intencion:presentar:diana
+ana: ¿Cómo está su madre? #intencion:conversar:ana:diana #cuerpo:ana:reverencia
+diana: Muy bien, gracias. ¿Supongo que el Sr. Cuthbert está llevando papas al barco esta tarde? #cuerpo:diana:asentir
+ana: Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también. #cuerpo:ana:manos_juntas
+diana: Bastante buena, gracias. #cuerpo:diana:asentir
 ana: Pase, por favor. Tomaremos el té en la cocina. #cam:dos:ana:diana:tres_cuartos #cuerpo:ana:indicar
 <<deja(hechos.td_pase)>>
 ===
@@ -56,14 +59,14 @@ title: td_ofrece
 resumen: Ana pone la tetera al fuego y le ofrece cordial de frambuesa.
 se_activa: te.pone empieza
 ---
-ana: ¿Quieres un poco de cordial de frambuesa mientras se hace el té? Marilla dijo que podía. #cam:medio:ana:perfil
+ana: ¿Quieres un poco de cordial de frambuesa mientras se hace el té? Marilla dijo que podía. #intencion:conversar:ana:diana
 ===
 
 title: td_acepta
 resumen: Diana dice que sí; Ana va a buscar el cordial.
 se_activa: tras td_ofrece
 ---
-diana: Bueno, gracias. #cam:medio:diana:tres_cuartos #cuerpo:diana:asentir #cuerpo:diana:feliz
+diana: Bueno, gracias. #intencion:reaccion:diana #cuerpo:diana:asentir #cuerpo:diana:feliz
 <<deja(hechos.td_quiere)>>
 ===
 
@@ -71,14 +74,14 @@ title: td_vaso
 resumen: Ana saca un vaso de la alacena.
 se_activa: te.vaso.saca empieza
 ---
-narra: (Ana saca un vaso de la alacena.) #cam:entero:ana:espalda
+narra: (Ana saca un vaso de la alacena.) #intencion:accion:ana
 ===
 
 title: td_pone_vaso
 resumen: Ana pone el vaso en la mesa, delante de Diana.
 se_activa: te.vaso.pone empieza
 ---
-narra: (Lo pone en la mesa.) #cam:entero:ana:tres_cuartos:picado
+narra: (Lo pone en la mesa.) #intencion:mostrar:ana
 ===
 
 title: td_repisa
@@ -107,107 +110,107 @@ title: td_sirve
 resumen: De vuelta en la cocina, Ana le sirve un vaso a Diana y deja la botella en la mesa; ella no toma.
 se_activa: te.sirve empieza
 ---
-narra: (Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.) #cam:medio:ana:frente
-ana: Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas. #cam:medio:ana:perfil #cuerpo:ana:negar
+narra: (Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.) #intencion:mostrar:ana
+ana: Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas. #intencion:conversar:ana:diana #cuerpo:ana:negar
 ===
 
 title: td_sorbo
 resumen: Diana toma el primer sorbo.
 se_activa: bebe.uno.prueba empieza
 ---
-narra: (Diana toma un sorbo.) #cam:medio:diana:tres_cuartos
+narra: (Diana toma un sorbo.) #intencion:reaccion:diana:fuerte
 ===
 
 title: td_prueba
 resumen: El primer vaso: Diana toma un sorbo, para probarlo, y le encanta; sigue de a sorbos.
 se_activa: bebe.uno.prueba cumplido
 ---
-diana: ¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico. #cam:dos:diana:ana:tres_cuartos #cuerpo:diana:feliz
-ana: Me alegro mucho de que te guste. Toma todo lo que quieras. #cam:hombro:ana:diana #cuerpo:ana:feliz
+diana: ¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico. #intencion:emocion:diana #cuerpo:diana:feliz
+ana: Me alegro mucho de que te guste. Toma todo lo que quieras. #intencion:conversar:ana:diana #cuerpo:ana:feliz
 ===
 
 title: td_raton
 resumen: Conversan: Ana cuenta lo del ratón en la salsa del budín.
 se_activa: bebe.pausa empieza
 ---
-ana: Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada eché a perder una salsa de budín: se me olvidó taparla, y a la mañana siguiente había un ratón ahogado adentro. #cam:hombro:ana:diana #cuerpo:ana:contar
-diana: ¡Un ratón! #cam:primer_plano:diana:tres_cuartos #cuerpo:diana:mano_en_la_boca
+ana: Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada eché a perder una salsa de budín: se me olvidó taparla, y a la mañana siguiente había un ratón ahogado adentro. #intencion:confidencia:ana:diana #cuerpo:ana:contar
+diana: ¡Un ratón! #intencion:reaccion:diana:fuerte #cuerpo:diana:mano_en_la_boca
 ===
 
 title: td_segundo
 resumen: El segundo vaso: Diana se lo toma de unos tragos largos, mientras Ana sigue contando.
 se_activa: bebe.sirve empieza
 ---
-narra: Diana se sirvió un segundo vaso. #cam:medio:diana:frente
-ana: Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de visita la señora Chester Ross. #cam:hombro:ana:diana #cuerpo:ana:contar
+narra: Diana se sirvió un segundo vaso. #intencion:mostrar:diana
+ana: Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de visita la señora Chester Ross. #intencion:conversar:ana:diana:fuerte #cuerpo:ana:contar
 ===
 
 title: td_te
 resumen: El té está listo: Ana se levanta, saca las tazas, lo hace y lo sirve.
 se_activa: te.tazas.saca empieza
 ---
-narra: La tetera hervía. Ana sacó dos tazas. #cam:entero:ana:espalda
+narra: La tetera hervía. Ana sacó dos tazas. #intencion:accion:ana
 ===
 
 title: td_tazas
 resumen: Ana pone las dos tazas en la mesa.
 se_activa: te.tazas.pone empieza
 ---
-narra: (Pone las tazas en la mesa.) #cam:entero:ana:tres_cuartos:picado
+narra: (Pone las tazas en la mesa.) #intencion:mostrar:ana
 ===
 
 title: td_sirve_te
 resumen: Ana sirve el té, una taza y la otra.
 se_activa: te.sirve_te empieza
 ---
-narra: (Ana sirve las dos tazas.) #cam:entero:ana:tres_cuartos:picado
+narra: (Ana sirve las dos tazas.) #intencion:accion:ana
 ===
 
 title: td_tercero
 resumen: El tercer vaso: Diana se lo toma despacio, mirando a Ana; los ojos se le achican.
 se_activa: bebe.sirve2 empieza
 ---
-narra: Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana. #cam:medio:diana:frente
+narra: Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana. #intencion:malestar:diana:suave
 ===
 
 title: td_mareo
 resumen: Diana se marea y se quiere ir a su casa; Ana trata de que se quede, preocupada y después apenada.
 se_activa: bebe.marea empieza
 ---
-diana: Me siento… muy mal. Me tengo que ir a mi casa. #cam:primer_plano:diana:tres_cuartos #cuerpo:diana:mano_en_la_frente
-ana: ¡Pero si ni siquiera has tomado el té, Diana! #cam:hombro:ana:diana #cuerpo:ana:inclinarse #cuerpo:ana:preocupada
-diana: Me quiero ir a mi casa. #cam:hombro:diana:ana #cuerpo:ana:preocupada
-ana: Déjame traerte algo, por lo menos. ¿Te duele mucho? #cam:hombro:ana:diana #cuerpo:ana:manos_juntas #cuerpo:ana:preocupada
-diana: Me voy a mi casa. #cam:hombro:diana:ana #cuerpo:diana:negar
-ana: Bueno… #cam:medio:ana:tres_cuartos #cuerpo:ana:cabeza_gacha #cuerpo:ana:triste
+diana: Me siento… muy mal. Me tengo que ir a mi casa. #intencion:malestar:diana #cuerpo:diana:mano_en_la_frente
+ana: ¡Pero si ni siquiera has tomado el té, Diana! #intencion:cuidar:ana:diana #cuerpo:ana:inclinarse #cuerpo:ana:preocupada
+diana: Me quiero ir a mi casa. #cuerpo:ana:preocupada
+ana: Déjame traerte algo, por lo menos. ¿Te duele mucho? #cuerpo:ana:manos_juntas #cuerpo:ana:preocupada
+diana: Me voy a mi casa. #cuerpo:diana:negar
+ana: Bueno… #intencion:emocion:ana:fuerte #cuerpo:ana:cabeza_gacha #cuerpo:ana:triste
 ===
 
 title: td_cae
 resumen: Diana se levanta tambaleándose; Ana se para, la toma del brazo y la lleva despacio al sofá.
 se_activa: tras td_mareo
 ---
-narra: Diana se levantó, y se le fue el cuerpo para un lado. Ana corrió a tomarla del brazo. #cam:entero:diana:tres_cuartos
+narra: Diana se levantó, y se le fue el cuerpo para un lado. Ana corrió a tomarla del brazo. #intencion:accion:diana
 ===
 
 title: td_sienta
 resumen: Ana la ayuda a sentarse en el sofá, sin soltarla.
 se_activa: se_va.se_sienta empieza
 ---
-narra: (La sienta con cuidado.) #cam:dos:diana:ana
+narra: (La sienta con cuidado.) #intencion:cuidar:ana:diana
 ===
 
 title: td_sofa
 resumen: Diana descansa un rato en el sofá; Ana, a su lado, le pregunta cómo se siente.
 se_activa: se_va.descansa empieza
 ---
-ana: Quédate aquí un ratito, y vas a ver que se te pasa. #cam:dos:diana:ana #cuerpo:ana:preocupada
-narra: (Se quedan así un rato. Ana no le quita los ojos de encima.) #cam:medio:diana:tres_cuartos
-ana: ¿Cómo te sientes? ¿Dónde te duele? #cam:hombro:ana:diana #cuerpo:ana:preocupada
-diana: Estoy muy mareada… Todo me da vueltas. #cam:primer_plano:diana:tres_cuartos
-ana: ¿Y si es la viruela? Si es, yo te voy a cuidar, Diana. No te abandonaré nunca. #cam:hombro:ana:diana #cuerpo:ana:preocupada
-narra: (Pasa otro rato. Ana espera, a su lado.) #cam:dos:diana:ana
-ana: ¿Te sientes un poquito mejor? #cam:hombro:ana:diana #cuerpo:ana:preocupada
-diana: No… Me quiero ir a mi casa. #cam:primer_plano:diana:tres_cuartos
+ana: Quédate aquí un ratito, y vas a ver que se te pasa. #cuerpo:ana:preocupada
+narra: (Se quedan así un rato. Ana no le quita los ojos de encima.)
+ana: ¿Cómo te sientes? ¿Dónde te duele? #cuerpo:ana:preocupada
+diana: Estoy muy mareada… Todo me da vueltas. #intencion:malestar:diana
+ana: ¿Y si es la viruela? Si es, yo te voy a cuidar, Diana. No te abandonaré nunca. #intencion:emocion:ana:fuerte #cuerpo:ana:preocupada
+narra: (Pasa otro rato. Ana espera, a su lado.) #intencion:cuidar:ana:diana
+ana: ¿Te sientes un poquito mejor? #cuerpo:ana:preocupada
+diana: No… Me quiero ir a mi casa. #intencion:malestar:diana:suave
 <<deja(hechos.td_no_se_queda)>>
 ===
 
@@ -215,39 +218,39 @@ title: td_sale
 resumen: Diana se quiere ir igual; Ana la ayuda a pararse y sale con ella.
 se_activa: se_va.otra_vez empieza
 ---
-narra: Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella. #cam:dos:diana:ana
+narra: Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella. #intencion:acompanar:ana:diana
 ===
 
 title: td_camino
 resumen: Ana la acompaña, del brazo, despacio, hasta el puente del arroyo; le va hablando por el camino, y Diana le contesta apenas.
 se_activa: se_va.camina empieza
 ---
-narra: Ana la acompañó del brazo, despacito, hasta el puente. #cam:general:diana:tres_cuartos
-ana: Despacito… Apóyate en mí, que no te suelto. #cam:dos:ana:diana #cuerpo:ana:preocupada
-diana: Bueno… #cam:dos:ana:diana
-ana: Qué lástima, Diana… Ni alcanzaste a tomarte tu té. #cam:dos:ana:diana
-diana: Es que todo se mueve… #cam:dos:ana:diana
-ana: Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda. #cam:dos:ana:diana
-diana: Mm… Si me mejoro. #cam:dos:ana:diana
+narra: Ana la acompañó del brazo, despacito, hasta el puente. #intencion:situar:diana
+ana: Despacito… Apóyate en mí, que no te suelto. #intencion:acompanar:ana:diana #cuerpo:ana:preocupada
+diana: Bueno…
+ana: Qué lástima, Diana… Ni alcanzaste a tomarte tu té.
+diana: Es que todo se mueve…
+ana: Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda.
+diana: Mm… Si me mejoro.
 <<silencio('450s')>>
-ana: Respira hondo, que el aire del arroyo hace bien. #cam:dos:ana:diana #cuerpo:ana:preocupada
-diana: Mm… Sí. Un poquito. #cam:dos:ana:diana
-ana: ¿Ves? Ya estamos llegando al puente. #cam:dos:ana:diana
-diana: Por fin… #cam:dos:ana:diana
+ana: Respira hondo, que el aire del arroyo hace bien. #cuerpo:ana:preocupada
+diana: Mm… Sí. Un poquito.
+ana: ¿Ves? Ya estamos llegando al puente.
+diana: Por fin…
 ===
 
 title: td_puente
 resumen: En el puente se separan: Ana le pregunta si puede seguir sola.
 se_activa: se_va.se_detiene empieza
 ---
-ana: ¿Segura que puedes seguir sola? #cam:dos:ana:diana #cuerpo:ana:preocupada
-diana: Sí… Ya falta poco. #cam:dos:ana:diana
+ana: ¿Segura que puedes seguir sola? #intencion:cuidar:ana:diana:fuerte #cuerpo:ana:preocupada
+diana: Sí… Ya falta poco.
 ===
 
 title: td_final
 resumen: Diana se va a su casa tambaleándose; Ana, en el puente, la mira irse, apenada.
 se_activa: se_va.va empieza
 ---
-narra: Diana se fue a su casa tambaleándose, y Ana se quedó en el puente, mirándola, hasta que se perdió de vista. #cam:dos:diana:ana
-narra: (Ana, sola, en el puente.) #cam:primer_plano:ana:tres_cuartos #cuerpo:ana:triste
+narra: Diana se fue a su casa tambaleándose, y Ana se quedó en el puente, mirándola, hasta que se perdió de vista. #intencion:despedida:diana:ana
+narra: (Ana, sola, en el puente.) #intencion:soledad:ana #cuerpo:ana:triste
 ===

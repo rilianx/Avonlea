@@ -86,6 +86,7 @@ function guion(n){
           if (tag === 'piensa') { extra.push('piensa: true'); continue; }
           if (tag.startsWith('cuerpo:')) { cuerpos.push(`cuerpo(${tag.slice(7).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#cuerpo:ana:indicar → lo que hace el cuerpo mientras dice)
           if (tag.startsWith('cam:')) { extra.push(`camara: camara(${tag.slice(4).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#cam:primer_plano:diana:frente → el plano desde esta línea)
+          if (tag.startsWith('intencion:')) { extra.push(`intencion: intencion(${tag.slice(10).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#intencion:conversar:ana:diana → qué contar con la cámara; el plano lo elige la escena)
           const [acto, ...args] = tag.split(':');                          // #ofender:ana → ofender('srapye', 'ana')
           extra.push(`acto: ${expr(acto, d)}('${m[1]}'${args.map(x => `, '${expr(x, d)}'`).join('')})`);
         }

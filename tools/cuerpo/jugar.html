@@ -61,6 +61,7 @@
 <script src="movimientos.js"></script>
 <script src="gestos.js"></script>
 <script src="gestos_sola.js"></script>
+<script src="acciones.js"></script><script src="arbol.js"></script>   <!-- (🌳: todas las acciones, en un árbol) -->
 <script src="naturaleza.js"></script>
 <script src="humano.js"></script>
 <script src="colisiones.js"></script>
@@ -80,7 +81,7 @@
 const E = Esqueleto, D = Dibujo, A = Avatares, MOV = Movimientos;
 const c = document.getElementById('c'), g = c.getContext('2d');
 let W = 0, H = 0, DPR = 1;
-function tam(){ W = innerWidth; H = innerHeight; DPR = Nitidez.dpr(W, H, 2); c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }
+function tam(){ W = innerWidth; H = innerHeight - (window.Arbol?.tapa || 0); DPR = Nitidez.dpr(W, H, 2); c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }
 addEventListener('resize', tam); tam();
 
 // ---- el personaje
@@ -948,7 +949,7 @@ E.bn();   // (las maneras de las capturas de Bandai Namco, si están: «🎞 …
 for (const modo of ['caminar', 'correr']) {
   const sel = document.createElement('select'); sel.title = 'cómo ' + modo; sel.className = 'manera';
   sel.innerHTML = `<option value="">${modo === 'caminar' ? '🚶' : '🏃'} según quién</option>` + Object.entries(E.ESTILOS[modo]).map(([k, v]) => `<option value="${k}">${modo === 'caminar' ? '🚶' : '🏃'} ${v.nombre || k}</option>`).join('');
-  sel.onchange = () => { if (sel.value) E.MANERA_FIJA[modo] = sel.value; else delete E.MANERA_FIJA[modo]; sel.blur(); };
+  sel.onchange = () => { if (yo.av.manera0 !== undefined) yo.av.manera = yo.av.manera0 || undefined; if (sel.value) E.MANERA_FIJA[modo] = sel.value; else delete E.MANERA_FIJA[modo]; sel.blur(); };
   sel.onkeydown = e => e.stopPropagation();
   arriba.appendChild(sel); }
 // ---- el dedo: un toque, ir ahí (dos, corriendo) o el menú de lo que haya (vivos3d.js); arrastrar es el joystick; lejos, corre

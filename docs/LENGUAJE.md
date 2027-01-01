@@ -541,8 +541,31 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
 - Etiquetas al final de la línea:
   - `#piensa`: lo que alguien piensa (una nube).
   - `#<acto>:<a quién>`: la línea es ese acto (`#ofender:ana`, `#informar:spencer:equivocacion`).
-  - `#cam:<plano>:<persona>[:…]`: el plano de cámara que empieza con la línea (ver
+  - `#cam:<plano>:<persona>[:…]`: el plano exacto, cuando importa: empieza con la línea (ver
     `historias/te_con_diana/LEEME.md`).
+  - `#intencion:<cuál>:<quién>[:<otra>][:suave|:fuerte]`: en vez del plano, **qué se quiere contar** con la cámara. El
+    plano lo decide el motor (`tools/cuerpo/intencion.js`, el mismo para la escena en 3D y en 2D) según quién habla, cuánto dura la
+    línea, cuántas van, si caminan y si tienen algo en la mano. `fuerte` acerca más; `suave`, menos.
+
+    | intención | qué se ve |
+    |---|---|
+    | `situar` | dónde estamos: la pieza entera |
+    | `presentar` | quién es: de pies a cabeza, y después más cerca |
+    | `accion` | lo que hace, con sitio para moverse; si trabaja con las manos, las manos |
+    | `mostrar` | una cosa: las manos que la tienen, y la cara de quien la mira |
+    | `conversar` * | las dos juntas; después una y otra, cada vez más cerca; en una línea larga, la cara de quien escucha |
+    | `confidencia` * | algo dicho bajito: las caras desde el principio |
+    | `reaccion` | lo que le hizo lo que oyó o vio: la cara |
+    | `emocion` | lo que siente: la cara, y más cerca |
+    | `tension` * | cara contra cara, sin las dos juntas |
+    | `malestar` | se siente mal: los ojos, y cómo quedó |
+    | `cuidar` * | una se ocupa de la otra: las dos, quien cuida y a quien cuidan |
+    | `acompanar` * | van juntas: las dos, con sitio por delante |
+    | `descubrir` | ve algo: ella de espaldas con lo que ve delante, y la cara que pone |
+    | `soledad` | se queda sola: la cara, y después chiquita en lo que la rodea |
+    | `despedida` | una se va y la otra la mira: las dos, y la cara de la que se queda |
+
+    Las marcadas con * siguen en las líneas de después, sin repetirlas, hasta otra intención o un `#cam:`.
   - `#cuerpo:<quién>:<gesto o cara>`: el lenguaje corporal mientras se dice, de quien habla o de quien escucha (puede
     haber varias). Gestos (`GestoDeLinea`): `indicar`, `ofrecer_asiento`, `reverencia`, `asentir`, `negar`,
     `manos_juntas`, `inclinarse`, `cabeza_gacha`, `mano_en_la_boca`, `mano_en_la_frente`, `asomarse`, `alzar_la_voz`,

@@ -436,12 +436,24 @@ export const interrumpio: Cond = { c: 'existe', camino: ['escena', 'interrumpio'
 // a quién mira (la primera persona; la segunda, en «dos» y «hombro»: por encima del hombro de quién), desde qué lado,
 // a qué altura, desde dónde (un punto de la pieza: la puerta, la ventana, un mueble por su id —desde_armario—) y si se
 // mueve. Los nombres los revisa tsc: un plano mal escrito es un error
-export type Plano = 'director' | 'general' | 'entero' | 'medio' | 'primer_plano' | 'detalle' | 'dos' | 'hombro'
+export type Plano = 'director' | 'general' | 'entero' | 'medio' | 'primer_plano' | 'primerisimo' | 'detalle' | 'dos' | 'hombro'   // (primerisimo: los ojos y la boca, nada más)
 export type Lado = 'frente' | 'tres_cuartos' | 'perfil' | 'espalda'
 export type Altura = 'picado' | 'normal' | 'contrapicado'
 export type Movimiento = 'fija' | 'sigue' | 'acerca'
 export type Camara = readonly string[]
 export const camara = (plano: Plano, ...mas: readonly (Persona | Lado | Altura | Movimiento | `desde_${string}`)[]): Camara => [plano, ...mas]
+
+// LA INTENCIÓN DE CÁMARA (en Yarn, #intencion:<cuál>:<quién>[:<otra>][:suave|:fuerte]): en vez del plano, qué se quiere
+// contar; el plano, y cuándo cortar a otro, lo decide el motor de la escena según lo que esté pasando —quién habla, cuánto
+// dura la línea, cuántas van, si caminan, qué tienen en la mano— (tools/cuerpo/intencion.js). conversar, confidencia,
+// tension, cuidar y acompanar siguen en las líneas de después, sin repetirlas, hasta otra intención o un #cam:
+export type Intencion = 'situar' | 'presentar' | 'accion' | 'mostrar'   // dónde estamos · quién es · qué hace · esta cosa
+  | 'conversar' | 'confidencia' | 'tension' | 'cuidar' | 'acompanar'   // entre dos: se hablan · bajito · se ponen difíciles · una se ocupa de la otra · van juntas
+  | 'reaccion' | 'emocion' | 'malestar' | 'descubrir'   // una cara: lo que le hizo lo que oyó · lo que siente · se siente mal · ve algo
+  | 'soledad' | 'despedida'   // se queda sola · una se va y la otra la mira
+export type Fuerza = 'suave' | 'fuerte'   // (más lejos y más quieta · más cerca, y antes)
+export type IntencionDeCamara = readonly string[]
+export const intencion = (cual: Intencion, quien: Persona, ...mas: readonly (Persona | Fuerza)[]): IntencionDeCamara => [cual, quien, ...mas]
 
 // EL CUERPO MIENTRAS SE DICE UNA LÍNEA (en Yarn, la etiqueta #cuerpo:<quién>:<gesto o cara>, una o varias, también de
 // quien escucha): el lenguaje corporal —indica con la mano, asiente, se inclina hacia la otra, pone cara de
@@ -459,7 +471,7 @@ export const cuerpo = (quien: Persona, que: GestoDeLinea | Cara | TropiezoDeLine
 
 // el guion de una escena: líneas (con su acto), comandos, opciones de la jugadora y variaciones (<<if>>)
 export type Item =
-  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly cuerpo?: readonly Cuerpo[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; cuerpo: el lenguaje corporal mientras se dice)
+  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly intencion?: IntencionDeCamara; readonly cuerpo?: readonly Cuerpo[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; intencion: qué se quiere contar con la cámara; cuerpo: el lenguaje corporal mientras se dice)
   | { readonly hace: Efecto | Llamada }
   | { readonly op: string; readonly propia?: true; readonly cuerpo: readonly Item[] }
   | { readonly si: Cond; readonly cuerpo: readonly Item[]; readonly sino: readonly Item[] }

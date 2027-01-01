@@ -233,6 +233,18 @@ const barraDelCarro = () => { const v = YO.carro != null || CABALLO.guia || ayud
 // (los recados que tiene Ana, también en la barra)
 GANCHO.recados = () => YO.q === 'ana' && !V.mandada('ana') ? V.recados('ana').map(r => [`🧺 ${r.titulo}`, () => V.pedir('ana', r.verbo, r.args)]) : [];
 
+// ---------------------------------------------------------------- 🌳 todas las acciones, en un árbol (cuerpo/arbol.js)
+// (las hace quien se maneja, desde lo que esté haciendo. Las maneras de andar quedan puestas, y da unos pasos para que se vean)
+function unosPasos2(P, corre){ const d = corre ? 190 : 100, c = [90, 270, 180, 0, 135, 225, 45, 315].map(g => [P.x + Math.sin(g * Math.PI / 180) * d, P.y - Math.cos(g * Math.PI / 180) * d * .6]), p = c.find(q => libre(P.pieza, ...q)) || libreCerca(P.pieza, ...c[P.x > 200 ? 1 : 0]); P.apura = corre; ir(P, ...p); P.corre = corre && P.cola.length > 0; }
+const aMano2 = f => (...x) => { YO.apura = null; GANCHO.manual(); f(YO, ...x); setTimeout(opciones, 50); };
+Arbol.panel({ barra: abajo, E, GE, M: MOV, medida: () => { cv.style.height = innerHeight - Arbol.tapa + 'px'; },
+  gesto: aMano2((P, n, asi) => { if (P.g?.nombre === n) return cortar(P); const po = GE.GESTOS[n].postura, sienta = GE.SE_SIENTA.has(GE.deQue(n));
+    if (po !== 'de_pie' && po !== 'sentada' && ENTRAR[po] && (asi || !sienta) && !(GE.CON_QUE[n])) return P.post === po ? hacer(P, n) : ponerPostura(P, po, () => hacer(P, n));
+    if (asi && po === 'de_pie' && P.post) return ponerPostura(P, null, () => hacer(P, n)); GANCHO.conUtiles(P, n, () => asi && po === 'de_pie' ? hacer(P, n) : hacerAqui(P, GE.deQue(n))); }),
+  postura: aMano2((P, p) => ponerPostura(P, p === P.post ? null : p)), graba: aMano2((P, n) => accion(P, n)), capturada: aMano2((P, n) => accionBN(P, n)), salta: aMano2(P => saltar(P)),
+  manera: aMano2((P, m, e) => { P.av.manera = { ...P.av.manera, [m]: e }; unosPasos2(P, m === 'correr'); }),
+  cosa: (k, deja) => { const P = YO, U = { escoba: 'escoba', regadera: 'regadera' }[k]; if (!U || (deja && !P.utiles?.includes(U))) return false; aMano2(() => conUtiles2(P, deja ? null : U === 'escoba' ? 'barrer' : 'regar', () => {}))(); return true; } });
+
 // ---------------------------------------------------------------- a vivir (cada uno, donde está a esta hora)
 V.empezar(); for (const q of ['marilla', 'matthew']) { const o = V.orden(q); if (o) { const P = cuerpo(q); P.orden = o; P.t0 = reloj; const f = P.nOrden; sueltaSitio(P); P.post = null; P.trans = null;
   if (PIEZAS[o.lugar] && o.lugar !== 'afuera') { P.pieza = o.lugar; [P.x, P.y] = PIEZAS[o.lugar].libres[q === 'marilla' ? 0 : 1] || PIEZAS[o.lugar].libres[0]; } else { P.pieza = 'afuera'; [P.x, P.y] = libreCerca('afuera', ...puntoV(o)); } cumplir(q, o); } }

@@ -15,11 +15,19 @@ function medirEscala(){
   for (let y = 0; y < 300; y++) for (let x = 0; x < 300; x++) if (d[(y * 300 + x) * 4 + 3] > 40) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   return 2 * ALTO_ANA / Math.max(10, y1 - y0); }
 // (la foto: ancha, para quien está tendida; trasero: a qué altura le queda, para sentarla en su asiento)
-let FOTOS = new Map();
+let FOTOS = new Map(); const PESO_F = { de: null, px: 0 };   // (cuántos puntos suman las fotos guardadas)
+// (la misma persona, sin foto: directo en el lienzo, con los pies en x, y; si no cae en la pantalla, nada)
+function deCerca(c, av, pose, dir, x, y, { alto = 26, escala = 1, brazos = false } = {}){
+  const m = c.getTransform(), k = m.a, X = m.e + x * k, Y = m.f + y * k; if (X + FW * k / 2 < 0 || X - FW * k / 2 > c.canvas.width || Y + (FH - PIE) * k < 0 || Y - PIE * k > c.canvas.height) return;
+  Esqueleto.ponerCamara(alto, 0); c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+  try { Dibujo.dibujar(c, av, pose, { x: X, y: Y, s: escala * k, dir, t: 0, sombras: false, sombra: !brazos, soloBrazos: brazos ? 20 : null }); } catch (e) { console.warn(e); }
+  c.restore(); }
 function fotoDe(av, pose, clave, dir, res, { alto = 26, escala = 1, ancha = false, sombra = true, brazos = false } = {}){   // (brazos: nada más los brazos y lo que tienen)
   if (brazos) clave += '|brazos'; clave += `|${dir}|${res}`; let f = FOTOS.get(clave); if (f) { FOTOS.delete(clave); FOTOS.set(clave, f); return f; }
-  if (FOTOS.size > 1600) { let n = 200; for (const k of FOTOS.keys()) { FOTOS.delete(k); if (!--n) break; } }   // (muchas: se van las que hace más tiempo no se usan)
+  // (muchas, o muy grandes —las de cerca—: se van las que hace más tiempo no se usan)
+  if (FOTOS.size > 1600 || PESO_F.de !== FOTOS || PESO_F.px > 6e7) { if (PESO_F.de !== FOTOS) { PESO_F.de = FOTOS; PESO_F.px = 0; for (const x of FOTOS.values()) PESO_F.px += x.width * x.height; }
+    let n = FOTOS.size > 1600 ? 200 : 0; for (const [k, x] of FOTOS) { if (n-- <= 0 && PESO_F.px < 5e7) break; PESO_F.px -= x.width * x.height; x.width = x.height = 0; FOTOS.delete(k); } }
   Esqueleto.ponerCamara(alto, 0);
   f = document.createElement('canvas'); f.ancho = ancha ? 150 : FW; f.width = Math.ceil(f.ancho * res); f.alto = ancha ? FH + 34 : FH; f.height = Math.ceil(f.alto * res);
   try { const r = Dibujo.dibujar(f.getContext('2d'), av, pose, { x: f.width / 2, y: PIE * res, s: escala * res, dir, t: 0, sombras: false, sombra: sombra && !brazos, soloBrazos: brazos ? 20 : null }); f.trasero = r.cadera[2] - r.m.fondo * .95; } catch (e) { console.warn(e); }
-  FOTOS.set(clave, f); return f; }
+  FOTOS.set(clave, f); PESO_F.px += f.width * f.height; return f; }
