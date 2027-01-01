@@ -160,6 +160,9 @@ function sitio(q, e, gesto){
   // (en el sofá, de pie: a un lado de quien está sentada)
   if (m.cosa === 'sofa' && e.cuadro?.postura === 'de_pie') { const cc = centro(e.lugar), d = [cc[0] - m.en[0], cc[1] - m.en[1]], ax = Math.abs(d[0]) > Math.abs(d[1]) ? [Math.sign(d[0]), 0] : [0, Math.sign(d[1])], la = -6, le = 19;
     const res = { p: [m.en[0] + ax[0] * le + Math.abs(ax[1]) * la, m.en[1] + ax[1] * le + Math.abs(ax[0]) * la], rumbo: Math.atan2(ax[0], ax[1]) * 180 / Math.PI }; cacheSitio.set(k, res); return res; }
+  // (de pie junto a la cama —tomar el vestido de encima—: al costado, del lado de la pieza, fuera del colchón)
+  if (m.cosa === 'cama' && e.cuadro?.postura === 'de_pie') { const cc = centro(e.lugar), g = (m.giro || 0) * Math.PI / 180, ax = [Math.cos(g), Math.sin(g)], l = ((cc[0] - m.en[0]) * ax[0] + (cc[1] - m.en[1]) * ax[1]) < 0 ? -1 : 1;
+    const res = { p: [m.en[0] + ax[0] * l * 24, m.en[1] + ax[1] * l * 24], rumbo: Math.atan2(-ax[0] * l, -ax[1] * l) * 180 / Math.PI }; cacheSitio.set(k, res); return res; }
   const av = avDe(q); let res = null;
   const C = gesto ? GE.clip(av, gesto) : null, f0 = C ? C.cuadros[0] : null, ob = f0?.objetos?.find(o => o.cosa === m.cosa);
   if (ob) {

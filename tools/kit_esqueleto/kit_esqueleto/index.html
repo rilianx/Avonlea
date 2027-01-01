@@ -39,9 +39,9 @@ for (const [k, n, J] of [['brazos', 'brazo', [['adelante', 'brazoAdelante'], ['a
 const deMedidas = Object.keys(E.TIPOS.mujer).filter(k => E.MEDIDAS[k]).map(k => barra('medidas', E.MEDIDAS[k], [0, Math.ceil(E.TIPOS.hombre[k] * 2) || 4], .1, () => E.medidas(av)[k], v => { (av.medidas ||= {})[k] = v; }));
 const refresca = () => { for (const f of dePose) f(); }, mide = () => { for (const f of deMedidas) f(); };
 for (const [k, n] of [['huesos', '🦴 huesos'], ['maniqui', 'maniquí'], ['vestido', 'vestido']]) { const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.onclick = () => { modo = k; botones(); }; $('modos').append(b); }
-function botones(){ for (const b of $('modos').children) b.classList.toggle('si', b.dataset.k === modo); $('posar').classList.toggle('si', !!pose); $('pausa').textContent = corre ? '⏸ pausa' : '▶ seguir'; }
+function botones(){ const Nv = /^nin/.test(av.tipo); if (Nv && modo === 'maniqui') modo = 'vestido'; for (const b of $('modos').children) if (b.dataset.k === 'maniqui') b.hidden = Nv; /* (el maniquí, sólo de cuerpos adultos) */ for (const b of $('modos').children) b.classList.toggle('si', b.dataset.k === modo); $('posar').classList.toggle('si', !!pose); $('pausa').textContent = corre ? '⏸ pausa' : '▶ seguir'; }
 for (const [k, v] of Object.entries(Personajes)) $('quien').add(new Option(v.nombre, k));
-$('quien').onchange = () => { av = copia(Personajes[$('quien').value]); mide(); }; $('deCero').onclick = $('quien').onchange;
+$('quien').onchange = () => { av = copia(Personajes[$('quien').value]); mide(); botones(); }; $('deCero').onclick = $('quien').onchange;
 $('mov').onchange = () => { pose = null; t = 0; corre = true; botones(); refresca(); };
 $('pausa').onclick = () => { corre = !corre; if (corre) pose = null; botones(); refresca(); };
 $('posar').onclick = () => { if (pose) { pose = null; corre = true; } else { mia(); corre = false; } botones(); refresca(); };
