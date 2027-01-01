@@ -588,6 +588,7 @@ const ARMARIO = { cosa: 'caja', puertas: true, a: 30, b: 12, alto: 56, color: '#
 /* DEL BRAZO: dos que caminan juntas, la que lleva a la izquierda de la mareada, a JUNTAS de cuerpo a cuerpo, las dos con el
    mismo rumbo y el mismo paso. papel: 'lleva' o 'va'; o: la otra; fase: la del paso, o null si están paradas (t: el
    vaivén). Las manos van a donde está de verdad la otra: su espalda, su mano. */
+const SIEN = r => [r.m.cabeza * .74, r.m.cabeza * .72, r.m.cabeza * .8];   // (la mano de quien está mareada: a la sien, que no le tape la cara)
 const JUNTAS = 13.5, hechasDB = new Map();
 function delBrazo(av, o, papel, fase, t = 0){
   const q = fase == null ? null : Math.round(fase * 24) % 24 / 24, k = [av.nombre, av.escala, JSON.stringify(av.medidas || 0), o.nombre, o.escala, JSON.stringify(o.medidas || 0), papel, q, q == null ? t.toFixed(3) : ''].join('|');
@@ -595,7 +596,7 @@ function delBrazo(av, o, papel, fase, t = 0){
   const lleva = papel === 'lleva' ? av : o, va = papel === 'lleva' ? o : av, w = q == null ? Math.sin(t * 2 * Math.PI) : Math.sin(q * 2 * Math.PI);
   let p = q == null ? base('de_pie') : E.andar(va, q, 'caminar', 'mareada'); p.ladear = 1 + 3 * w; p.cabeza = [-6, 14, 3 + 4 * w]; p.inclinar = 5;
   let r = E.armar(va, p); const mia = delPecho(r, -6.5, 9, -8);
-  if (papel === 'va') { p = mano(va, p, 0, mia); p = mano(va, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .3, r.m.cabeza * 1.05, r.m.cabeza * .4]))); p.manos = ['agarra', 'abierta']; p.cara = 'mareada'; }
+  if (papel === 'va') { p = mano(va, p, 0, mia); p = mano(va, p, 1, sum(r.cabeza, ap(r.Rh, SIEN(r)))); p.manos = ['agarra', 'abierta']; p.cara = 'mareada'; }
   else { const pasa = x => { const d = ap(r.R0, [1, 0, 0]); return sum(x, por(d, JUNTAS)); }, cintura = pasa(delPecho(r, 1.5, -r.m.fondo - 1.2, -6)), brazo = pasa(sum(mia, ap(r.R0, [-1.5, 0, 1.6])));   // (la otra está a su derecha)
     p = q == null ? base('de_pie') : E.andar(lleva, q, 'caminar', 'mareada'); p.ladear = 0; p.inclinar = 5; p.cabeza = [22, 7, 0]; p = mano(lleva, p, 1, cintura); p = mano(lleva, p, 0, brazo, 1, true); p.manos = ['agarra', 'abierta']; p.cara = 'preocupada'; }
   hechasDB.set(k, p); return JSON.parse(JSON.stringify(p)); }
@@ -616,7 +617,7 @@ function sentarla(av, o, papel, k, desde = DESDE){
   else { en = [desde[0] * (1 - atras), desde[1] + (DE_PIE_ANTE - desde[1]) * atras]; const paso = E.andar(va, (1 - k / .3 * .999) % 1, 'caminar', 'mareada'), w = Math.sin(Math.min(1, k / .3) * Math.PI) * .55; p = E.mezclar(p, paso, w); p.ancla = 'pies'; if (k > .15) { p.ancla = 'cadera'; en[1] -= 1.2; } }
   delete p.asiento; delete p.asientoEn; const mia = [0, 1].map(l => p.brazos[l].slice()); p.cabeza = [q0.cabeza[0] * (1 - tramo(k, .1, .3)), 14 + 4 * Math.sin(k * 6), 3 * (1 - k)]; p.ladear = 1 - k;
   const r = E.armar(va, p), manosV = [delPecho(r, -5, 10.5, -8 + 1.5 * baja), delPecho(r, 5, 10.5, -8 + 1.5 * baja)];   // (sus dos manos, por delante, en las de la otra)
-  const toma = suave(tramo(k, .1, .28)), suelta = suave(tramo(k, .88, 1)), frente = sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .3, r.m.cabeza * 1.05, r.m.cabeza * .4])), falda = [delSuelo(r, -8, 2, r.cadera[2] - 2), frente], mia0 = delPecho(r, -6.5, 9, -8), entre = (a, b, w) => sum(a, por(sum(b, por(a, -1)), w));
+  const toma = suave(tramo(k, .1, .28)), suelta = suave(tramo(k, .88, 1)), frente = sum(r.cabeza, ap(r.Rh, SIEN(r))), falda = [delSuelo(r, -8, 2, r.cadera[2] - 2), frente], mia0 = delPecho(r, -6.5, 9, -8), entre = (a, b, w) => sum(a, por(sum(b, por(a, -1)), w));
   const mv = [entre(entre(mia0, manosV[0], toma), falda[0], suelta), entre(entre(frente, manosV[1], toma), falda[1], suelta)];
   if (papel === 'sienta') { for (const l of [0, 1]) p = mano(va, p, l, mv[l]); p.manos = ['agarra', k < .1 || k > .92 ? 'abierta' : 'agarra']; p.cara = 'mareada'; const S = { pose: p, en }; hechasS.set(id, S); return JSON.parse(JSON.stringify(S)); }
   // (la que ayuda: donde estaba, a su lado; gira hacia ella, sin soltarla, y se inclina con ella)
@@ -637,7 +638,7 @@ function tomando(av, t, { sube, baja, cab, inc, queda, cara, despues, ladea = 0 
 function mareo(av, t, sent, sofa){
   let p = sent && !sofa ? aLaMesa(av, base('sentada')) : sent ? base('sentada') : base('de_pie'); const w = Math.sin(t * 2 * Math.PI);
   p.ladear = 6 * w; p.cabeza = [3 * w, 10, 9 * Math.sin(t * 2 * Math.PI + .7)]; if (!sent) p.brazos[0][1] += 14;
-  const r = E.armar(av, p); p = mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .25, r.m.cabeza * 1.05, r.m.cabeza * .4])));
+  const r = E.armar(av, p); p = mano(av, p, 1, sum(r.cabeza, ap(r.Rh, SIEN(r))));
   if (sent) p = mano(av, p, 0, sofa ? delSuelo(r, -8, 2, r.cadera[2] - 2) : delSuelo(r, -5.5, 9.5, MESA + 1.2));
   p.manos = ['relajada', 'abierta']; p.cara = 'mareada';
   if (sent && !sofa) p.objetos = [{ cosa: 'mesa', en: [0, 21, 0], alto: MESA, prof: [0, -13, MESA] }];
@@ -658,7 +659,7 @@ const LINEA = {
   inclinarse: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 14 * w; p.cabeza = [0, 10 * w]; return p; } },
   cabeza_gacha: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 5 * w; p.cabeza = [0, 30 * w]; return p; } },
   mano_en_la_boca: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [0, -4 * w]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .1, r.m.cabeza * 1.02, -r.m.cabeza * .5])), w); }, manos: ['relajada', 'abierta'] },
-  mano_en_la_frente: { vuelta: 3, repite: true, f(av, p, r, t){ const w = Math.sin(t * 2 * Math.PI); p.ladear = 5 * w; p.cabeza = [3 * w, 12]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .25, r.m.cabeza * 1.05, r.m.cabeza * .4]))); }, manos: ['relajada', 'abierta'] },
+  mano_en_la_frente: { vuelta: 3, repite: true, f(av, p, r, t){ const w = Math.sin(t * 2 * Math.PI); p.ladear = 5 * w; p.cabeza = [3 * w, 12]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, SIEN(r)))); }, manos: ['relajada', 'abierta'] },
   asomarse: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 10 * w; p.cabeza = [0, -6 * w]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 7, 9, -12), w); return p; }, manos: ['abierta', 'abierta'] },
   alzar_la_voz: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [-20 * w, -10 * w]; return mano(av, p, 1, sum(r.cabeza, ap(r.Rh, [r.m.cabeza * .55, r.m.cabeza * 1.05, -r.m.cabeza * .45])), w); }, manos: ['relajada', 'abierta'] },
   contar: { vuelta: 3, repite: true, f(av, p, r, t){ const a = Math.sin(t * 2 * Math.PI), b = Math.sin(t * 4 * Math.PI + 1); p.cabeza = [6 * a, 4 + 3 * b];

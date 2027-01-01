@@ -138,5 +138,22 @@ function crear(HUELLA, D = MAPA_DATOS){
   const colorAgua = (x, y) => { const A = TONO.agua || AGUA; return enAgua(x, y, -70) ? mez(A[2], A[3], .8) : enAgua(x, y, -26) ? mez(A[2], A[3], .55) : A[2]; };
   return { hondura, colorAgua, cosas: L, cerca, lejano, suelo, patos, helar, lago: LAGO, enAgua, pasto, matas, hayPasto, zona: D.zona, LEJOS };
 }
-return { crear, vestir };
+/* (EL PATIO de Tejas Verdes: lo que tienen a la vez el juego y las escenas —escena.html—) */
+const patio = () => [
+  // (y donde se trabaja: el corral, la leña, la tina de la ropa, la huerta)
+  // (el corral, entre el granero y la casa: la cerca de adelante —de ahí cuelgan los baldes— y las otras; la entrada, en la esquina que da a la casa)
+  { id: 'cerca', cosa: 'cerca', en: [-240, 285, 0], giro: 0, a: 45, nombre: 'la cerca', emoji: '🪵' },
+  ...[[-299, 285, 0, 14], [-313, 312.5, 90, 27.5], [-313, 367.5, 90, 27.5], [-150, 312.5, 90, 27.5], [-150, 367.5, 90, 27.5], [-272.2, 395, 0, 40.8], [-190.8, 395, 0, 40.8]].map(([x, y, giro, a], i) => ({ id: 'corral' + i, cosa: 'cerca', en: [x, y, 0], giro, a, nombre: 'la cerca', emoji: '🪵' })),
+  { id: 'tocon', cosa: 'tocon', en: [-375, 300, 0], giro: 0, nombre: 'la leña', emoji: '🪓' },
+  { id: 'tina', cosa: 'tina', en: [-72, 158, 0], giro: 0, nombre: 'la tina de la ropa', emoji: '🫧' },
+  { id: 'huerta', cosa: 'cantero', en: [-185, -48, 0], giro: 0, nombre: 'la huerta', emoji: '🥬' }, { id: 'huerta2', cosa: 'cantero', en: [-185, -90, 0], giro: 0, nombre: 'la huerta', emoji: '🥬' },
+  // (los manzanos: a su sombra, apoyada en el tronco, se lee)
+  // (el pozón, con su arroyo —arroyo: por dónde le llega el agua, desde la vertiente; no se pisa— y las flores del campo)
+  { id: 'agua', cosa: 'agua', en: [-55, -226, 0], giro: 0, rx: 50, ry: 19, arroyo: [[228, 6], [196, 1], [160, 7], [124, -1], [90, 5], [58, -2], [36, 0]], fuente: [232, 7], nombre: 'el arroyo', emoji: '💧' },
+  { id: 'arroyo', cosa: 'nada', en: [92, -223, 0], giro: 0, nombre: 'el arroyo', emoji: '💧' },
+  ...[[-102, -203], [2, -243], [-20, -247], [196, -230]].map(([x, y], i) => ({ id: 'juncos' + i, cosa: 'juncos', en: [x, y, 0], giro: i * 40 })),
+  ...[[-20, -112], [-122, -168], [150, -165], [218, -64], [12, -186]].map(([x, y], i) => ({ id: 'flores' + i, cosa: 'flores_del_campo', en: [x, y, 0], giro: i * 50, nombre: 'las flores del campo', emoji: '🌼' })),
+  { id: 'arbol', cosa: 'arbol', k: 1.4, en: [62, -150, 0], giro: 0, nombre: 'el manzano', emoji: '🌳' }, { id: 'arbol2', cosa: 'arbol', k: 1.4, en: [246, 28, 0], giro: 70, nombre: 'el manzano', emoji: '🌳' },
+];
+return { crear, vestir, patio };
 })();

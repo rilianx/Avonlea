@@ -277,6 +277,8 @@ const ESTILOS = {
     atolondrada: { T: .48, apoyo: .34, zancada: .56, alto: .88, alzar: .2, salto: .07, brazo: 58, codo: 55, inclinar: 26, abre: 26, aleteo: 30, patada: .48, piernaAbre: 16, gira: 12, mira: -10, brazoAtras: -10, nombre: 'atolondrada (como Chihiro)' },
     deportiva: { T: .6, apoyo: .32, zancada: .8, alzar: .34, salto: .06, brazo: 48, codo: 92, inclinar: 10, rodilla: .18, gira: 4, nombre: 'deportiva (rodillas altas)' },
     trotecito: { T: .58, apoyo: .42, zancada: .48, alto: .92, alzar: .12, salto: .03, brazo: 20, codo: 80, inclinar: 6, gira: 4, nombre: 'trotecito (de persona mayor)' },
+    // (Matthew, apurado: corre, pero lento —pasos cortos y pesados, un pie siempre cerca del suelo, el cuerpo echado adelante y los brazos que apenas ayudan—)
+    viejo: { T: .86, apoyo: .47, zancada: .48, alto: .91, alzar: .1, salto: .018, brazo: 17, codo: 72, inclinar: 13, gira: 6, mira: -6, abre: 10, nombre: 'trote lento (de señor mayor)' },
     saltando: { T: .56, apoyo: .3, zancada: .7, alzar: .3, salto: .09, brazo: 44, codo: 70, inclinar: 8, rebote: 1.5, abre: 12, nombre: 'a los saltos (contenta)' },
   },
 };
@@ -291,7 +293,7 @@ function bn(){ if (BN_ !== undefined) return BN_;
   return BN_; }
 // (de cada persona: lo de las capturas donde calza —si no están cargadas, la propia de respaldo—)
 const MANERA = { Ana: { caminar: 'bn_normal', correr: 'atolondrada' }, Diana: { caminar: 'bn_happy', correr: 'bn_happy' }, Marilla: { caminar: 'bn_proud', correr: 'trotecito' },
-  'la Sra. Lynde': { caminar: 'pesada', correr: 'trotecito' }, Matthew: { caminar: 'bn_not-confident', correr: 'bn_old' }, Gilbert: { caminar: 'bn_active', correr: 'bn_active' } };
+  'la Sra. Lynde': { caminar: 'pesada', correr: 'trotecito' }, Matthew: { caminar: 'bn_not-confident', correr: 'viejo' }, Gilbert: { caminar: 'bn_active', correr: 'bn_active' } };
 const JUNTA = { caminar: .4 };   // (de lo que una captura abre los brazos, cuánto queda)
 const RESPALDO = { bn_childish: 'saltarina', bn_happy: 'normal', bn_proud: 'erguida', 'bn_not-confident': 'timida', bn_old: 'trotecito', bn_active: 'normal' };
 const MANERA_FIJA = {};   // (p. ej. { correr: 'atolondrada' }: todas corren así)
