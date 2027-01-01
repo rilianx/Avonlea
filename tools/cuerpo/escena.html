@@ -24,7 +24,7 @@
 <script src="esqueleto.js"></script>
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
-<script src="gestos.js"></script>
+<script src="gestos.js"></script><script src="gestos_sola.js"></script>   <!-- (los de las acciones de todos los días: chapotear, secarse...) -->
 <script src="agarres.js"></script>
 <script src="colisiones.js"></script>
 <script src="casa.js"></script>
@@ -845,7 +845,7 @@ function persona(P, dt){
     for (const O of S < (P.pasa ?? -1) && S > P.pasa - 1 ? [] : Object.values(PER)) if (O !== P && O !== O2 && O.visible && O.x != null && O.area === d.a) {
       // (entre personas: la ropa cede un poco; si se tocan a propósito —dar, recibir, abrazar al perdonar—, bastante más)
       const toca = ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(e)) || ['entregar', 'recibir', 'perdonar', 'pedir_perdon'].includes(gestoDe(estadoEn(O, S)));
-      const dx = q[0] - O.x, dy = q[1] - O.y, l = Math.hypot(dx, dy), min = R + RADIO * (O.av.escala || 1) - (toca ? 5 : 1.5);
+      const dx = q[0] - O.x, dy = q[1] - O.y, l = Math.hypot(dx, dy), min = toca ? R + RADIO * (O.av.escala || 1) - 5 : Math.max(9.5, R + RADIO * (O.av.escala || 1) - 1.5);
       // (quien está sentada no se corre: la que pasa la rodea entera)
       const sent = X => estadoEn(X, S)?.cuadro?.postura === 'sentada' && !estadoEn(X, S)?.va;
       if (l < min && !sent(P)) { const u = l > .01 ? [dx / l, dy / l] : [1, 0], k = (min - l) / (sent(O) ? 1 : 2); q = [q[0] + u[0] * k, q[1] + u[1] * k]; }
