@@ -141,7 +141,12 @@ function soplar(t){ const f = Math.sin(t * .31 + .6) * .6 + Math.sin(t * .83 + 2
 const soplo = () => [Math.sin(viento.va * RAD), Math.cos(viento.va * RAD)];
 function vaiven(t, x){ const [a, b] = soplo(), p = E.pantalla([a, b, 0]), q = E.pantalla([0, 0, 0]), v = viento.v; return .5 * Math.sin(t * .8 + x) + v * ((p[0] - q[0]) * (2.6 + .9 * Math.sin(t * 1.7 + x)) + .8 * Math.sin(t * 2.7 + x * 1.3)); }   // (cuánto se corre la copa de un árbol, para el lado del viento)
 const hojea = (t, i, x) => viento.v * .9 * Math.sin(t * 3.1 + i * 1.9 + x);   // (y cada parte de la copa, a su aire)
-function pulso(M, t = 0){ const dt = t - (M.t ?? -99); M.t = t; if (dt < 0 || dt > .4) { M.pelo = {}; M.tela = null; return 0; } return dt; }
+function pulso(M, t = 0){ const dt = t - (M.t ?? -99); M.t = t; if (dt < 0 || dt > .4) { M.pelo = {}; M.melena = {}; M.tela = null; M.aros = null; return 0; } return dt; }
+// (los aros de Diana, colgando de sus lazos: un péndulo de largo l debajo de cada uno; da cuánto se corre del plomo)
+function aroConPeso(M, i, p, l, dt, aire){ const A = M.aros ||= [], e = A[i]; if (!e || Math.hypot(p[0] - e.p[0], p[1] - e.p[1]) > 20) return (A[i] = { p: [...p], q: [p[0], p[1]], v: [0, 0], d: [0, 0] }).d;
+  if (dt <= 0) return e.d; const n = Math.ceil(dt / .017), h = dt / n, s = soplo(), W = aire ? 170 * viento.v * (.7 + .5 * Math.sin(M.t * 3.3 + i * 2)) : 0;
+  for (let k = 1; k <= n; k++) for (const j of [0, 1]) { const c = e.p[j] + (p[j] - e.p[j]) * k / n; e.v[j] += (380 / l * (c - e.q[j]) - 3 * (e.v[j] - .6 * (p[j] - e.p[j]) / dt) + W * s[j]) * h; e.q[j] += e.v[j] * h; }
+  e.p = [...p]; e.d = [e.q[0] - p[0], e.q[1] - p[1]]; const g = Math.hypot(...e.d), m = l * .5; if (g > m) { e.d = e.d.map(x => x * m / g); e.q = [p[0] + e.d[0], p[1] + e.d[1]]; } return e.d; }
 function faldaConPeso(M, cen, rumbo, L, dt, aire){ let e = M.tela; if (!e || Math.hypot(cen[0] - e.c[0], cen[1] - e.c[1]) > 20) return M.tela = { q: [cen[0], cen[1]], v: [0, 0], c: [cen[0], cen[1]], r: rumbo, g: 0, gv: 0, w: 0, d: [0, 0], f: 0 };
   if (dt <= 0) return e; const n = Math.ceil(dt / .017), h = dt / n, vc = [0, 1].map(j => (cen[j] - e.c[j]) / dt), w = (((rumbo - e.r) % 360 + 540) % 360 - 180) / dt, tope = L * .2, W = aire ? 300 * viento.v * (.75 + .35 * Math.sin(M.t * 2.3)) : 0, s = soplo();
   for (let i = 1; i <= n; i++) { for (const j of [0, 1]) { const c = e.c[j] + (cen[j] - e.c[j]) * i / n; e.v[j] += (72 * (c - e.q[j]) - 7 * (e.v[j] - .68 * vc[j]) + W * s[j]) * h; e.q[j] += e.v[j] * h; } e.gv += (-60 * e.g - 6 * e.gv - .9 * w) * h; e.g += e.gv * h; }
@@ -152,7 +157,8 @@ function dibujar(c, av, pose, o = {}){
   const r = E.armar(av, pose, { dir: o.dir ?? 4, rumbo: o.rumbo, x: o.mundo?.[0] || 0, y: o.mundo?.[1] || 0 });
   const L = o.sinRopa ? MANIQUI : av.look, m = r.m, liso = o.sinRopa || L.malla, V = haciaElOjo(o, r.pecho);
   r.apunta = pose.apunta ? sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, pose.apunta)) : null;   // (hacia dónde apunta lo que tiene en la mano: la cuchara, adentro de la olla)
-  const cu = o.cuelga, dtC = cu ? pulso(cu, o.t) : 0; if (cu) { cu.pelo ||= {}; cu.pelo.aire = o.aire; }
+  const cu = o.cuelga, dtC = cu ? pulso(cu, o.t) : 0; if (cu) for (const k of ['pelo', 'melena']) (cu[k] ||= {}).aire = o.aire;   // (pelo: las trenzas; melena: el pelo suelto y los mechones de las sienes —cada uno con su memoria—)
+ 
   const P = proyeccion(o, s);
   const dz = o.dz || 0, H = p => E.hondura(dz ? [p[0], p[1], p[2] + dz] : p);   // (dz: alzada —arriba del carrito—; para el orden con lo demás)
   let deBrazo = false; const partes = [], meter = (d, f) => partes.push({ d, f, brazo: deBrazo });   // (o.soloBrazos: nada más los brazos con la mano a más de esa altura, y lo que tienen —para pintarlos sobre una mesa que tapa el resto—)
@@ -367,7 +373,7 @@ function dibujar(c, av, pose, o = {}){
         c.restore(); } }
   };
   // (el lazo del delantal, atrás de la cintura: el nudo, dos orejas y dos puntas que caen)
-  if (TR && L.delantal && de_frente < .3 && Math.abs(pose.inclinar || 0) < 50) { const at = sum(cint, por(fw, -m.fondo * 1.02)), ex = ap(r.R0, [1, 0, 0]), en = (x, y, z) => P(sum(at, sum(sum(por(ex, x), por(fw, -y)), [0, 0, z])));
+  if (TR && L.delantal && de_frente < .3 && Math.abs(pose.inclinar || 0) < 50) { const at = sum(cint, por(fw, -m.fondo * 1.02)), ex = ap(r.R0, [1, 0, 0]), sw = cu?.tela && Math.abs(pose.inclinar || 0) < 30 ? por([...cu.tela.d, 0], .6) : [0, 0, 0], sx = punto(sw, ex), sy = Math.max(0, -punto(sw, fw)), en = (x, y, z) => { const k = Math.max(0, -z) / 6.5; return P(sum(at, sum(sum(por(ex, x + sx * k), por(fw, -y - sy * k)), [0, 0, z]))); };   // (las puntas del lazo van con la falda)
     meter(H(at) + 1.2, () => { const col = L.delantal.col, li = 'rgba(58,34,30,.8)';
       for (const d of [-1, 1]) blob(c, [en(d * .2, .2, 0), en(d * .8, .7, -2.6), en(d * .9, .8, -6), en(d * 1.7, 2, -6.5), en(d * 2.5, 3, -5.9), en(d * 2, 2.2, -2.4), en(d * .6, .8, .1)], col, li, 61 + d);
       for (const d of [-1, 1]) blob(c, [en(0, .3, .1), en(d * 1.1, .9, 1.4), en(d * 2.3, 2.4, 1.3), en(d * 3, 2.7, -.4), en(d * 1.9, 1.7, -1.1), en(0, .3, -.3)], col, li, 64 + d);
@@ -509,8 +515,9 @@ function dibujar(c, av, pose, o = {}){
   meter(H(hc) + .3, () => {
     const cc = P(hc), R = rad * s, k = rad / 8, todo = [];
     if (F.claves) {   // (la cabeza dibujada por claves; si no, la de bulto que sigue)
+      const aros = cu && L.lamina && CLAVE[L.lamina]?.lazos ? [-1, 1].map((d, i) => { const Hr = ap(r.Rh, [d, 0, 0]), q = sum(hc, por(Hr, rad)), e = aroConPeso(cu, i, q, rad * .9, dtC, o.aire), a = P(q), b = P(sum(q, [e[0], e[1], 0])); return { cerca: punto(Hr, V), dx: b[0] - a[0] }; }).sort((a, b) => b.cerca - a.cerca).map(x => x.dx) : null;   // (el de acá y el de allá: cuánto se corre cada uno, en la pantalla)
       const X = caraDe(pose.cara || o.cara), parpadea = o.t != null && X.ojos !== 'cerrados' && X.ojos !== 'arco' && ((o.t + (av.nombre.length * .37)) % 3.7) < .13;
-      cabezaDibujada(c, { tapada: !!pose.almohada || (L.hat && !L.hatCinta && !pose.sinSombrero), escote: !o.sinRopa, cuello: P(base), kc, cc, U: R * .885, Hf: f0, Hu: u0, quita: .9 * E.camara.alto * RAD * Math.max(0, u0[2]), V, P, hc, L, F, X, ojos: parpadea ? 'cerrados' : X.ojos, s, sien: o.sien }); return; }
+      cabezaDibujada(c, { tapada: !!pose.almohada || (L.hat && !L.hatCinta && !pose.sinSombrero), escote: !o.sinRopa, cuello: P(base), kc, cc, U: R * .885, Hf: f0, Hu: u0, quita: .9 * E.camara.alto * RAD * Math.max(0, u0[2]), V, P, hc, L, F, X, ojos: parpadea ? 'cerrados' : X.ojos, s, sien: o.sien, aros });  return; }
     const fino = s > 6 ? .5 : 1;
     for (let az = -180; az < 180; az += 18 * fino) for (let el = -90; el <= 90; el += 15 * fino) todo.push(P(esf(az, el, el >= linPelo(az) ? casco : 1)));
     const contorno = envoltura(todo), camino = () => { c.beginPath(); traza(c, contorno, .6 * K, .4 * K); c.closePath(); };
@@ -622,7 +629,7 @@ c.beginPath(); c.moveTo(...pt(-.30, -.55)); c.bezierCurveTo(...pt(-.45, .35), ..
     }); }
   }
   if (F.anime) {   // (con peso)
-    const est = peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena: L.melena || 4.3 }, cu?.pelo || o.pelo, dtC, o.soloCabeza === 'delante' || (cu && !dtC));
+    const est = peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena: L.melena || 4.3 }, cu?.melena || o.pelo, dtC, o.soloCabeza === 'delante' || (cu && !dtC));
     if (L.estilo === 'suelto') {
       const n = PELO.nudos, T = est.nudos.slice(0, PELO.mechones).map(M => [0, .2, .46, .74, 1].map(t => { const u = t * (n - 1), k = Math.min(n - 2, Math.floor(u)); return sum(M[k], por(res(M[k + 1], M[k]), u - k)); }));
       const eje = res(r.cadera, r.pecho), alFrente = q => { const p = q[3], t = Math.max(0, Math.min(1, punto(res(p, r.pecho), eje) / punto(eje, eje))); return H(p) > H(sum(r.pecho, por(eje, t))) + .2; }, nuca = punto(Hf, V) < -.35;
@@ -750,9 +757,10 @@ function peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena, trenzas, casco = 1 }, 
   const firma = lgo + Object.values(m).join(), nuevo = !est.nudos || est.firma !== firma ||   // (otras medidas: se vuelve a asentar, no se sacude)
     Math.hypot(...res(raiz[R5], est.raiz)) > rad * 2.5;
   if (nuevo) { est.nudos = raiz.map((p, i) => Array.from({ length: n }, (_, k) => k < 1 ? p : sum(sigue[i], sum([0, 0, -tam[i] * (k - 1)], por(ey, trenzas ? tam[i] * .4 * (k - 1) : 0))))); est.antes = est.nudos.map(M => M.map(p => [...p])); est.firma = firma; }
-  const ai = est.aire && !nuevo && dt ? soplo().map(v => v * viento.v * (trenzas ? 200 : 260)) : null, at = est.at = (est.at || 0) + dt;   // (el viento, a soplos: cada mechón a su tiempo)
+  const ai = est.aire && !nuevo && dt ? (([a, b], w) => [a - b * w, b + a * w].map(v => v * viento.v * (trenzas ? 130 : 260)))(soplo(), .9 * Math.sin((est.at || 0) * 2.1)) : null, at = est.at = (est.at || 0) + dt;   // (el viento, a soplos: cada mechón a su tiempo)
   const r0 = est.raiz && !nuevo ? est.raices : raiz, s0 = est.sigue && !nuevo ? est.sigue : sigue;
-  const asienta = nuevo || !dt, pasos = asienta ? suave_ : Math.max(1, Math.min(5, Math.round(Math.min(dt, .06) * 90))), h = asienta ? 1 / 45 : Math.min(dt, .06) / pasos, fr = asienta ? .80 : Math.exp(-(trenzas ? 9 : 3) * h), va = asienta ? [0, 0, 0] : res(raiz[R5], r0[R5]).map(v => v / pasos * (trenzas ? .8 : .35) * (1 - fr));   // (va: el cuerpo lo arrastra; la trenza, apretada, sigue más a la cabeza)
+  const pesa = trenzas && Hu[2] > .5 && !nuevo && dt;
+  const asienta = nuevo || !dt, pasos = asienta ? suave_ : Math.max(1, Math.min(5, Math.round(Math.min(dt, .06) * 90))), h = asienta ? 1 / 45 : Math.min(dt, .06) / pasos, fr = asienta ? .80 : Math.exp(-(trenzas ? 13 : 3) * h), va = asienta ? [0, 0, 0] : res(raiz[R5], r0[R5]).map(v => v / pasos * (trenzas ? .9 : .35) * (1 - fr));   // (va: el cuerpo lo arrastra; la trenza, apretada, sigue más a la cabeza)
   for (let paso = 1; paso <= pasos; paso++) { const u = asienta ? 1 : paso / pasos, mez = (a, b) => [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * u);
     est.nudos.forEach((M, i) => { const A = est.antes[i]; M[0] = mez(r0[i], raiz[i]); M[1] = mez(s0[i], sigue[i]);
       const so = ai ? (.75 + .55 * Math.sin(at * 3.1 + i * .8)) * h * h : 0;
@@ -763,7 +771,8 @@ function peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena, trenzas, casco = 1 }, 
       est.nudos.forEach((M, i) => { const sien = trenzas || i >= PELO.mechones; for (let k = 2; k < n; k++) { const p = M[k];
         for (let q = sien ? 1 : 0; q < caps.length; q++) { const [a, b, R0] = caps[q], ab = res(b, a), ap_ = res(p, a), t = Math.max(0, Math.min(1, punto(ap_, ab) / (punto(ab, ab) || 1))), d = [ap_[0] - ab[0] * t, ap_[1] - ab[1] * t, ap_[2] - ab[2] * t], l2 = punto(d, d), R = R0 + rad * grueso; if (l2 < R * R) { const c = R / (Math.sqrt(l2) || 1e-6) - 1; p[0] += d[0] * c; p[1] += d[1] * c; p[2] += d[2] * c; } }
         if (p[2] < .5) p[2] = .5;
-        const e = M[k - 1], d = res(p, e), c = tam[i] / (Math.hypot(...d) || 1e-6); M[k] = [e[0] + d[0] * c, e[1] + d[1] * c, e[2] + d[2] * c]; } }); } }
+        const e = M[k - 1], d = res(p, e); if (pesa) { const l = Math.hypot(...d) || 1e-6, ho = Math.hypot(d[0], d[1]); if (d[2] > -.68 * l && ho > 1e-6) { d[0] *= .733 * l / ho; d[1] *= .733 * l / ho; d[2] = -.68 * l; } }   // (la trenza pesa: vuela hasta unos 47°, no más)
+        const c = tam[i] / (Math.hypot(...d) || 1e-6); M[k] = [e[0] + d[0] * c, e[1] + d[1] * c, e[2] + d[2] * c]; } }); } }
   if (asienta) est.antes = est.nudos.map(M => M.map(p => [...p]));
   est.raiz = raiz[R5]; est.raices = raiz; est.sigue = sigue; if (!trenzas) est.quieta = [0, 1].map(j => { const i = PELO.mechones + j; return sum(sigue[i], por(Hu, -tam[i] * (n - 2))); });
   return est;
@@ -1031,7 +1040,7 @@ function suave(c, p, cerrada = false, sigue = false){
 const abreB = X => X.boca === 'o' || X.boca === 'abierta' || (X.boca === 'voz' && X.ap > .07);
 // (la risa y el «¡oh!» se dibujan con la misma boca que habla, así el mentón también baja)
 const deVoz = X => X.boca === 'abierta' && X.curva > 0 ? { ...X, boca: 'voz', ap: .72, an: 1.3, re: 0, di: 1, le: 0, rie: 1 } : X.boca === 'o' ? { ...X, boca: 'voz', ap: X.chica ? .5 : .8, an: X.chica ? .42 : .55, re: 1, di: 0, le: 0 } : X;
-function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, Hu, V, P, hc, L, F, X, ojos, s, sien }){
+function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, Hu, V, P, hc, L, F, X, ojos, s, sien, aros }){
   X = deVoz(X);
   // los ejes de la cabeza en la pantalla: de ahí salen el giro (0 de frente, 180 de espaldas), el cabeceo y la inclinación
   const O = P(hc), en = v => { const q = P(sum(hc, v)); return [(q[0] - O[0]) / s, -(q[1] - O[1]) / s, punto(v, V)]; };
@@ -1118,7 +1127,7 @@ function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, H
   function lazoAdelante(de){ return de < 0 || g < 15 || g > 150; }   // (el de allá, detrás de la cabeza)
   // un lazo —dos lóbulos y el nudo— y, colgando de él, la trenza doblada en aro
   function lazo(de){ const [x, y, wa, wt] = entreClaves(de < 0 ? B.lazoAca : B.lazoAlla, g), haciaCara = g > 90 ? 1 : -de, z = (de < 0 ? .2 : -.2), rojo = L.scarf || '#a8312b';
-    const a0 = p2(x, y, z), caida = Math.max(-.5, Math.min(.5, rol)) * m, cs = Math.cos(caida), sn = Math.sin(caida), cu = (a, b) => p2(x + a * cs - b * sn, y + a * sn + b * cs, z);   // (el aro cuelga a plomo aunque ladee la cabeza)
+    const a0 = p2(x, y, z), caida = Math.max(-.5, Math.min(.5, rol)) * m + (aros ? Math.atan(aros[de < 0 ? 0 : 1] * m / (.8 * U)) : 0), cs = Math.cos(caida), sn = Math.sin(caida), cu = (a, b) => p2(x + a * cs - b * sn, y + a * sn + b * cs, z);   // (el aro cuelga a plomo aunque ladee la cabeza)
     const n = 11, R = Array.from({ length: n }, (_, i) => { const t = (i + .5) / n * TAU; return cu(haciaCara * .06 + .225 * Math.sin(t), -.78 + .37 * Math.cos(t)); }), gr = U * .118, bola = (p, k) => { c.beginPath(); c.arc(p[0], p[1], gr * k, 0, TAU); };
     R.forEach(p => { bola(p, 1); trazo(1.9); }); c.fillStyle = L.hair; R.forEach(p => { bola(p, 1); c.fill(); });
     R.forEach((p, i) => { const b = R[(i + 1) % n], cx = (p[0] + b[0]) / 2, cy = (p[1] + b[1]) / 2, dx = (b[0] - p[0]) * .32, dy = (b[1] - p[1]) * .32; c.beginPath(); c.moveTo(cx - dy * 1.5 - dx, cy + dx * 1.5 - dy); c.quadraticCurveTo(cx - dx * .4, cy - dy * .4, cx + dy * 1.5 + dx, cy - dx * 1.5 + dy); trazo(.6, 'rgba(255,255,255,.10)'); });
