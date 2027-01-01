@@ -917,6 +917,7 @@ CLAVE.lynde = {
 };
 // Diana, de la suya: el flequillo en mechones que caen hacia un lado, los dos lazos rojos y las trenzas dobladas en aro
 CLAVE.diana = {
+  menton: .82,
   forma: { kOjo: .92, kCeja: .8, kQuijada: 1, pestana: true, rubor: .12 }, orejaAlto: .85, orejaAlla: [.69, -.52], lazos: true, corre: a => a < -12 ? -16 : 0,
   cara: [
     [[.40, .93], [.66, .50], [.70, .05], [.69, -.20], [.655, -.42], [.61, -.60], [.55, -.76], [.46, -.89], [.33, -1.02], [.16, -1.12], [0, -1.155], [-.16, -1.12], [-.46, -.89], [-.61, -.60], [-.67, -.35], [-.70, .05], [-.66, .50], [-.40, .93]],
@@ -942,6 +943,7 @@ CLAVE.diana = {
 };
 // Gilbert, de la suya: el copete ondeado, dos puntas sobre la frente, las cejas con carácter y el mentón en punta
 CLAVE.gilbert = {
+  menton: .9,
   forma: { kOjo: .90, rubor: 0, pestana: false }, orejaAlto: 1.05, orejaAlla: [.67, -.42], cejaGruesa: true, sinNeutra: true,
   cara: [
     [[.40, .93], [.60, .60], [.68, .22], [.64, -.10], [.61, -.45], [.585, -.62], [.555, -.76], [.47, -.90], [.33, -1.03], [.15, -1.165], [0, -1.20], [-.15, -1.165], [-.47, -.90], [-.585, -.62], [-.62, -.40], [-.66, .08], [-.62, .60], [-.40, .93]],
@@ -965,6 +967,7 @@ CLAVE.gilbert = {
 };
 // Ana, de la suya: la frente ancha, el flequillo en puntas, el mechón que se le vuela y los ojos celestes
 CLAVE.ana = {
+  menton: .8,
   forma: { kOjo: 1.06, kCeja: .8, rubor: .10, pestana: false }, orejaAlto: .98, orejaAlla: [.73, -.47], cejaAlta: .05,
   cara: [
     [[.42, .90], [.70, .60], [.79, .15], [.76, -.20], [.69, -.42], [.635, -.60], [.575, -.75], [.47, -.90], [.33, -1.04], [.15, -1.16], [0, -1.195], [-.15, -1.16], [-.47, -.90], [-.635, -.60], [-.70, -.38], [-.80, .15], [-.70, .60], [-.42, .90]],
@@ -1027,8 +1030,10 @@ function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, H
     const Y = i >= 4 && i <= 8 ? y + Math.max(cg > 0 ? -.02 : -.22, Math.min(.10, .5 * cg * sp)) : y, X0 = x * F.kAncho * m; return [cc[0] + U * (X0 * cr + Y * sr), cc[1] - U * (Y * cr - X0 * sr)]; });
   const atras = Math.max(0, Math.min(1, (g - 90) / 45));   // (vista por atrás, la cara apenas asoma: no se corre)
   // (la mandíbula: al abrir la boca baja lo que está de los labios para abajo, más el mentón que la quijada, que es la bisagra)
-  const baja = X.boca === 'voz' ? .135 * X.ap : 0, kP = suaveK((g - 58) / 26) * (g < 112 ? 1 : 0);   // (kP: qué tan de perfil está; ahí la boca corta la silueta: el labio de abajo baja entero y se va un poco hacia atrás)
-  const mandibula = T => { if (!baja) return T; const yb = entreClaves(K_.boca, g)[1], xm = T.reduce((a, b) => b[1] < a[1] ? b : a)[0], rampa = .24 - .13 * kP; return T.map(([x, y]) => { const u = Math.max(0, Math.min(1, (yb - .02 - y) / rampa)), w = u * u * (3 - 2 * u) * (1 - .6 * Math.min(1, Math.abs(x - xm) / .7) * (1 - (x > xm ? kP : 0))); return [x - (x - xm) * .05 * w * X.ap * (1 - kP) - kP * X.ap * (x > xm ? .05 * w + .055 * Math.exp(-(((y - yb - .01) / .05) ** 2)) : 0), y - baja * w * (1 + .25 * kP)]; }); };
+  const baja = X.boca === 'voz' ? .11 * X.ap : 0, kP = suaveK((g - 58) / 26) * (g < 112 ? 1 : 0);   // (kP: qué tan de perfil está; ahí la boca corta la silueta: el labio de abajo baja entero y se va un poco hacia atrás)
+  // (el mentón: K_.menton, qué parte de lo que va de la boca a la punta se deja —el de las láminas quedaba largo, sobre todo al hablar—; de perfil, además, un poco hacia atrás)
+  const kM = B ? B.menton || 1 : anime ? .86 : 1, yB = entreClaves(K_.boca, g)[1] - .05, menton = T => kM === 1 ? T : T.map(([x, y]) => y > yB ? [x, y] : [x - (x > .5 ? .22 * (yB - y) * (1 - kM) / .16 * kP : 0), yB - (yB - y) * kM]);
+  const mandibula = T0 => { const T = menton(T0); if (!baja) return T; const yb = entreClaves(K_.boca, g)[1], xm = T.reduce((a, b) => b[1] < a[1] ? b : a)[0], rampa = .24 - .13 * kP; return T.map(([x, y]) => { const u = Math.max(0, Math.min(1, (yb - .02 - y) / rampa)), w = u * u * (3 - 2 * u) * (1 - .6 * Math.min(1, Math.abs(x - xm) / .7) * (1 - (x > xm ? kP : 0))); return [x - (x - xm) * .05 * w * X.ap * (1 - kP) - kP * X.ap * (x > xm ? .05 * w + .055 * Math.exp(-(((y - yb - .01) / .05) ** 2)) : 0), y - baja * w * (1 + .1 * kP)]; }); };
   const cz = CLAVE.caraZ[0], cara0 = mandibula(entreClaves(anime ? CLAVE.caraAnime : K_.cara, g)), cara = cara0.map(([x, y], i) => { if (cara0.length > 18 && i > 10) i = Math.round(10 + (i - 10) * 7 / (cara0.length - 11));
     const largo = y < -.5 && !B ? -.5 + (y + .5) * F.kMenton : y; let z = cz[i] * cg + (i >= 11 && i <= 14 ? .55 : i > 14 ? .75 : .1) * sg;
     if (sp < 0) { if (i >= 8 && i <= 11) z *= .4; else if (i === 7 || i === 12) z *= .7; else if (i < 2 || i > 15) z *= .65; }   // (con la cara en alto, bajo el mentón se ve la papada, no el vacío)
