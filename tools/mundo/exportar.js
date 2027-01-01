@@ -6,6 +6,7 @@
 // Si cambia el mapa o un camino, se vuelve a exportar (el mundo mínimo avisa si el juego es más nuevo que la geografía).
 // Uso: node tools/mundo/exportar.js   → tools/mundo/geografia.json
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const { anexar } = require('./otras_casas.js'), LENGUAJE_D = () => require('../lenguaje/construir.js').datos(path.join(RAIZ, 'docs', 'lenguaje'));
 const RAIZ = path.resolve(__dirname, '..', '..'), INDEX = path.join(RAIZ, 'index.html'), SALIDA = path.join(__dirname, 'geografia.json');
 const { huella } = require('./huella.js');
 const EXE = fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
@@ -159,7 +160,7 @@ const MEDIR = `(() => {
   await b.close();
   if (errs.length) { console.error('el juego dio errores al cargar:\n  ' + errs.join('\n  ')); process.exit(1); }
   // (la huella de las fuentes de la geografía: si cambian, el mundo mínimo avisa que hay que exportar de nuevo)
-  G.huella = huella();
+  G.huella = huella(); anexar(G, LENGUAJE_D());   // (las casas que no están en el tablero: la Cuesta del Huerto)
   fs.writeFileSync(SALIDA, JSON.stringify(G, null, 1) + '\n');
   const nn = Object.keys(G.grafo.nodos).length, na = G.grafo.aristas.length;
   console.log(`→ ${path.relative(RAIZ, SALIDA)} · ${Object.keys(G.lugares).length} lugares · el grafo: ${nn} nodos, ${na} aristas (${(na / nn).toFixed(1)} por nodo) · huella ${G.huella}`);

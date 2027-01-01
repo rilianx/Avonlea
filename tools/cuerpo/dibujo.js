@@ -1782,6 +1782,11 @@ function suelta(c, ob, L, P, s, t, V){
       enCapa(c0, ob.capa, 'mesa', caja(L, P, -ma - 4, ma + 4, -mb - 4, mb + 4, al - (ob.mantel ? CAE + 4 : 3), al + 8), g2 => { c = g2; todo(); c = c0; }); c0.restore(); }
   } else if (ob.cosa === 'plato') { const [a, b, z] = ob.en, cen = L(a, b, z), ani = (R, n) => Array.from({ length: n }, (_, k) => sum(cen, [Math.cos(k / n * TAU) * R, Math.sin(k / n * TAU) * R, 0]));
     blob(c, ani(3.6, 16).map(P), '#f7f4ec'); blob(c, ani(2.3, 12).map(P), '#d9b77a', false);
+  } else if (ob.cosa === 'muneca') {   // (la muñeca de trapo de Minnie May: el vestido azul, las trenzas de lana)
+    const a = (ob.ladeo || 0) * Math.PI / 180, M = (u, v) => P(L(-v * Math.sin(a) + u * Math.cos(a), 0, v * Math.cos(a) + u * Math.sin(a)));
+    for (const l of [-1, 1]) { blob(c, capsula(M(l * .5, -1.6), M(l * .7, -3.3), .42 * s, .36 * s), '#f0d9bd'); blob(c, capsula(M(l * .8, 1), M(l * 1.9, -.3), .4 * s, .34 * s), '#f0d9bd'); }
+    blob(c, [M(-.7, 1.5), M(.7, 1.5), M(1.6, -1.9), M(-1.6, -1.9)], '#7f9fc4'); ell(c, ...M(0, 2.6), 1.35 * s, 1.35 * s, '#f6e0c6', true); for (const l of [-1, 1]) blob(c, capsula(M(l * 1.1, 3), M(l * 1.6, 1.2), .42 * s, .3 * s), '#b0662e'); blob(c, capsula(M(-1, 3.4), M(1, 3.4), .6 * s, .6 * s), '#b0662e');
+    for (const l of [-1, 1]) ell(c, ...M(l * .45, 2.6), .17 * s, .17 * s, '#2a2224');
   } else if (ob.cosa === 'flores') {   // (unas matas con flores, en el suelo; o, con «florero», en un jarro)
     const z0 = ob.florero ? (ob.z || 0) + 4 : 0; if (ob.florero) blob(c, capsula(P(L(0, 0, z0 - 4)), P(L(0, 0, z0)), 1.6 * s, 1.3 * s), '#7d9cb8');
     const fl = ['#e8a33a', '#d9586a', '#f3e6f0', '#b77ad0'];

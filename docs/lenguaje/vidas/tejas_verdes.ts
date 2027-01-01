@@ -42,7 +42,7 @@ const crece = o(verano, tiempo.estacion.es('primavera'))
 
 export const cosas = cosasDe({
   // (guarda: dónde se guarda cada cosa en cada lugar —el mueble—: quien la deja ahí, va junto a él y lo mira)
-  pan: { titulo: 'hogazas de pan', guarda: { cocina: 'alacena', cuesta_del_huerto: 'alacena' } },
+  pan: { titulo: 'hogazas de pan', guarda: { cocina: 'alacena', cocina_barry: 'alacena', cuesta_del_huerto: 'alacena' } },
   lena: { titulo: 'leños', en_la_mano: true, manos: 2, guarda: { cocina: 'leñera', granero: 'pila' } },   // (una brazada: las dos manos)   // (en la cocina, el cajón de la leña junto a la estufa)
   leche: { titulo: 'baldes de leche', en_la_mano: true, manos: 2, guarda: { cocina: 'alacena' } },   // (un balde en cada mano)
   // (LOS BALDES: su lugar es el clavo de la cerca del corral. Quien ordeña los descuelga; llenos, son la leche; cuando se
@@ -50,12 +50,12 @@ export const cosas = cosasDe({
   baldes: { titulo: 'baldes vacíos', en_la_mano: true, guarda: { corral: 'clavo', cocina: 'fregadero' } },
   banquito: { titulo: 'el banquito de ordeñar', en_la_mano: true, guarda: { corral: 'poste' } },
   crema: { titulo: 'jarras de crema', guarda: { cocina: 'alacena' } },   // (la leche colada, descansando: lo de arriba, para la mantequilla)
-  escoba: { titulo: 'la escoba', en_la_mano: true, manos: 2, guarda: { cocina: 'rincón' } },
-  regadera: { titulo: 'la regadera', en_la_mano: true, guarda: { huerta: 'borde' } },
-  mantequilla: { titulo: 'panes de mantequilla', guarda: { cocina: 'alacena', cuesta_del_huerto: 'alacena' } },
+  escoba: { titulo: 'la escoba', en_la_mano: true, manos: 2, guarda: { cocina: 'rincón', cocina_barry: 'alacena' } },
+  regadera: { titulo: 'la regadera', en_la_mano: true, guarda: { huerta: 'borde', cuesta_del_huerto: 'borde' } },
+  mantequilla: { titulo: 'panes de mantequilla', guarda: { cocina: 'alacena', cocina_barry: 'alacena', cuesta_del_huerto: 'alacena' } },
   huevos: { titulo: 'huevos', en_la_mano: true, guarda: { cocina: 'alacena' } },
   botella: { titulo: 'la botella de cordial', en_la_mano: true, guarda: { cuarto_de_estar: 'armario' } },   // (la de la repisa de arriba: quien la saca, la lleva en la mano)
-  platos_sucios: { titulo: 'platos sucios', guarda: { cocina: 'fregadero', cuesta_del_huerto: 'fregadero' } },
+  platos_sucios: { titulo: 'platos sucios', guarda: { cocina: 'fregadero', cocina_barry: 'fregadero', cuesta_del_huerto: 'fregadero' } },
   ropa_sucia: { titulo: 'prendas de ropa sucia', en_la_mano: true, manos: 2, guarda: { cocina: 'canasto', tejas_verdes: 'tina' } },   // (en el canasto: se lleva a la tina, con las dos manos)
   ropa_limpia: { titulo: 'prendas de ropa limpia', en_la_mano: true, manos: 2, guarda: { cocina: 'canasto', tejas_verdes: 'tina' } },
   polvo: { titulo: 'el polvo y la tierra del piso' },   // (se ve: barrer es porque hay)
@@ -66,10 +66,10 @@ export const cosas = cosasDe({
   ben_hur: { titulo: '«Ben-Hur»', es: 'libro', en_la_mano: true, guarda: { pieza: 'estante' } },
   biblia: { titulo: 'la Biblia', es: 'libro', de: 'marilla', guarda: { cocina: 'repisa' } },
   periodico: { titulo: 'el periódico de Charlottetown', es: 'libro', de: 'matthew', guarda: { cocina: 'repisa' } },
-  cuentos: { titulo: 'un libro de cuentos', es: 'libro', en_la_mano: true, guarda: { pieza: 'estante', cuesta_del_huerto: 'estante' } },
-  ivanhoe: { titulo: '«Ivanhoe»', es: 'libro', en_la_mano: true, guarda: { cuesta_del_huerto: 'estante' } },
+  cuentos: { titulo: 'un libro de cuentos', es: 'libro', en_la_mano: true, guarda: { pieza: 'estante', pieza_diana: 'estante', cuesta_del_huerto: 'estante' } },
+  ivanhoe: { titulo: '«Ivanhoe»', es: 'libro', en_la_mano: true, guarda: { pieza_diana: 'estante', cuesta_del_huerto: 'estante' } },
   // (las flores del borde de la huerta: Ana las junta y las regala; en un florero de la cocina, duran un día)
-  flores: { titulo: 'un ramo de flores', en_la_mano: true, etiquetas: ['flores', 'adorno'], guarda: { cocina: 'mesa' } },   // (en el florero, sobre la mesa)
+  flores: { titulo: 'un ramo de flores', en_la_mano: true, etiquetas: ['flores', 'adorno'], guarda: { cocina: 'mesa', cocina_barry: 'mesa' } },   // (en el florero, sobre la mesa)
   vestido: { titulo: 'el otro vestido de Ana', guarda: { pieza: 'cama' } },   // (el que no lleva puesto, sobre la cama: siempre hay uno; cuál, lo dice traje('ana'))
   gallinas: { titulo: 'gallinas', icono: '🐔' },
   // (la vaca que se escapa: la cerca se va soltando; con tres tablas sueltas, una vaca puede salirse a la huerta)
@@ -81,7 +81,8 @@ export const cosas = cosasDe({
   gallinero: { gallinas: 8 },
   corral: { tablas_sueltas: 1, baldes: 2, banquito: 1 },
   huerta: { lechugas: 12, flores: 3, regadera: 1 },
-  cuesta_del_huerto: { pan: 6, mantequilla: 3, cuentos: 1, ivanhoe: 1 },
+  cuesta_del_huerto: { pan: 6, mantequilla: 3, cuentos: 1, ivanhoe: 1, regadera: 1 },   // (los libros, aquí para las historias; los de todos los días, en la pieza de Diana)
+  cocina_barry: { pan: 5, mantequilla: 3, escoba: 1 }, pieza_diana: { cuentos: 1, ivanhoe: 1 },
   pieza: { la_dama_de_shalott: 1, ben_hur: 1, vestido: 1 },
 })
 const { en, con, cree } = cosas
@@ -98,6 +99,8 @@ export const gestos = gestosDe({
   patinar: { mueve: 'se desliza sobre el hielo, un pie y después el otro, los brazos abiertos; a veces da una vuelta', vuelta: 6 },
   meterse_al_lago: { mueve: 'entra de a poco, los brazos abiertos; el agua le sube por el vestido hasta el cuello, se hunde un momento, sale chapoteando y se ríe', vuelta: 8 },
   secarse_al_fuego: { mueve: 'de pie junto a la estufa, tirita, acerca las manos al calor y se las frota; el vestido gotea en el suelo', vuelta: 5 },
+  revisar_los_manzanos: { mueve: 'camina entre los manzanos, levanta una rama, la mira de cerca y sigue con la otra', vuelta: 6 },
+  mecer_la_muneca: { mueve: 'sentada en el suelo, mece la muñeca en los brazos y le habla bajito', vuelta: 4 },
   atarse_los_patines: { mueve: 'sentada en un tronco de la orilla, se ata los patines a las botas, apretando las correas', vuelta: 6, una_vez: true },
   subir_el_trineo: { mueve: 'sube la cuesta tirando el trineo de la cuerda, hundiéndose en la nieve', vuelta: 8 },
   bajar_en_trineo: { mueve: 'sentada en el trineo, se toma de los bordes y baja la cuesta; abajo, se levanta sacudiéndose la nieve', vuelta: 5 },
@@ -142,6 +145,8 @@ export const muebles = mueblesDe({
   cocina: { estufa: 1, fregadero: 1, mesa: 4, ventana: 2, mantequera: 1, alacena: 1, leñera: 1, canasto: 1, repisa: 1 },
   pieza: { cama: 1, ventana: 1, estante: 1 }, pieza_marilla: { cama: 1 }, pieza_matthew: { cama: 1 },
   granero: { tronco: 1, pila: 1 }, corral: { vacas: 1, cerca: { caben: 3, en: [0, 1] } }, tejas_verdes: { porche: 3, tina: { caben: 1, en: [1, 0] } },   // (la cerca, un cuadrante más abajo que las vacas; la tina, al lado del patio)
+  cocina_barry: { estufa: 1, fregadero: 1, mesa: 5, ventana: 2, alacena: 1, repisa: 1 }, salita_barry: { chimenea: 2, sofa: 2, mesa: 2, ventana: 1 },
+  pieza_diana: { cama: 2, ventana: 2, estante: 1, baul: 1 }, pieza_barry: { cama: 2, ventana: 1 },
   cuesta_del_huerto: { cama: 1, mesa: 6, ventana: 2, alacena: 1, fregadero: 1, estante: 1 },
 })
 // (lo que pasó, de los de Tejas Verdes: lo dejan las charlas —docs/lenguaje/charlas/tejas_verdes.yarn—)
@@ -152,9 +157,13 @@ export const hechos = hechosDe('tejas_verdes', {
   la_vaca_se_comio_la_huerta: 'la vaca suelta se comió las lechugas de la huerta',
   ana_aviso_la_vaca: 'Ana le avisó a Matthew que la vaca estaba suelta',
   primeros_dias: 'son los primeros días de Ana en Tejas Verdes: todavía no va a la escuela, ni conoce a Diana',   // (lo pone quien arma la partida: el playground)
+  se_conocieron: 'Ana y Diana se conocieron en la Cuesta del Huerto, y se juraron amistad para siempre',
+  permiso_para_visitar: 'Marilla le dio permiso a Ana para ir a ver a Diana, con la condición de volver antes de la cena',
 })
 // (a la escuela se va los días de semana; los primeros días, recién llegada, todavía no)
 const dia_de_clases = y(dia_de_semana, no(hechos.primeros_dias))
+// (los primeros días, Diana no va a Tejas Verdes —ni juegan— hasta que se conocen)
+const se_conocen = o(no(hechos.primeros_dias), hechos.se_conocieron)
 // (si quedaron —ayer, o antes de ayer si fue sábado—: hoy se juntan)
 const quedaron = y(hechos.quedamos_en_el_sendero.desde('<', '3d'), no(hechos.quedamos_en_el_sendero.hoy))
 // (cuánto se quieren al empezar —de −2 a 5, como en el juego—: Matthew y Ana, desde el primer día; Marilla, todavía no
@@ -162,16 +171,17 @@ const quedaron = y(hechos.quedamos_en_el_sendero.desde('<', '3d'), no(hechos.que
 export const se_quieren = quiereDe({
   'matthew>ana': 4, 'ana>matthew': 4, 'marilla>ana': 1, 'ana>marilla': 1, 'ana>diana': 5, 'diana>ana': 5,
   'marilla>matthew': 3, 'matthew>marilla': 3, 'diana>marilla': 1, 'marilla>diana': 2, 'diana>matthew': 1, 'matthew>diana': 1,
+  'diana>minnie_may': 3, 'minnie_may>diana': 4, 'sra_barry>diana': 4, 'diana>sra_barry': 3, 'sra_barry>ana': 1, 'ana>sra_barry': 1, 'sr_barry>ana': 2, 'ana>sr_barry': 2, 'minnie_may>ana': 3, 'ana>minnie_may': 2, 'sra_barry>sr_barry': 3, 'sr_barry>sra_barry': 3, 'sra_barry>minnie_may': 4, 'minnie_may>sra_barry': 4, 'sr_barry>minnie_may': 4, 'sr_barry>diana': 4,
 })
 // (quién manda a quién: en la casa, Marilla manda a Ana)
-export const manda = mandaDe({ 'marilla>ana': true })
+export const manda = mandaDe({ 'marilla>ana': true, 'sra_barry>diana': true, 'sra_barry>minnie_may': true })
 // (cómo es cada uno: Ana, sensible —un reto le duele, y pide perdón enseguida—; Marilla, severa —reta si no se hizo lo
 // que pidió—; Matthew, tímido y generoso; Diana, generosa y leal —perdona fácil—)
 // (lo que le gusta a cada uno: a Matthew, las flores —y lo que haga Ana—; a Marilla, lo útil, no los adornos)
-export const gustos = gustosDe({ ana: ['flores', 'libro'], matthew: ['flores'], marilla: ['util'], diana: ['flores', 'libro'] })
-export const rasgos = rasgosDe({ ana: ['sensible', 'imaginativo'], marilla: ['severo'], matthew: ['timido', 'generoso'], diana: ['generoso', 'leal'] })
+export const gustos = gustosDe({ ana: ['flores', 'libro'], matthew: ['flores'], marilla: ['util'], diana: ['flores', 'libro'], sra_barry: ['flores'] })
+export const rasgos = rasgosDe({ ana: ['sensible', 'imaginativo'], marilla: ['severo'], matthew: ['timido', 'generoso'], diana: ['generoso', 'leal'], sra_barry: ['severo'], sr_barry: ['timido'] })
 // (dónde empieza cada uno: donde duerme; la calesa, en el corral)
-export const inicio = inicioDe({ ana: 'pieza', marilla: 'pieza_marilla', matthew: 'pieza_matthew', diana: 'cuesta_del_huerto', calesa: 'corral' })
+export const inicio = inicioDe({ ana: 'pieza', marilla: 'pieza_marilla', matthew: 'pieza_matthew', diana: 'pieza_diana', minnie_may: 'pieza_diana', sra_barry: 'pieza_barry', sr_barry: 'pieza_barry', calesa: 'corral' })
 // ENFERMA: quien amanece resfriada guarda cama —en su pieza, acostada, tosiendo— hasta que se mejora; y la cuidan: le
 // toman la fiebre y le llevan té. Con cuidados, se mejora antes
 export const guardar_cama = primitivo('guardar_cama', (_q: Persona, l: Lugar) => ({ se_ve: { donde: 'en {l}, en la cama', alrededor: 'la pieza en penumbra; en el velador, una taza', empieza: { postura: 'acostada', mira: 'cama', mano: null, gesto: 'acomodarse', seg: 10 }, mientras: { mira: 'ventana', gesto: 'toser' } }, icono: '🤒', donde: l, junto_a: 'cama', postura: 'acostada', dura: '1h' }))
@@ -398,6 +408,25 @@ export const colgar_los_baldes = receta('colgar_los_baldes', (q: Persona) => ({ 
 export const llevarle_la_leche = receta('llevarle_la_leche', (q: Persona, a: Persona) => ({ molesta: 0, icono: '🥛', opcion: 'Darle la leche a {a}', pide: con(q).leche.gt(0), pasos: { va: ir_a(q, mundo(a).lugar), da: entregar(q, a, 'leche', 4) } }))
 // (dejar la leche del balde en la cocina)
 export const dejar_la_leche = receta('dejar_la_leche', (q: Persona) => ({ molesta: 0, opcion: 'Dejar la leche en la cocina', se_ve: ['{q} va a la cocina con la leche', 'la deja ahí'], pide: con(q).leche.gt(0), pasos: { va: ir_a(q, 'cocina'), deja: poner(q, 'leche', 4) } }))
+// ---------------------------------------------------------------- LA CUESTA DEL HUERTO
+// (los quehaceres de los Barry, en la pieza que se diga: así sirven en cualquier casa)
+export const preparar_la_comida = primitivo('preparar_la_comida', (_q: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, de pie junto a la estufa', alrededor: 'la estufa con la olla encima', mientras: { postura: 'de_pie', mira: 'estufa', mano: 'cuchara', gesto: 'revolver' } }, icono: '🍲', donde: casa, junto_a: 'estufa', postura: 'de_pie', usa: ['olla'], dura: '35m' }))
+export const fregar_los_platos = primitivo('fregar_los_platos', (_q: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, de pie junto al fregadero', alrededor: 'los platos sucios apilados', mientras: { postura: 'de_pie', mira: 'fregadero', mano: 'plato', gesto: 'fregar' } }, icono: '🧽', opcion: 'Ayudar con los platos', donde: casa, junto_a: 'fregadero', postura: 'de_pie', usa: ['platos'], dura: '20m',
+  pide: en(casa).platos_sucios.gt(0), deja: [en(casa).platos_sucios.vale(0)] }))
+export const pasar_la_escoba = primitivo('pasar_la_escoba', (_q: Persona, l: Lugar) => ({ se_ve: { donde: 'en {l}, de un lado a otro', alrededor: 'el suelo de tablas', mientras: { postura: 'caminando', mano: 'escoba', gesto: 'barrer' } }, icono: '🧹', donde: l, postura: 'caminando', usa: ['escoba'], dura: '15m' }))
+export const bordar = primitivo('bordar', (_q: Persona, l: Lugar) => ({ se_ve: { donde: 'en {l}, sentada', alrededor: 'la luz de la ventana y el fuego de la chimenea', mientras: { postura: 'sentada', mira: 'tela', mano: 'tela', gesto: 'coser' } }, de_conversar: true, icono: '🪡', donde: l, postura: 'sentada', usa: ['aguja', 'tela'], dura: '40m' }))
+export const descansar_en = primitivo('descansar_en', (_q: Persona, l: Lugar) => ({ se_ve: { donde: 'en {l}, sentado junto al fuego', alrededor: 'la chimenea encendida', mientras: { postura: 'sentada', gesto: 'descansar' } }, de_conversar: true, icono: '🪑', donde: l, postura: 'sentada', dura: '40m' }))
+export const regar_las_flores = primitivo('regar_las_flores', (_q: Persona) => ({ se_ve: { donde: 'delante de la Cuesta del Huerto, junto a las flores', alrededor: 'las flores a lo largo de la casa', mientras: { postura: 'caminando', mano: 'regadera', gesto: 'regar' } }, icono: '🌷', donde: 'cuesta_del_huerto', postura: 'caminando', usa: ['regadera'], dura: '20m' }))
+export const cuidar_el_huerto = primitivo('cuidar_el_huerto', (_q: Persona) => ({ se_ve: { donde: 'en el huerto de los Barry, entre los manzanos', alrededor: 'los manzanos en hileras', mientras: { postura: 'caminando', mira: 'manzanos', mano: null, gesto: 'revisar_los_manzanos' } }, icono: '🍎', donde: 'huerto_barry', postura: 'caminando', dura: '1h' }))
+export const jugar_a_las_munecas = primitivo('jugar_a_las_munecas', (_q: Persona, l: Lugar) => ({ se_ve: { donde: 'en {l}, en el suelo', alrededor: 'la alfombra y la muñeca de trapo', mientras: { postura: 'sentada', mira: 'muñeca', mano: null, gesto: 'mecer_la_muneca' } }, icono: '🪆', donde: l, postura: 'sentada', dura: '25m' }))
+/* LA VISITA: Ana va a ver a Diana, con permiso y con un pan de Marilla —una visita no llega con las manos vacías—; se lo da a
+   la Sra. Barry, juegan, y vuelve antes de la cena. Si la cortan —la jugadora se la lleva—, el pan sigue con ella */
+export const jugar_de_visita = primitivo('jugar_de_visita', (q: Persona, otra: Persona) => ({ se_ve: { donde: 'donde está {otra}', alrededor: '{otra}, jugando también', empieza: { postura: 'caminando', mira: '{otra}', mano: null, gesto: 'llamar', seg: 5 }, mientras: { gesto: 'corretear' } }, de_conversar: true, icono: '🎈', pide: ve(q, otra), juntos: otra, opcion: 'Jugar con {otra}', postura: 'caminando', dura: '40m' }))
+export const llevarle_un_pan = receta('llevarle_un_pan', (q: Persona, a: Persona) => ({ icono: '🍞', opcion: 'Darle el pan a {a}', pide: con(q).pan.gt(0), pasos: { va: ir_a(q, mundo(a).lugar), da: entregar(q, a, 'pan', 1) } }))
+export const visitar_en_su_casa = receta('visitar_en_su_casa', (q: Persona, otra: Persona, duena: Persona, casa: Lugar) => ({ icono: '🏡', opcion: 'Ir a ver a {otra}', se_ve: ['{q} toma un pan de la cocina', 'va a la Cuesta del Huerto y se lo da a {duena}', 'juega con {otra}', 'vuelve a {casa} antes de la cena'],
+  pide: y(tiempo.hora.entre(8.5, 16.75), no(invierno)),
+  pasos: { lleva: elegir({ hace: ir_por(q, 'pan', 1, 'cocina'), si: y(con(q).pan.lte(0), en('cocina').pan.gt(0)), prioridad: 1 }, { hace: ir_a(q, 'cuesta_del_huerto'), prioridad: 0 }), saluda: elegir({ hace: llevarle_un_pan(q, duena), si: con(q).pan.gt(0), prioridad: 1 }, { hace: ir_a(q, mundo(duena).lugar), prioridad: 0 }), busca: ir_a(q, mundo(otra).lugar), juegan: jugar_de_visita(q, otra), vuelve: ir_a(q, casa) },
+}))
 // (volver a casa, si está afuera cuando ya es tarde)
 export const volver_a_casa = receta('volver_a_casa', (q: Persona, casa: Lugar) => ({ pasos: { vuelve: ir_a(q, casa) } }))
 
@@ -502,6 +531,9 @@ export const dia_de_ana = receta('dia_de_ana', (q: ConTrajes) => ({
       // (resfriada: guarda cama —no va a la escuela—; se levanta solo a comer)
       { hace: guardar_cama(q, 'pieza'), si: como_esta(q, 'resfriada'), prioridad: 7.5 },
       { hace: secarse(q), si: como_esta(q, 'mojada'), prioridad: 7.2 },
+      // (con permiso, a ver a Diana; y antes de la cena, de vuelta)
+      { hace: visitar_en_su_casa(q, 'diana', 'sra_barry', 'cocina'), si: y(hechos.permiso_para_visitar.hoy, tiempo.hora.entre(8.5, 15.5), no(como_esta(q, 'resfriada')), no(hizo(q, visitar_en_su_casa).hoy)), prioridad: 4.5 },
+      { hace: volver_a_casa(q, 'cocina'), si: y(tiempo.hora.entre(17, 21), mundo(q).lugar.es('cuesta_del_huerto')), prioridad: 8.4 },
       // (si Diana está resfriada, la va a ver en la tarde)
       { hace: ir_a_cuidar(q, 'diana'), si: y(sabe(q, 'diana_resfriada'), esta_haciendo('diana', guardar_cama), no(como_esta(q, 'resfriada')), tiempo.hora.entre(15.75, 17), no(hizo(q, cuidar).hoy)), prioridad: 3 },
       { hace: rezar(q), si: y(tiempo.hora.entre(20.5, 21), no(hizo(q, rezar).hoy)), prioridad: 8 },
@@ -516,7 +548,7 @@ export const dia_de_ana = receta('dia_de_ana', (q: ConTrajes) => ({
       { hace: sentarse_a_la_mesa(q, 'cocina'), si: y(a_sentarse(18, 19), no(hizo(q, cenar).hoy)), prioridad: 7.9 },
       // (a una resfriada, en cama, no se la invita a jugar: se la cuida; y a la que patina o anda en trineo, tampoco: cada
       // una sigue en lo suyo, en el mismo hielo o la misma cuesta; ni ella la deja a medias para ir a jugar)
-      { hace: jugar_con(q, 'diana'), si: y(ve(q, 'diana'), no(como_esta('diana', 'resfriada')), no(como_esta(q, 'resfriada')), no(esta_haciendo('diana', patinar)), no(esta_haciendo('diana', andar_en_trineo)), no(esta_haciendo('diana', hacer_un_picnic)), no(esta_haciendo(q, patinar)), no(esta_haciendo(q, andar_en_trineo)), no(hizo(q, jugar_con).desde('<', '2h'))), prioridad: 5 },
+      { hace: jugar_con(q, 'diana'), si: y(ve(q, 'diana'), se_conocen, no(como_esta('diana', 'resfriada')), no(como_esta(q, 'resfriada')), no(esta_haciendo('diana', patinar)), no(esta_haciendo('diana', andar_en_trineo)), no(esta_haciendo('diana', hacer_un_picnic)), no(esta_haciendo(q, patinar)), no(esta_haciendo(q, andar_en_trineo)), no(hizo(q, jugar_con).desde('<', '2h'))), prioridad: 5 },
       // (lo que Diana le prestó, se lo devuelve la próxima vez que la ve, pasados un par de días: ya lo leyó)
       { hace: devolver(q, 'diana', 'cuentos', 1), si: y(ve(q, 'diana'), prestado('diana', q, 'cuentos').gt(0), con(q).cuentos.gt(0), hizo('diana', prestar).desde('>', '2d')), prioridad: 4 },
       // (el libro: si lo trae en la mano, lo deja en su pieza; cuando ya toca devolverlo, lo va a buscar para la tarde)
@@ -559,27 +591,76 @@ export const dia_de_ana = receta('dia_de_ana', (q: ConTrajes) => ({
 export const dia_de_diana = receta('dia_de_diana', (q: Persona) => ({
   pasos: {
     vive: repetir(elegir(
-      { hace: dormir(q, 'cuesta_del_huerto'), si: de_noche(6.5, 20.5), prioridad: 9 },
-      { hace: guardar_cama(q, 'cuesta_del_huerto'), si: como_esta(q, 'resfriada'), prioridad: 7.5 },
+      { hace: dormir(q, 'pieza_diana'), si: de_noche(6.5, 20.5), prioridad: 9 },
+      { hace: guardar_cama(q, 'pieza_diana'), si: como_esta(q, 'resfriada'), prioridad: 7.5 },
       { hace: ir_a_cuidar(q, 'ana'), si: y(sabe(q, 'ana_resfriada'), esta_haciendo('ana', guardar_cama), no(como_esta(q, 'resfriada')), tiempo.hora.entre(15.75, 17), no(hizo(q, cuidar).hoy)), prioridad: 3 },
       { hace: volver_a_casa(q, 'cuesta_del_huerto'), si: y(tiempo.hora.entre(18, 7), no(mundo(q).lugar.es('cuesta_del_huerto'))), prioridad: 9 },
-      { hace: desayunar(q, 'cuesta_del_huerto'), si: y(tiempo.hora.entre(7, 7.75), no(hizo(q, desayunar).hoy)), prioridad: 8 },
+      { hace: desayunar(q, 'cocina_barry'), si: y(tiempo.hora.entre(7, 7.75), no(hizo(q, desayunar).hoy)), prioridad: 8 },
       { hace: ir_a_clases(q, 'cuesta_del_huerto'), si: y(dia_de_clases, tiempo.hora.entre(7.4, 8.25), no(hizo(q, ir_a_clases).hoy), no(hizo(q, ir_a_clases_por).hoy)), prioridad: 7 },   // (directo: algunas mañanas)
       { hace: ir_a_clases_por(q, 'ana', 'arbustos', 'cuesta_del_huerto'), si: y(dia_de_clases, quedaron, tiempo.hora.entre(7.4, 7.9), no(hizo(q, ir_a_clases_por).hoy), no(hizo(q, ir_a_clases).hoy)), prioridad: 7, peso: 3 },   // (por el sendero, a encontrarse con Ana)
-      { hace: cenar(q, 'cuesta_del_huerto'), si: y(tiempo.hora.entre(18, 19), no(hizo(q, cenar).hoy)), prioridad: 8 },
-      { hace: comer(q, 'cuesta_del_huerto'), si: y(domingo, tiempo.hora.entre(12, 13.5), no(hizo(q, comer).hoy)), prioridad: 8 },
+      { hace: cenar(q, 'cocina_barry'), si: y(tiempo.hora.entre(18, 19), no(hizo(q, cenar).hoy)), prioridad: 8 },
+      { hace: comer(q, 'cocina_barry'), si: y(o(domingo, hechos.primeros_dias), tiempo.hora.entre(12, 13.5), no(hizo(q, comer).hoy)), prioridad: 8 },
       { hace: ir_a_la_iglesia(q, 'cuesta_del_huerto'), si: y(domingo, tiempo.hora.entre(10, 10.5), no(hizo(q, ir_a_la_iglesia).hoy)), prioridad: 7 },
       { hace: pasear(q, 'cuesta_del_huerto'), si: y(o(tarde, manana), no(mundo(q).lugar.es('escuela'))), prioridad: 1 },
       // (cuando ve a Ana, le presta su libro de cuentos —si no se lo debe ya—; no más de una vez cada tres días)
       { hace: prestar(q, 'ana', 'cuentos', 1), si: y(ve(q, 'ana'), con(q).cuentos.gt(0), prestarlo), prioridad: 4 },
       // (para prestárselo, antes de salir lo saca de la casa; si vuelve con él —o se lo devolvieron—, lo guarda)
-      { hace: ir_por(q, 'cuentos', 1, 'cuesta_del_huerto'), si: y(prestarlo, con(q).cuentos.lte(0), en('cuesta_del_huerto').cuentos.gt(0), no(hizo(q, visitar).hoy), tiempo.hora.entre(15.5, 17)), prioridad: 3, peso: 6 },
-      { hace: guardar(q, 'cuentos', 1, 'cuesta_del_huerto'), si: y(con(q).cuentos.gt(0), o(no(prestarlo), tiempo.hora.entre(17.5, 24))), prioridad: 2 },
-      { hace: visitar(q, 'ana', 'cuesta_del_huerto'), si: y(no(sabe(q, 'ana_resfriada')), no(como_esta(q, 'resfriada')), tiempo.hora.entre(15.75, 17), no(hizo(q, visitar).hoy), no(hizo(q, jugar_con).hoy)), prioridad: 3, peso: 2 },
-      { hace: leer(q, 'cuesta_del_huerto'), si: o(tarde, atardecer, manana), prioridad: 1, peso: 2 },
+      { hace: ir_por(q, 'cuentos', 1, 'pieza_diana'), si: y(se_conocen, prestarlo, con(q).cuentos.lte(0), en('pieza_diana').cuentos.gt(0), no(hizo(q, visitar).hoy), tiempo.hora.entre(15.5, 17)), prioridad: 3, peso: 6 },
+      { hace: guardar(q, 'cuentos', 1, 'pieza_diana'), si: y(con(q).cuentos.gt(0), o(no(prestarlo), tiempo.hora.entre(17.5, 24))), prioridad: 2 },
+      { hace: visitar(q, 'ana', 'cuesta_del_huerto'), si: y(se_conocen, no(sabe(q, 'ana_resfriada')), no(como_esta(q, 'resfriada')), tiempo.hora.entre(15.75, 17), no(hizo(q, visitar).hoy), no(hizo(q, jugar_con).hoy)), prioridad: 3, peso: 2 },
+      { hace: leer(q, 'pieza_diana'), si: o(tarde, atardecer, manana), prioridad: 1, peso: 2 },
+      { hace: jugar_con(q, 'minnie_may'), si: y(ve(q, 'minnie_may'), o(tarde, manana), no(ve(q, 'ana')), no(hizo(q, jugar_con).desde('<', '3h'))), prioridad: 1, peso: 2 },
+      { hace: bordar(q, 'salita_barry'), si: y(o(tarde, atardecer), no(domingo), no(hizo(q, bordar).desde('<', '4h'))), prioridad: 1 },
+      { hace: jugar_con(q, 'ana'), si: y(ve(q, 'ana'), hechos.primeros_dias, hechos.se_conocieron, tiempo.hora.entre(8.5, 17), no(hizo(q, jugar_con).desde('<', '1h'))), prioridad: 4 },
       { hace: patinar(q), si: y(invierno, tarde, no(hizo(q, patinar).hoy)), prioridad: 1, peso: 2 },
       { hace: andar_en_trineo(q), si: y(invierno, tarde, no(hizo(q, andar_en_trineo).hoy)), prioridad: 1, peso: 3 },
       { hace: hacer_un_picnic(q, 'ana'), si: y(verano, sabado, tarde, ve(q, 'ana'), no(como_esta('ana', 'resfriada')), no(como_esta(q, 'resfriada')), no(hizo(q, hacer_un_picnic).hoy)), prioridad: 5 },
+      { hace: descansar(q), prioridad: 0 },
+    )),
+  },
+}))
+
+// LOS BARRY, en la Cuesta del Huerto: la Sra. Barry, severa y de sus flores; el Sr. Barry, callado, en el huerto todo el día;
+// Minnie May, de tres años, detrás de Diana
+const come_barry = (q: Persona, desde: number, v: typeof desayunar) => ({ hace: v(q, 'cocina_barry'), si: y(tiempo.hora.entre(desde, desde + 1), no(hizo(q, v).hoy)), prioridad: 8 })
+export const dia_de_la_sra_barry = receta('dia_de_la_sra_barry', (q: Persona) => ({
+  pasos: {
+    vive: repetir(elegir(
+      { hace: dormir(q, 'pieza_barry'), si: de_noche(6, 21.5), prioridad: 9 },
+      { hace: preparar_la_comida(q, 'cocina_barry'), si: o(tiempo.hora.entre(6, 7), tiempo.hora.entre(11.25, 12), tiempo.hora.entre(17, 18)), prioridad: 6 },
+      come_barry(q, 7, desayunar), come_barry(q, 12, comer), come_barry(q, 18, cenar),
+      { hace: guardar(q, 'pan', 1, 'cocina_barry'), si: con(q).pan.gt(0), prioridad: 5 },   // (lo que le trajeron de visita)
+      { hace: guardar(q, 'flores', 1, 'cocina_barry'), si: con(q).flores.gt(0), prioridad: 5 },
+      { hace: ir_a_la_iglesia(q, 'cuesta_del_huerto'), si: y(domingo, tiempo.hora.entre(10, 10.5), no(hizo(q, ir_a_la_iglesia).hoy)), prioridad: 7 },
+      { hace: fregar_los_platos(q, 'cocina_barry'), si: tiempo.hora.entre(7, 21), prioridad: 3 },
+      { hace: pasar_la_escoba(q, 'cocina_barry'), si: y(manana, no(hizo(q, pasar_la_escoba).hoy)), prioridad: 3 },
+      { hace: regar_las_flores(q), si: y(crece, o(manana, tarde), no(hizo(q, regar_las_flores).desde('<', '5h'))), prioridad: 2 },
+      { hace: bordar(q, 'salita_barry'), si: o(manana, tarde, atardecer), prioridad: 1, peso: 3 },
+      { hace: bordar(q, 'salita_barry'), si: domingo, prioridad: 1 },
+      { hace: descansar(q), prioridad: 0 },
+    )),
+  },
+}))
+export const dia_de_sr_barry = receta('dia_de_sr_barry', (q: Persona) => ({
+  pasos: {
+    vive: repetir(elegir(
+      { hace: dormir(q, 'pieza_barry'), si: de_noche(5.5, 21), prioridad: 9 },
+      come_barry(q, 7, desayunar), come_barry(q, 12, comer), come_barry(q, 18, cenar),
+      { hace: ir_a_la_iglesia(q, 'cuesta_del_huerto'), si: y(domingo, tiempo.hora.entre(10, 10.5), no(hizo(q, ir_a_la_iglesia).hoy)), prioridad: 7 },
+      { hace: cuidar_el_huerto(q), si: y(no(domingo), tiempo.hora.entre(5.5, 17.75)), prioridad: 3 },
+      { hace: descansar_en(q, 'salita_barry'), si: o(atardecer, domingo), prioridad: 1 },
+      { hace: descansar(q), prioridad: 0 },
+    )),
+  },
+}))
+export const dia_de_minnie_may = receta('dia_de_minnie_may', (q: Persona) => ({
+  pasos: {
+    vive: repetir(elegir(
+      { hace: dormir(q, 'pieza_diana'), si: de_noche(7, 19.5), prioridad: 9 },
+      come_barry(q, 7, desayunar), come_barry(q, 12, comer), come_barry(q, 18, cenar),
+      { hace: jugar_a_las_munecas(q, 'salita_barry'), si: o(manana, tarde, atardecer), prioridad: 1, peso: 3 },
+      { hace: jugar_a_las_munecas(q, 'pieza_diana'), si: o(manana, tarde), prioridad: 1, peso: 2 },
+      { hace: pasear(q, 'cuesta_del_huerto'), si: y(tarde, no(invierno)), prioridad: 1 },
       { hace: descansar(q), prioridad: 0 },
     )),
   },
@@ -590,6 +671,9 @@ export const vidas = [
   vida('marilla', dia_de_marilla('marilla')),
   vida('matthew', dia_de_matthew('matthew')),
   vida('diana', dia_de_diana('diana')),
+  vida('sra_barry', dia_de_la_sra_barry('sra_barry')),
+  vida('sr_barry', dia_de_sr_barry('sr_barry')),
+  vida('minnie_may', dia_de_minnie_may('minnie_may')),
 ]
 
 // ---------------------------------------------------------------- aceptar
@@ -600,4 +684,7 @@ export const aceptan = aceptaDe({
   matthew: (de, molesta) => quiere('matthew', de).gte(molesta),
   marilla: (de, molesta) => quiere('marilla', de).gte(molesta),
   diana: (de, molesta) => quiere('diana', de).gte(molesta),
+  sra_barry: (de, molesta) => quiere('sra_barry', de).gte(molesta),
+  sr_barry: (de, molesta) => quiere('sr_barry', de).gte(molesta),
+  minnie_may: (de, molesta) => quiere('minnie_may', de).gte(molesta),
 })

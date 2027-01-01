@@ -70,20 +70,25 @@ const RONDAS3 = {
   trabajar_el_campo: { seg: 14, a: P => { const [x, y, r] = AFUERA3.campo; return [x + Math.random() * 70 - 35, y - Math.random() * 60, r]; } },
   jugar_en_la_huerta: { seg: 2.5, a: () => unoDe(HUERTA3), para: ['oler_una_flor', 'mirar_hormigas', 'besar_un_brote', 'admirar', 'cantar', 'girar_y_girar', 'seguir_con_la_mirada'] },
   pasear: { seg: 3, a: P => { const [x, y] = P.paseo ||= [P.x, P.y], g = Math.random() * 6.28; return [x + Math.cos(g) * (35 + Math.random() * 45), y + Math.sin(g) * (25 + Math.random() * 35)]; }, para: [null, null, 'pensar', 'estirarse'], nina: [null, 'escuchar_el_bosque', 'sentir_el_viento', 'admirar'] },
+  // (jugar con otra: corretean alrededor de donde se juntaron, una detrás de la otra; se paran a reírse, dan vueltas y vuelven a empezar)
+  jugar_con: { seg: .8, corre: true, juega: true, a: P => { const pz = piezaEn(P); if (pz) { for (let i = 0; i < 14; i++) { const p = CASA.enPlano(0, ...sitioLibre(pz, true)); if (CUERPOS.every(X => X === P || X.area !== P.area || Math.hypot(X.x - p[0], X.y - p[1]) > 30)) return p; } return null; } const Q = cuerpo(P.orden.cosa) || P, [x, y] = P.paseo ||= Q.paseo || (Math.hypot(P.x - 3040, P.y - 170) < 120 ? [3098, 152] : [(P.x + Q.x) / 2, (P.y + Q.y) / 2]);   // (en lo de los Barry, del lado despejado del patio)
+    for (let i = 0; i < 12; i++) { const g = (P.vuelta3 = (P.vuelta3 || 0) + .9 + Math.random() * .9), q = [x + Math.cos(g) * (34 + Math.random() * 26), y + Math.sin(g) * (22 + Math.random() * 18)]; if (!CASA.dentro(...CASA.delPlano(...q)) && !COSAS.some(m => m.huella && enHuella(m, ...q, RADIO + 2))) return q; } return null; },
+    para: [null, null, null, 'reirse', 'girar_y_girar', 'cantar'] },
 };
+RONDAS3.jugar_de_visita = RONDAS3.jugar_con;
 // (ya llegó, y el reloj está esperando a otro que viene lejos: que no se quede tieso —mira por ahí, se estira; con las manos ocupadas, unos pasos—)
 const MIENTRAS = ['seguir_con_la_mirada', 'pensar', 'estirarse', 'seguir_con_la_mirada'];
 function mientras3(P){ const o = P.orden, q = qQ(P); if (o?.tipo !== 'va' || !P.hace || P.lejos || !q || (P === JUG && !P.vive) || V.preso(q) || P.g || P.modo !== 'libre' || !quieta3(P)) { if (!P.g) P.quietaDesde = reloj; return; }
   if (reloj - (P.quietaDesde ??= reloj) < 1.5) return; P.quietaDesde = reloj + 3;
   if (!P.carga?.length) return comoSi(P, () => hacerGesto(unoDe(MIENTRAS)));
   const g = Math.random() * 6.28, x = P.x + Math.cos(g) * 22, y = P.y + Math.sin(g) * 22, pz = piezaEn(P); if (pz ? cabeEn(pz, ...CASA.delPlano(x, y)) : !CASA.dentro(...CASA.delPlano(x, y))) comoSi(P, () => irAfuera(x, y, null, () => {})); }
-function ronda3(P){ mientras3(P); const o = P.orden, R = o?.tipo === 'hace' && P.hace && !P.lejos && (P !== JUG || P.vive) && RONDAS3[o.verbo], q = R && qQ(P);
+function ronda3(P){ mientras3(P); const o = P.orden, R0 = o?.tipo === 'hace' && P.hace && !P.lejos && RONDAS3[o.verbo], R = R0 && (P !== JUG || P.vive || (R0.juega && V.mandada(qQ(P)))) ? R0 : null, q = R && qQ(P);
   if (!R || !q || V.preso(q)) { if (!R) P.paseo = P.ronda = null; return; }
   if (P.ronda?.n !== P.nOrden) { P.ronda = { n: P.nOrden, t: reloj }; P.paseo = null; }
   if (P.ir || P.sigue || P.modo === 'trans' || P.espera || P.luego || P.despues) { P.ronda.t = reloj; return; }
   if (reloj - P.ronda.t < (R.para && P.g ? Math.max(4, Math.min(8, P.g.C.cuadros.length / P.g.C.fps)) : R.seg)) return;
   const a = R.a(P); if (!a) return; const n = P.nOrden, sigue = f => () => { if (P.nOrden === n) f(); };
-  comoSi(P, () => dePie(sigue(() => irAfuera(a[0], a[1], a[2] ?? null, sigue(() => { P.ronda.t = reloj; const g = R.para ? unoDe(R.nina && P.av.escala < .9 ? R.nina : R.para) : o.gesto; if (g && GE.GESTOS[g]) hacerGesto(g); }))))); }
+  comoSi(P, () => dePie(sigue(() => { yo.apura = !!R.corre; irAfuera(a[0], a[1], a[2] ?? null, sigue(() => { P.ronda.t = reloj; const g = R.para ? unoDe(R.nina && P.av.escala < .9 ? R.nina : R.para) : o.gesto; if (g && GE.GESTOS[g]) hacerGesto(g); })); }))); }
 // ---------------------------------------------------------------- ir a buscar, y devolver (en comoSi: «yo» es quien lo hace)
 function irSitio3(s, luego){ const pa = s.pie, d = Math.hypot(pa[0] - yo.x, pa[1] - yo.y); if (yo.area === s.area && d < 3) { yo.rumbo = s.rumbo; return luego(); }
   if (s.area !== 'afuera') irPorLaCasa(s.area === 'piso1' ? 1 : 0, CASA.delPlano(...pa), s.rumbo, luego); else irAfuera(pa[0], pa[1], s.rumbo, luego); if (!yo.ir) luego(); }

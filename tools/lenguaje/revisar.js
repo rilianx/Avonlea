@@ -9,7 +9,7 @@
 // tools/cuerpo/revisar_animacion.js. Las reglas: tools/lenguaje/reglas.js. Termina con 1 si hay errores.
 const fs = require('fs'), path = require('path'), RAIZ = path.resolve(__dirname, '..', '..');
 const { datos } = require('./construir.js'), { reglas } = require('./reglas.js'), { Mundo } = require('../mundo/mundo.js'), { grabar } = require('../mundo/grabar.js'), { Banco } = require('./banco.js');
-const MUEBLES = require('../cuerpo/casa.js').AMUEBLADO || [], DIR = path.join(RAIZ, 'tools', 'cuerpo', 'escenas');
+const MUEBLES = [...require('../cuerpo/casa.js').AMUEBLADO || [], ...require('../cuerpo/casa_barry.js').amueblado], DIR = path.join(RAIZ, 'tools', 'cuerpo', 'escenas');
 const leer = f => { const E = []; new Function('ESCENAS', fs.readFileSync(f, 'utf8'))(E); return E[0]; };
 const hhmm = (ES, s) => { const p = ES.pasos.filter(p => p.s <= s).at(-1), m = ES.hora * 60 + ((p?.m ?? s) / 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`; };
 

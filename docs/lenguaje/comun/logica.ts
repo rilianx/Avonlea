@@ -36,7 +36,7 @@ export const logica = logicaDe({
   // (lo que hay siempre en su lugar, y no se cuenta; «*»: se lleva encima)
   hay: {
     cocina: ['vaso', 'tazas', 'taza', 'tetera', 'cuchara', 'plato', 'platos', 'olla', 'harina', 'plancha', 'agujas', 'lana', 'aguja', 'tela', 'mantequera', 'frascos', 'ciruelas', 'pizarra'],
-    cuesta_del_huerto: ['taza', 'plato', 'platos', 'cuchara', 'olla', 'pizarra', 'cuerda'], hondonada_lynde: ['taza'],
+    cuesta_del_huerto: ['taza', 'plato', 'platos', 'cuchara', 'olla', 'pizarra', 'cuerda'], cocina_barry: ['taza', 'plato', 'platos', 'cuchara', 'olla'], salita_barry: ['taza', 'aguja', 'tela'], hondonada_lynde: ['taza'],
     cuarto_de_estar: ['botella'], corral: ['heno', 'martillo', 'horqueta', 'cuerda'], granero: ['hacha', 'horqueta', 'martillo', 'cuerda'], campo: ['horqueta'], tejas_verdes: ['tabla', 'jabon'],
     '*': ['pipa', 'patines', 'canasta', 'libro', 'cuerda'],
   },
@@ -53,8 +53,8 @@ export const logica = logicaDe({
   // (para conversar con quien anda en lo suyo: lo llama por su nombre, se detiene, se da vuelta y contesta; después se acerca.
   // {q}: quien llama)
   llamados: {
-    dice: { ana: { marilla: '¡Marilla!', matthew: '¡Matthew!', diana: '¡Diana!' }, diana: { marilla: '¡Srta. Cuthbert!', matthew: '¡Sr. Cuthbert!', ana: '¡Ana!' }, marilla: { matthew: '¡Matthew!' }, matthew: { marilla: '¡Marilla!' } },
+    dice: { ana: { marilla: '¡Marilla!', matthew: '¡Matthew!', diana: '¡Diana!', sra_barry: '¡Sra. Barry!', sr_barry: '¡Sr. Barry!', minnie_may: '¡Minnie May!' }, diana: { marilla: '¡Srta. Cuthbert!', matthew: '¡Sr. Cuthbert!', ana: '¡Ana!' }, marilla: { matthew: '¡Matthew!' }, matthew: { marilla: '¡Marilla!' } },
     a_la_mesa: { marilla: ['¡A la mesa! ¡Ana, Matthew! Que se enfría.', '¡Ana! ¡Matthew! ¡A comer!', '¡La comida está servida! Ana, lávate las manos.'] },   // (lo que grita quien llama a comer)
-    responde: { marilla: ['¿Sí, {q}?', '¿Qué pasa, {q}?', 'Aquí estoy. Dime.'], matthew: ['¿Eh? Ah, {q}.', 'Dime, {q}.', 'Bueno... aquí estoy.'], ana: ['¡Dime, {q}!', '¡Aquí estoy!'], diana: ['¡Sí, {q}!', '¡Dime!'] },
+    responde: { marilla: ['¿Sí, {q}?', '¿Qué pasa, {q}?', 'Aquí estoy. Dime.'], matthew: ['¿Eh? Ah, {q}.', 'Dime, {q}.', 'Bueno... aquí estoy.'], ana: ['¡Dime, {q}!', '¡Aquí estoy!'], diana: ['¡Sí, {q}!', '¡Dime!'], sra_barry: ['¿Sí, {q}?', 'Dime, {q}.'], sr_barry: ['¿Eh? Ah, {q}.', 'Dime, niña.'], minnie_may: ['¿Qué?', '¡Hola!'] },
   },
 })

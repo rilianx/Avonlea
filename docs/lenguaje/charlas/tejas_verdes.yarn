@@ -387,3 +387,95 @@ marilla: ¿Una qué?
 ana: Una amiga íntima. Un espíritu afín de verdad.
 marilla: En la Cuesta del Huerto vive una niña de tu edad. Ya la conocerás, si te portas bien.
 ===
+
+// ---- la Cuesta del Huerto
+
+title: permiso_para_ver_a_diana
+resumen: Ana le pide permiso a Marilla para ir a la Cuesta del Huerto.
+entre: ana marilla
+si: tiempo.hora.entre(8.5, 15.5), mundo('diana').lugar.es('cuesta_del_huerto'), no(hechos.permiso_para_visitar.hoy), no(como_esta('ana', 'resfriada'))
+repetir: dia
+peso: 9
+---
+ana: Srta. Cuthbert, ¿puedo ir a la Cuesta del Huerto, a ver a Diana Barry?
+marilla: Puedes, si te portas como es debido. La Sra. Barry es muy exigente con las niñas que juegan con Diana.
+-> Me voy a portar tan bien que ni me va a reconocer. #propia
+    <<deja(hechos.permiso_para_visitar)>>
+    marilla: Con que no digas nada sorprendente me conformo. Llévale un pan, y a la cena estás aquí.
+-> ¿Y si no le gusto? Sería la tragedia de mi vida.
+    <<deja(hechos.permiso_para_visitar)>>
+    marilla: No uses palabras tan largas. Llévale un pan a la Sra. Barry, y vuelve antes de la cena.
+===
+
+title: la_sra_barry
+resumen: La Sra. Barry recibe a Ana.
+entre: sra_barry ana
+si: tiempo.hora.entre(8, 18)
+repetir: dia
+peso: 8
+---
+sra_barry: Buenas tardes. Tú debes ser Ana, la niña de los Cuthbert. ¿Cómo estás?
+-> Bien de cuerpo, aunque bastante arrugada de espíritu. Gracias, señora. #propia
+    sra_barry: ...Ya veo. Límpiate los pies, por favor.
+-> Muy bien, gracias, señora. ¿Y usted?
+    sra_barry: Muy bien. Diana pasa demasiado rato con los libros: me alegro de que tenga con quién jugar afuera.
+===
+
+title: amigas_del_alma
+resumen: Ana y Diana se conocen, y se juran amistad.
+entre: ana diana
+si: hechos.primeros_dias, no(hechos.se_conocieron)
+repetir: una_vez
+peso: 40
+---
+ana: Diana... ¿crees que podrías quererme un poquito? ¿Lo bastante para ser mi amiga del alma?
+diana: ¡Creo que sí! Me alegra muchísimo que hayas venido a vivir a Tejas Verdes. No hay otra niña cerca.
+-> ¿Me juras ser mi amiga para siempre? Hay que darse la mano sobre agua que corre. Imaginemos que aquí corre un arroyo. #propia
+    diana: ¿Jurar? Bueno... ¿y cómo se hace?
+    ana: Juro solemnemente ser fiel a mi amiga del alma, Diana Barry, mientras duren el sol y la luna.
+    diana: Juro solemnemente ser fiel a mi amiga del alma, Ana Shirley. ¡Eres bien rara, Ana! Pero creo que te voy a querer mucho.
+    <<deja(hechos.se_conocieron)>>
+-> Yo tampoco tengo ninguna. Solo una que vivía en el vidrio de un armario.
+    diana: Entonces ahora tienes una de verdad.
+    <<deja(hechos.se_conocieron)>>
+===
+
+title: minnie_may
+resumen: Minnie May le muestra su muñeca a Ana.
+entre: minnie_may ana
+si: tiempo.hora.entre(8, 19)
+repetir: dia
+peso: 3
+---
+minnie_may: ¡Mira! Se llama Rosa.
+ana: ¡Qué nombre más romántico! ¿Y qué le gusta a Rosa?
+minnie_may: El caramelo.
+===
+
+title: el_sr_barry
+resumen: El Sr. Barry le muestra los manzanos a Ana.
+entre: sr_barry ana
+si: tiempo.hora.entre(7, 19)
+repetir: dia
+peso: 3
+---
+sr_barry: Buen día, niña. ¿Te gustan los manzanos?
+-> Me gustan más en flor: parecen novias. #propia
+    sr_barry: Novias... Nunca lo había pensado. Puede ser.
+-> Sí, señor. ¿Son dulces las manzanas?
+    sr_barry: Las de aquella hilera, sí. Llévate una cuando estén.
+===
+
+title: volviste
+resumen: Ana le cuenta a Marilla cómo le fue en la Cuesta del Huerto.
+entre: marilla ana
+si: hechos.permiso_para_visitar.hoy, hizo('ana', jugar_de_visita).hoy, tiempo.hora.entre(10, 21)
+repetir: dia
+peso: 12
+---
+marilla: ¿Y? ¿Cómo te fue en lo de los Barry?
+-> ¡Diana es un espíritu afín, Srta. Cuthbert! Soy la niña más feliz de la isla. #propia
+    marilla: Me alegro. Pero no se te olvide que también hay platos que lavar.
+-> Bien. No dije nada sorprendente. Casi nada.
+    marilla: ¿Casi? Hum. Mejor no pregunto.
+===

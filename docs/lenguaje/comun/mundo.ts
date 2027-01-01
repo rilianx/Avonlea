@@ -11,11 +11,14 @@ export const personas = {
   srapye: 'la Sra. Pye',
   diana: 'Diana',
   lynde: 'la Sra. Rachel Lynde',
+  sra_barry: 'la Sra. Barry',
+  sr_barry: 'el Sr. Barry',
+  minnie_may: 'Minnie May',
 } as const
 export type Persona = keyof typeof personas
 // cómo se ve cada uno en un dibujo (el tablero): su color
 export const aspecto = {
-  ana: { color: '#b8442f' }, marilla: { color: '#4f5d7a' }, matthew: { color: '#557a43' }, diana: { color: '#7a4f86' }, lynde: { color: '#6a5a3c' },
+  ana: { color: '#b8442f' }, marilla: { color: '#4f5d7a' }, matthew: { color: '#557a43' }, diana: { color: '#7a4f86' }, lynde: { color: '#6a5a3c' }, sra_barry: { color: '#6b4a6e' }, sr_barry: { color: '#5b6b4a' }, minnie_may: { color: '#c77f8d' },
 } as const satisfies { readonly [P in Persona]?: { readonly color: string } }
 
 export const lugares = {
@@ -39,6 +42,14 @@ export const lugares = {
   huerta: { nombre: 'la huerta', dentro: 'tejas_verdes', icono: '🥬' },
   campo: { nombre: 'el campo de heno' },
   cuesta_del_huerto: { nombre: 'La Cuesta del Huerto, la casa de los Barry' },
+  // (la Cuesta del Huerto por dentro, y su huerto)
+  salita_barry: { nombre: 'la salita de los Barry', dentro: 'cuesta_del_huerto' },
+  escalera_barry: { nombre: 'la entrada de los Barry', dentro: 'cuesta_del_huerto' },
+  cocina_barry: { nombre: 'la cocina de los Barry', dentro: 'cuesta_del_huerto' },
+  pieza_diana: { nombre: 'la pieza de Diana', dentro: 'cuesta_del_huerto' },
+  pasillo_barry: { nombre: 'el pasillo de los Barry', dentro: 'cuesta_del_huerto' },
+  pieza_barry: { nombre: 'la pieza de los Barry', dentro: 'cuesta_del_huerto' },
+  huerto_barry: { nombre: 'el huerto de los Barry', dentro: 'cuesta_del_huerto', icono: '🍎' },
   iglesia: { nombre: 'la iglesia de Avonlea' },
   hondonada_lynde: { nombre: 'la Hondonada de Lynde' },
   escuela: { nombre: 'la escuela' },
@@ -106,6 +117,17 @@ export const planos = {
       ['pasillo', 'cuarto_de_la_cocina', [117, 168]], ['cuarto_de_la_cocina', 'cuarto_de_costura', [183, 168]]],
     // (la puerta de la cocina, al patio —la primera: la del mapa; el plano es la casa del mapa, a escala— y la de adelante)
     afuera: { cocina: { a: 'tejas_verdes', en: [165, 286] }, escalera: { a: 'tejas_verdes', en: [130, 0] } },
+  },
+  // La Cuesta del Huerto: la salita de las visitas, la entrada con la escalera, y la cocina; arriba, la pieza de Diana —con
+  // la camita de Minnie May— y la de los Barry (el dibujo, en las mismas medidas: tools/cuerpo/casa_barry.js)
+  cuesta_del_huerto: {
+    pisos: ['abajo', 'arriba'],
+    piezas: {
+      salita_barry: { piso: 0, en: [0, 0, 110, 150] }, escalera_barry: { piso: 0, en: [110, 0, 60, 150] }, cocina_barry: { piso: 0, en: [170, 0, 120, 150] },
+      pieza_diana: { piso: 1, en: [0, 0, 110, 150] }, pasillo_barry: { piso: 1, en: [110, 0, 60, 150] }, pieza_barry: { piso: 1, en: [170, 0, 120, 150] },
+    },
+    puertas: [['escalera_barry', 'salita_barry', [110, 46]], ['escalera_barry', 'cocina_barry', [170, 118]], ['escalera_barry', 'pasillo_barry', [155, 64]], ['pasillo_barry', 'pieza_diana', [110, 46]], ['pasillo_barry', 'pieza_barry', [170, 46]]],
+    afuera: { escalera_barry: { a: 'cuesta_del_huerto', en: [128, 150] }, cocina_barry: { a: 'cuesta_del_huerto', en: [246, 0] } },
   },
 } as const satisfies Record<string, Plano>
 

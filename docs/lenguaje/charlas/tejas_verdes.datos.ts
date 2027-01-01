@@ -1,7 +1,8 @@
 // GENERADO por tools/lenguaje/yarn.js desde charlas/tejas_verdes.yarn: no editar a mano.
 import { charla } from './tejas_verdes.ids'
-import { arrear_la_vaca, cocinar, colgar_los_baldes, cosas, dejar_la_leche, entrar_lena, hechos, leer, llamar_a_la_mesa, llevarle_la_leche, noticias, recoger_huevos, secarse } from '../vidas/tejas_verdes'
+import { arrear_la_vaca, cocinar, colgar_los_baldes, cosas, dejar_la_leche, entrar_lena, hechos, jugar_de_visita, leer, llamar_a_la_mesa, llevarle_la_leche, noticias, recoger_huevos, secarse } from '../vidas/tejas_verdes'
 import { alguien, como_esta, defCharla, deja, esta_haciendo, hizo, no, otro, quiere, rol, tiempo, tiene_recado, usando, vio, y } from '../comun/lenguaje'
+import { mundo } from '../comun/mundo'
 import { dar_recado, guardar } from '../comun/verbos'
 
 export const charlas = {
@@ -367,6 +368,86 @@ export const charlas = {
       { q: 'marilla', t: "¿Una qué?" },
       { q: 'ana', t: "Una amiga íntima. Un espíritu afín de verdad." },
       { q: 'marilla', t: "En la Cuesta del Huerto vive una niña de tu edad. Ya la conocerás, si te portas bien." },
+    ],
+  }),
+  permiso_para_ver_a_diana: defCharla(charla.permiso_para_ver_a_diana, {
+    resumen: "Ana le pide permiso a Marilla para ir a la Cuesta del Huerto.",
+    entre: ['ana', 'marilla'],
+    si: y(tiempo.hora.entre(8.5, 15.5), mundo('diana').lugar.es('cuesta_del_huerto'), no(hechos.permiso_para_visitar.hoy), no(como_esta('ana', 'resfriada'))),
+    repetir: 'dia',
+    peso: 9,
+    hablan: ['ana', 'marilla'],
+    cuerpo: [
+      { q: 'ana', t: "Srta. Cuthbert, ¿puedo ir a la Cuesta del Huerto, a ver a Diana Barry?" },
+      { q: 'marilla', t: "Puedes, si te portas como es debido. La Sra. Barry es muy exigente con las niñas que juegan con Diana." },
+      { op: "Me voy a portar tan bien que ni me va a reconocer.", propia: true, cuerpo: [{ hace: deja(hechos.permiso_para_visitar) }, { q: 'marilla', t: "Con que no digas nada sorprendente me conformo. Llévale un pan, y a la cena estás aquí." }] },
+      { op: "¿Y si no le gusto? Sería la tragedia de mi vida.", cuerpo: [{ hace: deja(hechos.permiso_para_visitar) }, { q: 'marilla', t: "No uses palabras tan largas. Llévale un pan a la Sra. Barry, y vuelve antes de la cena." }] },
+    ],
+  }),
+  la_sra_barry: defCharla(charla.la_sra_barry, {
+    resumen: "La Sra. Barry recibe a Ana.",
+    entre: ['sra_barry', 'ana'],
+    si: y(tiempo.hora.entre(8, 18)),
+    repetir: 'dia',
+    peso: 8,
+    hablan: ['sra_barry'],
+    cuerpo: [
+      { q: 'sra_barry', t: "Buenas tardes. Tú debes ser Ana, la niña de los Cuthbert. ¿Cómo estás?" },
+      { op: "Bien de cuerpo, aunque bastante arrugada de espíritu. Gracias, señora.", propia: true, cuerpo: [{ q: 'sra_barry', t: "...Ya veo. Límpiate los pies, por favor." }] },
+      { op: "Muy bien, gracias, señora. ¿Y usted?", cuerpo: [{ q: 'sra_barry', t: "Muy bien. Diana pasa demasiado rato con los libros: me alegro de que tenga con quién jugar afuera." }] },
+    ],
+  }),
+  amigas_del_alma: defCharla(charla.amigas_del_alma, {
+    resumen: "Ana y Diana se conocen, y se juran amistad.",
+    entre: ['ana', 'diana'],
+    si: y(hechos.primeros_dias, no(hechos.se_conocieron)),
+    repetir: 'una_vez',
+    peso: 40,
+    hablan: ['ana', 'diana'],
+    cuerpo: [
+      { q: 'ana', t: "Diana... ¿crees que podrías quererme un poquito? ¿Lo bastante para ser mi amiga del alma?" },
+      { q: 'diana', t: "¡Creo que sí! Me alegra muchísimo que hayas venido a vivir a Tejas Verdes. No hay otra niña cerca." },
+      { op: "¿Me juras ser mi amiga para siempre? Hay que darse la mano sobre agua que corre. Imaginemos que aquí corre un arroyo.", propia: true, cuerpo: [{ q: 'diana', t: "¿Jurar? Bueno... ¿y cómo se hace?" }, { q: 'ana', t: "Juro solemnemente ser fiel a mi amiga del alma, Diana Barry, mientras duren el sol y la luna." }, { q: 'diana', t: "Juro solemnemente ser fiel a mi amiga del alma, Ana Shirley. ¡Eres bien rara, Ana! Pero creo que te voy a querer mucho." }, { hace: deja(hechos.se_conocieron) }] },
+      { op: "Yo tampoco tengo ninguna. Solo una que vivía en el vidrio de un armario.", cuerpo: [{ q: 'diana', t: "Entonces ahora tienes una de verdad." }, { hace: deja(hechos.se_conocieron) }] },
+    ],
+  }),
+  minnie_may: defCharla(charla.minnie_may, {
+    resumen: "Minnie May le muestra su muñeca a Ana.",
+    entre: ['minnie_may', 'ana'],
+    si: y(tiempo.hora.entre(8, 19)),
+    repetir: 'dia',
+    peso: 3,
+    hablan: ['minnie_may', 'ana'],
+    cuerpo: [
+      { q: 'minnie_may', t: "¡Mira! Se llama Rosa." },
+      { q: 'ana', t: "¡Qué nombre más romántico! ¿Y qué le gusta a Rosa?" },
+      { q: 'minnie_may', t: "El caramelo." },
+    ],
+  }),
+  el_sr_barry: defCharla(charla.el_sr_barry, {
+    resumen: "El Sr. Barry le muestra los manzanos a Ana.",
+    entre: ['sr_barry', 'ana'],
+    si: y(tiempo.hora.entre(7, 19)),
+    repetir: 'dia',
+    peso: 3,
+    hablan: ['sr_barry'],
+    cuerpo: [
+      { q: 'sr_barry', t: "Buen día, niña. ¿Te gustan los manzanos?" },
+      { op: "Me gustan más en flor: parecen novias.", propia: true, cuerpo: [{ q: 'sr_barry', t: "Novias... Nunca lo había pensado. Puede ser." }] },
+      { op: "Sí, señor. ¿Son dulces las manzanas?", cuerpo: [{ q: 'sr_barry', t: "Las de aquella hilera, sí. Llévate una cuando estén." }] },
+    ],
+  }),
+  volviste: defCharla(charla.volviste, {
+    resumen: "Ana le cuenta a Marilla cómo le fue en la Cuesta del Huerto.",
+    entre: ['marilla', 'ana'],
+    si: y(hechos.permiso_para_visitar.hoy, hizo('ana', jugar_de_visita).hoy, tiempo.hora.entre(10, 21)),
+    repetir: 'dia',
+    peso: 12,
+    hablan: ['marilla'],
+    cuerpo: [
+      { q: 'marilla', t: "¿Y? ¿Cómo te fue en lo de los Barry?" },
+      { op: "¡Diana es un espíritu afín, Srta. Cuthbert! Soy la niña más feliz de la isla.", propia: true, cuerpo: [{ q: 'marilla', t: "Me alegro. Pero no se te olvide que también hay platos que lavar." }] },
+      { op: "Bien. No dije nada sorprendente. Casi nada.", cuerpo: [{ q: 'marilla', t: "¿Casi? Hum. Mejor no pregunto." }] },
     ],
   }),
 }

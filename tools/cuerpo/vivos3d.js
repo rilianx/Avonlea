@@ -13,8 +13,11 @@
 'use strict';
 const SIN_OTRA = { on: false, x: 1e6, y: 1e6 };
 const comoSi = (P, f) => { if (P === JUG) { const a = yo, b = otra; yo = JUG; otra = OTRA; try { return f(); } finally { yo = a; otra = b; } } const a = yo, b = otra; yo = P; otra = SIN_OTRA; try { return f(); } finally { yo = a; otra = b; } };
-const OTRA = otra, qDe = P => P === JUG ? (k => ['ana', 'diana', 'marilla', 'matthew'].includes(k) ? k : null)(claveDe(JUG.av)) : P.q;
-const AGENTES = ['marilla', 'matthew'].map((q, i) => ({ q, av: A[q], x: 0, y: 260, rumbo: 180, v: 0, fase: i * .4, corre: 0, quieto: 1, modo: 'libre', postura: null, cola: [], trans: null, clip: null, area: 'piso0', lift: 0, desfase: 3 + i * 2, vive: true }));
+const CASITA = /[?&]casa\b/.test(location.search) || !(navigator.webdriver || /[?&]todos\b/.test(location.search));
+// (quiénes viven su día: los de Tejas Verdes, y los de la Cuesta del Huerto —en el playground de antes, solo Marilla y Matthew—)
+const BARRY3 = new Set(['diana', 'sra_barry', 'sr_barry', 'minnie_may']), TODOS3 = ['marilla', 'matthew', ...BARRY3], VIVEN3 = CASITA ? TODOS3 : TODOS3.slice(0, 2);
+const OTRA = otra, qDe = P => P === JUG ? (k => k === 'ana' || TODOS3.includes(k) ? k : null)(claveDe(JUG.av)) : P.q;
+const AGENTES = VIVEN3.map((q, i) => ({ q, av: A[q], x: 0, y: 260, rumbo: 180, v: 0, fase: i * .4, corre: 0, quieto: 1, modo: 'libre', postura: null, cola: [], trans: null, clip: null, area: 'piso0', lift: 0, desfase: 3 + i * 2, vive: true }));
 CUERPOS.push(...AGENTES);
 // (quien no es de Tejas Verdes hace los quehaceres en el lugar de Ana: ordeñar, llevar la leche)
 const qQ = P => qDe(P) || (P === JUG ? 'ana' : null);
@@ -33,10 +36,10 @@ function sitioLibre(pz, azar){   // (un lugar desocupado de la pieza: el más al
   if (!L.length) return [pz.x + pz.w / 2, pz.y + pz.h / 2]; if (azar) return L[Math.floor(Math.random() * L.length)];
   const cx = pz.x + pz.w / 2, cy = pz.y + pz.h / 2; return L.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy))[0]; }
 const AFUERA3 = { cerca: [-255, 274, 0], corral: [-172, 321, 270], vaca: [-172, 321, 270], heno: [-172, 330, 290], tronco: [-393, 300, 90], granero: [-393, 283, 60], tina: [-72, 142, 0], porche: [108, 160, 180], huerta: [-153, -66, 270], gallinero: [-545, 198, 200], arbustos: [-90, 110, 0], tejas_verdes: [20, 130, 180], campo: [245, -120, 90] };
-const LEJOS3 = 1000, REAL3 = { lago: [1712, 975, 180], 'h:os': [3040, 180, 0] };   // (adonde Ana de verdad va; a los demás se los pierde de vista)
+const LEJOS3 = 1000, REAL3 = { lago: [1712, 975, 180], 'h:os': [3040, 170, 0], huerto: [2990, 470, 90] };   // (adonde Ana de verdad va; a los demás se los pierde de vista)
 // (un cuadrante del lógico: [x, y, hacia dónde mira]; nulo: demasiado lejos)
 function punto3(o){
-  const l = o.lugar, z = GEOGRAFIA.lugares[l]?.zona, f = (o.tipo !== 'va' && AFUERA3[o.junto_a]) || AFUERA3[l] || AFUERA3[z]; if (f) return f; const re = yo === JUG && REAL3[GEOGRAFIA.alias[l] || l]; if (re) return o.verbo === 'meterse_al_agua' ? [1714, 866, 20] : re;
+  const l = o.lugar, z = GEOGRAFIA.lugares[l]?.zona, f = (o.tipo !== 'va' && AFUERA3[o.junto_a]) || AFUERA3[l] || AFUERA3[z]; if (f) return f; const re = (yo === JUG || BARRY3.has(yo.q)) && REAL3[GEOGRAFIA.alias[l] || l]; if (re) return o.verbo === 'meterse_al_agua' ? [1714, 866, 20] : o.verbo === 'regar_las_flores' ? [2965, 180, 0] : /pasear|jugar|cuidar_el_huerto/.test(o.verbo) ? [re[0] + Math.random() * 110 - 55, re[1] - Math.random() * 35, re[2]] : re;
   const p = GEOGRAFIA.puntos[l] || GEOGRAFIA.puntos[GEOGRAFIA.alias[l]], [mx, my] = p?.[0]?.mapa || [GG3[0] + 2000, GG3[1] + 900], dx = mx - GG3[0], dy = GG3[1] - my, d = Math.hypot(dx, dy) || 1;
   if (d < LEJOS3) { const k = Math.min(1, 240 / d); return [dx * k, Math.min(120, dy * k), null]; }
   return [dx / d * 420, Math.min(60, dy / d * 420) - 60, null, true]; }
@@ -70,7 +73,7 @@ function hacer3(o, listo){   // (la orden de hacer algo: hasta su sitio, y ahí.
     let [x, y, r] = punto3(o); if (/pasear/.test(o.verbo)) { x += Math.random() * 120 - 60; y -= Math.random() * 60; r = null; }
     if (ge === 'acodarse' || ge === 'clavar') [x, y, r] = AFUERA3.cerca; if (ge === 'regar' && o.lugar !== 'campo') [x, y, r] = AFUERA3.huerta; if (ge === 'dar_de_comer') [x, y, r] = AFUERA3.heno;
     return irAfuera(x, y, r, luego(() => ge ? hacerGesto(ge) : /^(sentada|agachada)$/.test(o.postura) && hacia(o.postura))); }
-  const que = ge && GE.CON_QUE[GE.deQue(ge)], m = que && MUEBLES_CASA.find(q => q.cosa === que && q.lugar === pz.id && q.piso === pz.piso) || (ACOSTADA3.test(o.verbo) && muebleDe(pz, 'cama'));
+  const que = ge && GE.CON_QUE[GE.deQue(ge)], m = (ACOSTADA3.test(o.verbo) && muebleDe(pz, 'cama_' + qDe(yo))) || que && MUEBLES_CASA.find(q => q.cosa === que && q.lugar === pz.id && q.piso === pz.piso) || (ACOSTADA3.test(o.verbo) && (muebleDe(pz, 'cama_' + qDe(yo)) || muebleDe(pz, 'cama')));
   if (ACOSTADA3.test(o.verbo) && m && sitioGesto(m, 'dormir')) { const S = sitioGesto(m, 'dormir'); return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.llega ?? S.rumbo, luego(() => { yo.usa = { m, nombre: 'dormir', S }; hacerGesto('dormir'); }), m); }
   if (m && sitioGesto(m, ge)) { const S = sitioGesto(m, ge); yo.vaA = S.p; yo.vaSilla = S.silla; return irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.llega ?? S.rumbo, luego(() => { yo.usa = { m, nombre: ge, S }; hacerGesto(ge); }), m); }
   const mc = !ge && o.postura === 'sentada' && o.junto_a === 'mesa' && MESA_DE_COMER.has(pz.id) && muebleDe(pz, 'mesa'), Sc = mc && sitioGesto(mc, 'comer');   // (a esperar en la mesa: donde va a comer)
@@ -116,7 +119,7 @@ function alLado(P, Q, f){
 function conversan(P, o){
   P.hace = true; const Q = cuerpo(o.con[0]), pz = PIEZA3(o.lugar);
   // (en el mundo ya están juntos, y su cuerpo todavía viene: primero llega; quien ya está, lo espera)
-  if (Q && P.vive && Q.vive && !P.lejos && (pz ? piezaEn(P) !== pz : piezaEn(P) && !Q.lejos && !mismaPieza(P, Q))) { P.hace = false; const ya = () => { if (P.orden !== o) return; conversan(P, o); if (!o.primera && Q.orden?.tipo === 'charla' && Q.hace) comoSi(Q, () => conversan(Q, Q.orden)); };
+  const viene = X => X.vive || V.mandada(qQ(X)); if (Q && viene(P) && viene(Q) && !P.lejos && (pz ? piezaEn(P) !== pz : piezaEn(P) && !Q.lejos && !mismaPieza(P, Q))) { P.hace = false; const ya = () => { if (P.orden !== o) return; conversan(P, o); if (!o.primera && Q.orden?.tipo === 'charla' && Q.hace) comoSi(Q, () => conversan(Q, Q.orden)); };
     return dePie(() => { if (P.orden !== o) return; if (pz) return irPorLaCasa(pz.piso, sitioLibre(pz), null, ya); const [x, y, r] = punto3(o); irAfuera(x, y, r, ya); }); }
   if (!Q || Q.lejos || !mismaPieza(P, Q)) return; if (!o.primera && Q.vive) return;   // (la empieza la otra: la espera)
   if (Q === JUG && (JUG.modo === 'carro' || CA.guia)) return; P.hace = false; const va = () => { if (P.orden === o) { P.hace = true; caraACara(P, Q, 'hablar');  } };   // (el mundo espera a que llegue a su lado)
@@ -133,12 +136,12 @@ let MIRA_A = null, tEsta3 = 0, ultimaCh = null;
 const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && (P.visto || P === (GANCHO.foco() || JUG)) && !!P.tope && P.tope[0] > -30 && P.tope[0] < W + 30 && P.tope[1] > -40 && P.tope[1] < H; };
 GANCHO.foco = () => MIRA_A && MIRA_A.vive && !MIRA_A.lejos && MIRA_A.dibujo ? MIRA_A : null;
 const TRAJES0 = Object.fromEntries(Object.keys(LENGUAJE.trajes).map(q => ['traje.' + q, A[q]?.traje || 'siempre']));   // (con qué traje empieza: el que tenía puesto, o ?traje=)
-const CASITA = /[?&]casa\b/.test(location.search) || !(navigator.webdriver || /[?&]todos\b/.test(location.search)), DIA_URL = +(/[?&]dia=(\d+)/.exec(location.search) || [])[1] || 0, PRIMEROS = { dia: 4, sin: ['diana'], pasado: { 'tejas_verdes.hechos.primeros_dias': 1, ...TRAJES0 }, semilla: 1 + Math.floor(Math.random() * 1e6) };
+const DIA_URL = +(/[?&]dia=(\d+)/.exec(location.search) || [])[1] || 0, PRIMEROS = { dia: 4, quienes: VIVEN3, jugadoras: ['ana'], pasado: { 'tejas_verdes.hechos.primeros_dias': 1, ...TRAJES0 }, semilla: 1 + Math.floor(Math.random() * 1e6) };
 const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, pasado: TRAJES0, ...(CASITA ? PRIMEROS : {}), ...(DIA_URL ? { dia: DIA_URL } : {}), mando: {
-  orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') { for (const x of P.orden.con) callar(cuerpo(x)); callar(P); } if (P === JUG) GANCHO.juega?.(false); if (o?.verbo === 'llamar_a_la_mesa') aLaMesa3(q); cumplir(q, o); },
+  orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') { for (const x of P.orden.con) callar(cuerpo(x)); callar(P); } if (P === JUG) GANCHO.juega?.(false); if (o?.verbo === 'llamar_a_la_mesa' && (!P?.lejano)) aLaMesa3(q); if (P && P !== JUG && lejano3(P, o)) return; cumplir(q, o); if (P && P !== JUG && P.venia) acortar3(P); },
   dice(q, t, piensa){ porDecir.push({ q, t, piensa, t0: reloj }); }, seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
   ocupa(q){ const P = cuerpo(q); return P?.modo === 'trans' && !!P.trans?.C; },
-  salta(q, o){ const P = cuerpo(q); if (!P || !o || (P === JUG && !JUG.vive)) return; if (o.tipo === 'charla') { P.hace = true; return; } ponerEn(P, o); cumplir(q, o); },
+  salta(q, o){ const P = cuerpo(q); if (!P || !o || (P === JUG && !JUG.vive)) return; if (o.tipo === 'charla') { P.hace = true; return; } if (P !== JUG && lejano3(P, o)) return; ponerEn(P, o); cumplir(q, o); },
   pregunta(p){ if (!p) return ui.preguntar(null); if (qDe(JUG) !== 'ana' || JUG.vive) return setTimeout(() => V.decideSola(), 600);
     if (p.tipo === 'charla') ui.preguntar('¿Qué dice Ana?', p.ops.map((t, i) => ['💬 ' + t, () => V.elegir(i)]));
     else ui.preguntar(`${p.de} le pide a Ana: ${p.recado || p.si}`, [['✔ ' + p.si, () => V.responder(true)], ['✖ ' + p.no, () => V.responder(false)]]); } } });
@@ -148,12 +151,21 @@ let llamo3 = -1e9; function aLaMesa3(q){ const L = LENGUAJE.logica.llamados.a_la
 // (ponerlo ahí, sin caminar: al empezar el día, o si algo no lo dejó llegar)
 function ponerEn(P, o){ Object.assign(P, { ir: null, luego: null, despues: null, espera: null, medio: null, g: null, clip: null, trans: null, cola: [], postura: null, usa: null, enCama: null, silla: null, modo: 'libre', v: 0, utiles: [], sigue: null, lejos: false, r: null, ajuste: null });
   comoSi(P, () => { const pz = PIEZA3(o.lugar); if (pz) { P.area = 'piso' + pz.piso; P.lift = pz.piso ? CASA.ALTO : 0; [P.x, P.y] = CASA.enPlano(0, ...sitioLibre(pz)); } else { const [x, y, , l] = punto3(o); P.area = 'afuera'; P.lift = 0; P.x = x; P.y = y; P.lejos = !!l; } }); }
+/* LO QUE PASA LEJOS: a más de LEJOS_Y de quien se mira —los Barry, desde Tejas Verdes; Marilla, desde lo de los Barry—, nadie camina:
+   están donde el lógico dice, sin dibujarse ni hacer esperar al reloj. Al acercarse, siguen con su cuerpo lo que estaban haciendo;
+   y quien viene de allá hasta acá, aparece por el camino, a la distancia en que se lo empieza a ver */
+const LEJOS_Y = 1500, VEN_Y = 900, ojo3 = () => GANCHO.foco() || JUG;
+function lejano3(P, o){ const F = ojo3(); if (!o) { if (P.lejano) P.orden = null; return !!P.lejano; } let d; comoSi(P, () => { const pz = PIEZA3(o.lugar); d = pz ? CASA.enPlano(0, pz.x + pz.w / 2, pz.y + pz.h / 2) : punto3(o); });
+  if (Math.hypot(P.x - F.x, P.y - F.y) < LEJOS_Y && !P.lejano && P.orden) return false; if (Math.hypot(d[0] - F.x, d[1] - F.y) < LEJOS_Y) { P.venia = !!P.lejano; P.lejano = false; return false; }
+  P.nOrden = (P.nOrden || 0) + 1; ponerEn(P, o); P.orden = o; P.t0 = reloj; P.hace = P.abrio = true; P.lejano = P.lejos = true; P.visto = false; return true; }
+function acortar3(P){ P.venia = false; const I = P.ir, F = ojo3(); P.lejos = false; if (!I) return; while (I.pts.length > 1 && Math.hypot(P.x - F.x, P.y - F.y) > VEN_Y) { const [x, y] = I.pts[0], d = Math.hypot(x - P.x, y - P.y); if (Math.hypot(x - F.x, y - F.y) > VEN_Y) { P.x = x; P.y = y; I.pts.shift(); } else { let k = 0; for (; k < d && Math.hypot(P.x - F.x, P.y - F.y) > VEN_Y; k += 10) { P.x += (x - P.x) / d * 10; P.y += (y - P.y) / d * 10; } break; } } P.area = 'afuera'; P.lift = 0; }
+function cercanos3(){ const F = ojo3(); for (const P of AGENTES) if (P.vive && P.orden) { const d = Math.hypot(P.x - F.x, P.y - F.y); if (P.lejano && d < LEJOS_Y - 100) { P.lejano = P.lejos = false; cumplir(P.q, P.orden); if (P.orden.tipo === 'hace' && !P.hace) P.llegando = reloj; } else if (!P.lejano && d > LEJOS_Y + 200 && !V.preso(P.q)) lejano3(P, P.orden); } }
 // (hablarle a alguien: una charla del lenguaje, si hay una para ahora; si no, de lo que está haciendo)
 function hablarle(Q){
   const q = qDe(JUG), habla = () => { if (!mismaPieza(JUG, Q) || acostada(Q)) return; if (q && V.M.charlas().some(c => c.quienes.includes(q) && c.quienes.includes(Q.q))) { V.retener(Q.q); V.retener(Q.q, false); return; }   // (ya iban a conversar)
     if (q) { V.esta(q, V.lugarDe(Q.q)); if (V.hablar(q, Q.q)) return; }
     if (V.preso(Q.q) || Q.modo === 'trans') return; const hace = V.que(Q.q).split(',')[0]; V.retener(Q.q); if (!caraACara(JUG, Q, 'hablar')) return V.retener(Q.q, false);
-    ui.decir('yo', q === 'ana' ? `¿Qué hace, ${Q.q === 'marilla' ? 'Srta.' : 'Sr.'} Cuthbert?` : '¿Qué hace?'); setTimeout(() => ui.decir(Q.q, /descansa|^va /.test(hace) ? 'Descanso un momento.' : Q.q === 'matthew' ? `Bueno... ya ves: ${hace}.` : `¿No lo ves? Ahora toca ${hace}.`), 2600);
+    ui.decir('yo', q === 'ana' ? ({ marilla: '¿Qué hace, Srta. Cuthbert?', matthew: '¿Qué hace, Sr. Cuthbert?', sra_barry: '¿Qué hace, Sra. Barry?', sr_barry: '¿Qué hace, Sr. Barry?' }[Q.q] || '¿Qué haces?') : '¿Qué hace?'); setTimeout(() => ui.decir(Q.q, /descansa|^va /.test(hace) ? 'Descanso un momento.' : /matthew|sr_barry/.test(Q.q) ? `Bueno... ya ves: ${hace}.` : /diana|minnie/.test(Q.q) ? `¡Mira! Ahora toca ${hace}.` : `¿No lo ves? Ahora toca ${hace}.`), 2600);
     JUG.hablaCon = Q; JUG.hablaHasta = reloj + 7; };
   if (q) V.soltar(q); llamar(Q, habla); }
 function finDeHabla(){ const Q = JUG.hablaCon; JUG.hablaCon = null; callar(JUG); callar(Q); V.retener(Q.q, false); }
@@ -205,9 +217,9 @@ let moj3 = null, tMoj3 = 0; function mojar3(){ const q = qDe(JUG); if (q !== 'an
 GANCHO.cuadro = dt => { mojar3(); botonSalto?.(); if (V.deTrajes.pone(V, A, D.vestir)) botonTraje(); llamando(dt); if (JUG.toque && !JUG.ir && !JUG.luego && JUG.modo !== 'trans') JUG.toque = null;
   llevan3(); const qj = qDe(JUG); if (qj !== quienEra) { for (const k of JUG.utiles || []) soltar3(JUG, k); JUG.buscaba = null; if (JUG.hablaCon) finDeHabla(); if (quienEra) V.soltar(quienEra); quienEra = qj; JUG.orden = null;
     for (const P of AGENTES) { const suya = P.q !== qj; if (P.vive === suya) continue; P.vive = suya; const i = CUERPOS.indexOf(P); if (!suya) { CUERPOS.splice(i, 1); if (MIRA_A === P) MIRA_A = null; } else CUERPOS.push(P); P.orden = null; V.manejar(P.q, !suya); if (suya && V.orden(P.q)) ponerEn(P, V.orden(P.q)); } }
-  for (const P of CUERPOS) { if (P !== JUG && !P.lejos) comoSi(P, () => { if (!P.visto) P.r = null; pasoCuerpo(dt); });
+  cercanos3(); for (const P of CUERPOS) { if (P !== JUG && !P.lejos) comoSi(P, () => { if (!P.visto) P.r = null; pasoCuerpo(dt); });
     if (P.espera && P.modo !== 'trans') { const f = P.espera; P.espera = null; comoSi(P, f); }
-    const q = qQ(P), o = P.orden; if (!q || !o || !(P.vive || V.mandada(q))) continue; if (P === JUG && GANCHO.juega?.jugando()) { if (P.vive && P.hace) V.llego(q); continue; }
+    const q = qQ(P), o = P.orden; if (P.lejano) { V.llego(q); continue; } if (!q || !o || !(P.vive || V.mandada(q))) continue; if (P === JUG && GANCHO.juega?.jugando()) { if (P.vive && P.hace) V.llego(q); continue; }
     if (P.hace && quieta3(P)) V.llego(q);
     // (ya llamó: ahora, lo que hace mientras los espera)
     if (o.abre && !P.abrio && P.hace && !P.g && P.modo === 'libre' && quieta3(P) && !V.preso(q)) { P.abrio = true; comoSi(P, () => hacer3(o, () => {})); continue; }
@@ -225,10 +237,10 @@ GANCHO.conUtiles = (n, f) => qQ(JUG) && DM3.UTILES[GE.deQue(n)] ? conUtiles3(n, 
 // (siempre a la vista: andando, el brinco; sentada, o haciendo algo, primero se para)
 const salta3 = () => { if (JUG.clip?.nombre === 'saltar' || JUG.modo === 'trans' || JUG.modo === 'carro' || CA.guia) return; if (JUG.modo === 'libre') return saltar(); GANCHO.manual(); alzada(saltar)(); };
 GANCHO.salta = salta3; botonSalto = ui.salto(salta3, () => JUG.modo !== 'carro' && !CA.guia && !GANCHO.foco());
-ui.reloj(V, { quienes: ['marilla', 'matthew'], nombres: { marilla: 'Marilla', matthew: 'Matthew' }, mirando: () => MIRA_A?.q || null, ver: q => { MIRA_A = q ? AGENTES.find(P => P.q === q) : null; if (MIRA_A?.lejos) ui.decir('yo', `${MIRA_A.av.nombre} ${V.que(q)}: queda lejos.`); } });
+ui.reloj(V, { quienes: VIVEN3, nombres: { marilla: 'Marilla', matthew: 'Matthew', diana: 'Diana', sra_barry: 'Sra. Barry', sr_barry: 'Sr. Barry', minnie_may: 'Minnie May' }, mirando: () => MIRA_A?.q || null, ver: q => { MIRA_A = q ? AGENTES.find(P => P.q === q) : null; if (MIRA_A?.lejos) ui.decir('yo', `${MIRA_A.av.nombre} ${V.que(q)}: queda lejos.`); } });
 
 // ---------------------------------------------------------------- tocar algo: el menú; y al elegir, va y lo hace
-const EMOJI3 = { marilla: '👩', matthew: '👨' }, TITULO3 = { mesa: '🪵 La mesa', sofa: '🛋 El sofá', silla: '🪑 La silla', estufa: '🔥 La estufa', fregadero: '🧽 El fregadero', cama: '🛏 La cama', ventana: '🪟 La ventana', espejo: '🪞 El espejo', estante: '🫙 Las repisas', mantequera: '🧈 La mantequera', lavatorio: '💧 El lavatorio', banquito: '🪑 El banquito' };
+const EMOJI3 = { marilla: '👩', matthew: '👨', diana: '👧', sra_barry: '👩', sr_barry: '👨', minnie_may: '👧' }, TITULO3 = { mesa: '🪵 La mesa', sofa: '🛋 El sofá', silla: '🪑 La silla', estufa: '🔥 La estufa', fregadero: '🧽 El fregadero', cama: '🛏 La cama', ventana: '🪟 La ventana', espejo: '🪞 El espejo', estante: '🫙 Las repisas', mantequera: '🧈 La mantequera', lavatorio: '💧 El lavatorio', banquito: '🪑 El banquito' };
 // (hacer algo del menú: de pie, si hace falta; lo que se hace sentada, así como está)
 // (sola3: lo que sabe llegar solo, desde donde esté. Lo demás se hace al lado de la cosa: el menú primero la acerca)
 const alzada = f => () => { dejaClip(); dePie(f); }, sola = f => Object.assign(f, { sola: true }), sola3 = f => sola(alzada(f)), gestoSuelto = (n, r) => aqui3(n, r);
@@ -357,6 +369,6 @@ GANCHO.opciones = () => [...AGENTES.filter(P => P.vive && !P.lejos && !acostada(
   ...(qDe(JUG) === 'ana' && !V.mandada('ana') ? V.recados('ana').map(r => [`🧺 ${r.titulo}`, () => V.pedir('ana', r.verbo, r.args)]) : [])];
 
 // ---------------------------------------------------------------- a vivir (cada uno, donde está a esta hora)
-V.empezar(); for (const P of AGENTES) { const o = V.orden(P.q); if (o) { ponerEn(P, o); cumplir(P.q, o); } }
+V.empezar(); for (const P of AGENTES) { const o = V.orden(P.q); if (o && !lejano3(P, o)) { ponerEn(P, o); cumplir(P.q, o); } }
 if (CASITA) { muneca3(true); const o = V.orden('ana'); if (o) { ponerEn(JUG, o); JUG.rumbo = 180; cumplir('ana', o); } }   // (y Ana, en lo suyo)
 ui.pintar();

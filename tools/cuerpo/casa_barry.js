@@ -30,12 +30,13 @@ var CasaBarry = (() => {
     q('escalera_barry', 'mesa', 'mesa', 0, 117, 22, 0, { alto: 24, ma: 5, mb: 9 }),
     // (la pieza de Diana: la cama grande —donde saltaron las dos, y era la de las visitas…—, la camita de Minnie May, el baúl de los juguetes, sus libros)
     q('pieza_diana', 'cama', 'cama', 1, 28, 24, 180, { largo: 52, cabeza: -1, alto: 14, frente: 0, colcha: ['#c96a7a', '#fdf1d2'] }),
-    q('pieza_diana', 'camita', 'cama', 1, 26, 124, 0, { largo: 48, cabeza: -1, alto: 11, frente: 180, colcha: ['#e8c05a', '#fffaf0'] }),
+    q('pieza_diana', 'cama_minnie_may', 'cama', 1, 26, 124, 0, { largo: 48, cabeza: -1, alto: 11, frente: 180, colcha: ['#e8c05a', '#fffaf0'] }),
     q('pieza_diana', 'ventana', 'ventana', 1, 2, 78, 90, { frente: -90, lejos: 16 }), q('pieza_diana', 'ventana_norte', 'ventana', 1, 78, 2, 0, { frente: 0, lejos: 14, maceta: true }),
     q('pieza_diana', 'estante', 'caja', 1, 104, 92, -90, { a: 26, b: 9, alto: 40, color: '#8a5a3a', tapa: '#a8744a' }), q('pieza_diana', 'espejo', 'espejo', 1, 108, 124, -90),
     q('pieza_diana', 'baul', 'caja', 1, 84, 140, 0, { a: 26, b: 12, alto: 14, color: '#6a5a8a', tapa: '#7e6ea0' }), q('pieza_diana', 'silla', 'silla', 1, 78, 32, -90, { color: '#8a5a3a' }),
     q('pieza_diana', 'alfombra', 'alfombra', 1, 62, 78, 0, { a: 44, b: 32, colores: ['#c96a7a', '#fdf1d2', '#e8a0aa', '#c96a7a', '#fdf1d2'] }),
     q('pieza_barry', 'cama', 'cama', 1, 258, 32, 180, { largo: 52, cabeza: -1, alto: 16, frente: 0, colcha: ['#5a7a6a', '#f2eee4'] }),
+    q('pieza_barry', 'cama_sr_barry', 'cama', 1, 212, 32, 180, { largo: 52, cabeza: -1, alto: 16, frente: 0, colcha: ['#8a7a5a', '#f2eee4'] }),
     q('pieza_barry', 'comoda', 'caja', 1, 228, 143, 180, { a: 30, b: 10, alto: 30, color: '#6a4630', tapa: '#7e5a3c' }), q('pieza_barry', 'espejo', 'espejo', 1, 228, 148, 180), q('pieza_barry', 'silla', 'silla', 1, 190, 130, -90),
     q('pieza_barry', 'ventana', 'ventana', 1, 288, 92, -90, { frente: 90, lejos: 16, maceta: true }), q('pieza_barry', 'alfombra', 'alfombra', 1, 224, 84, 0, { a: 40, b: 28, colores: ['#5a7a6a', '#e9dcc0', '#9ab0a0', '#5a7a6a'] }) ];
   const v = (id, nombre, piso, pieza, o, mi) => ({ id, nombre, piso, pieza, ojo: [X + o[0], Y + o[1], o[2]], mira: [X + mi[0], Y + mi[1], mi[2]] });
@@ -48,3 +49,4 @@ var CasaBarry = (() => {
     // (afuera: por dónde se llega —delante del porche—, lo que ocupa, y hasta dónde es «cerca de la casa», en el mundo)
     frente: [3040, 180], entera: { en: [3057, 296, 0], giro: 0, huella: { c: [0, 0], h: [151, 98], blando: .3 } }, lejos: (x, y) => x < 2780 || x > 3340 || y < 90 || y > 530 };
 })();
+if (typeof module === 'object' && module.exports) module.exports = CasaBarry;

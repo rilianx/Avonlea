@@ -23,7 +23,7 @@
     if (G._grafo) return G._grafo;
     const adj = new Map(), coord = new Map(Object.entries(G.grafo?.nodos || {}));
     const une = (u, v, c) => { for (const [x, y] of [[u, v], [v, u]]) { if (!adj.has(x)) adj.set(x, []); adj.get(x).push([y, c]); } };
-    for (const [u, v, c, extra] of G.grafo?.aristas || []) une(u, v, typeof c === 'number' ? { px: c, m: extra?.m || 0 } : c && Object.keys(c).length === 1 && 'm' in c ? { m: c.m } : { min: c });
+    for (const [u, v, c, extra] of G.grafo?.aristas || []) une(u, v, typeof c === 'number' ? { px: c, m: extra?.m || 0, ...(extra?.local ? { local: true } : {}) } : c && Object.keys(c).length === 1 && 'm' in c ? { m: c.m } : { min: c });
     const TB = G.tablero, cen = l => G.puntos[l]?.[0]?.mapa;
     if (TB) {
       for (const [l, x] of Object.entries(G.lugares)) if (x.celda) { coord.set(l, cen(l)); const [i, j] = x.celda;
@@ -40,7 +40,7 @@
     }
     // (un lugar se empieza o se termina, no se cruza —uno con dos puntos, la orilla, no es un atajo entre ellos—; los
     // cuadrantes y las piezas sí: se pasa por ellos)
-    const terminal = l => !!G.lugares[l] && !G.lugares[l].celda && !G.tablero?.plano?.piezas[l];
+    const terminal = l => !!G.lugares[l] && !G.lugares[l].celda && !G.lugares[l].paso && !G.tablero?.plano?.piezas[l];
     return (G._grafo = { adj, coord, edificio: l => !!G.lugares[l]?.edificio, terminal });
   }
   // (el camino más corto de a a b: A* —la distancia en línea recta, a la velocidad más rápida, como guía—; no se pasa
@@ -95,7 +95,7 @@
     }
     // (los pasos de un viaje: los cuadrantes y las piezas que pisa, a qué minuto del viaje; y lo que dura todo. Lo que
     // queda fuera del tablero —el camino a la escuela— no es un lugar: ahí sigue en el último que pisó)
-    const pisable = l => !!(G.lugares[l]?.celda || G.tablero?.plano?.piezas[l]);
+    const pisable = l => !!(G.lugares[l]?.celda || G.lugares[l]?.paso || G.tablero?.plano?.piezas[l]);
     function pasosDe(de, a, como){
       if (de == null || a == null || de === a) return null;
       const r = ruta(de, a, como); if (!r) return null;
@@ -160,7 +160,7 @@
       dejar(k, que){ const p = persona(k); if (p.ocupado && p.ocupado.que === que) { nota(`${k} deja: ${que}`); p.ocupado = null; } },
       // dos en el mismo lugar (o uno dentro del otro, para las historias: la cocina es de Tejas Verdes). Afuera, en el
       // tablero de Tejas Verdes: en el mismo cuadrante —el tamaño en que dos se ponen a conversar—; la casa, por dentro, es aparte
-      juntos(a, b, dentro = {}){ const la = quien(a)?.lugar, lb = quien(b)?.lugar; if (G.lugares[la]?.celda || G.lugares[lb]?.celda) return la === lb;
+      juntos(a, b, dentro = {}){ const la = quien(a)?.lugar, lb = quien(b)?.lugar; if ([la, lb].some(l => G.lugares[l]?.celda || G.lugares[l]?.paso)) return la === lb;
         const x = this.vista(a), y = this.vista(b); return x != null && (x === y || dentro[x] === y || dentro[y] === x); },
       guardar: () => JSON.stringify(E),
     };

@@ -119,7 +119,8 @@
   "h:os": {
    "nombre": "La Cuesta del Huerto",
    "plan": "h:os",
-   "vista": "cuesta_del_huerto"
+   "vista": "cuesta_del_huerto",
+   "paso": true
   },
   "h:rl": {
    "nombre": "La Hondonada de Lynde",
@@ -528,6 +529,42 @@
    "nombre": "el cuarto de arriba de la cocina",
    "plan": "cocina",
    "vista": "cuarto_de_la_cocina"
+  },
+  "salita_barry": {
+   "nombre": "la salita de los Barry",
+   "plan": "h:os",
+   "vista": "salita_barry",
+   "paso": true
+  },
+  "escalera_barry": {
+   "nombre": "la entrada de los Barry",
+   "plan": "h:os",
+   "vista": "escalera_barry",
+   "paso": true
+  },
+  "cocina_barry": {
+   "nombre": "la cocina de los Barry",
+   "plan": "h:os",
+   "vista": "cocina_barry",
+   "paso": true
+  },
+  "pieza_diana": {
+   "nombre": "la pieza de Diana",
+   "plan": "h:os",
+   "vista": "pieza_diana",
+   "paso": true
+  },
+  "pasillo_barry": {
+   "nombre": "el pasillo de los Barry",
+   "plan": "h:os",
+   "vista": "pasillo_barry",
+   "paso": true
+  },
+  "pieza_barry": {
+   "nombre": "la pieza de los Barry",
+   "plan": "h:os",
+   "vista": "pieza_barry",
+   "paso": true
   }
  },
  "alias": {
@@ -541,7 +578,8 @@
   "corral": "c:2,0",
   "arbustos": "c:2,3",
   "tejas_verdes": "c:4,2",
-  "huerta": "c:6,2"
+  "huerta": "c:6,2",
+  "huerto_barry": "huerto"
  },
  "puntos": {
   "potrero": [
@@ -1183,6 +1221,60 @@
    {
     "mapa": [
      1760,
+     5130
+    ],
+    "adentro": 2
+   }
+  ],
+  "salita_barry": [
+   {
+    "mapa": [
+     4800,
+     5130
+    ],
+    "adentro": 1
+   }
+  ],
+  "escalera_barry": [
+   {
+    "mapa": [
+     4800,
+     5130
+    ],
+    "adentro": 1
+   }
+  ],
+  "cocina_barry": [
+   {
+    "mapa": [
+     4800,
+     5130
+    ],
+    "adentro": 1
+   }
+  ],
+  "pieza_diana": [
+   {
+    "mapa": [
+     4800,
+     5130
+    ],
+    "adentro": 2
+   }
+  ],
+  "pasillo_barry": [
+   {
+    "mapa": [
+     4800,
+     5130
+    ],
+    "adentro": 2
+   }
+  ],
+  "pieza_barry": [
+   {
+    "mapa": [
+     4800,
      5130
     ],
     "adentro": 2
@@ -1982,6 +2074,30 @@
    "hotel_ws": [
     2800,
     1002
+   ],
+   "salita_barry": [
+    4800,
+    5130
+   ],
+   "escalera_barry": [
+    4800,
+    5130
+   ],
+   "cocina_barry": [
+    4800,
+    5130
+   ],
+   "pieza_diana": [
+    4800,
+    5130
+   ],
+   "pasillo_barry": [
+    4800,
+    5130
+   ],
+   "pieza_barry": [
+    4800,
+    5130
    ]
   },
   "aristas": [
@@ -3109,6 +3225,70 @@
     "hotel_ws",
     "k:costa:3",
     0
+   ],
+   [
+    "escalera_barry",
+    "salita_barry",
+    42,
+    {
+     "local": 1
+    }
+   ],
+   [
+    "escalera_barry",
+    "cocina_barry",
+    51,
+    {
+     "local": 1
+    }
+   ],
+   [
+    "escalera_barry",
+    "pasillo_barry",
+    74,
+    {
+     "local": 1
+    }
+   ],
+   [
+    "pasillo_barry",
+    "pieza_diana",
+    42,
+    {
+     "local": 1
+    }
+   ],
+   [
+    "pasillo_barry",
+    "pieza_barry",
+    44,
+    {
+     "local": 1
+    }
+   ],
+   [
+    "escalera_barry",
+    "h:os",
+    61,
+    {
+     "local": 1
+    }
+   ],
+   [
+    "cocina_barry",
+    "h:os",
+    61,
+    {
+     "local": 1
+    }
+   ],
+   [
+    "huerto",
+    "h:os",
+    255,
+    {
+     "local": 1
+    }
    ]
   ]
  },
@@ -3766,5 +3946,5 @@
    ]
   ]
  },
- "huella": "446440342c90"
+ "huella": "11f62b0f293a"
 }
