@@ -1006,6 +1006,7 @@ function suave(c, p, cerrada = false, sigue = false){
     c.bezierCurveTo(b[0] + (d[0] - a[0]) / 6, b[1] + (d[1] - a[1]) / 6, d[0] - (e[0] - b[0]) / 6, d[1] - (e[1] - b[1]) / 6, d[0], d[1]); }
   if (cerrada) c.closePath();
 }
+const abreB = X => X.boca === 'o' || X.boca === 'abierta' || (X.boca === 'voz' && X.ap > .07);
 function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, Hu, V, P, hc, L, F, X, ojos, s, sien }){
   // los ejes de la cabeza en la pantalla: de ahí salen el giro (0 de frente, 180 de espaldas), el cabeceo y la inclinación
   const O = P(hc), en = v => { const q = P(sum(hc, v)); return [(q[0] - O[0]) / s, -(q[1] - O[1]) / s, punto(v, V)]; };
@@ -1022,7 +1023,9 @@ function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, H
   const pelo = entreClaves(K_.pelo, g).map(([x, y], i) => {   // (el cráneo es redondo: al cabecear casi no cambia; sólo la nuca baja o sube un poco)
     const Y = i >= 4 && i <= 8 ? y + Math.max(cg > 0 ? -.02 : -.22, Math.min(.10, .5 * cg * sp)) : y, X0 = x * F.kAncho * m; return [cc[0] + U * (X0 * cr + Y * sr), cc[1] - U * (Y * cr - X0 * sr)]; });
   const atras = Math.max(0, Math.min(1, (g - 90) / 45));   // (vista por atrás, la cara apenas asoma: no se corre)
-  const cz = CLAVE.caraZ[0], cara0 = entreClaves(anime ? CLAVE.caraAnime : K_.cara, g), cara = cara0.map(([x, y], i) => { if (cara0.length > 18 && i > 10) i = Math.round(10 + (i - 10) * 7 / (cara0.length - 11));
+  // (la mandíbula: al abrir la boca baja lo que está de los labios para abajo, más el mentón que la quijada, que es la bisagra)
+  const baja = X.boca === 'voz' ? .125 * X.ap : 0, mandibula = T => { if (!baja) return T; const yb = entreClaves(K_.boca, g)[1], xm = T.reduce((a, b) => b[1] < a[1] ? b : a)[0]; return T.map(([x, y]) => { const u = Math.max(0, Math.min(1, (yb - .02 - y) / .24)), w = u * u * (3 - 2 * u) * (1 - .6 * Math.min(1, Math.abs(x - xm) / .7)); return [x - (x - xm) * .05 * w * X.ap, y - baja * w]; }); };
+  const cz = CLAVE.caraZ[0], cara0 = mandibula(entreClaves(anime ? CLAVE.caraAnime : K_.cara, g)), cara = cara0.map(([x, y], i) => { if (cara0.length > 18 && i > 10) i = Math.round(10 + (i - 10) * 7 / (cara0.length - 11));
     const largo = y < -.5 && !B ? -.5 + (y + .5) * F.kMenton : y; let z = cz[i] * cg + (i >= 11 && i <= 14 ? .55 : i > 14 ? .75 : .1) * sg;
     if (sp < 0) { if (i >= 8 && i <= 11) z *= .4; else if (i === 7 || i === 12) z *= .7; else if (i < 2 || i > 15) z *= .65; }   // (con la cara en alto, bajo el mentón se ve la papada, no el vacío)
     z *= 1 - .85 * atras;
@@ -1064,7 +1067,7 @@ function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, H
       c.beginPath(); suave(c, [q(-.035, -.25), q(-.02, -.36), q(.055, -.475), q(.035, -.52), q(-.035, -.53)]); trazo(.8, 'rgba(90,48,34,.9)');
     }
     if (L.beard) { const b = cara.slice(5, 15), [bx, by, bw] = entreClaves(K_.boca, g), q = (x, y) => p2(bx + x * bw, by + y, .86 * Math.max(.1, cg));
-      const arr = [cara[14], q(-2.3, .02), q(-1.2, .13), q(0, .17), q(1.1, .13), cara[5]], hueco = X.boca === 'o' || X.boca === 'abierta';
+      const arr = [cara[14], q(-2.3, .02), q(-1.2, .13), q(0, .17), q(1.1, .13), cara[5]], hueco = abreB(X);
       c.save(); caminoCara(); c.lineWidth = U * .10; c.beginPath(); suave(c, b); suave(c, arr, false, true); c.closePath(); c.fillStyle = L.hair; c.fill(); c.restore();
       c.beginPath(); suave(c, b); trazo(1.05); c.beginPath(); suave(c, arr); trazo(.8);
       if (g < 100) { if (hueco) boca(c, X, (az, el) => p2(bx + az / 12 * bw, by + (el + 40) * .021, .86 * Math.max(.1, cg)), .95 * U / s / 7, s); else { c.beginPath(); suave(c, [q(-.7, .02), q(0, -.015), q(.7, .02)]); trazo(.9, L.hairD); } } }
@@ -1106,13 +1109,13 @@ function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, H
   function peluda(q, d, sigue){ const n = q.length, R = []; for (let i = 0; i < n - 1; i++) { const a = q[Math.max(0, i - 1)], b = q[i], e = q[i + 1], f_ = q[Math.min(n - 1, i + 2)], k = Math.max(1, Math.round(Math.hypot(e[0] - b[0], e[1] - b[1]) / (U * .115)));
       for (let j = 0; j < k; j++) { const t = j / k, h = l => .5 * (2 * b[l] + (e[l] - a[l]) * t + (2 * a[l] - 5 * b[l] + 4 * e[l] - f_[l]) * t * t + (3 * b[l] - a[l] - 3 * e[l] + f_[l]) * t * t * t); R.push([h(0), h(1)]); } } R.push(q[n - 1]);
     R.forEach((p, i) => { if (!i) return sigue ? c.lineTo(...p) : c.moveTo(...p); const a = R[i - 1], dx = p[0] - a[0], dy = p[1] - a[1], e = d * (.55 + .75 * ((i * 7) % 5) / 4) * m; c.quadraticCurveTo(a[0] + dx * .35 + dy * e, a[1] + dy * .35 - dx * e, a[0] + dx * .86 + dy * e, a[1] + dy * .86 - dx * e); c.lineTo(...p); }); }
-  function bigote(){ const habla = X.boca === 'o' || X.boca === 'abierta' ? .03 : 0, q = entreClaves(B.bigote, g).map(([x, y]) => p2(x, y + habla, 1.0 * cg)), de = s > 2.5 ? .30 : 0;
+  function bigote(){ const habla = X.boca === 'voz' ? .02 * X.ap : abreB(X) ? .03 : 0, q = entreClaves(B.bigote, g).map(([x, y]) => p2(x, y + habla, 1.0 * cg)), de = s > 2.5 ? .30 : 0;
     c.beginPath(); suave(c, [...q.slice(8), ...q.slice(0, 5)]); peluda(q.slice(4, 9), de, true); c.closePath(); c.fillStyle = L.hair; c.fill(); trazo(1.05);
     if (s > 4 && g < 95) for (const [i, j, t] of [[11, 7, .45], [10, 8, .5], [1, 5, .45], [2, 4, .5]]) { const a = q[i], b = q[j], e = f => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; c.beginPath(); c.moveTo(...e(t)); c.lineTo(...e(t + .28)); trazo(.55, L.hairD); } }
   function nariz(){ const q = entreClaves(B.nariz, g).map(([x, y], i) => p2(x, y, (i > 1 && i < 6 ? 1.15 : .95) * cg)); c.beginPath(); suave(c, q); c.closePath(); c.fillStyle = L.skin; c.fill(); c.beginPath(); suave(c, g < 25 ? q.slice(0) : q); trazo(1);
     if (sp < -.12 && g < 60) for (const d of [-.09, .09]) { const a = entreClaves(B.nariz, g)[3], h = p2(a[0] + d * cg, a[1] + .035, 1.15 * cg); ell(c, h[0], h[1], .035 * U, .018 * U, 'rgba(60,32,24,.9)'); } }
   function caraConBigote(){
-    const piel_ = entreClaves(B.piel, g).map(([x, y], i) => p2(x, y, (i > 12 ? .55 : .75) * cg * (sp < 0 ? .8 : 1))), de = s > 2.5 ? .22 : 0;
+    const piel_ = mandibula(entreClaves(B.piel, g)).map(([x, y], i) => p2(x, y, (i > 12 ? .55 : .75) * cg * (sp < 0 ? .8 : 1))), de = s > 2.5 ? .22 : 0;
     // la barba de collar y las patillas, del color del pelo; encima la piel, de la frente al mentón
     c.beginPath(); suave(c, [...cara.slice(13), ...cara.slice(0, 6)]); peluda(cara.slice(5, 14), de, true); c.closePath(); c.fillStyle = L.hair; c.fill();
     c.beginPath(); peluda(cara.slice(5, 14), de); trazo(1.05);
@@ -1121,7 +1124,7 @@ function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, H
     c.save(); c.beginPath(); suave(c, piel_, true); c.clip();
     if (g < 100) {
       for (const [y, a0, a1] of [[.76, -17, 13], [.66, -13, 17]]) { const q = [a0, (a0 + a1) / 2, a1].map((a, i) => piel(a, y + (i === 1 ? .025 : 0), .8)); if (q.every(v => v.z > .05)) { c.beginPath(); suave(c, q.map(v => v.p)); trazo(.6, 'rgba(110,60,42,.8)'); } }
-      const [bx, by, bw] = entreClaves(B.boca, g); if (X.boca === 'o' || X.boca === 'abierta') boca(c, X, (az, el) => p2(bx + az / 12 * bw, by + (el + 40) * .021, .86 * Math.max(.1, cg)), .95 * U / s / 7, s);
+      const [bx, by, bw] = entreClaves(B.boca, g); if (abreB(X)) boca(c, X, (az, el) => p2(bx + az / 12 * bw, by + (el + 40) * .021, .86 * Math.max(.1, cg)), .95 * U / s / 7, s);
       dibujaRasgos(); }
     c.restore();
     if (g <= 95) { nariz(); bigote(); } }
@@ -1239,13 +1242,11 @@ function ojo(c, [x, y], { k, v, g, alto, ancho = 1, sd, mira, iris, piel, seed, 
 }
 // (hablar mueve solo la boca: 'hablando:triste' —la boca abierta— y 'callando:triste' —entre sílaba y sílaba— tienen los
 // mismos ojos y cejas, los de triste; con los ojos en arco no se habla: abiertos todo el rato)
-// (abreBoca(t, dice): si a los t segundos de empezar una línea la boca está abierta. Unas dos veces y media por segundo, no todas
-// iguales, con una pausa cada tanto —una coma—; y se calla al terminar de decirla, aunque el globo siga en pantalla)
-const abreBoca = (t, dice) => { if (t < 0 || (dice && t > .7 + dice.length * .065)) return false; const x = t * 2.6, i = Math.floor(x), r = Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1; return r > .14 && x - i < .34 + .26 * r; };
-const alHablar = (cara, abre) => (abre ? 'hablando:' : 'callando:') + ((cara || '').replace(/^(hablando|callando):?/, '') || 'neutra');
+const alHablar = (cara, abre) => (typeof abre === 'string' ? abre : abre ? 'hablando' : 'callando') + ':' + ((cara || '').replace(/^(hablando|callando)(@[^:]*)?:?/, '') || 'neutra');   // (abre: la forma de la boca, de Esqueleto.voz)
 function caraDe(n){
-  const [m, modo, de] = /^(hablando|callando):(.*)$/.exec(n || '') || []; if (!m) return CARAS[n] || CARAS.neutra;
-  const X = CARAS[de] || CARAS.neutra, Y = { ...X, ojos: X.ojos === 'arco' ? 'punto' : X.ojos }; return modo === 'hablando' ? { ...Y, boca: 'o', chica: true } : Y; }
+  const [m, modo, con, de] = /^(hablando|callando)((?:@[^:]*)?)(?::(.*))?$/.exec(n || '') || []; if (!m) return CARAS[n] || CARAS.neutra;
+  const X = CARAS[de] || CARAS.neutra, Y = { ...X, ojos: X.ojos === 'arco' ? 'punto' : X.ojos }; if (modo !== 'hablando') return Y;
+  const [ap, an, re, di, le] = con ? con.slice(1).split(',').map(Number) : [.55, .9, .5, 0, 0]; return { ...Y, boca: 'voz', ap, an, re, di, le }; }
 // las expresiones: ojos (punto, grandes, arco, cerrados), cejas [alto, inclinación: + el lado de adentro sube (pena),
 // - baja (enojo)], boca (sonrisa / curva con su curvatura, abierta, o, plana), rubor, lágrimas, hacia dónde mira
 const CARAS = {
@@ -1267,8 +1268,21 @@ function curva(c, a, m, b, col, w){   // (un solo trazo limpio que pasa por los 
   c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2, b[0], b[1]);
   c.strokeStyle = col; c.lineWidth = w * KL; c.lineCap = 'round'; c.stroke();
 }
+// (la boca que habla: la forma sale de la letra —Esqueleto.VISEMAS—)
+function bocaVoz(c, X, q, k, s){
+  const { ap, an, re, di, le } = X, w = 11.5 * an, top = -37.5 + .8 * ap, h = 1 + 11 * ap, cv = (X.curva || 0) * 1.3 * (1 - re), labio = '#dd9483';
+  if (ap < .07) { curva(c, q(-w, -39.3 + cv), q(0, -40.1), q(w, -39.3 + cv), '#7d352b', 1.25); if (s > 5) curva(c, q(-4, -44.2), q(0, -45), q(4, -44.2), 'rgba(150,80,60,.55)', .6); return; }   // (m, b, p: los labios apretados)
+  const cy = top - h * (.34 + .16 * re), p = []; for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, x = Math.cos(a), y = Math.sin(a), e = 1 - .25 * (1 - re); p.push(q(Math.sign(x) * Math.abs(x) ** e * w, cy + (y > 0 ? y ** .7 * (top - cy) : y * (h - (top - cy))) + cv * x * x)); }
+  const camino = () => { c.beginPath(); suave(c, p, true); }, ov = (x, y, rx, ry, col) => { const o = q(x, y), a = q(x - rx, y), b = q(x + rx, y), d = q(x, y - ry); ell(c, o[0], o[1], Math.max(.1, Math.hypot(a[0] - b[0], a[1] - b[1]) / 2), Math.hypot(d[0] - o[0], d[1] - o[1]), col); };
+  if (re > .3) { camino(); c.strokeStyle = labio; c.lineWidth = (1.2 + 1.3 * re) * KL; c.stroke(); }   // (o, u: los labios hacia adelante)
+  camino(); c.fillStyle = '#7c2b28'; c.fill(); c.save(); c.clip();
+  if (ap > .3) ov(0, le > .3 ? top - h * .42 : top - h * 1.02, w * .66, h * (le > .3 ? .36 : .42), '#e0837c');
+  if (di > .25) { const b = Math.min(3.1, h * .42) * di; c.beginPath(); [[-w - 2, top + 3], [w + 2, top + 3], [w + 2, top - b + cv], [0, top - b - .5], [-w - 2, top - b + cv]].forEach((v, i) => i ? c.lineTo(...q(...v)) : c.moveTo(...q(...v))); c.closePath(); c.fillStyle = '#fffaf2'; c.fill(); }
+  c.restore(); camino(); c.strokeStyle = INK; c.lineWidth = .8 * KL; c.lineJoin = 'round'; c.stroke();
+  if (s > 5) { const y = top - h - 3.2; curva(c, q(-3.5, y + .5), q(0, y - .2), q(3.5, y + .5), 'rgba(150,80,60,.5)', .6); }
+}
 function boca(c, X, q, k, s){
-  const ink = '#9c4a3a';
+  const ink = '#9c4a3a'; if (X.boca === 'voz') return bocaVoz(c, X, q, k, s);
   if (X.boca === 'o') { const p = q(0, -42); ell(c, p[0], p[1], (X.chica ? .8 : 1.15) * k * s, (X.chica ? 1 : 1.5) * k * s, '#8a3a30', true); return; }
   if (X.boca === 'plana') { linea(c, [q(-9, -40), q(9, -40)], ink, .9, 6); return; }
   if (X.boca === 'abierta') {
@@ -2265,5 +2279,5 @@ function ordena(grupos, ojo, Pt, ve){
   for (const o of G) { const m = raiz(o).mas; if (m) for (const x of o.items) x.d += m; } }
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante', 'cuadro']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { vestir, libro, FORMAS, CARAS, caraDe, alHablar, abreBoca, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
+return { vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
 });

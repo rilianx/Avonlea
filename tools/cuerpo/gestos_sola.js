@@ -74,7 +74,7 @@ pone('soplar_un_diente_de_leon', 'sentada_suelo', 4.5, 'soplar un diente de leó
 pone('abrazar_el_arbol', 'de_pie', 5, 'abrazar un árbol', (av, t) => {
   const s = sen(t), p = con('de_pie', { inclinar: 7 + s, cabeza: [46, 2 + 2 * s, 10], brazos: [[82, 24, 34], [82, 24, 34]], cara: 'feliz', piernas: [[4, 5, 6, null], [4, 5, 6, null]] }); return manos(p, 'abierta'); });
 pone('hablarle_al_arbol', 'de_pie', 3.2, 'conversarle a un árbol', (av, t) => {
-  const s = sen(t), b = bote(t, 3), p = con('de_pie', { inclinar: 2, cabeza: [10 * s, -20 + 5 * b, 7 * s], brazos: [[34 + 12 * s, 16, 84], [96, 12 + 4 * s, 10]], cara: (t * 3.2 * 3 % 1 < .5 ? 'hablando:' : 'callando:') + 'feliz' }); return manos(p, 'abierta'); });
+  const s = sen(t), b = bote(t, 3), p = con('de_pie', { inclinar: 2, cabeza: [10 * s, -20 + 5 * b, 7 * s], brazos: [[34 + 12 * s, 16, 84], [96, 12 + 4 * s, 10]], cara: E.balbuceo(t * 3.2) + ':feliz' }); return manos(p, 'abierta'); });
 pone('escuchar_el_bosque', 'de_pie', 5, 'escuchar con la mano en la oreja', (av, t) => {
   const s = ida_y_vuelta(t, .1, .25, .85, .97), p = con('de_pie', { inclinar: 7 * s, girar: 8 * s, cabeza: [22 * s, 2, 14 * s], cara: t > .3 && t < .8 ? 'dormida' : 'pensativa' }), r = E.armar(av, p);
   let q = mano(av, p, 1, cara(r, 1.22, .3, .05), s); q = mano(av, q, 0, delPecho(r, -1, 6.5, -6), s * .8); return manos(q, 'relajada', 'abierta'); });
@@ -113,18 +113,18 @@ pone('mirar_de_guata', 'boca_abajo', 5, 'de guata en el pasto, la cara en las ma
 pone('sentir_el_viento', 'de_pie', 5, 'los ojos cerrados, los brazos al viento', (av, t) => {
   const s = sen(t), p = con('de_pie', { inclinar: -6 + 3 * s, ladear: 4 * sen(t, 1, .25), cabeza: [6 * s, -14, 6 * s], brazos: [[-14, 58 + 7 * s, 8], [-14, 58 - 7 * s, 8]], cara: 'dormida' }); return manos(p, 'abierta'); });
 pone('contar_con_los_dedos', 'sentada_suelo', 3, 'contar cosas lindas con los dedos', (av, t) => {
-  const b = bote(t, 4), p = con('sentada_suelo', { inclinar: 5, cabeza: [8 * sen(t), 12 - 8 * b, 5 * sen(t)], cara: t * 6 % 1 < .5 ? 'hablando:feliz' : 'callando:feliz' }), r = E.armar(av, p), m = delPecho(r, -2, 9, -5); let q = mano(av, p, 0, m); q = mano(av, q, 1, sum(m, ap(r.R0, [2.4, 1, 1 + 1.6 * b]))); return manos(q, 'abierta', 'señala'); });
+  const b = bote(t, 4), p = con('sentada_suelo', { inclinar: 5, cabeza: [8 * sen(t), 12 - 8 * b, 5 * sen(t)], cara: E.balbuceo(t * 3) + ':feliz' }), r = E.armar(av, p), m = delPecho(r, -2, 9, -5); let q = mano(av, p, 0, m); q = mano(av, q, 1, sum(m, ap(r.R0, [2.4, 1, 1 + 1.6 * b]))); return manos(q, 'abierta', 'señala'); });
 pone('quedarse_callada', 'sentada_suelo', 5, 'las manos en la boca: a ver cuánto aguanta callada', (av, t) => {
   const k = t > .7 ? sen(t, 8) : 0, p = con('sentada_suelo', { inclinar: 3, cabeza: [22 * sen(t), 2 + 3 * k, 3 * k], cara: t > .7 ? 'avergonzada' : 'neutra', piernas: [[112, 14, 116, null], [112, 14, 116, null]] }), r = E.armar(av, p); let q = p; for (const l of [0, 1]) q = mano(av, q, l, sum(boca(r), ap(r.Rh, [(l ? 1 : -1) * 1, .6, .6]))); return manos(q, 'abierta'); });
 
 // ---------------------------------------------------------------- decir, escribir, cantar
 pone('recitar', 'de_pie', 5, 'recitar un poema a las colinas', (av, t) => {
-  const a = sen(t), k = ida_y_vuelta(t, .05, .25, .4, .52), j = ida_y_vuelta(t, .5, .68, .84, .97), p = con('de_pie', { inclinar: -3 + 4 * j, cabeza: [14 * (k - j), -12 + 4 * bote(t, 6)], cara: t * 5 * 2.6 % 1 < .5 ? 'hablando:' : 'callando:' }), r = E.armar(av, p);
+  const a = sen(t), k = ida_y_vuelta(t, .05, .25, .4, .52), j = ida_y_vuelta(t, .5, .68, .84, .97), p = con('de_pie', { inclinar: -3 + 4 * j, cabeza: [14 * (k - j), -12 + 4 * bote(t, 6)], cara: E.balbuceo(t * 5) + ':neutra' }), r = E.armar(av, p);
   let q = mano(av, p, 1, delPecho(r, 1, 5.6, -2.5), 1 - k); q = mano(av, q, 0, delPecho(r, -1, 5.6, -3.5), 1 - j); const va = (b, w) => [b[0] + (104 - b[0]) * w, b[1] + (46 - b[1]) * w, b[2] + (12 - b[2]) * w]; q.brazos = [va(q.brazos[0], j), va(q.brazos[1], k)]; return manos(q, 'abierta'); });
 pone('cantar', 'de_pie', 2.6, 'cantar', (av, t) => {
-  const s = sen(t), p = con('de_pie', { inclinar: -4, ladear: 6 * s, cabeza: [5 * s, -14, 9 * s], cara: t * 3 % 1 < .62 ? 'hablando:feliz' : 'callando:feliz', piernas: [rod(6 + 9 * Math.max(0, s)), rod(6 + 9 * Math.max(0, -s))] }), r = E.armar(av, p); let q = p; for (const l of [0, 1]) q = mano(av, q, l, delPecho(r, (l ? 1 : -1) * 1, 6.4, -4.5)); return manos(q, 'agarra'); });
+  const s = sen(t), p = con('de_pie', { inclinar: -4, ladear: 6 * s, cabeza: [5 * s, -14, 9 * s], cara: E.balbuceo(t * 4, E.CANTO) + ':feliz', piernas: [rod(6 + 9 * Math.max(0, s)), rod(6 + 9 * Math.max(0, -s))] }), r = E.armar(av, p); let q = p; for (const l of [0, 1]) q = mano(av, q, l, delPecho(r, (l ? 1 : -1) * 1, 6.4, -4.5)); return manos(q, 'agarra'); });
 pone('contar_un_cuento', 'sentada_suelo', 4, 'contarse un cuento, con las manos', (av, t) => {
-  const a = sen(t), b = sen(t, 2, .2), p = con('sentada_suelo', { inclinar: 7 + 4 * b, cabeza: [15 * a, 2 + 4 * b, 5 * a], brazos: [[58 + 24 * b, 26 + 18 * a, 60], [66 - 24 * b, 26 - 18 * a, 60]], piernas: [[112, 14, 116, null], [112, 14, 116, null]], cara: (t * 12 % 1 < .5 ? 'hablando:' : 'callando:') + (t < .5 ? 'asustada' : 'feliz') }); return manos(p, 'abierta'); });
+  const a = sen(t), b = sen(t, 2, .2), p = con('sentada_suelo', { inclinar: 7 + 4 * b, cabeza: [15 * a, 2 + 4 * b, 5 * a], brazos: [[58 + 24 * b, 26 + 18 * a, 60], [66 - 24 * b, 26 - 18 * a, 60]], piernas: [[112, 14, 116, null], [112, 14, 116, null]], cara: E.balbuceo(t * 4) + ':' + (t < .5 ? 'asustada' : 'feliz') }); return manos(p, 'abierta'); });
 pone('escribir_en_la_tierra', 'agachada', 4, 'escribir su nombre en la tierra con un palito', (av, t) => {
   const p = con('agachada', { inclinar: 47, cabeza: [6 * sen(t), 10, 6], cara: 'pensativa' }), r = E.armar(av, p); let q = mano(av, p, 0, sum(r.rodilla[0], [0, 0, 2.5])); q = mano(av, q, 1, delSuelo(r, 5 * (t * 2 - 1) * -1 + 1.5 * sen(t, 6), 15 + 1.8 * sen(t, 5, .2), 4.4)); q.mano = [null, 'palito_abajo']; q.objetos = [{ cosa: 'letras', en: [0, 20, 0], giro: 180 }]; return manos(q, 'relajada', 'agarra'); });
 // (apoyada en el árbol: las rodillas arriba y, encima, la hoja sobre una tablita apenas inclinada, que se vea de todos lados; la izquierda la afirma por el

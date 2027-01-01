@@ -163,7 +163,7 @@ const GESTOS = {
     let p = base('de_pie'); p.cabeza = [3 * Math.sin(t * 2 * Math.PI), x.mira + 2 + 4 * Math.sin(t * 6 * Math.PI)];
     const r = E.armar(av, p);
     p = mano(av, p, 1, delPecho(r, 4.2 + 1.2 * Math.sin(t * 2 * Math.PI), 7, -8.5 + 1.4 * Math.sin(t * 4 * Math.PI + 1)));
-    p.manos = ['relajada', 'abierta']; p.cara = (t * 10) % 1 < .5 ? 'hablando' : 'neutra'; return p; } },
+    p.manos = ['relajada', 'abierta']; p.cara = E.balbuceo(t * 2) + ':neutra'; return p; } },
   // (quien escucha: mira a quien habla, de vez en cuando asiente)
   escuchar: { postura: 'de_pie', vuelta: 3, repite: true, motor: 'escuchar (la otra, en hablar)', pose(av, t, x){
     const p = base('de_pie'); p.cabeza = [2 * Math.sin(t * 2 * Math.PI), x.mira + claves([[0, 0], [.55, 0], [.65, 12], [.75, 0], [.82, 9], [.9, 0], [1, 0]], t)]; p.cara = 'neutra'; return p; } },
@@ -693,7 +693,7 @@ for (const [n, L] of Object.entries(LINEA)) for (const sent of [false, true]) GE
   let p = sent ? aLaMesa(av, base('sentada')) : base('de_pie'); const w = L.repite ? 1 : ida_y_vuelta(t, 0, .2, .8, 1);
   p = L.f(av, p, E.armar(av, p), t, w); if (L.manos) p.manos = L.manos;
   if (L.pie && !sent) p.piernas = L.pie(t); if (x?.mira && p.cabeza) p.cabeza[1] += x.mira * .8;   // (mira: a alguien más alto o más bajo)
-  if (L.cara) p.cara = L.habla ? (t * L.vuelta * 3.2 % 1 < .5 ? 'hablando:' : 'callando:') + L.cara : L.cara; return p; } };
+  if (L.cara) p.cara = L.habla ? E.balbuceo(t * L.vuelta) + ':' + L.cara : L.cara; return p; } };
 
 // el clip de un gesto para un avatar (cuadros a FPS; se guarda, porque alcanzar hace muchas cuentas)
 const hechos = new Map();
