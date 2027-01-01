@@ -270,7 +270,7 @@ export const ocurrencias = ocurrenciasDe({
   tragica: [{ hace: ['desmayo_tragico'], dice: '¡Ay de mí!' }, { hace: ['suspirar'] }, { hace: ['rezar_de_monja'] }],
   volando: [{ hace: ['girar_y_girar'] }, { hace: ['salta'] }, { hace: ['sentir_el_viento'] }, { hace: ['aletear_como_abeja'] }],
   de_hada: [{ hace: ['oler_una_flor'], piensa: 'Aquí duerme otra.' }, { hace: ['girar_y_girar'] }, { hace: ['soplar_un_diente_de_leon'] }],
-  de_pie: [{ hace: ['admirar'] }, { hace: ['sentir_el_viento'] }, { hace: ['estirarse'] }, { hace: ['pensar'] }],
+  de_pie: [{ hace: ['admirar'] }, { hace: ['sentir_el_viento'] }, { hace: ['echarse_la_trenza'] }, { hace: ['estirarse'] }, { hace: ['pensar'] }],
   sentada_suelo: [{ hace: ['abrazarse_las_rodillas'] }, { hace: ['barbilla_en_las_manos'] }],
   agachada: [{ hace: ['acechar'] }, { hace: ['mirar_hormigas'] }],
 })

@@ -1122,7 +1122,7 @@ function pasoCuerpo(dt){
       if (!C.repite && otra.g.t >= dur) otra.g = null;
       else { const f = otra.g.S ? otra.g.S.cuadro(otra.g.t).pose : E.cuadroEn(C, otra.g.t, true), k = Math.min(1, otra.g.t / .25, C.repite ? 1 : Math.max(0, (dur - otra.g.t) / .25)); po = { ...E.mezclar(po, f, k), mano: f.mano, manos: f.manos, cara: f.cara }; if (po.mano && otra.g.cosa) po.mano = po.mano.map(x => x === 'manzana' ? otra.g.cosa : x); } }
     if (otra.lleva && !(po.mano || []).some(Boolean)) po.mano = [null, otra.lleva];   // (lo que lleva, en la mano)
-    otra.pose = po;
+    otra.pose = Humano.trenza(otra, po, dt, !otra.g && !yo.con);
   }
   if (yo.modo === 'gesto') {
     const G = yo.g, C = G.C, dur = C.cuadros.length / C.fps; if (G.nombre === 'rayuela' && !G.S) { G.S = Humano.rayuela(av, yo.cancha ||= {}); G.en0 = [yo.x, yo.y, yo.rumbo]; }
@@ -1169,6 +1169,7 @@ function pasoCuerpo(dt){
       pose = { ...pose, subir: (pose.subir || 0) + sube * Math.max(0, Math.min(1, k)) }; pose.asiento = null; } }   // (hay silla: sin el banquito, tampoco mientras se sienta)
   if (yo.corona) pose.corona = true;   // (la corona de flores que se trenzó)
   pose.sinSombrero = yo.area !== 'afuera';   // (adentro de la casa, sin sombrero)
+  pose = Humano.trenza(yo, pose, dt, yo.modo === 'libre' && yo.corre < .5 && !yo.con && !yo.desc || yo.modo === 'postura' && /^sentada/.test(yo.postura));   // (si se le vino una adelante, se la echa atrás)
   yo.dibujo = { pose: Agua3d.pose(yo, pose), mundo };
 }
 function camara(dt){ const yo = GANCHO.foco?.() || JUG;   // (sigue a quien se maneja; o a quien se está mirando: 🕰 👀)

@@ -1047,8 +1047,9 @@ function persona(P, dt){
   // (las manos, a lo que toman y a donde lo dejan)
   if (!camina) pose = AGARRES.manos(pose, P.q, S).pose;
   // (de una pose a otra, suave)
-  P.pose = P.pose && !salto ? E.mezclar(P.pose, pose, Math.min(1, dt * (entera && P.g.t > .3 ? 30 : 7))) : pose;
-  Object.assign(P.pose, { mano: pose.mano, manos: pose.manos, cara: pose.cara, objetos: pose.objetos, apunta: pose.apunta, ancla: pose.ancla, asiento: pose.asiento, almohada: pose.almohada });
+  P.pose = P.pose && !salto ? E.mezclar(P.sinTrenza || P.pose, pose, Math.min(1, dt * (entera && P.g.t > .3 ? 30 : 7))) : pose;
+  Object.assign(P.pose, { mano: pose.mano, manos: pose.manos, cara: pose.cara, objetos: pose.objetos, apunta: pose.apunta, ancla: pose.ancla, asiento: pose.asiento, almohada: pose.almohada, trenza: pose.trenza });
+  P.sinTrenza = P.pose; P.pose = Humano.trenza(P, P.pose, dt, !O2 && !SA && !P.cama && !P.g && !(modo === 'correr' && camina));   // (si se le vino una trenza adelante, se la echa atrás)
 }
 /* El azar, controlado: cada uno hace lo mismo a su manera. Un gesto que se repite empieza en un punto cualquiera
    de su vuelta, cada vuelta va un poco más rápida o más lenta, y de vez en cuando hay una pausa —la cuchara quieta,

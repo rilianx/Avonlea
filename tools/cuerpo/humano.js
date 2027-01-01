@@ -53,6 +53,13 @@ function conDescuido(p, d, manosLibres, u = d.t / d.dura){
   p.brazos = p.brazos.map(q => [entre(q[0], LIBRES.ade), entre(q[1], LIBRES.afu), entre(q[2], LIBRES.codo)]); return p; }
 // (sin nada en las manos ni delante: los brazos se pueden mover)
 const suelta = p => !p.mano?.some(Boolean) && !p.objetos?.length && !p.asiento;
+/* LA TRENZA QUE SE LE VINO ADELANTE (al agacharse, al frenar de golpe: dibujo.js, peloConPeso): la deja un momento y se la echa atrás con la mano de
+   ese lado —la toma, la levanta por encima del hombro y la suelta—. libre: si puede ahora (no está en otra cosa). En el lenguaje, el gesto
+   echarse_la_trenza (gestos_sola.js) hace lo mismo cuando se pide */
+function trenza(P, pose, dt, libre = true){ const del = P.cuelga?.pelo?.del, T = P.trz ||= { esp: 0, l: -1, t: 0 };
+  if (T.l < 0) { const l = del ? del.findIndex((x, i) => x && !pose.mano?.[i]) : -1; if (l < 0 || !libre || !suelta({ ...pose, asiento: null }) || Math.abs(pose.inclinar || 0) > 25) { T.esp = l < 0 ? 0 : Math.max(0, T.esp - dt); return pose; }
+    if ((T.esp += dt) < (T.cuando ??= al(.7, 2.2))) return pose; Object.assign(T, { l, t: 0, esp: 0, cuando: null }); }
+  T.t += dt; const u = T.t / 1.5, l = T.l; if (u >= 1 || !libre || pose.mano?.[l]) { T.l = -1; return pose; } return GE.echarTrenza(P.av, pose, l, u); }
 // fijo: para las fotos, por escalones → [pose, clave]; si no, sigue el tiempo de corrido
 function retoca(P, p, { gesto = null, t = 0, vuelta = 2, fijo = false, libres = true } = {}){
   const d = P.desc, L = libres && suelta(p); let k = '';
@@ -140,4 +147,4 @@ function rayuela(av, cancha = {}){
       return { pose: x.pose(u), clave: `ray_${x.clave}_${n}_${u.toFixed(2)}` }; } }; }
 // (los gestos con todo el cuerpo: los de jugar sola, de pie)
 const JUEGA = new Set(Object.keys(GE.GESTOS).filter(n => GE.GESTOS[n].sola && GE.GESTOS[n].postura === 'de_pie' && GE.GESTOS[n].repite));
-return { guion, plan, enPlan, atraso, semilla, ritmo, andar, pasitos, descuido, retoca, conDescuido, rayuela, RAYUELA: { PASO, FILAS, ANCHO, LARGO, fila }, JUEGA }; });
+return { guion, plan, enPlan, atraso, semilla, ritmo, andar, pasitos, descuido, retoca, conDescuido, trenza, rayuela, RAYUELA: { PASO, FILAS, ANCHO, LARGO, fila }, JUEGA }; });

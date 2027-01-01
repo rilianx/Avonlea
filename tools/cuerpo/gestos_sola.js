@@ -205,6 +205,7 @@ pone('reirse_en_el_suelo', 'sentada_suelo', 2.4, 'reírse sola, sentada', (av, t
 pone('abrazarse_las_rodillas', 'sentada_suelo', 5, 'abrazada a sus rodillas, meciéndose', (av, t) => {
   const s = sen(t), p = con('sentada_suelo', { inclinar: 15 + 5 * s, ladear: 3 * sen(t, 1, .25), cabeza: [12 * sen(t, 1, .1), 6, 9], cara: t > .5 ? 'feliz' : 'pensativa', piernas: [[118, 5, 108, null], [118, 5, 108, null]] }), r = E.armar(av, p); let q = p;
   for (const l of [0, 1]) q = mano(av, q, l, sum(por(sum(r.rodilla[0], r.rodilla[1]), .5), ap(r.R0, [(l ? 1 : -1) * 1.6, 2.4, -3.4]))); return manos(q, 'relajada'); });
+pone('echarse_la_trenza', 'de_pie', 1.6, 'echarse la trenza atrás', (av, t) => GE.echarTrenza(av, con('de_pie', {}), 1, t), { repite: false });
 pone('estirarse', 'de_pie', 4.5, 'estirarse entera, con bostezo', (av, t) => {
   const k = suave(ida_y_vuelta(t, .08, .38, .62, .9)), s = sen(t, 2), p = con('de_pie', { inclinar: -9 * k, ladear: 6 * s * k, cabeza: [0, -16 * k, 5 * s * k], brazos: [[10 + 150 * k, 10 + 16 * k, 30 - 16 * k], [10 + 150 * k, 10 + 16 * k, 30 - 16 * k]], cara: k > .5 ? 'dormida' : 'feliz' }); return manos(p, k > .5 ? 'puño' : 'relajada'); });
 pone('pensar', 'de_pie', 4.5, 'pensar, con el dedo en la barbilla', (av, t) => {
