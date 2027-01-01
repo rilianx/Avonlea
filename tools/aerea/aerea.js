@@ -278,7 +278,7 @@ function poseDe(P){
   if (!P.p.moving && !T) { const A = AG.manos(p, P.q, R.t, .2); p = A.pose; k += A.clave; }   // (las manos, a lo que toman y a donde lo dejan)
   // (sentadas lado a lado: la cabeza, hacia quien habla con ella)
   if (P.p.sit && !T && p.cabeza) { const O = QS.map(q => PER[q]).find(o => o !== P && o.visible && o.pieza === P.pieza && (hablando(o.q) || habla || P.mira === o.q)); if (O) { const s = Math.sin((anguloA(P, O) - P.p.ang) * RAD); if (Math.abs(s) > .3) { p.cabeza = [p.cabeza[0] + Math.sign(s) * GIRA, ...p.cabeza.slice(1)]; k += 'mira' + Math.sign(s); } } }
-  const cara = L.cara || cu.cara || (MAREA.has(P.g?.nombre) || (P.mareada && P.p.moving) ? 'mareada' : null), boca = habla && R.t * 8 % 1 < .5; if (habla) p.cara = D.alHablar(cara || p.cara, boca); else if (cara) p.cara = cara;
+  const cara = L.cara || cu.cara || (MAREA.has(P.g?.nombre) || (P.mareada && P.p.moving) ? 'mareada' : null), dicho = habla && R.globos.find(g => g.q === P.q), boca = habla && D.abreBoca(R.t - (dicho?.desde ?? 0), dicho?.dice); if (habla) p.cara = D.alHablar(cara || p.cara, boca); else if (cara) p.cara = cara;
   return [p, k + '|' + (cosa || '') + '|' + (habla ? p.cara : cara || '')]; }
 const GIRA = 34;   // (cuánto gira la cabeza hacia la de al lado)
 

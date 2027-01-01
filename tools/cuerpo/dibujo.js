@@ -1239,6 +1239,9 @@ function ojo(c, [x, y], { k, v, g, alto, ancho = 1, sd, mira, iris, piel, seed, 
 }
 // (hablar mueve solo la boca: 'hablando:triste' —la boca abierta— y 'callando:triste' —entre sílaba y sílaba— tienen los
 // mismos ojos y cejas, los de triste; con los ojos en arco no se habla: abiertos todo el rato)
+// (abreBoca(t, dice): si a los t segundos de empezar una línea la boca está abierta. Unas dos veces y media por segundo, no todas
+// iguales, con una pausa cada tanto —una coma—; y se calla al terminar de decirla, aunque el globo siga en pantalla)
+const abreBoca = (t, dice) => { if (t < 0 || (dice && t > .7 + dice.length * .065)) return false; const x = t * 2.6, i = Math.floor(x), r = Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1; return r > .14 && x - i < .34 + .26 * r; };
 const alHablar = (cara, abre) => (abre ? 'hablando:' : 'callando:') + ((cara || '').replace(/^(hablando|callando):?/, '') || 'neutra');
 function caraDe(n){
   const [m, modo, de] = /^(hablando|callando):(.*)$/.exec(n || '') || []; if (!m) return CARAS[n] || CARAS.neutra;
@@ -2262,5 +2265,5 @@ function ordena(grupos, ojo, Pt, ve){
   for (const o of G) { const m = raiz(o).mas; if (m) for (const x of o.items) x.d += m; } }
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante', 'cuadro']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
+return { vestir, libro, FORMAS, CARAS, caraDe, alHablar, abreBoca, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
 });
