@@ -14,6 +14,9 @@
 (function (raiz) {
   const enNode = typeof module !== 'undefined' && !!module.exports;
   const { Motor } = enNode ? require('../lenguaje/motor.js') : raiz, { Mundo } = enNode ? require('./mundo.js') : raiz, { MundoMinimo } = enNode ? require('./mundo_minimo.js') : raiz;
+  // LOS TRAJES: qué lleva puesto cada uno lo sabe el lógico; aquí se le pone al dibujo (true: alguien cambió). Lo que se puede poner, para el menú
+  const deTrajes = { pone(V, A, vestir){ let si = false; for (const q of Object.keys(V.trajes)) { const t = V.traje(q), n = t === 'siempre' ? null : t; if (A[q] && (A[q].traje || null) !== n) { vestir(A[q], n); si = true; if (q === 'ana') try { localStorage.setItem('avonlea-traje', n || ''); } catch {} } } return si; },
+    ops: (V, q) => Object.entries(V.trajes[q]?.tiene || {}).filter(([k]) => V.puede('cambiarse', [q, k])).map(([k, t]) => ['👗 ponerse ' + t.split(',')[0], [q, k]]) };
   const MIRA = .1, MUESTRA = 2.6, TARDE = 60, REAL = 1 / 60, NORMAL = .1;   // (cada cuánto se mira, en segundos; cuánto se ve cada cosa, por lo menos; y cuánto se espera a un cuerpo que no llega)
   function Vivo({ D, geo, mapas, quienes = ['marilla', 'matthew'], jugadoras = ['ana', 'diana'], dia = 8, hora = 7, semilla = 1, sin = [], pasado = {}, mando }){
     const { GESTO, POR_VERBO, MANO } = mapas;
@@ -29,6 +32,8 @@
     const C = {};   // (por persona: la orden de ahora, si el cuerpo llegó, hace cuánto, quién lo retiene)
     const de = q => (C[q] ||= { orden: null, clave: null, llego: true, t: 0, preso: false });
     const lugarDe = q => W.E.personas[q]?.lugar;
+    // (el motor lleva una copia de dónde está cada uno: antes de pedirle algo, la de verdad —si no, cree que sigue en la pieza donde empezó, y no va—)
+    const INV = Object.fromEntries(Object.entries(geo.alias || {}).map(([l, w]) => [w, l])), alDia = q => { const l = lugarDe(q), v = l && (D.lugares[l] ? l : D.lugares[INV[l]] ? INV[l] : geo.lugares[l]?.vista ?? l); if (v && !W.E.personas[q].viaje && M.get(['mundo', q, 'lugar']) !== v) M.vale(['mundo', q, 'lugar'], v); };
     const nombre = l => (geo.lugares[l]?.nombre || l).replace(/ de Tejas Verdes$/, '').replace(/ \(.*$/, '');
     // (lo que hace alguien ahora, según el lógico: la orden para su cuerpo)
     function estado(q){
@@ -74,7 +79,8 @@
       const p = pendiente(), k = p && JSON.stringify(p); if (k !== pedia) { pedia = k; mando.pregunta?.(p); }
       if (!corre || p || viven().some(q => espera(C[q]) && paciente(q))) return;
       let queda = d * (oyen() ? REAL : duermen() ? (vel > REAL ? Math.max(1, vel) * 25 : vel) : viven().some(yaEsta) ? Math.max(1, vel) : vel * prisa());   // (su quehacer largo —barrer, lavar—, al doble; ordeñar no: que se vea subir la leche)
-      while (queda > 1e-9) { const m = Math.min(queda, .5); queda -= m; if (avanza(m) || pendiente()) break; } }
+      while (queda > 1e-9) { const m = Math.min(queda, mandadas.size ? .05 : .5); queda -= m;   // (con un quehacer de la jugadora, de a tres segundos: lo cortito —ponerse un vestido— no se salta)
+        if (avanza(m) || pendiente()) break; } }
     const V = {
       REAL, NORMAL, M, W, tick, estado, pendiente, nombre, lugarDe,
       get corre(){ return corre; }, set corre(v){ corre = v; }, get vel(){ return vel; }, set vel(v){ vel = v; },
@@ -89,13 +95,16 @@
       llego(q){ const c = C[q]; if (!c || c.llego) return; c.llego = true; c.t = 0;
         // (el cuerpo ya está donde iba y al reloj le faltaba camino: llegó, y sigue con lo suyo —que no se quede parado ahí—. Quien va con otro, o en la calesa, no)
         const p = W.E.personas[q], v = p?.viaje; if (c.orden?.tipo === 'va' && v && v.llega > t && (!p.en || p.en === 'nada') && (!p.sigue || p.sigue === 'nadie') && !Object.values(W.E.personas).some(x => x.sigue === q) && !mando.lejos?.(q)) Object.assign(v, { llega: t, pasos: null }); },
+      trajes: D.trajes || {}, deTrajes,
+      // (qué lleva puesto —'siempre', 'llegada'…—, y ponérselo de una vez: el botón 👗)
+      traje: q => D.trajes?.[q] ? M.get(['traje', q]) : null, vestir(q, cual){ if (D.trajes?.[q]?.tiene[cual]) M.vale(['traje', q], cual); },
       retener(q, si = true, callada = false){ const c = de(q); if (c.preso === si) return; c.preso = si; if (callada) { c.llego = false; c.t = 0; } else if (!si && c.orden) { c.llego = false; c.t = 0; mando.orden(q, c.orden); } },
       preso: q => !!C[q]?.preso,
       esta(q, l){ if (l && !mandadas.has(q) && lugarDe(q) !== l) { W.poner(q, l); M.alTiempo(t); mirar(); } },
       responder(si){ M.responder(si); pedia = null; mirar(); }, elegir(i){ M.elegirCharla(i); pedia = null; mirar(); }, decideSola(){ decide(); pedia = null; mirar(); },
       // (hablarle a alguien: una charla del lenguaje, si hay alguna que corresponda ahora; dice si empezó)
       hablar(q, con){ if (M.charlas().some(c => c.quienes.includes(q) || c.quienes.includes(con))) return false; M.hacer('charlar', [q, con]); const si = M.charlas().some(c => c.quienes.includes(q)); if (!si) M.soltar(q); mirar(); return si; },
-      pedir(q, verbo, args = [q]){ M.hacer(verbo, args); if (!M.pedido(q)) return false; mandadas.add(q); de(q).clave = null; mirar(); return true; },
+      pedir(q, verbo, args = [q]){ alDia(q); M.hacer(verbo, args); if (!M.pedido(q)) return false; mandadas.add(q); de(q).clave = null; mirar(); return true; },
       // (la jugadora se pone a otra cosa a medio camino: lo que llevaba no se le cae al suelo, sigue en sus manos)
       soltar(q){ if (!mandadas.has(q)) return; const antes = carga(q), l = lugarDe(q); mandadas.delete(q); C[q] = null; M.soltar(q);
         for (const [x, n] of antes) { const k = n - (M.get(['cosas', q, x]) || 0), h = M.get(['cosas', l, x]) || 0; if (k > 0 && h >= k) { M.vale(['cosas', l, x], h - k); M.vale(['cosas', q, x], n); } }

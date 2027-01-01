@@ -138,6 +138,8 @@ function pegarse(P, dt){ const O = llevaA(P); if (!O) return; if (P.pieza !== O.
   if (!O.p.moving) O.p.ang = haciaDonde(O, O.p);
   const [x, y] = alLadoDe(O.p, O.p.ang), dx = x - P.p.x, dy = y - P.p.y, d = Math.hypot(dx, dy), v = Math.min(d, RAPIDO * dt); if (d > .01) { P.p.x += dx / d * v; P.p.y += dy / d * v; } P.p.ang = O.p.ang; P.fase = O.fase; }
 function hacer(P, r, sig){
+  if (P.av.trajes && (P.av.traje || null) !== (r.traje || null)) { Dibujo.vestir(P.av, r.traje); FOTOS = new Map(); }   // (lo que lleva puesto, según el motor)
+ 
   const ant = P.rec; P.rec = r; P.desde = R.t;
   if (r.va && ant?.va?.a === r.va.a && P.cola.length) return;   // (sigue en camino al mismo lugar)
   P.corre = !!r.va?.corre || (!r.va && P.corre && ocupada(P));   // (si todavía viene corriendo, llega corriendo)

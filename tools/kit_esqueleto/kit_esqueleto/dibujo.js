@@ -433,7 +433,7 @@ function dibujar(c, av, pose, o = {}){
       meter(dA, () => { if (anc || reco) { const k = reco ? 1.2 : 1.05 + .4 * anc; blob(c, tubo([braz(.05), braz(.5), D_[1]].map(P), [gb * 1.2, gb * k, gb * k]), manga); } else { blob(c, capsula(P(D_[0]), P(D_[1]), m.gBrazo * 1.15 * s, m.gBrazo * s), ante); manga_(); } volante(); }); }
     else meter(fB ? dAb : Math.max(dA, dB), () => { entero(); manga_(); volante(); mano_(); });
     const cosa = pose.mano?.[l];
-    if (cosa) meter(fB ? Math.min(H(r.mano[l]) + .8, dAb + .05) : H(r.mano[l]) + .8, () => objeto(c, cosa, r, l, P, s));
+    if (cosa) meter(fB ? Math.min(H(r.mano[l]) + .8, dAb + .05) : H(r.mano[l]) + .8, () => objeto(c, cosa, r, l, P, s, av));
     if (pose.vierte > 0 && /^(botella|tetera)$/.test(cosa) && /^(vaso|taza)/.test(pose.mano[1 - l] || '')) meter(Math.max(H(r.mano[0]), H(r.mano[1])) * (fB ? 0 : 1) + (fB ? dAb + .1 : .85), () => chorro(c, r, l, P, s));   // (lo que cae)
   }
   // (el maletín del viaje: en la mano que cuelga; si necesita las dos, o se sienta, lo deja al lado, en el suelo. Adentro de la casa, no —como el sombrero—)
@@ -1428,7 +1428,7 @@ function maletin(c, q, R0, P, s, V, suelto){
 }
 // (cambiarse de traje: av.trajes[nombre], encima del de siempre; null: el de siempre)
 function vestir(av, nombre){ const T = av.trajes?.[nombre]; av.look0 ||= av.look; av.look = T ? { ...av.look0, ...T } : av.look0; av.traje = T ? nombre : null; return av; }
-function objeto(c, cosa, r, l, P, s){
+function objeto(c, cosa, r, l, P, s, av){
   const h = r.mano[l], arriba = (k, a = 0) => sum(h, sum(por(ap(r.R0, [0, 1, 0]), a), [0, 0, k]));
   if (cosa === 'margarita') margarita(c, arriba(-3), arriba(4.6, .4), P, s, 1.2);
   else if (cosa === 'pimpollo') { linea(c, [P(arriba(-4)), P(arriba(1.6))], '#5e8a4a', .9, 4); const q = P(arriba(2.8)); ell(c, q[0], q[1], .95 * s, 1.35 * s, '#e58fa6', true); linea(c, [[q[0] - .3 * s, q[1] + .8 * s], [q[0] + .2 * s, q[1] - .9 * s]], '#c9607e', .7, 3); }
@@ -1507,6 +1507,13 @@ function objeto(c, cosa, r, l, P, s){
     for (let k = 0; k < 5; k++) { const e = sum(up, [Math.cos(k * 2.4) * 1.4, Math.sin(k * 2.4) * 1.4, (k % 2) * .8]); linea(c, [P(h), P(e)], '#5e8a4a', .7, k); ell(c, ...P(e), .8 * s, .8 * s, fl[k % 4], true); }
   }
   else if (cosa === 'tronco') { const d = ap(r.R0, [0, 1, 0]); tronco(c, sum(h, por(d, -1.5)), sum(h, por(d, 6.5)), P, s); }
+  else if (cosa === 'vestido') {   // (el otro vestido, tomado de los hombros con las dos manos, colgando por delante: del color del que no lleva puesto)
+    const T = Object.values(av.trajes || {}), L0 = av.look0 || av.look, otro = av.traje ? L0 : { ...L0, ...T[0] }, a = r.mano[0], b = r.mano[1], med = por(sum(a, b), .5), ex = unit([b[0] - a[0], b[1] - a[1], 0]), ey = ap(r.R0, [0, 1, 0]);
+    const q = (x, z, y = 0) => P(sum(sum(med, por(ex, x)), sum(por(ey, .9 + y), [0, 0, z]))), ins = .45, largoV = Math.min(21, med[2] - 1.5), fal = -largoV;
+    for (const sg of [-1, 1]) blob(c, recta([q(4.2 * sg, 1), q(5.6 * sg, -.6), q(6.4 * sg, -9), q(4.5 * sg, -9.2), q(3.4 * sg, -2.6)]), otro.dressD);
+    blob(c, recta([q(-4.4, .8), q(-1.6, 1.4), q(-1.2, .5), q(1.2, .5), q(1.6, 1.4), q(4.4, .8), q(3.5, -7.5), q(6.8, fal, 1), q(-6.8, fal, 1), q(-3.5, -7.5)]), otro.dress);
+    if (otro.delantal) blob(c, recta([q(-2.6, -7.4, .2), q(2.6, -7.4, .2), q(4.2, fal + 3, .9), q(-4.2, fal + 3, .9)]), otro.delantal.col || '#fbf7ec');
+    linea(c, [q(-3.5, -7.5, .1), q(3.5, -7.5, .1)], 'rgba(50,30,25,.6)', 1, 4); for (const x of [-2.2, .3, 2.5]) linea(c, [q(x * .7, -9.4, .2), q(x * 1.5, fal + 2, .95)], 'rgba(50,30,25,.35)', .7, x * 7); }
   else if (cosa === 'tela') {   // (un paño en la falda, tomado de una punta; con su costura a medio hacer)
     const ex = ap(r.R0, [1, 0, 0]), ey = ap(r.R0, [0, 1, 0]), o = sum(h, sum(por(ex, 3), [0, 0, -.4])), q = (a, b, z = 0) => P(sum(o, sum(sum(por(ex, a), por(ey, b)), [0, 0, z])));
     blob(c, [q(-3.5, -2.6, -.6), q(4, -2.8, -1), q(4.4, 2.4, -.3), q(-3, 2.6, 0)], '#e6dcc4');

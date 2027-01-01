@@ -132,8 +132,9 @@ function digan3(){ while (porDecir.length && (reloj - porDecir[0].t0 > 45 || !vi
 let MIRA_A = null, tEsta3 = 0, ultimaCh = null;
 const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && (P.visto || P === (GANCHO.foco() || JUG)) && !!P.tope && P.tope[0] > -30 && P.tope[0] < W + 30 && P.tope[1] > -40 && P.tope[1] < H; };
 GANCHO.foco = () => MIRA_A && MIRA_A.vive && !MIRA_A.lejos && MIRA_A.dibujo ? MIRA_A : null;
-const CASITA = /[?&]casa\b/.test(location.search) || !(navigator.webdriver || /[?&]todos\b/.test(location.search)), DIA_URL = +(/[?&]dia=(\d+)/.exec(location.search) || [])[1] || 0, PRIMEROS = { dia: 4, sin: ['diana'], pasado: { 'tejas_verdes.hechos.primeros_dias': 1 }, semilla: 1 + Math.floor(Math.random() * 1e6) };
-const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, ...(CASITA ? PRIMEROS : {}), ...(DIA_URL ? { dia: DIA_URL } : {}), mando: {
+const TRAJES0 = Object.fromEntries(Object.keys(LENGUAJE.trajes).map(q => ['traje.' + q, A[q]?.traje || 'siempre']));   // (con qué traje empieza: el que tenía puesto, o ?traje=)
+const CASITA = /[?&]casa\b/.test(location.search) || !(navigator.webdriver || /[?&]todos\b/.test(location.search)), DIA_URL = +(/[?&]dia=(\d+)/.exec(location.search) || [])[1] || 0, PRIMEROS = { dia: 4, sin: ['diana'], pasado: { 'tejas_verdes.hechos.primeros_dias': 1, ...TRAJES0 }, semilla: 1 + Math.floor(Math.random() * 1e6) };
+const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, pasado: TRAJES0, ...(CASITA ? PRIMEROS : {}), ...(DIA_URL ? { dia: DIA_URL } : {}), mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') { for (const x of P.orden.con) callar(cuerpo(x)); callar(P); } if (P === JUG) GANCHO.juega?.(false); if (o?.verbo === 'llamar_a_la_mesa') aLaMesa3(q); cumplir(q, o); },
   dice(q, t, piensa){ porDecir.push({ q, t, piensa, t0: reloj }); }, seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
   ocupa(q){ const P = cuerpo(q); return P?.modo === 'trans' && !!P.trans?.C; },
@@ -196,7 +197,7 @@ bMuneca.onclick = () => { if (JUG.vive) { GANCHO.manual(); tomada3 = true; comoS
 if (CASITA) { arriba.prepend(bMuneca); Object.assign(bMuneca.style, { maxWidth: '46vw', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }); for (const k of Object.keys(botonesAv)) botonesAv[k].style.display = 'none'; for (const b of [bOtra, bRestr, bRopa, bMed, bCara, bSol]) b.style.display = 'none'; for (const e of arriba.querySelectorAll('select, .prueba')) e.style.display = 'none'; }   // (se maneja a Ana; los demás viven. Lo de probar el dibujo, con ?todos)
 let quienEra = qDe(JUG);
 let botonSalto = null;
-GANCHO.cuadro = dt => { botonSalto?.(); llamando(dt); if (JUG.toque && !JUG.ir && !JUG.luego && JUG.modo !== 'trans') JUG.toque = null;
+GANCHO.cuadro = dt => { botonSalto?.(); if (V.deTrajes.pone(V, A, D.vestir)) botonTraje(); llamando(dt); if (JUG.toque && !JUG.ir && !JUG.luego && JUG.modo !== 'trans') JUG.toque = null;
   llevan3(); const qj = qDe(JUG); if (qj !== quienEra) { for (const k of JUG.utiles || []) soltar3(JUG, k); JUG.buscaba = null; if (JUG.hablaCon) finDeHabla(); if (quienEra) V.soltar(quienEra); quienEra = qj; JUG.orden = null;
     for (const P of AGENTES) { const suya = P.q !== qj; if (P.vive === suya) continue; P.vive = suya; const i = CUERPOS.indexOf(P); if (!suya) { CUERPOS.splice(i, 1); if (MIRA_A === P) MIRA_A = null; } else CUERPOS.push(P); P.orden = null; V.manejar(P.q, !suya); if (suya && V.orden(P.q)) ponerEn(P, V.orden(P.q)); } }
   for (const P of CUERPOS) { if (P !== JUG && !P.lejos) comoSi(P, () => { if (!P.visto) P.r = null; pasoCuerpo(dt); });
@@ -235,6 +236,7 @@ function opsMueble3(m){
     if (yo.lleva === 'botella') ops.unshift(['⬇ dejar la botella', alzada(() => dejarBotella(m))]); else if (BOTELLA.donde === 'mesa' && BOTELLA.m === m && !yo.lleva) ops.unshift(['🍾 tomar la botella', alzada(recogerBotella)]); }
   if (m.cosa === 'ventana') pone('👀 mirar por la ventana', alzada(() => mirarVentana(m)));
   if (m.cosa === 'cama') pone('🛏 sentarse en el borde', alzada(() => sentarseEn(m)));
+  if (m.cosa === 'cama' && m.lugar === 'pieza' && qQ(yo)) for (const [t, args] of V.deTrajes.ops(V, qQ(yo))) pone(t, sola(() => pedir3('cambiarse', args)));
   if (m.puertas && yo.lleva !== 'botella') pone('🍾 buscar la botella en el armario', alzada(() => BOTELLA.donde !== 'armario' ? seFue3('botella', 'la botella') : conUtiles3('buscar_la_botella', () => conMueble(m, 'buscar_la_botella'))));
   const mirando = r => gestoSuelto(...r); if (m.cosa === 'espejo') { pone('🪞 mirarse', alzada(() => hacerGesto(existe3('mirarse') ? 'mirarse' : 'asentir'))); }
   if (m.cosa === 'lavatorio') pone('💧 lavarse las manos', gestoSuelto('fregar'));

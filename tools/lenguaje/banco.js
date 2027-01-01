@@ -50,6 +50,7 @@ function Banco(D, G, raiz, opt = {}){
       if (c.c === 'existe') { if (c.camino.every(x => typeof x === 'string')) P.hechos[c.camino.join('.')] = '1h'; return; } if (c.c !== 'cmp') return;
       const cam = c.camino.map(val), x = val(c.valor); if (cam.some(p => typeof p !== 'string')) return;
       if (cam[0] === 'cosas' && typeof x === 'number') { if (/>|^==?$/.test(c.op)) { if (suponiendo && !(C[cam[1]]?.[cam[2]] >= x + (c.op === '>' ? 1 : 0))) P.supone.push(`que haya ${cam[2].replace(/_/g, ' ')} (${cam[1].replace(/_/g, ' ')})`); hay(cam[1], cam[2], x + (c.op === '>' ? 1 : 0)); } else (P.cosas[cam[1]] ||= {})[cam[2]] = Math.max(0, x - 1); return; }
+      if (cam[0] === 'traje' && c.op === '!=') { P.estado[cam.join('.')] = Object.keys(D.trajes[cam[1]].tiene).find(k => k !== x); return; }   // (cambiarse: con otro puesto)
       if (cam[0] === 'tiempo') return; if (cam[0] === 'mundo' && cam[2] === 'lugar') { if (/^==?$/.test(c.op) && D.lugares[x]) P.lugares[cam[1]] = x; return; }
       const no = ['nada', 'nadie'].includes(x); if (cam[0] === 'mundo' || cam[0] === 'prestado') { if (no ? c.op === '!=' : true) { const w = quienDeja(cam, no ? null : x); if (w) P.antes.push(w); } return; }
       if (/^(==?|>=)$/.test(c.op) && x != null) P.estado[cam.join('.')] = x; };

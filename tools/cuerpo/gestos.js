@@ -546,6 +546,16 @@ const GESTOS = {
     p = mano(av, p, 0, delPecho(r, -12, 2, -1)); p = mano(av, p, 1, sum(delPecho(r, 6, 6, 10), ap(r.R0, [2 * Math.sin(t * 6 * Math.PI) * sube, 0, 0])), sube);
     p.manos = ['abierta', 'abierta']; p.cara = 'triste'; return p; } },
   // (mirar irse a alguien: una mano en el pecho; cada tanto levanta la otra, despidiéndose)
+  // (cambiarse de vestido: lo toma de la cama y se lo mide, colgando de las dos manos, por delante del que lleva puesto)
+  medirse_el_vestido: { postura: 'de_pie', vuelta: 4, motor: 'medirse_el_vestido', pose(av, t){
+    let p = base('de_pie'); const baja = ida_y_vuelta(t, .02, .16, .22, .4), sube = suave(tramo(t, .22, .42)), w = Math.sin(tramo(t, .45, 1) * 3 * Math.PI) * ida_y_vuelta(t, .45, .55, .9, 1);
+    p.inclinar = 34 * baja; p.girar = 7 * w; p.cabeza = [6 * w, 10 + 20 * sube - 6 * baja, 5 * w]; const r = E.armar(av, p);
+    for (const l of [0, 1]) { const s = l ? 1 : -1, a = delSuelo(r, 3 * s, 15, 17), b = delPecho(r, 4.6 * s, 5.6, 1.5); p = mano(av, p, l, sum(por(a, 1 - sube), por(b, sube)), Math.max(baja, sube)); }
+    p.mano = [null, t > .18 ? 'vestido' : null]; p.manos = ['agarra', 'agarra']; p.cara = t > .5 ? 'feliz' : 'neutra'; return p; } },
+  // (ya con él puesto: una vuelta entera, los brazos un poco abiertos; y se mira la falda)
+  lucir_el_vestido: { postura: 'de_pie', vuelta: 4, motor: 'lucir_el_vestido', pose(av, t){
+    let p = base('de_pie'); const u = tramo(t, .06, .62), w = ida_y_vuelta(t, .02, .14, .56, .68), m = ida_y_vuelta(t, .68, .78, .92, 1), q = Math.sin(u * 8 * Math.PI) * w;
+    p.vuelta = 360 * suave(u); p.brazos = [[8, 12 + 24 * w, 16], [8, 12 + 24 * w, 16]]; p.piernas = [[7 * q, 4, 8 + 7 * Math.abs(q), null], [-7 * q, 4, 8 + 7 * Math.abs(q), null]]; p.cabeza = [14 * m, 26 * m - 5 * w, 4 * w]; p.girar = 9 * m; p.cara = 'feliz'; return p; } },
   mirar_irse: { postura: 'de_pie', vuelta: 6, repite: true, motor: 'mirar irse (a alguien, desde donde se separaron)', pose(av, t){
     let p = base('de_pie'); p.cabeza = [0, 2]; const r = E.armar(av, p), sube = ida_y_vuelta(t, .45, .55, .8, .9);
     p = mano(av, p, 0, delPecho(r, -1, 6.5, -2)); p = mano(av, p, 1, sum(delPecho(r, 6, 6, 10), ap(r.R0, [2 * Math.sin(t * 6 * Math.PI) * sube, 0, 0])), sube);
@@ -851,7 +861,7 @@ const tono = texto => (TONOS.find(([re]) => re.test(texto || '')) || [0, 'contar
 // Lo usan las dos escenas: la del 3D, escena.html, y la del juego, tools/aerea/aerea.html)
 const GESTO = { ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', alzar_la_voz: 'linea_alzar_la_voz', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
   revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
-  dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
+  medirse_el_vestido: 'medirse_el_vestido', lucir_el_vestido: 'lucir_el_vestido', dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', arreglar_la_mesa: 'arreglar_la_mesa', amasar: 'amasar', batir: 'batir', colar: 'colar', rezar: 'rezar', descansar: 'descansar', respirar_dormida: 'dormir', acomodarse: 'dormir',
   sacar_de_la_alacena: 'sacar_de_la_alacena', poner_en_la_mesa: 'poner_en_la_mesa',
   servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', abrir_la_puerta: 'abrir_la_puerta', cerrar_la_puerta: 'cerrar_la_puerta', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',
@@ -861,7 +871,7 @@ const GESTO = { ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa'
 for (const [n, posts] of Object.entries(EN_POSTURA)) for (const p of posts) GESTO[n + NOMBRE_POST[p]] = n + NOMBRE_POST[p];   // (y en el lenguaje: gesto: 'leer_en_el_suelo')
 const POR_VERBO = { rezar: 'rezar', descansar: 'descansar', barrer: 'barrer', coser: 'coser', remendar: 'coser', cocinar: 'revolver', leer: 'leer', desayunar: 'comer', comer: 'comer', cenar: 'comer', ordeñar: 'ordeñar', tomar_te: 'beber', amasar: 'amasar', batir_mantequilla: 'batir', lavar_platos: 'fregar', dar_de_comer: 'dar_de_comer', dormir: 'dormir', sonar_despierta: 'soñar',
   tejer: 'tejer', fumar_pipa: 'fumar_pipa', trabajar_el_campo: 'azadonar', partir_lena: 'hachar', arreglar_cerca: 'clavar', mirar_las_vacas: 'acodarse', regar: 'regar', lavar_ropa: 'lavar_ropa', planchar: 'planchar', hacer_conservas: 'revolver' };
-const MANO = { 'leño': 'tronco', 'lena': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'leche', 'baldes': 'baldes', 'dos baldes vacíos': 'baldes', 'ropa_sucia': 'ropa_sucia', 'ropa_limpia': 'ropa_limpia', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'tazas': 'tazas', 'cordial': 'vaso', 'tetera': 'tetera' };
+const MANO = { 'vestido': 'vestido', 'leño': 'tronco', 'lena': 'tronco', 'cuchara': 'cuchara', 'libro': 'libro', 'leche': 'leche', 'baldes': 'baldes', 'dos baldes vacíos': 'baldes', 'ropa_sucia': 'ropa_sucia', 'ropa_limpia': 'ropa_limpia', 'plato': 'plato', 'taza': 'taza', 'huevos': 'cesta', 'escoba': 'escoba', 'flores': 'flores', 'tela': 'tela', 'botella': 'botella', 'vaso': 'vaso', 'tazas': 'tazas', 'cordial': 'vaso', 'tetera': 'tetera' };
 const MAREA = new Set(['marearse', 'marearse_sentada', 'mareada_en_el_sofa', 'dejarse_llevar', 'sentarse_ayudada']);   // (después de estos gestos, se camina mareada)
 // (lo que un gesto deja en blanco en las manos —'manzana', lo que diga el motor; 'otra', en la otra mano, si son dos—)
 // (LO QUE VA DE A DOS, o de una manera cuando se camina: los baldes, uno en cada mano; lo de palo, parado como un bastón)

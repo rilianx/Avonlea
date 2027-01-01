@@ -44,7 +44,8 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
   volantes, largo }), `faja`, `cuelloAlto`, `cuelloCamisa`, `encaje`, `ancha` (mangas con vuelo, 0 a 1), `hombrera`, `recogida` (arremangada),
   `camisa` y `chaleco`, `suspensores`, `bombacho`, `botones`, `botas`, `hatCinta` (el sombrero de paja de la lámina), `maletin`.
   Los trajes: `avatar.trajes.llegada` (el vestido café, con el maletín) cambia lo que dice del `look`; `Dibujo.vestir(av, 'llegada')` lo pone y
-  `vestir(av, null)` vuelve al de siempre. En los dos jugar.html, el botón 👗 (queda guardado) o `?traje=llegada`. El maletín va en la mano que
+  `vestir(av, null)` vuelve al de siempre. En los dos jugar.html, el botón 👗 (queda guardado) o `?traje=llegada`. Cuál lleva lo sabe
+  el mundo lógico (`traje('ana')`): cambiarse de verdad es la acción `cambiarse`, tocando la cama de su pieza (docs/LENGUAJE.md). El maletín va en la mano que
   cuelga; si hacen falta las dos, o se sienta, queda en el suelo, al lado; adentro de la casa no se lleva, como el sombrero.
 - `dibujo.js` — el dibujo a mano (lápiz doble que tiembla, acuarela), como el de antes. El grosor del lápiz crece con el
   zoom sólo hasta ×1,4; de ahí en más, apenas (`trazo`): de cerca los trazos no se ven gruesos.

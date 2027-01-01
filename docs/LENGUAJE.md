@@ -371,6 +371,10 @@ una vida es una receta, y una actividad («ir a clases»: ir, quedarse, volver) 
   teñido. Es un hecho: se deja, se pregunta (`hoy`, `desde`) y se olvida. En Tejas Verdes, a veces una de las niñas
   amanece resfriada (un proceso): guarda cama, no va a la escuela, Marilla le lleva té y Diana la visita; se mejora a
   los dos días, o al otro si la cuidaron.
+- **Qué lleva puesto** (`traje('ana').es('llegada')`): los trajes de cada uno se declaran en `comun/estado.ts` (`trajes`:
+  los que tiene, y con cuál empieza el día 1). `cambiarse('ana', 'siempre')` es una receta: va a su pieza, `ponerse` (toma
+  el vestido de la cama y se lo mide por delante) y `lucir` (ya puesto, da una vuelta); nunca se la ve desvestida. Ana
+  llega con el café y, a la mañana siguiente, se pone el lila. El dibujo de cada traje, en `tools/cuerpo/avatares.js`.
 - **Individuos** (`individuosDe`, en las vidas): cosas con nombre propio, que se siguen de una en una —la vaca
   Dolly—, no cantidades. Cada uno está en un lugar o con alguien (`donde`), y es de alguien (`dueño`). `guiar` le pone
   la cuerda (va con quien la lleva), `soltar_la_cuerda` la deja donde está, `llevar_de_la_cuerda` hace las dos cosas

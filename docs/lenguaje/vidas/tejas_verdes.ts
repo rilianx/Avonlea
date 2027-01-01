@@ -25,6 +25,7 @@
 import { aceptaDe, como_esta, manos_libres, individuosDe, noticiasDe, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
 import { acompañar, entregar, llevar_de_la_cuerda, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
+import { traje, type ConTrajes, type Traje } from '../comun/estado'
 import { dichas } from '../charlas/tejas_verdes.ids'
 
 // ---------------------------------------------------------------- cuándo
@@ -69,6 +70,7 @@ export const cosas = cosasDe({
   ivanhoe: { titulo: '«Ivanhoe»', es: 'libro', en_la_mano: true, guarda: { cuesta_del_huerto: 'estante' } },
   // (las flores del borde de la huerta: Ana las junta y las regala; en un florero de la cocina, duran un día)
   flores: { titulo: 'un ramo de flores', en_la_mano: true, etiquetas: ['flores', 'adorno'], guarda: { cocina: 'mesa' } },   // (en el florero, sobre la mesa)
+  vestido: { titulo: 'el otro vestido de Ana', guarda: { pieza: 'cama' } },   // (el que no lleva puesto, sobre la cama: siempre hay uno; cuál, lo dice traje('ana'))
   gallinas: { titulo: 'gallinas', icono: '🐔' },
   // (la vaca que se escapa: la cerca se va soltando; con tres tablas sueltas, una vaca puede salirse a la huerta)
   tablas_sueltas: { titulo: 'tablas sueltas en la cerca' },
@@ -80,7 +82,7 @@ export const cosas = cosasDe({
   corral: { tablas_sueltas: 1, baldes: 2, banquito: 1 },
   huerta: { lechugas: 12, flores: 3, regadera: 1 },
   cuesta_del_huerto: { pan: 6, mantequilla: 3, cuentos: 1, ivanhoe: 1 },
-  pieza: { la_dama_de_shalott: 1, ben_hur: 1 },
+  pieza: { la_dama_de_shalott: 1, ben_hur: 1, vestido: 1 },
 })
 const { en, con, cree } = cosas
 // (las vacas, cada una con su nombre: Dolly es la que se escapa —la cerca floja—; las tres, de Matthew)
@@ -106,6 +108,8 @@ export const gestos = gestosDe({
   descolgar: { mueve: 'estira un brazo hacia el clavo, toma lo que cuelga, y lo baja a la altura de la cintura', vuelta: 3, una_vez: true },
   ordeñar: { mueve: 'agachada en un banquito junto a la vaca, las dos manos alternadas, arriba y abajo; el balde entre los pies se va llenando; cuando uno se llena, lo deja al lado y sigue con el otro', vuelta: 2 },
   levantarse_con_carga: { mueve: 'se endereza despacio con lo que lleva, una cosa en cada mano, los brazos estirados por el peso', vuelta: 3, una_vez: true },
+  medirse_el_vestido: { mueve: 'toma el vestido de encima de la cama, lo levanta de los hombros y se lo mide por delante, sobre lo que lleva puesto', vuelta: 4, una_vez: true },
+  lucir_el_vestido: { mueve: 'con el vestido puesto, da una vuelta entera tomándose la falda, y se la alisa', vuelta: 4, una_vez: true },
   acomodarse: { mueve: 'acostada, se da vuelta de lado y se tapa hasta el cuello', vuelta: 4, una_vez: true },
   respirar_dormida: { mueve: 'quieta, con los ojos cerrados; el pecho sube y baja despacio bajo la frazada', vuelta: 4 },
   sentarse: { mueve: 'corre la silla, se sienta y la acerca a la mesa', vuelta: 3, una_vez: true },
@@ -288,6 +292,13 @@ export const jugar_sola = primitivo('jugar_sola', (_q: Persona) => ({ opcion: 'J
 export const sonar_despierta = primitivo('sonar_despierta', (_q: Persona) => ({ icono: '☁️', donde: 'pieza', junto_a: 'ventana', postura: 'sentada', dura: '20m' }))
 export const mirar_las_vacas = primitivo('mirar_las_vacas', (_q: Persona) => ({ icono: '🐄', donde: 'corral', junto_a: 'cerca', postura: 'de_pie', dura: '15m' }))
 export const rezar = primitivo('rezar', (_q: Persona) => ({ se_ve: { donde: 'en la pieza, junto a la cama', alrededor: 'la colcha, la ventana ya oscura', empieza: { postura: 'de_pie', mira: 'cama', seg: 3 }, mientras: { postura: 'agachada', gesto: 'rezar' }, termina: { postura: 'de_pie', seg: 3 } }, callado: true, icono: '🙏', donde: 'pieza', junto_a: 'cama', postura: 'agachada', dura: '5m' }))
+// (CAMBIARSE: toma el otro vestido de la cama y se lo mide por delante, encima del que lleva; lo siguiente que se ve es que
+// ya lo tiene puesto, y da una vuelta. Cambiarse no se ve nunca: está vestida en todos los cuadros)
+export const ponerse = primitivo('ponerse', (q: ConTrajes, cual: Traje) => ({ se_ve: { donde: 'en la pieza, junto a la cama', alrededor: 'el vestido, extendido sobre la colcha', mientras: { postura: 'de_pie', mira: 'cama', mano: 'vestido', gesto: 'medirse_el_vestido' } }, callado: true, icono: '👗', donde: 'pieza', junto_a: 'cama', postura: 'de_pie',
+  pide: traje(q).no_es(cual), deja: [traje(q).vale(cual)] }))
+export const lucir = primitivo('lucir', (_q: ConTrajes) => ({ se_ve: { donde: 'en la pieza, junto a la cama', alrededor: 'el otro vestido, ya guardado', mientras: { postura: 'de_pie', mira: null, mano: null, gesto: 'lucir_el_vestido' } }, icono: '👗', donde: 'pieza', junto_a: 'cama', postura: 'de_pie' }))
+export const cambiarse = receta('cambiarse', (q: ConTrajes, cual: Traje) => ({ se_ve: ['{q} va a su pieza', 'toma el vestido de la cama y se lo mide por delante', 'ya con él puesto, da una vuelta'], icono: '👗', opcion: 'Cambiarse de vestido',
+  pide: traje(q).no_es(cual), pasos: { se_lo_pone: ponerse(q, cual), se_mira: lucir(q) } }))
 export const estudiar = primitivo('estudiar', (_q: Persona, l: Lugar) => ({ callado: true, icono: '✏️', donde: l, junto_a: 'mesa', postura: 'sentada', usa: ['pizarra'], dura: '30m' }))
 // (con otra: si se ven; si una se va, la otra deja)
 // LAS ESTACIONES: en invierno se patina en el estanque helado de los Barry y se anda en trineo por la cuesta; en
@@ -472,10 +483,12 @@ export const dia_de_matthew = receta('dia_de_matthew', (q: Persona) => ({
 const prestarlo = y(prestado('diana', 'ana', 'cuentos').lte(0), no(hizo('diana', prestar).desde('<', '3d')), no(hizo('ana', devolver).desde('<', '1d')))
 const devolverlo = y(prestado('diana', 'ana', 'cuentos').gt(0), hizo('diana', prestar).desde('>', '2d'))
 
-export const dia_de_ana = receta('dia_de_ana', (q: Persona) => ({
+export const dia_de_ana = receta('dia_de_ana', (q: ConTrajes) => ({
   pasos: {
     vive: repetir(elegir(
       { hace: dormir(q, 'pieza'), si: de_noche(6.5, 21), prioridad: 9 },
+      // (llegó con el vestido café; a la mañana siguiente, el de todos los días)
+      { hace: cambiarse(q, 'siempre'), si: y(traje(q).es('llegada'), tiempo.dia.gte(2), tiempo.hora.entre(6.5, 20)), prioridad: 8.5 },
       // (resfriada: guarda cama —no va a la escuela—; se levanta solo a comer)
       { hace: guardar_cama(q, 'pieza'), si: como_esta(q, 'resfriada'), prioridad: 7.5 },
       // (si Diana está resfriada, la va a ver en la tarde)

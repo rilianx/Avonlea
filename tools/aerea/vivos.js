@@ -84,7 +84,8 @@ const quietaV = P => !P.cola.length && !P.trans && !P.tfin && !P.enUtil;
 const ui = VivosUI({ barra: arriba, onCambio: () => setTimeout(opciones, 50) });
 let MIRA_A = null, tEsta = 0, ultimaCh = null;
 const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && P.pieza === VISTA_PZ && (P.pieza !== 'afuera' || (Math.abs(P.x * ESC + OX - innerWidth / 2) < innerWidth * .6 && Math.abs(P.y * ESC + OY - innerHeight / 2) < innerHeight * .6)); };
-const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, ...(+(/[?&]dia=(\d+)/.exec(location.search) || [])[1] ? { dia: +/[?&]dia=(\d+)/.exec(location.search)[1] } : {}), mando: {
+const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, pasado: Object.fromEntries(Object.keys(LENGUAJE.trajes).map(q => ['traje.' + q, Avatares[q]?.traje || 'siempre'])),   // (con qué traje empieza: el que tenía puesto, o ?traje=)
+  ...(+(/[?&]dia=(\d+)/.exec(location.search) || [])[1] ? { dia: +/[?&]dia=(\d+)/.exec(location.search)[1] } : {}), mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') terminarCharla(P); cumplir(q, o); },
   dice(q, t, piensa){ if (seVe(q)) ui.decir(q, t, piensa); },
   seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
@@ -115,7 +116,7 @@ function finDeHabla(P){ const Q = P.hablaCon; P.hablaCon = null; P.mudo = Q.mudo
 GANCHO.foco = () => MIRA_A && !MIRA_A.lejos ? MIRA_A : YO;
 GANCHO.luz = () => { const l = ui.luz(V.hora()); return l && VISTA_PZ !== 'afuera' ? l.replace(/[\d.]+\)$/, x => (parseFloat(x) * .5).toFixed(3) + ')') : l; };
 let botonSalto = null;
-GANCHO.cuadro = dt => { botonSalto?.();
+GANCHO.cuadro = dt => { botonSalto?.(); if (V.deTrajes.pone(V, Avatares, Dibujo.vestir)) { FOTOS = new Map(); barraArriba(); }
   llevan2(); for (const P of GENTE) { const q = qQ(P); if (q && (P.vive || V.mandada(q))) { if (P.orden && (P.hace || P.orden.tipo === 'va') && quietaV(P)) V.llego(q);
       if (P.orden?.abre && !P.abrio && P.hace && !P.g && !P.clip && quietaV(P) && !V.preso(P.q)) { P.abrio = true; P.t0 = reloj; hacerOrden(P, P.orden); continue; }   // (ya llamó: ahora, lo que hace mientras los espera)
       // (los que terminan pronto lo suyo —clavar una vez, servir— y siguen con eso: otra vez)
@@ -151,6 +152,7 @@ function opsMueble(P, pz, j){
   for (const [t, g] of EXTRA_V[j] || []) if (existe(g) && (j !== 'mesa' || pz === 'cocina') && !ops.some(o => o[0] === t)) ops.push([t, () => GE.GESTOS[g].postura === 'sentada' ? hacerAqui(P, g) : hacer(P, g, j)]);
   if (j === 'mesa') { const l = ESTADO_PIEZAS.mesa[pz] || [];
     if (P.mano) ops.unshift([`⬇ dejar ${NOMBRE_COSA[P.mano] || P.mano}`, () => pulsar('⬇ dejar', 'en la mesa')]); else for (const k of new Set(l.map(c => c.k))) ops.unshift([`✋ tomar ${NOMBRE_COSA[k] || k}`, () => pulsar('✋ tomar', NOMBRE_COSA[k] || k)]); }
+  if (j === 'cama' && pz === 'pieza' && qQ(P)) for (const [t, args] of V.deTrajes.ops(V, qQ(P))) ops.push([t, () => pedir2('cambiarse', args)]);
   return ops; }
 // (lo que ya sabe hacer la barra de abajo: su mismo botón)
 const pulsar = (a, b = '') => { opciones(); [...barraCerca.querySelectorAll('button')].find(x => x.textContent.startsWith(a) && x.textContent.includes(b))?.click(); };

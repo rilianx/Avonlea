@@ -1,6 +1,6 @@
 // El estado común a todas las historias (docs/LENGUAJE.md §4): lo que una historia deja para otras.
 // Los hechos que solo le importan a una historia no van aquí: son locales a ella (historias/<nombre>/historia.ts).
-import { accesoCualidad, accesoEstado, hechosDe } from './lenguaje'
+import { accesoCualidad, accesoEstado, Campo, hechosDe } from './lenguaje'
 import type { Persona } from './mundo'
 
 export const estados = {
@@ -23,6 +23,16 @@ export const cualidades = {
   afecto: { titulo: 'cuánto quiere uno a otro', de: 'todos', hacia: 'todos', rango: [0, 5], inicial: 0 },
 } as const
 export const cualidad = accesoCualidad<Persona>()(cualidades)
+
+// LOS TRAJES: lo que cada uno tiene para ponerse. Lo que lleva puesto es un campo: traje('ana').es('llegada'); lo cambia
+// cambiarse('ana', 'siempre') (verbos.ts). «siempre» es el de todos los días; «al_empezar», con el que empieza el día 1
+// (quien arma una partida más adelante la empieza con el de siempre). Cómo se ve cada uno: tools/cuerpo/avatares.js
+export const trajes = {
+  ana: { al_empezar: 'llegada', tiene: { siempre: 'el vestido lila, con el delantal blanco', llegada: 'el vestido café de la llegada, feo y apretado' } },
+} as const
+export type ConTrajes = keyof typeof trajes
+export type Traje = { [Q in ConTrajes]: keyof (typeof trajes)[Q]['tiene'] }[ConTrajes]
+export const traje = (q: ConTrajes) => new Campo<Traje>(['traje', q])
 
 export const hechos = hechosDe('comun', {
   encontro_a_ana: 'Matthew encontró a Ana en la estación de Bright River (en el juego, la escena de la estación)',

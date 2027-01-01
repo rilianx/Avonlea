@@ -889,6 +889,7 @@ function persona(P, dt){
       if (R) P.rumbo = suaveA(P.rumbo, Math.atan2(R.x - P.x, R.y - P.y) * 180 / Math.PI, Math.min(1, dt * 4)); }
     // (el gesto: si cambia, empieza de nuevo; uno que no se repite termina antes de pasar al siguiente)
     if (gesto !== P.g?.nombre && !(P.g && !P.g.C.repite && P.g.t < P.g.C.cuadros.length / P.g.C.fps)) P.g = gesto && P.hizo !== e ? nuevoGesto(P, gesto, e) : null;
+    if (P.av.trajes && (P.av.traje || null) !== (e?.traje || null)) D.vestir(P.av, e?.traje);   // (lo que lleva puesto, según el motor)
     if (P.g) { const G = P.g, C = G.C, n = C.cuadros.length; variar(G, dt); if (gesto === G.nombre) G.de = e;
       // (el gesto que el lenguaje dice que se deja al hablar —al_hablar: 'para', beber—: mientras dice algo, quieto en su comienzo —la taza abajo— y sigue después)
       const deja = ES.gestos?.[e?.cuadro?.gesto]?.al_hablar === 'para' && C.repite && globos.some(x => x.p.q === P.q);

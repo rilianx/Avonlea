@@ -42,7 +42,7 @@ function guardias(hermanas, q){
   }
   return G;
 }
-const SUYO = new Set(['hizo', 'hizo_t', 'como_esta', 'como_esta_t', 'sabe', 'sabe_t', 'sabe_por', 'vio', 'vio_t', 'cariño', 'cualidad', 'cosas', 'mundo', 'recados', 'resto', 'resto_dia', 'usa', 'no_quiso', 'no_quiso_t', 'recado_vencio', 'recado_vencio_t', 'recado_hecho', 'recado_hecho_t', 'entre', 'entre_t', 'manos_libres', 'controla']);
+const SUYO = new Set(['traje', 'hizo', 'hizo_t', 'como_esta', 'como_esta_t', 'sabe', 'sabe_t', 'sabe_por', 'vio', 'vio_t', 'cariño', 'cualidad', 'cosas', 'mundo', 'recados', 'resto', 'resto_dia', 'usa', 'no_quiso', 'no_quiso_t', 'recado_vencio', 'recado_vencio_t', 'recado_hecho', 'recado_hecho_t', 'entre', 'entre_t', 'manos_libres', 'controla']);
 const FIJO = new Set(['rasgo', 'gusta', 'manda', 'es']);
 // (una condición sola: ¿la sabe q? → { ok, por } o { ok: false, falta, arreglo })
 function clasificar(c, q, G){
