@@ -103,6 +103,7 @@ const bTraje = document.createElement('button'); bTraje.textContent = '👗';
 function botonTraje(){ const av = JUG.av; bTraje.style.display = av.trajes ? '' : 'none'; bTraje.classList.toggle('si', !!av.traje); bTraje.title = 'el traje: ' + (av.trajes?.[av.traje]?.titulo || 'el de siempre'); }
 bTraje.onclick = () => { const av = JUG.av; const q = Object.keys(A).find(k => A[k] === av), K = ['siempre', ...Object.keys(av.trajes || {})], n = K[(K.indexOf(av.traje || 'siempre') + 1) % K.length]; window.VIVO?.vestir(q, n); D.vestir(av, n); try { localStorage.setItem('avonlea-traje', av.traje || ''); } catch {} botonTraje(); };
 { let t = new URLSearchParams(location.search).get('traje'); if (t == null) try { t = localStorage.getItem('avonlea-traje'); } catch {} if (t) D.vestir(A.ana, t); }
+{ const q = new URLSearchParams(location.search).get('quien'); if (botonesAv[q]) addEventListener('load', () => botonesAv[q].click()); }   // (?quien=ventolina: se abre con ella)
 arriba.prepend(bTraje); botonTraje();   // (el botón se lo pone de una vez, en el mundo lógico también; cambiarse de verdad —en su pieza, junto a la cama— es la acción del lenguaje)
 // sin ropa: el maniquí con sus huesos, para mirar el cuerpo
 let cara = 'neutra', sombras = true;

@@ -80,6 +80,8 @@ const TIPOS = {
   matthew: { cabeza: 5.00, cuello: 3.19, tronco: 19.29, hombros: 7.1, cadera: 4.9, ancas: 3.1, fondo: 5.3, brazo: 10.28, antebrazo: 9.02, mano: 2.65, muslo: 13.96, pierna: 13.88, pie: 6.4, tobillo: 1.65, gBrazo: 1.9, gPierna: 2.85 },
   marilla: { busto: 0.7, cola: 0.9, cabeza: 4.97, cuello: 3.46, tronco: 16.77, hombros: 5.4, cadera: 3.9, ancas: 2.1, fondo: 3.6, brazo: 9.61, antebrazo: 8.43, mano: 2.15, muslo: 13.94, pierna: 13.86, pie: 5.1, tobillo: 1.3, gBrazo: 1.45, gPierna: 1.9 },
   lynde: { busto: 1.1, cola: 1, cabeza: 5.28, cuello: 3.4, tronco: 15.46, hombros: 6.2, cadera: 4.6, ancas: 2.2, fondo: 4.5, brazo: 8.33, antebrazo: 7.29, mano: 2.05, muslo: 12.68, pierna: 12.65, pie: 5, tobillo: 1.35, gBrazo: 2, gPierna: 2.1 },
+  // (Ventolina, la hechicera viajera: adulta, espigada, de manos y botas grandes)
+  ventolina: { busto: .5, cola: .6, cabeza: 4.9, cuello: 2.6, tronco: 17, hombros: 5.1, cadera: 3.3, ancas: 2, fondo: 3.2, brazo: 10.2, antebrazo: 9.1, mano: 2.1, muslo: 15.4, pierna: 15.2, pie: 5.8, tobillo: 1.5, gBrazo: 1.35, gPierna: 1.75 },
   // (a la manera del anime, su volumen está en modelo.js: unas seis cabezas y media, piernas largas, manos y pies más chicos; adultos)
   anime_m:  { contorno: 1, busto: .4, cabeza: 4.3, cuello: 2.5, tronco: 16.4, hombros: 4.7, cadera: 2.5, fondo: 2.8, brazo: 10.4, antebrazo: 9.7, mano: 1.9, muslo: 15.6, pierna: 16,   pie: 7.4, tobillo: 2.1, gBrazo: 1.1, gPierna: 1.5 },
   anime_h:  { contorno: 1,            cabeza: 4.3, cuello: 2.9, tronco: 18.4, hombros: 6.5, cadera: 2.7, fondo: 3.2, brazo: 11.8, antebrazo: 10.8, mano: 2.1, muslo: 16.6, pierna: 17,   pie: 8.6, tobillo: 2.3, gBrazo: 1.4, gPierna: 1.8 },

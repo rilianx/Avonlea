@@ -55,6 +55,7 @@ const QUIENES = Object.keys(A);
 function nueva(q, pz, x, y){ return { q, av: A[q], pieza: pz, x, y, ang: 180, fase: 0, mov: false, corre: false, cola: [], luego: null, post: null, sentadaEn: null, trans: null, tcola: [], g: null, clip: null, mano: null, utiles: [], carga: [], salto: null, carro: null, p: { look: q, x, y, dir: 2, walk: 0, moving: false, sit: false, blink: 0 } }; }
 const GENTE = [nueva('ana', 'afuera', GG.x - 64, GG.y + 64), nueva('diana', 'afuera', GG.x - 14, GG.y + 70)].filter(P => P.av);
 let YO = GENTE[0]; GENTE[1].ang = 270;
+{ const q = new URLSearchParams(location.search).get('quien'); if (A[q] && !GENTE.some(P => P.q === q)) GENTE.push(nueva(q, 'afuera', GG.x - 40, GG.y + 92)); YO = GENTE.find(P => P.q === q) || YO; }   // (?quien=ventolina: se juega con ella)
 // (la otra: quien esté más cerca, despierta; o la que se tocó —P.elige—)
 const distA = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), duerme = P => P.g?.nombre === 'dormir' || (P.post === 'acostada' && P.vive);
 const otraDe = P => GENTE.filter(o => o !== P && o.pieza === P.pieza && !o.lejos && distA(o, P) < 130 && o.carro == null && !duerme(o)).sort((a, b) => distA(a, P) - distA(b, P))[0];

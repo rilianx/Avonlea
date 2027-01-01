@@ -381,7 +381,7 @@ function dibujar(c, av, pose, o = {}){
   // su grosor sigue a la cabeza a medias (kc), y el escote, al cuello —no a los hombros—
   const m0 = av.medidas ? E.medidas({ ...av, medidas: null }) : m, kc = Math.sqrt(m0.cabeza / m.cabeza), base = r.pecho && sum(r.pecho, ap(r.Rs, [0, 0, m0.cuello - m0.cabeza * .42]));
   meter(Math.min(H(r.pecho) + .2, H(r.cabeza) + .1), () => {   // (nunca sobre la cara: al mirar hacia arriba le tapaba el mentón)
-    blob(c, capsula(P(sum(r.pecho, ap(r.Rs, [0, 0, Math.min(m.cuello, m0.cuello) * .5 + m0.cabeza * .1]))), P(sum(r.cuello, ap(r.Rh, [0, 0, 1]))), 1.1 * s * m.cabeza * kc / 8 * (FORMAS[av.tipo]?.cuello ?? 1) * (1 + .8 * (m.gordura || 0)), 1 * s * m.cabeza * kc / 8 * (FORMAS[av.tipo]?.cuello ?? 1) * (1 + .8 * (m.gordura || 0))), L.skin, false); });
+    blob(c, capsula(P(sum(r.pecho, ap(r.Rs, [0, 0, Math.min(m.cuello, m0.cuello) * .5 + m0.cabeza * .1]))), P(sum(r.cuello, ap(r.Rh, [0, 0, 1]))), 1.1 * s * m.cabeza * kc / 8 * (FORMAS[av.rostro || av.tipo]?.cuello ?? 1) * (1 + .8 * (m.gordura || 0)), 1 * s * m.cabeza * kc / 8 * (FORMAS[av.rostro || av.tipo]?.cuello ?? 1) * (1 + .8 * (m.gordura || 0))), L.skin, false); });
   const h_ = m.hombros; meter(H(r.pecho) + .2, () => {
     if (TR && L.cuelloAlto) { const R = m.cabeza * kc * .36, z1 = Math.min(1.9, m.cuello * .66); blob(c, banda(r.pecho, -.2, R * 1.35, R * 1.3, z1, R * 1.08, R * 1.05), L.cuelloAlto, 'rgba(58,34,30,.85)', 71); }
     if (TR && L.cuelloCamisa) { const R = m.cabeza * kc * .37, z1 = Math.min(1.2, m.cuello * .45), pc = (x, y, z) => P(sum(r.pecho, ap(r.Rs, [x, y, z]))); if (de_frente < .15) blob(c, banda(r.pecho, -.3, R * 1.5, R * 1.4, z1, R * 1.1, R * 1.1), L.cuelloCamisa, 'rgba(58,34,30,.85)', 72);
@@ -391,9 +391,9 @@ function dibujar(c, av, pose, o = {}){
     else if (L.collar) blob(c, anillo(sum(r.pecho, ap(r.Rs, [0, 0, .3])), r.Rs, 2.8 * Math.min(m0.hombros / kc, m.hombros * 1.15) / 5, 2.2 * Math.min(m0.fondo / kc, m.fondo * 1.25) / 3.1, 12).map(P), L.collar);
   });
   const hcC = sum(r.pecho, [0, 0, 0]);
-  if (L.malla && !o.sinRopa) partes.cuello = partes.length, meter(FORMAS[av.tipo]?.anime ? H(hcC) + .01 : H(r.pecho) + .25, () => {   // (el cuello alto)
+  if (L.malla && !o.sinRopa) partes.cuello = partes.length, meter(FORMAS[av.rostro || av.tipo]?.anime ? H(hcC) + .01 : H(r.pecho) + .25, () => {   // (el cuello alto)
     const a = P(sum(r.pecho, ap(r.Rs, [0, 0, .1]))), b = P(sum(r.cuello, ap(r.Rs, [0, .1, -m.cuello * .12]))), w = m.cabeza * .3 * s;
-    if (FORMAS[av.tipo]?.anime) {   // (una banda: la media vuelta que mira a la cámara, entre el borde de abajo y el de arriba)
+    if (FORMAS[av.rostro || av.tipo]?.anime) {   // (una banda: la media vuelta que mira a la cámara, entre el borde de abajo y el de arriba)
       const ex = ap(r.Rs, [1, 0, 0]), ey = ap(r.Rs, [0, 1, 0]), az = Math.atan2(punto(ey, V), punto(ex, V)), R = m.cabeza * kc * .36, H_ = Math.min(m0.cabeza * .34, m0.cabeza * .34 * (.35 + .65 * m.cuello / m0.cuello)), aro = (z, q) => Array.from({ length: 11 }, (_, i) => { const t = az + (i / 10 - .5) * Math.PI; return P(sum(sum(r.pecho, ap(r.Rs, [0, -.25, z])), sum(por(ex, Math.cos(t) * q), por(ey, Math.sin(t) * q * .92)))); });
       return blob(c, [...aro(-.15, R * 1.14), ...aro(H_, R).reverse()], L.ribete || L.dressD); }
     blob(c, manguito(a, b, [[0, w * .9], [.1, w * 1.12], [1, w * 1.02]], -.25), L.ribete || L.dressD); });
@@ -463,12 +463,12 @@ function dibujar(c, av, pose, o = {}){
   if (pose.libro && !o.soloCabeza) { const q = sum([r.cadera[0], r.cadera[1], .5], ap(r.R0, [pose.libro[0], pose.libro[1], 0])), ms = [0, 1].map(l => H(r.mano[l])); meter(Math.min(H(q), ...ms.filter(h => h > H(q) - 2).map(h => h - .4)), () => libro(c, r, P, s)); }
   const nCuerpo = partes.length;   // (de aquí en adelante, la cabeza y el pelo)
   const rad0 = m.cabeza;
-  const rad = m.cabeza, hc = sum(r.cabeza, [0, 0, rad0 * (FORMAS[av.tipo]?.subir ?? .2)]), Hr = ap(r.Rh, [1, 0, 0]), f0 = ap(r.Rh, [0, 1, 0]), u0 = ap(r.Rh, [0, 0, 1]);
+  const rad = m.cabeza, hc = sum(r.cabeza, [0, 0, rad0 * (FORMAS[av.rostro || av.tipo]?.subir ?? .2)]), Hr = ap(r.Rh, [1, 0, 0]), f0 = ap(r.Rh, [0, 1, 0]), u0 = ap(r.Rh, [0, 0, 1]);
   const alza = .9 * E.camara.alto * Math.max(0, f0[0] * V[0] + f0[1] * V[1]) / (Math.hypot(V[0], V[1]) || 1) * RAD;
   const Hf = sum(por(f0, Math.cos(alza)), por(u0, Math.sin(alza))), Hu = res(por(u0, Math.cos(alza)), por(f0, Math.sin(alza)));
   const dirEsf = (az, el) => { const a = az * RAD, e = el * RAD; return sum(por(sum(por(Hr, Math.sin(a)), por(Hf, Math.cos(a))), Math.cos(e)), por(Hu, Math.sin(e))); };
   const nina = L.estilo === 'trenzas' || L.estilo === 'rizos', joven = nina || /^nin[ao]/.test(av.tipo);
-  const F = FORMAS[av.tipo] || (joven ? FORMAS.nina : FORMAS.mujer);
+  const F = FORMAS[av.rostro || av.tipo] || (joven ? FORMAS.nina : FORMAS.mujer);
   // la superficie de la cabeza, a la manera de Takahata: un cráneo redondo arriba y, abajo, pómulo, mandíbula y mentón
   const esf = (az, el, k = 1) => {
     const a = az * RAD, e = el * RAD; let x = Math.sin(a) * Math.cos(e), y = Math.cos(a) * Math.cos(e), z = Math.sin(e);
@@ -621,7 +621,7 @@ c.beginPath(); c.moveTo(...pt(-.30, -.55)); c.bezierCurveTo(...pt(-.45, .35), ..
     }
     o.sien = est; }
   else if (L.estilo === 'suelto') {   // (mechones que nacen detrás de las orejas y caen por la espalda, cada uno hasta su largo)
-    const abj = unit(sum(por([0, 0, -1], .75), por(ap(r.Rs, [0, 0, -1]), .6))), atr = ap(r.Rs, [0, -1, 0]), lado = por(ap(r.Rs, [1, 0, 0]), FORMAS[av.tipo]?.anime ? .62 : 1), lgo = rad * (L.melena || 4.3), LG = [.80, .93, .86, 1.02, .95, 1.06, .92, 1.0, .84, .95, .78];
+    const abj = unit(sum(por([0, 0, -1], .75), por(ap(r.Rs, [0, 0, -1]), .6))), atr = ap(r.Rs, [0, -1, 0]), lado = por(ap(r.Rs, [1, 0, 0]), FORMAS[av.rostro || av.tipo]?.anime ? .62 : 1), lgo = rad * (L.melena || 4.3), LG = [.80, .93, .86, 1.02, .95, 1.06, .92, 1.0, .84, .95, .78];
     const T = LG.map((k, i) => { const x = (i - 5) / 5, az = (180 + x * 66) * RAD, ra = sum(por(Hf, Math.cos(az) * rad * .74), por(Hr, Math.sin(az) * rad * .70)), q0 = sum(hc, sum(ra, por(Hu, rad * .42)));
       const pto = (t, ab, fo) => { const p = sum(q0, sum(por(abj, lgo * k * t), sum(por(lado, x * -rad * ab), por(atr, rad * fo)))); if (p[2] < .5) p[2] = .5; return p; };
       return [q0, pto(.20, .34, .20), pto(.46, .62, .34), pto(.74, .80, .36), pto(1, .78 + (i % 2 ? .12 : -.06), .24)]; });
@@ -672,7 +672,17 @@ c.beginPath(); c.moveTo(...pt(-.30, -.55)); c.bezierCurveTo(...pt(-.45, .35), ..
     let hc = hc0; if (saca > 0) { const [zx, zy] = [ap(r.R0, [1, 0, 0]), [0, 0, 1]], Hz = unit(sum(por(Hu, 1 - saca), por(zy, saca))), x0 = sum(por([Rh[0], Rh[3], Rh[6]], 1 - saca), por(zx, saca)), Hx = unit(sum(x0, por(Hz, -punto(x0, Hz)))), Hy = cruz(Hz, Hx);
       Rh = [0, 1, 2].flatMap(i => [Hx[i], Hy[i], Hz[i]]); Hu = Hz; const al = sum(hc0, por(zx, rad * 2.35)); hc = sum(por(hc0, 1 - saca), por([al[0], al[1], .5 - rad * .9], saca)); hc = sum(hc, [0, 0, Math.sin(saca * Math.PI) * rad * .5]); }
     if (L.hatCinta) dePaja(hc, Rh, 'adelante');
-    else if (L.hat === 'oscuro') {
+    else if (L.hat === 'punta') {   // (de hechicera: ala ancha y ondulada, cono alto con la punta quebrada hacia atrás y al lado, y su cinta)
+      const en = (x, y, z) => P(sum(hc, ap(Rh, [x * rad, y * rad, z * rad]))), aro = (q, z, x = 0, y = 0, N = 24) => Array.from({ length: N }, (_, i) => { const a = i / N * TAU; return en(x + Math.cos(a) * q, y + Math.sin(a) * q, z + (q > 1.3 ? .07 * Math.sin(a * 2 + .6) : 0)); });
+      const C = L.hatCol || '#2f5a4c', T = [[.93, .80, 0, 0], [.74, 1.18, 0, -.03], [.52, 1.56, .02, -.10], [.33, 1.86, .07, -.24]];
+      blob(c, aro(1.72, .76), C);
+      blob(c, envoltura([...aro(.33, 1.84, .07, -.22), ...aro(.19, 1.98, .24, -.52), en(.46, -.86, 1.84)]), C);
+      const cono = envoltura(T.flatMap(([q, z, x, y]) => aro(q, z, x, y))); blob(c, cono, C);
+      const cin = (q, z) => Array.from({ length: 24 }, (_, i) => [Math.cos(i / 24 * TAU) * q, Math.sin(i / 24 * TAU) * q, z]); c.save(); c.beginPath(); traza(c, cono); c.closePath(); c.clip();
+      const ve_ = [...cin(.94, .84)].map((p, i) => [p, cin(.86, 1.05)[i]]), k0 = ve_.findIndex((_, i) => { const f = j => punto(ap(Rh, [Math.cos(j / 24 * TAU), Math.sin(j / 24 * TAU), 0]), V) > -.05; return f(i) && !f((i + 23) % 24); });
+      if (k0 >= 0) { const I = []; for (let j = 0; j < 24; j++) { const a = (k0 + j) % 24; if (punto(ap(Rh, [Math.cos(a / 24 * TAU), Math.sin(a / 24 * TAU), 0]), V) <= -.05) break; I.push(a); } if (I.length > 2) blob(c, [...I.map(i => en(...ve_[i][0])), ...I.map(i => en(...ve_[i][1])).reverse()], L.hatBanda || '#d9a93f'); }
+      c.restore();
+    } else if (L.hat === 'oscuro') {
       blob(c, anillo(sum(hc, por(Hu, rad * .92)), Rh, rad * 1.08, rad * 1.08, 18).map(P), '#2f2b30');
       blob(c, envoltura([...anillo(sum(hc, por(Hu, rad * .94)), Rh, rad * .68, rad * .68), ...anillo(sum(hc, por(Hu, rad * 1.5)), Rh, rad * .6, rad * .6)].map(P)), '#3a353c');
     } else {
