@@ -15,7 +15,7 @@ const FUENTES = {
   robot: { url: 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/RobotExpressive/RobotExpressive.glb', reposo: 'Idle',
     nombres: h => h.replace(/[.]/g, ''),
     clips: { Wave: 'saludar', Yes: 'decir que sí', No: 'decir que no', ThumbsUp: 'pulgar arriba', Running: 'correr (robot)', Jump: 'saltar', Death: 'caerse (robot)' } },
-  quaternius: { archivo: () => bajarQuaternius(), reposo: 'Idle_Loop',
+  quaternius: { archivo: () => bajarQuaternius(), reposo: 'Idle_Loop', pie: 31,
     nombres: h => ({ Hips: 'pelvis', Neck: 'neck_01', Head: 'Head', 'UpperArm.L': 'upperarm_l', 'LowerArm.L': 'lowerarm_l', 'Palm2.L': 'hand_l', 'UpperArm.R': 'upperarm_r', 'LowerArm.R': 'lowerarm_r', 'Palm2.R': 'hand_r',
       'UpperLeg.L': 'thigh_l', 'LowerLeg.L': 'calf_l', 'LowerLeg.L_end': 'foot_l', 'Foot.L_end': 'ball_l', 'UpperLeg.R': 'thigh_r', 'LowerLeg.R': 'calf_r', 'LowerLeg.R_end': 'foot_r', 'Foot.R_end': 'ball_r' })[h],
     clips: { Idle_Loop: 'quieta', Walk_Loop: 'caminar', Walk_Formal_Loop: 'caminar formal', Jog_Fwd_Loop: 'trotar', Sprint_Loop: 'correr', Crouch_Idle_Loop: 'agachada', Crouch_Fwd_Loop: 'caminar agachada',
@@ -103,7 +103,7 @@ function aPose(f, reposo){
   const brazos = ['L', 'R'].map((k, l) => { const s = l ? 1 : -1; return miembro(norm(enTronco(res(W('LowerArm.' + k), W('UpperArm.' + k)))), norm(enTronco(res(W('Palm2.' + k), W('LowerArm.' + k)))), s, 1); });
   const piernas = ['L', 'R'].map((k, l) => {
     const s = l ? 1 : -1, [ad, af, ro] = miembro(norm(cuerpo(res(W('LowerLeg.' + k), W('UpperLeg.' + k)))), norm(cuerpo(res(W('LowerLeg.' + k + '_end'), W('LowerLeg.' + k)))), s, -1);
-    const pie = cuerpo(res(W('Foot.' + k + '_end'), W('LowerLeg.' + k + '_end'))), incl = Math.atan2(pie[2], Math.hypot(pie[0], pie[1])) / RAD;
+    const pie = cuerpo(res(W('Foot.' + k + '_end'), W('LowerLeg.' + k + '_end'))), incl = Math.atan2(pie[2], Math.hypot(pie[0], pie[1])) / RAD + (reposo.pie || 0);   // (reposo.pie: cuánto baja, en esa fuente, la línea del tobillo a los dedos con el pie plano; sin eso andan como con tacos)
     return [ad, af, ro, Math.max(-45, Math.min(45, incl - (ad - ro)))];
   });
   const mira = ap(RsT, cuerpo(mundo(f.mira))), cabeza = [Math.atan2(mira[0], mira[1]) / RAD, -Math.atan2(mira[2], Math.hypot(mira[0], mira[1])) / RAD];
@@ -120,7 +120,7 @@ if (require.main === module) (async () => {
   for (const [fuente, F] of Object.entries(FUENTES)) {
     const datos = await muestrear(F);
     const f0 = datos[F.reposo][0], W0 = k => mundo(f0[k]);
-    const reposo = { bajo: Math.min(...['LowerLeg.L_end', 'LowerLeg.R_end', 'Foot.L_end', 'Foot.R_end'].map(k => W0(k)[2])), pierna: Math.hypot(...res(W0('UpperLeg.L'), W0('LowerLeg.L'))) + Math.hypot(...res(W0('LowerLeg.L'), W0('LowerLeg.L_end'))) };
+    const reposo = { pie: F.pie, bajo: Math.min(...['LowerLeg.L_end', 'LowerLeg.R_end', 'Foot.L_end', 'Foot.R_end'].map(k => W0(k)[2])), pierna: Math.hypot(...res(W0('UpperLeg.L'), W0('LowerLeg.L'))) + Math.hypot(...res(W0('LowerLeg.L'), W0('LowerLeg.L_end'))) };
     for (const [k, nombre] of Object.entries(F.clips)) out[nombre] = { fps: FPS, fuente, cuadros: datos[k].map(f => aPose(f, reposo)) };
     // sentarse en una silla: con los muslos hacia adelante, hay un taburete debajo (si no, quedaría en el aire)
     for (const n of ['sentarse', 'sentada', 'conversar sentada', 'levantarse']) if (out[n]?.fuente === fuente) for (const q of out[n].cuadros) if ((q.piernas[0][0] + q.piernas[1][0]) / 2 > 55) q.asiento = 'silla';

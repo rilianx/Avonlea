@@ -8,7 +8,7 @@
 // Escribe tools/cuerpo/estilos_bn.js.   (node tools/cuerpo/bandai.js)
 // Con «acciones»: escribe tools/cuerpo/acciones_bn.js —ver más abajo—.   (node tools/cuerpo/bandai.js acciones)
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
-const { aPose } = require('./cc0.js');
+const { aPose } = require('./cc0.js'), PIE = 40;   // (PIE: en estas capturas, el tobillo queda 40° más arriba que los dedos con el pie plano)
 const REPO = 'https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset.git', DATA = 'dataset/Bandai-Namco-Research-Motiondataset-1/data/';
 const ESTILOS = ['normal', 'happy', 'sad', 'angry', 'proud', 'not-confident', 'masculinity', 'feminine', 'childish', 'old', 'tired', 'active', 'musical', 'giant', 'chimpira'];
 const NOMBRE = { normal: 'normal', happy: 'alegre', sad: 'triste', angry: 'enojada', proud: 'orgullosa', 'not-confident': 'insegura', masculinity: 'masculina', feminine: 'femenina',
@@ -76,7 +76,7 @@ function convertir(archivo){
   const suelo = Math.min(...cic.flatMap(w => [w.Foot_L.p[1], w.Foot_R.p[1]]));   // (el tobillo apoyado, lo más bajo del ciclo)
   const reposo = { bajo: Math.min(...cic.flatMap(w => [w.Foot_L.p[1], w.Foot_R.p[1], w.Toes_L.p[1], w.Toes_R.p[1]])), pierna: L };
   const cuadros = cic.map(w => { const f = Object.fromEntries(Object.entries(MAPA).map(([k, h]) => [k, w[h].p])); f.mira = mv(w.Head.R, eje);
-    const p = aPose(f, { bajo: Infinity, pierna: L }); delete p.subirL; p.alto = Math.round((w.Hips.p[1] - suelo) / L * 1000) / 1000; return p; });
+    const p = aPose(f, { bajo: Infinity, pierna: L, pie: PIE }); delete p.subirL; p.alto = Math.round((w.Hips.p[1] - suelo) / L * 1000) / 1000; return p; });
   // (al ir derecho, la cabeza y el tronco miran adelante en promedio: lo que sobre es del calibrado, se quita)
   for (const j of [['cabeza', 0], ['girar']]) { const g = q => j[1] != null ? q[j[0]][j[1]] : q[j[0]], med = cuadros.reduce((t, q) => t + g(q), 0) / cuadros.length;
     for (const q of cuadros) { const v = Math.round((g(q) - med) * 10) / 10; if (j[1] != null) q[j[0]][j[1]] = v; else q[j[0]] = v; } }
@@ -111,7 +111,7 @@ function convertirAccion(archivo, max = 7){
   const bajo = Math.min(...F.slice(a, b + 1).flatMap(w => [w.Foot_L.p[1], w.Foot_R.p[1], w.Toes_L.p[1], w.Toes_R.p[1]]));
   const paso = Math.max(1, Math.round(1 / 15 / B.dt)), cuadros = [];
   for (let i = a; i <= b; i += paso) { const w = F[i], f = Object.fromEntries(Object.entries(MAPA).map(([k, h]) => [k, w[h].p])); f.mira = mv(w.Head.R, eje);
-    cuadros.push(aPose(f, { bajo, pierna: L })); }
+    cuadros.push(aPose(f, { bajo, pierna: L, pie: PIE })); }
   // (vuelta hacia adelante: el giro del tronco y de la cabeza del primer cuadro —de pie, quieta— es del calibrado)
   const g0 = cuadros[0].girar, c0 = cuadros[0].cabeza[0];
   for (const q of cuadros) { q.girar = Math.round((q.girar - g0) * 10) / 10; q.cabeza = [Math.max(-35, Math.min(35, q.cabeza[0] - c0)), Math.max(-25, Math.min(35, q.cabeza[1]))]; }   // (la cabeza, sin pasarse: es grande, y se nota)

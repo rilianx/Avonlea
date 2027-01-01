@@ -35,6 +35,8 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
   caminar y correr (los pies se apoyan quietos y las piernas salen de ahí), transiciones con el ancla fija
   (sentarse, levantarse, agacharse, acostarse…), mirar (cabeza, luego tronco) y alcanzar con la mano.
 - `avatares.js` — Ana, Diana, Marilla, la Sra. Lynde, Matthew, Gilbert: medidas, pelo, ropa, colores.
+  Ana, a prueba, va a la manera del anime (`nina_anime` en `TIPOS` y `FORMAS`: ojos grandes, flequillo, más estilizada); `?ana=normal`
+  la muestra con el cuerpo de las otras niñas.
 - `dibujo.js` — el dibujo a mano (lápiz doble que tiembla, acuarela), como el de antes. El grosor del lápiz crece con el
   zoom sólo hasta ×1,4; de ahí en más, apenas (`trazo`): de cerca los trazos no se ven gruesos.
 - `cc0.js` → `movimientos.js` — movimientos libres (CC0) pasados al esqueleto: la Universal Animation Library
@@ -131,6 +133,9 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
     baile no se tomó: gira tanto que no queda bien. En jugar.html son los botones 🙇 reverencia, 👋 adiós, 🙌 adiós
     (dos manos), 👉 por ahí, 📣 llamar, 🙋 ¡yo!, 🖐 hola y 🎉 ¡hurra! (`accionBN`): en el estilo de la manera de caminar
     de quien la hace, o el más parecido (`BN_PARECIDO`), o el normal; se juegan como un clip más («… 🎞 estilo»).
+- **el pie de las capturas**: en la fuente, la línea del tobillo a los dedos baja aunque el pie esté plano (40° en Bandai Namco, 31° en
+  Quaternius); se descuenta al generarlas (`pie` en cc0.js, `PIE` en bandai.js). Sin eso andan como con tacos. Al andar, `andarBN` pone la
+  cadera a la altura justa para que la suela toque el suelo.
 - **el verificador de colisiones** (`colisiones.js`, en escena.html y jugar.html): en cada cuadro revisa si alguna parte
   de un cuerpo se mete en algo sólido o en otra persona más de lo que se permite.
   - Los cuerpos son esferas (cabeza, pecho, trasero, espalda, manos, codos, rodillas) y tramos de esferas (brazos,

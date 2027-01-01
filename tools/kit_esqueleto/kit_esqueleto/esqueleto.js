@@ -62,11 +62,18 @@ function enPerspectiva(p){ const o = PERSP.ojo, d0 = p[0] - o[0], d1 = p[1] - o[
 const hondura = p => punto(p, VISTA);   // (más grande: más cerca de la cámara; se dibuja después)
 
 // ---- las medidas: un tipo de cuerpo, escalado; la cabeza grande es parte del estilo (dibujo para niños)
+// (la misma altura total de antes, que los muebles están a esa escala, repartida
+// como en las láminas de 1979: la niña y el niño, algo más de cuatro cabezas de alto; los grandes, cinco y media. ¿Más cabezones?: cabezaGrande)
 const TIPOS = {
-  nina:   { cola: .4, cabeza: 8,   cuello: 1.6, tronco: 13, hombros: 4.8, cadera: 3.3, fondo: 3.1, brazo: 8,  antebrazo: 7,   mano: 1.7, muslo: 9,  pierna: 8.5,  pie: 4.2, tobillo: 1.2, gBrazo: 1.5, gPierna: 1.8 },
-  nino:   { cola: .3, cabeza: 8,   cuello: 1.8, tronco: 14, hombros: 5.2, cadera: 3.3, fondo: 3.3, brazo: 8.6, antebrazo: 7.6, mano: 1.8, muslo: 9.8, pierna: 9.2, pie: 4.5, tobillo: 1.2, gBrazo: 1.6, gPierna: 1.9 },
-  mujer:  { busto: .9, cola: 1.2, cabeza: 8.2, cuello: 2,   tronco: 17, hombros: 5.8, cadera: 4,   fondo: 3.8, brazo: 10, antebrazo: 9,   mano: 1.9, muslo: 12, pierna: 11.5, pie: 5,   tobillo: 1.3, gBrazo: 1.7, gPierna: 2.1 },
-  hombre: { cola: .4, cabeza: 8.4, cuello: 2.2, tronco: 19, hombros: 6.8, cadera: 4.1, fondo: 4.2, brazo: 11, antebrazo: 10,  mano: 2.1, muslo: 13, pierna: 12.5, pie: 5.6, tobillo: 1.4, gBrazo: 1.9, gPierna: 2.3 },
+  nina:   { cola: .4, cabeza: 5.2, cuello: 1.7, tronco: 13.9, hombros: 4.2, cadera: 2.5, fondo: 2.7, brazo: 8,    antebrazo: 7.1, mano: 1.75, muslo: 11.6, pierna: 10.9, pie: 4.3, tobillo: 1.15, gBrazo: 1.2,  gPierna: 1.4 },
+  nino:   { cola: .3, cabeza: 5.3, cuello: 1.8, tronco: 14.8, hombros: 4.6, cadera: 2.7, fondo: 2.9, brazo: 8.7,  antebrazo: 7.7, mano: 1.85, muslo: 12.3, pierna: 11.7, pie: 4.6, tobillo: 1.2,  gBrazo: 1.3,  gPierna: 1.55 },
+  mujer:  { busto: .8, cola: 1, cabeza: 5.4, cuello: 2.2, tronco: 17.6, hombros: 5.5, cadera: 3.8, fondo: 3.4, brazo: 10.4, antebrazo: 9.2, mano: 1.95, muslo: 14.6, pierna: 13.9, pie: 5, tobillo: 1.25, gBrazo: 1.4,  gPierna: 1.9 },
+  hombre: { cola: .4, cabeza: 5.7, cuello: 2.6, tronco: 19.4, hombros: 6.7, cadera: 4,   fondo: 3.9, brazo: 11.4, antebrazo: 10.2, mano: 2.2, muslo: 15.4, pierna: 14.7, pie: 5.6, tobillo: 1.35, gBrazo: 1.7,  gPierna: 2.15 },
+  // (una niña a la manera del anime: más estilizada, de cinco cabezas y pico; se dibuja vestida, sin volumen)
+  nina_anime: { cola: .4, cabeza: 4.7, cuello: 1.8, tronco: 13.1, hombros: 3.9, cadera: 2.3, fondo: 2.5, brazo: 8.1, antebrazo: 7.4, mano: 1.55, muslo: 12.5, pierna: 12, pie: 4.2, tobillo: 1.1, gBrazo: 1, gPierna: 1.2 },
+  // (a la manera del anime, su volumen está en modelo.js: unas seis cabezas y media, piernas largas, manos y pies más chicos; adultos)
+  anime_m:  { contorno: 1, busto: .4, cabeza: 4.3, cuello: 2.5, tronco: 16.4, hombros: 4.7, cadera: 2.5, fondo: 2.8, brazo: 10.4, antebrazo: 9.7, mano: 1.9, muslo: 15.6, pierna: 16,   pie: 7.4, tobillo: 2.1, gBrazo: 1.1, gPierna: 1.5 },
+  anime_h:  { contorno: 1,            cabeza: 4.3, cuello: 2.9, tronco: 18.4, hombros: 6.5, cadera: 2.7, fondo: 3.2, brazo: 11.8, antebrazo: 10.8, mano: 2.1, muslo: 16.6, pierna: 17,   pie: 8.6, tobillo: 2.3, gBrazo: 1.4, gPierna: 1.8 },
 };
 // las medidas que se pueden cambiar a mano (avatar.medidas = { cadera: 4.6, … }), con su nombre
 const MEDIDAS = { escala: null, cabeza: 'cabeza (radio)', cuello: 'cuello', tronco: 'tronco (alto)', hombros: 'hombros (ancho)', busto: 'busto', cintura: 'cintura',
@@ -237,6 +244,10 @@ function JUGANDO(){ return {
 const ESTILOS = {
   caminar: {
     normal: { nombre: 'normal' },
+    // (de adultos: la pasarela, un pie delante del otro; un paseo sin apuro; y el paso de quien sabe a dónde va)
+    pasarela: { T: 1.12, apoyo: .6, zancada: .62, alto: .972, alzar: .08, brazo: 17, codo: 10, inclinar: -3, abre: 7, gira: 9, mira: 2, nombre: 'de pasarela', cuerpo(p, f){ p.ladear = 3 * sen(f + .05); for (const l of [0, 1]) p.piernas[l][1] = -3.5; } },
+    de_paseo: { T: 1.35, apoyo: .63, zancada: .48, alto: .97, alzar: .06, brazo: 10, codo: 16, inclinar: 1, abre: 5, gira: 3, mira: -3, nombre: 'de paseo, sin apuro', cuerpo(p, f){ p.cabeza[0] = 9 * sen(f * .5 % 1); } },
+    decidida: { T: .84, apoyo: .58, zancada: .7, alto: .945, alzar: .1, brazo: 30, codo: 26, inclinar: 6, gira: 6, mira: 1, nombre: 'decidida, a paso largo' },
     saltarina: { T: .78, apoyo: .55, alzar: .14, salto: .03, brazo: 24, codo: 22, inclinar: 2, rebote: 1, gira: 6, nombre: 'saltarina (a saltitos)' },
     erguida: { T: .9, zancada: .5, alzar: .06, brazo: 9, codo: 10, inclinar: -2, mira: -4, gira: 2, nombre: 'erguida (tiesa, pasos cortos)' },
     timida: { T: 1.05, zancada: .5, alzar: .07, brazo: 8, codo: 18, inclinar: 15, mira: 16, abre: 3, nombre: 'tímida (encorvada, mirando el suelo)' },
@@ -268,7 +279,7 @@ function bn(){ if (BN_ !== undefined) return BN_;
     ESTILOS[m]['bn_' + (modo === 'dash' ? 'dash_' : '') + est] = { bn: k, T: c.T, junta: JUNTA[modo], nombre: '🎞 ' + c.nombre + (modo === 'dash' ? ', a toda carrera' : '') }; }
   return BN_; }
 // (de cada persona: lo de las capturas donde calza —si no están cargadas, la propia de respaldo—)
-const MANERA = { Ana: { caminar: 'bn_childish', correr: 'atolondrada' }, Diana: { caminar: 'bn_happy', correr: 'bn_happy' }, Marilla: { caminar: 'bn_proud', correr: 'trotecito' },
+const MANERA = { Ana: { caminar: 'bn_normal', correr: 'atolondrada' }, Diana: { caminar: 'bn_happy', correr: 'bn_happy' }, Marilla: { caminar: 'bn_proud', correr: 'trotecito' },
   'la Sra. Lynde': { caminar: 'pesada', correr: 'trotecito' }, Matthew: { caminar: 'bn_not-confident', correr: 'bn_old' }, Gilbert: { caminar: 'bn_active', correr: 'bn_active' } };
 const JUNTA = { caminar: .4 };   // (de lo que una captura abre los brazos, cuánto queda)
 const RESPALDO = { bn_childish: 'saltarina', bn_happy: 'normal', bn_proud: 'erguida', 'bn_not-confident': 'timida', bn_old: 'trotecito', bn_active: 'normal' };
@@ -281,13 +292,102 @@ function andarBN(av, fase, P){
   const C = bn()[P.bn], n = C.cuadros.length, x = (((fase % 1) + 1) % 1) * n, i = Math.floor(x) % n, u = x - Math.floor(x), m = medidas(av);
   const a = C.cuadros[i], b = C.cuadros[(i + 1) % n], p = mezclar({ ...a, alto: a.alto * m.L + m.tobillo }, { ...b, alto: b.alto * m.L + m.tobillo }, u);
   if (P.junta) p.brazos = p.brazos.map(([a, ab, c]) => [a, ab > 8 ? 8 + (ab - 8) * P.junta : ab, c]);   // (los brazos de la captura, menos abiertos: de atrás hacían una V)
+  // (la cadera, a la altura justa para que la suela más baja toque el suelo: al andar, siempre; al correr, en lo más bajo del ciclo —lo demás es vuelo—)
+  const falta = q => Math.max(...q.piernas.map(([ad, af, ro, to]) => suelaBajo(m, ad, af, ro, to))) - q.alto;
+  if (/^caminar/.test(P.bn)) p.alto += falta(p);
+  else { const k = [P.bn, m.muslo, m.pierna, m.pie, m.tobillo].join(); if (!PISO_BN.has(k)) PISO_BN.set(k, Math.max(...C.cuadros.map(q => falta({ ...q, alto: q.alto * m.L + m.tobillo })))); p.alto += PISO_BN.get(k); }
   return { ...p, ancla: 'cadera' }; }   // (unidades por segundo)
+// (cuánto queda la suela —el talón o la punta, lo más bajo— por debajo de la cadera, con esos ángulos de la pierna)
+const PISO_BN = new Map();
+function suelaBajo(m, ad, af, ro, to){ const g = (to ?? ro - ad) - (ro - ad), c = Math.cos(af * RAD), s = Math.sin(g * RAD); return c * (m.muslo * Math.cos(ad * RAD) + m.pierna * Math.cos((ad - ro) * RAD)) + m.tobillo * Math.cos(g * RAD) + Math.max(m.pie * .22 * s, -m.pie * .78 * s); }
 // una pierna que llega con el tobillo a (y, z) desde la cadera, en el plano de adelante
 function piernaHasta(m, y, z){
   const L1 = m.muslo, L2 = m.pierna, d0 = Math.hypot(y, z), d = Math.min(d0, L1 + L2 - 1e-3);
   const rod = 180 - Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)))) / RAD;
   const ade = Math.atan2(y, -z) / RAD + Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))) / RAD;
   return { ade, rod, corta: d0 > L1 + L2 - 1e-3 };
+}
+// ---- arrodillarse: una rodilla en el suelo y el otro pie adelante. No son ángulos fijos: salen de las medidas de cada
+// cuerpo, para que la rodilla, la punta de atrás, la planta de adelante y la mano toquen el suelo sea cual sea el largo
+// de las piernas o los brazos. u: de 0 (de pie) a 1 (abajo); opc.lado: la rodilla que baja (1, la derecha); opc.mano:
+// 'suelo' (la de ese lado, abajo, como para tomar algo) o 'rodilla' (las dos sobre la rodilla de adelante)
+function pata(m, s, [pa, pf, ro, to]){   // (una pierna sola, desde la cadera, mirando a y)
+  const Rt = mul(Rx(pa), Ry(-s * pf)), K = ap(Rt, [0, 0, -m.muslo]), Rk = mul(Rt, Rx(-ro)), A = sum(K, ap(Rk, [0, 0, -m.pierna])), Rf = mul(Rk, Rx(to ?? ro - pa));
+  return { K, A, punta: sum(A, ap(Rf, [0, m.pie * .78, -m.tobillo])), talon: sum(A, ap(Rf, [0, -m.pie * .22, -m.tobillo])) };
+}
+function piernaA(m, s, pf, y, z, paso){   // (el tobillo en y, z desde la cadera, con la pierna abierta pf; paso: la inclinación del pie, + la punta arriba)
+  const k = piernaHasta(m, y, z); let a = k.ade, b = k.rod;
+  for (let i = 0; i < 5; i++) { const f = (p, q) => { const A = pata(m, s, [p, pf, q, 0]).A; return [A[1] - y, A[2] - z]; }, e = f(a, b), ea = f(a + .1, b), eb = f(a, b + .1), j = [(ea[0] - e[0]) / .1, (eb[0] - e[0]) / .1, (ea[1] - e[1]) / .1, (eb[1] - e[1]) / .1], D = j[0] * j[3] - j[1] * j[2];
+    if (Math.abs(D) < 1e-4) break; const t = v => Math.max(-8, Math.min(8, v)); a -= t((e[0] * j[3] - e[1] * j[1]) / D); b = Math.max(0, b - t((e[1] * j[0] - e[0] * j[2]) / D)); }
+  return [a, pf, b, paso - a + b];
+}
+const biseca = (f, a, b) => { const sa = Math.sign(f(a)); for (let i = 0; i < 26; i++) { const c = (a + b) / 2; if (Math.sign(f(c)) === sa) a = c; else b = c; } return (a + b) / 2; };
+const ABAJO = new Map();
+const LIBRO = [2.1, 2.9, 1.1];   // (medio ancho, medio largo y alto del libro que se recoge: pose.libro = [x, y, alto] desde la cadera, el alto desde el suelo)
+function deRodillas(av, k, mano, libro){
+  const m = medidas(av), llave = k + mano + !!libro + Object.values(m).map(v => v.toFixed(2)).join(); if (ABAJO.has(llave)) return ABAJO.get(llave);
+  const l = 1 - k, sk = k ? 1 : -1, doblada = 156; let TAL = -70; const atras = pa => [pa, 9, doblada, TAL - pa + doblada];
+  // la de atrás: rodilla y punta en el suelo a la vez; de ahí sale la altura de la cadera
+  const igual = a => { const q = pata(m, sk, atras(a)); return q.K[2] - m.gPierna - q.punta[2]; }; while (TAL < -20 && igual(15) * igual(88) > 0) TAL += 5;   // (un pie muy largo: más tendido)
+  const pa = biseca(igual, 15, 88), Q = pata(m, sk, atras(pa)), h = -Math.min(Q.K[2] - m.gPierna, Q.punta[2]);
+  // la de adelante: la planta entera, y la canilla casi a plomo
+  const z = m.tobillo - h, mira = y => { const P = piernaA(m, -sk, 7, y, z, 0); return P[0] - P[2] + 5; }; let y1 = biseca(mira, m.L * .12, Math.sqrt(Math.max(1, (m.L * .97) ** 2 - z * z)));
+  const P = piernaA(m, -sk, 7, y1, z, 0);
+  const pose = { inclinar: 27, girar: 0, cabeza: [sk * 14, 2], brazos: [[30, 10, 30], [30, 10, 30]], piernas: [], alto: h, ancla: 'cadera' }; pose.piernas[k] = atras(pa); pose.piernas[l] = P;
+  const brazo = (p, lado, donde) => alcanzar(av, p, lado, donde(armar(av, p, { rumbo: 0 })), { rumbo: 0 }).pose;
+  const enRodilla = lado => r => sum(r.rodilla[l], [(lado === l ? 0 : -(l ? 1 : -1)) * m.mano * .8, m.gPierna * .1 - m.mano * .5, m.gPierna * .65 + m.mano * .2]), enSuelo = r => [Math.max(sk * r.rodilla[k][0] + m.gPierna + m.mano * .5, sk * r.hombro[k][0]) * sk, Math.max(r.hombro[k][1] + m.mano, r.rodilla[k][1] - m.gPierna), m.mano * 1.35 + (libro ? LIBRO[2] : 0)];
+  let mejor = null;
+  for (const inc of mano === 'suelo' ? [24, 30, 36, 42, 48, 54, 60, 66] : [12]) { let p = { ...copiar(pose), inclinar: inc, ...(mano === 'suelo' ? { ladear: sk * Math.min(18, 8 + (inc - 24) * .4), girar: sk * 6 } : {}) }; const ob = mano === 'suelo' ? enSuelo : enRodilla(k); p.brazos[k] = mano === 'suelo' ? [38, 4, 8] : [50, 0, 60];
+    p = brazo(p, k, ob); const rr = armar(av, p, { rumbo: 0 }), e = largo(res(rr.mano[k], ob(rr))); if (!mejor || e < mejor.e - .15) mejor = { e, p }; if (e < .35) break; }
+  // la otra mano, en la rodilla de adelante: de las maneras de llegar, la del codo caído, junto al cuerpo
+  let p = copiar(mejor.p); { let nota = 1e9, b = null; const meta = enRodilla(l);
+    const vale = q => { const rr = armar(av, q, { rumbo: 0 }), H = rr.hombro[l], C = rr.codo[l]; return largo(res(rr.mano[l], meta(rr))) * 2 + Math.max(0, C[2] - H[2] + m.brazo * .75) + Math.max(0, Math.abs(C[0] - H[0]) - m.brazo * .35); };
+    for (let a = -60; a <= 90; a += 10) for (let f = -10; f <= 50; f += 12) for (let c = 50; c <= 150; c += 10) { p.brazos[l] = [a, f, c]; const v = vale(p); if (v < nota) { nota = v; b = [a, f, c]; } }
+    p.brazos[l] = b; for (const d of [5, 2.5, 1, .5]) for (let v = 0; v < 6; v++) for (let i = 0; i < 3; i++) for (const g of [-d, d]) { const q = copiar(p); q.brazos[l][i] = Math.max([-60, -15, 0][i], Math.min([170, 120, 150][i], q.brazos[l][i] + g)); const w = vale(q); if (w < nota) { nota = w; p = q; } } }
+  p.cabeza = [sk * 12, mano === 'suelo' ? 6 - (p.inclinar - 24) * .5 : 0];
+  p.corrido = [0, -y1]; if (libro && mano === 'suelo') { const q = armar(av, { ...p, corrido: null }, { rumbo: 0 }).mano[k]; p.libro = [q[0], q[1] + LIBRO[1] * .55, 0]; }
+  const f = { pose: p, h, y1, punta: Q.punta[1], TAL }; if (ABAJO.size > 60) ABAJO.clear(); ABAJO.set(llave, f); return f;
+}
+function arrodillarse(av, u = 1, { lado = 1, mano = 'suelo', libro = false } = {}){
+  const F = deRodillas(av, lado, mano, libro); if (u >= 1) return copiar(F.pose);
+  const m = medidas(av), e = (a, b) => { const v = Math.max(0, Math.min(1, (u - a) / (b - a))); return v * v * (3 - 2 * v); }, l = 1 - lado, sk = lado ? 1 : -1, mix = (a, b, v) => a + (b - a) * v;
+  // (el pie de adelante no se mueve; el otro da un paso atrás y queda sobre la punta; el cuerpo baja entre los dos)
+  const pas = e(0, .5), baj = e(.12, 1), h = mix(m.L * .992 + m.tobillo, F.h, baj), cy = mix(0, -F.y1, e(.05, .95)), inc = mix(0, F.TAL, e(.05, .8)), pf = [mix(3, 7, baj), mix(3, 9, baj)];
+  const pu = mix(m.pie * .78, F.punta - F.y1, pas), a = inc * RAD, ty = pu - (Math.cos(a) * m.pie * .78 + Math.sin(a) * m.tobillo), tz = m.L * .07 * Math.sin(Math.PI * pas) - (Math.sin(a) * m.pie * .78 - Math.cos(a) * m.tobillo);
+  const p = mezclar(POSTURAS.de_pie, F.pose, e(.1, 1)); for (const b of [0, 1]) p.brazos[b] = p.brazos[b].map((v, i) => mix(POSTURAS.de_pie.brazos[b][i], F.pose.brazos[b][i], e(b === lado ? .15 : .3, 1)));
+  p.piernas = []; p.piernas[l] = piernaA(m, -sk, pf[0], -cy, m.tobillo - h, 0); p.piernas[lado] = piernaA(m, sk, pf[1], ty - cy, tz - h, inc); p.alto = h; p.ancla = 'cadera'; p.corrido = [0, cy]; if (F.pose.libro) p.libro = [F.pose.libro[0], F.pose.libro[1] - F.y1 - cy, 0]; return p;
+}
+// ---- recoger algo del suelo con las dos manos, los pies quietos y planos: 'cuclillas' (baja el cuerpo entero) o
+// 'doblada' (las piernas casi rectas, el tronco cuelga de la cadera). También salen de las medidas; u: de 0 (de pie) a 1
+function alRecoger(av, modo, libro){
+  const m = medidas(av), llave = modo + !!libro + Object.values(m).map(v => v.toFixed(2)).join(); if (ABAJO.has(llave)) return ABAJO.get(llave);
+  const cuc = modo === 'cuclillas', pf = cuc ? 15 : 3, pierna = ro => cuc ? [ro - 27, pf, ro, 27] : [ro * .5 + 5, pf, ro, ro * .5 - 5];
+  const intento = (inc, ro) => { const A = pata(m, 1, pierna(ro)).A, h = m.tobillo - A[2], p = { inclinar: inc, girar: 0, cabeza: [0, cuc ? -inc * .30 : -54], brazos: [], piernas: [pierna(ro), pierna(ro)], alto: h, ancla: 'cadera' };
+    const r0 = armar(av, { ...p, brazos: [[0, 0, 0], [0, 0, 0]] }, { rumbo: 0 }), yy = cuc ? Math.max(r0.punta[0][1] + LIBRO[1] * 1.15, r0.hombro[0][1] + (m.brazo + m.antebrazo) * .30) : Math.max(r0.punta[0][1] + LIBRO[1] * .88, r0.hombro[0][1] - m.mano), meta = [LIBRO[0] + m.mano * .18, yy, m.mano * 1.2 + (libro ? .5 : .15)];
+    let b = [inc, 2, 10], nota = 1e9; const vale = q => { const q2 = armar(av, { ...p, brazos: [q, q] }, { rumbo: 0 }); return largo(res(q2.mano[1], meta)) + .01 * q[2]; };
+    for (const a of [-40, -20, 0, 20]) for (const c of [8, 30, 60]) { const q = [inc + a, 0, c], v = vale(q); if (v < nota) { nota = v; b = q; } }
+    for (const d of [8, 4, 2, 1, .5]) for (let v = 0; v < 8; v++) for (let i = 0; i < 3; i++) for (const g of [-d, d]) { const q = [...b]; q[i] = Math.max([-60, -15, 0][i], Math.min([170, 60, 150][i], q[i] + g)); const w = vale(q); if (w < nota) { nota = w; b = q; } }
+    p.brazos = [b, [...b]]; return { p, h, y1: A[1], nota, yy }; };
+  let mejor = null; const prueba = (i, k) => { const t = intento(i, k); if (!mejor || t.nota < mejor.nota - .2) mejor = t; return mejor.nota < .6; };
+  if (cuc) [24, 30, 36, 42, 48, 54, 60, 68].some(i => prueba(i, 148)); else [[92, 6], [98, 8], [104, 12], [108, 16], [113, 18], [116, 18], [118, 18], [120, 26], [122, 36], [124, 48], [124, 62], [124, 78], [124, 95]].some(([i, k]) => prueba(i, k));
+  const { p, h, y1, yy } = mejor; p.corrido = [0, -y1]; if (libro) p.libro = [0, yy + .7, 0];
+  const f = { pose: p, h, y1, pf }; if (ABAJO.size > 60) ABAJO.clear(); ABAJO.set(llave, f); return f;
+}
+function recoger(av, u = 1, { modo = 'cuclillas', libro = false } = {}){
+  const F = alRecoger(av, modo, libro); if (u >= 1) return copiar(F.pose);
+  const m = medidas(av), e = (a, b) => { const v = Math.max(0, Math.min(1, (u - a) / (b - a))); return v * v * (3 - 2 * v); }, mix = (a, b, v) => a + (b - a) * v, w = e(0, 1), h = mix(m.L * .992 + m.tobillo, F.h, w), cy = mix(0, -F.y1, w), pf = mix(3, F.pf, w);
+  const p = mezclar(POSTURAS.de_pie, F.pose, w); p.piernas = [-1, 1].map(s => piernaA(m, s, pf, -cy, m.tobillo - h, 0)); p.alto = h; p.ancla = 'cadera'; p.corrido = [0, cy];
+  if (F.pose.libro) p.libro = [0, F.pose.libro[1] - F.y1 - cy, 0]; else delete p.libro; return p;
+}
+// (un gesto grabado en otro cuerpo, con una rodilla abajo: la misma pose, con los apoyos en el suelo de éste)
+function asentar(av, pose){
+  const m = medidas(av), r = armar(av, pose), p = copiar(pose), k = r.rodilla[1][2] < r.rodilla[0][2] ? 1 : 0, l = 1 - k, baja = r.rodilla[k][2] - m.gPierna, abajo = Math.max(0, Math.min(1, (m.L * .30 - baja) / (m.L * .14))), h = r.cadera[2] - baja * abajo;
+  if (!abajo) return p;
+  const mez = (a, b) => a + (b - a) * abajo, sg = q => q ? 1 : -1, A = pata(m, sg(k), pose.piernas[k]), B = pata(m, sg(l), pose.piernas[l]);
+  const pf = pose.piernas[k][1], c = Math.max(-1, Math.min(1, (h - m.gPierna) / (m.muslo * Math.cos(pf * RAD)))), pa = Math.sign(pose.piernas[k][0] || 1) * Math.acos(c) / RAD, f = ro => { const q = pata(m, sg(k), [pa, pf, ro, -68 - pa + ro]); return q.punta[2] + h; }, ro = biseca(f, 20, Math.min(150, pa + 120));
+  p.piernas[k] = [pa, pf, ro, -68 - pa + ro].map((v, i) => mez(pose.piernas[k][i] ?? pose.piernas[k][2] - pose.piernas[k][0], v));
+  const z = mez(B.A[2], m.tobillo - h), P = piernaA(m, sg(l), pose.piernas[l][1], B.A[1], z, 0); p.piernas[l] = P;
+  for (const q of ['subir', 'subirL']) if (p[q]) p[q] *= 1 - abajo; delete p.alto; return p;   // (sin alto: el cuerpo baja hasta apoyarse, y nunca se hunde)
 }
 function pieEnMarcha(P, S, L, q){
   q = ((q % 1) + 1) % 1;
@@ -391,6 +491,6 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
 
 const HOJA = [.97, .24];   // (la hoja en que se escribe, sobre las rodillas: cuánto va hacia adelante y cuánto hacia arriba)
 return { HOJA, cuadroEn, volcada, bocaDe, MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
-  medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, perspectiva, prof, profDe, desdeOjo, piernaHasta,
+  medidas, armar, andar, velocidad, transicion, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, perspectiva, prof, profDe, desdeOjo, piernaHasta, arrodillarse, recoger, asentar, LIBRO,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });
