@@ -4,6 +4,7 @@
 //   copa: cómo se ve cada árbol — flor · florece (verde, con las últimas flores) · verde · fruta · dorada · rala · desnuda · brotes
 //   cae:  qué suelta cada árbol y cuántos por minuto, sin viento (con una racha, varias veces más)
 //   en_el_suelo: cuántos quedan debajo de cada árbol · nieva: qué parte de los días
+//   viento: cuánto sopla, de 0 a 1 (si no dice, .4: una brisa, y cada tanto una racha) — mece las copas, el pelo y las faldas
 import { naturalezaDe } from '../comun/lenguaje'
 
 const petalos = (por_minuto: number, en_el_suelo: number) => ({ que: 'petalo', por_minuto, en_el_suelo }) as const
@@ -13,15 +14,15 @@ export const naturaleza = naturalezaDe({
   meses: {
     // (junio, cuando llega Ana: el Camino Blanco todavía en flor, y a los manzanos se les van las últimas)
     junio: { suelo: 'verde', mariposas: true, copa: { en_flor: 'flor', manzano: 'florece', roble: 'verde' }, cae: { en_flor: petalos(34, 26), manzano: petalos(14, 14) } },
-    julio: { suelo: 'verde', mariposas: true, copa: { en_flor: 'verde', manzano: 'verde', roble: 'verde' }, cae: { roble: hojas(.5, 1), manzano: hojas(.5, 1) } },
+    julio: { suelo: 'verde', viento: .3, mariposas: true, copa: { en_flor: 'verde', manzano: 'verde', roble: 'verde' }, cae: { roble: hojas(.5, 1), manzano: hojas(.5, 1) } },
     agosto: { suelo: 'verde', mariposas: true, copa: { en_flor: 'verde', manzano: 'fruta', roble: 'verde' }, cae: { roble: hojas(1, 2), manzano: hojas(1, 2), en_flor: hojas(1, 2) } },
     septiembre: { suelo: 'verde', mariposas: true, copa: { en_flor: 'verde', manzano: 'fruta', roble: 'verde' }, cae: { roble: hojas(4, 6), manzano: hojas(3, 5), en_flor: hojas(5, 7) } },
-    octubre: { suelo: 'dorado', mariposas: false, copa: { en_flor: 'dorada', manzano: 'dorada', roble: 'dorada' }, cae: { en_flor: hojas(38, 34), manzano: hojas(30, 28), roble: hojas(36, 34) } },
-    noviembre: { suelo: 'seco', mariposas: false, copa: { en_flor: 'desnuda', manzano: 'rala', roble: 'rala' }, cae: { manzano: hojas(6, 30), roble: hojas(8, 38) } },
+    octubre: { suelo: 'dorado', viento: .6, mariposas: false, copa: { en_flor: 'dorada', manzano: 'dorada', roble: 'dorada' }, cae: { en_flor: hojas(38, 34), manzano: hojas(30, 28), roble: hojas(36, 34) } },
+    noviembre: { suelo: 'seco', viento: .8, mariposas: false, copa: { en_flor: 'desnuda', manzano: 'rala', roble: 'rala' }, cae: { manzano: hojas(6, 30), roble: hojas(8, 38) } },
     diciembre: { suelo: 'nieve', nieva: .5, mariposas: false, copa: { en_flor: 'desnuda', manzano: 'desnuda', roble: 'desnuda' }, cae: {} },
     enero: { suelo: 'nieve', nieva: .6, mariposas: false, copa: { en_flor: 'desnuda', manzano: 'desnuda', roble: 'desnuda' }, cae: {} },
     febrero: { suelo: 'nieve', nieva: .5, mariposas: false, copa: { en_flor: 'desnuda', manzano: 'desnuda', roble: 'desnuda' }, cae: {} },
-    marzo: { suelo: 'seco', mariposas: false, copa: { en_flor: 'desnuda', manzano: 'desnuda', roble: 'desnuda' }, cae: {} },
+    marzo: { suelo: 'seco', viento: .8, mariposas: false, copa: { en_flor: 'desnuda', manzano: 'desnuda', roble: 'desnuda' }, cae: {} },
     abril: { suelo: 'seco', mariposas: false, copa: { en_flor: 'brotes', manzano: 'brotes', roble: 'brotes' }, cae: {} },
     mayo: { suelo: 'verde', mariposas: true, copa: { en_flor: 'flor', manzano: 'flor', roble: 'verde' }, cae: { en_flor: petalos(24, 14), manzano: petalos(30, 22) } },
   },

@@ -236,7 +236,7 @@ export const descuidosDe = <const R extends { readonly [descuido: string]: DefDe
 // LA NATURALEZA: lo que pasa solo, mes a mes —las copas, lo que cae de los árboles, la nieve, los pájaros— (vidas/naturaleza.ts)
 export type Copa = 'flor' | 'florece' | 'verde' | 'fruta' | 'dorada' | 'rala' | 'desnuda' | 'brotes'
 type Arbol = 'en_flor' | 'manzano' | 'roble'
-export interface DefMes { readonly suelo: 'verde' | 'dorado' | 'seco' | 'nieve'; readonly nieva?: number; readonly mariposas: boolean; readonly copa: { readonly [a in Arbol]: Copa }
+export interface DefMes { readonly suelo: 'verde' | 'dorado' | 'seco' | 'nieve'; readonly nieva?: number; readonly viento?: number; readonly mariposas: boolean; readonly copa: { readonly [a in Arbol]: Copa }
   readonly cae: { readonly [a in Arbol]?: { readonly que: 'petalo' | 'hoja'; readonly por_minuto: number; readonly en_el_suelo: number } } }
 export interface DefAve { readonly titulo: string; readonly anda: 'a_saltos' | 'en_el_aire' | 'de_paso'; readonly cuantos: number; readonly horas: readonly [number, number]; readonly meses: 'todos' | readonly Mes[]; readonly canta?: boolean }
 export interface DefNaturaleza { readonly meses: { readonly [m in Mes]: DefMes }; readonly aves: { readonly [ave: string]: DefAve }; readonly dice: { readonly [de in 'petalo' | 'hoja' | 'nieve' | 'ave']: readonly string[] } }

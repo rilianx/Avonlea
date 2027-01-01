@@ -122,7 +122,8 @@ function crear(HUELLA, D = MAPA_DATOS){
     if (!cv) { cv = document.createElement('canvas'); cv.width = Math.ceil(CAJA.x * 2 * e * dpr); cv.height = Math.ceil((CAJA.arriba + CAJA.abajo) * e * dpr); const c = cv.getContext('2d'), l = []; c.scale(dpr, dpr);
       D.mueble(c, { cosa: m.cosa, tipo: m.tipo, k: GRANDES, giro, en: [0, 0, 0] }, { x: CAJA.x * e, y: CAJA.arriba * e, s: e, t: 0 }, l); l.sort((a, b) => a.d - b.d).forEach(x => x.f()); COPIAS.set(clave, cv); }
     const q = E.pantalla(m.en), x = o.x + q[0] * o.s, y = o.y + q[1] * o.s, k = o.s * (m.cosa === 'arbol' ? m.k / GRANDES : 1);
-    L.push({ d: E.hondura(m.en), f: c => c.drawImage(cv, x - CAJA.x * k, y - CAJA.arriba * k, CAJA.x * 2 * k, (CAJA.arriba + CAJA.abajo) * k) }); return true; }
+    L.push({ d: E.hondura(m.en), f: c => { const u = m.cosa === 'arbol' ? D.vaiven(o.t || 0, m.en[0]) / 62 : 0; c.save(); c.transform(1, 0, -u, 1, u * y, 0); c.drawImage(cv, x - CAJA.x * k, y - CAJA.arriba * k, CAJA.x * 2 * k, (CAJA.arriba + CAJA.abajo) * k); c.restore(); } });   // (u: se mece entero, desde el pie)
+    return true; }
   // (los patos: la familia, a la ronda por el lago; en invierno no están)
   function patos(t, lejos){ for (const m of PATOS) { m.dyn.oculto = !!TONO.hielo; if (TONO.hielo || lejos) continue; const u = t * .035 - m.n * .055 - (m.n > 1 ? .03 : 0), w = u + .35 * Math.sin(u * 3), k = .62 + .1 * Math.sin(u * 2.3), x = lx + Math.cos(w) * k * LG.rx, y = ly + Math.sin(w) * k * LG.ry; if (m.ant) m.giro = Math.atan2(y - m.ant[1], x - m.ant[0]) * 180 / Math.PI; m.ant = [x, y]; m.en[0] = x; m.en[1] = y; } }
   let helado = false; const H_LAGO = LAGO.huella, CAUCES = L.filter(m => m.rio), helar = si => { helado = si; LAGO.huella = si ? null : H_LAGO; }, enAgua = (x, y, m = 0) => ((x - lx) / (LG.rx + m)) ** 2 + ((y - ly) / (LG.ry + m)) ** 2 < 1;

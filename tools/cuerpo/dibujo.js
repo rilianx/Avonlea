@@ -132,11 +132,27 @@ const unit = a => por(a, 1 / (largo(a) || 1));
    donde de verdad cae, igual que el piso y los muros de la pieza: así, al girar la cámara, nada se corre ni cambia de forma) */
 const proyeccion = (o, s) => { const e = o.pers; return e ? p => { const q = E.desdeOjo(e, e.z ? [p[0], p[1], p[2] + e.z] : p); return [e.x + q[0] * e.s, e.y + q[1] * e.s]; } : p => { const q = E.pantalla(p); return [(o.x || 0) + q[0] * s, (o.y || 0) + q[1] * s]; }; };
 const haciaElOjo = (o, p) => { const e = o.pers; if (!e) return E.VISTA; const d = [e.ojo[0] - p[0], e.ojo[1] - p[1], e.ojo[2] - p[2] - (e.z || 0)], l = Math.hypot(...d) || 1; return d.map(v => v / l); };   // (desde dónde se lo mira)
+/* EL VIENTO Y LO QUE CUELGA. viento: cuánto sopla ahora (v: 0 a 1 y algo) y hacia dónde (va, en grados, como un rumbo); lo pone la naturaleza del mes
+   (naturaleza.js) o, en las escenas, soplar(t). Mueve las copas —vaiven— y, afuera (o.aire), el pelo y las faldas.
+   Lo que cuelga tiene memoria (o.cuelga = {}, el mismo objeto cuadro a cuadro; el tiempo sale de o.t): el pelo —peloConPeso— y la falda
+   —faldaConPeso—, que se atrasa al partir, sigue de largo al frenar y se abre y se enrosca al girar. Sin memoria, cuelgan quietos */
+const viento = { v: .2, va: 70 };
+function soplar(t){ const f = Math.sin(t * .31 + .6) * .6 + Math.sin(t * .83 + 2) * .4, r = Math.max(0, f - .45) / .55; viento.v = .2 + .08 * Math.sin(t * .37) + .75 * r * r * (3 - 2 * r); viento.va = 70 + 25 * Math.sin(t * .07); }   // (siempre igual a la misma hora: una brisa, y cada tanto una racha)
+const soplo = () => [Math.sin(viento.va * RAD), Math.cos(viento.va * RAD)];
+function vaiven(t, x){ const [a, b] = soplo(), p = E.pantalla([a, b, 0]), q = E.pantalla([0, 0, 0]), v = viento.v; return .5 * Math.sin(t * .8 + x) + v * ((p[0] - q[0]) * (2.6 + .9 * Math.sin(t * 1.7 + x)) + .8 * Math.sin(t * 2.7 + x * 1.3)); }   // (cuánto se corre la copa de un árbol, para el lado del viento)
+const hojea = (t, i, x) => viento.v * .9 * Math.sin(t * 3.1 + i * 1.9 + x);   // (y cada parte de la copa, a su aire)
+function pulso(M, t = 0){ const dt = t - (M.t ?? -99); M.t = t; if (dt < 0 || dt > .4) { M.pelo = {}; M.tela = null; return 0; } return dt; }
+function faldaConPeso(M, cen, rumbo, L, dt, aire){ let e = M.tela; if (!e || Math.hypot(cen[0] - e.c[0], cen[1] - e.c[1]) > 20) return M.tela = { q: [cen[0], cen[1]], v: [0, 0], c: [cen[0], cen[1]], r: rumbo, g: 0, gv: 0, w: 0, d: [0, 0], f: 0 };
+  if (dt <= 0) return e; const n = Math.ceil(dt / .017), h = dt / n, vc = [0, 1].map(j => (cen[j] - e.c[j]) / dt), w = (((rumbo - e.r) % 360 + 540) % 360 - 180) / dt, tope = L * .2, W = aire ? 300 * viento.v * (.75 + .35 * Math.sin(M.t * 2.3)) : 0, s = soplo();
+  for (let i = 1; i <= n; i++) { for (const j of [0, 1]) { const c = e.c[j] + (cen[j] - e.c[j]) * i / n; e.v[j] += (72 * (c - e.q[j]) - 7 * (e.v[j] - .68 * vc[j]) + W * s[j]) * h; e.q[j] += e.v[j] * h; } e.gv += (-60 * e.g - 6 * e.gv - .9 * w) * h; e.g += e.gv * h; }
+  e.w += (Math.min(400, Math.abs(w)) - e.w) * Math.min(1, dt * 7); e.c = [cen[0], cen[1]]; e.r = rumbo; e.g = Math.max(-22, Math.min(22, e.g)); e.d = [e.q[0] - cen[0], e.q[1] - cen[1]]; const l = Math.hypot(...e.d); if (l > tope) { e.d = e.d.map(x => x * tope / l); e.q = [cen[0] + e.d[0], cen[1] + e.d[1]]; }
+  e.f += ((aire ? .075 * viento.v : 0) + Math.min(.03, Math.hypot(...vc) * .0005) - e.f) * Math.min(1, dt * 5); return e; }
 function dibujar(c, av, pose, o = {}){
   const s = o.s || 2; K = s / 2; KL = trazo(K); boil = Math.floor((o.t || 0) * 6);
   const r = E.armar(av, pose, { dir: o.dir ?? 4, rumbo: o.rumbo, x: o.mundo?.[0] || 0, y: o.mundo?.[1] || 0 });
   const L = o.sinRopa ? MANIQUI : av.look, m = r.m, liso = o.sinRopa || L.malla, V = haciaElOjo(o, r.pecho);
   r.apunta = pose.apunta ? sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, pose.apunta)) : null;   // (hacia dónde apunta lo que tiene en la mano: la cuchara, adentro de la olla)
+  const cu = o.cuelga, dtC = cu ? pulso(cu, o.t) : 0; if (cu) { cu.pelo ||= {}; cu.pelo.aire = o.aire; }
   const P = proyeccion(o, s);
   const dz = o.dz || 0, H = p => E.hondura(dz ? [p[0], p[1], p[2] + dz] : p);   // (dz: alzada —arriba del carrito—; para el orden con lo demás)
   let deBrazo = false; const partes = [], meter = (d, f) => partes.push({ d, f, brazo: deBrazo });   // (o.soloBrazos: nada más los brazos con la mano a más de esa altura, y lo que tienen —para pintarlos sobre una mesa que tapa el resto—)
@@ -267,18 +283,19 @@ function dibujar(c, av, pose, o = {}){
     // las dos piernas aunque vayan abiertas; sentada, sigue a las rodillas
     const abajo = Math.max(0, Math.min(1, ((r.cadera[2] - h0[2]) / m.muslo - .45) / .35)), cuelga = lar > .6 ? abajo : 0;
     const zr = Math.min(to[0][2], to[1][2]) + (1 - lar) * m.pierna + m.tobillo * .4;
-    const cen = cuelga ? sum(por(sigue, 1 - cuelga), por([r.cadera[0] * .6 + h1[0] * .4, r.cadera[1] * .6 + h1[1] * .4, zr], cuelga)) : sigue;
+    const quieto = cuelga ? sum(por(sigue, 1 - cuelga), por([r.cadera[0] * .6 + h1[0] * .4, r.cadera[1] * .6 + h1[1] * .4, zr], cuelga)) : sigue;
+    const tl = cu && faldaConPeso(cu, quieto, Math.atan2(fw[0], fw[1]) / RAD, largo(res(quieto, cint)), dtC, o.aire), [tx, ty] = tl ? tl.d.map(v => v * abajo) : [0, 0], cen = [quieto[0] + tx, quieto[1] + ty, quieto[2] + (tx * tx + ty * ty) / 14];   // (lo que se atrasa, o la lleva el viento; sentada, no)
     const eje = unit(res(cen, cint)), dx = ap(r.R0, [1, 0, 0]), e1 = unit(res(dx, por(eje, punto(dx, eje)))), e2 = cruz(eje, e1);
     const abierto = Math.max(largo(res(r.rodilla[0], r.rodilla[1])), cuelga ? Math.hypot(to[0][0] - to[1][0], to[0][1] - to[1][1]) : 0) / 2;
-    const ab = Math.max(m.cadera * 1.75, abierto + m.gPierna + 1.6, m.L * .29 * abajo) * (L.vuelo || 1);
-    const ruedoP = Array.from({ length: 16 }, (_, k) => sum(cen, sum(por(e1, Math.cos(k / 16 * TAU) * ab), por(e2, Math.sin(k / 16 * TAU) * ab * .85))));
+    const ab = Math.max(m.cadera * 1.75, abierto + m.gPierna + 1.6, m.L * .29 * abajo) * (L.vuelo || 1) * (1 + (tl ? Math.min(.15, tl.w * .0006) * abajo : 0)), gi = tl ? tl.g * RAD * abajo : 0, on = tl ? tl.f * abajo : 0, abr = a => ab * (1 + (on ? on * (Math.sin(3 * a + o.t * 5.2) + .5 * Math.sin(5 * a - o.t * 3.7)) : 0));   // (gi: lo que se enrosca al girar; on: lo que ondea el ruedo)
+    const ruedoP = Array.from({ length: 16 }, (_, k) => { const a = k / 16 * TAU, b = abr(a); return sum(cen, sum(por(e1, Math.cos(a) * b), por(e2, Math.sin(a) * b * .85))); });
     const cin2 = [...anillo(sum(r.cadera, ap(r.R0, [0, 0, -.6])), r.R0, m.cadera * 1.0, m.fondo * .9), ...anillo(sum(r.cadera, ap(r.Rs, [0, 0, m.tronco * (talle - .01)])), r.Rs, m.cintura * 1.09, m.fondo * .82)];   // (sube hasta la cintura: sin hueco con el tronco)
     meter(H(sum(cint, por(res(cen, cint), .5))), () => {
       if (cuelga < .5) for (const l of (punto(res(r.rodilla[0], r.rodilla[1]), V) > 0 ? [1, 0] : [0, 1])) pierna(l)();   // (las piernas, debajo de la falda; si es larga y cuelga, no se ven)
       const fal = deTela([...cin2, ...cola, ...ruedoP, ...(cuelga > .9 ? [] : [0, 1].flatMap(l => esfera(r.rodilla[l], r.R0, m.gPierna * 1.15, 8)))].map(P));   // (las rodillas, siempre adentro)
       blob(c, fal, L.dress);
       {   // (los pliegues: unos nacen fruncidos en la cintura, otros suben desde el ruedo; y la bastilla)
-        const arr = a => sum(cint, sum(por(e1, Math.cos(a) * m.cintura * .95), por(e2, Math.sin(a) * m.fondo * .82))), aba = a => sum(cen, sum(por(e1, Math.cos(a) * ab), por(e2, Math.sin(a) * ab * .85)));
+        const arr = a => sum(cint, sum(por(e1, Math.cos(a) * m.cintura * .95), por(e2, Math.sin(a) * m.fondo * .82))), aba = a0 => { const a = a0 + gi, b = abr(a); return sum(cen, sum(por(e1, Math.cos(a) * b), por(e2, Math.sin(a) * b * .85))); };
         const nor = a => punto(unit(sum(por(e1, Math.cos(a)), por(e2, Math.sin(a)))), V), en = (a, t, j = 0) => { const p = P(sum(por(arr(a), 1 - t), por(aba(a + j), t))); return p; };
         const tinta = 'rgba(58,34,30,.5)', w = s > 3 ? .75 : .6; c.save(); c.beginPath(); traza(c, fal); c.closePath(); c.clip();
         for (let k = 0; k < 12; k++) { const a = (k + .5) / 12 * TAU, v = nor(a); if (v < .22) continue;
@@ -288,7 +305,7 @@ function dibujar(c, av, pose, o = {}){
           const run = []; for (let i = 0; i < 33; i++) { const [a, v] = b[(i0 + i) % 33]; if (v > 0) run.push(en(a, .925)); else break; } if (run.length > 3) linea(c, run, 'rgba(58,34,30,.32)', .6, 77); }
         c.restore(); }
       if (TR && L.delantal) {   // (el delantal de las láminas: da la vuelta casi entero y se abre atrás, con el lazo)
-        const D_ = L.delantal, sg = punto(e2, fw) > 0 ? 1 : -1, N = 72, al = D_.largo || .87, en = (a, t) => { const u = por(e1, Math.cos(a)), w = por(e2, Math.sin(a)); return P(sum(por(sum(cint, sum(por(u, m.cintura * 1.1), por(w, m.fondo * .9))), 1 - t), por(sum(cen, sum(por(u, ab * 1.01), por(w, ab * .86))), t))); };
+        const D_ = L.delantal, sg = punto(e2, fw) > 0 ? 1 : -1, N = 72, al = D_.largo || .87, en = (a, t) => { const u = por(e1, Math.cos(a)), w = por(e2, Math.sin(a)); return P(sum(por(sum(cint, sum(por(u, m.cintura * 1.1), por(w, m.fondo * .9))), 1 - t), por(sum(cen, sum(por(e1, Math.cos(a + gi) * abr(a + gi) * 1.01), por(e2, Math.sin(a + gi) * abr(a + gi) * .86))), t))); };
         const ok = Array.from({ length: N }, (_, k) => { const a = (k + .5) / N * TAU, f = Math.sin(a) * sg, n = punto(unit(sum(por(e1, Math.cos(a)), por(e2, Math.sin(a)))), V); return n > -.12 && f > -Math.cos((D_.abre || 30) * RAD); });
         c.save(); c.beginPath(); traza(c, fal); c.closePath(); c.clip();
         if (ok.some(x => x)) { const i0 = ok.every(x => x) ? 0 : ok.findIndex((x, i) => x && !ok[(i + N - 1) % N]); let run = [];
@@ -587,7 +604,7 @@ function dibujar(c, av, pose, o = {}){
   // ---- la corona de flores que se trenzó: sobre el pelo (con sombrero, alrededor de la copa)
   if (pose.corona) { const con = L.hat && !pose.almohada && !pose.sinSombrero, cen = sum(hc, por(Hu, rad * (con ? 1.06 : .52) + rad * Math.max(0, F.casco * F.alto - 1.07) * .85)), rr = rad * (con ? .74 : .93); meter(H(hc) + rad * 1.05, () => corona(c, cen, r.Rh, rr, rr, P, s, p => punto(res(p, cen), V) > -.1 * rad)); }
   // ---- el pelo que sobresale: trenzas, moño, rizos, lazo
-  const tz = L.estilo === 'trenzas' && peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, trenzas: [-1, 1].map(sd => esf(sd * 112, -30, Math.max(1, casco * .9))), casco: Math.max(1, casco * .9) }, o.pelo, o.dt || 0);   // (con peso: caen, chocan con el cuerpo y se mecen)
+  const tz = L.estilo === 'trenzas' && peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, trenzas: [-1, 1].map(sd => esf(sd * 112, -30, Math.max(1, casco * .9))), casco: Math.max(1, casco * .9) }, cu?.pelo, dtC, cu && !dtC);   // (con peso: caen, chocan con el cuerpo y se mecen)
   if (tz) for (const sd of [-1, 1]) {
     const cad = tz.nudos[sd > 0 ? 1 : 0].map(p => [...p]);
     { const lb = sd > 0 ? 1 : 0; meter(Math.max(H(cad[1]) + rad * .2, H(por(sum(r.hombro[lb], r.codo[lb]), .5)) + .75), () => {   // (por encima de la manga, si el brazo cuelga)
@@ -605,7 +622,7 @@ c.beginPath(); c.moveTo(...pt(-.30, -.55)); c.bezierCurveTo(...pt(-.45, .35), ..
     }); }
   }
   if (F.anime) {   // (con peso)
-    const est = peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena: L.melena || 4.3 }, o.pelo, o.dt || 0, o.soloCabeza === 'delante');
+    const est = peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena: L.melena || 4.3 }, cu?.pelo || o.pelo, dtC, o.soloCabeza === 'delante' || (cu && !dtC));
     if (L.estilo === 'suelto') {
       const n = PELO.nudos, T = est.nudos.slice(0, PELO.mechones).map(M => [0, .2, .46, .74, 1].map(t => { const u = t * (n - 1), k = Math.min(n - 2, Math.floor(u)); return sum(M[k], por(res(M[k + 1], M[k]), u - k)); }));
       const eje = res(r.cadera, r.pecho), alFrente = q => { const p = q[3], t = Math.max(0, Math.min(1, punto(res(p, r.pecho), eje) / punto(eje, eje))); return H(p) > H(sum(r.pecho, por(eje, t))) + .2; }, nuca = punto(Hf, V) < -.35;
@@ -716,7 +733,7 @@ function libro(c, r, P, s, gris){
   return [-1, 1].flatMap(a => [-1, 1].flatMap(b => [0, al].map(h => pt(a * hx, b * hy, h))));
 }
 // ---- EL PELO CON PESO: cada mechón es una cadena de nudos que cuelga de la nuca, cae, y choca con la cabeza, el tronco,
-// los brazos, los muslos y el suelo. Con memoria (o.pelo = {}, el mismo objeto cuadro a cuadro, y o.dt en segundos) además
+// los brazos, los muslos y el suelo. Con memoria (o.cuelga, ver EL VIENTO Y LO QUE CUELGA) además
 // se mece: se atrasa al girar o correr. Sin memoria, cae hasta quedar quieto: el mismo dibujo siempre para la misma pose.
 const PELO = { mechones: 11, nudos: 7, peso: 300, aire: 2, largos: [.80, .93, .86, 1.02, .95, 1.06, .92, 1.0, .84, .95, .78] };
 function peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena, trenzas, casco = 1 }, est = {}, dt = 0, quieto = false){
@@ -733,11 +750,13 @@ function peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, melena, trenzas, casco = 1 }, 
   const firma = lgo + Object.values(m).join(), nuevo = !est.nudos || est.firma !== firma ||   // (otras medidas: se vuelve a asentar, no se sacude)
     Math.hypot(...res(raiz[R5], est.raiz)) > rad * 2.5;
   if (nuevo) { est.nudos = raiz.map((p, i) => Array.from({ length: n }, (_, k) => k < 1 ? p : sum(sigue[i], sum([0, 0, -tam[i] * (k - 1)], por(ey, trenzas ? tam[i] * .4 * (k - 1) : 0))))); est.antes = est.nudos.map(M => M.map(p => [...p])); est.firma = firma; }
+  const ai = est.aire && !nuevo && dt ? soplo().map(v => v * viento.v * (trenzas ? 200 : 260)) : null, at = est.at = (est.at || 0) + dt;   // (el viento, a soplos: cada mechón a su tiempo)
   const r0 = est.raiz && !nuevo ? est.raices : raiz, s0 = est.sigue && !nuevo ? est.sigue : sigue;
   const asienta = nuevo || !dt, pasos = asienta ? suave_ : Math.max(1, Math.min(5, Math.round(Math.min(dt, .06) * 90))), h = asienta ? 1 / 45 : Math.min(dt, .06) / pasos, fr = asienta ? .80 : Math.exp(-(trenzas ? 9 : 3) * h), va = asienta ? [0, 0, 0] : res(raiz[R5], r0[R5]).map(v => v / pasos * (trenzas ? .8 : .35) * (1 - fr));   // (va: el cuerpo lo arrastra; la trenza, apretada, sigue más a la cabeza)
   for (let paso = 1; paso <= pasos; paso++) { const u = asienta ? 1 : paso / pasos, mez = (a, b) => [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * u);
     est.nudos.forEach((M, i) => { const A = est.antes[i]; M[0] = mez(r0[i], raiz[i]); M[1] = mez(s0[i], sigue[i]);
-      for (let k = 2; k < n; k++) { const p = M[k], a = A[k], q = [p[0] + (p[0] - a[0]) * fr + va[0], p[1] + (p[1] - a[1]) * fr + va[1], p[2] + (p[2] - a[2]) * fr + va[2] - PELO.peso * h * h]; A[k] = p; M[k] = q; } });
+      const so = ai ? (.75 + .55 * Math.sin(at * 3.1 + i * .8)) * h * h : 0;
+      for (let k = 2; k < n; k++) { const p = M[k], a = A[k], q = [p[0] + (p[0] - a[0]) * fr + va[0] + (ai ? ai[0] * so : 0), p[1] + (p[1] - a[1]) * fr + va[1] + (ai ? ai[1] * so : 0), p[2] + (p[2] - a[2]) * fr + va[2] - PELO.peso * h * h]; A[k] = p; M[k] = q; } });
     for (let v = 0; v < 2; v++) {
       if (!trenzas) for (let i = 0; i < 10; i++) for (let k = 2; k < n; k++) {   // (los vecinos no se enciman ni se separan de más)
         const a = est.nudos[i][k], b = est.nudos[i + 1][k], d = res(b, a), l = Math.hypot(...d) || 1e-6, mi = rad * .13, ma = rad * .36, f = l < mi ? mi : l > ma ? ma : 0; if (f) { const c = (l - f) / l * .25; for (let j = 0; j < 3; j++) { a[j] += d[j] * c; b[j] -= d[j] * c; } } }
@@ -1607,11 +1626,11 @@ function baldosa(ob, k, ov = .5){   // (ov: cuánto se monta en la vecina —un 
   const u0 = -ma + i * du, v0 = -mb + j * dv, e = 3;   // (las del borde, un poco más allá: el canto y el trazo)
   return [i ? u0 - ov : u0 - e, i < TABLA[0] - 1 ? u0 + du + ov : u0 + du + e, j ? v0 - ov : v0 - e, j < TABLA[1] - 1 ? v0 + dv + ov : v0 + dv + e, u0 + du / 2, v0 + dv / 2]; }
 // (los árboles del bosque —k: su tamaño—: el roble, el que está en flor, el abeto)
-function arbolDe(c, ob, L0, P, s, t){ const e = ob.k || 1, L = (x, y, z) => L0(x * e, y * e, z * e), S = s * e, ring = (z, r, n = 12) => Array.from({ length: n }, (_, k) => L(Math.cos(k / n * TAU) * r, Math.sin(k / n * TAU) * r, z)), vai = Math.sin(t * .8 + ob.en[0]) * .5 * S;
+function arbolDe(c, ob, L0, P, s, t){ const e = ob.k || 1, L = (x, y, z) => L0(x * e, y * e, z * e), S = s * e, ring = (z, r, n = 12) => Array.from({ length: n }, (_, k) => L(Math.cos(k / n * TAU) * r, Math.sin(k / n * TAU) * r, z)), vai = vaiven(t, ob.en[0]) * S;
   if (ob.tipo === 'abeto') { blob(c, envoltura([...ring(0, 3.4), ...ring(16, 2.8)].map(P)), '#6b4a2e');
     [[12, 24, 50, '#3f7048'], [32, 19, 72, '#477c50'], [53, 13.5, 96, '#51895a']].forEach(([z0, r, z1, col], i) => { const p = P(L(0, 0, z1)); blob(c, envoltura([...ring(z0, r, 14).map(P), [p[0] + vai * (i + 1) * .4, p[1]]]), col); }); return; }
   const flor = ob.tipo === 'en_flor', B = flor ? [[0, 0, 58, 20], [-15, 3, 52, 14], [15, -2, 53, 15], [-7, -8, 48, 13], [9, 7, 48, 13], [0, 2, 70, 14]] : [[0, 0, 62, 23], [-18, 3, 53, 16], [18, -2, 54, 17], [-8, -9, 48, 15], [9, 8, 48, 15], [-3, 2, 78, 16], [11, -6, 71, 13]];
-  blob(c, envoltura([...ring(0, 5), ...ring(14, 3.6), ...ring(46, 3)].map(P)), flor ? '#7a5a44' : '#6f4c30'); const en = B.map(([x, y, z, r]) => [...P(L(x, y, z)), r * S]), disco = (x, y, r, col) => { c.beginPath(); c.arc(x + vai, y, r, 0, TAU); c.fillStyle = col; c.fill(); };
+  blob(c, envoltura([...ring(0, 5), ...ring(14, 3.6), ...ring(46, 3)].map(P)), flor ? '#7a5a44' : '#6f4c30'); const en = B.map(([x, y, z, r], i) => { const p = P(L(x, y, z)); return [p[0] + vai * (z / 60 - 1) + hojea(t, i, ob.en[0]) * S, p[1] + hojea(t, i + 2, ob.en[0]) * .4 * S, r * S]; }), disco = (x, y, r, col) => { c.beginPath(); c.arc(x + vai, y, r, 0, TAU); c.fillStyle = col; c.fill(); };
   for (const [x, y, r] of en) disco(x, y, r + .55 * K, INK); for (const [x, y, r] of en) disco(x, y, r, flor ? '#f3dcdf' : '#558b48'); for (const [x, y, r] of en) ell(c, x + vai - r * .22, y - r * .3, r * .52, r * .42, flor ? 'rgba(255,250,248,.7)' : 'rgba(140,190,105,.36)');
   if (flor) for (let k = 0; k < 14; k++) { const [x, y, r] = en[k % en.length], w = k * 2.4; ell(c, x + vai + Math.cos(w) * r * .62, y + Math.sin(w) * r * .55, 1.5 * S, 1.3 * S, k % 3 ? '#fffaf6' : '#e9b9c4'); } }
 /* (EL MANTEL que cuelga —ob.mantel: 'cuadros', el de la cocina; 'encaje', el de las visitas—: cae por los cuatro lados con
@@ -1748,7 +1767,7 @@ function suelta(c, ob, L, P, s, t, V){
   } else if (ob.cosa === 'arbol') {   // (un manzano: el tronco, la copa y las manzanas)
     if (ob.tipo && ob.tipo !== 'manzano') return arbolDe(c, ob, L, P, s, t);
     blob(c, envoltura([...ring(0, 0, 0, 4.6), ...ring(0, 0, 14, 3.2), ...ring(1, 0, 46, 2.8)].map(P)), '#7a5434'); for (const a of [-1, 1]) linea(c, [L(a * 1.4, -3, 4), L(a * 1.1, -2.6, 20), L(a, -2.4, 36)].map(P), 'rgba(70,45,25,.55)', .8, 5 + a);
-    c.save(); const B = [[0, 0, 62, 21], [-16, 3, 54, 15], [16, -2, 55, 16], [-8, -9, 50, 14], [9, 8, 50, 14], [-2, 2, 74, 15], [10, -8, 68, 12]], en = B.map(([x, y, z, R]) => [...P(L(x, y, z)), R * s]), vai = Math.sin(t * .9) * .5 * s;
+    c.save(); const B = [[0, 0, 62, 21], [-16, 3, 54, 15], [16, -2, 55, 16], [-8, -9, 50, 14], [9, 8, 50, 14], [-2, 2, 74, 15], [10, -8, 68, 12]], vai = vaiven(t, ob.en[0]) * s, en = B.map(([x, y, z, R], i) => { const p = P(L(x, y, z)); return [p[0] + vai * (z / 60 - 1) + hojea(t, i, ob.en[0]) * s, p[1] + hojea(t, i + 2, ob.en[0]) * .4 * s, R * s]; });
     for (const [x, y, R] of en) { c.beginPath(); c.arc(x + vai, y, R + .55 * K, 0, TAU); c.fillStyle = INK; c.fill(); } for (const [x, y, R] of en) { c.beginPath(); c.arc(x + vai, y, R, 0, TAU); c.fillStyle = '#5f9a4c'; c.fill(); }
     for (const [x, y, R] of en) ell(c, x + vai - R * .22, y - R * .3, R * .52, R * .42, 'rgba(150,200,110,.38)');
     for (const [x, y, z] of [[-15, -9, 50], [2, -16, 57], [14, -12, 52], [-5, -12, 70], [18, -8, 62], [-2, -13, 49]]) { const q = P(L(x, y, z)); ell(c, q[0] + vai, q[1], 1.7 * s, 1.7 * s, '#cf4a3a', true); } c.restore();
@@ -2303,5 +2322,5 @@ function ordena(grupos, ojo, Pt, ve){
   for (const o of G) { const m = raiz(o).mas; if (m) for (const x of o.items) x.d += m; } }
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante', 'cuadro']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK };
+return { vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK, viento, soplar, vaiven, hojea };
 });

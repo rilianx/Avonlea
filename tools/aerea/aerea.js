@@ -185,7 +185,7 @@ const ocupada = P => (P.cola.length > 0 && !P.paseo) || !!ayudando(P);
 /* (lo de un mismo instante del motor, junto. El siguiente grupo empieza cuando quienes hacen algo en él llegaron adonde
    iban e hicieron lo suyo: el gesto que termina, hasta que termina; el que se repite, un rato —hasta TOPE segundos—. Después, de corrido. Los mensajes no detienen: ver puedeSeguir. Un salto largo del
    motor sin nadie que hable es una elipsis: pasa el tiempo, pero sin cortes; nadie salta de un lugar a otro ni se va a negro) */
-const LUEGO = 12, TOPE = 3, ELIPSIS = 40, PACIENCIA = 25, leer = d => 1.6 + d.length * .055;
+const LUEGO = 12, TOPE = 2.5, ELIPSIS = 40, PACIENCIA = 25, leer = d => 1.2 + d.length * .05;
 const GRUPOS = []; for (const p of ES.pasos) { const u = GRUPOS[GRUPOS.length - 1]; if (u && u.s === p.s) u.pasos.push(p); else GRUPOS.push({ s: p.s, pasos: [p] }); }
 const R = { vozN: 0, narro: -9, ultima: -9, sVoz: 0, t: 0, i: 0, voz: 0, hold: 0, globos: [], fin: false, s: 0, elipsis: false, foco: null, cam: null };
 const haceAlgo = p => !!p.que && !p.va && p.cuadro?.cual !== 'termina';
