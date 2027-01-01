@@ -42,7 +42,10 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
   Las medidas de cada cuerpo (`avatar.cuerpo` → `TIPOS.ana`, `.diana`, `.gilbert`, `.matthew`, `.marilla`, `.lynde` en esqueleto.js) salen de la
   lámina de los seis juntos; `ancas` es de dónde nacen las piernas. La ropa, en `look`: `delantal` ({ col, abre: grados abiertos atrás, peto,
   volantes, largo }), `faja`, `cuelloAlto`, `cuelloCamisa`, `encaje`, `ancha` (mangas con vuelo, 0 a 1), `hombrera`, `recogida` (arremangada),
-  `camisa` y `chaleco`, `suspensores`, `bombacho`, `botones`, `botas`.
+  `camisa` y `chaleco`, `suspensores`, `bombacho`, `botones`, `botas`, `hatCinta` (el sombrero de paja de la lámina), `maletin`.
+  Los trajes: `avatar.trajes.llegada` (el vestido café, con el maletín) cambia lo que dice del `look`; `Dibujo.vestir(av, 'llegada')` lo pone y
+  `vestir(av, null)` vuelve al de siempre. En los dos jugar.html, el botón 👗 (queda guardado) o `?traje=llegada`. El maletín va en la mano que
+  cuelga; si hacen falta las dos, o se sienta, queda en el suelo, al lado; adentro de la casa no se lleva, como el sombrero.
 - `dibujo.js` — el dibujo a mano (lápiz doble que tiembla, acuarela), como el de antes. El grosor del lápiz crece con el
   zoom sólo hasta ×1,4; de ahí en más, apenas (`trazo`): de cerca los trazos no se ven gruesos.
 - `cc0.js` → `movimientos.js` — movimientos libres (CC0) pasados al esqueleto: la Universal Animation Library

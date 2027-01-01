@@ -94,10 +94,16 @@ const arriba = document.getElementById('arriba'), abajo = document.getElementByI
 const botonesAv = {};
 for (const [k, av] of Object.entries(A)) {
   const b = document.createElement('button'); b.textContent = av.nombre.replace(/^la Sra\. /, 'Sra. ');
-  b.onclick = () => { yo.av = av; for (const x of Object.values(botonesAv)) x.classList.remove('si'); b.classList.add('si'); armarPanel(); };
+  b.onclick = () => { yo.av = av; botonTraje(); for (const x of Object.values(botonesAv)) x.classList.remove('si'); b.classList.add('si'); armarPanel(); };
   arriba.appendChild(b); botonesAv[k] = b;
 }
 botonesAv.ana.classList.add('si');
+// (👗: se cambia de traje —los de avatares.js—; queda guardado en este navegador, y ?traje=llegada lo pone al abrir)
+const bTraje = document.createElement('button'); bTraje.textContent = '👗';
+function botonTraje(){ const av = JUG.av; bTraje.style.display = av.trajes ? '' : 'none'; bTraje.classList.toggle('si', !!av.traje); bTraje.title = 'el traje: ' + (av.trajes?.[av.traje]?.titulo || 'el de siempre'); }
+bTraje.onclick = () => { const av = JUG.av, K = [null, ...Object.keys(av.trajes || {})]; D.vestir(av, K[(K.indexOf(av.traje || null) + 1) % K.length]); try { localStorage.setItem('avonlea-traje', av.traje || ''); } catch {} botonTraje(); };
+{ let t = new URLSearchParams(location.search).get('traje'); if (t == null) try { t = localStorage.getItem('avonlea-traje'); } catch {} if (t) D.vestir(A.ana, t); }
+arriba.prepend(bTraje); botonTraje();
 // sin ropa: el maniquí con sus huesos, para mirar el cuerpo
 let cara = 'neutra', sombras = true;
 const CARAS = Object.keys(D.CARAS).filter(k => !D.CARAS[k].gesto), bCara = document.createElement('button'); bCara.textContent = D.CARAS.neutra.emoji; bCara.title = 'la cara (cambia la expresión)';

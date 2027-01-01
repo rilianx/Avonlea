@@ -713,11 +713,13 @@ function barraArriba(){
   arriba.appendChild(sel);
   GANCHO.quien(); const suyas = GENTE.filter(P => !P.vive), otra = suyas[(suyas.indexOf(YO) + 1) % suyas.length]; if (otra && otra !== YO) boton(arriba, `🔁 ahora ${A[otra.q].nombre}`, () => { YO = otra; VISTA_PZ = null; barraArriba(); });
   const bO = boton(arriba, '🎨 dibujo del juego', () => { ORIGINAL_ON = !ORIGINAL_ON; bO.classList.toggle('si', ORIGINAL_ON); }); bO.classList.toggle('si', ORIGINAL_ON); bO.title = 'las personas, la vaca, el caballo y el carrito con el dibujo del juego original en vez del 3D (para comparar)';
+  if (YO.av.trajes) { const av = YO.av, bT = boton(arriba, '👗', () => { const K = [null, ...Object.keys(av.trajes)]; D.vestir(av, K[(K.indexOf(av.traje || null) + 1) % K.length]); try { localStorage.setItem('avonlea-traje', av.traje || ''); } catch {} FOTOS = new Map(); barraArriba(); }); bT.classList.toggle('si', !!av.traje); bT.title = 'el traje: ' + (av.trajes[av.traje]?.titulo || 'el de siempre'); }   // (se cambia de traje; las fotos se hacen de nuevo)
   boton(arriba, '⚙', () => $('ajustes').classList.toggle('abierto')); }
 $('alto').oninput = () => { ALTO = +$('alto').value; $('vAlto').textContent = ALTO; FOTOS = new Map(); ESCALA = null; };
 $('nit').oninput = () => { NIT = +$('nit').value; $('vNit').textContent = NIT; };
 $('acercar').oninput = () => acercar(+$('acercar').value);
 $('estacion').onchange = () => { ESTACION = +$('estacion').value; };
+{ let t = new URLSearchParams(location.search).get('traje'); if (t == null) try { t = localStorage.getItem('avonlea-traje'); } catch {} if (t) D.vestir(A.ana, t); }
 $('vAlto').textContent = ALTO; $('vNit').textContent = NIT; $('vAcercar').textContent = ACERCAR;
 barraArriba(); opciones();
 // (lo que se puede hacer cambia con dónde está, lo que tiene en la mano, lo que hay cerca: se revisa a cada rato)
