@@ -98,12 +98,14 @@
       trajes: D.trajes || {}, deTrajes,
       // (qué lleva puesto —'siempre', 'llegada'…—, y ponérselo de una vez: el botón 👗)
       traje: q => D.trajes?.[q] ? M.get(['traje', q]) : null, vestir(q, cual){ if (D.trajes?.[q]?.tiene[cual]) M.vale(['traje', q], cual); },
+      // (mojada: el cuerpo entró al agua —o se secó—, y el lógico lo sabe; sin si: ¿lo está?)
+      mojada(q, si){ const c = ['como_esta', q, 'mojada'], ya = M.get(c) != null; if (si !== undefined && si !== ya) { M.vale(c, si ? Math.floor(t / 1440) + 1 : null); if (si) M.vale(['como_esta_t', q, 'mojada'], t); } return M.get(c) != null; },
       retener(q, si = true, callada = false){ const c = de(q); if (c.preso === si) return; c.preso = si; if (callada) { c.llego = false; c.t = 0; } else if (!si && c.orden) { c.llego = false; c.t = 0; mando.orden(q, c.orden); } },
       preso: q => !!C[q]?.preso,
       esta(q, l){ if (l && !mandadas.has(q) && lugarDe(q) !== l) { W.poner(q, l); M.alTiempo(t); mirar(); } },
       responder(si){ M.responder(si); pedia = null; mirar(); }, elegir(i){ M.elegirCharla(i); pedia = null; mirar(); }, decideSola(){ decide(); pedia = null; mirar(); },
       // (hablarle a alguien: una charla del lenguaje, si hay alguna que corresponda ahora; dice si empezó)
-      hablar(q, con){ if (M.charlas().some(c => c.quienes.includes(q) || c.quienes.includes(con))) return false; M.hacer('charlar', [q, con]); const si = M.charlas().some(c => c.quienes.includes(q)); if (!si) M.soltar(q); mirar(); return si; },
+      hablar(q, con, cual){ if (cual) { const si = M.conversar(q, con, cual); if (si) mirar(); return si; } if (M.charlas().some(c => c.quienes.includes(q) || c.quienes.includes(con))) return false; M.hacer('charlar', [q, con]); const si = M.charlas().some(c => c.quienes.includes(q)); if (!si) M.soltar(q); mirar(); return si; },
       pedir(q, verbo, args = [q]){ alDia(q); M.hacer(verbo, args); if (!M.pedido(q)) return false; mandadas.add(q); de(q).clave = null; mirar(); return true; },
       // (la jugadora se pone a otra cosa a medio camino: lo que llevaba no se le cae al suelo, sigue en sus manos)
       soltar(q){ if (!mandadas.has(q)) return; const antes = carga(q), l = lugarDe(q); mandadas.delete(q); C[q] = null; M.soltar(q);

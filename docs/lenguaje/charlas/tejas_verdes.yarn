@@ -328,6 +328,23 @@ marilla: Ana, la vaca se comió media huerta. Y tú la viste… ¿por qué no le
 <<quiere('marilla', 'ana').suma(-1)>>
 ===
 
+title: empapada
+resumen: Ana llega chorreando agua del lago, y Marilla la ve.
+entre: marilla ana
+si: como_esta('ana', 'mojada')
+repetir: dia
+peso: 30
+---
+marilla: ¡Ana Shirley! ¡Estás empapada! ¿Qué hiciste esta vez?
+-> Me metí al Lago de las Aguas Brillantes. Quería saber si brillaba también por dentro. #propia
+    marilla: ¿Y brillaba?
+    ana: Un poquito. Después se me acabó el aire.
+-> Me caí, Srta. Cuthbert. Casi a propósito.
+    marilla: No existe tal cosa como «casi a propósito».
+marilla: Derecho a la estufa, antes de que te resfríes. Y me secas ese charco.
+<<dar_recado('marilla', 'ana', secarse('ana'), '30m')>>
+===
+
 // ---- los primeros días, y en la mesa
 
 title: la_bendicion

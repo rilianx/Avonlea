@@ -135,7 +135,10 @@ const VISTAS = [
   { id: 'cama_ana', nombre: 'la cama de Ana', piso: 1, pieza: 'pieza', ojo: [189, 81, 52], mira: [237, 13, 14] },
 ];
 
+/* (TB: el plano y, si no es Tejas Verdes, lo suyo: amueblado, buhardillas, porche, estilo —los colores de afuera—, colores —los de adentro—, chimenea, paisaje.
+   La escalera y el pasillo son las piezas que se llaman así: «escalera…», «pasillo…») */
 function crear(TB){
+  const MUEBLES = TB.amueblado || AMUEBLADO, BUHAR = TB.buhardillas || BUHARDILLAS, SUBE = Object.keys(TB.plano.piezas).find(k => /^escalera/.test(k)) || 'escalera';
   const PL = TB.plano, casa = (TB.cosas || []).find(c => c.que === 'casa');
   const P = Object.entries(PL.piezas).map(([id, p]) => ({ id, ...p }));
   const W = Math.max(...P.filter(p => p.piso === 0).map(p => p.x + p.w)), H = Math.max(...P.filter(p => p.piso === 0).map(p => p.y + p.h));
@@ -177,17 +180,17 @@ function crear(TB){
     // (las ventanas: en lo que da afuera de la casa —el contorno del piso de abajo—, por pieza; primero, las de los muebles
     // —las con cortinas—: el muro se abre donde están; después, solas, donde no estorban)
     const contorno = M => M.ext;   // (un muro con una sola pieza: da afuera —la casa puede ser una L—)
-    for (const m of AMUEBLADO.filter(m => m.cosa === 'ventana' && m.piso === piso)) {
+    for (const m of MUEBLES.filter(m => m.cosa === 'ventana' && m.piso === piso)) {
       const M = lista.find(M => contorno(M) && Math.abs((M.o === 'h' ? m.en[1] : m.en[0]) - M.k) < 8 && (M.o === 'h' ? m.en[0] : m.en[1]) > M.a + VENTANA / 2 && (M.o === 'h' ? m.en[0] : m.en[1]) < M.b - VENTANA / 2);
       if (!M) continue; const t = M.o === 'h' ? m.en[0] : m.en[1];
       M.huecos.push({ t0: t - VENTANA / 2, t1: t + VENTANA / 2, tipo: 'ventana' }); ventanas.push({ piso, en: punto(M, t), o: M.o, pieza: m.lugar, cortinas: true }); }
     for (const p of P.filter(p => p.piso === piso)) for (const [o, k, a, b, lado] of [['h', p.y, p.x, p.x + p.w, 'y0'], ['h', p.y + p.h, p.x, p.x + p.w, 'y1'], ['v', p.x, p.y, p.y + p.h, 'x0'], ['v', p.x + p.w, p.y, p.y + p.h, 'x1']]) {
-      if (BUHARDILLAS[p.id]?.lados.includes(lado)) continue;   // (en el muro bajo de una buhardilla no hay ventana)
+      if (BUHAR[p.id]?.lados.includes(lado)) continue;   // (en el muro bajo de una buhardilla no hay ventana)
       const M = lista.find(M => M.o === o && M.k === k && M.a <= a + .5 && M.b >= b - .5 && contorno(M)); if (!M) continue;
       const largo = b - a, n = largo >= 140 ? 2 : largo >= 50 ? 1 : 0;
       for (let i = 1; i <= n; i++) { const t = a + largo * i / (n + 1);
         if (M.huecos.some(h => h.t1 + 14 > t - VENTANA / 2 && h.t0 - 14 < t + VENTANA / 2)) continue;
-        if (AMUEBLADO.some(m => m.cosa === 'ventana' && m.piso === piso && Math.hypot(m.en[0] - punto(M, t)[0], m.en[1] - punto(M, t)[1]) < 20)) continue;   // (ahí está la ventana de la escena, con sus cortinas)
+        if (MUEBLES.some(m => (m.cosa === 'ventana' || m.cosa === 'chimenea') && m.piso === piso && Math.hypot(m.en[0] - punto(M, t)[0], m.en[1] - punto(M, t)[1]) < (m.cosa === 'chimenea' ? 42 : 20))) continue;   // (ahí está la ventana de la escena, con sus cortinas)
         M.huecos.push({ t0: t - VENTANA / 2, t1: t + VENTANA / 2, tipo: 'ventana' }); ventanas.push({ piso, en: punto(M, t), o, pieza: p.id }); } }
     for (const M of lista) { M.huecos.sort((x, y) => x.t0 - y.t0); M.pa = punto(M, M.a); M.pb = punto(M, M.b); }
     muros[piso] = lista;
@@ -200,19 +203,19 @@ function crear(TB){
   /* (la escalera, como en las casas de campo de la época —un tramo recto, empinado y corto, pegado a un muro del
      vestíbulo—: su cabeza es la puerta escalera–pasillo —el rombo—; su pie, hacia el muro de enfrente, a un paso (ESC_PIE) de él. Sube de
      z 0 a z ALTO. y: [el menor, el mayor]; pie y cabeza, en y; s, hacia dónde sube) */
-  const pB = PL.puertas.find(([a, b]) => [a, b].includes('escalera') && PL.piezas[a === 'escalera' ? b : a]?.piso === 1), pzE = PL.piezas.escalera;
+  const pB = PL.puertas.find(([a, b]) => [a, b].includes(SUBE) && PL.piezas[a === SUBE ? b : a]?.piso === 1), pzE = PL.piezas[SUBE];
   const escalera = pB && pzE ? (() => { const [cx, cab] = pB[2], arr = Math.abs(cab - pzE.y) > Math.abs(pzE.y + pzE.h - cab), muro = arr ? pzE.y : pzE.y + pzE.h, libre = Math.max(4, Math.min(ESC_PIE, Math.abs(muro - cab) - ESC_LARGO)), pie = muro + (arr ? libre : -libre);   // (delante del primer escalón, piso libre: dónde pararse para subir)
    
     return { x: [cx - ESC_ANCHO / 2, cx + ESC_ANCHO / 2], y: [Math.min(pie, cab), Math.max(pie, cab)], pie, cabeza: cab, s: Math.sign(cab - pie), pasos: ESC_PASOS }; })() : null;
   // (la altura del suelo en un punto del piso de abajo: en la escalera, el escalón; arriba del tramo, ya el piso de arriba)
   const zEscalera = (px, py) => { const e = escalera; if (!e || px < e.x[0] - 6 || px > e.x[1] + 6 || (py - e.pie) * e.s < -2) return 0;
-    const pz = PL.piezas.escalera; if (!pz || px < pz.x || px > pz.x + pz.w || py < pz.y - 1 || py > pz.y + pz.h + 1) return 0;
+    const pz = PL.piezas[SUBE]; if (!pz || px < pz.x || px > pz.x + pz.w || py < pz.y - 1 || py > pz.y + pz.h + 1) return 0;
     if ((py - e.cabeza) * e.s > 8) return 0;   // (más allá de la cabeza del tramo, abajo, sigue el suelo del vestíbulo: hacia la puerta de adelante)
     const f = Math.max(0, Math.min(1, (py - e.pie) / (e.cabeza - e.pie))); return Math.round(f * e.pasos) / e.pasos * ALTO; };
   // (la altura del suelo en el mundo, según el área: afuera 0; abajo, 0 o la escalera; arriba, un piso)
   const zSuelo = (area, x, y) => area === 'piso1' ? ALTO : area === 'piso0' ? zEscalera(...delPlano(x, y)) : 0;
   // (el alto del cielo, sobre el suelo de su piso, en un punto de una pieza: ALTO, o menos en una buhardilla)
-  const techo = (id, px, py) => { const B = BUHARDILLAS[id], p = PL.piezas[id]; if (!B || !p) return ALTO;
+  const techo = (id, px, py) => { const B = BUHAR[id], p = PL.piezas[id]; if (!B || !p) return ALTO;
     const d = Math.min(...B.lados.map(l => ({ y0: py - p.y, y1: p.y + p.h - py, x0: px - p.x, x1: p.x + p.w - px })[l]));
     return B.bajo + (ALTO - B.bajo) * Math.max(0, Math.min(1, d / B.ancho)); };
   // (la baranda del hueco, arriba: sus lados —menos la cabeza, por donde se baja, y los que van pegados a un muro—)
@@ -244,8 +247,8 @@ function crear(TB){
   // (lo de afuera: con el mapa, el granero y el corral donde él los pone)
   const deMapa = o => { const a = delPlano(...mapa(o.x, o.y)), b = delPlano(...mapa(o.x + o.w, o.y + o.h)); return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]) }; };
   const grM = (TB.cosas || []).find(c => c.que === 'granero'), coM = (TB.cosas || []).find(c => c.que === 'cerco');
-  const paisaje = { ...PAISAJE, granero: grM && casa ? deMapa(grM) : PAISAJE.granero, corral: coM && casa ? deMapa(coM) : PAISAJE.corral };
-  return { K7, KM, CEL, ALTO, W, H, O, casa, mapa, enPlano, delPlano, techo, alas, enAla, dentro, bordes, paisaje, muros, macizos, ventanas, puertas, escalera, baranda, zEscalera, zSuelo, piezas: P, plano: PL };
+  const paisaje = TB.paisaje === null ? null : { ...PAISAJE, granero: grM && casa ? deMapa(grM) : PAISAJE.granero, corral: coM && casa ? deMapa(coM) : PAISAJE.corral };
+  return { buhar: BUHAR, sube: SUBE, galeria: TB.porche || PORCHE, estilo: TB.estilo, colores: TB.colores, muebles: MUEBLES, ...(TB.chimenea !== undefined ? { chimenea: TB.chimenea } : {}), K7, KM, CEL, ALTO, W, H, O, casa, mapa, enPlano, delPlano, techo, alas, enAla, dentro, bordes, paisaje, muros, macizos, ventanas, puertas, escalera, baranda, zEscalera, zSuelo, piezas: P, plano: PL };
 }
 
 /* ---------- en la escena: la casa en 3D, pieza por pieza en la lista del pintor ----------
@@ -258,12 +261,14 @@ const COL = { muro: '#efe9dc', jamba: '#b07c4e', marcoMadera: '#8a5a34', muroSom
   suelo: ['#9a5a3c', '#94583c'], entablado: '#cdb48c', escalon: '#c4925e', costado: '#a3aecb', baranda: '#7a5a3e', postigo: '#6f8f4a',
   // (adentro: abajo, papel mural lila con sus dibujitos y el friso de madera abajo; arriba, las paredes lisas, verde azulado)
   papel: ['#bdb8d8', '#8fb0b2'], dibujito: ['rgba(110,80,130,.55)', null], friso: ['#a3aecb', '#7d9fa2'], cielo: ['#e9e4f0', '#c8dcda'], falda: ['#dcd6e6', '#a9c4c4'], porche: '#b8956a', pilar: '#f2efe6' };
+const COL0 = COL;   // (los de Tejas Verdes; cada casa puede tener los suyos: C.colores)
 const FRISO = 26;   // (la altura del friso, sobre el suelo)
 // (¿el centro del hueco —una lista de puntos del plano— cae en la pieza p?)
 const dentroDe = (p, hu) => { if (!hu) return false; const m = [(hu[0][0] + hu[2][0]) / 2, (hu[0][1] + hu[2][1]) / 2]; return m[0] > p.x && m[0] < p.x + p.w && m[1] > p.y && m[1] < p.y + p.h; };
 // (una mancha de acuarela de cada color, pintada una vez: después se estampa al tamaño que toque)
 const SELLOS = new Map(), sello = col => { let q = SELLOS.get(col); if (q) return q; q = document.createElement('canvas'); q.width = q.height = 48; const c = q.getContext('2d'), G = c.createRadialGradient(24, 24, 0, 24, 24, 24); G.addColorStop(0, col); G.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); c.fillStyle = G; c.fillRect(0, 0, 48, 48); SELLOS.set(col, q); return q; };
 function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
+  const COL = C.colores ? { ...COL0, ...C.colores } : COL0;
   const { x: sx, y: sy, s } = o, Pp = p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; };
   // (con perspectiva —el ojo adentro de la pieza—, lo que queda detrás del ojo se recorta: el polígono, en el mundo, contra
   // el plano a CERCA del ojo; una línea, igual)
@@ -348,7 +353,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   const listo = (a, b, w, col) => { if (persp && (E.prof(a) < CERCA + 3 || E.prof(b) < CERCA + 3)) return; const k = escalaEn(a.map((v, i) => (v + b[i]) / 2)), an = Math.min(26, Math.max(1.2, w * k)); g.lineCap = 'round'; for (const [c, l] of [[TINTA, an + 1.6], [col, an]]) { g.beginPath(); seg(a, b); g.strokeStyle = c; g.lineWidth = l; g.stroke(); } };
   // (la escalera: abajo, los escalones —cada uno, un trozo—; arriba, el hueco y la baranda)
   const e = C.escalera;
-  if (e && vista === 'piso0' && (!R || R.id === 'escalera')) for (let i = 0; i < e.pasos; i++) {
+  if (e && vista === 'piso0' && (!R || R.id === C.sube)) for (let i = 0; i < e.pasos; i++) {
     const y1 = e.pie + (e.cabeza - e.pie) * i / e.pasos, y2 = e.pie + (e.cabeza - e.pie) * (i + 1) / e.pasos, z = C.ALTO * (i + 1) / e.pasos;
     const pts = (a, b, zz) => [W3(0, e.x[0], a, zz), W3(0, e.x[1], a, zz), W3(0, e.x[1], b, zz), W3(0, e.x[0], b, zz)];
     cosas.push({ d: E.hondura(W3(0, (e.x[0] + e.x[1]) / 2, y1, 0)) - .5, f: () => {
@@ -359,15 +364,15 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
       sem = i * 7919 + 5; az(); az(); const v = .15 + az() * .3, w = y1 + (y2 - y1) * (.35 + az() * .3); raya(X(medio(v), w, z), X(medio(v + .3), w, z), 'rgba(90,50,20,.3)', .6, 0); } });
   }
   // (la espalda del tramo, bajo la cabeza: cerrada con tablas, con la puertita del cuartito de abajo)
-  if (e && vista === 'piso0' && (!R || R.id === 'escalera')) cosas.push({ d: E.hondura(W3(0, (e.x[0] + e.x[1]) / 2, e.cabeza, 0)) + .5, f: () => { if (ojoP && (ojoP[1] - e.cabeza) * e.s < 0) return;
+  if (e && vista === 'piso0' && (!R || R.id === C.sube)) cosas.push({ d: E.hondura(W3(0, (e.x[0] + e.x[1]) / 2, e.cabeza, 0)) + .5, f: () => { if (ojoP && (ojoP[1] - e.cabeza) * e.s < 0) return;
     const X = (x, z, f = 0) => W3(0, x, e.cabeza + e.s * f, z), [xa, xb] = e.x, re = (x0, x1, z0, z1, f) => [X(x0, z0, f), X(x1, z0, f), X(x1, z1, f), X(x0, z1, f)]; tabla(re(xa, xb, 0, C.ALTO), COL.costado, 1);
     for (let x = xa + 5; x < xb - 1; x += 5) raya(X(x, 1), X(x, C.ALTO - 1), 'rgba(50,45,75,.36)', .7, 0);
     tabla(re(xa + 5, xb - 5, 0, 46, .3), COL.marcoMadera, 1); tabla(re(xa + 7, xb - 7, 1, 44, .4), COL.jamba, .8); raya(X(xa + 8, 23, .5), X(xb - 8, 23, .5), 'rgba(80,45,20,.6)', .8, 0);
     const p = X(xb - 9, 25, .6); if (!persp || E.prof(p) > CERCA) { const q = Pp(p), r = Math.max(1, Math.min(6, .8 * escalaEn(p))); g.fillStyle = '#d8b060'; g.strokeStyle = TINTA; g.lineWidth = 1; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); g.stroke(); } } });
   // (abajo, del lado abierto del tramo —el que no va contra un muro—, la baranda: un balaustre por escalón y el
   // pasamanos, que sube con la escalera; al pie, el pilar)
-  const pzE = e && C.plano.piezas.escalera;
-  if (e && pzE && vista === 'piso0' && (!R || R.id === 'escalera')) for (const xb of e.x.filter(x => Math.abs(x - pzE.x) > 5 && Math.abs(x - pzE.x - pzE.w) > 5)) {
+  const pzE = e && C.plano.piezas[C.sube];
+  if (e && pzE && vista === 'piso0' && (!R || R.id === C.sube)) for (const xb of e.x.filter(x => Math.abs(x - pzE.x) > 5 && Math.abs(x - pzE.x - pzE.w) > 5)) {
     const PAS = 26, yA = i => e.pie + (e.cabeza - e.pie) * (i + .5) / e.pasos, zA = i => C.ALTO * (i + 1) / e.pasos;
     for (let i = 0; i < e.pasos; i++) cosas.push({ d: E.hondura(W3(0, xb, yA(i), 0)) - .4, f: () => {
       listo(W3(0, xb, yA(i), zA(i)), W3(0, xb, yA(i), zA(i) + PAS), .9, '#efe6d2');
@@ -402,7 +407,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   /* (con el ojo adentro: el cielo, y los cuatro muros de la pieza por su cara de adentro —ventanas, puertas oscuras con
      su dintel—, ya, antes que lo de la lista: todo lo de la pieza queda delante de sus muros) */
   function adentro(){
-    const c = [R.x + R.w / 2, R.y + R.h / 2], zt = z0 + C.ALTO, BU = BUHARDILLAS[R.id];
+    const c = [R.x + R.w / 2, R.y + R.h / 2], zt = z0 + C.ALTO, BU = C.buhar[R.id];
     const deArriba = ojoP && ojoP[2] > zt;   // (mirando de arriba —por el hueco de la escalera—: el cielo de abajo no se ve)
     const cieloL = [[R.x, R.y], [R.x + R.w, R.y], [R.x + R.w, R.y + R.h], [R.x, R.y + R.h]].map(([a, b]) => W3(piso, a, b, zt));
     const enCielo = (u, v) => W3(piso, u, v, zt), tablasCielo = () => { for (let y = R.y + 14; y < R.y + R.h - 4; y += 14) raya(enCielo(R.x, y), enCielo(R.x + R.w, y), 'rgba(80,70,95,.16)', .7, 0); aguada(enCielo, R.x, R.x + R.w, R.y, R.y + R.h, 60, ['rgba(255,255,255,.35)', 'rgba(150,130,160,.12)']); };
@@ -604,7 +609,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
   /* (el porche, afuera, en el muro del sur: el entablado —justo delante del muro: quien se para encima va después—, los
      pilares y la baranda —cada tramo con la hondura de su pie—, el escalón, y el techito —después de quien está debajo—) */
   function porche(con){
-    const { de, a, fondo, alto } = PORCHE, y0 = C.H, y1 = C.H + fondo, zp = 3, pu = Object.values(C.plano.afuera || {})[0]?.en, hueco = pu && Math.abs(pu[1] - C.H) < 1 ? [pu[0] - PUERTA / 2 - 2, pu[0] + PUERTA / 2 + 2] : null;
+    const { de, a, fondo, alto } = C.galeria, y0 = C.H, y1 = C.H + fondo, zp = 3, pu = Object.values(C.plano.afuera || {})[0]?.en, hueco = pu && Math.abs(pu[1] - C.H) < 1 ? [pu[0] - PUERTA / 2 - 2, pu[0] + PUERTA / 2 + 2] : null;
     const Q = (x, y, z) => W3(0, x, y, z), d = (x, y) => E.hondura(Q(x, y, 0));
     // (el entablado, de a dos tablas: cada una justo después del pedazo de muro que tiene al lado)
     const nt0 = Math.round((a - de) / 12), frente = (d(de, y1) - d(de, y0)) / Math.abs(Q(de, y1, 0)[1] - Q(de, y0, 0)[1]);   // (frente: cuánto mira el porche a la cámara; de atrás, negativo)
@@ -641,7 +646,7 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
     const mez = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
     // (la sombra en el suelo, hacia donde caen las de los árboles)
     cosas.push({ d: -1e8, f: con(() => { g.beginPath(); for (const A of C.alas) { const a = W3(0, A.x0, A.y0, 0), b = W3(0, A.x1, A.y1, 0), x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), L = recorte([[x0, y0], [x1, y0], [x1 + 24, y0 + 11], [x1 + 24, y1 + 11], [x0 + 24, y1 + 11], [x0, y1]].map(q => [...q, 0])); L.forEach((q, i) => { const c = Pp(q); i ? g.lineTo(...c) : g.moveTo(...c); }); g.closePath(); } g.fillStyle = 'rgba(42,72,38,.26)'; g.fill(); }) });
-    const est = AMUEBLADO.find(m => m.cosa === 'estufa' && m.piso === 0), ch = C.chimenea !== undefined ? C.chimenea : est ? [est.en[0], est.en[1]] : [C.W * .2, C.H * .62], aCh = ch && (C.enAla(...ch) || C.alas[0]), PINTADAS = C.pintadas || (C.pintadas = []);   // (la chimenea, sobre la cocina)
+    const est = C.muebles?.find(m => m.cosa === 'estufa' && m.piso === 0), ch = C.chimenea !== undefined ? C.chimenea : est ? [est.en[0], est.en[1]] : [C.W * .2, C.H * .62], aCh = ch && (C.enAla(...ch) || C.alas[0]), PINTADAS = C.pintadas || (C.pintadas = []);   // (la chimenea, sobre la cocina)
     C.alas.forEach((A, ia) => { const X = A.lomo === 'x', Z0 = C.alas[0], junto = (x, y) => !A.cuerpo && Z0 && C.enAla(x, y, .5) === Z0;
       const lados = [[[A.x0, A.y0], [A.x1, A.y0], [0, -1]], [[A.x1, A.y0], [A.x1, A.y1], [1, 0]], [[A.x1, A.y1], [A.x0, A.y1], [0, 1]], [[A.x0, A.y1], [A.x0, A.y0], [-1, 0]]].map(([a, b, n]) => { const o = W3(0, ...a, 0), q = W3(0, a[0] + n[0], a[1] + n[1], 0); return { a, b, n, punta: X ? !n[1] : !n[0], ve: mira([q[0] - o[0], q[1] - o[1], 0], o) }; });
       // (el techo, en el sentido del lomo —u— y de través —v—; el alero sale al, menos donde el ala se junta con el cuerpo)
@@ -726,7 +731,7 @@ function tapa(C, E, p){
   // (cada ala por separado, y también la galería de atrás —su techo tapa a quien pasa detrás—: el punto, dentro de su
   // silueta en la pantalla y más lejos que el punto de esa caja más cercano a él)
   const [px, py] = C.delPlano(p[0], p[1]), q = E.pantalla(p);
-  const cajas = [...C.alas, { x0: PORCHE.de, x1: PORCHE.a, y0: C.H, y1: C.H + PORCHE.fondo, zL: PORCHE.alto }];
+  const cajas = [...C.alas, { x0: C.galeria.de, x1: C.galeria.a, y0: C.H, y1: C.H + C.galeria.fondo, zL: C.galeria.alto }];
   for (const A of cajas) {
     const pts = []; for (const [x, y] of [[A.x0, A.y0], [A.x1, A.y0], [A.x1, A.y1], [A.x0, A.y1]]) for (const zz of [0, A.zL]) pts.push(E.pantalla([...C.enPlano(0, x, y), zz]));
     const xs = pts.map(v => v[0]), ys = pts.map(v => v[1]);
@@ -761,5 +766,14 @@ function puente(g, C, E, P, s, L, gente = []){   // (gente: un árbol delante de
     g.strokeStyle = '#6a4a32'; g.lineWidth = 7 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(...pb); g.lineTo(pc[0], pc[1] + R * .3); g.stroke();
     for (const [dx, dy, rx, ry, col] of [[.3, .15, .7, .55, '#e3c9d2'], [-.35, .1, .65, .5, '#e3c9d2'], [0, -.15, .8, .65, '#f3ecee']]) { g.fillStyle = col; g.beginPath(); g.ellipse(pc[0] + dx * R, pc[1] + dy * R, rx * R, ry * R, 0, 0, 7); g.fill(); }
     g.fillStyle = '#e8b4c6'; for (let j = 0; j < 9; j++) { const w = j * 2.4 + i; g.beginPath(); g.arc(pc[0] + Math.cos(w) * R * .55, pc[1] - .1 * R + Math.sin(w) * R * .4, R * .06, 0, 7); g.fill(); } g.restore(); } }); } }
-return { crear, dibujar3d, vecina, arroyo, puente, tapa, usar, AMUEBLADO, VISTAS, BUHARDILLAS, PORCHE, K7, K_MAPA, ALTO, PUERTA, VENTANA, CORTE, COL };
+/* VARIAS CASAS EN EL MISMO SUELO —Tejas Verdes y La Cuesta del Huerto—, como si fueran una: comparten el origen del plano (la segunda está lejos, hacia el este, en
+   las mismas coordenadas), así que las piezas, las puertas y los muros van en una sola lista. casas: cada una, para dibujarla; cual(px): en cuál cae —o cuál queda más cerca—;
+   casaDe(pieza): de cuál es */
+function juntar(casas){
+  if (casas.length < 2) return Object.assign(casas[0], { casas, cual: () => casas[0], casaDe: () => casas[0] });
+  const medio = C => (C.alas[0].x0 + C.alas[0].x1) / 2, cual = px => casas.reduce((m, C) => Math.abs(medio(C) - px) < Math.abs(medio(m) - px) ? C : m), casaDe = id => casas.find(C => C.plano.piezas[id]) || casas[0];
+  return { ...casas[0], casas, cual, casaDe, piezas: casas.flatMap(C => C.piezas), puertas: casas.flatMap(C => C.puertas), muros: [0, 1].map(p => casas.flatMap(C => C.muros[p] || [])), ventanas: casas.flatMap(C => C.ventanas),
+    dentro: (x, y) => cual(x).dentro(x, y), techo: (id, x, y) => casaDe(id).techo(id, x, y), zEscalera: (x, y) => cual(x).zEscalera(x, y), zSuelo: (a, x, y) => cual(casas[0].delPlano(x, y)[0]).zSuelo(a, x, y),
+    get hoja(){ return casas[0].hoja; }, get hojas(){ return casas.flatMap(hojasDe).slice(1); } }; }
+return { crear, juntar, hojasDe, dibujar3d, vecina, arroyo, puente, tapa, usar, AMUEBLADO, VISTAS, BUHARDILLAS, PORCHE, K7, K_MAPA, ALTO, PUERTA, VENTANA, CORTE, COL };
 });

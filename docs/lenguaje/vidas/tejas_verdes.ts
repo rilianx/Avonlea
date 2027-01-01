@@ -24,7 +24,7 @@
 //   hasta casi las ocho y va sola; si Diana cambia de planes en el camino, Ana sigue sola.
 import { aceptaDe, como_esta, manos_libres, individuosDe, noticiasDe, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
-import { acompañar, entregar, llevar_de_la_cuerda, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
+import { charlar, acompañar, entregar, llevar_de_la_cuerda, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
 import { traje, type ConTrajes, type Traje } from '../comun/estado'
 import { dichas } from '../charlas/tejas_verdes.ids'
 
@@ -96,6 +96,8 @@ export const gestos = gestosDe({
   toser: { mueve: 'se lleva la mano a la boca y tose, encogida bajo la frazada', vuelta: 6 },
   tocar_la_frente: { mueve: 'se inclina sobre la cama, le pone la palma en la frente y le arregla la frazada', vuelta: 5, una_vez: true },
   patinar: { mueve: 'se desliza sobre el hielo, un pie y después el otro, los brazos abiertos; a veces da una vuelta', vuelta: 6 },
+  meterse_al_lago: { mueve: 'entra de a poco, los brazos abiertos; el agua le sube por el vestido hasta el cuello, se hunde un momento, sale chapoteando y se ríe', vuelta: 8 },
+  secarse_al_fuego: { mueve: 'de pie junto a la estufa, tirita, acerca las manos al calor y se las frota; el vestido gotea en el suelo', vuelta: 5 },
   atarse_los_patines: { mueve: 'sentada en un tronco de la orilla, se ata los patines a las botas, apretando las correas', vuelta: 6, una_vez: true },
   subir_el_trineo: { mueve: 'sube la cuesta tirando el trineo de la cuerda, hundiéndose en la nieve', vuelta: 8 },
   bajar_en_trineo: { mueve: 'sentada en el trineo, se toma de los bordes y baja la cuesta; abajo, se levanta sacudiéndose la nieve', vuelta: 5 },
@@ -200,7 +202,7 @@ export const pasa_solo = procesos(
   // (a veces una de las niñas amanece resfriada —no más de una vez cada dos semanas—; se mejora a los dos días, o al
   // otro, si la cuidaron)
   ...(['ana', 'diana'] as const).flatMap(q => [
-    { hora: 5, titulo: `${q === 'ana' ? 'Ana' : 'Diana'} amanece resfriada`, probabilidad: 0.06, si: y(no(como_esta(q, 'resfriada')), no(como_esta(q, 'resfriada').desde('<', '14d'))), deja: [como_esta(q, 'resfriada').deja] },
+    { hora: 5, titulo: `${q === 'ana' ? 'Ana' : 'Diana'} amanece resfriada`, probabilidad: 0.06, si: y(no(hechos.primeros_dias), no(como_esta(q, 'resfriada')), no(como_esta(q, 'resfriada').desde('<', '14d'))), deja: [como_esta(q, 'resfriada').deja] },
     { hora: 6.5, titulo: `${q === 'ana' ? 'Ana' : 'Diana'} se mejora`, si: y(como_esta(q, 'resfriada'), o(como_esta(q, 'resfriada').desde('>', '2d'), y(como_esta(q, 'resfriada').desde('>', '1d'), hizo_cuidar(q)))), deja: [como_esta(q, 'resfriada').olvida] },
   ]),
   // (en invierno, la helada: se acaban las flores y las lechugas)
@@ -304,6 +306,12 @@ export const estudiar = primitivo('estudiar', (_q: Persona, l: Lugar) => ({ call
 // LAS ESTACIONES: en invierno se patina en el estanque helado de los Barry y se anda en trineo por la cuesta; en
 // verano, los sábados, un picnic en el Sendero de los Abedules
 export const patinar = primitivo('patinar', (_q: Persona) => ({ se_ve: { donde: 'en el estanque helado, sobre el hielo', alrededor: 'el estanque blanco, la orilla nevada y los abetos', empieza: { postura: 'sentada', mira: 'patines', mano: 'patines', gesto: 'atarse_los_patines', seg: 30 }, mientras: { postura: 'de_pie', mira: 'hielo', mano: null, gesto: 'patinar' } }, icono: '⛸', donde: 'estanque_barry', postura: 'de_pie', dura: '40m' }))
+// MOJARSE: en verano, al lago con ropa y todo. Queda empapada hasta que se seca —junto a la estufa, rato largo— y Marilla la ve (charlas: empapada).
+// También la moja el cuerpo, si la jugadora la mete al agua (tools/cuerpo/agua3d.js); y solo al aire, se seca igual, más lento
+export const meterse_al_agua = primitivo('meterse_al_agua', (q: Persona) => ({ se_ve: { donde: 'en el lago de los Barry, con el agua al cuello', alrededor: 'el muelle, el bote y los nenúfares', mientras: { postura: 'de_pie', mira: null, mano: null, gesto: 'meterse_al_lago' } },
+  icono: '🌊', opcion: 'Meterse al agua', donde: 'estanque_barry', postura: 'de_pie', dura: '6m', pide: y(no(invierno), no(como_esta(q, 'resfriada'))), deja: [como_esta(q, 'mojada').deja] }))
+export const secarse = primitivo('secarse', (q: Persona) => ({ se_ve: { donde: 'en la cocina, de pie junto a la estufa', alrededor: 'la estufa encendida; a sus pies, un charco', mientras: { postura: 'de_pie', mira: 'estufa', mano: null, gesto: 'secarse_al_fuego' } },
+  icono: '🔥', opcion: 'Secarse junto a la estufa', donde: 'cocina', junto_a: 'estufa', postura: 'de_pie', dura: '12m', pide: como_esta(q, 'mojada'), deja: [como_esta(q, 'mojada').olvida] }))
 export const andar_en_trineo = primitivo('andar_en_trineo', (_q: Persona) => ({ se_ve: { donde: 'en la cuesta nevada de la Cuesta del Huerto', alrededor: 'la nieve, las huellas del trineo cuesta abajo', empieza: { postura: 'caminando', mira: 'cuesta', mano: 'cuerda', gesto: 'subir_el_trineo', seg: 30 }, mientras: { postura: 'sentada', mira: 'cuesta abajo', mano: null, gesto: 'bajar_en_trineo' } }, icono: '🛷', donde: 'cuesta_del_huerto', postura: 'sentada', dura: '30m' }))
 export const hacer_un_picnic = primitivo('hacer_un_picnic', (q: Persona, otra: Persona) => ({ se_ve: { donde: 'en el Sendero de los Abedules, sentadas en el pasto', alrededor: '{otra}, el mantel y la canasta; la sombra de los abedules', empieza: { postura: 'sentada', mira: 'pasto', mano: 'canasta', gesto: 'extender_el_mantel', seg: 15 }, mientras: { mira: '{otra}', mano: null, gesto: 'merendar' } }, de_conversar: true, icono: '🧺', pide: ve(q, otra), juntos: otra, opcion: 'Hacer un picnic con {otra}', donde: 'arbustos', postura: 'sentada', dura: '45m' }))
 export const jugar_con = primitivo('jugar_con', (q: Persona, otra: Persona) => ({ se_ve: { donde: 'donde está {otra}', alrededor: '{otra}, jugando también', empieza: { postura: 'caminando', mira: '{otra}', mano: null, gesto: 'llamar', seg: 5 }, mientras: { gesto: 'corretear' } }, de_conversar: true, icono: '🎈', pide: ve(q, otra), juntos: otra, opcion: 'Jugar con {otra}', postura: 'caminando', dura: '30m' }))
@@ -400,6 +408,8 @@ export const dia_de_marilla = receta('dia_de_marilla', (q: Persona) => ({
     vive: repetir(elegir(
       { hace: dormir(q, 'pieza_marilla'), si: de_noche(6, 21.5), prioridad: 9 },
       { hace: cocinar(q), si: y(tiempo.hora.entre(6, 7), no(hizo(q, cocinar).hoy)), prioridad: 6 },
+      // (Ana entra chorreando: deja lo que hace y se lo dice —la charla empapada—)
+      { hace: charlar(q, 'ana'), si: y(ve(q, 'ana'), como_esta('ana', 'mojada'), no(hizo(q, charlar).desde('<', '30m'))), prioridad: 8.6 },
       // (Ana resfriada: le lleva té y le toma la fiebre, cada tanto)
       { hace: ir_a_cuidar(q, 'ana'), si: y(sabe(q, 'ana_resfriada'), esta_haciendo('ana', guardar_cama), tiempo.hora.entre(7, 20.5), no(hizo(q, cuidar).desde('<', '3h'))), prioridad: 5 },
       // (si Ana no hizo el recado, cuando la ve se lo dice: una vez; si fuera blanda, no)
@@ -491,6 +501,7 @@ export const dia_de_ana = receta('dia_de_ana', (q: ConTrajes) => ({
       { hace: cambiarse(q, 'siempre'), si: y(traje(q).es('llegada'), tiempo.dia.gte(2), tiempo.hora.entre(6.5, 20)), prioridad: 8.5 },
       // (resfriada: guarda cama —no va a la escuela—; se levanta solo a comer)
       { hace: guardar_cama(q, 'pieza'), si: como_esta(q, 'resfriada'), prioridad: 7.5 },
+      { hace: secarse(q), si: como_esta(q, 'mojada'), prioridad: 7.2 },
       // (si Diana está resfriada, la va a ver en la tarde)
       { hace: ir_a_cuidar(q, 'diana'), si: y(sabe(q, 'diana_resfriada'), esta_haciendo('diana', guardar_cama), no(como_esta(q, 'resfriada')), tiempo.hora.entre(15.75, 17), no(hizo(q, cuidar).hoy)), prioridad: 3 },
       { hace: rezar(q), si: y(tiempo.hora.entre(20.5, 21), no(hizo(q, rezar).hoy)), prioridad: 8 },
@@ -524,6 +535,7 @@ export const dia_de_ana = receta('dia_de_ana', (q: ConTrajes) => ({
       { hace: jugar_en_la_huerta(q), si: y(o(tarde, manana), no(invierno)), prioridad: 1, peso: 2 },
       { hace: jugar_sola(q), si: y(o(tarde, manana), no(invierno), hechos.primeros_dias), prioridad: 1, peso: 6 },   // (todo el día para ella: lo que se le ocurra, docs/lenguaje/vidas/diversiones.ts)
       { hace: patinar(q), si: y(invierno, tarde, no(hizo(q, patinar).hoy)), prioridad: 1, peso: 3 },
+      { hace: meterse_al_agua(q), si: y(verano, tarde, no(hizo(q, meterse_al_agua).desde('<', '3d'))), prioridad: 1, peso: 1 },
       { hace: andar_en_trineo(q), si: y(invierno, tarde, no(hizo(q, andar_en_trineo).hoy)), prioridad: 1, peso: 2 },
       { hace: hacer_un_picnic(q, 'diana'), si: y(verano, sabado, tarde, ve(q, 'diana'), no(como_esta('diana', 'resfriada')), no(como_esta(q, 'resfriada')), no(hizo(q, hacer_un_picnic).hoy)), prioridad: 5 },
       { hace: sonar_despierta(q), prioridad: 1, peso: 2 },

@@ -940,6 +940,8 @@
       haciendo, haciendoCon, haciendoVez,
       // la jugadora elige lo que dice Ana en una charla (la que espera: estado().charla)
       elegirCharla(i){ const C = charlas.find(x => x.ops); if (C) elegirEnCharla(C, C.ops, i); return avanzar(); },
+      // (decirse ahora mismo esa charla, sin dejar lo que hacen: algo que salta a la vista —Ana, chorreando—)
+      conversar(q, con, cual){ if (!escenario.vidas || enCharla(q) || enCharla(con)) return false; const c = [D.charlas?.[escenario.vidas + '.' + cual]].filter(Boolean).flatMap(c => maneras(c, q, con)).find(puedeCharla); if (!c) return false; empezarCharla(c, null, true); return true; },
       charlas: () => charlas.map(C => ({ id: C.id, quienes: [...C.quienes] })),
       // los recados que tiene alguien: de quién, qué, hasta qué hora
       recados: q => revisarRecados(q).map(r => ({ ...r })),

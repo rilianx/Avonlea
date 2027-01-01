@@ -1,7 +1,7 @@
 // GENERADO por tools/lenguaje/yarn.js desde charlas/tejas_verdes.yarn: no editar a mano.
 import { charla } from './tejas_verdes.ids'
-import { arrear_la_vaca, cocinar, colgar_los_baldes, cosas, dejar_la_leche, entrar_lena, hechos, leer, llamar_a_la_mesa, llevarle_la_leche, noticias, recoger_huevos } from '../vidas/tejas_verdes'
-import { alguien, defCharla, deja, esta_haciendo, hizo, no, otro, quiere, rol, tiempo, tiene_recado, usando, vio, y } from '../comun/lenguaje'
+import { arrear_la_vaca, cocinar, colgar_los_baldes, cosas, dejar_la_leche, entrar_lena, hechos, leer, llamar_a_la_mesa, llevarle_la_leche, noticias, recoger_huevos, secarse } from '../vidas/tejas_verdes'
+import { alguien, como_esta, defCharla, deja, esta_haciendo, hizo, no, otro, quiere, rol, tiempo, tiene_recado, usando, vio, y } from '../comun/lenguaje'
 import { dar_recado, guardar } from '../comun/verbos'
 
 export const charlas = {
@@ -312,6 +312,21 @@ export const charlas = {
       { op: "Lo siento, Srta. Cuthbert. Me quedé pensando en otra cosa.", propia: true, cuerpo: [{ q: 'marilla', t: "Siempre en otra cosa. Las lechugas no crecen de un día para otro." }] },
       { op: "Pensé que era una vaca encantada, que venía a buscar algo…", cuerpo: [{ q: 'marilla', t: "Encantada o no, se comió las lechugas." }] },
       { hace: quiere('marilla', 'ana').suma(-1) },
+    ],
+  }),
+  empapada: defCharla(charla.empapada, {
+    resumen: "Ana llega chorreando agua del lago, y Marilla la ve.",
+    entre: ['marilla', 'ana'],
+    si: y(como_esta('ana', 'mojada')),
+    repetir: 'dia',
+    peso: 30,
+    hablan: ['marilla', 'ana'],
+    cuerpo: [
+      { q: 'marilla', t: "¡Ana Shirley! ¡Estás empapada! ¿Qué hiciste esta vez?" },
+      { op: "Me metí al Lago de las Aguas Brillantes. Quería saber si brillaba también por dentro.", propia: true, cuerpo: [{ q: 'marilla', t: "¿Y brillaba?" }, { q: 'ana', t: "Un poquito. Después se me acabó el aire." }] },
+      { op: "Me caí, Srta. Cuthbert. Casi a propósito.", cuerpo: [{ q: 'marilla', t: "No existe tal cosa como «casi a propósito»." }] },
+      { q: 'marilla', t: "Derecho a la estufa, antes de que te resfríes. Y me secas ese charco." },
+      { hace: dar_recado('marilla', 'ana', secarse('ana'), '30m') },
     ],
   }),
   la_bendicion: defCharla(charla.la_bendicion, {

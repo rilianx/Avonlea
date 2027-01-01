@@ -38,6 +38,13 @@ pone('tirar_una_piedrita', 'de_pie', 2.6, 'tirar una piedrita al agua', (av, t) 
     [.45, con('de_pie', { inclinar: 12, girar: -24, cabeza: [16, 0], ladear: 10, brazos: [[-10, 20, 30], [62, 30, 6]], piernas: [[20, 4, 18, null], [-14, 4, 12, null]] })], [.62, con('de_pie', { inclinar: 8, girar: -10, cabeza: [6, -6], brazos: [[20, 14, 60], [88, 14, 30]] })], [1, con('de_pie', { cabeza: [0, -4], brazos: [[10, 10, 30], [30, 14, 60]] })]];
   let j = 0; while (j < K.length - 2 && t > K[j + 1][0]) j++; const p = E.mezclar(K[j][1], K[j + 1][1], suave(tramo(t, K[j][0], K[j + 1][0]))); p.cara = t > .5 ? 'feliz' : 'pensativa'; return manos(p, 'relajada', t < .42 ? 'puño' : 'abierta'); });
 
+pone('chapotear', 'de_pie', 2.4, 'chapotear con el agua al cuello', (av, t) => {   // (donde no toca el fondo, patalea; los brazos, a flor de agua)
+  const p = con('de_pie', { inclinar: 6, cabeza: [10 * sen(t, 1, .1), -10 + 3 * sen(t, 2), 4 * sen(t)], brazos: [[66 + 24 * sen(t, 2), 38 - 10 * sen(t, 2), 34], [66 - 24 * sen(t, 2), 38 + 10 * sen(t, 2), 34]], cara: 'feliz' });
+  p.piernas = [0, 1].map(l => [10 + 16 * sen(t, 2, l * .5), 5, 22 + 12 * sen(t, 2, l * .5), null]); p.objetos = [0, 1].map(l => ({ cosa: 'ondas', pie: l, fuerza: .8, t: t + l * .4 })); return manos(p, 'abierta'); });
+pone('secarse_al_fuego', 'de_pie', 3.2, 'secarse junto a la estufa, tiritando', (av, t) => {
+  const s = ida_y_vuelta(t, .05, .25, .5, .7), ti = .8 * sen(t, 14), p = con('de_pie', { inclinar: 8 + ti * .4, cabeza: [ti, 10 - 6 * s], cara: s > .5 ? 'feliz' : 'neutra' }), r = E.armar(av, p), f = 1.1 * sen(t, 5) * (1 - s); let q = p;
+  for (const l of [0, 1]) { const x = l ? 1 : -1; q = mano(av, q, l, sum(por(delPecho(r, x * 1.1, 8, -4 + x * f), 1 - s), por(delPecho(r, x * 4, 13, -7 + ti * .3), s))); } return manos(q, 'abierta'); });
+
 // ---------------------------------------------------------------- flores y árboles
 pone('oler_una_flor', 'agachada', 4, 'oler una flor', (av, t) => {
   const s = ida_y_vuelta(t, .1, .35, .65, .9), p = con('agachada', { inclinar: 32 - 4 * s, cabeza: [0, 2 + 6 * s, 5], cara: s > .6 ? 'feliz' : 'neutra' }), r = E.armar(av, p);

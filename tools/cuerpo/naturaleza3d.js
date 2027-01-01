@@ -16,7 +16,7 @@ const NA = Naturaleza.crear({ N: LENGUAJE.naturaleza, hora: () => V.hora(), arbo
 
 // ---------------------------------------------------------------- vestir el campo: al empezar, y cuando cambia el mes
 let flores = null; const quien = () => GANCHO.foco?.() || JUG;
-function vestir(){ const f = V.fecha(); if (NA.mes === f.mes && vestir.d === f.n) return; vestir.d = f.n; const P = quien(); NA.cuadro(0, P); if (!NA.vestir(f.mes, f.n)) return; const M = NA.M;
+function vestir(){ const f = V.fecha(); if (NA.mes === f.mes && vestir.d === f.n) return; vestir.d = f.n; const P = quien(); NA.cuadro(0, P); if (!NA.vestir(f.mes, f.n)) return; const M = NA.M; MAPA.helar(M.suelo === 'nieve');
   Naturaleza.ropa = { copa: M.copa, suelo: M.suelo }; Mapa3D.vestir(M.suelo); window.PASTO_FUERA = { dorado: '#b9b578', seco: '#b3a97c', nieve: '#eaf0f3' }[M.suelo];
   const m = GANCHO.mariposas?.(); if (m) { flores ||= m.slice(); m.length = 0; if (M.mariposas) m.push(...flores); } }
 const SIN_FLOR = new Set(['flores_del_campo']);

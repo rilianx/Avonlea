@@ -24,8 +24,8 @@ const acostada = P => P.postura === 'acostada' || (P.modo === 'gesto' && GE.deQu
 
 // ---------------------------------------------------------------- los lugares del lógico, aquí
 const PIEZA3 = id => CASA.piezas.find(p => p.id === id), GG3 = GEOGRAFIA.puntos.cocina[0].mapa;
-const enHuella = (m, x, y, R) => { const [u, v] = enCosa(m, x, y); return Math.abs(u) < m.huella.h[0] + R && Math.abs(v) < m.huella.h[1] + R; };
-const cabeEn = (pz, px, py) => { const M = RADIO + 3; if (px < pz.x + M || px > pz.x + pz.w - M || py < pz.y + M || py > pz.y + pz.h - M) return false; const [x, y] = CASA.enPlano(0, px, py), e = CASA.escalera;
+const enHuella = (m, x, y, R) => pisa(m, ...enCosa(m, x, y), R);
+const cabeEn = (pz, px, py) => { const M = RADIO + 3; if (px < pz.x + M || px > pz.x + pz.w - M || py < pz.y + M || py > pz.y + pz.h - M) return false; const [x, y] = CASA.enPlano(0, px, py), e = CASA.cual(px).escalera;
   if (e && px > e.x[0] - M && px < e.x[1] + M && py > e.y[0] - M && py < e.y[1] + M) return false;
   return !MUEBLES_CASA.some(m => m.lugar === pz.id && m.piso === pz.piso && m.huella && enHuella(m, x, y, RADIO + 1.5)); };
 function sitioLibre(pz, azar){   // (un lugar desocupado de la pieza: el más al medio, o cualquiera)
@@ -33,10 +33,10 @@ function sitioLibre(pz, azar){   // (un lugar desocupado de la pieza: el más al
   if (!L.length) return [pz.x + pz.w / 2, pz.y + pz.h / 2]; if (azar) return L[Math.floor(Math.random() * L.length)];
   const cx = pz.x + pz.w / 2, cy = pz.y + pz.h / 2; return L.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy))[0]; }
 const AFUERA3 = { cerca: [-255, 274, 0], corral: [-172, 321, 270], vaca: [-172, 321, 270], heno: [-172, 330, 290], tronco: [-393, 300, 90], granero: [-393, 283, 60], tina: [-72, 142, 0], porche: [108, 160, 180], huerta: [-153, -66, 270], gallinero: [-545, 198, 200], arbustos: [-90, 110, 0], tejas_verdes: [20, 130, 180], campo: [245, -120, 90] };
-const LEJOS3 = 1000;
+const LEJOS3 = 1000, REAL3 = { lago: [1712, 975, 180], 'h:os': [3040, 180, 0] };   // (adonde Ana de verdad va; a los demás se los pierde de vista)
 // (un cuadrante del lógico: [x, y, hacia dónde mira]; nulo: demasiado lejos)
 function punto3(o){
-  const l = o.lugar, z = GEOGRAFIA.lugares[l]?.zona, f = (o.tipo !== 'va' && AFUERA3[o.junto_a]) || AFUERA3[l] || AFUERA3[z]; if (f) return f;
+  const l = o.lugar, z = GEOGRAFIA.lugares[l]?.zona, f = (o.tipo !== 'va' && AFUERA3[o.junto_a]) || AFUERA3[l] || AFUERA3[z]; if (f) return f; const re = yo === JUG && REAL3[GEOGRAFIA.alias[l] || l]; if (re) return o.verbo === 'meterse_al_agua' ? [1714, 866, 20] : re;
   const p = GEOGRAFIA.puntos[l] || GEOGRAFIA.puntos[GEOGRAFIA.alias[l]], [mx, my] = p?.[0]?.mapa || [GG3[0] + 2000, GG3[1] + 900], dx = mx - GG3[0], dy = GG3[1] - my, d = Math.hypot(dx, dy) || 1;
   if (d < LEJOS3) { const k = Math.min(1, 240 / d); return [dx * k, Math.min(120, dy * k), null]; }
   return [dx / d * 420, Math.min(60, dy / d * 420) - 60, null, true]; }
@@ -50,7 +50,7 @@ function junto3(m, P = yo){
   for (const k of [0, -.5, .5, -.85, .85]) for (const l of [-1, 1]) { pon(k * h[0], l * (h[1] + R)); pon(l * (h[0] + R), k * h[1]); }
   for (let r = 14; !L.length && r < 60; r += 6) for (let i = 0; i < 16; i++) { const q = [m.pl[0] + Math.cos(i / 16 * 6.283) * r, m.pl[1] + Math.sin(i / 16 * 6.283) * r]; if (cabeEn(pz, ...q)) L.push(q); }
   const q = L.sort((s, t) => Math.hypot(s[0] - a, s[1] - b) - Math.hypot(t[0] - a, t[1] - b))[0] || sitioLibre(pz), w = CASA.enPlano(0, ...q); return { q, rumbo: rumboA({ x: w[0], y: w[1] }, { x: m.en[0], y: m.en[1] }) }; }
-const lugarLogico = P => P.area === 'afuera' ? 'tejas_verdes' : piezaEn(P)?.id || null;
+const lugarLogico = P => P.area === 'afuera' ? (MAPA.enAgua(P.x, P.y, 170) ? 'estanque_barry' : P.x > 2780 ? 'cuesta_del_huerto' : 'tejas_verdes') : piezaEn(P)?.id || null;
 
 // ---------------------------------------------------------------- los cuerpos cumplen las órdenes («yo» es quien la cumple)
 // (deja lo que hacía y queda de pie; después, f)
@@ -197,7 +197,12 @@ bMuneca.onclick = () => { if (JUG.vive) { GANCHO.manual(); tomada3 = true; comoS
 if (CASITA) { arriba.prepend(bMuneca); Object.assign(bMuneca.style, { maxWidth: '46vw', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }); for (const k of Object.keys(botonesAv)) botonesAv[k].style.display = 'none'; for (const b of [bOtra, bRestr, bRopa, bMed, bCara, bSol]) b.style.display = 'none'; for (const e of arriba.querySelectorAll('select, .prueba')) e.style.display = 'none'; }   // (se maneja a Ana; los demás viven. Lo de probar el dibujo, con ?todos)
 let quienEra = qDe(JUG);
 let botonSalto = null;
-GANCHO.cuadro = dt => { botonSalto?.(); if (V.deTrajes.pone(V, A, D.vestir)) botonTraje(); llamando(dt); if (JUG.toque && !JUG.ir && !JUG.luego && JUG.modo !== 'trans') JUG.toque = null;
+/* (mojada, de los dos lados: si el cuerpo se mojó o se secó, lo sabe el lógico; si el lógico dice otra cosa —se secó junto a la estufa, o se metió al lago cuando nadie miraba—, el cuerpo) */
+let moj3 = null, tMoj3 = 0; function mojar3(){ const q = qDe(JUG); if (q !== 'ana' && q !== 'diana') return;
+  if (moj3 && q === 'ana' && reloj > tMoj3) { tMoj3 = reloj + 1.5; const Ma = cuerpo('marilla'); if (Ma?.vive && mismaPieza(Ma, JUG) && !acostada(Ma) && V.hablar('marilla', 'ana', 'empapada')) tMoj3 = reloj + 200; }   // (Marilla la ve chorreando: no espera a terminar lo suyo)
+  const cu = (JUG.mojada?.n || 0) > .12, lo = V.mojada(q); if (moj3 === null) moj3 = lo; if (cu === lo) { moj3 = lo; return; }
+  if (cu !== moj3) V.mojada(q, cu); else if (lo) Agua3d.moja(JUG); else JUG.mojada = null; moj3 = V.mojada(q); }
+GANCHO.cuadro = dt => { mojar3(); botonSalto?.(); if (V.deTrajes.pone(V, A, D.vestir)) botonTraje(); llamando(dt); if (JUG.toque && !JUG.ir && !JUG.luego && JUG.modo !== 'trans') JUG.toque = null;
   llevan3(); const qj = qDe(JUG); if (qj !== quienEra) { for (const k of JUG.utiles || []) soltar3(JUG, k); JUG.buscaba = null; if (JUG.hablaCon) finDeHabla(); if (quienEra) V.soltar(quienEra); quienEra = qj; JUG.orden = null;
     for (const P of AGENTES) { const suya = P.q !== qj; if (P.vive === suya) continue; P.vive = suya; const i = CUERPOS.indexOf(P); if (!suya) { CUERPOS.splice(i, 1); if (MIRA_A === P) MIRA_A = null; } else CUERPOS.push(P); P.orden = null; V.manejar(P.q, !suya); if (suya && V.orden(P.q)) ponerEn(P, V.orden(P.q)); } }
   for (const P of CUERPOS) { if (P !== JUG && !P.lejos) comoSi(P, () => { if (!P.visto) P.r = null; pasoCuerpo(dt); });
@@ -259,6 +264,7 @@ function opsCosa3(m){
   if (m.id === 'tocon') return [['🪓 partir leña', trabajar3('tocon', 'hachar')], ...quehacer3('entrar_lena')];
   if (m.id === 'tina') return [...(L => L.length ? L : [G('lavar_ropa', '👕 lavar un paño')])([...quehacer3('lavar_la_ropa'), ...quehacer3('lavar_ropa')]), ...quehacer3('entrar_la_ropa')];
   if (m.cosa === 'cantero') return [['🚿 regar', gestoSuelto('regar')], ['⛏ trabajar la tierra', gestoSuelto('azadonar')], ['🌸 cosechar', gestoSuelto('recoger')], ...quehacer3('regar_huerta')];
+  if (m.cosa === 'lago' || m.cosa === 'bote') return quehacer3('meterse_al_agua');
   return []; }
 function opsViva3(Q){
   const n = Q.av.nombre, q = qDe(JUG); if (acostada(Q)) return [[Q.q === 'matthew' ? '🤫 dejarlo dormir' : '🤫 dejarla dormir', () => {}]];
@@ -301,7 +307,7 @@ const opsYo3 = () => [...opsCarga3(), ...deBarra3(/^(🧺|⬇ dejar|📖 leer|�
 // (la puerta de adelante, desde adentro; por las otras, se pasa)
 const opsPuerta3 = () => deBarra3(/^(🌳|🚪)/);
 function pasar3(T){
-  const pu = T.ref, piso = pisoDe(yo), aca = piezaEn(yo); if (T.que === 'escalera') return dePie(() => piso ? irPorLaCasa(0, sitioLibre(PIEZA3('escalera'))) : irPorLaCasa(1, sitioLibre(PIEZA3('pasillo'))));
+  const pu = T.ref, piso = pisoDe(yo), aca = piezaEn(yo); if (T.que === 'escalera') return dePie(() => piso ? irPorLaCasa(0, sitioLibre(PIEZA3(CASA.casaDe(aca.id).sube))) : irPorLaCasa(1, sitioLibre(PIEZA3(CASA.casaDe(aca.id).sube.replace('escalera', 'pasillo')))));
   if (yo.area === 'afuera') return dePie(() => irPorLaCasa(0, sitioLibre(PIEZA3(pu.de[0]))));
   const pz = PIEZA3(pu.de.find(q => q !== aca?.id)); if (!pz) return;
   // (al otro lado, a un par de pasos de la puerta: el sitio libre más cercano)
@@ -331,7 +337,7 @@ function destino3(x, y){
   const piso = pisoDe(yo), z = piso ? CASA.ALTO : 0, P = rayo3(x, y, z); if (!P) return null; const pz = piezaEn(yo), plan = h => { const q = rayo3(x, y, z + h); return q && CASA.delPlano(q[0], q[1]); };
   if (yo.area === 'afuera') { const casas = COSAS.filter(m => m.cosa === 'edificio' && m.huella), solido = p => CASA.dentro(...CASA.delPlano(p[0], p[1])) || casas.some(m => enHuella(m, p[0], p[1], RADIO + 2));
     let q = P; for (let h = 120; h >= 0; h -= 3) { const p = rayo3(x, y, h); if (p && solido(p)) { q = rayo3(x, y, h + 3) || p; for (let k = 6; k < 60 && solido(q); k += 3) q = rayo3(x, y, h + k) || q; break; } }
-    const d = Math.hypot(q[0] - yo.x, q[1] - yo.y), k = Math.min(1, 1500 / (d || 1)); q = [yo.x + (q[0] - yo.x) * k, yo.y + (q[1] - yo.y) * k]; for (let i = 0; i < 3; i++) for (const m of COSAS) if (m.huella) q = fuera(m, q, RADIO + 2 + (m.huella.blando || 0)); return { piso: 0, q: CASA.delPlano(...q) }; }
+    const d = Math.hypot(q[0] - yo.x, q[1] - yo.y), k = Math.min(1, 1500 / (d || 1)); q = [yo.x + (q[0] - yo.x) * k, yo.y + (q[1] - yo.y) * k]; for (let i = 0; i < 3; i++) for (const m of COSAS) if (m.huella && !m.agua) q = fuera(m, q, RADIO + 2 + (m.huella.blando || 0)); return { piso: 0, q: CASA.delPlano(...q) }; }
   const en = ([a, b], p) => a > p.x && a < p.x + p.w && b > p.y && b < p.y + p.h, piezas = CASA.piezas.filter(p => p.piso === piso), puertas = CASA.puertas.filter(p => p.piso === piso && p.de?.includes(pz?.id));
   let q = plan(0), va = piezas.find(p => en(q, p)) || pz; if (!pz) return null;
   if (!en(q, pz)) for (let h = 2; h < CASA.ALTO * .9; h += 2) { const p = plan(h); if (p && en(p, pz)) { if (h < 44 && puertas.some(d => Math.hypot(d.en[0] - p[0], d.en[1] - p[1]) < 13)) break; q = p; va = pz; break; } }
