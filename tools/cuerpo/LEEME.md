@@ -35,8 +35,9 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
   caminar y correr (los pies se apoyan quietos y las piernas salen de ahí), transiciones con el ancla fija
   (sentarse, levantarse, agacharse, acostarse…), mirar (cabeza, luego tronco) y alcanzar con la mano.
 - `avatares.js` — Ana, Diana, Marilla, la Sra. Lynde, Matthew, Gilbert: medidas, pelo, ropa, colores.
-  Ana, a prueba, va a la manera del anime (`nina_anime` en `TIPOS` y `FORMAS`: ojos grandes, flequillo, más estilizada); `?ana=normal`
-  la muestra con el cuerpo de las otras niñas.
+  Ana, Diana y Gilbert van a la manera del anime (`nina_anime` y `nino_anime` en `TIPOS` y `FORMAS`); `?ana=normal` los muestra con
+  el cuerpo de antes. Matthew tiene su propia cabeza, calcada de una lámina de seis vistas (`look.lamina: 'bigote'` → `CLAVE.bigote` en
+  dibujo.js: las cinco claves de giro con su cara, piel, pelo, nuca, bigote, nariz, ojos). Así se le hace una cara propia a cualquiera.
 - `dibujo.js` — el dibujo a mano (lápiz doble que tiembla, acuarela), como el de antes. El grosor del lápiz crece con el
   zoom sólo hasta ×1,4; de ahí en más, apenas (`trazo`): de cerca los trazos no se ven gruesos.
 - `cc0.js` → `movimientos.js` — movimientos libres (CC0) pasados al esqueleto: la Universal Animation Library

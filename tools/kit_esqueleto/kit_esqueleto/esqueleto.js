@@ -70,6 +70,7 @@ const TIPOS = {
   mujer:  { busto: .8, cola: 1, cabeza: 5.4, cuello: 2.2, tronco: 17.6, hombros: 5.5, cadera: 3.8, fondo: 3.4, brazo: 10.4, antebrazo: 9.2, mano: 1.95, muslo: 14.6, pierna: 13.9, pie: 5, tobillo: 1.25, gBrazo: 1.4,  gPierna: 1.9 },
   hombre: { cola: .4, cabeza: 5.7, cuello: 2.6, tronco: 19.4, hombros: 6.7, cadera: 4,   fondo: 3.9, brazo: 11.4, antebrazo: 10.2, mano: 2.2, muslo: 15.4, pierna: 14.7, pie: 5.6, tobillo: 1.35, gBrazo: 1.7,  gPierna: 2.15 },
   // (una niña a la manera del anime: más estilizada, de cinco cabezas y pico; se dibuja vestida, sin volumen)
+  nino_anime: { cabeza: 4.8, cuello: 2, tronco: 14, hombros: 4.5, cadera: 2.4, fondo: 2.7, brazo: 8.7, antebrazo: 7.9, mano: 1.7, muslo: 12.9, pierna: 12.4, pie: 4.7, tobillo: 1.2, gBrazo: 1.15, gPierna: 1.4 },
   nina_anime: { cola: .4, cabeza: 4.7, cuello: 1.8, tronco: 13.1, hombros: 3.9, cadera: 2.3, fondo: 2.5, brazo: 8.1, antebrazo: 7.4, mano: 1.55, muslo: 12.5, pierna: 12, pie: 4.2, tobillo: 1.1, gBrazo: 1, gPierna: 1.2 },
   // (a la manera del anime, su volumen está en modelo.js: unas seis cabezas y media, piernas largas, manos y pies más chicos; adultos)
   anime_m:  { contorno: 1, busto: .4, cabeza: 4.3, cuello: 2.5, tronco: 16.4, hombros: 4.7, cadera: 2.5, fondo: 2.8, brazo: 10.4, antebrazo: 9.7, mano: 1.9, muslo: 15.6, pierna: 16,   pie: 7.4, tobillo: 2.1, gBrazo: 1.1, gPierna: 1.5 },
