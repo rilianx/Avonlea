@@ -11,7 +11,7 @@ const mapas = Object.fromEntries(fs.readdirSync(SRC('mapas')).filter(f => f.ends
 const personajes = JSON.parse(fs.readFileSync(SRC('datos/personajes.json'), 'utf8'));
 // (el aspecto de cada una: el de Ana está en src/js/24-personajes.js; el de los demás, en src/datos/personajes.json)
 const ana = fs.readFileSync(SRC('js/24-personajes.js'), 'utf8').match(/const ANA = \{ look: (\{[^}]*\})/)[1];
-const LOOKS = `{ ana: ${ana}, ${Object.entries(personajes).map(([k, v]) => `${k}: ${JSON.stringify(v.look)}`).join(', ')} }`;
+const LOOKS = `{ ana: ${ana}, ${Object.entries(personajes).map(([k, v]) => `${k}: ${JSON.stringify(k === 'matthew' ? { ...v.look, hatDark: undefined } : v.look)}`).join(', ')} }`;
 // (sin src/js/08-titeres.js —1 MB de títeres trazados, que el dibujo de siempre, «en código», no usa—: solo sus nombres)
 const TITERES = 'const RIG = {}, CKIT = {}, CANIM = {}; function rigDraw(){ return false; }';
 // (afuera: el mapa de Avonlea, los campos, el suelo pintado, los árboles y las casas —enteros—; de los animales y del
