@@ -75,7 +75,7 @@
 <script src="../mundo/vivo.js"></script>
 <script src="../mundo/datos_vivo.js"></script>
 <script src="vivos_ui.js"></script>
-<script src="nitidez.js"></script>   <!-- (cuántos puntos pintar, según lo que aguante la máquina) -->
+<script src="nitidez.js"></script><script src="hojas.js"></script>   <!-- (cuántos puntos pintar, según lo que aguante la máquina) -->
 <script>
 const E = Esqueleto, D = Dibujo, A = Avatares, MOV = Movimientos;
 const c = document.getElementById('c'), g = c.getContext('2d');
@@ -1291,36 +1291,7 @@ const laTapa = (m, Ppt, s) => { if (m.cosa !== 'edificio' || E.hondura([yo.x, yo
 const alcance = () => { const s = escala1() * zoomVe(false); return Math.max(MAPA.LEJOS, Math.min(1700, Math.hypot(W / 2 / s, H * .62 / s / Math.max(.3, Math.abs(Math.sin(E.camara.alto * Math.PI / 180)))) + 110)); };
 const enPantalla3 = (p, s) => p[0] > -75 * s && p[0] < W + 75 * s && p[1] > -45 * s && p[1] < H + 95 * s;
 const aLado = m => Math.abs(m.en[0] - yo.x) < 160 + (m.a || 0) && Math.abs(m.en[1] - yo.y) < 160 + (m.a || 0);   // (lo que está cerca: con lo demás no puede chocar)
-/* LAS HOJAS: lo que no cambia se pinta una vez y se guarda. Con la cámara quieta adentro de una pieza:
-   - el fondo —el piso, las paredes y lo que se ve por las puertas y ventanas— queda en FONDO; lo de afuera se repasa de vez en
-     cuando (REPASO: más seguido, si hay alguien a la vista)
-   - los muebles seguidos en la lista del pintor —sin nadie entremedio— quedan juntos en una hoja (x.fijo: qué es y cómo está)
-   Con la cámara en movimiento, el fondo se pinta con la mitad de los puntos: mientras se mueve, no se nota */
-const FONDO = { cv: null, k: '', lista: false, t: 0, gente: [] }, REPASO = { gente: .045, nadie: .25 }, HOJAS = { L: [], antes: new Set(), aux: null }, MAX_HOJAS = 5;
-const lienzo = (H, w, h) => { H.cv ||= document.createElement('canvas'); if (H.cv.width !== w || H.cv.height !== h) { H.cv.width = w; H.cv.height = h; H.k = ''; } return H.cv.getContext('2d'); };
-const calca = (a, cv, w = c.width, h = c.height) => { a.save(); a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.drawImage(cv, 0, 0, w, h); a.restore(); };
-const limpia = a => { a.save(); a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, a.canvas.width, a.canvas.height); a.restore(); };
-const claveCam = V => [V.pz.id, V.pz.piso, c.width, c.height, DPR, V.s, zoomVe(true), CASA.hojas.length, JSON.stringify(CASA.hoja || 0), ...V.ojo.map(v => v.toFixed(2)), ...V.mira.map(v => v.toFixed(2))].join();
-function conFondo(V, pinta){   // (pinta(g, opc): la casa; opc.fondo false: solo lo que va a la lista)
-  const F = FONDO, k = claveCam(V), igual = F.k === k; F.quieta = igual;
-  if (igual && F.lista && reloj - F.t < (F.gente.length ? REPASO.gente : F.vanos ? REPASO.nadie : 1e9) && reloj >= F.t) { calca(g, F.cv); pinta(g, { fondo: false }); for (const P of F.gente) P.visto = true; return; }
-  F.gente = []; F.vanos = 0; F.lista = false;
-  if (igual) { pinta(g, {}); calca(lienzo(F, c.width, c.height), c); F.k = k; F.lista = true; F.t = reloj; return; }
-  const m = Math.max(.5, Math.min(1, 1 / DPR)), a = m < 1 ? lienzo(F.mitad ||= {}, Math.round(c.width * m), Math.round(c.height * m)) : null; F.k = k;
-  if (!a) return pinta(g, { directo: true }); a.setTransform(DPR * m, 0, 0, DPR * m, 0, 0); a.fillStyle = '#2a1d14'; a.fillRect(0, 0, W, H); pinta(a, { directo: true }); calca(g, a.canvas); }
-function pintarLista(L, quieta){
-  if (!quieta) { HOJAS.antes.clear(); for (const h of HOJAS.L) h.k = '';   // (se movió la cámara: lo guardado ya no calza)
-    for (const x of L) x.f(); return; }
-  const usadas = new Set(), ahora = new Set(); let n = 0;
-  for (let i = 0; i < L.length;) { if (!L[i].fijo) { L[i++].f(); continue; }
-    let j = i, k = ''; while (j < L.length && L[j].fijo) k += L[j++].fijo + '|'; const tramo = L.slice(i, j); i = j; ahora.add(k);
-    let h = HOJAS.L.find(h => h.k === k); if (h) { usadas.add(h); calca(g, h.cv); continue; }
-    if (!HOJAS.antes.has(k) || ++n > 1 || tramo.length < 2) { for (const x of tramo) x.f(); continue; }   // (recién armado: si sigue igual en el cuadro que viene, a una hoja; de a una por cuadro)
-    h = HOJAS.L.length < MAX_HOJAS ? HOJAS.L[HOJAS.L.push({ k: '' }) - 1] : HOJAS.L.filter(h => !usadas.has(h)).sort((a, b) => a.t - b.t)[0]; if (!h) { for (const x of tramo) x.f(); continue; }
-    // (cada pieza dibuja en el lienzo de siempre: se aparta lo que va pintado, se pinta el tramo solo, se copia y se junta)
-    const aux = lienzo(HOJAS.aux ||= {}, c.width, c.height), a = lienzo(h, c.width, c.height); limpia(aux); calca(aux, c); limpia(g); for (const x of tramo) x.f(); limpia(a); calca(a, c); limpia(g); calca(g, aux.canvas); calca(g, h.cv); h.k = k; usadas.add(h); }
-  for (const h of usadas) h.t = reloj; HOJAS.antes = ahora; }
-const SE_MUEVE = new Set(['estufa', 'gallina', 'mariposa', 'vaca', 'caballo']), marcaFijo = (L, a, k) => { for (let i = a; i < L.length; i++) L[i].fijo = k + ':' + (i - a); };
+// (LAS HOJAS —lo que no cambia se pinta una vez y se guarda—: hojas.js)
 function dibujar1(V){
   const persp = !!V;
   // (en la casa, la cámara de lejos se aleja —que se vea la pieza— y sube con quien sube la escalera)
@@ -1335,8 +1306,8 @@ function dibujar1(V){
   const Ppt = p => { const q = E.pantalla(p); return [sx + q[0] * s, sy + q[1] * s]; };
   const marco = (base, ancla) => { if (!persp) return { x: sx, y: sy, s }; const d = E.prof(ancla); if (d < 8) return null;
     const k = V.F / d, pp = Ppt(ancla), qo = sinP(() => E.pantalla(base)); return { x: pp[0] - qo[0] * s * k, y: pp[1] - qo[1] * s * k, s: s * k, pers: { ojo: E.perspectiva().ojo, F: E.perspectiva().F, x: sx, y: sy, s, z: ancla[2] - base[2] } }; };
-  // (las personas van sin deformarse, a la escala de donde están: ancladas en los pies; o, usando un mueble o sentadas, a la altura de las manos, que calcen con él)
-  const anclaDe = P => { const u = persp && (P.postura || (P.modo === 'gesto' && P.usa) || P.modo === 'trans') ? 20 : 0; P.anclaZ = P.anclaZ == null ? u : P.anclaZ + (u - P.anclaZ) * Math.min(1, ultDt * 5); return persp ? P.anclaZ : 0; };
+  // (las personas van a la escala de donde están, medida siempre a la altura de la cadera —ALTO_CADERA—: si cambiara con la postura, crecerían y se achicarían al sentarse o al andar)
+  const anclaDe = () => persp ? 20 : 0;
   const envolver = n0 => { if (persp) for (let i = n0; i < cosas.length; i++) { const f = cosas[i].f; cosas[i].f = () => sinP(f); } };
   // (todo pieza por pieza en una sola lista —las patas de la mesa, la cabeza de la vaca, cada brazo—, de lo más lejos a lo más cerca)
   const o = { x: sx, y: sy, s, t: reloj }, cosas = [], grupos = [];   // (grupos: las piezas de cada mueble y de cada persona, para saber quién tapa a quién: D.ordenar)
@@ -1365,7 +1336,7 @@ function dibujar1(V){
         sinP(() => D.mueble(g1, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, L, d)); env(n0); } return; }
     const zA = area === 'piso1' ? CASA.ALTO : 0;
     for (const m of MUEBLES_CASA) { if (m.area !== area || m.lugar !== pid || m.dyn?.oculto || (persp && vano && !seVeEn([m.en[0], m.en[1], zA], m, vano, Math.max(38, (m.ma || 0) + 10)))) continue;
-      if (D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (E.prof(en3) > 8) D.mueble(g1, { ...m, en: en3 }, o, L, E.hondura(en3)); continue; }
+      if (D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (m.cosa === 'ventana' || E.prof(en3) > 8) D.mueble(g1, { ...m, en: en3 }, o, L, E.hondura(en3)); continue; }
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = L.length;
       const dM = E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m); { sinP(() => D.mueble(g1, { ...m, ...m.dyn, ...(m.lado && { colcha: null }) }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, L, dM)); env(n0); }
       if (m.lado) Cama3d.pintar(g1, m, Ppt, zA, L, E.hondura, s, dM); } };
@@ -1375,7 +1346,7 @@ function dibujar1(V){
     if (persp && V.pz) { conFondo(V, laCasa); marcaFijo(cosas, 0, 'casa'); } else laCasa(g, {});
     const zA = vista === 'piso1' ? CASA.ALTO : 0, dzA = zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0, pz = piezaEn(yo);
     if (vista !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === vista && (!persp || m.lugar === pz?.id) && !m.dyn?.oculto) {   // (con el ojo en la pieza: solo lo de esa pieza)
-      if (persp && D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (E.prof(en3) > 8) { const n1 = cosas.length; D.mueble(g, { ...m, en: en3 }, o, cosas, E.hondura(en3)); marcaFijo(cosas, n1, m.id + JSON.stringify(m.dyn)); } continue; }   // (lo colgado en la pared: con perspectiva de verdad, que calce con el muro)
+      if (persp && D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (m.cosa === 'ventana' || E.prof(en3) > 8) { const n1 = cosas.length; D.mueble(g, { ...m, en: en3 }, o, cosas, E.hondura(en3)); marcaFijo(cosas, n1, m.id + JSON.stringify(m.dyn)); } continue; }   // (lo colgado en la pared: con perspectiva de verdad, que calce con el muro)
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = cosas.length;
       const dM = E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m); { sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(m.lado && { colcha: null }) }, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s, pers: fr.pers }, cosas, dM)); envolver(n0); }
       if (m.lado) Cama3d.pintar(g, m, Ppt, zA, cosas, E.hondura, s, dM); if (persp && !SE_MUEVE.has(m.cosa)) marcaFijo(cosas, n0, [m.id, m.en, m.asiento, JSON.stringify(m.dyn), Cama3d.clave(m)].join()); apretada(m, n0); if (m.huella) grupos.push(D.grupoDe(m, zA, cosas.slice(n0).filter(q => !q.ropa))); } }

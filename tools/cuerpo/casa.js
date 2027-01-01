@@ -182,7 +182,7 @@ function crear(TB){
     const contorno = M => M.ext;   // (un muro con una sola pieza: da afuera —la casa puede ser una L—)
     for (const m of MUEBLES.filter(m => m.cosa === 'ventana' && m.piso === piso)) {
       const M = lista.find(M => contorno(M) && Math.abs((M.o === 'h' ? m.en[1] : m.en[0]) - M.k) < 8 && (M.o === 'h' ? m.en[0] : m.en[1]) > M.a + VENTANA / 2 && (M.o === 'h' ? m.en[0] : m.en[1]) < M.b - VENTANA / 2);
-      if (!M) continue; const t = M.o === 'h' ? m.en[0] : m.en[1];
+      if (!M) continue; const t = M.o === 'h' ? m.en[0] : m.en[1]; m.cara = Math.abs((M.o === 'h' ? m.en[1] : m.en[0]) - M.k) * K7 - GRUESO * .8;   // (dónde está la cara del muro, desde la ventana: ahí cuelgan las cortinas)
       M.huecos.push({ t0: t - VENTANA / 2, t1: t + VENTANA / 2, tipo: 'ventana' }); ventanas.push({ piso, en: punto(M, t), o: M.o, pieza: m.lugar, cortinas: true }); }
     for (const p of P.filter(p => p.piso === piso)) for (const [o, k, a, b, lado] of [['h', p.y, p.x, p.x + p.w, 'y0'], ['h', p.y + p.h, p.x, p.x + p.w, 'y1'], ['v', p.x, p.y, p.y + p.h, 'x0'], ['v', p.x + p.w, p.y, p.y + p.h, 'x1']]) {
       if (BUHAR[p.id]?.lados.includes(lado)) continue;   // (en el muro bajo de una buhardilla no hay ventana)
