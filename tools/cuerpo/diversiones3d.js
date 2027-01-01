@@ -43,8 +43,9 @@ const m = {
   manera: k => { JUG.manera = k || null; }, maneras: () => Object.entries(E.ESTILOS.caminar).filter(([, v]) => v.jugando).map(([k, v]) => [k, v.nombre]),
   corta: () => como(deja3), quieta: () => quieta3(JUG), haciendo: () => JUG.modo === 'gesto' ? JUG.g.nombre : JUG.modo === 'clip' ? JUG.clip.nombre : null, postura: () => JUG.modo === 'postura' || JUG.modo === 'gesto' ? JUG.postura || null : null,
   ponerPostura: p => como(() => { deja3(); if (p) hacia(p); else dePie(() => {}); }),
-  gesto: (n, s) => como(() => { deja3(); const G = GE.GESTOS[n]; if (G.postura === 'apoyada') return dePie(() => apoyarse(s?.ref?.cosa === 'arbol' ? s.ref : arboles3().slice().sort((p, q) => a(p) - a(q))[0], n));
-    const hace = () => { if (n === 'mirar_de_guata' || n === 'leer_de_guata') yo.rumbo = giroV(Math.random() < .5 ? 118 : 242); hacerGesto(n); };
+  gesto: (n, s, sigue = []) => como(() => { deja3(); const suelta = n === 'recoger' ? GE.paraEso(JUG.av, ...sigue) || 'flores' : null;   // (lo que recoge: lo que necesita para lo que sigue)
+    const G = GE.GESTOS[n]; if (G.postura === 'apoyada') return dePie(() => apoyarse(s?.ref?.cosa === 'arbol' ? s.ref : arboles3().slice().sort((p, q) => a(p) - a(q))[0], n));
+    const hace = () => { if (n === 'mirar_de_guata' || n === 'leer_de_guata') yo.rumbo = giroV(Math.random() < .5 ? 118 : 242); yo.sueltaGesto = suelta; hacerGesto(n); };
     if (yo.modo === 'libre' && (!s || !s.ref || Math.hypot(s.x - yo.x, s.y - yo.y) > 14) && G.postura !== 'boca_abajo') { yo.ir = { pts: [], rumbo: giroV(n === 'escribir_en_la_tierra' ? 180 : 150 + Math.random() * 60), luego: hace }; return; }   // (sin nada que mirar: hacia acá)
     if (yo.modo === 'postura' && yo.postura !== G.postura && G.postura !== 'de_pie') return dePie(hace); hace(); }),
   accion: n => alza(() => accion(n)), salta: () => { if (JUG.modo === 'libre') como(saltar); else if (JUG.modo === 'postura') alza(saltar); },

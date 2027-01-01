@@ -44,9 +44,9 @@ const P0 = () => YO, m = {
     irAPieza(P, 'afuera', () => { if (Math.hypot(s.x - P.x, s.y - P.y) < 4) return llega(); ir(P, s.x, s.y, llega); }); },
   irA: (x, y, f) => { YO.apura = false; ir(YO, x, y, f); }, manera: k => { YO.manera = k || null; }, maneras: () => Object.entries(E.ESTILOS.caminar).filter(([, v]) => v.jugando).map(([k, v]) => [k, v.nombre]),
   corta: () => { cortar(YO); sueltaSitio(YO); }, quieta: () => quietaV(YO), haciendo: () => YO.g?.nombre || YO.clip?.nombre || (YO.salto ? 'saltar' : null), postura: () => YO.post, ponerPostura: p => ponerPostura(YO, p),
-  gesto: (n, s) => { const P = YO, G = GE.GESTOS[n]; if (G.postura === 'apoyada') return apoyarse2(P, s?.ref?.kind ? s.ref : arboles().slice().sort((a, b) => d(a) - d(b))[0], n);
+  gesto: (n, s, sigue = []) => { const P = YO, G = GE.GESTOS[n], op = n === 'recoger' ? { suelta: GE.paraEso(P.av, ...sigue) || 'flores' } : {}; if (G.postura === 'apoyada') return apoyarse2(P, s?.ref?.kind ? s.ref : arboles().slice().sort((a, b) => d(a) - d(b))[0], n);
     if (G.postura === 'boca_abajo' || G.postura === 'acostada') P.ang = aDe([120, 240]); else if (!P.post && (!s || !s.ref || Math.hypot(s.x - P.x, s.y - P.y) > 14)) P.ang = n === 'escribir_en_la_tierra' ? 180 : aDe([135, 180, 225]);
-    const post = G.postura === 'de_pie' || G.postura === 'banquito' ? null : G.postura; if ((P.post || null) !== post) return ponerPostura(P, post, () => hacer(P, n)); hacer(P, n); },
+    const post = G.postura === 'de_pie' || G.postura === 'banquito' ? null : G.postura; if ((P.post || null) !== post) return ponerPostura(P, post, () => hacer(P, n, null, op)); hacer(P, n, null, op); },
   accion: n => accion(YO, n), salta: () => saltar(YO), lleva: () => YO.mano === 'libro',
   trae: f => { const P = YO, it = SUELO.find(s => s.k === 'libro'); P.apura = false; if (it) return irAPieza(P, it.pieza, () => recogerDelSuelo(P, it, f)); if (GENTE.some(o => o !== P && o.mano === 'libro')) return;
     irAPieza(P, 'cocina', () => hacer(P, 'sacar_de_la_alacena', 'alacena', { cosa: 'libro', medio: [.55, () => { P.mano ||= 'libro'; }], fin: f })); },   // (guardado en la repisa)

@@ -246,7 +246,7 @@ function sitioPara(P, junto, sentada, tendida){
   if (!sentada && !tendida) { const ocupa = GENTE.some(o => o !== P && o.pieza === P.pieza && Math.hypot(o.x - s.x, o.y - s.y) < 14); if (ocupa) s = { ...s, x: s.x + 22 }; }
   return s; }
 function gesto(P, nombre, op = {}){ anotar(P, nombre);   // (el gesto mismo, aquí y ahora: con quién, y qué pasa al terminar o al cortarlo)
-  P.g = { nombre, C: GE.clip(P.av, nombre, op.con), t: 0, fin: op.fin, alCortar: op.alCortar, medio: op.medio, dur: op.dur, par: op.par, cosa: op.cosa }; P.clip = null; }
+  P.g = { nombre, C: GE.clip(P.av, nombre, op.con), t: 0, fin: op.fin, alCortar: op.alCortar, medio: op.medio, dur: op.dur, par: op.par, cosa: op.cosa, suelta: op.suelta }; P.clip = null; }
 function hacer(P, nombre, junto, op = {}){
   if (ayudando(P)) return;
   const G = GE.GESTOS[nombre], sentada = nombre === 'p:sentada' || G?.postura === 'sentada';
@@ -468,7 +468,7 @@ function poseDe(P){
   // (de una cosa a otra —de quieta a saludar, de un gesto a caminar— no salta: en .24 s pasa de la pose que tenía a la nueva)
   const de = (P.trans || SA ? 'trans' : P.carro != null ? 'carro' : P.salto ? (P.salto.B ? 'brinco' : 'saltar') : P.clip?.nombre || P.g?.nombre || (P.mov ? 'anda' : P.post || 'de_pie'));
   if (P.poseDe !== de) { P.pasa = P.ultima && !(de === 'brinco' || (P.poseDe === 'brinco' && P.mov)) && !/trans|carro/.test(de + P.poseDe) ? { p: P.ultima, k: P.poseDe, t: reloj } : null; P.poseDe = de; }
-  if (P.pasa) { const w = Math.floor((reloj - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano: m0, manos, cara, objetos, apunta, ancla } = p; p = { ...E.mezclar(P.pasa.p, p, w), mano: m0, manos, cara, objetos, apunta, ancla }; k = P.pasa.k + '>' + k + w; } }
+  if (P.pasa) { const w = Math.floor((reloj - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano: m0, manos, cara, objetos, apunta, ancla } = p; const posada = p.posada; p = { ...E.mezclar(P.pasa.p, p, w), mano: m0, manos, cara, objetos, apunta, ancla, posada }; k = P.pasa.k + '>' + k + w; } }
   P.ultima = p;
   if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa) && (o.cosa !== 'banquito' || P.pieza === 'cuarto_de_estar'));
   if (P.sentadaEn || P.carro != null) p.asiento = null;   // (en la silla, el sofá o el carrito de verdad: sin el banquito del 3D)
@@ -476,7 +476,7 @@ function poseDe(P){
   if (P.pieza !== 'afuera') { p.sinSombrero = true; k += 'adentro'; }   // (en la casa, sin sombrero, como en el 3D)
   // (lo que tiene en las manos: la cosa del gesto, lo suyo —P.mano— y lo que lleva —P.carga: los baldes, la leña, la escoba; lugares.js—)
   const DM = GE.DEL_MOTOR, ob = MANO[P.mano], cg = P.g?.cosa && (MANO[P.g.cosa] || P.g.cosa), lleva = [...(ob ? [ob] : []), ...(P.carga || [])];
-  if (p.mano) { p.mano = DM.conCosa(p.mano, cg || ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : 'manzana')); const o = P.carga?.find(k => k !== cg); if (o && !p.mano[0] && /^(recoger|dejar)$/.test(P.g?.nombre)) p.mano[0] = DM.enUna(o); }
+  if (p.mano) { p.mano = DM.conCosa(p.mano, cg || ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : P.g?.suelta || 'manzana')); if (p.posada) { if (cg || ob || (P.g?.medio && P.g.nombre === 'recoger' && !P.g.suelta)) delete p.posada; else p.posada.cosa = P.g?.suelta || 'manzana'; k += P.g?.suelta || ''; } const o = P.carga?.find(k => k !== cg); if (o && !p.mano[0] && /^(recoger|dejar|tomar_de_su_lugar|dejar_en_su_lugar)$/.test(P.g?.nombre)) p.mano[0] = DM.enUna(o); }
   if (lleva.length && !p.mano?.some(Boolean) && !/acostada|boca_abajo/.test(P.post || '') && !P.trans && !DM.UTILES[GE.deQue(P.g?.nombre || '')]) p = DM.llevar(P.av, { ...p, brazos: p.brazos.map(b => [...b]) }, lleva.length > 1 ? lleva.slice(0, 2) : lleva[0]);
   if (/marea/.test(P.g?.nombre || '')) p.cara = 'mareada';
   if (P.vive && P.post === 'acostada') { p.cara = 'dormida'; k += 'dormida'; }
@@ -674,7 +674,7 @@ function opsAfuera(P){
   if (GALLINAS.some(h => cerca(h, 110))) ops.push(['🌾 echarles maíz a las gallinas', () => GANCHO.conUtiles(P, 'echar', () => echarMaiz(P), true)]);
   if (cerca(GATA, 90)) ops.push(['🐈 acariciar a Pelusa', () => junto(P, GATA, 16, 6, null, () => ponerPostura(P, 'agachada', () => accion(P, 'tocar algo')))]);
   const cantero = O.BEDS.find(b => Math.hypot(b.x - P.x, b.y - P.y) < 70);
-  if (cantero && !P.mano) ops.push(['🌸 cortar flores', () => ir(P, cantero.x, cantero.y + 22, () => { P.ang = 0; hacer(P, 'recoger', null, { medio: [.5, () => { if (!P.mano) P.mano = 'flores'; }] }); })]);
+  if (cantero && !P.mano) ops.push(['🌸 cortar flores', () => ir(P, cantero.x, cantero.y + 22, () => { P.ang = 0; hacer(P, 'recoger', null, { suelta: 'flores', medio: [.5, () => { if (!P.mano) P.mano = 'flores'; }] }); })]);
   if (Math.hypot(P.x - PUMP.x, P.y - PUMP.y) < 70 && !P.mano) ops.push(['💧 sacar agua de la bomba', () => ir(P, PUMP.x - 16, PUMP.y + 8, () => { P.ang = 90; accion(P, 'empujar', { fin: () => { if (!P.mano) { P.mano = 'balde'; avisar('Un balde de agua.'); } } }); })]);
   return ops; }
 function opciones(){

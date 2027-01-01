@@ -96,6 +96,7 @@ function nuevo({ muebles, puesto }){
     for (const a of vivas) {
       const suya = t >= a.toma && (a.deja == null || t < a.deja); if (suya) { tiene[a.l] = a.llena && clase(a.cosa.cosa) === 'taza' ? 'taza' : a.s.cosa; p.manos[a.l] = 'agarra'; if (/vaso|taza/.test(a.s.cosa)) { p.vaso = n0(lleno(a, t)); clave += 'n' + Math.round(p.vaso * 40); } }
       else if (a.deja != null && t >= a.deja && tiene[a.l] === a.s.cosa) tiene[a.l] = null;
+      { const f = a.KT && t < a.toma && t > a.toma - ANTES ? (t > a.toma - PARA * .7 ? 'rodea' : 'alcanza') : a.KD && a.deja != null && t >= a.deja && t < a.deja + VUELVE ? (t < a.deja + .12 ? 'rodea' : 'alcanza') : null; if (f && !tiene[a.l]) { p.manos[a.l] = f; clave += f[0]; } }   // (se acerca abierta, lo rodea, y se cierra; al dejarlo, se abre)
       for (const [K, w] of [[a.KT, t < a.toma ? suave((t - a.toma + ANTES) / VA) : 1 - suave((t - a.toma) / VUELVE)], [a.KD, a.deja == null ? 0 : t < a.deja ? suave((t - a.deja + ANTES) / VA) : 1 - suave((t - a.deja) / VUELVE)]]) { const v = n0(w); if (!K || v <= 0) continue;
         p.brazos[a.l] = p.brazos[a.l].map((x, i) => x + (K.brazos[a.l][i] - x) * v); p.inclinar = (p.inclinar || 0) + (Math.max(K.inclinar || 0, p.inclinar || 0) - (p.inclinar || 0)) * v; p.cabeza = p.cabeza.map((x, i) => i === 1 ? x + (K.cabeza[1] - x) * v : x); clave += asas.indexOf(a) + (K === a.KT ? 't' : 'd') + v.toFixed(2); } }
     p.mano = tiene; if (p.vierte && !(tiene[0] && tiene[1])) p.vierte = 0; return { pose: p, clave: clave + tiene.join() }; }

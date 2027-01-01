@@ -457,7 +457,9 @@ function dibujar(c, av, pose, o = {}){
       meter(dA, () => { if (anc || reco) { const k = reco ? 1.2 : 1.05 + .4 * anc; blob(c, tubo([braz(.05), braz(.5), D_[1]].map(P), [gb * 1.2, gb * k, gb * k]), manga); } else { blob(c, capsula(P(D_[0]), P(D_[1]), m.gBrazo * 1.15 * s, m.gBrazo * s), ante); manga_(); } volante(); }); }
     else meter(fB ? dAb : Math.max(dA, dB), () => { entero(); manga_(); volante(); mano_(); });
     const cosa = pose.mano?.[l];
-    if (cosa) meter(fB ? Math.min(H(r.mano[l]) + .8, dAb + .05) : H(r.mano[l]) + .8, () => objeto(c, cosa, r, l, P, s, av));
+    if (cosa) meter(fB ? Math.min(H(r.mano[l]) + .8, dAb + .05) : H(r.mano[l]) + .8, () => { objeto(c, cosa, r, l, P, s, av);
+      // (agarrado: si se ve el dorso, la mano va por delante de la cosa; si se ve la palma, la cosa delante y los dedos cerrados encima)
+      if (!(o.dedos === false || m.mano * s < 8) && AGARRADAS.test(cosa) && (pose.manos?.[l] || 'agarra') === 'agarra') { const n = punto(ap(r.Rb[l], [l ? -1 : 1, 0, 0]), V); if (n < -.1) mano_(); else mano(c, r, l, 'agarra', P, s, L.guantes || L.skin, true); } });
     if (pose.vierte > 0 && /^(botella|tetera)$/.test(cosa) && /^(vaso|taza)/.test(pose.mano[1 - l] || '')) meter(Math.max(H(r.mano[0]), H(r.mano[1])) * (fB ? 0 : 1) + (fB ? dAb + .1 : .85), () => chorro(c, r, l, P, s));   // (lo que cae)
   }
   // (el maletín del viaje: en la mano que cuelga; si necesita las dos, o se sienta, lo deja al lado, en el suelo. Adentro de la casa, no —como el sombrero—)
@@ -467,6 +469,8 @@ function dibujar(c, av, pose, o = {}){
   deBrazo = false; if (o.soloBrazos != null) { partes.filter(p => p.brazo).sort((a, b) => a.d - b.d).forEach(p => p.f()); return r; }
   // ---- las cosas que no van en la mano: en el suelo, junto a quien (pose.objetos: { cosa, en: [x, y, z] desde el
   // suelo bajo la cadera —x a su derecha, y adelante—, giro: hacia dónde mira la cosa, y lo suyo: lleno, alto…)
+  /* (lo que todavía no toma, o ya dejó: está donde la mano lo toma —pose.posada: { cosa, l, pose: la del momento en que lo agarra }—) */
+  if (pose.posada && !/^(baldes|leche|banquito|regadera|maiz)$/.test(pose.posada.cosa)) { const q = pose.posada, ra = E.armar(av, q.pose, { rumbo: o.rumbo || 0, x: o.mundo?.[0] || 0, y: o.mundo?.[1] || 0, dir: o.dir }); meter(ra.mano[q.l][2] > 10 ? H(ra.mano[q.l]) + 2.5 : H([ra.mano[q.l][0], ra.mano[q.l][1], 1]) - .5, () => objeto(c, q.cosa, ra, q.l, P, s, av)); }
   for (const ob of pose.objetos || []) {
     const g = (ob.giro || 0) * RAD, ex = ap(r.R0, [Math.cos(g), Math.sin(g), 0]), ey = ap(r.R0, [-Math.sin(g), Math.cos(g), 0]);
     if (ob.pie != null) { const p = r.tobillo[ob.pie]; meter(H([p[0], p[1], 0]) + 2.2, () => suelta(c, ob, (a, b, z) => [a, b, z], P, s, o.t || 0, V)); ob.en = [p[0], p[1], 0]; continue; }   // (alrededor de un pie)
@@ -1351,8 +1355,8 @@ function boca(c, X, q, k, s){
   if (s > 6 && cv > 0 && k * s > 6) curva(c, q(-2.5, -48), q(0, -48.6), q(2.5, -48), ink, .6);
 }
 // la mano, con dedos: abierta, relajada, puño, señala, agarra (la palma hacia el cuerpo; el pulgar adelante)
-const CURVA = { abierta: [0, 0, 0, 0, 0], relajada: [.3, .35, .4, .45, .2], puño: [1, 1, 1, 1, .7], agarra: [.75, .78, .8, .82, .55], señala: [0, 1, 1, 1, .7], pulgar: [1, 1, 1, 1, -.15] };
-function mano(c, r, l, forma, P, s, piel){
+const CURVA = { abierta: [0, 0, 0, 0, 0], alcanza: [.12, .15, .2, .25, 0], rodea: [.45, .48, .5, .55, .3], relajada: [.3, .35, .4, .45, .2], puño: [1, 1, 1, 1, .7], agarra: [.75, .78, .8, .82, .55], señala: [0, 1, 1, 1, .7], pulgar: [1, 1, 1, 1, -.15] };
+function mano(c, r, l, forma, P, s, piel, solo = false){   // (solo: los dedos y el pulgar, sin la palma: los que pasan por delante de lo que agarra)
   const sd = l ? 1 : -1, Rb = r.Rb[l], W = r.muneca[l], mm = r.m.mano;
   const d = ap(Rb, [0, 0, -1]), cu = CURVA[forma] || CURVA.relajada;
   let at = ap(Rb, [0, 1, 0]), n = ap(Rb, [-sd, 0, 0]);
@@ -1373,10 +1377,11 @@ function mano(c, r, l, forma, P, s, piel){
   const ab = abre ? [.3, .95, .35, .6] : [.55, .5, .7, .2];   // (abierta: el pulgar hacia el lado)
   const tb = pt(.35, .55), tm = sum(tb, por(sum(sum(por(d, ab[0]), por(at, ab[1])), por(n, cu[4] * .5)), mm * .5)), tt = sum(tm, por(sum(sum(por(d, ab[2]), por(at, ab[3])), por(n, cu[4] * .7)), mm * .45));
   piezas.push(tubo([tb, tm, tt].map(P), [gr * 1.15, gr, gr * .7]));   // (el pulgar)
+  if (solo) { piezas.length = 0; medios.forEach(([, a, b]) => piezas.push(tubo([por(sum(a, b), .5), b, sum(b, por(at, .12 * mm))].map(P), [gr * .9, gr * .85, gr * .6]))); piezas.push(tubo([tm, tt].map(P), [gr, gr * .75])); }
   // una sola mano: las líneas de todas las piezas, y encima los rellenos, así queda sólo el contorno de afuera
   piezas.forEach((q, i) => sketch(c, q, true, 41 + i, INK, 1.7));
   const camino = q => { c.beginPath(); traza(c, q); c.closePath(); };
-  c.fillStyle = piel; piezas.forEach(q => { camino(q); c.fill(); });
+  c.fillStyle = piel; piezas.forEach(q => { camino(q); c.fill(); }); if (solo) return;
   const ca = P(pt(1, -.45)), cb = P(pt(1, .45)); if (s > 3 && Math.hypot(ca[0] - cb[0], ca[1] - cb[1]) > mm * s * .5) for (let i = 0; i < 3; i++) { const a = medios[i], b = medios[i + 1], h = k => P(por(sum(a[k], b[k]), .5)), t = P(sum(por(sum(a[1], b[1]), .35), por(sum(a[2], b[2]), .15))); linea(c, [h(0), h(1), t], 'rgba(120,64,44,.6)', .55, 47 + i); }
   if (SOMBREAR) sombra(c, piezas[0], .2);
 }
@@ -1512,6 +1517,7 @@ function maletin(c, q, R0, P, s, V, suelto){
 }
 // (cambiarse de traje: av.trajes[nombre], encima del de siempre; null: el de siempre)
 function vestir(av, nombre){ const T = av.trajes?.[nombre]; av.look0 ||= av.look; av.look = T ? { ...av.look0, ...T } : av.look0; av.traje = T ? nombre : null; return av; }
+const AGARRADAS = /^(vaso|taza|botella|tetera|manzana|piedrita|flores|margarita|pimpollo|diente|palito|tronco|palo_|escoba|horqueta|cuchar|lapiz|cesta|azada|hacha|martillo)/;
 function objeto(c, cosa, r, l, P, s, av){
   const h = r.mano[l], arriba = (k, a = 0) => sum(h, sum(por(ap(r.R0, [0, 1, 0]), a), [0, 0, k]));
   if (cosa === 'margarita') margarita(c, arriba(-3), arriba(4.6, .4), P, s, 1.2);
@@ -1579,7 +1585,8 @@ function objeto(c, cosa, r, l, P, s, av){
       cara(por(ax, -1), [q(-A, -B, -K), q(-A, B, -K), q(-A, B, K), q(-A, -B, K)], '#5e2a2a', false);
     }
   }
-  else if (cosa === 'manzana') { const q = P(sum(h, [0, 0, .4])), rr = 1.25 * s; ell(c, q[0], q[1], rr, rr, '#d2483c', true); linea(c, [[q[0], q[1] - rr * .8], [q[0] + rr * .3, q[1] - rr * 1.5]], '#6b4a2a', 1, 4); ell(c, q[0] + rr * .55, q[1] - rr * 1.3, rr * .45, rr * .22, '#6f9a4a'); }
+  else if (cosa === 'manzana') { const q = P(sum(h, sum(por(ap(r.Rb[l], [l ? -1 : 1, 0, 0]), .7), sum(por(ap(r.R0, [0, 1, 0]), .7), [0, 0, .5])))), rr = 1.5 * s; ell(c, q[0], q[1], rr, rr, '#d2483c', true); linea(c, [[q[0], q[1] - rr * .8], [q[0] + rr * .3, q[1] - rr * 1.5]], '#6b4a2a', 1, 4); ell(c, q[0] + rr * .55, q[1] - rr * 1.3, rr * .45, rr * .22, '#6f9a4a'); }
+  else if (cosa === 'piedrita') { const q = P(sum(h, sum(por(ap(r.Rb[l], [l ? -1 : 1, 0, 0]), .6), por(ap(r.R0, [0, 1, 0]), .5)))); ell(c, q[0], q[1], 1.15 * s, .8 * s, '#9a958c', true); ell(c, q[0] - .3 * s, q[1] - .25 * s, .4 * s, .2 * s, '#c4c0b6'); }
   else if (cosa === 'cuchara') { const d = ap(r.Rb[l], [0, 0, -1]), a = P(h), b = P(sum(h, sum(por(d, 2.6), [0, 0, .8]))); linea(c, [a, b], '#9aa3a8', 1.6, 6); ell(c, b[0], b[1], 1 * s * .7, .7 * s * .7, '#c3cacd', true); }
   else if (cosa === 'plato') { const cen = sum(h, ap(E.v.Rz(r.rumbo), [l ? -2.2 : 2.2, 0, .5])); blob(c, anillo(cen, E.v.Rz(0), 3.6, 3.6, 16).map(P), '#f7f4ec'); linea(c, anillo(cen, E.v.Rz(0), 2.4, 2.4, 12).map(P).concat([P(sum(cen, [2.4, 0, 0]))]), 'rgba(150,170,190,.7)', .7, 3); }
   else if (cosa === 'cucharon') {   // (la cuchara de palo: hacia donde apunta, o hacia arriba)

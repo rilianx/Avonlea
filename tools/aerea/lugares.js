@@ -78,7 +78,7 @@ const BAJOS2 = new Set(['banquito', 'regadera', 'maiz']);
 function moverUtil2(P, k, toma, luego){
   irSitio2(P, util2(k), () => { if (toma && !enSuLugar2(k)) return luego();   // (alguien se adelantó)
     const pasa = () => { P.utiles = toma ? [...(P.utiles || []), k] : P.utiles.filter(x => x !== k); };
-    if (BAJOS2.has(k)) hacer(P, toma ? 'recoger' : 'dejar', null, { cosa: k, medio: [.5, pasa], fin: luego }); else accion(P, 'tomar de la mesa', { medio: [.55, pasa], fin: luego }); }); }
+    if (BAJOS2.has(k)) hacer(P, toma ? 'recoger' : 'dejar', null, { cosa: k, medio: [.5, pasa], fin: luego }); else hacer(P, toma ? 'tomar_de_su_lugar' : 'dejar_en_su_lugar', null, { cosa: k, medio: [.5, pasa], fin: luego }); }); }
 /* BUSCAR ALGO: va adonde se supone que está. Si está, lo toma; si no, pero anda cerca —o lo tiene a los pies—, va y lo recoge sola; y si
    no se ve, se pregunta dónde estará, y a buscarlo: quien la maneja. Lo que iba a hacer queda pendiente (P.buscaba), y al encontrarlo
    puede seguir. (Marilla y Matthew saben dónde dejaron sus cosas) */

@@ -90,7 +90,7 @@ function Diversiones({ D, m, mariposas, barra }){
     if (p.trae) { s.fase = 'va'; m.manera(estilo()); return m.lleva() ? siguiente() : m.trae(vale(siguiente)); }
     if (p.salta) { s.fase = 'salta'; s.n = 0; return; }
     if (p.postura !== undefined) { s.fase = 'gesto'; s.post = p.postura; if (m.postura() !== p.postura) m.ponerPostura(p.postura); return; }
-    s.fase = 'gesto'; s.n0 = p.gesto || p.accion; m.manera(fija); if (p.gesto) m.gesto(p.gesto, s.sitio); else m.accion(p.accion);
+    s.fase = 'gesto'; s.n0 = p.gesto || p.accion; m.manera(fija); if (p.gesto) m.gesto(p.gesto, s.sitio, s.hace.slice(s.i + 1).map(q => q.gesto)); else m.accion(p.accion);
     if (p.gesto === 'mariposa_en_el_dedo') { const { x, y } = m.pos(), b = s.m || mariposas.cerca(x, y); s.m = b; b.guia = false; b.posada = 0; b.enMano = false; b.mano = () => S === s && s.p === p ? m.mano(1) : null; } }
   // (pasear: a un punto cualquiera, más o menos hacia donde iba; dentro de lo que se puede pisar)
   function pasea(s){ const { x, y } = m.pos(), u = m.u; for (let k = 0; k < 26; k++) { const a = s.ang + (Math.random() - .5) * (1.6 + k * .25), r = (45 + Math.random() * 55) * u, q = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (m.libre(...q)) { s.ang = a; return m.irA(...q, () => {}); } } const c = m.sitio('claro'); if (c) m.irA(c.x, c.y, () => {}); }
@@ -124,7 +124,7 @@ function Diversiones({ D, m, mariposas, barra }){
   const andares = new Set(m.maneras().map(([k]) => k)), usadas = [];
   function ocurre(s, M, sitio){ s.mo = { M, i: -1, sitio, lejos: false }; if ((M.dice || M.piensa) && !(rato && rato.dicho.has(M.dice || M.piensa)) && tDicho < 5) { rato?.dicho.add(M.dice || M.piensa); m.decir(M.dice || M.piensa, !M.dice); tDicho = 6; s.dijo = true; } paso(s); }
   function paso(s){ const o = s.mo, n = o.n = o.M.hace[++o.i]; o.t = 0; o.vio = null; o.dura = 3.2 + Math.random() * 3.2; if (!n) return false;
-    if (n === 'salta') m.salta(); else if (andares.has(n)) { o.lejos = true; o.dura += 1.5; m.manera(n); vueltecita(o); } else m.gesto(n, o.sitio ?? (o.lejos ? null : s.sitio)); return true; }
+    if (n === 'salta') m.salta(); else if (andares.has(n)) { o.lejos = true; o.dura += 1.5; m.manera(n); vueltecita(o); } else m.gesto(n, o.sitio ?? (o.lejos ? null : s.sitio), [...o.M.hace.slice(o.i + 1), s.n0]); return true; }
   function vueltecita(o){ const { x, y } = m.pos(), u = m.u, a0 = Math.random() * 6.283; for (let k = 0; k < 14; k++) { const a = a0 + k * 2.4, r = (22 + Math.random() * 22) * u, q = [x + Math.cos(a) * r, y + Math.sin(a) * r]; if (m.libre(...q)) return m.irA(...q, () => {}); } o.dura = 0; }
   // (true mientras dura; al terminar, vuelve a lo que estaba haciendo)
   function corre(s, dt){ const o = s.mo, h = m.haciendo(); o.t += dt;

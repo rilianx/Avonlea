@@ -36,7 +36,7 @@ pone('botar_un_barquito', 'agachada', 5, 'echar un barquito de hoja', (av, t) =>
 pone('tirar_una_piedrita', 'de_pie', 2.6, 'tirar una piedrita al agua', (av, t) => { const K = [[0, base('de_pie')],
     [.3, con('de_pie', { inclinar: 4, girar: 24, cabeza: [-18, 2], ladear: 9, brazos: [[34, 26, 22], [-30, 42, 58]], piernas: [[10, 4, 14, null], [-8, 4, 10, null]] })],
     [.45, con('de_pie', { inclinar: 12, girar: -24, cabeza: [16, 0], ladear: 10, brazos: [[-10, 20, 30], [62, 30, 6]], piernas: [[20, 4, 18, null], [-14, 4, 12, null]] })], [.62, con('de_pie', { inclinar: 8, girar: -10, cabeza: [6, -6], brazos: [[20, 14, 60], [88, 14, 30]] })], [1, con('de_pie', { cabeza: [0, -4], brazos: [[10, 10, 30], [30, 14, 60]] })]];
-  let j = 0; while (j < K.length - 2 && t > K[j + 1][0]) j++; const p = E.mezclar(K[j][1], K[j + 1][1], suave(tramo(t, K[j][0], K[j + 1][0]))); p.cara = t > .5 ? 'feliz' : 'pensativa'; return manos(p, 'relajada', t < .42 ? 'puño' : 'abierta'); });
+  let j = 0; while (j < K.length - 2 && t > K[j + 1][0]) j++; const p = E.mezclar(K[j][1], K[j + 1][1], suave(tramo(t, K[j][0], K[j + 1][0]))); p.cara = t > .5 ? 'feliz' : 'pensativa'; p.mano = [null, t < .42 ? 'piedrita' : null]; return manos(p, 'relajada', t < .42 ? 'agarra' : 'abierta'); });
 
 pone('revisar_la_rama', 'de_pie', 6, 'levantar una rama y mirarla de cerca', (av, t) => {   // (sube una mano a la rama, la baja un poco y la mira; la suelta)
   const k = suave(ida_y_vuelta(t, .08, .3, .72, .92)), p = con('de_pie', { inclinar: -5 * k, girar: 8 * sen(t), cabeza: [10 * sen(t, 1, .1), -16 * k, 5], cara: 'pensativa' }), r = E.armar(av, p); let q = mano(av, p, 1, cara(r, .5, 7 - 1.5 * bote(t, 4) * k, 2.6), k); return manos(q, 'relajada'); });

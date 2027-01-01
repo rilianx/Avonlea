@@ -67,7 +67,7 @@ const ACOSTADA3 = /^(dormir|guardar_cama)$/;   // (dormir, o enferma en la cama)
 function hacer3(o, listo){   // (la orden de hacer algo: hasta su sitio, y ahí. listo: ya lo está haciendo)
   const ge = GE.GESTOS[o.gesto] ? o.gesto : null, G = ge && GE.GESTOS[ge], pz = PIEZA3(o.lugar), luego = f => () => { f?.(); listo(); };
   if (o.verbo === 'jugar_sola' && yo === JUG && GANCHO.juega) return irAfuera(20, 60, null, luego(() => GANCHO.juega(true)));   // (a lo que se le ocurra: diversiones3d.js)
-  if (POR_MITADES.test(o.verbo) && o.cosa) { const s = sitioDe3(o.cosa, o.lugar), gh = s?.mesa && o.verbo === 'poner' ? 'poner_en_la_mesa' : ge, h = () => { yo.cosaGesto = nombreMano3(o.cosa); hacerGesto(gh); }; if (s) return irSitio3(s, luego(h)); }
+  if (POR_MITADES.test(o.verbo) && o.cosa) { const s = sitioDe3(o.cosa, o.lugar), gh = s?.mesa && o.verbo === 'poner' ? 'poner_en_la_mesa' : ge, h = () => { const k = nombreMano3(o.cosa); if (/^(tomar|poner)$/.test(o.verbo) && gh !== 'poner_en_la_mesa') return tomarAhi([s.en[0], s.en[1], s.mesa ? 25 : s.en[2]], k, o.verbo === 'poner'); yo.cosaGesto = k; hacerGesto(gh); }; if (s) return irSitio3(s, luego(h)); }
   if (!pz) { const c = { 'ordeñar': 'vaca', lavar_ropa: 'tina', hachar: 'tocon' }[ge];   // (afuera)
     if (c && sitioGesto(cosa(c), ge)) { const m = cosa(c), S = sitioGesto(m, ge); return irAfuera(S.pie[0], S.pie[1], S.rumbo, luego(() => { yo.usa = { m, nombre: ge, S }; hacerGesto(ge); }), m); }
     let [x, y, r] = punto3(o); if (/pasear/.test(o.verbo)) { x += Math.random() * 120 - 60; y -= Math.random() * 60; r = null; }
@@ -275,7 +275,7 @@ function opsCosa3(m){
   if (m.cosa === 'arbol') return [...juega('arbol', 4), [NINAS() || yo.lleva === 'libro' ? '📖 leer a la sombra' : '📖 leer bajo el árbol', alzada(() => conLibro3(() => apoyarse(m, 'leer_apoyada')))], ['💭 soñar despierta, apoyada', alzada(() => apoyarse(m, 'soñar_apoyada'))], ['🌿 sentarse a la sombra', alzada(() => apoyarse(m))]];
   if (m.id === 'tocon') return [['🪓 partir leña', trabajar3('tocon', 'hachar')], ...quehacer3('entrar_lena')];
   if (m.id === 'tina') return [...(L => L.length ? L : [G('lavar_ropa', '👕 lavar un paño')])([...quehacer3('lavar_la_ropa'), ...quehacer3('lavar_ropa')]), ...quehacer3('entrar_la_ropa')];
-  if (m.cosa === 'cantero') return [['🚿 regar', gestoSuelto('regar')], ['⛏ trabajar la tierra', gestoSuelto('azadonar')], ['🌸 cosechar', gestoSuelto('recoger')], ...quehacer3('regar_huerta')];
+  if (m.cosa === 'cantero') return [['🚿 regar', gestoSuelto('regar')], ['⛏ trabajar la tierra', gestoSuelto('azadonar')], ['🌸 cosechar', () => { const f = gestoSuelto('recoger'); yo.sueltaGesto = 'flores'; f(); yo.sueltaGesto ||= yo.g ? null : 'flores'; }], ...quehacer3('regar_huerta')];
   if (m.cosa === 'lago' || m.cosa === 'bote') return quehacer3('meterse_al_agua');
   return []; }
 function opsViva3(Q){

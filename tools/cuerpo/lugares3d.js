@@ -55,7 +55,7 @@ const limpia3 = P => { if (P.utiles?.includes('baldes') && (V.cosas('corral').ba
 function llevan3(){ const ib = SUELTAS3.findIndex(s => s.k === 'baldes'); if (ib >= 0 && (V.cosas('corral').baldes || 0) < 1) SUELTAS3.splice(ib, 1);
   for (const s of SITIOS3) if (s.tomada && !suelta3(s.k) && !CUERPOS.some(P => P.utiles?.includes(s.k))) s.tomada = false;
   for (const P of CUERPOS) { const o = P.orden;
-    if (o?.tipo === 'hace' && P.hace && !P.mitad && POR_MITADES.test(o.verbo)) { if (P.modo === 'gesto' && /^(recoger|dejar|entregar|recibir|poner_en_la_mesa)$/.test(P.g.nombre)) { P.gesticula = true; if (P.g.t >= P.g.C.cuadros.length / P.g.C.fps * .52) P.mitad = true; } else if (P.gesticula || (quieta3(P) && reloj - P.t0 > 3)) P.mitad = true; }
+    if (o?.tipo === 'hace' && P.hace && !P.mitad && POR_MITADES.test(o.verbo)) { if (P.modo === 'gesto' && /^(recoger|dejar|tomar_de_su_lugar|dejar_en_su_lugar|entregar|recibir|poner_en_la_mesa)$/.test(P.g.nombre)) { P.gesticula = true; if (P.g.t >= P.g.C.cuadros.length / P.g.C.fps * .52) P.mitad = true; } else if (P.gesticula || (quieta3(P) && reloj - P.t0 > 3)) P.mitad = true; }
     limpia3(P);
     P.carga = carga3(P);
     if (P.sigue && P.modo === 'libre' && !P.ir && !P.medio) { const f = P.sigue; P.sigue = null; comoSi(P, f); }
@@ -94,11 +94,10 @@ function irSitio3(s, luego){ const pa = s.pie, d = Math.hypot(pa[0] - yo.x, pa[1
   if (s.area !== 'afuera') irPorLaCasa(s.area === 'piso1' ? 1 : 0, CASA.delPlano(...pa), s.rumbo, luego); else irAfuera(pa[0], pa[1], s.rumbo, luego); if (!yo.ir) luego(); }
 // (si hay dos: la que está más cerca de donde va a trabajar)
 const util3 = (k, toma) => { const [x, y] = toma && yo.orden?.tipo === 'hace' && !PIEZA3(yo.orden.lugar) ? punto3(yo.orden) : [yo.x, yo.y], d = s => Math.hypot(s.en[0] - x, s.en[1] - y), L = SITIOS3.filter(s => s.util && s.k === k).sort((a, b) => d(a) - d(b)); return L.length < 2 ? L[0] : L.find(s => !!s.tomada !== !!toma) || L[0]; }, enSuLugar3 = k => { const s = util3(k, true); return !!s && cuantas3(s) > 0; };
-const BAJOS3 = new Set(['banquito', 'regadera']);
 function moverUtil3(k, toma, luego){
   const P = yo, s = util3(k, toma), pasa = () => { s.tomada = toma; P.utiles = toma ? [...(P.utiles || []), k] : P.utiles.filter(x => x !== k); };
   irSitio3(s, () => { if (toma && !enSuLugar3(k)) return luego();   // (alguien se adelantó)
-    if (BAJOS3.has(k)) { const g = toma ? 'recoger' : 'dejar'; yo.cosaGesto = k; alMedio(g, .5, pasa); hacerGesto(g); } else { alMedio('tomar de la mesa', .55, pasa); accion('tomar de la mesa'); }
+    tomarAhi(s.en, k, !toma, pasa);
     P.sigue = luego; }); }
 /* BUSCAR ALGO: va adonde se supone que está. Si está, lo toma; si no, pero anda cerca —o lo tiene ahí mismo, a los pies—, va y lo
    recoge sola; y si no se ve, se pregunta dónde estará, y a buscarlo: quien la maneja. Lo que iba a hacer queda pendiente (P.buscaba),
@@ -116,12 +115,12 @@ function buscar3(k, luego){
 function seFue3(k, n, luego = null, s = null){
   const Q = CUERPOS.find(Q => Q !== JUG && !Q.lejos && Q.utiles?.includes(k) && mismaPieza(Q, JUG) && dista(Q, JUG) < 160); JUG.buscaba = luego && !Q ? { k, luego } : null;
   hacerGesto('buscar_con_la_vista'); ui.decir('yo', Q ? `Ah, ${loLa(n)} tiene ${Q.av.nombre}.` : dondeEstara(n), !Q); }
-function alzarla3(x, luego = () => {}){ const P = yo; irSitio3(x, () => { if (!SUELTAS3.includes(x)) return luego(); P.cosaGesto = x.k; if (P === JUG && P.buscaba?.k === x.k) P.buscaba = null;
-  alMedio('recoger', .5, () => { const i = SUELTAS3.indexOf(x); if (i < 0) return; SUELTAS3.splice(i, 1); P.utiles = [...(P.utiles || []), x.k]; }); hacerGesto('recoger'); P.sigue = luego; }); }
+function alzarla3(x, luego = () => {}){ const P = yo; irSitio3(x, () => { if (!SUELTAS3.includes(x)) return luego(); if (P === JUG && P.buscaba?.k === x.k) P.buscaba = null;
+  tomarAhi(x.en, x.k, false, () => { const i = SUELTAS3.indexOf(x); if (i < 0) return; SUELTAS3.splice(i, 1); P.utiles = [...(P.utiles || []), x.k]; }); P.sigue = luego; }); }
 // (dejar algo ahí mismo, en el suelo: se queda donde lo dejó)
 function soltar3(P, k){ const a = P.rumbo * Math.PI / 180, s = util3(k, false), pie = [P.x, P.y]; P.utiles = P.utiles.filter(x => x !== k);
   SUELTAS3.push({ k, id: 'suelta@' + k, suelta: true, util: 1, cosa: 'util', area: P.area, pieza: piezaEn(P)?.id, en: [P.x + Math.sin(a) * 12, P.y + Math.cos(a) * 12, 0], pie, rumbo: P.rumbo, dib: { ...s.dib, tirada: true, giro: 90 - P.rumbo + 65 }, alto: Math.min(12, s.alto), ancho: 10 }); }
-function dejarAqui3(k){ const P = yo; P.cosaGesto = k; alMedio('dejar', .5, () => soltar3(P, k)); hacerGesto('dejar'); }
+function dejarAqui3(k){ const P = yo, a = P.rumbo * Math.PI / 180; tomarAhi([P.x + Math.sin(a) * 12, P.y + Math.cos(a) * 12, 0], k, true, () => soltar3(P, k)); }
 // (el libro: si lo tiene a la vista lo toma, y sigue)
 const conLibro3 = f => { const L = cosa('libro'); if (yo.lleva || L.donde === 'yo' || L.donde === 'otra') return f(); recogerLibro(); yo.sigue = () => yo.lleva === 'libro' && f(); };
 // (antes de un gesto: devolver lo que no hace falta, buscar lo que sí —lo que está en su lugar—; sin gesto, devolver todo)
