@@ -72,6 +72,14 @@ const TIPOS = {
   // (una niña a la manera del anime: más estilizada, de cinco cabezas y pico; se dibuja vestida, sin volumen)
   nino_anime: { cabeza: 4.8, cuello: 2, tronco: 14, hombros: 4.5, cadera: 2.4, fondo: 2.7, brazo: 8.7, antebrazo: 7.9, mano: 1.7, muslo: 12.9, pierna: 12.4, pie: 4.7, tobillo: 1.2, gBrazo: 1.15, gPierna: 1.4 },
   nina_anime: { cola: .4, cabeza: 4.7, cuello: 1.8, tronco: 13.1, hombros: 3.9, cadera: 2.3, fondo: 2.5, brazo: 8.1, antebrazo: 7.4, mano: 1.55, muslo: 12.5, pierna: 12, pie: 4.2, tobillo: 1.1, gBrazo: 1, gPierna: 1.2 },
+  // (el cuerpo de cada personaje —avatar.cuerpo—, medido en una lámina de los seis juntos, de frente y de perfil: las alturas entre sí,
+  // los hombros, la cadera, las muñecas y el largo de las manos. Los niños, cuatro cabezas y media; los grandes, cinco)
+  ana: { cola: 0.4, cabeza: 5.07, cuello: 2.57, tronco: 12.92, hombros: 3.7, cadera: 2.6, ancas: 1.7, fondo: 3, brazo: 7.61, antebrazo: 6.66, mano: 2, muslo: 12.22, pierna: 12.21, pie: 4.7, tobillo: 1.3, gBrazo: 1.1, gPierna: 1.3 },
+  diana: { cola: 0.4, cabeza: 5.29, cuello: 2.33, tronco: 12.98, hombros: 3.8, cadera: 2.7, ancas: 1.75, fondo: 3.05, brazo: 7.64, antebrazo: 6.68, mano: 2, muslo: 12.09, pierna: 12.09, pie: 4.7, tobillo: 1.3, gBrazo: 1.15, gPierna: 1.35 },
+  gilbert: { cabeza: 5.14, cuello: 3.27, tronco: 14.35, hombros: 4.6, cadera: 3.2, ancas: 2, fondo: 3.35, brazo: 8.5, antebrazo: 7.44, mano: 2.15, muslo: 13.05, pierna: 13.01, pie: 5.2, tobillo: 1.4, gBrazo: 1.25, gPierna: 1.75 },
+  matthew: { cabeza: 5.00, cuello: 3.19, tronco: 19.29, hombros: 7.1, cadera: 4.9, ancas: 3.1, fondo: 5.3, brazo: 10.28, antebrazo: 9.02, mano: 2.65, muslo: 13.96, pierna: 13.88, pie: 6.4, tobillo: 1.65, gBrazo: 1.9, gPierna: 2.85 },
+  marilla: { busto: 0.7, cola: 0.9, cabeza: 4.97, cuello: 3.46, tronco: 16.77, hombros: 5.4, cadera: 3.9, ancas: 2.1, fondo: 3.6, brazo: 9.61, antebrazo: 8.43, mano: 2.15, muslo: 13.94, pierna: 13.86, pie: 5.1, tobillo: 1.3, gBrazo: 1.45, gPierna: 1.9 },
+  lynde: { busto: 1.1, cola: 1, cabeza: 5.28, cuello: 3.4, tronco: 15.46, hombros: 6.2, cadera: 4.6, ancas: 2.2, fondo: 4.5, brazo: 8.33, antebrazo: 7.29, mano: 2.05, muslo: 12.68, pierna: 12.65, pie: 5, tobillo: 1.35, gBrazo: 2, gPierna: 2.1 },
   // (a la manera del anime, su volumen está en modelo.js: unas seis cabezas y media, piernas largas, manos y pies más chicos; adultos)
   anime_m:  { contorno: 1, busto: .4, cabeza: 4.3, cuello: 2.5, tronco: 16.4, hombros: 4.7, cadera: 2.5, fondo: 2.8, brazo: 10.4, antebrazo: 9.7, mano: 1.9, muslo: 15.6, pierna: 16,   pie: 7.4, tobillo: 2.1, gBrazo: 1.1, gPierna: 1.5 },
   anime_h:  { contorno: 1,            cabeza: 4.3, cuello: 2.9, tronco: 18.4, hombros: 6.5, cadera: 2.7, fondo: 3.2, brazo: 11.8, antebrazo: 10.8, mano: 2.1, muslo: 16.6, pierna: 17,   pie: 8.6, tobillo: 2.3, gBrazo: 1.4, gPierna: 1.8 },
@@ -80,13 +88,14 @@ const TIPOS = {
 const MEDIDAS = { escala: null, cabeza: 'cabeza (radio)', cuello: 'cuello', tronco: 'tronco (alto)', hombros: 'hombros (ancho)', busto: 'busto', cintura: 'cintura',
   cadera: 'caderas', cola: 'cola (glúteos)', fondo: 'fondo del cuerpo', brazo: 'brazo', antebrazo: 'antebrazo', mano: 'mano', muslo: 'muslo', pierna: 'pierna', pie: 'pie', gBrazo: 'grosor de brazos', gPierna: 'grosor de piernas' };
 function medidas(av){
-  const T = TIPOS[av.tipo] || TIPOS.nina, k = av.escala || 1, m = {};
+  const T = TIPOS[av.cuerpo] || TIPOS[av.tipo] || TIPOS.nina, k = av.escala || 1, m = {};
   for (const [c, v] of Object.entries(T)) m[c] = v * k;
   m.cabeza = T.cabeza * Math.sqrt(k) * (av.cabezaGrande || 1);   // (la cabeza crece menos que el cuerpo)
   const g = av.gordura || 0;   // (0 delgado … 1 gordito: más ancho y más hondo el tronco, más gruesos brazos y piernas)
   m.gordura = g; m.cadera *= 1 + .3 * g; m.fondo *= 1 + .45 * g; m.hombros *= 1 + .12 * g; m.gBrazo *= 1 + .35 * g; m.gPierna *= 1 + .3 * g;
   m.cintura = m.cadera * (.92 + .55 * g); m.busto = (T.busto || 0) * k + .8 * g; m.cola = (T.cola || 0) * k + .9 * g;
   for (const [c, v] of Object.entries(av.medidas || {})) if (c in m && typeof v === 'number') m[c] = v;   // (medidas puestas a mano: valen sobre todo lo demás)
+  m.ancas = T.ancas ? T.ancas * k : m.cadera;   // (de dónde nacen las piernas: más adentro que el ancho de la cadera, los pies quedan juntos)
   m.L = m.muslo + m.pierna;
   return m;
 }
@@ -162,7 +171,7 @@ function armar(av, pose, { dir = 4, rumbo, x = 0, y = 0 } = {}){
     const Rb = mul(Ra, Rx(co)), W = sum(C, ap(Rb, [0, 0, -m.antebrazo]));
     B.hombro.push(H); B.codo.push(C); B.muneca.push(W); B.mano.push(sum(W, ap(Rb, [0, 0, -m.mano * .7]))); B.Ra.push(Ra); B.Rb.push(Rb);
     const [pa, pf, ro, to] = pose.piernas[l];
-    const P = ap(R0, [s * m.cadera, 0, 0]);
+    const P = ap(R0, [s * m.ancas, 0, 0]);
     const Rt = mul(mul(R0, Rx(pa)), Ry(-s * pf)), K = sum(P, ap(Rt, [0, 0, -m.muslo]));
     const Rk = mul(Rt, Rx(-ro)), A = sum(K, ap(Rk, [0, 0, -m.pierna]));
     const Rf = mul(Rk, Rx(to ?? (ro - pa)));

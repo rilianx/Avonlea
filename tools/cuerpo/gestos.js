@@ -55,7 +55,7 @@ function abriendo(av, T){
     const u = (T - a) / (b - a), v = suave(tramo(u, .1, .95)); p = [p[0] + (d[0] - p[0]) * v, p[1] + (d[1] - p[1]) * v, 2 * Math.sin(Math.PI * u)]; } return p; });
   const [x, y, h] = claves(CADERA_AB, T), p = base('de_pie'), tira = ida_y_vuelta(T, .8, 1.2, 1.7, 2.1), z = pie0 - .6 - .5 * tira;
   p.ancla = 'cadera'; p.corrido = [x, y]; p.vuelta = h; p.alto = z; p.inclinar = 5 * ida_y_vuelta(T, .2, .6, .8, 1.1) - 5 * tira;
-  p.piernas = pies.map((q, l) => { const s = l ? 1 : -1, [dx, dy] = gira(-h, [q[0] - x, q[1] - y]), lado = dx - s * m.cadera, baja = z - q[2] - m.tobillo, k = E.piernaHasta(m, dy, -Math.hypot(lado, baja)); return [k.ade, Math.atan2(s * lado, baja) / E.RAD, k.rod, null]; });
+  p.piernas = pies.map((q, l) => { const s = l ? 1 : -1, [dx, dy] = gira(-h, [q[0] - x, q[1] - y]), lado = dx - s * m.ancas, baja = z - q[2] - m.tobillo, k = E.piernaHasta(m, dy, -Math.hypot(lado, baja)); return [k.ade, Math.atan2(s * lado, baja) / E.RAD, k.rod, null]; });
   // (la vista: a la manilla; mientras tira, a quien está afuera)
   p.cabeza = claves([[.1, [0, 0]], [.5, [4, 14]], [1, [4, 12]], [1.5, [10, -2]], [2.4, [6, -2]], [2.9, [0, 0]]], T);
   const g = claves(HOJA_AB, T) * E.RAD, mani = at(ABRE.medio - ABRE.manilla * Math.cos(g), ABRE.lejos - 1.6 - ABRE.manilla * Math.sin(g), ABRE.alto), w = suave(ida_y_vuelta(T, .25, .7, 1.75, 2.15));
@@ -71,7 +71,7 @@ function busqueda(av, T){
   const p = base('de_pie'), revisa = ida_y_vuelta(T, 3.3, 3.7, 4.3, 4.7);
   const z = pie0 - .5 * pisando - 1.2 * toma + claves(ALTO_B, T), arriba = ida_y_vuelta(T, 9.7, 10.4, 13.2, 14);
   p.ancla = 'cadera'; p.corrido = [x, y]; p.vuelta = h; p.alto = z;
-  p.piernas = pies.map((q, l) => { const s = l ? 1 : -1, [dx, dy] = deVuelta(h, [q[0] - x, q[1] - y]), lado = dx - s * m.cadera, baja = z - q[2] - m.tobillo, k = E.piernaHasta(m, dy, -Math.hypot(lado, baja)); return [k.ade, Math.atan2(s * lado, baja) / E.RAD, k.rod, null]; });
+  p.piernas = pies.map((q, l) => { const s = l ? 1 : -1, [dx, dy] = deVuelta(h, [q[0] - x, q[1] - y]), lado = dx - s * m.ancas, baja = z - q[2] - m.tobillo, k = E.piernaHasta(m, dy, -Math.hypot(lado, baja)); return [k.ade, Math.atan2(s * lado, baja) / E.RAD, k.rod, null]; });
   // (la cabeza: a la segunda repisa, de un lado a otro; que no; más abajo; que no; hacia arriba. Después, al banquito, a la botella)
   const no = u => Math.sin(u * 13) * 16, busca = suave(ida_y_vuelta(T, 1.55, 2.05, 2.75, 3.3));
   p.cabeza = [claves([[1.6, 0], [1.9, 18], [2.7, -16], [2.9, 0]], T) + no(T - 2.75) * ida_y_vuelta(T, 2.75, 2.85, 3.3, 3.4) + no(T - 4.6) * ida_y_vuelta(T, 4.6, 4.7, 5.1, 5.2) + claves([[10.4, 0], [10.7, 24], [12.3, 26], [12.9, 0]], T),

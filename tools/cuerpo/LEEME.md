@@ -38,7 +38,11 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
   Ana, Diana y Gilbert van a la manera del anime (`nina_anime` y `nino_anime` en `TIPOS` y `FORMAS`); `?ana=normal` los muestra con
   el cuerpo de antes. Matthew tiene su propia cabeza, calcada de una lámina de seis vistas (`look.lamina: 'bigote'` → `CLAVE.bigote` en
   dibujo.js: las cinco claves de giro con su cara, piel, pelo, nuca, bigote, nariz, ojos). También Marilla, Diana, Gilbert y Ana
-  (`CLAVE.marilla`, `.diana`, `.gilbert`, `.ana`), cada quien de su lámina. Así se le hace una cara propia a cualquiera.
+  (`CLAVE.marilla`, `.diana`, `.gilbert`, `.ana`) y la Sra. Lynde (`.lynde`), cada quien de su lámina. Así se le hace una cara propia a cualquiera.
+  Las medidas de cada cuerpo (`avatar.cuerpo` → `TIPOS.ana`, `.diana`, `.gilbert`, `.matthew`, `.marilla`, `.lynde` en esqueleto.js) salen de la
+  lámina de los seis juntos; `ancas` es de dónde nacen las piernas. La ropa, en `look`: `delantal` ({ col, abre: grados abiertos atrás, peto,
+  volantes, largo }), `faja`, `cuelloAlto`, `cuelloCamisa`, `encaje`, `ancha` (mangas con vuelo, 0 a 1), `hombrera`, `recogida` (arremangada),
+  `camisa` y `chaleco`, `suspensores`, `bombacho`, `botones`, `botas`.
 - `dibujo.js` — el dibujo a mano (lápiz doble que tiembla, acuarela), como el de antes. El grosor del lápiz crece con el
   zoom sólo hasta ×1,4; de ahí en más, apenas (`trazo`): de cerca los trazos no se ven gruesos.
 - `cc0.js` → `movimientos.js` — movimientos libres (CC0) pasados al esqueleto: la Universal Animation Library
