@@ -12,7 +12,7 @@ var Cama3d = (() => {
   // (la ropa de dormir: un camisón largo, hasta los tobillos)
   const cache = new Map();
   function vestida(P){ const st = P.enCama?.st; if (!st?.camison) return P.av; const k = P.av.nombre + !!st.botas; if (!cache.has(k)) { const L = P.av.look;
-      cache.set(k, { ...P.av, look: { hair: L.hair, hairD: L.hairD, estilo: L.estilo, skin: L.skin, freckles: L.freckles, beard: L.beard, cejas: L.cejas, scarf: L.scarf, bow: L.bow, dress: '#f3eee2', dressD: '#d9d1c0', collar: '#ffffff', falda: true, largo: .9, mangas: 'largas', medias: st.botas ? L.skin : L.medias || L.dressD, zapatos: st.botas ? L.skin : L.zapatos } }); } return cache.get(k); }
+      cache.set(k, { ...P.av, look: { hair: L.hair, hairD: L.hairD, estilo: L.estilo, skin: L.skin, lamina: L.lamina, ojos: L.ojos, freckles: L.freckles, beard: L.beard, cejas: L.cejas, scarf: L.scarf, bow: L.bow, dress: '#f3eee2', dressD: '#d9d1c0', collar: '#ffffff', falda: true, largo: .9, mangas: 'largas', medias: st.botas ? L.skin : L.medias || L.dressD, zapatos: st.botas ? L.skin : L.zapatos } }); } return cache.get(k); }
   function rutina(av, S){
     const C = Gestos.DEL_MOTOR.aLaCama(av, S), u = S.lado, Q = [S.p[0] + u[0] * LAT, S.p[1] + u[1] * LAT], mira = (C.rumbo + 180) % 360, dur = PRE.fin + C.dur, m = E.medidas(av), pie = POSTURA('de_pie');
     const T0 = E.TRANSICIONES.sentarse.dur, s0 = C.en(T0), r0 = E.armar(av, s0.pose, { rumbo: s0.rumbo, x: s0.x, y: s0.y }), botas = [0, 1].map(l => [r0.talon[l].slice(0, 2), r0.punta[l].slice(0, 2)]);
