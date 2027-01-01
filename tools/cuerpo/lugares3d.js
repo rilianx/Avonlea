@@ -17,14 +17,14 @@ const SITIOS3 = [
   { k: 'regadera', l: 'huerta', en: [-152, -30, 0], pie: [-141, -32], rumbo: 270, alto: 12, ancho: 7, util: 1 },
   { k: 'azada', en: [-152, -104, 0], pie: [-141, -104], rumbo: 270, dib: { giro: 0, apoya: 2, ladea: 1.5 }, alto: 30, ancho: 5, util: 1 },
   { k: 'azada', id: 'azada@campo', en: [262, -106, 0], pie: [252, -112], rumbo: 60, dib: { giro: 0, apoya: 2, ladea: 1.5 }, alto: 30, ancho: 5, util: 1 },   // (la del campo: cada quien usa la que tiene más cerca)
-  { k: 'hacha', en: [-384, 289, 0], pie: [-393, 283], rumbo: 55, dib: { giro: 0, apoya: 5, ladea: 6 }, alto: 18, ancho: 7, util: 1 },
+  { k: 'hacha', en: [-384, 289, 0], pie: [-393, 283], rumbo: 55, dib: { giro: 0, apoya: 5, ladea: 6 }, alto: 25, ancho: 7, util: 1 },
   { k: 'lena', l: 'granero', en: [-375, 314, 0], pie: [-389, 316], rumbo: 95, sin: 1 },
   { k: 'maiz', en: [-458, 318, 0], pie: [-462, 303], rumbo: 15, alto: 14, ancho: 10, util: 1, queda: 1 },   // (el saco se queda; el balde va y vuelve)
   { k: 'huevos', l: 'gallinero', en: [-590, 233, 0], pie: [-590, 221], rumbo: 0, sin: 1 },
   { k: 'ropa_sucia', l: 'tejas_verdes', en: [-52, 150, 0], pie: [-46, 139], rumbo: 330, alto: 12, ancho: 9 },
   { k: 'ropa_limpia', l: 'tejas_verdes', en: [-92, 150, 0], pie: [-98, 139], rumbo: 30, alto: 12, ancho: 9 },
   // (en la cocina, en el plano de la casa)
-  { k: 'escoba', l: 'cocina', pl: [108, 181], de: [117, 190], dib: { giro: 0, apoya: 3, ladea: -2 }, alto: 30, ancho: 6, util: 1 },
+  { k: 'escoba', l: 'cocina', pl: [108, 181], de: [117, 190], dib: { giro: 0, apoya: 3, ladea: -2 }, alto: 39, ancho: 6, util: 1 },
   { k: 'baldes', l: 'cocina', pl: [106, 246], de: [119, 249], dib: { giro: 90 }, alto: 11, ancho: 9 },
   { k: 'leche', l: 'cocina', pl: [186, 173], de: [186, 186], alto: 11, ancho: 9 },
   { k: 'lena', l: 'cocina', pl: [129, 175], de: [129, 188], dib: { cosa: 'leña' }, alto: 9, ancho: 8 },
@@ -34,7 +34,7 @@ const SITIOS3 = [
   { k: 'ropa_limpia', l: 'cocina', pl: [208, 213], de: [195, 211], alto: 12, ancho: 9 },
 ];
 for (const s of SITIOS3) { s.id ||= s.k + '@' + (s.l || 'afuera'); s.area = s.pl ? 'piso0' : 'afuera'; s.cosa = 'util'; if (s.pl) { const q = CASA.enPlano(0, ...s.pl); s.pie = CASA.enPlano(0, ...s.de); s.en = [q[0], q[1], 0]; s.rumbo = rumboA({ x: s.pie[0], y: s.pie[1] }, { x: q[0], y: q[1] }); } }
-const nombreMano3 = x => x === 'huevos' ? 'cesta' : DM3.MANO[x] || (UTIL3(x) ? x : 'cesta');
+const nombreMano3 = x => x === 'huevos' ? 'cesta_huevos' : DM3.MANO[x] || (UTIL3(x) ? x : 'cesta');
 const zonaDe3 = l => GEOGRAFIA.lugares[l]?.zona || l;
 const sitioDe3 = (k, l) => SITIOS3.find(s => s.k === k && s.l === zonaDe3(l));
 // (a mitad de tomar o de dejar algo, la cosa ya cambió de manos; el lógico lo anota al terminar)

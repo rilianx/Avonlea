@@ -443,7 +443,7 @@ function manejar(dt){   // (quien maneja lleva el carrito hasta donde tocó, por
 
 // ---------------------------------------------------------------- las fotos (del 3D, al momento, guardadas)
 // (el tamaño de las fotos, y los muebles que no traen: personas.js)
-const MANO = { botella: 'botella', vaso: 'vaso', taza: 'taza', tetera: 'tetera', libro: 'libro', flores: 'flores', balde: 'balde', tronco: 'tronco', cesta: 'cesta', plato: 'plato', cuchara: 'cuchara', escoba: 'escoba', tela: 'tela' };
+const MANO = { botella: 'botella', vaso: 'vaso', taza: 'taza', tetera: 'tetera', libro: 'libro', flores: 'flores', balde: 'balde', tronco: 'tronco', cesta: 'cesta', cesta_huevos: 'cesta_huevos', plato: 'plato', cuchara: 'cuchara', escoba: 'escoba', tela: 'tela' };
 let ALTO = 26, NIT = 1, ACERCAR = 1, ESCALA = null;
 const escalaBase = () => ESCALA ||= medirEscala();
 const copia = p => JSON.parse(JSON.stringify(p));
@@ -539,9 +539,8 @@ function bajaDe(P){
   const k = T ? (q => T.n === 'sentarse' ? q : T.n === 'levantarse' ? 1 - q : 1)(Math.min(1, T.t / E.TRANSICIONES[T.n].dur)) : P.post === 'sentada' ? 1 : 0;
   return -k * Math.max(0, (s.alto || D.ASIENTO_SILLA) - (P.trasero ?? 0)) * escalaBase() * Math.cos(ALTO * RADg); }   // (sentada: el trasero, a la altura de ese asiento —a quien tiene las piernas cortas le quedan colgando—)
 function cosaSuelo(c, k, x, y){
-  if (k === 'libro') { O.blob(c, [[x - 6, y - 1], [x + 6, y - 2], [x + 7, y - 5], [x - 5, y - 4]], '#8a3a3a'); O.line(c, [[x - 5, y - 2.5], [x + 6, y - 3.5]], '#f4ecd8', 1); }
+  if (k === 'libro' || k === 'balde') { E.ponerCamara(ALTO, 0); const L = []; D.mueble(c, { cosa: k, giro: 20, en: [0, 0, 0] }, { x, y, s: escalaBase(), t: reloj }, L); L.sort((a, b) => a.d - b.d).forEach(o => o.f()); }   // (las mismas formas del 3D)
   else if (k === 'flores') { for (let j = 0; j < 5; j++) { O.line(c, [[x - 4 + j * 2, y], [x - 5 + j * 2.4, y - 6]], '#5e9a3e', 1); O.ell(c, x - 5 + j * 2.4, y - 7, 1.8, 1.6, ['#f08aa0', '#f2c94c', '#a58ad8', '#f08a3a', '#ffd7e8'][j], true); } }
-  else if (k === 'balde') { O.blob(c, [[x - 5, y - 9], [x + 5, y - 9], [x + 4, y], [x - 4, y]], '#9db3bf'); O.ell(c, x, y - 9, 5, 1.6, '#f6f2ea', true); }
   else cosa(c, k, x, y); }
 function dibujarPersona(c, P, res){
   const x = P.carro != null ? asiento(P.carro)[0] : P.x, y = P.carro != null ? asiento(P.carro)[1] : P.y;

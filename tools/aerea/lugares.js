@@ -30,7 +30,7 @@ const SITIOS2 = [
   { k: 'ropa_limpia', l: 'cocina', x: 16, y: 184, pie: [15, 1, 275], alto: 14, ancho: 10 },
 ];
 for (const s of SITIOS2) { s.id = s.k + '@' + (s.l || 'afuera'); s.pz = PIEZAS[s.l] && s.l !== 'afuera' ? s.l : 'afuera'; }
-const NOMBRE_UTIL2 = DM2.NOMBRE_UTIL, nombreMano2 = x => x === 'huevos' ? 'cesta' : DM2.MANO[x] || (NOMBRE_UTIL2[x] ? x : 'cesta');
+const NOMBRE_UTIL2 = DM2.NOMBRE_UTIL, nombreMano2 = x => x === 'huevos' ? 'cesta_huevos' : DM2.MANO[x] || (NOMBRE_UTIL2[x] ? x : 'cesta');
 const DEL_LENGUAJE = new Set(['ana', 'diana', 'marilla', 'matthew']);
 // (quien no es de Tejas Verdes hace los quehaceres en el lugar de Ana, si ella no está)
 const qQ = P => DEL_LENGUAJE.has(P.q) ? P.q : P === YO && !GENTE.some(o => o.q === 'ana') ? 'ana' : null;
