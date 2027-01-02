@@ -450,9 +450,11 @@ function dibujar3d(g, C, o, cosas, vista, E, opc = {}){
         else if (!conPortales) poly(re(u0, u1, z0, zb), h.tipo === 'afuera' ? '#cfe0c0' : '#4a3626', null);   // (con portales, el vano abierto: solo su marco)
         // (el grueso del muro en el vano: los dos lados —la jamba— y, arriba, el dintel; en la ventana, también el alféizar)
         const ko = M.k - sg * gr, B = u => M.o === 'h' ? [u, ko] : [ko, u];
+        // (solo lo que se alcanza a ver por el vano: mirado de costado, el lado de acá queda detrás de la pared)
+        dentroDeEsto([re(u0, u1, za, zb)], () => {
         for (const u of [h.t0, h.t1]) if (u > ta && u < tb) tabla([W3(piso, ...A(u), za), W3(piso, ...B(u), za), W3(piso, ...B(u), zb), W3(piso, ...A(u), zb)], COL.jamba, .8);
         tabla([W3(piso, ...A(u0), zb), W3(piso, ...A(u1), zb), W3(piso, ...B(u1), zb), W3(piso, ...B(u0), zb)], COL.jamba, .8);
-        if (v) tabla([W3(piso, ...A(u0), za), W3(piso, ...A(u1), za), W3(piso, ...B(u1), za), W3(piso, ...B(u0), za)], COL.jamba, .8);
+        if (v) tabla([W3(piso, ...A(u0), za), W3(piso, ...A(u1), za), W3(piso, ...B(u1), za), W3(piso, ...B(u0), za)], COL.jamba, .8); });
         // (el marco: una moldura de madera alrededor del vano, sobre la cara del muro, apenas delante, con su veta)
         const kf = k + sg * .3, F = u => M.o === 'h' ? [u, kf] : [kf, u], an = 3.2, pl = (a, b, z1, z2) => { const X = (u, z) => W3(piso, ...F(a + (b - a) * u), z1 + (z2 - z1) * z); tabla([X(0, 0), X(1, 0), X(1, 1), X(0, 1)], COL.marcoMadera, 1); if (z2 - z1 > b - a) { raya(X(.4, .12), X(.55, .5), 'rgba(50,25,10,.35)', .6, 0); raya(X(.6, .55), X(.45, .9), 'rgba(235,190,140,.35)', .6, 0); } else raya(X(.1, .5), X(.8, .6), 'rgba(235,190,140,.35)', .6, 0); };
         if (h.t0 > ta) pl(h.t0 - an, h.t0, za - (v ? an : 0), zb);

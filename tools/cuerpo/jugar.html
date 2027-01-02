@@ -1329,12 +1329,13 @@ function dibujar1(V){
   VISTA_TOQUE = { sx, sy, s, ojo: persp ? V.ojo : null, F: persp ? V.F : 0, giro: E.camara.giro * Math.PI / 180, alto: E.camara.alto * Math.PI / 180 };
   /* (otra persona del mundo, con la pose que ya tiene: P.dibujo) */
   const alza0 = z => z && !persp ? (E.pantalla([0, 0, z])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;
+  const sueloDe = P => { const z = P.area !== 'afuera' && persp && piezaEn(P); return z ? D.piso([[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => [...CASA.enPlano(z.piso, z.x + a * z.w, z.y + b * z.h).slice(0, 2), z.piso ? CASA.ALTO : 0]), Ppt) : null; };   // (hasta dónde llega el piso: la sombra no sube por la pared)
   const aLaVista = P => !P.lejos && P.dibujo && P.area === yo.area && (!persp || piezaEn(P)?.id === piezaEn(yo)?.id);
   const cuerpoDe = (P, L, sol, g1 = g) => { if (!P.dibujo || P.visto) return; const [mx, my] = P.dibujo.mundo, z = P.lift || 0, en = [mx, my, z]; if (persp && E.prof(en) < 14) return;
     const CO = Colisiones; if (P.r) { P.som = sombreroSuave(P.som, CO.sombrero(P.r, sol)); if (P.som) P.dibujo.pose.sombrero = P.som; }
     if (RESTR) { const A0 = CO.ajustar(p => E.armar(P.av, p, { dir: 4, rumbo: P.rumbo, x: mx, y: my }), P.dibujo.pose, sol, { dz: z, prev: P.ajuste }); P.ajuste = A0.d; P.dibujo.pose = A0.pose; }
-    const az = anclaDe(P), fr = marco([mx, my, az], [mx, my, z + az]); if (!fr) return; const n0 = L.length; P.visto = true;
-    P.r = sinP(() => D.dibujar(g1, Agua3d.vestida(P, Cama3d.vestida(P)), GANCHO.boca?.(P, P.dibujo.pose) || P.dibujo.pose, { x: fr.x, y: fr.y + alza0(z), dz: z, s: fr.s, rumbo: P.rumbo, mundo: [mx, my], t: reloj + (P.desfase || 0), cuelga: P.cuelga ||= {}, aire: P.area === 'afuera', sinRopa, sombras: sombras && (!z || P.area !== 'afuera'), partes: L })); P.cadera = [P.r.cadera[0], P.r.cadera[1]]; P.rEn = [P.x, P.y];
+    const az = anclaDe(P), fr = marco([mx, my, az], [mx, my, z + az]); if (!fr) return; const n0 = L.length, suelo = sueloDe(P); P.visto = true;
+    P.r = sinP(() => D.dibujar(g1, Agua3d.vestida(P, Cama3d.vestida(P)), GANCHO.boca?.(P, P.dibujo.pose) || P.dibujo.pose, { suelo, x: fr.x, y: fr.y + alza0(z), dz: z, s: fr.s, rumbo: P.rumbo, mundo: [mx, my], t: reloj + (P.desfase || 0), cuelga: P.cuelga ||= {}, aire: P.area === 'afuera', sinRopa, sombras: sombras && (!z || P.area !== 'afuera'), partes: L })); P.cadera = [P.r.cadera[0], P.r.cadera[1]]; P.rEn = [P.x, P.y];
     if (persp) for (let i = n0; i < L.length; i++) { const f = L[i].f; L[i].f = () => sinP(f); } };
   for (const P of CUERPOS) P.visto = false;
   Cama3d.alDia(MUEBLES_CASA, CUERPOS);
@@ -1404,7 +1405,7 @@ function dibujar1(V){
   { const oz = otra.carro ? otra.lift || 0 : 0, om = otra.carro ? otra.mundo : [otra.x, otra.y], fr = otra.on && yo.area === 'afuera' ? marco([om[0], om[1], 0], [om[0], om[1], oz]) : null, n0 = cosas.length;
     otra.r = fr ? sinP(() => D.dibujar(g, otra.av, GANCHO.boca?.(otra, otra.pose) || otra.pose || E.POSTURAS.de_pie, { x: fr.x, y: fr.y + alza(oz), dz: oz, s: fr.s, rumbo: otra.rumbo, mundo: om, t: reloj + 1.7, cuelga: otra.cuelga ||= {}, aire: true, sinRopa, sombras: sombras && !(otra.carro && otra.lift), partes: cosas })) : null; envolver(n0); apretada(otra, n0); }
   const lift = alza(yo.lift), wm = yo.dibujo.mundo, azY = anclaDe(yo), frY = marco([wm[0], wm[1], azY], [wm[0], wm[1], (yo.lift || 0) + azY]) || { x: sx, y: sy, s }, nY = cosas.length;
-  const cuerpo = sinP(() => D.dibujar(g, Agua3d.vestida(yo, Cama3d.vestida(yo)), GANCHO.boca?.(yo, yo.dibujo.pose) || yo.dibujo.pose, { x: frY.x, y: frY.y + lift, dz: yo.lift || 0, s: frY.s, rumbo: yo.rumbo, mundo: wm, t: reloj, cuelga: yo.cuelga ||= {}, aire: yo.area === 'afuera', sinRopa, cara, sombras: sombras && (!yo.lift || yo.area !== 'afuera'), partes: cosas })); envolver(nY); const nY1 = cosas.length;
+  const sueloYo = sueloDe(yo), cuerpo = sinP(() => D.dibujar(g, Agua3d.vestida(yo, Cama3d.vestida(yo)), GANCHO.boca?.(yo, yo.dibujo.pose) || yo.dibujo.pose, { suelo: sueloYo, x: frY.x, y: frY.y + lift, dz: yo.lift || 0, s: frY.s, rumbo: yo.rumbo, mundo: wm, t: reloj, cuelga: yo.cuelga ||= {}, aire: yo.area === 'afuera', sinRopa, cara, sombras: sombras && (!yo.lift || yo.area !== 'afuera'), partes: cosas })); envolver(nY); const nY1 = cosas.length;
   if (!persp && yo.modo === 'carro' && CA.arriba?.fase === 'sentada' && CA.estado === 'enganchado') riendas(cosas, cuerpo, s, sx, sy + lift, sx, sy);
   yo.cadera = [cuerpo.cadera[0], cuerpo.cadera[1]]; yo.r = cuerpo; yo.rEn = [yo.x, yo.y];
   // (los demás que estén a la vista: en la misma pieza, o en el mismo piso con la cámara de lejos)

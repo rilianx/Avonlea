@@ -180,7 +180,7 @@ function dibujar(c, av, pose, o = {}){
     const g = c.createRadialGradient(cen[0], cen[1], 0, cen[0], cen[1], R); g.addColorStop(0, `rgba(60,30,30,${.32 * o2})`); g.addColorStop(1, 'rgba(60,30,30,0)');
     c.fillStyle = g; c.fillRect(cen[0] - R, cen[1] - R, R * 2, R * 2); c.restore();
   };
-  if (o.soloCabeza) ; else if (o.sombras !== false && E.camara.alto > 2 && typeof document !== 'undefined') sombraProyectada(c, r, P, s);
+  if (o.soloCabeza) ; else if (o.sombras !== false && E.camara.alto > 2 && typeof document !== 'undefined') { if (o.suelo) { c.save(); c.beginPath(); o.suelo.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.clip(); } sombraProyectada(c, r, P, s); if (o.suelo) c.restore(); }   // (o.suelo: el piso de la pieza, en la pantalla: la sombra no sube por la pared)
   else if (o.sombra !== false) { const g = P([r.cadera[0], r.cadera[1], 0]); if (E.camara.alto > 2) ell(c, g[0], g[1], (m.hombros + 3) * s, (m.hombros + 3) * s * Math.sin(E.camara.alto * RAD) * .76, 'rgba(30,40,20,.22)'); }   // (la sombra, aplastada según de cuán arriba se mira)
   if (pose.asiento === 'silla') {   // (la silla: una pieza más, ordenada con las otras; antes que las piernas que se le apoyan)
     const aE = pose.asientoEn ? ap(r.R0, [...pose.asientoEn, 0]) : [0, 0, 0];   // (sentándose o parándose: el banquito, en su lugar y de su alto)
@@ -2039,10 +2039,11 @@ function suelta(c, ob, L, P, s, t, V){
       pano([[xo, b - .3, zl + 1], [sg * 10.2, b - .3, zl + .8], [sg * 10.2, b - .3, zl - .8], [xo, b - .3, zl - .6]], '#c49a44'); }   // (el lazo)
     for (const sg of [-1, 1]) pano([[sg * (A + .6), f, z1 + 2], [sg * (A + .6), f - 2, z1 + 2], [sg * (A + .6), f - 2, z1 + 7], [sg * (A + .6), f, z1 + 7]], cor);
     pano([[-A - .6, f - 2, z1 + 1.6], [A + .6, f - 2, z1 + 1.6], [A + .6, f - 2, z1 + 7], [-A - .6, f - 2, z1 + 7]], cor); for (let k = -5; k <= 5; k++) raya([[k * 2.6, f - 2.1, z1 + 6.4], [k * 2.6 + .3, f - 2.1, z1 + 2.2]], osc, .7, k + 9);   // (la cenefa)
-    if (ob.maceta && (!E.perspectiva() || E.prof(L(0, .4, z0)) > 8)) { const a0 = ob.maceta === true ? 0 : ob.maceta;   // (la maceta de greda, las hojas y las flores del geranio; maceta: true o dónde, en a)
+    if (ob.maceta && (!E.perspectiva() || E.prof(L(0, .4, z0)) > 8)) { const vano = corte([[-A, f, z0 - 2], [A, f, z0 - 2], [A, f, z1], [-A, f, z1]].map(v => L(...v))).map(P); c.save(); if (vano.length > 2) { c.beginPath(); vano.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.clip(); }   // (está en el hueco del muro: de costado, la pared la tapa)
+      const a0 = ob.maceta === true ? 0 : ob.maceta;   // (la maceta de greda, las hojas y las flores del geranio; maceta: true o dónde, en a)
       blob(c, envoltura([...ring(a0, .4, z0 - 1, 1.7, 1.5, 10), ...ring(a0, .4, z0 + 4, 2.4, 2.1, 10)].map(P)), '#b5603a'); blob(c, ring(a0, .4, z0 + 4, 2.1, 1.8, 10).map(P), '#6a3a24', false);
       for (let k = 0; k < 7; k++) { const a = a0 + Math.cos(k * 2.3) * 3, bb = .4 + Math.sin(k * 2.3) * 1.6, z = z0 + 6 + (k % 3) * 1.6; linea(c, [P(L(a0, .4, z0 + 4)), P(L(a * .9 + a0 * .1, bb, z))], '#4f7a3e', .8, k); ell(c, ...P(L(a, bb, z)), 1.5 * s, 1 * s, k % 2 ? '#5f8f4a' : '#6f9f56', true); }
-      for (let k = 0; k < 6; k++) ell(c, ...P(L(a0 + Math.cos(k * 1.9) * 1.6, .4 + Math.sin(k * 1.9) * 1, z0 + 12 + (k % 2) * 1.4)), .95 * s, .95 * s, k % 3 ? '#e0607a' : '#f08aa0', true); }
+      for (let k = 0; k < 6; k++) ell(c, ...P(L(a0 + Math.cos(k * 1.9) * 1.6, .4 + Math.sin(k * 1.9) * 1, z0 + 12 + (k % 2) * 1.4)), .95 * s, .95 * s, k % 3 ? '#e0607a' : '#f08aa0', true); c.restore(); }
   } else if (ob.cosa === 'pensamiento') {   // (la nube de lo que imagina: tres burbujas que suben y, en la nube, una flor y una estrella)
     const f = ((ob.t || 0) * 1) % 1, al = .5 + .5 * Math.sin(f * Math.PI * 2);
     c.save(); c.globalAlpha = .55 + .35 * al;
@@ -2392,11 +2393,15 @@ function mueble(c, ob, o = {}, partes, d){
   if (ob.cosa === 'alfombra' || ob.cosa === 'agua') d = -1e9;   // (en el suelo: antes que todo lo que se para encima)
   const pz = piezas(ob), n0 = partes.length;
   const capa = {};   // (una capa por cosa y por cuadro: la comparten sus piezas)
-  if (pz) for (const [q, parte] of pz) partes.push({ d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, /^tabla|^cuerpo/.test(parte) ? s : sEn(L(...q)), o.t || 0, V) });
-  // (lo que hay sobre la mesa: cada cosa entera y una sola vez, después de toda la tabla —si la dibujara cada baldosa, saldría cortada o doble—)
-  if (pz && ob.cosa === 'mesa') for (const [a, b, cosa, n, pico] of ob.cosas || []) { const al = ob.alto || 25, en = L(a, b, al + .1); let h = E.hondura(en);
-    for (let k = 0; k < TABLA[0] * TABLA[1]; k++) { const q = baldosa(ob, k); h = Math.max(h, E.hondura(L(q[4], q[5], al))); }
-    partes.push({ d: h + .02 + E.hondura(en) * 1e-4, f: () => encima(c, cosa, en, P, sEn(en), n, pico) }); }
+  // (cada pedazo de la tabla de la mesa sabe qué parte ocupa: quien está entre la mesa y otro sentado a ella queda delante de uno y detrás de la otra)
+  const ocupa = parte => { if (ob.cosa !== 'mesa' || !parte.startsWith('tabla')) return undefined; const q = baldosa(ob, +parte.slice(5)), al = ob.alto || 25, z0 = al - (ob.mantel ? 8 : 2); return [[0, 2], [1, 2], [1, 3], [0, 3]].flatMap(([i, j]) => [L(q[i], q[j], z0), L(q[i], q[j], al)]); };
+  if (pz) for (const [q, parte] of pz) partes.push({ ocupa: ocupa(parte), d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, /^tabla|^cuerpo/.test(parte) ? s : sEn(L(...q)), o.t || 0, V) });
+  /* (lo que hay sobre la mesa: cada cosa entera y una sola vez —si la dibujara cada baldosa, saldría cortada o doble—, después de las baldosas
+     que toca en la pantalla; no de toda la tabla: la botella quedaría sobre la cara de quien está sentado más acá) */
+  if (pz && ob.cosa === 'mesa' && ob.cosas?.length) { const al = ob.alto || 25, ve = p => !o.pers || E.profDe(o.pers, p) > 6, hull = Q => Q.every(ve) ? casco(Q.map(P)) : null, T = partes.slice(n0).filter(x => x.ocupa).map(x => ({ d: x.d, h: hull(x.ocupa) })), antes = [];
+    for (const [a, b, cosa, n, pico] of [...ob.cosas].sort((p, q) => E.hondura(L(p[0], p[1], al)) - E.hondura(L(q[0], q[1], al)))) { const en = L(a, b, al + .1), R = 3.2, caja = [0, 14].flatMap(z => [[-R, -R], [R, -R], [R, R], [-R, R]].map(([u, v]) => L(a + u, b + v, al + z))), h = hull(caja);
+      let m = E.hondura(en); for (const q of T) if (!h || !q.h || seTapan(h, q.h) > 0) m = Math.max(m, q.d + .02); for (const q of antes) if (!h || !q.h || seTapan(h, q.h) > 0) m = Math.max(m, q.d + 1e-3); antes.push({ d: m, h });
+      partes.push({ d: m, ocupa: caja, f: () => encima(c, cosa, en, P, sEn(en), n, pico) }); } }
   if (!pz) partes.push({ d: d ?? E.hondura(w), f: () => suelta(c, ob, L, P, s, o.t || 0, V) });
   conLapiz(partes, n0);
 }
@@ -2406,6 +2411,8 @@ function mueble(c, ob, o = {}, partes, d){
    se mueve junto y sigue pieza por pieza.
    grupos: [{ es: sus cuatro esquinas en el piso, z, alto, items: sus piezas de la lista }]; ojo: [x, y] (muy lejos, si no hay
    perspectiva); Pt: del mundo a la pantalla; ve: si un punto está delante del ojo. Cambia la «d» de las piezas */
+// (el piso de una pieza —sus esquinas, en el mundo—, en la pantalla, sin lo que queda detrás del ojo)
+const piso = (Q, Pt) => { const out = [], d = Q.map(q => E.perspectiva() ? E.prof(q) - 5 : 1); Q.forEach((p, i) => { const k = (i + 1) % Q.length; if (d[i] >= 0) out.push(p); if ((d[i] >= 0) !== (d[k] >= 0)) { const u = d[i] / (d[i] - d[k]); out.push(p.map((v, m) => v + (Q[k][m] - v) * u)); } }); return out.length > 2 ? out.map(Pt) : null; };
 const casco = P => { P = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const m = L => { const o = []; for (const p of L) { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (p[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (p[0] - o[o.length - 2][0]) <= 0) o.pop(); o.push(p); } o.pop(); return o; }; return [...m(P), ...m(P.reverse())]; };
 const seTapan = (A, B) => { let m = 1e9; for (const Q of [A, B]) for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = (a[0] - b[0]) / l; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
   for (const q of A) { const v = q[0] * nx + q[1] * ny; if (v < a0) a0 = v; if (v > a1) a1 = v; } for (const q of B) { const v = q[0] * nx + q[1] * ny; if (v < b0) b0 = v; if (v > b1) b1 = v; } m = Math.min(m, Math.min(a1, b1) - Math.max(a0, b0)); if (m <= 0) return m; } return m; };   // (cuántos píxeles se tapan)
@@ -2435,11 +2442,19 @@ function ordenar(grupos, ojo, Pt, ve){
   for (const o of grupos) if (o.bajo) { const M = grupos.filter(n => n.m?.cosa === 'mesa' && n.m.lugar === o.m.lugar && n.z === o.z && n.items.length).sort((a, b) => Math.hypot(a.m.en[0] - o.m.en[0], a.m.en[1] - o.m.en[1]) - Math.hypot(b.m.en[0] - o.m.en[0], b.m.en[1] - o.m.en[1]))[0]; if (M) o.bajo.d = Math.min(...M.items.map(x => x.d)) - .005; } }
 function ordena(grupos, ojo, Pt, ve){
   const G = grupos.filter(o => o.items.length); for (const o of G) { const T = o.es.flatMap(([x, y]) => [[x, y, o.z], [x, y, o.z + o.alto]]); o.casco = ve && !T.every(ve) ? null : casco(T.map(Pt)); o.junto = o; o.d0 = Math.min(...o.items.map(x => x.d)); o.d1 = Math.max(...o.items.map(x => x.d)); o.mas = 0; }
-  const raiz = o => { while (o.junto !== o) o = o.junto; return o; }, R = [];
+  const raiz = o => { while (o.junto !== o) o = o.junto; return o; }, R = [], pasa = (X, Y) => R.some(([x, y]) => raiz(x) === X && raiz(y) === Y);
   for (let i = 0; i < G.length; i++) for (let j = 0; j < i; j++) { const A = G[i], B = G[j]; if (A.z !== B.z || !A.casco || !B.casco || seTapan(A.casco, B.casco) < 1) continue; const f = delante(A.es, B.es, ojo); if (!f) raiz(A).junto = raiz(B); else R.push(f > 0 ? [A, B] : [B, A]); }
+  /* (entre dos que se tocan: quien pasa por detrás de la mesa va delante de quien está sentado al otro lado, y detrás de la mesa. Los dos juntos
+     se ordenan como uno solo, y no hay cómo: entonces va metido entre medio —después del último de atrás—, y lo que lo tapa, después de él) */
+  for (let n = 0; n < 6; n++) { const c = R.find(([x, y]) => raiz(x) !== raiz(y) && pasa(raiz(y), raiz(x))); if (!c) break;
+    const de = r => G.filter(o => raiz(o) === r), lista = L => L.flatMap(o => o.items.map(x => ({ x, o }))).sort((a, b) => a.x.d - b.x.d); let X = de(raiz(c[0])), U = de(raiz(c[1])); if (X.reduce((a, o) => a + o.items.length, 0) > U.reduce((a, o) => a + o.items.length, 0)) [X, U] = [U, X];
+    const LX = lista(X), LU = lista(U), atras = q => R.some(([x, y]) => X.includes(x) && y === q.o), tapa = q => R.some(([z, x]) => z === q.o && X.includes(x) && (!q.x.ocupa || !ve || !q.x.ocupa.every(ve) || seTapan(casco(q.x.ocupa.map(Pt)), x.casco) > 0));
+    let p = -1; LU.forEach((q, i) => { if (atras(q)) p = i; }); const antes = LU.slice(0, p + 1), sube = antes.map(q => !atras(q) && tapa(q)); let d = -1e18;
+    for (const q of [...antes.filter((q, i) => !sube[i]), ...LX, ...antes.filter((q, i) => sube[i]), ...LU.slice(p + 1)]) d = q.x.d = Math.max(q.x.d, d + 1e-4);
+    raiz(X[0]).junto = raiz(U[0]); for (const o of [...X, ...U]) { o.d0 = Math.min(...o.items.map(x => x.d)); o.d1 = Math.max(...o.items.map(x => x.d)); } }
   for (let n = 0, cambia = true; cambia && n < 12; n++) { cambia = false; for (const [X, Y] of R) { const x = raiz(X), y = raiz(Y); if (x === y) continue; const falta = Y.d1 + y.mas - X.d0 - x.mas; if (falta >= 0) { x.mas += falta + .02; cambia = true; } } }
   for (const o of G) { const m = raiz(o).mas; if (m) for (const x of o.items) x.d += m; } }
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante', 'cuadro']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { testigo, cuadro, enMano, forma, asentando, tomas, LARGO_UTIL, AGARRE, cesta, vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK, viento, soplar, vaiven, hojea };
+return { testigo, piso, cuadro, enMano, forma, asentando, tomas, LARGO_UTIL, AGARRE, cesta, vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK, viento, soplar, vaiven, hojea };
 });
