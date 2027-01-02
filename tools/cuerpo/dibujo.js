@@ -182,7 +182,7 @@ function dibujar(c, av, pose, o = {}){
   if (cu) cu.pelo.saca = pose.trenza || null;   // (se la echa atrás con la mano: Humano.trenza)
   const P = proyeccion(o, s);
   const dz = o.dz || 0, H = p => E.hondura(dz ? [p[0], p[1], p[2] + dz] : p);   // (dz: alzada —arriba del carrito—; para el orden con lo demás)
-  let deBrazo = false; const partes = [], meter = (d, f) => partes.push({ d, f, brazo: deBrazo });   // (o.soloBrazos: nada más los brazos con la mano a más de esa altura, y lo que tienen —para pintarlos sobre una mesa que tapa el resto—)
+  let deBrazo = false, deMano = null; const partes = [], meter = (d, f) => partes.push({ d, f, brazo: deBrazo, mano: deMano && deMano[0], codo: deMano && deMano[1], c });   // (o.soloBrazos: nada más los brazos con la mano a más de esa altura, y lo que tienen —para pintarlos sobre una mesa que tapa el resto—)
   const fw = ap(r.R0, [0, 1, 0]), cara_a = punto(fw, V) /* (para el pelo: hacia dónde va, aunque esté tendida) */, de_frente = punto((r.pose.inclinar || 0) + (r.pose.arquear || 0) > 50 ? ap(r.giroT(m.tronco * .5), [0, 1, 0]) : fw, V);   // (echada hacia adelante, el frente es el del tronco: mira al suelo)   // (>0: mira hacia la cámara)
   // la sombra, el taburete, la almohada: antes que todo
   SOMBREAR = o.sombras !== false;
@@ -443,7 +443,7 @@ function dibujar(c, av, pose, o = {}){
       return blob(c, [...aro(-.15, R * 1.14), ...aro(H_, R).reverse()], L.ribete || L.dressD); }
     blob(c, manguito(a, b, [[0, w * .9], [.1, w * 1.12], [1, w * 1.02]], -.25), L.ribete || L.dressD); });
   // ---- los brazos
-  for (const l of [0, 1]) { deBrazo = o.soloBrazos != null && r.mano[l][2] > o.soloBrazos - (pose.mano?.[l] ? 5 : 0);
+  for (const l of [0, 1]) { deMano = [r.mano[l], r.codo[l]]; deBrazo = o.soloBrazos != null && r.mano[l][2] > o.soloBrazos - (pose.mano?.[l] ? 5 : 0);
     const reco = TR && L.recogida, anc = (TR && L.ancha) || 0, manga = (TR && L.camisa) || L.dress, ante = L.mangas === 'cortas' || reco ? L.skin : manga;
     // (el brazo entero, de una pieza; la manga corta o abullonada, encima. De espaldas, lo que va por delante del cuerpo
     // —el antebrazo de quien junta las manos o sirve; el brazo entero, si está estirado hacia adelante— queda detrás de él)
@@ -483,6 +483,7 @@ function dibujar(c, av, pose, o = {}){
       if (!(o.dedos === false || m.mano * s < 8) && AGARRADAS.test(cosa) && (pose.manos?.[l] || 'agarra') === 'agarra') { const n = punto(ap(r.Rb[l], [l ? -1 : 1, 0, 0]), V); if (n < -.1) mano_(); else mano(c, r, l, 'agarra', P, s, L.guantes || L.skin, true); } });
     if (pose.vierte > 0 && /^(botella|tetera)$/.test(cosa) && /^(vaso|taza)/.test(pose.mano[1 - l] || '')) meter(Math.max(H(r.mano[0]), H(r.mano[1])) * (fB ? 0 : 1) + (fB ? dAb + .1 : .85), () => chorro(c, r, l, P, s));   // (lo que cae)
   }
+  deMano = null;
   // (el maletín del viaje: en la mano que cuelga; si necesita las dos, o se sienta, lo deja al lado, en el suelo. Adentro de la casa, no —como el sombrero—)
   if (TR && L.maletin && !(pose.adentro ?? pose.sinSombrero) && !pose.almohada && o.soloBrazos == null && !o.soloCabeza) { const libre = !(pose.mano || []).some(Boolean) && !pose.objetos?.length && !pose.asiento && r.cadera[2] > m.L * .8, l = [1, 0].find(l => r.muneca[l][2] < r.hombro[l][2] - m.brazo * .55);
     if (libre && l != null) { deBrazo = false; const q = sum(r.mano[l], ap(r.R0, [(l ? 1 : -1) * .5, 0, -.5])); meter(H(r.mano[l]) + .7, () => maletin(c, q, r.R0, P, s, V)); }
@@ -1508,8 +1509,9 @@ function chorro(c, r, l, P, s){
   const de = r.pose.mano[l], en = r.pose.mano[1 - l]?.replace('_vacia', ''), V = en === 'taza' ? TAZA : VASO, h = r.mano[1 - l], b = sum(h, [0, 0, -BASE_MANO[en]]), col = de === 'tetera' ? '#9a5a2a' : '#b3243a';
   const boca = sum(r.mano[l], ap(r.R0, E.bocaDe(de, r.pose))), z = b[2] + (en === 'taza' ? V.alto - .3 - .9 * (1 - (r.pose.vaso || 0)) : nivelDe(V, r.pose.vaso || 0)), k = r.pose.vierte;
   const Q = [0, .25, .5, .75, 1].map(t => [boca[0] + (b[0] - boca[0]) * Math.sqrt(t), boca[1] + (b[1] - boca[1]) * Math.sqrt(t), boca[2] + (z - boca[2]) * t]).map(P);
-  linea(c, Q, 'rgba(70,20,20,.55)', (.75 * k + .35) * s, 4); linea(c, Q, col, .75 * k * s, 4); linea(c, Q, 'rgba(255,230,220,.45)', .2 * k * s, 5);
-  const q = Q[4]; for (const [x, y] of [[-.8, -.5], [.75, -.7], [.1, -1.1]]) ell(c, q[0] + x * s, q[1] + y * s * k, .22 * s, .22 * s, col); }
+  linea(c, Q, 'rgba(70,20,20,.5)', (.5 * k + .25) * s / KL, 4); linea(c, Q, col, .5 * k * s / KL, 4);   // (un hilo: lo que sale del pico de una botella)
+ 
+  const q = Q[4]; for (const [x, y] of [[-.5, -.35], [.5, -.45]]) ell(c, q[0] + x * s, q[1] + y * s * k, .14 * s, .14 * s, col); }
 function tetera(c, h, P, s, pico = [1, 0], inc = 0){   // (la tetera de loza: el cuerpo redondo, la tapa y el pico)
   // (pico: hacia dónde sale el pico —en la mano, adelante; en la mesa, a la derecha—; inc: cuánto se inclina al servir)
   const cI = Math.cos(inc), sI = Math.sin(inc), at = (a, z) => P(sum(h, [pico[0] * (a * cI + z * sI), pico[1] * (a * cI + z * sI), z * cI - a * sI])), q = at(0, 0);
@@ -1779,6 +1781,7 @@ function mantel(c, ob, L, P, s, al, ma, mb){
   c.strokeStyle = 'rgba(95,70,50,.45)'; c.lineWidth = .3 * s; for (let i = 0; i < 4; i++) seg(Q[i], Q[(i + 1) % 4]); }   // (el doblez, en el canto)
 const mixto = (a, b) => '#' + [1, 3, 5].map(i => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('');
 function piezas(ob){
+  if (ob.puertas && ob.abierto > .05) return [[[0, 0, ob.alto / 2], 'cuerpo'], ...[-1, 1].map(sg => [[sg * (ob.a / 2 + 1), -ob.b / 2 - ob.a / 4, ob.alto / 2], 'hoja' + sg])];   // (el armario abierto: cada puerta, aparte)
   if (ob.cosa === 'mesa') { const al = ob.alto || 25, ma = ob.ma || 24, mb = ob.mb || 12;
     return [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b], k) => [[a * (ma - 1.2), b * (mb - 1.2), al * .4], 'pata' + k])
       .concat(Array.from({ length: TABLA[0] * TABLA[1] }, (_, k) => { const q = baldosa(ob, k); return [[q[4], q[5], al], 'tabla' + k]; })); }
@@ -2059,20 +2062,22 @@ function suelta(c, ob, L, P, s, t, V){
     c.fillStyle = '#e8b83a'; c.font = `${Math.round(3.2 * s)}px Georgia`; c.fillText('✦', n[0] + .6 * s, n[1] + 1.2 * s); c.restore();
   } else if (ob.cosa === 'caja') {   // (un mueble cualquiera: una caja de a × b × alto, con su color; la tapa, de otro)
     const A = ob.a / 2, B = ob.b / 2, al = ob.alto, q = z => { const e = [[-A, -B], [A, -B], [A, B], [-A, B]], out = []; e.forEach((u, i) => { const v = e[(i + 1) % 4]; for (const f of [0, .04, .96]) out.push(L(u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, z)); }); return out; };   // (con puntos junto a las esquinas: rectas)
-    blob(c, recta(envoltura([...q(0), ...q(al)].map(P))), ob.color || '#a8794a'); blob(c, q(al).map(P), ob.tapa || ob.color || '#b98a58');
+    const hoja = ob.parte?.startsWith('hoja'); if (!hoja) { blob(c, recta(envoltura([...q(0), ...q(al)].map(P))), ob.color || '#a8794a'); blob(c, q(al).map(P), ob.tapa || ob.color || '#b98a58'); }
     // (las aristas que se ven, de arriba abajo: que se note que es una caja)
     const V0 = [[-A, -B], [A, -B], [A, B], [-A, B]], HQ = ([a, b]) => punto(L(a, b, 0), V);
     const lej = V0.reduce((m, u) => HQ(u) < HQ(m) ? u : m, V0[0]);
-    for (const u of V0) if (u !== lej) { const pa = P(L(u[0], u[1], 0)), pb = P(L(u[0], u[1], al)); if (pa[1] > pb[1] + 1) linea(c, [pa, pb], 'rgba(60,40,25,.55)', 1.1, u[0] + u[1]); }
+    if (!hoja) for (const u of V0) if (u !== lej) { const pa = P(L(u[0], u[1], 0)), pb = P(L(u[0], u[1], al)); if (pa[1] > pb[1] + 1) linea(c, [pa, pb], 'rgba(60,40,25,.55)', 1.1, u[0] + u[1]); }
     if (ob.puertas) {   // (el armario: dos puertas en el frente —b = −B, del lado contrario al muro—; abierto —ob.abierto, de 0 a 1—: adentro, las repisas con sus frascos y, en la de arriba, la botella del cordial —salvo ob.botella === false—)
       const fr = H(L(0, -B - 1, al / 2)) > H(L(0, 0, al / 2)), z0 = 3, z1 = al - 3, ab = Math.max(0, Math.min(1, +ob.abierto || 0)), th = 105 * RAD * ab, FR = ['#c98a4c', '#6f8f6a', '#d9c9a0', '#5a7a9a'];
-      if (fr && ab > .05) { blob(c, recta([L(-A + 1.4, -B - .05, z0), L(A - 1.4, -B - .05, z0), L(A - 1.4, -B - .05, z1), L(-A + 1.4, -B - .05, z1)].map(P)), '#3b2718', false);
+      const boca = [L(-A + 1.4, -B - .05, z0), L(A - 1.4, -B - .05, z0), L(A - 1.4, -B - .05, z1), L(-A + 1.4, -B - .05, z1)].map(P);
+      if (fr && ab > .05 && (!ob.parte || ob.parte === 'cuerpo')) { c.save(); c.beginPath(); boca.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.clip();   // (lo de adentro se ve por el hueco: mirado de lado, el costado lo tapa)
+        blob(c, recta([L(-A + 1.4, -B - .05, z0), L(A - 1.4, -B - .05, z0), L(A - 1.4, -B - .05, z1), L(-A + 1.4, -B - .05, z1)].map(P)), '#3b2718', false);
         for (let k = 0; k < 4; k++) { const z = z0 + (z1 - z0) * k / 4 + .6; linea(c, [P(L(-A + 1.4, -B, z)), P(L(A - 1.4, -B, z))], '#a8794a', 1.4, k);
           for (let j = 0; j < 4; j++) { if ((j + k) % 3 === 2) continue; const a = -A + 4 + j * (2 * A - 8) / 3; if (k === 3 && j === 3) continue;
             blob(c, capsula(P(L(a, -B + 2.5, z)), P(L(a, -B + 2.5, z + 3 + (j + k) % 2 * 1.5)), (.9 + (j % 2) * .3) * s * .8, .8 * s * .8), FR[(j + k) % 4], 'rgba(60,40,25,.35)'); }
           if (k === 3 && ob.botella !== false) { const a = A - 5; blob(c, capsula(P(L(a, -B + 2.5, z)), P(L(a, -B + 2.5, z + 7.6)), 1.7 * s, 1.7 * s), '#6e1a26'); blob(c, capsula(P(L(a, -B + 2.5, z + 7.6)), P(L(a, -B + 2.5, z + 11)), .75 * s, .7 * s), '#6e1a26');
-            blob(c, capsula(P(L(a, -B + 2.5, z + 1.9)), P(L(a, -B + 2.5, z + 5.4)), 1.15 * s, 1.15 * s), '#e9d9b0'); } } }
-      for (const sg of [-1, 1]) {   // (cada puerta, de su bisagra —en la esquina— hacia el medio; abierta, gira hacia afuera)
+            blob(c, capsula(P(L(a, -B + 2.5, z + 1.9)), P(L(a, -B + 2.5, z + 5.4)), 1.15 * s, 1.15 * s), '#e9d9b0'); } } c.restore(); }
+      for (const sg of [-1, 1]) { if (ob.parte && ob.parte !== 'hoja' + sg) continue;   // (cada puerta, de su bisagra —en la esquina— hacia el medio; abierta, gira hacia afuera)
         const hx = sg * (A - .3), dx = -sg * Math.cos(th), dy = -Math.sin(th), W = A - .5, q = [L(hx, -B - .1, z0), L(hx + dx * W, -B - .1 + dy * W, z0), L(hx + dx * W, -B - .1 + dy * W, z1), L(hx, -B - .1, z1)];
         if (!fr && ab < .05) continue;
         blob(c, recta(q.map(P)), ab > .05 ? '#6a4630' : ob.color || '#7a5236'); linea(c, [...q, q[0]].map(P), 'rgba(50,30,18,.7)', .9, sg + 3);
@@ -2405,13 +2410,13 @@ function mueble(c, ob, o = {}, partes, d){
   const capa = {};   // (una capa por cosa y por cuadro: la comparten sus piezas)
   // (cada pedazo de la tabla de la mesa sabe qué parte ocupa: quien está entre la mesa y otro sentado a ella queda delante de uno y detrás de la otra)
   const ocupa = parte => { if (ob.cosa !== 'mesa' || !parte.startsWith('tabla')) return undefined; const q = baldosa(ob, +parte.slice(5)), al = ob.alto || 25, z0 = al - (ob.mantel ? 8 : 2); return [[0, 2], [1, 2], [1, 3], [0, 3]].flatMap(([i, j]) => [L(q[i], q[j], z0), L(q[i], q[j], al)]); };
-  if (pz) for (const [q, parte] of pz) partes.push({ ocupa: ocupa(parte), d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, /^tabla|^cuerpo/.test(parte) ? s : sEn(L(...q)), o.t || 0, V) });
+  if (pz) for (const [q, parte] of pz) partes.push({ ocupa: ocupa(parte), hoja: parte.startsWith('hoja') ? +parte.slice(4) : 0, d: E.hondura(L(...q)), f: () => suelta(c, { ...ob, parte, capa }, L, P, /^tabla|^cuerpo/.test(parte) ? s : sEn(L(...q)), o.t || 0, V) });
   /* (lo que hay sobre la mesa: cada cosa entera y una sola vez —si la dibujara cada baldosa, saldría cortada o doble—, después de las baldosas
      que toca en la pantalla; no de toda la tabla: la botella quedaría sobre la cara de quien está sentado más acá) */
   if (pz && ob.cosa === 'mesa' && ob.cosas?.length) { const al = ob.alto || 25, ve = p => !o.pers || E.profDe(o.pers, p) > 6, hull = Q => Q.every(ve) ? casco(Q.map(P)) : null, T = partes.slice(n0).filter(x => x.ocupa).map(x => ({ d: x.d, h: hull(x.ocupa) })), antes = [];
     for (const [a, b, cosa, n, pico] of [...ob.cosas].sort((p, q) => E.hondura(L(p[0], p[1], al)) - E.hondura(L(q[0], q[1], al)))) { const en = L(a, b, al + .1), R = 3.2, caja = [0, 14].flatMap(z => [[-R, -R], [R, -R], [R, R], [-R, R]].map(([u, v]) => L(a + u, b + v, al + z))), h = hull(caja);
       let m = E.hondura(en); for (const q of T) if (!h || !q.h || seTapan(h, q.h) > 0) m = Math.max(m, q.d + .02); for (const q of antes) if (!h || !q.h || seTapan(h, q.h) > 0) m = Math.max(m, q.d + 1e-3); antes.push({ d: m, h });
-      partes.push({ d: m, ocupa: caja, f: () => encima(c, cosa, en, P, sEn(en), n, pico) }); } }
+      partes.push({ d: m, ocupa: caja, sobre: E.hondura(en), f: () => encima(c, cosa, en, P, sEn(en), n, pico) }); } }
   if (!pz) partes.push({ d: d ?? E.hondura(w), f: () => suelta(c, ob, L, P, s, o.t || 0, V) });
   conLapiz(partes, n0);
 }
@@ -2443,13 +2448,32 @@ function acomoda(muebles, quien, dt){
     m.metida = !q && (s[0] !== m.casa[0] || s[1] !== m.casa[1]) && Math.hypot(m.en[0] - s[0], m.en[1] - s[1]) < 5;
     const h = Math.max(ASIENTO_SILLA, q?.alto || 0); m.asiento = (m.asiento || ASIENTO_SILLA) + (h - (m.asiento || ASIENTO_SILLA)) * k; m.alto = ASIENTO_SILLA + 21 + (m.asiento - ASIENTO_SILLA) * .6; } }
 // (en la lista de lo que se dibuja: el respaldo de una silla guardada es una cosa aparte; el asiento, justo antes que su mesa)
+// (las puertas abiertas del armario, cada una una cosa aparte: quien está entre las dos queda detrás de la de acá y delante de la de allá)
+const hojasDe = (m, ab = +(m.dyn?.abierto ?? m.abierto) || 0) => { if (!m.puertas || ab < .05) return []; const A = m.a / 2, B = m.b / 2, th = 105 * RAD * Math.min(1, ab), W = A - .5; return [-1, 1].map(sg => { const hx = sg * (A - .3), x1 = hx - sg * Math.cos(th) * W, y1 = -B - .1 - Math.sin(th) * W, l = Math.hypot(x1 - hx, y1 + B + .1) || 1, n = [-(y1 + B + .1) / l * .2, (x1 - hx) / l * .2];
+  return { sg, es: [[hx - n[0], -B - .1 - n[1]], [x1 - n[0], y1 - n[1]], [x1 + n[0], y1 + n[1]], [hx + n[0], -B - .1 + n[1]]].map(([u, v]) => esquinas(m.en, m.giro, [u, v], [0, 0])[0]) }; }); };
+function gruposDe(m, z, items){ const H = hojasDe(m), G = [grupoDe(m, z, H.length ? items.filter(x => !x.hoja) : items)]; for (const h of H) { const L = items.filter(x => x.hoja === h.sg); if (L.length) G.push({ es: h.es, z, alto: m.alto, items: L, puerta: m }); } return G; }
 function grupoDe(m, z, items){ const h = huellaDe(m); return { es: esquinas(m.en, m.giro, h.c, h.h), z, alto: m.alto || ALTOS[m.cosa] || 20, m, items: m.metida ? items.slice(1) : items, bajo: m.metida ? items[0] : null }; }
 function ordenar(grupos, ojo, Pt, ve){
   // (el sofá es una sola pieza: mirado por delante, quien está sentada en él va entera después, no con el respaldo entre el pecho y los brazos)
   for (const o of grupos) if (o.m?.cosa === 'sofa' && o.items.length) { const g = (o.m.giro || 0) * RAD, b = (ojo[1] - o.m.en[1]) * Math.cos(g) - (ojo[0] - o.m.en[0]) * Math.sin(g); if (b > 5) continue; const h = Math.max(...o.items.map(x => x.d));
     for (const p of grupos) { if (p.m || p.z !== o.z || !p.items.length || delante(p.es, o.es, ojo)) continue; const falta = h + .01 - Math.min(...p.items.map(x => x.d)); if (falta > 0) for (const x of p.items) x.d += falta; } }
   ordena(grupos, ojo, Pt, ve);
-  for (const o of grupos) if (o.bajo) { const M = grupos.filter(n => n.m?.cosa === 'mesa' && n.m.lugar === o.m.lugar && n.z === o.z && n.items.length).sort((a, b) => Math.hypot(a.m.en[0] - o.m.en[0], a.m.en[1] - o.m.en[1]) - Math.hypot(b.m.en[0] - o.m.en[0], b.m.en[1] - o.m.en[1]))[0]; if (M) o.bajo.d = Math.min(...M.items.map(x => x.d)) - .005; } }
+  const sobre = sobreLaTabla(grupos, Pt, ve);
+  for (const o of grupos) if (o.bajo) { const M = grupos.filter(n => n.m?.cosa === 'mesa' && n.m.lugar === o.m.lugar && n.z === o.z && n.items.length).sort((a, b) => Math.hypot(a.m.en[0] - o.m.en[0], a.m.en[1] - o.m.en[1]) - Math.hypot(b.m.en[0] - o.m.en[0], b.m.en[1] - o.m.en[1]))[0]; if (M) o.bajo.d = Math.min(...M.items.map(x => x.d)) - .005; }
+  return sobre; }
+/* (quien está al otro lado de la mesa —de pie o sentado— va entero detrás de ella; pero la mano que pone la taza, o sirve, o levanta el vaso, está encima
+   de la tabla: ese brazo, desde donde pasa el borde, y lo que tiene, se pintan otra vez después de la tabla —y antes de lo que hay más acá sobre ella—;
+   el codo, que queda detrás y más abajo, sigue tapado. Devuelve esos trozos, para la lista) */
+function sobreLaTabla(grupos, Pt, ve){ const sale = [];
+  for (const M of grupos) { if (M.m?.cosa !== 'mesa' || !M.items.length) continue; const m = M.m, al = m.alto || 25, g = (m.giro || 0) * RAD;
+    const encimaDe = (p, e = .6) => { const dx = p[0] - m.en[0], dy = p[1] - m.en[1]; return Math.abs(dx * Math.cos(g) + dy * Math.sin(g)) < (m.ma || 24) + e && Math.abs(dy * Math.cos(g) - dx * Math.sin(g)) < (m.mb || 12) + e && p[2] > al - .5; };
+    for (const o of grupos) { if (o.m || o.z !== M.z) continue; for (const x of o.items) { if (!x.mano || !encimaDe(x.mano, 1)) continue;
+      const h = E.hondura([x.mano[0], x.mano[1], al + M.z]), d = Math.max(...M.items.filter(y => !y.sobre || y.sobre < h).map(y => y.d)); if (x.d > d) continue;
+      let t = 1; while (t > 0 && encimaDe(x.codo.map((v, i) => v + (x.mano[i] - v) * (t - .05)))) t -= .05;
+      const at = t => { const p = x.codo.map((v, i) => v + (x.mano[i] - v) * t); return [p[0], p[1], p[2] + M.z]; }, d1 = d + .004 + (x.d - o.d0) * 1e-5; if (t <= .01) { x.d = d1; continue; }
+      if (ve && !(ve(at(t)) && ve(at(1)))) continue; const a = Pt(at(t)), b = Pt(at(1)), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1) { x.d = d1; continue; }
+      const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], R = 4000, c = x.c, f = x.f; sale.push({ ...x, d: d1, f: () => { c.save(); c.beginPath(); [[0, -R], [R, -R], [R, R], [0, R]].forEach(([p, q], i) => { const X = [a[0] + u[0] * p - u[1] * q, a[1] + u[1] * p + u[0] * q]; i ? c.lineTo(...X) : c.moveTo(...X); }); c.closePath(); c.clip(); f(); c.restore(); } }); } } }
+  return sale; }
 function ordena(grupos, ojo, Pt, ve){
   const G = grupos.filter(o => o.items.length); for (const o of G) { const T = o.es.flatMap(([x, y]) => [[x, y, o.z], [x, y, o.z + o.alto]]); o.casco = ve && !T.every(ve) ? null : casco(T.map(Pt)); o.junto = o; o.d0 = Math.min(...o.items.map(x => x.d)); o.d1 = Math.max(...o.items.map(x => x.d)); o.mas = 0; }
   const raiz = o => { while (o.junto !== o) o = o.junto; return o; }, R = [], pasa = (X, Y) => R.some(([x, y]) => raiz(x) === X && raiz(y) === Y);
@@ -2468,5 +2492,5 @@ function ordena(grupos, ojo, Pt, ve){
 const CUELGA = { b: 4.1, z: 47.5 }, sombreroDe = av => av?.look.hatCinta ? { cinta: av.look.hatCinta, rad: E.armar(av, E.POSTURAS.de_pie).m.cabeza } : null;
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
 const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante', 'cuadro', 'perchero']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { sombreroDe, testigo, piso, cuadro, enMano, forma, asentando, tomas, LARGO_UTIL, AGARRE, cesta, vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK, viento, soplar, vaiven, hojea };
+return { sombreroDe, testigo, piso, cuadro, enMano, forma, asentando, tomas, LARGO_UTIL, AGARRE, cesta, vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, gruposDe, hojasDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK, viento, soplar, vaiven, hojea };
 });

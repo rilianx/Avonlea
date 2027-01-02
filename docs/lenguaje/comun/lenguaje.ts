@@ -436,7 +436,7 @@ export const interrumpio: Cond = { c: 'existe', camino: ['escena', 'interrumpio'
 // a quién mira (la primera persona; la segunda, en «dos» y «hombro»: por encima del hombro de quién), desde qué lado,
 // a qué altura, desde dónde (un punto de la pieza: la puerta, la ventana, un mueble por su id —desde_armario—) y si se
 // mueve. Los nombres los revisa tsc: un plano mal escrito es un error
-export type Plano = 'director' | 'general' | 'entero' | 'medio' | 'primer_plano' | 'primerisimo' | 'angular' | 'detalle' | 'dos' | 'hombro'   // (primerisimo: los ojos y la boca, nada más; angular: la cara con gran angular, la pieza curvada alrededor: el mareo)
+export type Plano = 'director' | 'general' | 'entero' | 'medio' | 'primer_plano' | 'primerisimo' | 'angular' | 'detalle' | 'dos' | 'hombro' | 'camino'   // (camino: de bien lejos y fija, todo lo que le falta caminar entero en el cuadro; primerisimo: los ojos y la boca, nada más; angular: la cara con gran angular, la pieza curvada alrededor: el mareo)
 export type Lado = 'frente' | 'tres_cuartos' | 'perfil' | 'espalda'
 export type Altura = 'picado' | 'normal' | 'contrapicado'
 export type Movimiento = 'fija' | 'sigue' | 'acerca'

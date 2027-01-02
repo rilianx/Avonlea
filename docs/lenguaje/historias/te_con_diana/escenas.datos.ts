@@ -31,7 +31,7 @@ export const escenas = {
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "(Ana abre la puerta.)", camara: camara('entero', 'ana', 'espalda', 'desde_puerta') },
+      { q: 'narra', t: "(Ana abre la puerta.)", camara: camara('medio', 'diana', 'ana', 'tres_cuartos', 'fija') },
     ],
   }),
   td_saludos: defEscena(escena.td_saludos, {
@@ -40,10 +40,10 @@ export const escenas = {
     si: y(),
     hablan: ['narra', 'ana', 'diana'],
     cuerpo: [
-      { q: 'narra', t: "Diana venía también con su segundo mejor vestido, muy seria.", camara: camara('medio', 'ana', 'diana', 'frente', 'fija') },
+      { q: 'narra', t: "Diana venía también con su segundo mejor vestido, muy seria." },
       { q: 'ana', t: "¿Cómo está su madre?", cuerpo: [cuerpo('ana', 'reverencia')], marcas: [acota(0, 'seria', "fuerte"), acota(20, 'levanta_las_cejas')] },
       { q: 'diana', t: "Muy bien, gracias. ¿Supongo que el Sr. Cuthbert está llevando papas al barco esta tarde?", cuerpo: [cuerpo('diana', 'asentir')], marcas: [acota(0, 'seria'), acota(19, 'carraspea')] },
-      { q: 'ana', t: "Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también.", cuerpo: [cuerpo('ana', 'manos_juntas')], marcas: [acota(32, 'enfatiza')] },
+      { q: 'ana', t: "Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también.", camara: camara('medio', 'ana', 'diana', 'frente', 'fija'), cuerpo: [cuerpo('ana', 'manos_juntas')], marcas: [acota(32, 'enfatiza')] },
       { q: 'diana', t: "Bastante buena, gracias.", cuerpo: [cuerpo('diana', 'asentir')] },
       { q: 'ana', t: "Pase, por favor. Tomaremos el té en la cocina.", cuerpo: [cuerpo('ana', 'indicar')] },
       { hace: deja(hechos.td_pase) },
@@ -219,7 +219,7 @@ export const escenas = {
       { q: 'diana', t: "Me quiero ir a mi casa.", cuerpo: [cuerpo('ana', 'preocupada')] },
       { q: 'ana', t: "Déjame traerte algo, por lo menos. ¿Te duele mucho?", cuerpo: [cuerpo('ana', 'manos_juntas'), cuerpo('ana', 'preocupada')] },
       { q: 'diana', t: "Me voy a mi casa.", cuerpo: [cuerpo('diana', 'negar')] },
-      { q: 'ana', t: "Bueno…", intencion: intencion('emocion', 'ana'), cuerpo: [cuerpo('ana', 'cabeza_gacha'), cuerpo('ana', 'triste')], marcas: [acota(0, 'hace_un_puchero')] },
+      { q: 'ana', t: "Bueno…", intencion: intencion('emocion', 'ana', 'suave'), cuerpo: [cuerpo('ana', 'cabeza_gacha'), cuerpo('ana', 'triste')], marcas: [acota(0, 'hace_un_puchero')] },
     ],
   }),
   td_cae: defEscena(escena.td_cae, {
@@ -261,7 +261,7 @@ export const escenas = {
     si: y(),
     hablan: ['narra'],
     cuerpo: [
-      { q: 'narra', t: "Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella.", intencion: intencion('acompanar', 'ana', 'diana') },
+      { q: 'narra', t: "Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella.", camara: camara('general', 'ana', 'diana', 'desde_ventana', 'fija') },
     ],
   }),
   td_camino: defEscena(escena.td_camino, {
@@ -270,7 +270,7 @@ export const escenas = {
     si: y(),
     hablan: ['narra', 'ana', 'diana'],
     cuerpo: [
-      { q: 'narra', t: "Ana la acompañó del brazo, despacito, hasta el puente.", intencion: intencion('acompanar', 'ana', 'diana') },
+      { q: 'narra', t: "Ana la acompañó del brazo, despacito, hasta el puente.", camara: camara('camino', 'diana', 'ana', 'fija') },
       { q: 'ana', t: "Despacito… Apóyate en mí, que no te suelto.", cuerpo: [cuerpo('ana', 'preocupada')] },
       { q: 'diana', t: "Bueno…" },
       { q: 'ana', t: "Qué lástima, Diana… Ni alcanzaste a tomarte tu té.", marcas: [acota(0, 'suspira')] },

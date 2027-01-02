@@ -34,17 +34,17 @@ title: td_abre
 resumen: Ana le abre la puerta de adelante a Diana.
 se_activa: abre.abre empieza
 ---
-narra: (Ana abre la puerta.) #cam:entero:ana:espalda:desde_puerta
+narra: (Ana abre la puerta.) #cam:medio:diana:ana:tres_cuartos:fija
 ===
 
 title: td_saludos
 resumen: Diana llega a la puerta de adelante; se saludan muy formales, como dos señoras de visita, y Ana la hace pasar a la cocina.
 se_activa: visita.llega cumplido
 ---
-narra: Diana venía también con su segundo mejor vestido, muy seria. #cam:medio:ana:diana:frente:fija
+narra: Diana venía también con su segundo mejor vestido, muy seria.
 ana: [muy seria] ¿Cómo está su madre? [levanta las cejas] #cuerpo:ana:reverencia
 diana: [seria] Muy bien, gracias. [carraspea] ¿Supongo que el Sr. Cuthbert está llevando papas al barco esta tarde? #cuerpo:diana:asentir
-ana: Sí. Nuestra cosecha de papas es [enfatiza] muy buena este año. Espero que la de su padre también. #cuerpo:ana:manos_juntas
+ana: Sí. Nuestra cosecha de papas es [enfatiza] muy buena este año. Espero que la de su padre también. #cam:medio:ana:diana:frente:fija #cuerpo:ana:manos_juntas
 diana: Bastante buena, gracias. #cuerpo:diana:asentir
 ana: Pase, por favor. Tomaremos el té en la cocina. #cuerpo:ana:indicar
 <<deja(hechos.td_pase)>>
@@ -184,7 +184,7 @@ ana: ¡Pero si ni siquiera has tomado el té, Diana! #intencion:cuidar:ana:diana
 diana: Me quiero ir a mi casa. #cuerpo:ana:preocupada
 ana: Déjame traerte algo, por lo menos. ¿Te duele mucho? #cuerpo:ana:manos_juntas #cuerpo:ana:preocupada
 diana: Me voy a mi casa. #cuerpo:diana:negar
-ana: [hace un puchero] Bueno… #intencion:emocion:ana #cuerpo:ana:cabeza_gacha #cuerpo:ana:triste
+ana: [hace un puchero] Bueno… #intencion:emocion:ana:suave #cuerpo:ana:cabeza_gacha #cuerpo:ana:triste
 ===
 
 title: td_cae
@@ -218,14 +218,14 @@ title: td_sale
 resumen: Diana se quiere ir igual; Ana la ayuda a pararse y sale con ella.
 se_activa: se_va.otra_vez empieza
 ---
-narra: Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella. #intencion:acompanar:ana:diana
+narra: Pero Diana se quería ir igual. Ana la ayudó a pararse y salió con ella. #cam:general:ana:diana:desde_ventana:fija
 ===
 
 title: td_camino
 resumen: Ana la acompaña, del brazo, despacio, hasta el puente del arroyo; le va hablando por el camino, y Diana le contesta apenas.
 se_activa: se_va.camina empieza
 ---
-narra: Ana la acompañó del brazo, despacito, hasta el puente. #intencion:acompanar:ana:diana
+narra: Ana la acompañó del brazo, despacito, hasta el puente. #cam:camino:diana:ana:fija
 ana: Despacito… Apóyate en mí, que no te suelto. #cuerpo:ana:preocupada
 diana: Bueno…
 ana: [suspira] Qué lástima, Diana… Ni alcanzaste a tomarte tu té.

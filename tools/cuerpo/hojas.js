@@ -15,7 +15,7 @@ function conFondo(V, pinta){   // (pinta(g, opc): la casa; opc.fondo false: solo
   F.gente = []; F.vanos = 0; F.lista = false;
   if (igual) { pinta(g, {}); calca(lienzo(F, c.width, c.height), c); F.k = k; F.lista = true; F.t = reloj; return; }
   const m = Math.max(.5, Math.min(1, 1 / DPR)), a = m < 1 ? lienzo(F.mitad ||= {}, Math.round(c.width * m), Math.round(c.height * m)) : null; F.k = k;
-  if (!a) return pinta(g, { directo: true }); a.setTransform(DPR * m, 0, 0, DPR * m, 0, 0); a.fillStyle = '#2a1d14'; a.fillRect(0, 0, W, H); pinta(a, { directo: true }); calca(g, a.canvas); }
+  if (!a) return pinta(g, { directo: true }); a.setTransform(DPR * m, 0, 0, DPR * m, 0, 0); a.fillStyle = '#2a1d14'; a.fillRect(0, 0, W, H); pinta(a, { directo: true, sinLista: true }); calca(g, a.canvas); pinta(g, { fondo: false }); }   // (lo de la lista —la escalera, la hoja de la puerta— se pinta después, en el lienzo de siempre: en el de la mitad se perdería)
 function pintarLista(L, quieta){
   if (!quieta) { HOJAS.antes.clear(); for (const h of HOJAS.L) h.k = '';   // (se movió la cámara: lo guardado ya no calza)
     for (const x of L) x.f(); return; }

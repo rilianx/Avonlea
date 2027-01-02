@@ -56,7 +56,7 @@ function nuevo({ muebles, puesto }){
     p = cabe(p); if (bien(p)) return p;
     for (const d of [2, 3.5, 5, 7, 9]) for (let k = 0; k < 12; k++) { const q = cabe([p[0] + d * Math.cos(k * Math.PI / 6), p[1] + d * Math.sin(k * Math.PI / 6)]); if (bien(q)) return q; } return p; }
   function soltar(a, t1, mueble, en, yo, gesto){   // (dejarla: adónde, con la mano que llegue; si no llega, hasta donde llegue)
-    const k = clase(a.cosa.cosa), tope = gesto === 'servir_te' || (en === 'visita' && k !== 'taza') ? 24 : INCLINA, base = cuadro(yo, gesto, t1 - a.t), f = k === 'tetera' ? pico(yo) : [0, 0]; let p;
+    const k = clase(a.cosa.cosa), tope = gesto === 'servir_te' || (en === 'visita' && k !== 'taza') ? k === 'vaso' ? 40 : 24 : INCLINA, base = cuadro(yo, gesto, t1 - a.t), f = k === 'tetera' ? pico(yo) : [0, 0]; let p;
     if (Array.isArray(en)) p = punto(yo, en); else if (en === 'suyo') p = punto(puesto(yo.q) || yo, PUESTO[k]); else if (en === 'visita') { const v = puesto(yo.q, true); if (v) a.cosa.de = v.q; p = v ? punto(v, VISITA[k] || PUESTO[k]) : punto(yo, PUESTO[k]); }
     else { const h = E.armar(yo.av, base, marco(yo)).mano[a.l]; p = [h[0] + f[0] * 3.4, h[1] + f[1] * 3.4]; }
     p = hueco(p, mueble, t1, a.cosa); let K = llegar(yo, base, [[a.l, mano3(k, p, mueble, yo)]], tope);
