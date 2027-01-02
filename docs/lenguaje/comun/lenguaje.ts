@@ -231,8 +231,19 @@ export const ratosDe = <const R extends { readonly [id: string]: DefRatoLargo }>
 // manera de andar o, si no, por postura; cada tanto pasa uno, y el juego sigue donde iba)
 export const ocurrenciasDe = <const R extends { readonly [juegoGestoAndarOPostura: string]: readonly Ocurrencia[] }>(r: R) => ({ _ocurrencias: r })
 // (los descuidos: tropezar, equivocarse… —cuando, cada cuánto y lo que dice—; y qué tan torpe es cada uno: vidas/descuidos.ts)
-export type DefDescuido = { readonly cuando: readonly ('anda' | 'corre' | 'juega' | 'hace')[]; readonly cada: Rato; readonly dura: Rato; readonly habla?: number; readonly dice?: readonly string[] }
+export type DefDescuido = { readonly cuando: readonly ('anda' | 'corre' | 'juega' | 'hace')[]; readonly cada: Rato; readonly dura: Rato; readonly habla?: number; readonly dice?: readonly string[]; readonly cae?: number }   // (cae: corriendo, qué tan seguido termina en el suelo, de 0 a 1)
 export const descuidosDe = <const R extends { readonly [descuido: string]: DefDescuido }>(r: R) => ({ _descuidos: r })
+// (las reacciones: lo que los demás hacen al ver u oír lo que le pasa a alguien —vidas/reacciones.ts—)
+// un suceso: unas acciones, unos descuidos, una línea dicha así (gritando, o llamando a alguien), entrar a la pieza, o querer pasar
+export type DefSuceso = { readonly acciones?: readonly string[]; readonly descuidos?: readonly string[]; readonly lineas?: readonly ('grita' | 'llama')[]; readonly dice?: readonly string[]; readonly entra?: true; readonly estorba?: true }
+export const sucesosDe = <const R extends { readonly [suceso: string]: DefSuceso }>(r: R) => ({ _sucesos: r })
+// se_detiene: deja lo que hacía y se da vuelta; acude: el más cercano va a ver, pregunta (pregunta, contesta, cierra) y vuelve a lo suyo
+type DichoPor = { readonly [quien: string]: readonly string[] }
+export type DefReaccion = { readonly ante: string; readonly se_nota: 'viendo' | 'oyendo'; readonly alcance: number; readonly importa: 0 | 1 | 2 | 3; readonly cada: number; readonly demora: Rato; readonly mira: Rato
+  readonly cara?: Cara; readonly hace?: readonly ('se_aparta' | 'se_sobresalta' | 'se_detiene' | 'acude')[]; readonly gesto?: string; readonly habla?: number
+  readonly dice?: DichoPor; readonly pregunta?: DichoPor; readonly contesta?: DichoPor; readonly cierra?: DichoPor }
+export const reaccionesDe = <const R extends { readonly [id: string]: DefReaccion }>(r: R) => ({ _reacciones: r })
+export const atencionDe = <const R extends { readonly [quien: string]: number }>(r: R) => ({ _atencion: r })
 // LA NATURALEZA: lo que pasa solo, mes a mes —las copas, lo que cae de los árboles, la nieve, los pájaros— (vidas/naturaleza.ts)
 export type Copa = 'flor' | 'florece' | 'verde' | 'fruta' | 'dorada' | 'rala' | 'desnuda' | 'brotes'
 type Arbol = 'en_flor' | 'manzano' | 'roble'

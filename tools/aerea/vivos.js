@@ -89,7 +89,7 @@ const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && P.pieza === V
 const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, pasado: { 'sombrero.ana': 'puesto', ...Object.fromEntries(Object.keys(LENGUAJE.trajes).map(q => ['traje.' + q, Avatares[q]?.traje || 'siempre'])) },   // (con qué traje empieza: el que tenía puesto, o ?traje=)
   ...(+(/[?&]dia=(\d+)/.exec(location.search) || [])[1] ? { dia: +/[?&]dia=(\d+)/.exec(location.search)[1] } : {}), mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') terminarCharla(P); cumplir(q, o); },
-  dice(q, t, piensa, marcas){ if (seVe(q)) ui.decir(q, t, piensa, marcas); },
+  dice(q, t, piensa, marcas){ if (/"grita"/.test(JSON.stringify(marcas || ''))) GANCHO.oyen?.(cuerpo(q), 'grita'); if (seVe(q)) ui.decir(q, t, piensa, marcas); },
   seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
   salta(q, o){ const P = cuerpo(q); if (!P || !o) return; sueltaSitio(P); terminarTrans(P); P.post = null; P.sentadaEn = null; P.lejos = false; cortar(P); P.abrio = !o.abre; P.nOrden = (P.nOrden || 0) + 1;   // (no llegó: se lo pone ahí)
     if (PIEZAS[o.lugar] && o.lugar !== 'afuera') { P.pieza = o.lugar; [P.x, P.y] = PIEZAS[o.lugar].libres[0]; } else { P.pieza = 'afuera'; const [x, y] = puntoV(o); if (Math.hypot(x - GG.x, y - GG.y) > LEJOS_V) P.lejos = true; else [P.x, P.y] = libreCerca('afuera', x, y); }
@@ -175,7 +175,7 @@ function opsYo(P){
   const pz = P.pieza, ops = [...opsCarga2(P), ...deBarra(/^(🧺|⬇ dejar|📖 leer|✋ soltarla)/)]; for (const [t, g, j] of QUE[pz] || []) if (!j && existe(g)) ops.push([t, () => GANCHO.conUtiles(P, g, () => hacer(P, g))]);
   if (P.post) ops.push(['🧍 pararse', () => ponerPostura(P, null)]); if (pz !== 'afuera' && P.post !== 'sentada') ops.push(['🪑 sentarse', () => sentarseV(P)]);
   for (const [t, post] of POSTURAS_B) if (P.post !== post && (post !== 'boca_abajo' || NINAS.has(P.q))) ops.push([t, () => ponerPostura(P, post)]);
-  if (!P.post) ops.push(['⤴ saltar', () => saltar(P)], ['💃 bailar', () => accion(P, 'bailar')], ['👋 saludar', () => accion(P, 'saludar')]);
+  if (!P.post) ops.push(['⤴ saltar', () => saltar(P)], ['💃 bailar', () => accion(P, 'bailar')], ['👋 saludar', () => accion(P, 'saludar')], ['📣 gritar', () => GANCHO.grita()], ['🤕 caerse', () => GANCHO.cae()]);
   return ops; }
 // ¿qué hay en ese punto? { titulo, sub, en: dónde ir, ops }
 function tocado(x, y){

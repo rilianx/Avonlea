@@ -9,7 +9,7 @@ const alZ = px => px / (U * KC), afuera = P => P.pieza === 'afuera' && !P.lejos 
 const hayPasto = (x, y) => !Afuera.bloqueado(x, y) && !GANCHO.agua(x, y, 8) && !O.inBeds(x, y) && Math.hypot(x - VACA.x, (y - VACA.y) * 1.6) > 34;
 const posaderos = (x, y, r) => { const L = []; for (const a of ARB) if (Math.hypot(a.x - x, a.y - y) < r) L.push({ x: a.x, y: a.y, z: alZ((a.tipo === 'abeto' ? 71 : /desnuda|rala|brotes/.test(NA.copa(a.tipo)) ? 76 : 89) * a.o.s), ancla: [a.x, a.y] });
   for (let i = 1; i < 7; i++) { const q = [CORRAL.x + CORRAL.w * i / 7, CORRAL.y + CORRAL.h]; if (Math.hypot(q[0] - x, q[1] - y) < r) L.push({ x: q[0], y: q[1], z: alZ(15), ancla: q }); } return L; };
-const gente = () => GENTE.filter(afuera).map(P => ({ q: P === YO ? 'yo' : P.q, x: P.x, y: P.y, v: P.mov ? (P.manera === 'de_puntillas' ? 3 : vPaso(P) / U) : 0, alto: 50, quieta: !P.mov && !P.post && !P.g, en: () => ({ x: P.x, y: P.y, z: alto(P) }), va: () => !afuera(P) || P.mov && P.corre || !!P.post })), alto = P => 46 * (P.av.alto || 1);
+const gente = () => GENTE.filter(afuera).map(P => ({ ruido: P.ruido > reloj, q: P === YO ? 'yo' : P.q, x: P.x, y: P.y, v: P.mov ? (P.manera === 'de_puntillas' ? 3 : vPaso(P) / U) : 0, alto: 50, quieta: !P.mov && !P.post && !P.g, en: () => ({ x: P.x, y: P.y, z: alto(P) }), va: () => !afuera(P) || P.mov && P.corre || !!P.post })), alto = P => 46 * (P.av.alto || 1);
 const NA = Naturaleza.crear({ N: LENGUAJE.naturaleza, u: U, norte: -1, hora: () => V.hora(), arboles: () => CAEN, posaderos, gente, libre: hayPasto });
 
 // ---------------------------------------------------------------- el mes: el del calendario, o el que se elija en ⚙

@@ -10,7 +10,7 @@ const posaderos = (x, y, r) => { const L = [], va = (a, b, z) => { if (Math.hypo
   for (const m of COSAS) { if (m.cosa === 'cerca') { const g = (m.giro || 0) * Math.PI / 180; for (const u of [-.6, 0, .6]) va(m.en[0] + Math.cos(g) * m.a * u, m.en[1] + Math.sin(g) * m.a * u, ALTO_CERCA); } else if (m.cosa === 'letrero') va(m.en[0], m.en[1], 37); }
   for (const a of ARB) if (Math.hypot(a.x - x, a.y - y) < r) { const c = NA.copa(a.tipo), g = a.giro * Math.PI / 180, [u, v] = a.tipo === 'roble' ? [-3, 2] : a.tipo === 'manzano' ? [-2, 2] : [0, a.tipo === 'abeto' ? 0 : 2], x0 = a.x + (u * Math.cos(g) - v * Math.sin(g)) * a.k, y0 = a.y + (u * Math.sin(g) + v * Math.cos(g)) * a.k; L.push({ x: x0, y: y0, z: (c && PELADO.test(c) ? CUMBRE[a.tipo] - 9 : CUMBRE[a.tipo]) * a.k, ancla: [a.x, a.y] }); }
   return L; }, ALTO_CERCA = 19.4;
-const gente = () => CUERPOS.filter(P => !P.lejos && P.area === 'afuera').map(P => ({ q: P === JUG ? 'yo' : P.q, x: P.x, y: P.y, v: P.manera === 'de_puntillas' ? Math.min(3, P.v) : P.v, alto: (P.r ? P.r.cabeza[2] : 45) + 5, quieta: P.v < 14 && P.modo === 'libre' && !!P.r,
+const gente = () => CUERPOS.filter(P => !P.lejos && P.area === 'afuera').map(P => ({ q: P === JUG ? 'yo' : P.q, x: P.x, y: P.y, ruido: P.ruido > reloj, v: P.manera === 'de_puntillas' ? Math.min(3, P.v) : P.v, alto: (P.r ? P.r.cabeza[2] : 45) + 5, quieta: P.v < 14 && P.modo === 'libre' && !!P.r,
   en: () => ({ x: P.r.cabeza[0], y: P.r.cabeza[1], z: P.r.cabeza[2] + 6.4 }), va: () => !P.r || P.lejos || P.area !== 'afuera' || P.v > 60 || P.modo === 'trans' }));
 const NA = Naturaleza.crear({ N: LENGUAJE.naturaleza, hora: () => V.hora(), arboles: () => CAEN, posaderos, gente, libre: hayPasto });
 

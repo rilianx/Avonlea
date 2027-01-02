@@ -706,6 +706,11 @@ no se ve, salvo en el carrito.
   uno vuelve a sus juegos preferidos y entremedio hace otros, sin orden. En medio de cada juego pasan cosas
   (`ocurrencias`: por juego, por gesto o por manera de andar), y a las mariposas se las acecha (`al_posarse`, `al_volar`). «▶ a su aire» encadena ratos; quieta 25 segundos, Ana empieza sola; al tocar algo o moverla, para. También salen al tocar el arroyo, las flores, un árbol
   o una mariposa. `GANCHO.juegos(sitio, cuántos, cuál)` da las opciones. Dieciséis maneras de andar (`JUGANDO`, en `esqueleto.js`).
+  **Lo que le pasa a uno, lo notan los demás** (`tools/cuerpo/reacciones.js` y `reacciones3d.js`; en el lenguaje, `docs/lenguaje/vidas/reacciones.ts`):
+  si alguien quiere pasar, el que está parado se corre y después vuelve a su lugar; si alguien se cae —corriendo, un tropezón a veces termina
+  en el suelo—, todos miran, el más cercano acude, le pregunta y vuelve a lo suyo; con un grito o un ruido se sobresaltan y se dan vuelta; también
+  miran a quien llega, llama, tropieza o baila, y consuelan a quien llora. Quién nota qué, desde dónde, cada cuánto y qué dice, está en esa
+  tabla. En el menú de uno mismo: 📣 gritar, 🤕 caerse. Las escenas grabadas no reaccionan solas: ahí manda el guion.
   **Nadie es un reloj** (`tools/cuerpo/humano.js`; en el lenguaje, `docs/lenguaje/vidas/descuidos.ts`): el paso y los gestos
   no llevan un ritmo parejo, y cada tanto alguien tropieza, resbala, pierde el paso, se tambalea, se equivoca o se distrae —
   Ana mucho, Marilla casi nunca (`torpeza`)—, y a veces se le escapa algo. No pasa en lo que se hace de a dos.
