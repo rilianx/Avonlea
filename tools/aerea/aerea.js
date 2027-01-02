@@ -275,6 +275,7 @@ function linea(P){   // (qué gesto le toca por lo que se está diciendo: lo que
   let l = gd && GE.LINEA[gd.que] ? { que: gd.que, desde: dg.desde + gd.desde } : cu.find(c => GE.LINEA[c.que]); const libre = (P.g && !P.g.C.repite) || (hablando(P.q) && ES.gestos?.[P.rec?.cuadro?.gesto]?.al_hablar === 'para') || [null, 'hablar', 'escuchar', 'conversar_sentada'].includes(P.g?.nombre ?? null);
   if (!l && libre) { const yo = b.find(b => b.q === P.q), o = b.find(b => b.q !== P.q && PER[b.q]?.visible && PER[b.q].pieza === P.pieza);
     if (yo) l = { que: GE.tono(yo.dice), desde: yo.desde }; else if (o) l = { que: GE.CHARLAS[GE.tono(o.dice)].oye, desde: o.desde }; }
+  if (l?.que === 'secretear' && Math.sin(P.p.ang * RAD) > .3) l = { ...l, que: 'secretear_izq' };   // (mirando a la derecha, su mano derecha queda del lado de acá: con la otra, que no le tape la cara)
   return { l: l && GE.LINEA[l.que] ? l : null, cara }; }
 function poseDe(P){
   let p, k, de; const cu = P.rec?.cuadro || {}, cosa = solto(P) ? null : MANO[P.mano], est = P.mareada ? 'mareada' : undefined, habla = hablando(P.q), T = P.trans, L = linea(P);

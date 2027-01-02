@@ -1090,7 +1090,8 @@ function persona(P, dt){
   const auto = () => { if (P.cama || !libreP(P.q) || suyo(P.q)) return; const yo = globos.find(g => g.p.q === P.q && !g.p.piensa); if (yo) return { que: GE.tono(yo.p.dice), desde: yo.desde };
     const o = globos.find(g => g.p.q !== P.q && !g.p.piensa && PER[g.p.q]?.visible && PER[g.p.q].area === P.area && Math.hypot(PER[g.p.q].x - P.x, PER[g.p.q].y - P.y) < 60); if (o && !suyo(o.p.q)) return { que: GE.CHARLAS[GE.tono(o.p.dice)].oye, desde: o.desde }; };
   const dice = globos.filter(x => x.p.q === P.q).pop(), gd = dice && Habla.gesto(dice.p, reloj - dice.desde, dice.hasta - dice.desde), ya = gd && GE.LINEA[gd.que] && { que: gd.que, desde: dice.desde + gd.desde };   // (el gesto de una acotación, desde su palabra: [gesto:indicar])
-  const lg = ya || cuerpo.find(c => GE.LINEA[c.que]) || auto(), lcara = cuerpo.find(c => !GE.LINEA[c.que])?.que;
+  const lg0 = ya || cuerpo.find(c => GE.LINEA[c.que]) || auto(); if (P.r?.hombro) { const d = E.prof(P.r.hombro[0]) - E.prof(P.r.hombro[1]); if (Math.abs(d) > 1) P.otraMano = d > 0; }   // (el secreto, con la mano del lado de allá: la de acá le taparía la cara)
+  const lg = lg0?.que === 'secretear' && P.otraMano ? { ...lg0, que: 'secretear_izq' } : lg0, lcara = cuerpo.find(c => !GE.LINEA[c.que])?.que;
   const ocupa = O2 || P.g && pose.mano?.some(Boolean) && (!P.g.C.repite || pose.mano.some(x => /^(vaso|taza)/.test(x)));   // (quien va del brazo no se suelta para hablar; quien está sirviendo sigue sirviendo mientras habla: solo la cabeza)
   const entera = P.g && !!pose.corrido;   // (lo que hace con todo el cuerpo —buscar en el armario, subirse al banquito—, hablando no se corta)
   if (lg && ocupa && !camina && !entera) { const C = GE.clip(P.av, 'linea_' + lg.que), i = Math.floor((reloj - lg.desde) * C.fps); pose.cabeza = C.cuadros[C.repite ? i % C.cuadros.length : Math.min(C.cuadros.length - 1, i)].cabeza; }

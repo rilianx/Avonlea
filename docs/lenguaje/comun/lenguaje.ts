@@ -470,7 +470,7 @@ export const parte = (quien: Persona, donde: string): Parte => [quien, donde]
 export type GestoDeLinea = 'encogerse_de_hombros' | 'indicar' | 'ofrecer_asiento' | 'reverencia' | 'asentir' | 'negar' | 'manos_juntas' | 'inclinarse' | 'cabeza_gacha'
   | 'mano_en_la_boca' | 'mano_en_la_frente' | 'asomarse' | 'alzar_la_voz' | 'contar'
   // las maneras de hablarle a alguien, y las de escuchar (si el guion no pone ninguna, se elige por lo que dice la línea)
-  | 'preguntar' | 'entusiasmarse' | 'secretear' | 'reirse' | 'reprender' | 'consolar' | 'quejarse' | 'mostrar' | 'mostrar_izq' | 'timidez'
+  | 'preguntar' | 'entusiasmarse' | 'secretear' | 'secretear_izq' | 'reirse' | 'reprender' | 'consolar' | 'quejarse' | 'mostrar' | 'mostrar_izq' | 'timidez'
   | 'atender' | 'dudar' | 'contagiarse' | 'arrimarse' | 'aguantar' | 'apenarse' | 'compadecer' | 'mirar_alla' | 'mirar_alla_izq' | 'enternecerse'
 export type Cara = 'neutra' | 'feliz' | 'triste' | 'llorando' | 'enojada' | 'sorprendida' | 'asustada' | 'pensativa' | 'avergonzada' | 'preocupada' | 'mareada'
   | 'sonriente' | 'seria' | 'picara' | 'emocionada' | 'aburrida' | 'desconfiada' | 'dolorida' | 'tierna' | 'decidida' | 'confundida' | 'asqueada' | 'soñadora' | 'curiosa' | 'satisfecha'

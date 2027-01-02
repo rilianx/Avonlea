@@ -51,7 +51,7 @@ const MARCAS = {
   frunce_el_ceño: { tipo: 'gestito', dura: 1.4, cara: [['ceño', 1]], es: /frunc|ceño/ },
   cejas_de_pena: { tipo: 'gestito', dura: 1.4, cara: [['pena', 1]], es: /cejas.*pena/ },
   // --- la boca
-  se_muerde_el_labio: { tipo: 'ruido', dura: .8, cara: [['mordida', 1], ['pena', .4]], es: /muerd|mordiend/ },
+  se_muerde_el_labio: { tipo: 'ruido', dura: 1.5, cara: [['mordida', 1], ['pena', .6], ['mira_lado', .5]], cabeza: u => [0, 5 * queda(u), 4 * queda(u)], es: /muerd|mordiend/ },
   aprieta_los_labios: { tipo: 'ruido', dura: .6, cara: [['apretada', 1]], es: /apr(ie|e)t.*(labios|boca)/ },
   hace_un_puchero: { tipo: 'ruido', dura: .9, cara: [['puchero', 1], ['pena', .8]], es: /puchero/ },
   hace_una_mueca: { tipo: 'ruido', dura: .8, cara: [['mueca', 1], ['ceja', .6]], es: /mueca|tuerce la boca/ },
@@ -130,7 +130,7 @@ function caraDe(base, p, t, hay, paso){
   return E.voz(t, p.dice, hay, H.mandas, paso) + ':' + b; }
 function cabeza(p, t, hay){ const { F, V } = plan(p), r = [0, 0, 0]; if (!V.length) return r; const tk = t * E.apuro(F, hay); for (const v of V) if (v.D.cabeza && tk >= v.t0 && tk < v.t1) v.D.cabeza((tk - v.t0) / (v.t1 - v.t0)).forEach((x, i) => { r[i] += (x || 0) * v.k; }); return r; }
 function conCabeza(pose, p, t, hay){ const r = cabeza(p, t, hay); if (r.some(x => Math.abs(x) > .3)) { const c = pose.cabeza || [0, 0]; pose.cabeza = [c[0] + r[0], c[1] + r[1], (c[2] || 0) + r[2]]; return true; } return false; }
-function gesto(p, t, hay){ const { F, V } = plan(p), k = E.apuro(F, hay); let g = null; for (const v of V) if (v.que === 'gesto' && v.t0 <= t * k) g = { que: v.a, desde: v.t0 / k }; return g; }
+function gesto(p, t, hay){ const { F, V } = plan(p), k = E.apuro(F, hay); let g = null; for (const v of V) if (v.t0 <= t * k) { if (v.que === 'gesto') g = { que: v.a, desde: v.t0 / k }; else if (v.que === 'susurra') g = { que: 'secretear', desde: v.t0 / k, voz: true }; else if (g?.voz && /^(grita|entre_dientes|normal|fin)$/.test(v.que)) g = null; } return g; }   // (un susurro: se arrima, con la mano junto a la boca)
 function va(p, t, hay){ const { F } = plan(p), tk = t * E.apuro(F, hay); if (tk >= F.dura) return F.palabras.length; let n = -1; F.palabras.forEach((w, i) => { if (w.t0 <= tk) n = i; }); return n; }
 
 /* EL GLOBO: las palabras ya dichas, en tinta; la que se está diciendo, con una marca de color detrás; las que faltan, más claras.

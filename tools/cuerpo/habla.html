@@ -36,7 +36,7 @@ const EJEMPLOS = [
 ];
 let quien = 'ana', p = null, t = 0, hay = 3, vel = 1, de = null, hasta = 0;
 const poseQuieta = () => ({ ...JSON.parse(JSON.stringify(E.POSTURAS.de_pie)) });
-function decir(q, texto){ quien = q; $('quien').value = q; $('texto').value = texto; const s = Habla.separa(texto); p = { dice: s.dice || 'Mm…', marcas: s.marcas }; hay = Habla.leer(p, 1.5); t = -.35; $('malas').textContent = s.malas.length ? 'No entiendo ' + s.malas.join(' ') + ': prueba con otra palabra, o mira la lista.' : ''; }
+function decir(q, texto){ quien = q; $('quien').value = q; $('texto').value = texto; const s = Habla.separa(texto); s.malas.push(...s.marcas.filter(m => m[1] === 'gesto' && !GE.LINEA[m[2]]).map(m => `[gesto:${m[2]}]`)); p = { dice: s.dice || 'Mm…', marcas: s.marcas }; hay = Habla.leer(p, 1.5); t = -.35; $('malas').textContent = s.malas.length ? 'No entiendo ' + s.malas.join(' ') + ': prueba con otra palabra, o mira la lista.' : ''; }
 function tamano(){ const r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); }
 addEventListener('resize', tamano);
 let antes = performance.now(), reloj = 0; const cuelga = {};
@@ -45,7 +45,7 @@ function cuadro(ahora){
 function pinta(dt){
   const k = Math.min(2, devicePixelRatio || 1), W = cv.width / k, H = cv.height / k, av = Avatares[quien], tt = Math.max(0, t), F = '16px Georgia', alHablar = p && t >= 0 && t < hay;
   g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = '#d9d0ea'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(140,110,175,.16)'; for (let x = 0; x < W; x += 34) g.fillRect(x, 0, 15, H);
-  let pose = poseQuieta(); if (alHablar) { const q = Habla.gesto(p, tt, hay), n = q ? q.que : 'contar', C = GE.clip(av, 'linea_' + n), i = Math.floor((tt - (q ? q.desde : 0)) * C.fps), N = C.cuadros.length; pose = JSON.parse(JSON.stringify(C.cuadros[C.repite ? i % N : Math.min(N - 1, i)])); if (!q) pose.cabeza = (pose.cabeza || [0, 0]).map(x => x * .4); }
+  let pose = poseQuieta(); if (alHablar) { let q = Habla.gesto(p, tt, hay); if (q && !GE.LINEA[q.que]) q = null; const n = q ? q.que : 'contar', C = GE.clip(av, 'linea_' + n), i = Math.floor((tt - (q ? q.desde : 0)) * C.fps), N = C.cuadros.length; pose = JSON.parse(JSON.stringify(C.cuadros[C.repite ? i % N : Math.min(N - 1, i)])); if (!q) pose.cabeza = (pose.cabeza || [0, 0]).map(x => x * .4); }
   if (de && de.q === quien) pose = { ...E.mezclar(de.pose, pose, Math.min(1, dt * 8)), manos: pose.manos }; de = { q: quien, pose: JSON.parse(JSON.stringify(pose)) };
   pose.cara = 'neutra'; pose.sinSombrero = true; if (p && t >= 0) { pose.cara = Habla.cara('neutra', p, Math.min(tt, hay), hay); Habla.conCabeza(pose, p, tt, hay); }
   const r = E.armar(av, pose, { dir: 4 }), q0 = E.armar(av, poseQuieta(), { dir: 4 }), a = E.pantalla(q0.cabeza), s = H / 25; g.save(); D.dibujar(g, av, pose, { x: W / 2 - a[0] * s, y: H * .64 - a[1] * s, s, dir: 4, t: reloj, cuelga }); g.restore();

@@ -548,7 +548,7 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
   | | |
   |---|---|
   | el tiempo | `pausa` · `titubea` · `rápido`, `lento`, `normal` · `arrastra`, `enfatiza` (la palabra que sigue) |
-  | la voz | `susurra` (en el globo, cursiva) · `grita` (negrita) · `entre dientes` |
+  | la voz | `susurra` (se arrima, con la mano junto a la boca; en el globo, cursiva) · `grita` (negrita) · `entre dientes` |
   | los ojos | `guiño` · `parpadea` · `cierra los ojos`, `entrecierra los ojos`, `abre los ojos` · `ojos en blanco` · `mira arriba`, `mira abajo`, `mira al lado`, `mira al otro lado` |
   | las cejas | `levanta las cejas` · `levanta una ceja` · `frunce el ceño` · `cejas de pena` |
   | la boca | `se muerde el labio` · `aprieta los labios` · `hace un puchero` · `hace una mueca` · `saca la lengua` · `queda con la boca abierta` · `tira un beso` |
