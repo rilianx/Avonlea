@@ -1343,7 +1343,7 @@ const CARAS = {
   desconfiada: { emoji: '🤨', ojos: 'punto', parp: .4, cejas: [-2, -10], ceja: .8, boca: 'plana', mira: [9, 0] },
   dolorida:    { emoji: '😣', ojos: 'cerrados', cejas: [-1, 12], boca: 'sonrisa', curva: -.7 },
   tierna:      { emoji: '🥰', ojos: 'punto', parp: .2, cejas: [1, 8], boca: 'sonrisa', curva: .7, rubor: .45 },
-  decidida:    { emoji: '😤', ojos: 'punto', cejas: [-2, -13], boca: 'sonrisa', curva: .12 },
+  decidida:    { emoji: '😤', ojos: 'punto', cejas: [-1, -6], boca: 'sonrisa', curva: .12 },
   confundida:  { emoji: '😕', ojos: 'punto', cejas: [1, 8], ceja: .7, boca: 'mueca', mira: [5, 4] },
   asqueada:    { emoji: '🤢', ojos: 'punto', parp: .45, cejas: [-2, -9], boca: 'puchero', curva: -.6 },
   soñadora:    { emoji: '😌', ojos: 'punto', parp: .2, cejas: [2, 7], boca: 'sonrisa', curva: .45, mira: [5, 8], rubor: .2 },

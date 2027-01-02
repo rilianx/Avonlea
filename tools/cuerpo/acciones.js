@@ -52,7 +52,7 @@ return [
 ['Sentir', [
   ['Alegría', [...linea('reirse', 'aguantar', 'enternecerse'), g('reirse', 'reírse sola'), ...gs('admirar', 'aplaudir', 'sobresaltarse')]],
   ['Pena y vergüenza', [...linea('apenarse', 'cabeza_gacha', 'timidez', 'mano_en_la_boca'), ...gs('suspirar', 'llorar_a_la_mesa', 'abrazarse_las_rodillas')]],
-  ['Consolar y cuidar', [...linea('consolar', 'compadecer'), ...gs('acudir_preocupada', 'llevar_del_brazo', 'ayudar_a_sentarse', 'dar_la_mano', 'soltar_la_mano')]],
+  ['Consolar y cuidar', [...linea('consolar', 'compadecer'), ...gs('acudir_preocupada', 'cuidar_de_rodillas', 'llevar_del_brazo', 'ayudar_a_sentarse', 'dar_la_mano', 'soltar_la_mano')]],
   ['Sentirse mal', [...linea('mano_en_la_frente'), 'marearse=de pie:g/marearse|a la mesa:g/marearse_sentada|en el suelo:g/marearse_en_el_suelo', ...gs('mareada_en_el_sofa', 'dejarse_llevar', 'sentarse_ayudada')]],
   ['Pensar y mirar', [g('soñar', 'soñar despierta', 'junto a la ventana').replace('|sentada:', '|en una silla:'), ...gs('pensar', 'estirarse', 'buscar_con_la_vista', 'mirar_irse')]]]],
 ['Jugar sola', [

@@ -29,8 +29,8 @@ Se escribió en tres pasos, cada uno a partir del anterior:
 3. **La animación** (`tools/cuerpo/escena.html?escena=te`): el motor la corre y la graba con sus líneas y sus etiquetas;
    la animación pone a cada una donde va, con sus gestos (los de los verbos, y los de `#cuerpo` mientras se dice la
    línea), lo que queda en la mesa (la botella, la tetera, las tazas), y el director de cámara obedece el guion: cada
-   línea con `#cam:` lleva la cámara a ese plano. Con `#corte` empieza otra toma, cada una ya en su sitio
-   (ir a buscar la botella, servir el té), y con `#corte:fundido` además pasó un rato (los vasos, el sofá, el camino). Lo largo en que nadie habla (el camino al
+   línea con `#cam:` lleva la cámara a ese plano. La escena va de corrido: no hay ningún `#corte`
+   (cortar salta el tiempo, y aquí es una sola tarde). Lo largo en que nadie habla (el camino al
    puente) se ve apurado, con la cámara en alto; lo corto que alguien hace (sentarse en el sofá), a su paso. Quien bebe deja la taza o el vaso
    abajo mientras dice su línea: lo dicen los gestos de beber (`al_hablar: 'para'`, en `comun/verbos.ts`).
 

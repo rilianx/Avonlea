@@ -37,7 +37,7 @@ const HACE = {
   // más cerca; en una línea larga, un momento, la cara de quien escucha
   conversar: ({ A, B, d, n, f, m, narra }) => {
     if (!B) return [[0, n || f > 2 ? 'primer_plano' : 'medio', A, 'tres_cuartos']];
-    if (narra || m.anda(A) || m.anda(B)) return [[0, 'dos', A, B]];
+    if (f < 2 || narra || m.anda(A) || m.anda(B)) return [[0, 'dos', A, B]];   // (suave: las dos, todo el rato, sin ir de una a otra)
     const cerca = n + (f - 2) * 3, suyo = cerca >= 3 ? 'primer_plano' : cerca >= 1 ? 'hombro' : 'medio', L = n % 6 === 0 && f < 3 ? [[0, 'dos', A, B], ...(d > 3.4 ? [[1.7, suyo, A, B]] : [])] : [[0, suyo, A, B]];
     if (d > 5) { const oye = Math.max(L[L.length - 1][0] + MIN, d * .56); L.push([oye, 'primer_plano', B, A]); if (d - oye > 3.4) L.push([oye + 1.7, suyo, A, B]); }
     return L; },
@@ -53,7 +53,7 @@ const HACE = {
   malestar: ({ A, B, d, f }) => f < 2 ? [[0, 'primer_plano', A, B]] : [[0, 'primerisimo', A, B], ...(d > 3 ? [[1.6, 'angular', A, B]] : [])],
   // una se ocupa de la otra: quien cuida, la cara; a quien cuidan, también; y las dos, para que se vea que están juntas
   cuidar: ({ A, B, d, n, f, m, narra }) => {
-    if (!B) return [[0, 'primer_plano', A]]; if (narra || m.anda(A)) return [[0, 'dos', A, B]];
+    if (!B) return [[0, 'primer_plano', A]]; if (f < 2 || narra || m.anda(A)) return [[0, 'dos', A, B]];
     const L = [[0, n % 5 === 0 && f < 3 ? 'dos' : 'primer_plano', A, B]]; if (d > 3.6) L.push([Math.max(1.8, d * .6), f > 2 ? 'primerisimo' : 'primer_plano', L[0][1] === 'dos' || f > 2 ? A : B, L[0][1] === 'dos' || f > 2 ? B : A]); return L; },
   // van juntas, caminando: las dos, con sitio por delante
   acompanar: ({ A, B }) => B ? [[0, 'dos', A, B]] : [[0, 'entero', A]],

@@ -566,7 +566,7 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
     `historias/te_con_diana/LEEME.md`).
   - `#intencion:<cuál>:<quién>[:<otra>][:suave|:fuerte]`: en vez del plano, **qué se quiere contar** con la cámara. El
     plano lo decide el motor (`tools/cuerpo/intencion.js`, el mismo para la escena en 3D y en 2D) según quién habla, cuánto dura la
-    línea, cuántas van, si caminan y si tienen algo en la mano. `fuerte` acerca más; `suave`, menos.
+    línea, cuántas van, si caminan y si tienen algo en la mano. `fuerte` acerca más; `suave`, menos (en `conversar` y `cuidar`, las dos juntas todo el rato, sin ir de una a otra).
 
     | intención | qué se ve |
     |---|---|
@@ -593,6 +593,9 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
   - `#sosten:<segundos>`: el plano sostenido. Dicha la línea, el cuadro se queda ese rato más, en silencio, y la gente
     sigue en lo suyo; recién después viene lo que sigue, o el corte. Con `#cam:general:…:normal:fija` —el ojo a la altura
     de la gente, y la cámara clavada aunque alguien salga del cuadro— es el plano de «Una mañana en Tejas Verdes».
+  - Un `#corte` **salta el tiempo**: solo va donde de verdad cambia el lugar o pasó un rato (la noche, otro día, otra casa).
+    En una escena de corrido —una visita, una conversación— no va ninguno: lo que se hace y lo que se camina se ve, y la
+    cámara se queda quieta (`…:suave`, `#cam:…:fija`) más que ir de una cara a otra.
   - `#parte:<quién>:<dónde>` (con `#corte`, una o varias): en la toma nueva, esa persona parte desde ahí —`puerta`,
     `ventana`, `centro` o el id de un mueble— y camina a su sitio: `#corte #parte:diana:puerta`.
   - `#cuerpo:<quién>:<gesto o cara>`: el lenguaje corporal mientras se dice, de quien habla o de quien escucha (puede
