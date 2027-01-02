@@ -2336,6 +2336,9 @@ function acomoda(muebles, quien, dt){
 // (en la lista de lo que se dibuja: el respaldo de una silla guardada es una cosa aparte; el asiento, justo antes que su mesa)
 function grupoDe(m, z, items){ const h = huellaDe(m); return { es: esquinas(m.en, m.giro, h.c, h.h), z, alto: m.alto || ALTOS[m.cosa] || 20, m, items: m.metida ? items.slice(1) : items, bajo: m.metida ? items[0] : null }; }
 function ordenar(grupos, ojo, Pt, ve){
+  // (el sofá es una sola pieza: mirado por delante, quien está sentada en él va entera después, no con el respaldo entre el pecho y los brazos)
+  for (const o of grupos) if (o.m?.cosa === 'sofa' && o.items.length) { const g = (o.m.giro || 0) * RAD, b = (ojo[1] - o.m.en[1]) * Math.cos(g) - (ojo[0] - o.m.en[0]) * Math.sin(g); if (b > 5) continue; const h = Math.max(...o.items.map(x => x.d));
+    for (const p of grupos) { if (p.m || p.z !== o.z || !p.items.length || delante(p.es, o.es, ojo)) continue; const falta = h + .01 - Math.min(...p.items.map(x => x.d)); if (falta > 0) for (const x of p.items) x.d += falta; } }
   ordena(grupos, ojo, Pt, ve);
   for (const o of grupos) if (o.bajo) { const M = grupos.filter(n => n.m?.cosa === 'mesa' && n.m.lugar === o.m.lugar && n.z === o.z && n.items.length).sort((a, b) => Math.hypot(a.m.en[0] - o.m.en[0], a.m.en[1] - o.m.en[1]) - Math.hypot(b.m.en[0] - o.m.en[0], b.m.en[1] - o.m.en[1]))[0]; if (M) o.bajo.d = Math.min(...M.items.map(x => x.d)) - .005; } }
 function ordena(grupos, ojo, Pt, ve){

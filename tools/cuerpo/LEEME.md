@@ -729,3 +729,4 @@ no se ve, salvo en el carrito.
   `../aerea/aerea.js` acerca la vista (`tomaAhora`, `miraDe`).
 - De cerca (`primer_plano`, y más en `primerisimo`), el fondo sale de foco, como con un teleobjetivo (`desenfoque.js`): se difumina lo que
   ya está pintado detrás de ella, y ella y lo de adelante van nítidos encima. Igual en 2D. Cuánto, en `CUANTO`.
+- El plano `angular` (`angular.js`): el ojo a un palmo de la cara y la imagen curvada, que se mece despacio. Es el del mareo (`malestar`).

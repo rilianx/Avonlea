@@ -558,7 +558,7 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
     | `reaccion` | lo que le hizo lo que oyó o vio: la cara |
     | `emocion` | lo que siente: la cara, y más cerca |
     | `tension` * | cara contra cara, sin las dos juntas |
-    | `malestar` | se siente mal: los ojos, y cómo quedó |
+    | `malestar` | se siente mal: los ojos, y después la pieza que le da vueltas (`angular`); con `suave`, solo la cara |
     | `cuidar` * | una se ocupa de la otra: las dos, quien cuida y a quien cuidan |
     | `acompanar` * | van juntas: las dos, con sitio por delante |
     | `descubrir` | ve algo: ella de espaldas con lo que ve delante, y la cara que pone |

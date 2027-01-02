@@ -334,7 +334,7 @@ function globo(x, y, texto, ancho){
    cuerpo/intencion.js, igual que en 3D; aquí el plano es cuánto se acerca la vista y a quién. De un plano a otro de la misma
    persona, se acerca; a otra, corta. Mientras nadie manda, la pieza entera. */
 const GUION_CAM = Intencion.guion(ES.pasos, p => leer(p.dice));
-const ALTO2 = { entero: 92, dos: 92, hombro: 66, medio: 54, primer_plano: 36, primerisimo: 25, detalle: 34, calma: 128 };   // (cuánto del mundo entra a lo alto, en px del juego: una persona mide 56)
+const ALTO2 = { entero: 92, dos: 92, hombro: 66, medio: 54, primer_plano: 36, primerisimo: 25, angular: 40, detalle: 34, calma: 128 };   // (cuánto del mundo entra a lo alto, en px del juego: una persona mide 56)
 const juntas2 = (a, b) => !!(PER[a]?.visible && PER[b]?.visible && PER[a].pieza === PER[b].pieza && Math.hypot(PER[a].p.x - PER[b].p.x, PER[a].p.y - PER[b].p.y) < 150);
 const MUNDO2 = { anda: q => !!PER[q]?.p.moving && !PER[q].paseo, manos: q => !!(PER[q]?.mano || PER[q]?.pose?.mano?.some(Boolean)), afuera: q => PER[q]?.pieza === 'campo', juntas: juntas2 };
 // (el plano de ahora: el de la última línea que lo pide; se olvida un rato después de dicha)
@@ -359,12 +359,12 @@ function miraDe(T){
   return { x, y, quiero, ancho }; }
 // (la cámara: en AUTO, cuánto se acerca —z, sobre la pieza entera— y el centro; kb: los puntos de pantalla por px, sin acercar)
 const fondoBorroso = (c, P, L) => { if (AUTO.b > .02 && AUTO.q === P.q && !LUPA.mia) L.push({ y: P.p.y - 26, d: () => Desenfoque.pon(c, AUTO.b) }); };   // (de cerca, el suelo y lo de más atrás, fuera de foco; la mesa a la que está sentada, no)
-const AUTO = { b: 0, si: true, x: 0, y: 0, z: 1, q: null, k: null };
+const AUTO = { b: 0, n: 0, si: true, x: 0, y: 0, z: 1, q: null, k: null };
 function camaraSola(kb, w, h, dt){
   const CW = cv.clientWidth, CH = cv.clientHeight - 108, T = AUTO.si && !LUPA.mia && VISTA === 'una' ? tomaAhora() : null, m = T && miraDe(T);
-  const z = m ? Math.max(1, Math.min(18, CH / m.quiero, CW / m.ancho) / kb) : 1, a = m && z > 1.02 ? { x: m.x, y: m.y, z, b: Desenfoque.CUANTO[T.plano] || 0 } : { x: w / 2, y: h / 2, z: 1, b: 0 }, quien = a.z > 1 ? T.A.q : null;
+  const z = m ? Math.max(1, Math.min(18, CH / m.quiero, CW / m.ancho) / kb) : 1, a = m && z > 1.02 ? { x: m.x, y: m.y, z, b: Desenfoque.CUANTO[T.plano] || 0, n: T.plano === 'angular' ? 1 : 0 } : { x: w / 2, y: h / 2, z: 1, b: 0, n: 0 }, quien = a.z > 1 ? T.A.q : null;
   // (a otra persona, a otra pieza: corta; a la misma, o a la pieza entera: se acerca o se aleja en un momento)
-  if (AUTO.pz !== MOSTRADA || (quien && AUTO.q && quien !== AUTO.q && T.plano !== 'dos' && T.plano !== 'calma')) Object.assign(AUTO, a); else { const u = 1 - Math.exp(-dt * VEL * 5); AUTO.z *= (a.z / AUTO.z) ** u; AUTO.x += (a.x - AUTO.x) * u; AUTO.y += (a.y - AUTO.y) * u; AUTO.b += (a.b - AUTO.b) * u; if (Math.abs(AUTO.z / a.z - 1) < .004) AUTO.z = a.z; }
+  if (AUTO.pz !== MOSTRADA || (quien && AUTO.q && quien !== AUTO.q && T.plano !== 'dos' && T.plano !== 'calma')) Object.assign(AUTO, a); else { const u = 1 - Math.exp(-dt * VEL * 5); AUTO.z *= (a.z / AUTO.z) ** u; AUTO.x += (a.x - AUTO.x) * u; AUTO.y += (a.y - AUTO.y) * u; AUTO.b += (a.b - AUTO.b) * u; AUTO.n += (a.n - AUTO.n) * u; if (Math.abs(AUTO.z / a.z - 1) < .004) AUTO.z = a.z; }
   AUTO.q = quien; AUTO.pz = MOSTRADA; return AUTO; }
 // (dos dedos —o la rueda—: acercar y alejar; de cerca, un dedo corre la vista; doble toque, entera otra vez)
 const LUPA = { z: 1, x: 0, y: 0, mia: false }, dedos = new Map(); let pinza = null, toqueAntes = 0;
@@ -399,6 +399,7 @@ function cuadro(ahora){
     g.fillStyle = g.createPattern(O.paper, 'repeat'); g.globalAlpha = .9; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
     for (const q of QS) { const P = PER[q]; if (P.visible && P.pieza === pz) donde[q] = [x0 + P.p.x * k, oy + (P.p.y - (P.p.sit ? 44 : 56)) * k]; }
     if (VISTA === 'casa') { g.setTransform(1, 0, 0, 1, 0, 0); g.font = `${13 * dpr}px Georgia`; g.fillStyle = '#f6efdf'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(PIEZAS[pz].nombre, x0, oy - 4 * dpr); } });
+  if (!LUPA.mia) Angular.pon(g, t, AUTO.n);   // (el gran angular: la pieza se comba y se mece)
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   // (los globos: lo último que dijo cada una que se ve)
   for (const b of R.globos) { if (b.q === 'narra' || b.desde > t || !donde[b.q] || R.globos.some(o => o.q === b.q && o.desde <= t && o.desde > b.desde)) continue; globo(donde[b.q][0] / dpr, donde[b.q][1] / dpr, b.dice, VISTA === 'casa' ? 150 : 230); }

@@ -49,8 +49,8 @@ const HACE = {
   emocion: ({ A, B, d, f }) => [[0, f < 2 ? 'medio' : 'primer_plano', A, B, 'frente'], ...(f > 2 && d > 2.8 ? [[Math.max(MIN, d * .45), 'primerisimo', A, B, 'frente']] : [])],
   // se ponen difíciles: cara contra cara, sin las dos juntas
   tension: ({ A, B, d, n, f }) => [[0, n > 1 || f > 2 ? 'primerisimo' : 'primer_plano', A, B], ...(B && d > 3.4 ? [[Math.max(MIN, d * .6), 'primer_plano', B, A]] : [])],
-  // se siente mal: los ojos, que se le van; y cómo quedó
-  malestar: ({ A, B, d, f }) => [[0, f < 2 ? 'primer_plano' : 'primerisimo', A, B], ...(d > 3.4 ? [[2, 'primer_plano', A, B]] : [])],
+  // se siente mal: los ojos, que se le van; y la pieza, que le da vueltas (el gran angular); suave, solo la cara
+  malestar: ({ A, B, d, f }) => f < 2 ? [[0, 'primer_plano', A, B]] : [[0, 'primerisimo', A, B], ...(d > 3 ? [[1.6, 'angular', A, B]] : [])],
   // una se ocupa de la otra: quien cuida, la cara; a quien cuidan, también; y las dos, para que se vea que están juntas
   cuidar: ({ A, B, d, n, f, m, narra }) => {
     if (!B) return [[0, 'primer_plano', A]]; if (narra || m.anda(A)) return [[0, 'dos', A, B]];
@@ -72,6 +72,6 @@ function planos(g, mundo){
   const R = []; for (const x of L) { const a = R[R.length - 1]; if (a && (x[0] - a[0] < 1.2 || (a[1] === x[1] && a[2] === x[2]))) continue; if (R.length && g.dura - x[0] < .9) continue; R.push(x); }
   return R; }
 // (se calló y se puso a caminar: un plano de cerca ya no sirve; se abre)
-const CERCA = new Set(['primer_plano', 'primerisimo', 'detalle', 'hombro']);
+const CERCA = new Set(['primer_plano', 'primerisimo', 'angular', 'detalle', 'hombro']);
 function abre(g, plano, t, mundo){ return CERCA.has(plano[1]) && t > g.dura + .6 && mundo.anda(plano[2]) ? [t, 'entero', plano[2]] : null; }
 return { guion, planos, abre, SIGUE, QUE: Object.keys(HACE) }; });

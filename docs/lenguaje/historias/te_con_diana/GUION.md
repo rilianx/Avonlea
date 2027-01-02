@@ -33,6 +33,7 @@ la línea con que empieza.
 | medio | de la cintura para arriba |
 | primer_plano | la cara |
 | primerisimo | los ojos y la boca |
+| angular | la cara, con gran angular: la pieza se comba y se mece alrededor (el mareo) |
 | detalle | las manos, con lo que tienen |
 | dos | las dos personas juntas |
 | hombro | la primera persona, por encima del hombro de la segunda (el contraplano) |

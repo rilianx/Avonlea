@@ -59,7 +59,7 @@ En 3D la cámara está en un trípode y corta de un plano a otro; en 2D la vista
 
 | | valores |
 |---|---|
-| plano | `general` (la pieza entera), `entero` (de pies a cabeza), `medio` (de la cintura), `primer_plano` (la cara), `primerisimo` (los ojos y la boca), `detalle` (las manos), `dos` (las dos), `hombro` (por encima del hombro de la otra) |
+| plano | `general` (la pieza entera), `entero` (de pies a cabeza), `medio` (de la cintura), `primer_plano` (la cara), `primerisimo` (los ojos y la boca), `angular` (la cara de muy cerca con gran angular: la pieza se comba y se mece alrededor), `detalle` (las manos), `dos` (las dos), `hombro` (por encima del hombro de la otra) |
 | lado | `frente`, `tres_cuartos`, `perfil`, `espalda` |
 | altura | `picado` (desde arriba), `normal`, `contrapicado` (desde abajo) |
 | desde | `desde_puerta`, `desde_ventana`, `desde_<mueble>` (p. ej. `desde_sofa`) |
