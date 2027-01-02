@@ -446,6 +446,14 @@ if (MUEBLES_A.alacena) for (const [c, p] of Agarres.LOZA) AGARRES.pon(c, 'alacen
     if (an && (r.va || r.s - r.parte > .3)) L.push([r.va ? r.parte ?? r.s : r.parte, q, { anda: true, motor }]);
     L.push([r.s, q, { gesto: g, motor, mueble: mu, anda: !mu, yo: s ? { av: avDe(q), x: s.p[0], y: s.p[1], rumbo: s.rumbo, pose: quietaEn(avDe(q), r) } : null }]); });
   for (const [t, q, d] of L.sort((a, b) => a[0] - b[0])) AGARRES.empieza(q, d, t); }
+// LO QUE SE DEJA EN EL SUELO —los baldes de la leche, la cesta—: queda ahí, donde la mano lo soltó, hasta que alguien lo lleve; y lo que se recoge, estaba ahí
+const EN_SUELO = { leche: 'leche', baldes: 'baldes', cesta_huevos: 'huevos', libro: 'libro', botella: 'botella', ropa_sucia: 'ropa_sucia', ropa_limpia: 'ropa_limpia', regadera: 'regadera' }, DEJADAS = [];
+for (const q of QS) for (const r of PER[q].recs) { const g = r.va ? null : gestoDe(r), k = MANO[r.cuadro?.mano], si = /^(dejar|recoger)$/.test(g) && EN_SUELO[k] && sitio(q, r, g); if (!si) continue;
+  const C = GE.clip(avDe(q), g), m = E.armar(avDe(q), C.cuadros[C.cuadros.length >> 1], { rumbo: si.rumbo, x: si.p[0], y: si.p[1] }).mano, t = r.s + C.cuadros.length / C.fps / 2, otras = QS.flatMap(o => PER[o].recs.filter(x => x !== r && MANO[x.cuadro?.mano] === k).map(x => x.parte ?? x.s));
+  const u = k === 'leche' || k === 'baldes' ? [(m[0][0] + m[1][0]) / 2, (m[0][1] + m[1][1]) / 2] : m[1];
+  DEJADAS.push({ q, g, t, cosa: EN_SUELO[k], lugar: r.lugar, area: area(r.lugar), en: [u[0], u[1]], giro: -si.rumbo, desde: g === 'dejar' ? t : Math.max(-1, ...otras.filter(x => x < t)), hasta: g === 'recoger' ? t : Math.min(1e9, ...otras.filter(x => x > t)) }); }
+// (en el mismo cuadro en que la mano la suelta o la toma)
+const dejada = d => { const tiene = !!PER[d.q].pose?.mano?.some(Boolean), cerca = Math.abs(S - d.t) < 1.2; return d.g === 'dejar' ? S < d.hasta && (cerca ? !tiene && S > d.t - .3 : S >= d.t) : S > d.desde && (cerca ? !tiene && S < d.t + .3 : S < d.t); };
 function dondeEn(P, s){   // (dónde está a esa hora del juego, y en qué área)
   const w = P.wp; if (!w.length || s < w[0].s) return w[0] ? { p: w[0].p, a: w[0].a } : null;
   for (let i = 0; i < w.length - 1; i++) if (s < w[i + 1].s) { const A0 = w[i], B = w[i + 1];
@@ -1035,7 +1043,7 @@ function persona(P, dt){
   if (camina) {
     if (P.mueve <= .5) { P.fase = (P.fase + dt / E.marcha(av, 'caminar', est).T * .7) % 1; P.rumbo = (P.rumbo + dt * 25) % 360; }   // (anda por ahí: dar de comer, jugar en la huerta)
     const sg = P.recs[P.recs.indexOf(e) + 1], deja = sg && sg.parte <= S && !sg.cuadro?.mano;   // (ya se va, y en lo que sigue no lleva nada: lo dejó donde estaba)
-    pose = E.andar(av, P.fase, modo, est); const ob = !deja && MANO[e?.cuadro?.mano]; if (ob) pose = GE.DEL_MOTOR.llevar(av, pose, ob);
+    pose = E.andar(av, P.fase, modo, est); const ob = !deja && MANO[e?.cuadro?.mano]; if (ob && !AGARRES.apoyada(ob, S)) pose = GE.DEL_MOTOR.llevar(av, pose, ob);
     if (P.paseo?.manos || P.paseo?.ojo) { const vt = P.paseo.si.p, a = Math.atan2(vt[0] - P.x, vt[1] - P.y) * 180 / Math.PI - P.rumbo; pose = GE.DEL_MOTOR.dePaseo(av, pose, P.paseo, S, ((a + 540) % 360 - 180)); }
     if (gesto && GE.GESTOS[gesto]?.anda) { const C = GE.clip(av, gesto), f = C.cuadros[Math.floor(reloj * C.fps) % C.cuadros.length]; pose = { ...pose, brazos: f.brazos, cabeza: f.cabeza, inclinar: f.inclinar, mano: f.mano, manos: f.manos }; }
     if (tz && tz.t < tz.dura && !est && !O2 && !SA) pose = Humano.conDescuido(pose, tz, !ob && !P.paseo?.manos && !P.paseo?.ojo && !pose.mano?.some(Boolean));
@@ -1063,14 +1071,14 @@ function persona(P, dt){
       pose = JSON.parse(JSON.stringify(f));
       if (G.pausa > 0 && G.mira && pose.cabeza) { const k = Math.min(1, G.pausa / .3, (G.pausa0 - G.pausa) / .3); pose.cabeza = [pose.cabeza[0] + G.mira * k, pose.cabeza[1] * (1 - .7 * k)]; }   // (en la pausa, levanta la vista hacia un lado)
       const cosa = MANO[e?.cuadro?.mano] || (otro && MANO[estadoEn(otro, S)?.cuadro?.mano]) || 'manzana';   // (lo que da, recibe o recoge: lo que dice el motor)
-      if (pose.mano) pose.mano = pose.mano.map(x => GE.DEL_MOTOR.enMano(x, cosa)); if (pose.posada) pose.posada = { ...pose.posada, cosa: GE.DEL_MOTOR.enMano('manzana', cosa) };
+      if (pose.mano) pose.mano = /^(dejar|recoger)$/.test(G.nombre) ? GE.DEL_MOTOR.conCosa(pose.mano, cosa) : pose.mano.map(x => GE.DEL_MOTOR.enMano(x, cosa)); if (pose.posada) pose.posada = DEJADAS.some(d => d.q === P.q && Math.abs(S - d.t) < 3) ? undefined : { ...pose.posada, cosa: GE.DEL_MOTOR.enMano('manzana', cosa) };
       // (lo que se llena con el tiempo —el balde de leche—: según cuánto lleva haciéndolo, no la vuelta del gesto)
       if (e && pose.objetos?.some(o => o.cosa === 'chorros')) { const sig = P.recs.find(x => x.s > e.s)?.s ?? FIN, ll = Math.min(1, (S - e.s) / Math.max(60, sig - e.s));
         pose = GE.leche(av, pose, ll, Math.max(60, sig - e.s)); }
     } else {
       const po = e?.cuadro?.postura; pose = JSON.parse(JSON.stringify(quietaEn(av, e))); if (po === 'acostada' && P.cama) Object.assign(pose, { inclinar: -90, cabeza: [0, -6], almohada: true });   // (en la cama, con almohada; en el suelo, no)
      
-      const ob = MANO[e?.cuadro?.mano]; if (ob) pose = GE.DEL_MOTOR.llevar(av, pose, ob);
+      const ob = MANO[e?.cuadro?.mano]; if (ob && !AGARRES.apoyada(ob, S)) pose = GE.DEL_MOTOR.llevar(av, pose, ob);
       if (po === 'sentada') pose.ancla ||= 'cadera';
     }
     // (los muebles del gesto que ya están en la escena: se usa el de la escena, con lo que el gesto le cambia)
@@ -1176,7 +1184,7 @@ function irA(h){   // (volver al momento de una colisión: esa hora, en pausa, s
   const e = h.estado; S = S0 = e.S; for (const P of Object.values(PER)) { P.x = null; P.g = null; P.hizo = null; } globos.length = 0;
   if (!pausa) document.getElementById('bPausa').click(); elegir(e.quien); E.ponerCamara(e.camara.alto, e.camara.giro);
 }
-function dibujar(){
+function dibujar(){ D.cuadro(reloj);
   // (adentro, con el ojo de la cámara en la pieza: perspectiva —ver fijar—; afuera o a mano, la vista de siempre)
   const F = PER[foco], KL = sigue !== 'libre' && ESTILO === 'fija' && TOMA?.clavada, VISTA = (KL || F)?.area || 'afuera', PZ = VISTA === 'afuera' ? null : KL ? KL.pz : piezaDe(F), enPersp = !!(PZ && CAM.dist > 0);
   E.perspectiva(enPersp ? { ojo: [CAM.x + E.VISTA[0] * CAM.dist, CAM.y + E.VISTA[1] * CAM.dist, CAM.z + E.VISTA[2] * CAM.dist], F: CAM.dist } : null);
@@ -1240,6 +1248,7 @@ function dibujar1(F, VISTA, PZ, enPersp){
     if (enPersp && D.EN_LA_PARED.has(m.cosa)) { if (m.cosa === 'ventana' || E.prof(en) > 8) { const n1 = cosas.length; D.mueble(g, { ...m, ...m.dyn, en }, o, cosas, E.hondura(pr)); marcaFijo(cosas, n1, m.lugar + m.id + JSON.stringify(m.dyn)); } continue; }   // (lo colgado en la pared: con perspectiva de verdad)
     const fr = marco(en, en); if (!fr) continue; const n0 = cosas.length;
     sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(z ? { en } : {}) }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas, E.hondura(pr))); envolver(n0); if (enPersp && !SE_MUEVE.has(m.cosa)) marcaFijo(cosas, n0, [m.lugar, m.id, m.cosa, m.en, m.giro, m.asiento, JSON.stringify(m.dyn)].join()); if (m.huella && m.area !== 'afuera') grupos.push(D.grupoDe(m, z, cosas.slice(n0))); }
+  for (const d of DEJADAS) if (dejada(d) && seVe(d.area, d.lugar)) { const z = zDe(d.area), en = [d.en[0], d.en[1], z], fr = marco(en, en), n0 = cosas.length; if (!fr) continue; sinP(() => D.mueble(g, { cosa: d.cosa, en, giro: d.giro }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, cosas, E.hondura(en))); envolver(n0); }
   if (florero && S >= florero.s && seVe('piso0', 'cocina')) { const me = mueble('cocina', 'mesa'); cosas.push({ d: D.sobreMesa(me, [me.en[0] + 6, me.en[1] + 2, 25], 3), f: () => { const en = [me.en[0] + 6, me.en[1] + 2, 25], fr = marco(en, en); if (fr) sinP(() => D.mueble(g, { cosa: 'flores', florero: true, z: 25, en }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers })); } }); }
   // (lo sólido, para el sombrero que choca y el verificador: los muebles a la vista y lo que traen los gestos —la vaca
   // de quien ordeña—, pasado al mundo)

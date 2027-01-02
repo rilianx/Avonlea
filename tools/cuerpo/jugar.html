@@ -514,10 +514,10 @@ function conCosa(m, nombre){
 const alMedio = (nombre, f, hacer) => { yo.medio = { nombre, f, hacer }; };
 /* TOMAR ALGO DE DONDE ESTÁ, o dejarlo ahí: la mano va hasta ese punto del mundo —z: la base de la cosa—. Si le queda de lado, se da vuelta; si queda
    un poco lejos o muy pegada, lo justo para que el brazo llegue (gestos.js, tomarDe) */
-function tomarAhi([x, y, z = 0], cosa, deja, pasa){
+function tomarAhi([x, y, z = 0], cosa, deja, pasa, asa = GE.ASA[cosa] ?? 2){   // (asa: a qué altura la toma; lo tendido en el suelo, del suelo)
   const d = Math.hypot(x - yo.x, y - yo.y), g = rumboA(yo, { x, y }); if (d > 4 && Math.abs((g - yo.rumbo + 540) % 360 - 180) > 30) yo.rumbo = g;
   const a = yo.rumbo * Math.PI / 180, dx = x - yo.x, dy = y - yo.y, l = dx * Math.cos(a) - dy * Math.sin(a), f = dx * Math.sin(a) + dy * Math.cos(a), n = deja ? 'dejar_en_su_lugar' : 'tomar_de_su_lugar';
-  yo.cosaGesto = cosa; yo.meta = [Math.max(-4, Math.min(8, l)), Math.max(9, Math.min(17, f)), z + (GE.ASA[cosa] ?? 2)]; if (pasa) alMedio(n, .5, pasa); hacerGesto(n); }
+  yo.cosaGesto = cosa; yo.meta = [Math.max(-4, Math.min(8, l)), Math.max(9, Math.min(17, f)), z + asa]; if (pasa) alMedio(n, .5, pasa); hacerGesto(n); }
 function delanteDe(m, x, y){   // (el sitio en el borde de la cosa más cerca de (x, y) —quien está ahí—, mirándola)
   const [u, v] = enCosa(m, x, y), [A, B] = m.huella.h, R = RADIO + m.huella.blando + .8, uu = Math.max(-A + 3, Math.min(A - 3, u)), lado = Math.sign(v || 1);
   const p = deCosa(m, uu, lado * (B + R)), q = deCosa(m, uu, 0);
@@ -545,11 +545,15 @@ function bordeLibre(m, x, y){
   for (const l of [-1, 1]) { for (let u = -A + 4; u <= A - 4; u += 4) L.push([[u, l * (B + R)], [u, 0]]); for (let v = -B + 5; v <= B - 5; v += 4) L.push([[l * (A + R), v], [0, v]]); }
   const c = L.map(([p, q]) => ({ p: deCosa(m, ...p), q: deCosa(m, ...q) })).filter(o => sillas.every(s => Math.hypot(s.en[0] - o.p[0], s.en[1] - o.p[1]) > 12)).sort((a, b) => Math.hypot(a.p[0] - x, a.p[1] - y) - Math.hypot(b.p[0] - x, b.p[1] - y))[0];
   return c ? { p: c.p, rumbo: rumboA({ x: c.p[0], y: c.p[1] }, { x: c.q[0], y: c.q[1] }) } : delanteDe(m, x, y); }
+// (para dejar algo en el suelo: si tiene un mueble delante, las manos no llegan abajo: se da vuelta hacia donde hay lugar, lo justo)
+function aDondeCabe(){ const M = todas().filter(m => m.huella && enArea(m) && m.cosa !== 'alfombra' && Math.hypot(m.en[0] - yo.x, m.en[1] - yo.y) < 120), r0 = yo.rumbo;
+  const cabe = g => { const a = g * Math.PI / 180; return [6, 13, 19].every(l => { const x = yo.x + Math.sin(a) * l, y = yo.y + Math.cos(a) * l; return M.every(m => aCosa(m, x, y) > (l > 10 ? 6 : 2)) && (yo.area === 'afuera' || CASA.dentro(...CASA.delPlano(x, y))); }); };
+  const d = [0, 30, -30, 60, -60, 90, -90, 125, -125, 160, -160, 180].find(d => cabe(r0 + d)); if (d) yo.rumbo = (r0 + d + 360) % 360; }
 function dejarBotella(m){
   const suelta = () => { yo.lleva = null; };
   if (m) { const s = bordeLibre(m, yo.x, yo.y); irAl(s.p, s.rumbo, () => { const a0 = yo.rumbo * Math.PI / 180; tomarAhi([yo.x + Math.sin(a0) * 14 + Math.cos(a0) * 2.5, yo.y + Math.cos(a0) * 14 - Math.sin(a0) * 2.5, m.alto || 25], 'botella', true, () => { const h = yo.r?.mano[1] || m.en, [u, v] = enCosa(m, h[0], h[1]), [A, B] = m.huella.h;
       Object.assign(BOTELLA, { donde: 'mesa', m, area: yo.area }); m.cosas = [[Math.max(-A + 4, Math.min(A - 4, u)), Math.max(-B + 3, Math.min(B - 3, v)), 'botella']]; suelta(); }); }, m); }
-  else { yo.cosaGesto = 'botella'; alMedio('dejar', .5, () => { const h = yo.r?.mano[1] || [yo.x, yo.y]; Object.assign(BOTELLA, { donde: 'suelo', en: [h[0], h[1], 0], area: yo.area }); suelta(); }); hacerGesto('dejar'); } }
+  else { aDondeCabe(); yo.cosaGesto = 'botella'; alMedio('dejar', .5, () => { const h = yo.r?.mano[1] || [yo.x, yo.y]; Object.assign(BOTELLA, { donde: 'suelo', en: [h[0], h[1], 0], area: yo.area }); suelta(); }); hacerGesto('dejar'); } }
 function recogerBotella(){
   const toma = () => { if (BOTELLA.m) BOTELLA.m.cosas = []; Object.assign(BOTELLA, { donde: 'yo', m: null }); yo.lleva = 'botella'; };
   if (BOTELLA.donde === 'mesa') { const m = BOTELLA.m, [a, b] = m.cosas[0], s = bordeLibre(m, ...deCosa(m, a, b)); irAl(s.p, s.rumbo, () => tomarAhi([...deCosa(m, a, b), m.alto || 25], 'botella', false, toma), m); }
@@ -1128,7 +1132,7 @@ function pasoCuerpo(dt){
     let po = yo.con ? otra.delBrazo : { ...E.POSTURAS.de_pie };
     if (otra.g) { const C = otra.g.C; otra.g.t += dt; const dur = C.cuadros.length / C.fps;
       if (!C.repite && otra.g.t >= dur) otra.g = null;
-      else { const f = otra.g.S ? otra.g.S.cuadro(otra.g.t).pose : E.cuadroEn(C, otra.g.t, true), k = Math.min(1, otra.g.t / .25, C.repite ? 1 : Math.max(0, (dur - otra.g.t) / .25)); po = { ...E.mezclar(po, f, k), mano: f.mano, manos: f.manos, cara: f.cara }; if (po.mano && otra.g.cosa) po.mano = po.mano.map(x => x === 'manzana' ? otra.g.cosa : x); } }
+      else { const f = otra.g.S ? otra.g.S.cuadro(otra.g.t).pose : E.cuadroEn(C, otra.g.t, !!C.repite), k = Math.min(1, otra.g.t / .25, C.repite ? 1 : Math.max(0, (dur - otra.g.t) / .25)); po = { ...E.mezclar(po, f, k), mano: f.mano, manos: f.manos, cara: f.cara }; if (po.mano && otra.g.cosa) po.mano = po.mano.map(x => x === 'manzana' ? otra.g.cosa : x); } }
     if (otra.lleva && !(po.mano || []).some(Boolean)) po.mano = [null, otra.lleva];   // (lo que lleva, en la mano)
     otra.pose = Humano.trenza(otra, po, dt, !otra.g && !yo.con);
   }
@@ -1138,7 +1142,7 @@ function pasoCuerpo(dt){
     if (G.S?.lugar) { const [a, l, gi] = G.S.lugar(G.t), [x0, y0, r0] = G.en0, c = r0 * Math.PI / 180; yo.x = x0 + a * Math.sin(c) + l * Math.cos(c); yo.y = y0 + a * Math.cos(c) - l * Math.sin(c); yo.rumbo = (r0 + gi + 720) % 360; mundo = [yo.x, yo.y]; }
     if (q.m >= .12 && G.postura === 'de_pie' && !C.anda) { yo.modo = 'libre'; yo.g = null; }   // (si la mueven, deja el gesto)
     else {
-      const f = G.S ? G.S.cuadro(G.t).pose : !desparejo || DE_A_DOS.has(G.nombre) ? E.cuadroEn(C, G.t, true) : Humano.retoca(yo, E.cuadroEn(C, G.t, true), { gesto: Humano.JUEGA.has(G.nombre) ? G.nombre : null, t: reloj }), k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
+      const f = G.S ? G.S.cuadro(G.t).pose : !desparejo || DE_A_DOS.has(G.nombre) ? E.cuadroEn(C, G.t, !!C.repite) : Humano.retoca(yo, E.cuadroEn(C, G.t, !!C.repite), { gesto: Humano.JUEGA.has(G.nombre) ? G.nombre : null, t: reloj }), k = Math.min(1, G.t / .25, C.repite ? 1 : Math.max(0, (dur - G.t) / .25));
       const b = G.postura === 'de_pie' ? pose : { ...E.posturaDe(av, G.postura), ancla: 'cadera' };
       const m = E.mezclar(b, f, k); if (f.alto != null && b.alto == null) { const z = E.armar(av, b).cadera[2]; m.alto = z + (f.alto - z) * k; }   // (lo que tiene su altura —acostada en la cama, encima del colchón—: de la de ahora a esa)
       pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)
@@ -1146,7 +1150,8 @@ function pasoCuerpo(dt){
       if (G.nombre === 'ordeñar') { pose = GE.leche(av, pose, GE.cuantaLeche(yo, dt, reloj, window.VIVO, typeof qDe === 'function' ? qDe(yo) : null), yo.leche.seg); if (yo.leche.k >= 1 && !yo.leche.manda) { yo.modo = 'libre'; yo.g = null; } }   // (los dos baldes llenos: se termina)
       if (G.postura !== 'de_pie') { pose.ancla = 'cadera'; mundo = yo.anclaPostura; }
       if (pose.mano) { pose.mano = GE.DEL_MOTOR.conCosa(pose.mano, G.cosa || G.suelta || 'manzana'); const o = yo.carga?.find(k => k !== G.cosa); if (o && !pose.mano[0] && /^(recoger|dejar|tomar_de_su_lugar|dejar_en_su_lugar)$/.test(G.nombre)) pose.mano[0] = GE.DEL_MOTOR.enUna(o); }   // (la manzana de los gestos: lo que de verdad se toma o se da)
-      if (yo.medio?.nombre === G.nombre && G.t >= dur * yo.medio.f) { const h = yo.medio.hacer; yo.medio = null; h(); }
+      const ya = G.t > dur * .6 || (/^(recoger|tomar_de_su_lugar)$/.test(G.nombre) ? !!f.mano?.some(Boolean) : /^dejar(_en_su_lugar)?$/.test(G.nombre) ? !f.mano?.some(Boolean) : true);   // (en el mismo cuadro en que la mano la tiene, o la suelta: ni dos, ni ninguna)
+      if (yo.medio?.nombre === G.nombre && ya && G.t >= dur * (yo.medio.f - .03)) { const h = yo.medio.hacer; yo.medio = null; h(); if (typeof carga3 === 'function') yo.carga = carga3(yo); }   // (lo que soltó ya no lo lleva: ni un cuadro más)
       if (yo.usa?.nombre === G.nombre && pose.objetos) {   // (la cosa del gesto es la del mundo: la mesa se queda —con lo que el gesto le pone—; la vaca, la del gesto)
         const m = yo.usa.m, S = yo.usa.S;
         pose.objetos = pose.objetos.filter(o => { if (o.cosa !== m.cosa) { if (m.puertas && o.cosa === 'banquito') moverBanquito(m, G); return true; }
@@ -1280,7 +1285,7 @@ function anotarTocables(Ppt, persp, s, V){
   if (yo.area === 'afuera') for (const b of GANCHO.mariposas?.() || []) pon('mariposa', b, [b.x, b.y], b.z - 3, 6, 5);
   if (yo.area === 'afuera') for (const b of GANCHO.aves?.() || []) pon('ave', b, [b.x, b.y], b.z - 2, 11, 6); }
 function dibujar(){ const f = GANCHO.foco?.(); if (!f || f === JUG) return dibujar0(); yo = f; try { dibujar0(); } finally { yo = JUG; } }
-function dibujar0(){
+function dibujar0(){ D.cuadro(reloj);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   const V = ojoCamara(), antes = { alto: E.camara.alto, giro: E.camara.giro };
   if (!V) { VISTA_GIRO = null; dibujar1(null); return; }

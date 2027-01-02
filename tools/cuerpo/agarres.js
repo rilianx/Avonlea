@@ -6,6 +6,7 @@
    A = Agarres.nuevo({ muebles: { mesa: { en, alto, ma, mb } … }, puesto: (q, otra) => dónde se sienta ella, o la otra })
    A.pon(cosa, mueble, [a, b])                  algo que ya estaba ahí
    A.empieza(q, { gesto, motor, mueble, yo, anda }, t)   q empieza un gesto (o a caminar) en t
+   A.apoyada(cosa, t) → si a esa hora está sobre un mueble (todas las de esa clase): entonces no está en ninguna mano
    A.en(mueble, t) → [[a, b, cosa, lleno, pico]]          lo que se ve sobre el mueble
    A.manos(pose, q, t) → la pose, con las manos adonde van y lo que tienen */
 'use strict';
@@ -100,7 +101,8 @@ function nuevo({ muebles, puesto }){
       for (const [K, w] of [[a.KT, t < a.toma ? suave((t - a.toma + ANTES) / VA) : 1 - suave((t - a.toma) / VUELVE)], [a.KD, a.deja == null ? 0 : t < a.deja ? suave((t - a.deja + ANTES) / VA) : 1 - suave((t - a.deja) / VUELVE)]]) { const v = n0(w); if (!K || v <= 0) continue;
         p.brazos[a.l] = p.brazos[a.l].map((x, i) => x + (K.brazos[a.l][i] - x) * v); p.inclinar = (p.inclinar || 0) + (Math.max(K.inclinar || 0, p.inclinar || 0) - (p.inclinar || 0)) * v; p.cabeza = p.cabeza.map((x, i) => i === 1 ? x + (K.cabeza[1] - x) * v : x); clave += asas.indexOf(a) + (K === a.KT ? 't' : 'd') + v.toFixed(2); } }
     p.mano = tiene; if (p.vierte && !(tiene[0] && tiene[1])) p.vierte = 0; return { pose: p, clave: clave + tiene.join() }; }
-  return { pon, empieza, en, manos, cosas, asas, tiene: k => cosas.some(c => clase(c.cosa) === k) }; }
+  const apoyada = (k, t) => { const L = cosas.filter(c => clase(c.cosa) === k); return L.length > 0 && L.every(c => c.pasos.some(u => u.mueble && u.desde <= t && (u.hasta == null || t < u.hasta))); };
+  return { pon, empieza, en, manos, apoyada, cosas, asas, tiene: k => cosas.some(c => clase(c.cosa) === k) }; }
 // (la loza de la alacena, sobre la tapa: dos vasos y tres tazas)
 const LOZA = [['vaso', [4.5, -2.5]], ['vaso', [10, -2]], ['taza_vacia', [-10, -2]], ['taza_vacia', [-5, -2.5]], ['taza_vacia', [-.2, -2.3]]];
 return { nuevo, LOZA, HACE };

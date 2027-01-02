@@ -133,9 +133,11 @@ function aLaMesa(av, p){
 // doblada por la cintura: el tronco abajo, las piernas derechas y la cadera un poco atrás, que no se caiga; los brazos
 // cuelgan. alSuelo: el punto del suelo adonde llegan así las manos de cada una, juntas
 const DOBLADA = { ...base('de_pie'), inclinar: 96, cabeza: [0, -8], piernas: [[12, 4, 0, null], [12, 4, 0, null]], brazos: [[96, 4, 4], [96, 4, 4]] };
+const CUCLILLAS = { ...DOBLADA, inclinar: 80, piernas: [[110, 13, 136, null], [110, 13, 136, null]] };   // (para llegar al suelo: las rodillas dobladas, y el tronco encima)
+const BAJA = E.mezclar(DOBLADA, CUCLILLAS, .8);   // (recoger y dejar: así la mano llega de verdad a la cosa, y no la cosa a la mano)
 const cacheSuelo = new Map();
 function alSuelo(av, r, l){
-  const k = [av.nombre, av.escala, JSON.stringify(av.medidas || {})].join('|'); if (!cacheSuelo.has(k)) { const q = E.armar(av, DOBLADA, { rumbo: 0, x: 0, y: 0 }); cacheSuelo.set(k, [q.mano[1][1] - q.cadera[1] + 2.5, Math.max(1.4, q.mano[1][2])]); }
+  const k = [av.nombre, av.escala, JSON.stringify(av.medidas || {})].join('|'); if (!cacheSuelo.has(k)) { const q = E.armar(av, BAJA, { rumbo: 0, x: 0, y: 0 }); cacheSuelo.set(k, [q.mano[1][1] - q.cadera[1] + 2.5, Math.max(1.4, Math.min(3, q.mano[1][2]))]); }
   const [y, z] = cacheSuelo.get(k); return delSuelo(r, (l ? 1 : -1) * 1.8, y, z); }
 const ida_y_vuelta = (t, a, b, c, d) => Math.min(tramo(t, a, b), 1 - tramo(t, c, d));
 
@@ -171,17 +173,17 @@ const GESTOS = {
     const p = base('de_pie'); p.cabeza = [0, claves([[0, 0], [.25, 18], [.5, -2], [.75, 14], [1, 0]], t)]; p.cara = 'neutra'; return p; } },
   negar: { postura: 'de_pie', vuelta: 1.4, motor: 'decir que no', pose(av, t){
     const p = base('de_pie'); p.cabeza = [claves([[0, 0], [.2, -24], [.45, 24], [.7, -18], [1, 0]], t), 4]; p.cara = 'pensativa'; return p; } },
-  // (recoger y dejar en el suelo: doblándose por la cintura, con las rodillas derechas)
+  // (recoger y dejar en el suelo: inclinándose y doblando las rodillas)
   recoger: { postura: 'de_pie', vuelta: 3.2, motor: 'recoger (tomar)', pose(av, t){
     const ag = ida_y_vuelta(t, .05, .35, .62, .95);
-    let p = E.mezclar(base('de_pie'), DOBLADA, ag);
+    let p = E.mezclar(base('de_pie'), BAJA, ag);
     const r = E.armar(av, p), w = ida_y_vuelta(t, .15, .38, .55, .72), lleva = tramo(t, .55, .85);
     for (const l of [0, 1]) { p = mano(av, p, l, alSuelo(av, r, l), w); }
     if (t > .5) { const r2 = E.armar(av, p); for (const l of [0, 1]) p = mano(av, p, l, delPecho(r2, (l ? 1 : -1) * 1.8, 5.5, -7), lleva); }
     const f = cierra(t); p.mano = [null, t > .5 ? 'manzana' : null]; p.manos = [f, f]; if (t <= .5) p.posada = { cosa: 'manzana', l: 1, pose: enElSuelo(av) }; return p; } },
   dejar: { postura: 'de_pie', vuelta: 3.2, motor: 'dejar (poner)', pose(av, t){
     const ag = ida_y_vuelta(t, .05, .35, .62, .95);
-    let p = E.mezclar(base('de_pie'), DOBLADA, ag);
+    let p = E.mezclar(base('de_pie'), BAJA, ag);
     const r = E.armar(av, p), lleva = 1 - tramo(t, .05, .3), w = ida_y_vuelta(t, .2, .4, .55, .75);
     for (const l of [0, 1]) { p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1.8, 5.5, -7), lleva); p = mano(av, p, l, alSuelo(av, r, l), w); }
     const f = cierra(1 - t); p.mano = [null, t < .5 ? 'manzana' : null]; p.manos = [f, f]; if (t >= .5) p.posada = { cosa: 'manzana', l: 1, pose: enElSuelo(av) };
@@ -757,7 +759,7 @@ for (const [n, L] of Object.entries(LINEA)) for (const sent of [false, true]) GE
 const cierra = t => t < .12 ? 'relajada' : t < .4 ? 'alcanza' : t < .46 ? 'rodea' : 'agarra';
 // (la pose de recoger, en el momento en que lo toma: donde está la cosa hasta entonces)
 const suelos = new Map();
-function enElSuelo(av){ const k = (av.nombre || '') + JSON.stringify(av.medidas || {}) + (av.escala || 1); if (!suelos.has(k)) { let p = DOBLADA; const r = E.armar(av, p); for (const l of [0, 1]) p = mano(av, p, l, alSuelo(av, r, l)); suelos.set(k, { ...p, cara: undefined }); } return suelos.get(k); }
+function enElSuelo(av){ const k = (av.nombre || '') + JSON.stringify(av.medidas || {}) + (av.escala || 1); if (!suelos.has(k)) { let p = BAJA; const r = E.armar(av, p); for (const l of [0, 1]) p = mano(av, p, l, alSuelo(av, r, l)); suelos.set(k, { ...p, cara: undefined }); } return suelos.get(k); }
 /* TOMAR ALGO DE DONDE ESTÁ —la escoba apoyada en la pared, la botella en la mesa, el balde en el suelo— y dejarlo ahí. El punto: adónde va la
    mano, desde los pies —a su derecha, hacia adelante, desde el suelo—. Se inclina lo justo para llegar; la mano se acerca abierta, lo rodea,
    se cierra, y lo levanta como lo va a llevar. ASA: cuánto más arriba que la base se toma cada cosa; las de dos manos, de los lados */
@@ -766,7 +768,8 @@ const tomados = new Map();
 function tomarDe(av, punto, cosa = 'manzana', deja = false){
   const q = punto.map(v => Math.round(v * 2) / 2), clave = [av.nombre, JSON.stringify(av.medidas || {}), av.escala, q, cosa, deja].join('|'); if (tomados.has(clave)) return tomados.get(clave);
   const fin = { ...DEL_MOTOR.llevar(av, base('de_pie'), cosa) }, ini = base('de_pie'), dos = /^(ropa_|leche)/.test(cosa) ? [0, 1] : [1], tira = /^ropa_/.test(cosa) ? 5.4 : 4; fin.mano ||= [null, cosa];
-  const llega = (pt, desde = 0) => { let m = null; for (let i = desde; i <= 100; i += 5) { let p = E.mezclar(ini, DOBLADA, i / 100), falta = 0; p.cabeza = [0, Math.max(-8, 16 - i * .24)]; for (const l of dos) { const a = E.alcanzar(av, p, l, dos.length > 1 ? sum(pt, [l ? tira : -tira, 0, 0]) : pt, { cruza: true, rumbo: 0, x: 0, y: 0 }); falta = Math.max(falta, a.falta); p = { ...p, brazos: p.brazos.map((b, j) => j === l ? a.pose.brazos[l] : b) }; }
+  const llega = (pt, desde = 0) => { let m = null; for (let i = desde; i <= 190; i += 5) { let p = i <= 100 ? E.mezclar(ini, DOBLADA, i / 100) : E.mezclar(DOBLADA, CUCLILLAS, (i - 100) / 100), falta = 0; p.cabeza = [0, Math.max(-8, 16 - i * .24)];   // (se inclina; y si con eso no alcanza, dobla las rodillas)
+    for (const l of dos) { const a = E.alcanzar(av, p, l, dos.length > 1 ? sum(pt, [l ? tira : -tira, 0, 0]) : pt, { cruza: true, rumbo: 0, x: 0, y: 0 }); falta = Math.max(falta, a.falta); p = { ...p, brazos: p.brazos.map((b, j) => j === l ? a.pose.brazos[l] : b) }; }
     if (!m || falta < m.falta - .3) m = { p, falta, i }; if (falta < .7) break; } return m; };
   const K = llega(q), C = llega(sum(q, [0, -1.5, 2.2]), Math.max(0, K.i - 10)), M = q[2] > 22 ? llega([q[0] + 1, 7, q[2] + 5]) : null, n = Math.round(2.4 * FPS), cuadros = [];   // (K: lo agarra; C: un poco antes, encima; M: de una mesa, la mano pasa por encima del borde)
   for (let j = 0; j < n; j++) { const t0 = j / n, t = deja ? 1 - t0 : t0; let p = t < .3 ? M ? t < .17 ? E.mezclar(ini, M.p, tramo(t, .02, .17)) : E.mezclar(M.p, C.p, tramo(t, .17, .3)) : E.mezclar(ini, C.p, tramo(t, .03, .3)) : t < .56 ? E.mezclar(C.p, K.p, tramo(t, .3, .42)) : M ? t < .74 ? E.mezclar(K.p, M.p, tramo(t, .56, .74)) : E.mezclar(M.p, fin, tramo(t, .74, .97)) : E.mezclar(K.p, fin, tramo(t, .56, .95)); const tiene = t > .5, f = cierra(t);
@@ -1107,7 +1110,7 @@ function cuantaLeche(P, dt, ahora, V, q){
 const TABURETE = { cosa: 'banquito', a: 3.6, b: 3.6, alto: 5.2 }, LARGO_ASA = 9.4;
 const BALDES = { balde: { n: 1 }, balde_leche: { n: 1, lleno: .9 }, maiz: { n: 1, lleno: .9, maiz: true }, dos_baldes: { n: 2 }, dos_baldes_leche: { n: 2, lleno: .9 } };   // (cuántos cuelgan de esa mano)
 // L(a, b, z): un punto del balde (z desde su base); asa: dónde se toma, si no está parada en su sitio; de: los chorros que le caen
-function balde(D, c, P, L, s, ob, t){
+function balde(D, c, P, L, s, ob, t){ L = D.forma('balde', L);
   const al = 6, anillo = (z, R, n = 22) => Array.from({ length: n }, (_, k) => P(L(Math.cos(k / n * 2 * Math.PI) * R, Math.sin(k / n * 2 * Math.PI) * R, z)));
   const boca = anillo(al, 3.4), pie = anillo(0, 2.8), ll = Math.max(0, Math.min(1, ob.lleno || 0)), zl = .5 + (al - 1.1) * ll, traza = Q => { c.beginPath(); Q.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], q[1])); c.closePath(); };
   D.blob(c, D.casco([...boca, ...pie]), '#9db3bf'); const aro = anillo(al * .62, 3.18), med = (boca[0][0] + boca[11][0]) / 2, ab = pie[0][1] + pie[11][1] > boca[0][1] + boca[11][1];
@@ -1122,7 +1125,7 @@ function balde(D, c, P, L, s, ob, t){
       for (let j = 0; j < 3; j++) { const ph = (t * 5 + j / 3 + k * .5) % 1, an = j * 2.1 + k, g = P(L(fa + Math.cos(an) * 1.4 * ph, fb + Math.sin(an) * 1.4 * ph, zl + 1.6 * Math.sin(ph * Math.PI))); c.beginPath(); c.arc(g[0], g[1], .22 * s, 0, 7); c.fill(); } }); c.restore(); }
   const m = ob.asa || [0, 0, al + 3.6], A = (x, f, h) => P(L(x * (1 - f) + m[0] * f, m[1] * f, al + (m[2] - al) * h)); D.linea(c, [A(-3.4, 0, 0), A(-3.4, .3, .62), A(-3.4, .72, .95), A(0, 1, 1), A(3.4, .72, .95), A(3.4, .3, .62), A(3.4, 0, 0)], 'rgba(70,80,90,.9)', .9, 3); }
 // (LA REGADERA, colgando de la mano —el origen, el asa—: y hacia adelante; v: lo que se inclina. Entera, con su pico hasta la flor)
-function regadera(D, c, P, L0, s, v, t){
+function regadera(D, c, P, L0, s, v, t){ L0 = D.forma('regadera', L0);
   const i = v * E.RAD, C = Math.cos(i), S = Math.sin(i), L = (x, y, z) => L0(x, y * C + z * S, z * C - y * S), an = (z, R) => Array.from({ length: 16 }, (_, k) => P(L(Math.cos(k / 8 * Math.PI) * R, Math.sin(k / 8 * Math.PI) * R, z)));
   const tubo = () => { for (const [col, w] of [['#3b2417', 1.75], ['#7fa08a', 1.05]]) D.linea(c, [P(L(0, 2, -6.6)), P(L(0, 5.4, -4.6)), P(L(0, 8.2, -.9))], col, w * 1.35 * s / 1, 2); const q = P(L(0, 8.6, -.5)); D.ell(c, q[0], q[1], 1.5 * s, 1.15 * s, '#4f6f5a', true); };
   const cuerpo = () => { D.blob(c, D.casco([...an(-2.8, 2.5), ...an(-9, 3.1)]), '#7fa08a'); D.blob(c, an(-2.8, 2.5), '#5f7f6b'); };
@@ -1137,11 +1140,11 @@ function mismaCosa(av, pose){
   if (ordeña) { p.asiento = null; p.objetos.push({ ...TABURETE, en: [0, 0, 0], antes: -1.5 }); }
   if (lleva.length) { const r = E.armar(av, pose), ejes = [[1, 0, 0], [0, 1, 0]].map(e => ap(r.R0, e)); p.mano = [...pose.mano]; p.manos = [...(pose.manos || ['relajada', 'relajada'])];
     for (const l of lleva) { const k = pose.mano[l], d = [r.mano[l][0] - r.cadera[0], r.mano[l][1] - r.cadera[1]], [x, y] = ejes.map(e => e[0] * d[0] + e[1] * d[1]), z = r.mano[l][2], x1 = l ? 1 : -1; p.mano[l] = null; p.manos[l] = 'agarra';
-      if (k === 'banquito') { p.objetos.push({ ...TABURETE, en: [x + x1 * 2.4, y, z - 5.4], giro: 90, prof: [0, 0, 5.4], antes: .8 }); continue; }
-      if (k === 'regadera') { B.push({ regadera: pose.vuelca || 0, en: [x, y, z], mas: .8 }); continue; }
+      if (k === 'banquito') { p.objetos.push({ ...TABURETE, en: [x + x1 * 2.4, y, z - 5.4], giro: 90, prof: [0, 0, 5.4], antes: .8, enMano: l }); continue; }
+      if (k === 'regadera') { B.push({ regadera: pose.vuelca || 0, en: [x, y, z], mas: .8, l, modo: k }); continue; }
       const { n, ...q } = BALDES[k], v = pose.vuelca && n === 1 ? pose.vuelca : 0, sube = Math.max(0, LARGO_ASA + .4 - z);   // (nunca bajo el suelo: el asa se acorta)
       for (const e of n === 2 ? [-1, 1] : [0]) { const X = n === 2 ? x1 * (1.9 + e * 1.9) : 0, Y = e * 2.5, gi = n === 2 ? x1 * 50 : v ? 0 : 90, C = Math.cos(gi * E.RAD), S = Math.sin(gi * E.RAD);   // (los dos juntos: uno adelante y afuera, el otro atrás y adentro, las asas en la misma mano)
-        B.push({ ...q, en: [x + X, y + Y, z - LARGO_ASA + sube], giro: gi, asa: [-X * C - Y * S, X * S - Y * C, LARGO_ASA - sube], prof: [x, y, z], mas: .8, vuelca: v }); } } }
+        B.push({ ...q, en: [x + X, y + Y, z - LARGO_ASA + sube], giro: gi, asa: [-X * C - Y * S, X * S - Y * C, LARGO_ASA - sube], prof: [x, y, z], mas: .8, vuelca: v, l, modo: k, cual: e > 0 ? 1 : 0 }); } } }
   return { p, B }; }
 if (typeof window !== 'undefined' && window.Dibujo) { const D = window.Dibujo, { dibujar, mueble } = D;
   // (el lápiz del dibujo, al tamaño que toca: lo deja puesto una cosa que no pinta nada)
@@ -1150,7 +1153,7 @@ if (typeof window !== 'undefined' && window.Dibujo) { const D = window.Dibujo, {
     const L = o.partes || [], r = dibujar(c, av, m.p, { ...o, partes: L }), s = o.s || 2, P = D.proyeccion(o, s), pie = [r.cadera[0], r.cadera[1], 0], en3 = q => sum(pie, ap(r.R0, q)), H = q => E.hondura([q[0], q[1], q[2] + (o.dz || 0)]);
     for (const b of m.B) { const g = (b.giro || 0) * E.RAD, C = Math.cos(g), S = Math.sin(g), i = (b.vuelca || 0) * E.RAD, Ci = Math.cos(i), Si = Math.sin(i), eje = b.asa?.[2] || 0, w = en3([b.en[0], b.en[1], b.en[2] || 0]);
       const Lb = (x, y, z) => { if (i) { const h = z - eje; [y, z] = [y * Ci - h * Si, eje + h * Ci + y * Si]; if (h < 0) y = -y + 0; } return en3([b.en[0] + x * C - y * S, b.en[1] + x * S + y * C, (b.en[2] || 0) + z]); };
-      const pone = lapiz(c, o, w); L.push({ d: Math.max(H(w), b.prof ? H(en3(b.prof)) : -1e9) + (b.mas || 0), f: () => { pone(); if (b.regadera != null) regadera(D, c, P, (x, y, z) => en3([b.en[0] + x, b.en[1] + y, b.en[2] + z]), s, b.regadera, o.t || 0); else balde(D, c, P, Lb, s, b, o.t || 0); } }); }
+      const pone = lapiz(c, o, w); L.push({ d: Math.max(H(w), b.prof ? H(en3(b.prof)) : -1e9) + (b.mas || 0), f: () => { const di = () => b.regadera != null ? regadera(D, c, P, (x, y, z) => en3([b.en[0] + x, b.en[1] + y, b.en[2] + z]), s, b.regadera, o.t || 0) : balde(D, c, P, Lb, s, b, o.t || 0); pone(); if (b.modo) D.enMano(o.cuelga, b.l + (b.cual ? 'b' : ''), r.mano[b.l], b.modo, di); else di(); } }); }
     if (!o.partes) L.sort((a, b) => a.d - b.d).forEach(p => p.f()); return r; };
   D.mueble = (c, ob, o = {}, partes, d) => {
     if (ob.cosa === 'mesa' && ob.florero) { const n0 = partes?.length, g = (ob.giro || 0) * E.RAD, [a, b] = ob.florero, f = { cosa: 'flores', florero: true, z: ob.alto || 25, en: [ob.en[0] + a * Math.cos(g) - b * Math.sin(g), ob.en[1] + a * Math.sin(g) + b * Math.cos(g), ob.en[2] || 0] }; mueble(c, ob, o, partes, d);   // (el florero, sobre la mesa: después de toda la tabla)

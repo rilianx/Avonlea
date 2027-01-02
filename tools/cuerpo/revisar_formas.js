@@ -14,7 +14,7 @@ const { chromium } = require('playwright'), path = require('path');
     for (const av of avs) for (const n of Object.keys(GE.GESTOS)) { let C; try { C = GE.clip(av, n); } catch { continue; } const N = C.cuadros.length; donde = 'mano ' + n + ' (' + av.nombre + ')';
       for (let i = 0; i < N; i += Math.max(1, Math.floor(N / 10))) { const q = C.cuadros[i]; if (!q.mano?.some(Boolean)) continue; D.dibujar(g, av, q, { rumbo: 40, mundo: [0, 0], s: 2, x: 150, y: 250, t: 1 });
         q.mano.forEach((k, l) => { if (!D.LARGO_UTIL[k]) return; const r = E.armar(av, q), a = r.mano[l], c = r.mano[1 - l], lu = largo(a, c), hasta = k === 'escoba' ? a[2] / ((a[2] - c[2]) / lu) : lu; if (hasta > D.LARGO_UTIL[k] - .6) nota(k, 'el palo no llega (' + hasta.toFixed(0) + ' de ' + D.LARGO_UTIL[k] + ')'); }); } }
-    const COSAS_ = ['botella', 'libro', 'martillo', 'huevos', 'escoba', 'azada', 'hacha', 'horqueta']; donde = 'lugar';
+    const COSAS_ = ['botella', 'libro', 'martillo', 'huevos', 'escoba', 'azada', 'hacha', 'horqueta', 'regadera', 'baldes', 'leña']; donde = 'lugar';
     for (const k of COSAS_) D.mueble(g, k === 'botella' ? { cosa: 'mesa', en: [0, 0, 0], cosas: [[0, 0, k]] } : { cosa: k, en: [0, 0, 0] }, { x: 150, y: 250, s: 2, t: 1 });
     donde = 'mano'; for (const k of ['libro', 'martillo', 'cesta_huevos', 'botella', ...['escoba', 'azada', 'hacha', 'horqueta'].map(x => 'palo_' + x)]) D.dibujar(g, JUG.av, GE.DEL_MOTOR.llevar(JUG.av, { ...E.POSTURAS.de_pie }, k), { rumbo: 40, mundo: [0, 0], s: 2, x: 150, y: 250, t: 1 });
     D.testigo.ver = null; for (const [k, s] of Object.entries(visto)) if (!s.has('mano') || (!s.has('lugar') && k !== 'plato')) nota(k, 'sólo la vi en ' + [...s]);

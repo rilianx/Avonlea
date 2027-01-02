@@ -21,9 +21,9 @@ function pintarLista(L, quieta){
     for (const x of L) x.f(); return; }
   const usadas = new Set(), ahora = new Set(); let n = 0;
   for (let i = 0; i < L.length;) { if (!L[i].fijo) { L[i++].f(); continue; }
-    let j = i, k = ''; while (j < L.length && L[j].fijo) k += L[j++].fijo + '|'; const tramo = L.slice(i, j); i = j; ahora.add(k);
+    let j = i, k = ''; while (j < L.length && L[j].fijo) k += L[j++].fijo + '|'; const tramo = L.slice(i, j); i = j; k += D.tomas(); ahora.add(k);   // (si alguien tomó o dejó algo, de nuevo)
     let h = HOJAS.L.find(h => h.k === k); if (h) { usadas.add(h); calca(g, h.cv); continue; }
-    if (!HOJAS.antes.has(k) || ++n > 1 || tramo.length < 2) { for (const x of tramo) x.f(); continue; }   // (recién armado: si sigue igual en el cuadro que viene, a una hoja; de a una por cuadro)
+    if (!HOJAS.antes.has(k) || D.asentando() || ++n > 1 || tramo.length < 2) { for (const x of tramo) x.f(); continue; }   // (recién armado: si sigue igual en el cuadro que viene, a una hoja; de a una por cuadro)
     h = HOJAS.L.length < MAX_HOJAS ? HOJAS.L[HOJAS.L.push({ k: '' }) - 1] : HOJAS.L.filter(h => !usadas.has(h)).sort((a, b) => a.t - b.t)[0]; if (!h) { for (const x of tramo) x.f(); continue; }
     // (cada pieza dibuja en el lienzo de siempre: se aparta lo que va pintado, se pinta el tramo solo, se copia y se junta)
     const aux = lienzo(HOJAS.aux ||= {}, c.width, c.height), a = lienzo(h, c.width, c.height); limpia(aux); calca(aux, c); limpia(g); for (const x of tramo) x.f(); limpia(a); calca(a, c); limpia(g); calca(g, aux.canvas); calca(g, h.cv); h.k = k; usadas.add(h); }
