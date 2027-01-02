@@ -289,7 +289,7 @@ export const escenas = {
     si: y(),
     hablan: ['ana', 'diana'],
     cuerpo: [
-      { q: 'ana', t: "¿Segura que puedes seguir sola?", intencion: intencion('cuidar', 'ana', 'diana', 'suave'), cuerpo: [cuerpo('ana', 'preocupada')] },
+      { q: 'ana', t: "¿Segura que puedes seguir sola?", camara: camara('entero', 'ana', 'diana', 'perfil', 'fija'), intencion: intencion('cuidar', 'ana', 'diana', 'suave'), cuerpo: [cuerpo('ana', 'preocupada')] },
       { q: 'diana', t: "Sí… Ya falta poco." },
     ],
   }),

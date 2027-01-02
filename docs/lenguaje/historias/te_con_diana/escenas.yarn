@@ -242,7 +242,7 @@ title: td_puente
 resumen: En el puente se separan: Ana le pregunta si puede seguir sola.
 se_activa: se_va.se_detiene empieza
 ---
-ana: ¿Segura que puedes seguir sola? #intencion:cuidar:ana:diana:suave #cuerpo:ana:preocupada
+ana: ¿Segura que puedes seguir sola? #cam:entero:ana:diana:perfil:fija #intencion:cuidar:ana:diana:suave #cuerpo:ana:preocupada
 diana: Sí… Ya falta poco.
 ===
 

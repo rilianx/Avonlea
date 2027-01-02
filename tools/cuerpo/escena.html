@@ -253,7 +253,9 @@ function caminoEntre(ar, a0, b0, sin = []){
   let cama = false;
   const salir = p => { for (let k = 0; k < 3; k++) { let q = p; for (const m of obs) { const [u, v] = enMueble(m, q[0], q[1]), [A, B] = m.huella.h;
       if (Math.abs(u) < A + R && Math.abs(v) < B + R) { if ((m.cosa === 'cama' && Math.abs(u) < A && Math.abs(v) < B) || ((m.cosa === 'mesa' || m.cosa === 'silla') && Math.abs(u) < A + RADIO && Math.abs(v) < B + RADIO)) cama = true; q = (A + R - Math.abs(u)) < (B + R - Math.abs(v)) ? delMueble(m, Math.sign(u || 1) * (A + R + .5), v) : delMueble(m, u, Math.sign(v || 1) * (B + R + .5)); } }
-      if (q === p) break; p = q; } return p; };
+      if (q === p) break; p = q; }
+    if (!libre(...p)) for (let d = 2, p0 = p; d < 40; d += 2) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, q = [p0[0] + d * Math.sin(a), p0[1] + d * Math.cos(a)]; if (libre(...q)) return q; }   // (saliendo de la silla cae en la mesa, y al revés: el punto libre más a mano)
+    return p; };
   // (de la cama no se sale caminando a través de ella: se levanta ya al lado —el primer tramo, casi sin tiempo—, y se acuesta igual;
   // lo mismo la silla de la mesa: no anda de pie con las caderas bajo la tabla)
   const a = salir(a0), sale = cama; cama = false; const b = salir(b0), entra = cama;
