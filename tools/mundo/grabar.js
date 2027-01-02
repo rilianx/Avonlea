@@ -38,6 +38,7 @@ for (let m = t0; m <= t0 + HORAS * 60 + 1e-9; m = Math.round((m + PASO) * 600) /
      
       que: o?.que || null, junto_a: o?.junto_a || null, sigue: p.sigue && p.sigue !== 'nadie' ? p.sigue : null, cuadro: cu };
     { const tr = D.trajes?.[q] && M.get(['traje', q]); if (tr && tr !== 'siempre') e.traje = tr; }   // (qué lleva puesto, si no es lo de siempre)
+    if (D.sombreros?.[q]) e.sombrero = M.get(['sombrero', q]);   // (puesto, o en qué perchero)
     const k = JSON.stringify(e); if (k === antes[q]) continue; antes[q] = k;
     pasos.push({ s, q, ...e });
   }

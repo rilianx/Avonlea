@@ -43,7 +43,7 @@ function poseDe(av, sel, u, aj){
   if (ob && !p.mano?.some(Boolean)) p = Gestos.DEL_MOTOR.llevar(av, p, ob);
   if (!aj.muebles) { if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa)); if (p.asiento === 'silla' || p.asiento === 'sofa') p.asiento = null; }   // (los muebles del gesto —la mesa, la silla, la estufa—, fuera: la pieza ya tiene los suyos)
   p.cara = aj.cara; return p; }
-const MUEBLE = new Set(['mesa', 'silla', 'sofa', 'estufa', 'fregadero', 'ventana', 'cama', 'caja', 'pesebre', 'mantequera', 'vaca', 'heno']);
+const MUEBLE = new Set(['mesa', 'silla', 'sofa', 'estufa', 'fregadero', 'ventana', 'cama', 'caja', 'pesebre', 'mantequera', 'vaca', 'heno', 'perchero']);
 
 // ---------------------------------------------------------------- la foto
 // (la escala del 3D que deja a Ana de ALTO_ANA px: se mide una vez, con la cámara de cada momento)

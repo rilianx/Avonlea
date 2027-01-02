@@ -34,6 +34,13 @@ export type ConTrajes = keyof typeof trajes
 export type Traje = { [Q in ConTrajes]: keyof (typeof trajes)[Q]['tiene'] }[ConTrajes]
 export const traje = (q: ConTrajes) => new Campo<Traje>(['traje', q])
 
+// EL SOMBRERO: está puesto, o colgado en un perchero —el de su pieza o el de la cocina—: sombrero('ana').es('puesto'). Nunca
+// aparece ni desaparece solo: se lo pone y se lo saca ella (ponerse_el_sombrero, sacarse_el_sombrero: vidas/tejas_verdes.ts)
+export const sombreros = { ana: 'el sombrero de paja' } as const
+export type ConSombrero = keyof typeof sombreros
+export type Perchero = 'pieza' | 'cocina'
+export const sombrero = (q: ConSombrero) => new Campo<'puesto' | Perchero>(['sombrero', q])
+
 export const hechos = hechosDe('comun', {
   encontro_a_ana: 'Matthew encontró a Ana en la estación de Bright River (en el juego, la escena de la estación)',
   llego: 'Ana llegó a Tejas Verdes con Matthew (lo deja la historia de la llegada)',

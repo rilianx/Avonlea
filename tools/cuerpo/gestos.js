@@ -565,6 +565,9 @@ const GESTOS = {
     p.inclinar = 34 * baja; p.girar = 7 * w; p.cabeza = [6 * w, 10 + 20 * sube - 6 * baja, 5 * w]; const r = E.armar(av, p);
     for (const l of [0, 1]) { const s = l ? 1 : -1, a = delSuelo(r, 3 * s, 15, 17), b = delPecho(r, 4.6 * s, 5.6, 1.5); p = mano(av, p, l, sum(por(a, 1 - sube), por(b, sube)), Math.max(baja, sube)); }
     p.mano = [null, t > .18 ? 'vestido' : null]; p.manos = ['agarra', 'agarra']; p.cara = t > .5 ? 'feliz' : 'neutra'; return p; } },
+  // (el sombrero: lo toma del ala, lo levanta, lo baja delante del pecho y lo cuelga en la clavija; ponérselo es lo mismo, al revés)
+  sacarse_el_sombrero: { postura: 'de_pie', vuelta: 3.4, motor: 'sacarse_el_sombrero', pose: (av, t) => conSombrero(av, t, false) },
+  ponerse_el_sombrero: { postura: 'de_pie', vuelta: 3.4, motor: 'ponerse_el_sombrero', pose: (av, t) => conSombrero(av, 1 - t, true) },
   // (ya con él puesto: una vuelta entera, los brazos un poco abiertos; y se mira la falda)
   lucir_el_vestido: { postura: 'de_pie', vuelta: 4, motor: 'lucir_el_vestido', pose(av, t){
     let p = base('de_pie'); const u = tramo(t, .06, .62), w = ida_y_vuelta(t, .02, .14, .56, .68), m = ida_y_vuelta(t, .68, .78, .92, 1), q = Math.sin(u * 8 * Math.PI) * w;
@@ -775,6 +778,21 @@ function tomarDe(av, punto, cosa = 'manzana', deja = false){
   for (let j = 0; j < n; j++) { const t0 = j / n, t = deja ? 1 - t0 : t0; let p = t < .3 ? M ? t < .17 ? E.mezclar(ini, M.p, tramo(t, .02, .17)) : E.mezclar(M.p, C.p, tramo(t, .17, .3)) : E.mezclar(ini, C.p, tramo(t, .03, .3)) : t < .56 ? E.mezclar(C.p, K.p, tramo(t, .3, .42)) : M ? t < .74 ? E.mezclar(K.p, M.p, tramo(t, .56, .74)) : E.mezclar(M.p, fin, tramo(t, .74, .97)) : E.mezclar(K.p, fin, tramo(t, .56, .95)); const tiene = t > .5, f = cierra(t);
     p.mano = tiene ? [...fin.mano] : [null, null]; p.manos = [0, 1].map(l => dos.includes(l) || (tiene && fin.mano[l]) ? f : 'relajada'); p.cara = 'neutra'; cuadros.push(p); }
   const c = { fps: FPS, cuadros, postura: 'de_pie', repite: false, anda: false, fuente: 'gestos', falta: K.falta }; tomados.set(clave, c); return c; }
+/* EL SOMBRERO EN LAS MANOS (u: 0, puesto; 1, colgado y los brazos abajo). Las dos manos van en el ala, a los lados, y lo siguen todo
+   el camino; pose.paja dice dónde está: 'puesto', 'colgado', o en el aire —c, th: dibujo.js—. CLAVIJA: el perchero, delante */
+const CLAVIJA = 10, TOMA_S = .2, CUELGA_S = .78, CAMINO_S = [[.2], [.36, [0, 4.5, 50.2], 24], [.5, [0, 10.6, 38], 34], [.66, [0, 12.6, 43.5], 72], [.78, [0, CLAVIJA + 4.1, 47.5], 90]];
+function conSombrero(av, u, pone){
+  let p = base('de_pie'); const sube = ida_y_vuelta(u, .1, .2, .34, .48), va = tramo(u, .6, .78) * (1 - tramo(u, .8, .95)); p.inclinar = 5 * va; p.cabeza = [0, 3 + 8 * sube + (pone ? 0 : 8) * ida_y_vuelta(u, .4, .52, .6, .7) - 4 * va, 0];
+  const r = E.armar(av, p), R = r.m.cabeza, L = ap([r.R0[0], r.R0[3], r.R0[6], r.R0[1], r.R0[4], r.R0[7], r.R0[2], r.R0[5], r.R0[8]], sum(r.cabeza, [-r.cadera[0], -r.cadera[1], 0])), K = CAMINO_S.map((k, i) => i ? k : [k[0], [L[0], L[1] - .15 * R, L[2] + .22 * R], 30 - p.cabeza[1]]);
+  // (por los puntos del camino, sin detenerse en cada uno)
+  const q = Math.max(TOMA_S, Math.min(CUELGA_S, TOMA_S + (CUELGA_S - TOMA_S) * suave(tramo(u, TOMA_S, CUELGA_S)))); let i = 0; while (i < K.length - 2 && q > K[i + 1][0]) i++;
+  const f = (q - K[i][0]) / (K[i + 1][0] - K[i][0]), v = j => { const k = K[Math.max(0, Math.min(K.length - 1, j))]; return [...k[1], k[2]]; }, [A, B, C, D] = [-1, 0, 1, 2].map(d => v(i + d)), M = B.map((b, n) => .5 * (2 * b + (C[n] - A[n]) * f + (2 * A[n] - 5 * b + 4 * C[n] - D[n]) * f * f + (3 * b - A[n] - 3 * C[n] + D[n]) * f ** 3));
+  const c = M.slice(0, 3), th = M[3] * Math.PI / 180, w = ida_y_vuelta(u, .01, .18, .8, .98);
+  const arriba = { ...p, brazos: [[118, 22, 70], [118, 22, 70]] }, suelto = p.brazos;   // (los codos hacia adelante y arriba: de ahí busca el ala)
+  for (const l of [0, 1]) { const b = E.alcanzar(av, arriba, l, delSuelo(r, c[0] + (l ? 1 : -1) * 1.5 * R, c[1] - Math.sin(th) * .46 * R, c[2] + Math.cos(th) * .46 * R), { cruza: true }).pose.brazos[l]; p = { ...p, brazos: p.brazos.map((x, j) => j === l ? suelto[l].map((v, i) => v + (b[i] - v) * w) : x) }; }
+  p.manos = w > .6 ? ['agarra', 'agarra'] : ['relajada', 'relajada']; p.cara = pone && u < .3 ? 'feliz' : 'neutra';
+  p.paja = u <= TOMA_S ? { en: 'puesto' } : u >= CUELGA_S ? { en: 'colgado' } : { c, th: M[3], alta: c[2] > L[2] + 1 };
+  p.objetos = [{ cosa: 'perchero', en: [0, CLAVIJA, 0], giro: 0, hay: u >= CUELGA_S, sombrero: av.look?.hatCinta ? { cinta: av.look.hatCinta, rad: R } : null }]; return p; }
 // el clip de un gesto para un avatar (cuadros a FPS; se guarda, porque alcanzar hace muchas cuentas)
 const hechos = new Map();
 // x: con quién (lejos: de cuerpo a cuerpo; dz: cuánto más alto tiene el pecho la otra; mira: cuánto baja la cabeza
@@ -810,7 +828,7 @@ for (const [n, posts] of Object.entries(EN_POSTURA)) for (const post of posts) {
 const deQue = n => { for (const s of Object.values(NOMBRE_POST)) if (n?.endsWith(s) && EN_POSTURA[n.slice(0, -s.length)]) return n.slice(0, -s.length); return n; };   // (leer_en_el_suelo → leer)
 const enPostura = (n, post) => { n = deQue(n); if (n === 'marearse' && post === 'sentada') return 'mareada_en_el_sofa'; const v = n + NOMBRE_POST[post]; return GESTOS[v] ? v : (GESTOS[n]?.postura === post ? n : null); };
 // (lo que se hace sentada donde haya; y lo que se hace con un mueble —o con la vaca—: hay que ir hasta él)
-const SE_SIENTA = new Set(['descansar', 'leer', 'coser', 'soñar', 'comer', 'beber', 'tejer', 'fumar_pipa']), CON_QUE = { comer: 'mesa', beber: 'mesa', amasar: 'mesa', arreglar_la_mesa: 'mesa', planchar: 'mesa', colar: 'mesa', revolver: 'estufa', avivar: 'estufa', fregar: 'fregadero', batir: 'mantequera', dormir: 'cama', ordeñar: 'vaca' };
+const SE_SIENTA = new Set(['descansar', 'leer', 'coser', 'soñar', 'comer', 'beber', 'tejer', 'fumar_pipa']), CON_QUE = { comer: 'mesa', beber: 'mesa', amasar: 'mesa', arreglar_la_mesa: 'mesa', planchar: 'mesa', colar: 'mesa', revolver: 'estufa', avivar: 'estufa', fregar: 'fregadero', batir: 'mantequera', dormir: 'cama', ordeñar: 'vaca', sacarse_el_sombrero: 'perchero', ponerse_el_sombrero: 'perchero' };
 function clip(av, nombre, x = {}){
   x = { lejos: 26, dz: 0, mira: 0, ...x }; for (const q of ['lejos', 'dz', 'mira']) x[q] = Math.round(x[q]);
   const k = (av.nombre || '') + '|' + JSON.stringify(av.medidas || {}) + (av.escala || 1) + (av.gordura || 0) + '|' + nombre + '|' + JSON.stringify(x);
@@ -943,7 +961,7 @@ const tono = (texto, marcas) => { const m = marcas?.find(m => DE_ACOTACION[m[1]]
 // Lo usan las dos escenas: la del 3D, escena.html, y la del juego, tools/aerea/aerea.html)
 const GESTO = { echarse_en_la_cama: 'llorar_en_la_cama', sollozar: 'llorar_en_la_cama', secarse_al_fuego: 'secarse_al_fuego', meterse_al_lago: 'chapotear', revisar_los_manzanos: 'revisar_la_rama', mecer_la_muneca: 'mecer_la_muneca', ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', alzar_la_voz: 'linea_alzar_la_voz', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
   revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
-  medirse_el_vestido: 'medirse_el_vestido', lucir_el_vestido: 'lucir_el_vestido', dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
+  sacarse_el_sombrero: 'sacarse_el_sombrero', ponerse_el_sombrero: 'ponerse_el_sombrero', medirse_el_vestido: 'medirse_el_vestido', lucir_el_vestido: 'lucir_el_vestido', dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', arreglar_la_mesa: 'arreglar_la_mesa', amasar: 'amasar', batir: 'batir', colar: 'colar', rezar: 'rezar', descansar: 'descansar', respirar_dormida: 'dormir', acomodarse: 'dormir',
   sacar_de_la_alacena: 'sacar_de_la_alacena', poner_en_la_mesa: 'poner_en_la_mesa',
   servir: 'servir', tomar_cordial: 'tomar_cordial', marearse: 'marearse', marearse_sentada: 'marearse_sentada', llorar_a_la_mesa: 'llorar_a_la_mesa', buscar_arriba: 'buscar_arriba', buscar_en_las_repisas: 'buscar_en_las_repisas', subirse_al_banquito: 'subirse_al_banquito', abrir_la_puerta: 'abrir_la_puerta', cerrar_la_puerta: 'cerrar_la_puerta', tomar_te: 'beber', esperar_nerviosa: 'esperar_nerviosa', esperar_en_la_ventana: 'esperar_nerviosa',

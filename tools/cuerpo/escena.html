@@ -462,6 +462,10 @@ function dondeEn(P, s){   // (dónde está a esa hora del juego, y en qué área
     const f = (s - A0.s) / (B.s - A0.s || 1); return { p: [A0.p[0] + (B.p[0] - A0.p[0]) * f, A0.p[1] + (B.p[1] - A0.p[1]) * f], a: A0.a }; }
   const u = w[w.length - 1]; return u.p ? { p: u.p, a: u.a } : null;
 }
+/* (EL SOMBRERO: lo que dice el motor —puesto, o en qué perchero—; mientras se lo pone o se lo saca, lo que dice el gesto; y hasta que
+   pase a otra cosa, como quedó. De quien el motor no dice nada: afuera con él, adentro sin él) */
+function elSombrero(P){ const e = estadoEn(P, S), s = e?.sombrero, es = /_el_sombrero$/; if (!s) return P.pose?.adentro ? 'guardado' : 'puesto';
+  if (es.test(P.g?.nombre || '')) { const d = P.pose?.paja?.en; if (d) P.somb = d === 'puesto' ? d : e.lugar; } else if (!P.somb || !es.test(e.que || '')) P.somb = s; return P.somb; }
 const estadoEn = (P, s) => { let e = null; for (const r of P.recs) { if (r.s > s) break; e = r; } return e; };
 
 // (a quién tiene del brazo ahora —desde que llega a su lado; y todo el camino—, y quién la lleva)
@@ -938,9 +942,9 @@ function paso(dt){
   for (const p of ES.pasos) if (p.dice && p.s <= S && p.s > S0 && !globos.find(x => x.p === p)) globos.push({ p, desde: reloj, hasta: reloj + leer(p) });
   S0 = S;
   for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
-  for (const m of MUEBLES) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que los gestos le cambian a cada mueble: en cada cuadro, de nuevo)
+  for (const m of MUEBLES) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; if (m.cosa === 'perchero') { m.sombrero ||= D.sombreroDe(A.ana); m.dyn.hay = PER.ana?.somb === m.lugar; } }   // (lo que los gestos le cambian a cada mueble: en cada cuadro, de nuevo)
   ordenarArmario(); ordenarPuerta();
-  for (const P of Object.values(PER)) persona(P, dt);
+  for (const P of Object.values(PER)) { persona(P, dt); if (P.visible && P.pose) { P.pose.adentro = P.area !== 'afuera' || estadoEn(P, S)?.junto_a === 'umbral' || !!laLleva(P); P.pose.sinSombrero = elSombrero(P) !== 'puesto'; } }
   for (const [id, m] of Object.entries(MUEBLES_A)) m.cosas = AGARRES.en(id, S);   // (lo que hay sobre la mesa y la alacena: agarres.js)
   dirigir(dt);
   const e = estadoEn(PER[foco], S);
@@ -1090,8 +1094,8 @@ function persona(P, dt){
         if (!m || o.cosa !== m.cosa) return o.cosa !== 'ventana' || P.area === 'afuera';
         if (m.cosa === 'ventana') return false;   // (la ventana está en el muro, con sus cortinas: no se da vuelta con quien mira)
         if (m.puertas) { Object.assign(m.dyn, { abierto: o.abierto, botella: o.botella }); return false; }   // (el armario se queda: el gesto lo abre y saca la botella)
-        if (m.cosa !== 'mesa') { m.dyn.oculto = true; return true; }   // (uno que usa una sola: el del gesto, que se ordena con el cuerpo —la mantequera entre las rodillas—; el de la escena no se dibuja)
-        const { cosa, en, giro, prof, antes, alto, plato, ...dyn } = o;   // (la puerta de la estufa, el palo de la mantequera, la masa…)
+        if (m.cosa !== 'mesa' && m.cosa !== 'perchero') { m.dyn.oculto = true; return true; }   // (uno que usa una sola: el del gesto, que se ordena con el cuerpo —la mantequera entre las rodillas—; el de la escena no se dibuja)
+        const { cosa, en, giro, prof, antes, alto, plato, sombrero, ...dyn } = o;   // (la puerta de la estufa, el palo de la mantequera, la masa…)
         if (dyn.masa) { const st = m.sitios?.[P.q] || { giro: m.giro || 0, dx: 0 }, rg = (st.giro - (m.giro || 0)) * Math.PI / 180, [a, b, f] = dyn.masa;
           dyn.masa = [a * Math.cos(rg) - b * Math.sin(rg) + st.dx * Math.cos(rg), a * Math.sin(rg) + b * Math.cos(rg), f]; }
         Object.assign(m.dyn, dyn); return false; }); }
@@ -1133,7 +1137,7 @@ function persona(P, dt){
   if (!camina) pose = AGARRES.manos(pose, P.q, S).pose;
   // (de una pose a otra, suave)
   P.pose = P.pose && !salto ? E.mezclar(P.sinTrenza || P.pose, pose, Math.min(1, dt * (entera && P.g.t > .3 ? 30 : 7))) : pose;
-  Object.assign(P.pose, { mano: pose.mano, manos: pose.manos, cara: pose.cara, objetos: pose.objetos, apunta: pose.apunta, ancla: pose.ancla, asiento: pose.asiento, almohada: pose.almohada, trenza: pose.trenza, posada: pose.posada });
+  Object.assign(P.pose, { mano: pose.mano, manos: pose.manos, cara: pose.cara, objetos: pose.objetos, apunta: pose.apunta, ancla: pose.ancla, asiento: pose.asiento, almohada: pose.almohada, trenza: pose.trenza, posada: pose.posada, paja: pose.paja });
   P.sinTrenza = P.pose; P.pose = Humano.trenza(P, P.pose, dt, !O2 && !SA && !P.cama && !P.g && !(modo === 'correr' && camina));   // (si se le vino una trenza adelante, se la echa atrás)
 }
 /* El azar, controlado: cada uno hace lo mismo a su manera. Un gesto que se repite empieza en un punto cualquiera
@@ -1265,7 +1269,6 @@ function dibujar1(F, VISTA, PZ, enPersp){
     const z = (P.cama || 0) + (P.z || 0), lift = z && !enPersp ? (E.pantalla([0, 0, z])[1] - E.pantalla([0, 0, 0])[1]) * s : 0;   // (la cama, el piso de arriba, el escalón)
     const aZ = enPersp ? 20 : 0, fr = marco([P.x, P.y, aZ], [P.x, P.y, z + aZ]); if (!fr) { P.r = null; continue; }   // (detrás del ojo; la escala, siempre medida a la altura de la cadera: si cambiara con la postura, la persona crecería y se achicaría)
     const n0 = cosas.length;
-    if (P.pose) P.pose.sinSombrero = P.area !== 'afuera' || estadoEn(P, S)?.junto_a === 'umbral' || !!laLleva(P);   // (adentro, sin sombrero; y a la puerta sale como estaba)
     P.rEn = [P.x, P.y]; const suelo = sueloDe(P); P.r = sinP(() => D.dibujar(g, P.av, P.pose, { suelo, x: fr.x, y: fr.y + lift, s: fr.s, rumbo: P.rumbo, mundo: [P.x, P.y], dz: z, t: reloj + QS.indexOf(P.q) * 1.3, cuelga: P.cuelga ||= {}, aire: P.area === 'afuera', sombras: true, partes: cosas })); P.lift = lift; P.zDib = enPersp ? z : 0;   // (la sombra, ya; sus piezas, a la lista)
     envolver(n0); for (let i = n0; i < cosas.length; i++) cosas[i].de = P.q;
     if (P.area !== 'afuera') { const l = P.pose?.ancla === 'cadera' || P.pose?.objetos ? 9 : 3.5; grupos.push({ es: D.esquinas([P.x, P.y], 0, [0, 0], [l, l]), z: zDe(P.area), alto: 45, items: cosas.slice(n0) }); }

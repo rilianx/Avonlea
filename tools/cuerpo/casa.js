@@ -66,6 +66,7 @@ const AMUEBLADO = [
   { lugar: 'cocina', id: 'sofa', cosa: 'sofa', piso: 0, largo: 46, en: [211, 260], giro: -90 },
   { lugar: 'cocina', id: 'ventana', cosa: 'ventana', piso: 0, en: [102, 228], giro: 90, frente: -90, lejos: 16 },
   { lugar: 'cocina', id: 'ventana_este', cosa: 'ventana', piso: 0, en: [218, 226], giro: -90, frente: 90, lejos: 16, maceta: true },
+  { lugar: 'cocina', id: 'perchero', cosa: 'perchero', piso: 0, a: 24, en: [103, 196], giro: 90 },   // (entre la ventana del oeste y la puerta del vestíbulo: ahí cuelga Ana el sombrero)
   { lugar: 'cocina', id: 'alfombra', cosa: 'alfombra', piso: 0, en: [165, 273], giro: 0, a: 30, b: 18 },
   // (la despensa —«the room pantry»—: repisas; el vestíbulo: la mesa del vestíbulo, donde Ana dejó el sombrero)
   { lugar: 'despensa', id: 'repisas', cosa: 'estante', piso: 0, a: 44, z0: 30, repisas: 4, en: [226, 103], giro: 0 },
@@ -100,6 +101,7 @@ const AMUEBLADO = [
   { lugar: 'pieza', id: 'cama', cosa: 'cama', piso: 1, largo: 52, cabeza: -1, alto: 14, en: [232, 15], giro: -90, frente: 180, colcha: true },
   { lugar: 'pieza', id: 'mesita', cosa: 'mesa', piso: 1, alto: 22, ma: 6, mb: 6, en: [250, 82], giro: 0 },
   { lugar: 'pieza', id: 'espejo', cosa: 'espejo', piso: 1, en: [258, 82], giro: -90 },
+  { lugar: 'pieza', id: 'perchero', cosa: 'perchero', piso: 1, a: 24, en: [220, 91], giro: 180 },
   { lugar: 'pieza', id: 'lavatorio', cosa: 'lavatorio', piso: 1, en: [166, 76], giro: 90 },
   { lugar: 'pieza', id: 'silla', cosa: 'silla', piso: 1, en: [192, 84], giro: 90, color: '#c9a640' },
   { lugar: 'pieza', id: 'alfombra', cosa: 'alfombra', piso: 1, en: [208, 50], giro: 0, a: 26, b: 26 },

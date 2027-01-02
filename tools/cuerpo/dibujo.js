@@ -152,6 +152,26 @@ function faldaConPeso(M, cen, rumbo, L, dt, aire){ let e = M.tela; if (!e || Mat
   for (let i = 1; i <= n; i++) { for (const j of [0, 1]) { const c = e.c[j] + (cen[j] - e.c[j]) * i / n; e.v[j] += (72 * (c - e.q[j]) - 7 * (e.v[j] - .68 * vc[j]) + W * s[j]) * h; e.q[j] += e.v[j] * h; } e.gv += (-60 * e.g - 6 * e.gv - .9 * w) * h; e.g += e.gv * h; }
   e.w += (Math.min(400, Math.abs(w)) - e.w) * Math.min(1, dt * 7); e.c = [cen[0], cen[1]]; e.r = rumbo; e.g = Math.max(-22, Math.min(22, e.g)); e.d = [e.q[0] - cen[0], e.q[1] - cen[1]]; const l = Math.hypot(...e.d); if (l > tope) { e.d = e.d.map(x => x * tope / l); e.q = [cen[0] + e.d[0], cen[1] + e.d[1]]; }
   e.f += ((aire ? .075 * viento.v : 0) + Math.min(.03, Math.hypot(...vc) * .0005) - e.f) * Math.min(1, dt * 5); return e; }
+// EL SOMBRERO DE PAJA, suelto: en la cabeza, en las manos o colgado (hc: el medio de la cabeza que lo llevaría; Rh: hacia dónde está puesto)
+const inclinado = (Rh, gr) => { const a = gr * RAD, cs = Math.cos(a), sn = Math.sin(a); return [0, 1, 2].flatMap(i => [Rh[i * 3], Rh[i * 3 + 1] * cs + Rh[i * 3 + 2] * sn, Rh[i * 3 + 2] * cs - Rh[i * 3 + 1] * sn]); };
+function paja(c, L, rad, P, V, s, hc, Rh, parte){
+    const Hu = ap(Rh, [0, 0, 1]), hn = punto(Hu, V), N = 40, en = (i, q, z) => { const a = i / N * TAU; return sum(hc, ap(Rh, [Math.cos(a) * q * rad, Math.sin(a) * q * rad, z * rad])); }, aro = (q, z) => Array.from({ length: N }, (_, i) => en(i, q, z));
+    const Z = .52, COPA = '#e6bd6c', REVES = '#d6a957', ala = i => 1.62 + .03 * Math.sin(i * 1.9) + .02 * Math.sin(i * 4.3), zAla = i => Z - .10 + .06 * Math.sin(i / N * TAU), borde = Array.from({ length: N }, (_, i) => P(en(i, ala(i), zAla(i))));
+    const hebras = () => { if (s < 3) return; for (const i of [3, 4, 17, 18, 27]) { const a = P(en(i, ala(i) - .08, zAla(i))), b = P(en(i + (i % 2 ? .5 : -.4), ala(i) + .17, zAla(i) + (i % 2 ? .07 : -.04))); linea(c, [a, b], '#8f6a34', .8, i); } };
+    const pinta = (z, qs, d) => { if (s < 3) return; for (let i = 0; i < N; i += 3) for (const q of qs) { const p = en(i + q * 7, q, z(i)); if (d && !d(p)) continue; linea(c, [P(p), P(en(i + q * 7 + 1.1, q, z(i)))], 'rgba(140,98,40,.55)', .6, i); } };
+    if (parte === 'atras') { if (hn < 0) { blob(c, borde, REVES); pinta(() => Z - .05, [1.25, 1.45]); hebras(); } return; }
+    // (el medio aro que mira a la cámara, de punta a punta)
+    const cerca = Array.from({ length: N }, (_, i) => punto(ap(Rh, [Math.cos(i / N * TAU), Math.sin(i / N * TAU), 0]), V) > 0), i0 = cerca.findIndex((x, i) => x && !cerca[(i + N - 1) % N]), I = []; if (i0 >= 0) for (let k = -1; k <= N; k++) { I.push(i0 + k); if (k >= 0 && !cerca[(i0 + k) % N]) break; }
+    if (hn >= 0 || I.length < 3) { blob(c, borde, COPA); pinta(() => Z - .03, [1.28, 1.48]); hebras(); }
+    const copa = [[1.02, Z], [1.0, Z + .3], [.90, Z + .58], [.66, Z + .78], [.34, Z + .87]], alto = copa.slice(1).flatMap(([q, z]) => aro(q, z).map(P)); let Q;
+    if (hn >= 0 || I.length < 3) Q = envoltura([...aro(...copa[0]).map(P), ...alto]);
+    else { const arco = I.map(i => P(en(i, ...copa[0]))), a = arco[0], b = arco[arco.length - 1], up = [P(sum(hc, Hu))[0] - P(hc)[0], P(sum(hc, Hu))[1] - P(hc)[1]], h = envoltura([...alto, a, b]), ia = h.indexOf(a), ib = h.indexOf(b);
+      if (ia < 0 || ib < 0) Q = envoltura([...arco, ...alto]); else { const ch = (i, j) => { const o = []; for (let k = i; ; k = (k + 1) % h.length) { o.push(h[k]); if (k === j) break; } return o; }, m_ = o => o.reduce((t, p) => t + p[0] * up[0] + p[1] * up[1], 0) / o.length, u = ch(ib, ia), v = ch(ia, ib).reverse(); Q = [...arco, ...(m_(u) > m_(v) ? u : v).slice(1, -1)]; } }
+    blob(c, Q, COPA); c.save(); c.beginPath(); traza(c, Q); c.closePath(); c.clip();
+    if (I.length > 2) { const ci = (q, z) => I.map(i => P(en(i, q, z))); blob(c, [...ci(1.04, Z + .02), ...ci(1.02, Z + .25).reverse()], L.hatCinta, 'rgba(40,22,18,.8)', 93); }
+    for (const [q, z] of copa.slice(2)) pinta(() => z, [q * .97], p => punto(res(p, sum(hc, por(Hu, rad * (Z + .1)))), V) > .1 * rad); c.restore();
+    if (hn < 0 && I.length > 2) { const de = I.map(i => P(en(i, 1.03, Z))), fu = I.map(i => P(en(i, ala(i), zAla(i)))); blob(c, recta([...de, ...[...fu].reverse()]), REVES, false); linea(c, de, INK, 1, 94); linea(c, fu, INK, 1, 95); hebras(); }
+}
 function dibujar(c, av, pose, o = {}){
   const s = o.s || 2; K = s / 2; KL = trazo(K); boil = Math.floor((o.t || 0) * 6);
   const r = E.armar(av, pose, { dir: o.dir ?? 4, rumbo: o.rumbo, x: o.mundo?.[0] || 0, y: o.mundo?.[1] || 0 });
@@ -464,7 +484,7 @@ function dibujar(c, av, pose, o = {}){
     if (pose.vierte > 0 && /^(botella|tetera)$/.test(cosa) && /^(vaso|taza)/.test(pose.mano[1 - l] || '')) meter(Math.max(H(r.mano[0]), H(r.mano[1])) * (fB ? 0 : 1) + (fB ? dAb + .1 : .85), () => chorro(c, r, l, P, s));   // (lo que cae)
   }
   // (el maletín del viaje: en la mano que cuelga; si necesita las dos, o se sienta, lo deja al lado, en el suelo. Adentro de la casa, no —como el sombrero—)
-  if (TR && L.maletin && !pose.sinSombrero && !pose.almohada && o.soloBrazos == null && !o.soloCabeza) { const libre = !(pose.mano || []).some(Boolean) && !pose.objetos?.length && !pose.asiento && r.cadera[2] > m.L * .8, l = [1, 0].find(l => r.muneca[l][2] < r.hombro[l][2] - m.brazo * .55);
+  if (TR && L.maletin && !(pose.adentro ?? pose.sinSombrero) && !pose.almohada && o.soloBrazos == null && !o.soloCabeza) { const libre = !(pose.mano || []).some(Boolean) && !pose.objetos?.length && !pose.asiento && r.cadera[2] > m.L * .8, l = [1, 0].find(l => r.muneca[l][2] < r.hombro[l][2] - m.brazo * .55);
     if (libre && l != null) { deBrazo = false; const q = sum(r.mano[l], ap(r.R0, [(l ? 1 : -1) * .5, 0, -.5])); meter(H(r.mano[l]) + .7, () => maletin(c, q, r.R0, P, s, V)); }
     else if (!o.pers || !pose.enBrazos) { const q = sum([r.cadera[0], r.cadera[1], Math.min(r.tobillo[0][2], r.tobillo[1][2]) - m.tobillo + 8.1], ap(r.R0, [m.cadera + 8, -1, 0])); meter(H([q[0], q[1], 2]), () => maletin(c, q, r.R0, P, s, V, true)); } }
   deBrazo = false; if (o.soloBrazos != null) { partes.filter(p => p.brazo).sort((a, b) => a.d - b.d).forEach(p => p.f()); return r; }
@@ -517,13 +537,14 @@ function dibujar(c, av, pose, o = {}){
   const linPelo = az => { const a = Math.abs(az), pat = L.estilo === 'corto' ? -6 : L.estilo === 'calvo' ? 40 : L.estilo === 'viejo' || L.estilo === 'moño' ? -12 : -30;
     const t = Math.max(0, Math.min(1, (a - 18) / 72));
     return a < 125 ? frente - (frente - pat) * Math.pow(t, 2.1) : pat + (-38 - pat) * Math.min(1, (a - 125) / 20); };
+  const conSombrero = !!L.hat && !pose.almohada && (pose.paja ? pose.paja.en === 'puesto' : !pose.sinSombrero);   // (puesto: lo dice el gesto de ponérselo o sacárselo —pose.paja—; si no, pose.sinSombrero)
   const casco = L.estilo === 'calvo' ? 1 : F.casco, kp = casco / 1.07;   // (el volumen del pelo sobre el cráneo)
   meter(H(hc) + .3, () => {
     const cc = P(hc), R = rad * s, k = rad / 8, todo = [];
     if (F.claves) {   // (la cabeza dibujada por claves; si no, la de bulto que sigue)
       const aros = cu && L.lamina && CLAVE[L.lamina]?.lazos ? [-1, 1].map((d, i) => { const Hr = ap(r.Rh, [d, 0, 0]), q = sum(hc, por(Hr, rad)), e = aroConPeso(cu, i, q, rad * .9, dtC, o.aire), a = P(q), b = P(sum(q, [e[0], e[1], 0])); return { cerca: punto(Hr, V), dx: b[0] - a[0] }; }).sort((a, b) => b.cerca - a.cerca).map(x => x.dx) : null;   // (el de acá y el de allá: cuánto se corre cada uno, en la pantalla)
       const X = caraDe(pose.cara || o.cara), parpadea = o.t != null && X.ojos !== 'cerrados' && X.ojos !== 'arco' && ((o.t + (av.nombre.length * .37)) % 3.7) < .13;
-      cabezaDibujada(c, { tapada: !!pose.almohada || (L.hat && !L.hatCinta && !pose.sinSombrero), escote: !o.sinRopa, cuello: P(base), kc, cc, U: R * .885, Hf: f0, Hu: u0, quita: .9 * E.camara.alto * RAD * Math.max(0, u0[2]), V, P, hc, L, F, X, ojos: parpadea ? 'cerrados' : X.ojos, s, sien: o.sien, aros });  return; }
+      cabezaDibujada(c, { tapada: !!pose.almohada || (conSombrero && !L.hatCinta), escote: !o.sinRopa, cuello: P(base), kc, cc, U: R * .885, Hf: f0, Hu: u0, quita: .9 * E.camara.alto * RAD * Math.max(0, u0[2]), V, P, hc, L, F, X, ojos: parpadea ? 'cerrados' : X.ojos, s, sien: o.sien, aros });  return; }
     const fino = s > 6 ? .5 : 1;
     for (let az = -180; az < 180; az += 18 * fino) for (let el = -90; el <= 90; el += 15 * fino) todo.push(P(esf(az, el, el >= linPelo(az) ? casco : 1)));
     const contorno = envoltura(todo), camino = () => { c.beginPath(); traza(c, contorno, .6 * K, .4 * K); c.closePath(); };
@@ -616,7 +637,7 @@ function dibujar(c, av, pose, o = {}){
     if (L.estilo !== 'calvo') for (const [a, e0, a1, e1] of [[-20, 76, -55, 44], [25, 72, 58, 40], [150, 55, 160, 5], [-140, 50, -150, 0], [100, 55, 112, 18], [-95, 58, -108, 20]]) if (ve(a, e0) > .25 && ve(a1, e1) > .25) linea(c, [P(esf(a, e0, 1.07 * kp)), P(esf((a + a1) / 2 + 6, (e0 + e1) / 2, 1.08 * kp)), P(esf(a1, e1, 1.07 * kp))], L.hairD, .75, Math.round(a));
   });
   // ---- la corona de flores que se trenzó: sobre el pelo (con sombrero, alrededor de la copa)
-  if (pose.corona) { const con = L.hat && !pose.almohada && !pose.sinSombrero, cen = sum(hc, por(Hu, rad * (con ? 1.06 : .52) + rad * Math.max(0, F.casco * F.alto - 1.07) * .85)), rr = rad * (con ? .74 : .93); meter(H(hc) + rad * 1.05, () => corona(c, cen, r.Rh, rr, rr, P, s, p => punto(res(p, cen), V) > -.1 * rad)); }
+  if (pose.corona) { const con = conSombrero, cen = sum(hc, por(Hu, rad * (con ? 1.06 : .52) + rad * Math.max(0, F.casco * F.alto - 1.07) * .85)), rr = rad * (con ? .74 : .93); meter(H(hc) + rad * 1.05, () => corona(c, cen, r.Rh, rr, rr, P, s, p => punto(res(p, cen), V) > -.1 * rad)); }
   // ---- el pelo que sobresale: trenzas, moño, rizos, lazo
   const tz = L.estilo === 'trenzas' && peloConPeso(r, m, { hc, rad, Hf, Hr, Hu, trenzas: [-1, 1].map(sd => esf(sd * 138, -30, Math.max(1, casco * .9))), casco: Math.max(1, casco * .9) }, cu?.pelo, dtC, cu && !dtC);   // (con peso: caen, chocan con el cuerpo y se mecen)
   if (tz) for (const sd of [-1, 1]) {
@@ -673,27 +694,11 @@ c.beginPath(); c.moveTo(...pt(-.30, -.55)); c.bezierCurveTo(...pt(-.45, .35), ..
   // ---- el sombrero
   const sube = por(Hu, rad * Math.max(0, F.casco * F.alto - 1.07) * .85), hc0 = sum(hc, sube), saca = suaveK(((-(pose.inclinar || 0)) - 38) / 36), junto = sum(hc0, por(ap(r.R0, [1, 0, 0]), rad * 2.35));
   // (el de paja de la lámina: copa redonda con su cinta, ala ancha y deshilachada, echado hacia atrás; de frente, el ala pasa por detrás de la cabeza y se le ve el revés)
-  const dePaja = (hc, Rh, parte) => {
-    const Hu = ap(Rh, [0, 0, 1]), hn = punto(Hu, V), N = 40, en = (i, q, z) => { const a = i / N * TAU; return sum(hc, ap(Rh, [Math.cos(a) * q * rad, Math.sin(a) * q * rad, z * rad])); }, aro = (q, z) => Array.from({ length: N }, (_, i) => en(i, q, z));
-    const Z = .52, COPA = '#e6bd6c', REVES = '#d6a957', ala = i => 1.62 + .03 * Math.sin(i * 1.9) + .02 * Math.sin(i * 4.3), zAla = i => Z - .10 + .06 * Math.sin(i / N * TAU), borde = Array.from({ length: N }, (_, i) => P(en(i, ala(i), zAla(i))));
-    const hebras = () => { if (s < 3) return; for (const i of [3, 4, 17, 18, 27]) { const a = P(en(i, ala(i) - .08, zAla(i))), b = P(en(i + (i % 2 ? .5 : -.4), ala(i) + .17, zAla(i) + (i % 2 ? .07 : -.04))); linea(c, [a, b], '#8f6a34', .8, i); } };
-    const pinta = (z, qs, d) => { if (s < 3) return; for (let i = 0; i < N; i += 3) for (const q of qs) { const p = en(i + q * 7, q, z(i)); if (d && !d(p)) continue; linea(c, [P(p), P(en(i + q * 7 + 1.1, q, z(i)))], 'rgba(140,98,40,.55)', .6, i); } };
-    if (parte === 'atras') { if (hn < 0) { blob(c, borde, REVES); pinta(() => Z - .05, [1.25, 1.45]); hebras(); } return; }
-    // (el medio aro que mira a la cámara, de punta a punta)
-    const cerca = Array.from({ length: N }, (_, i) => punto(ap(Rh, [Math.cos(i / N * TAU), Math.sin(i / N * TAU), 0]), V) > 0), i0 = cerca.findIndex((x, i) => x && !cerca[(i + N - 1) % N]), I = []; if (i0 >= 0) for (let k = -1; k <= N; k++) { I.push(i0 + k); if (k >= 0 && !cerca[(i0 + k) % N]) break; }
-    if (hn >= 0 || I.length < 3) { blob(c, borde, COPA); pinta(() => Z - .03, [1.28, 1.48]); hebras(); }
-    const copa = [[1.02, Z], [1.0, Z + .3], [.90, Z + .58], [.66, Z + .78], [.34, Z + .87]], alto = copa.slice(1).flatMap(([q, z]) => aro(q, z).map(P)); let Q;
-    if (hn >= 0 || I.length < 3) Q = envoltura([...aro(...copa[0]).map(P), ...alto]);
-    else { const arco = I.map(i => P(en(i, ...copa[0]))), a = arco[0], b = arco[arco.length - 1], up = [P(sum(hc, Hu))[0] - P(hc)[0], P(sum(hc, Hu))[1] - P(hc)[1]], h = envoltura([...alto, a, b]), ia = h.indexOf(a), ib = h.indexOf(b);
-      if (ia < 0 || ib < 0) Q = envoltura([...arco, ...alto]); else { const ch = (i, j) => { const o = []; for (let k = i; ; k = (k + 1) % h.length) { o.push(h[k]); if (k === j) break; } return o; }, m_ = o => o.reduce((t, p) => t + p[0] * up[0] + p[1] * up[1], 0) / o.length, u = ch(ib, ia), v = ch(ia, ib).reverse(); Q = [...arco, ...(m_(u) > m_(v) ? u : v).slice(1, -1)]; } }
-    blob(c, Q, COPA); c.save(); c.beginPath(); traza(c, Q); c.closePath(); c.clip();
-    if (I.length > 2) { const ci = (q, z) => I.map(i => P(en(i, q, z))); blob(c, [...ci(1.04, Z + .02), ...ci(1.02, Z + .25).reverse()], L.hatCinta, 'rgba(40,22,18,.8)', 93); }
-    for (const [q, z] of copa.slice(2)) pinta(() => z, [q * .97], p => punto(res(p, sum(hc, por(Hu, rad * (Z + .1)))), V) > .1 * rad); c.restore();
-    if (hn < 0 && I.length > 2) { const de = I.map(i => P(en(i, 1.03, Z))), fu = I.map(i => P(en(i, ala(i), zAla(i)))); blob(c, recta([...de, ...[...fu].reverse()]), REVES, false); linea(c, de, INK, 1, 94); linea(c, fu, INK, 1, 95); hebras(); }
-  };
-  const inclinado = (Rh, gr) => { const a = gr * RAD, cs = Math.cos(a), sn = Math.sin(a); return [0, 1, 2].flatMap(i => [Rh[i * 3], Rh[i * 3 + 1] * cs + Rh[i * 3 + 2] * sn, Rh[i * 3 + 2] * cs - Rh[i * 3 + 1] * sn]); };
-  if (L.hat && L.hatCinta && !pose.almohada && !pose.sinSombrero && saca <= 0) meter(H(hc) - .2, () => dePaja(hc, inclinado(r.Rh, L.hatAtras || 0), 'atras'));
-  if (L.hat && !pose.almohada && !pose.sinSombrero) meter(saca > .5 ? H([junto[0], junto[1], 1]) : H(hc) + rad, () => {   // (adentro de una casa, sin sombrero: pose.sinSombrero)
+  const dePaja = (hc, Rh, parte) => paja(c, L, rad, P, V, s, hc, Rh, parte);
+  if (conSombrero && L.hatCinta && saca <= 0) meter(H(hc) - .2, () => dePaja(hc, inclinado(r.Rh, L.hatAtras || 0), 'atras'));
+  // (en las manos: pose.paja { c: desde el suelo bajo la cadera —x a su derecha, y adelante—, th: cuánto echado hacia atrás —90: la copa hacia ella— })
+  if (L.hatCinta && pose.paja?.c) { const q = sum([r.cadera[0], r.cadera[1], 0], ap(r.R0, pose.paja.c)), R = inclinado(r.R0, pose.paja.th); meter(Math.max(H(q), pose.paja.alta ? H(hc) + rad : -1e9), () => { dePaja(q, R, 'atras'); dePaja(q, R, 'adelante'); }); }
+  if (conSombrero) meter(saca > .5 ? H([junto[0], junto[1], 1]) : H(hc) + rad, () => {   // (adentro de una casa, sin sombrero: pose.sinSombrero)
     // (pose.sombrero { eje, ang }: si choca con algo, se ladea —gira sobre la cabeza—; ver Colisiones.sombrero)
     let Hu = ap(r.Rh, [0, 0, 1]), Rh = r.Rh;
     if (pose.sombrero?.ang > .5) { const [x, y, z] = pose.sombrero.eje, a = pose.sombrero.ang * RAD, cs = Math.cos(a), sn = Math.sin(a), t1 = 1 - cs;
@@ -2098,6 +2103,7 @@ function suelta(c, ob, L, P, s, t, V){
     if (respLejos) resp(); if (brazoLejos) brazo();
     bloque(A, B, 0, 10, 0, 0, col, cl); bloque(A - 1.5, B - 3.5, 10, 12.5, .5, -1.5, cl, '#9a6244');
     if (!respLejos) resp(); if (!brazoLejos) brazo();
+  } else if (/^(estante|espejo|cuadro|perchero)$/.test(ob.cosa) && (([p, q, u]) => (q[0] - p[0]) * (u[1] - p[1]) > (q[1] - p[1]) * (u[0] - p[0]))([[-5, 45], [5, 45], [5, 55]].map(([x, z]) => P(L(x, 3, z))))) {   // (lo colgado, visto desde detrás del muro —el de adelante, recortado—: no se ve)
   } else if (ob.cosa === 'estante') {   // (las repisas en la pared —contra el muro, hacia +b—, con frascos y botellas)
     const A = (ob.a || 30) / 2, z0 = ob.z0 ?? 44, n = ob.repisas || 3, col = ob.color || '#8a6038', FR = ['#c98a4c', '#6f8f6a', '#d9c9a0', '#9a5a4a', '#5a7a9a', '#e0d2b0'];
     const m = Math.max(2, Math.floor(2 * A / 3.4));
@@ -2133,6 +2139,10 @@ function suelta(c, ob, L, P, s, t, V){
     blob(c, [L(-A - 1, b, z0 - 1), L(A + 1, b, z0 - 1), L(A + 1, b, z1 + 1), L(-A - 1, b, z1 + 1)].map(P), '#2e221a');
     blob(c, [L(-A, b - .1, z0), L(A, b - .1, z0), L(A, b - .1, z1), L(-A, b - .1, z1)].map(P), '#a9c0c8', false);
     linea(c, [P(L(-A * .5, b - .2, z1 - 2)), P(L(A * .1, b - .2, z0 + 4))], 'rgba(255,255,255,.65)', 1, 3);
+  } else if (ob.cosa === 'perchero') {   // (el perchero: una tabla en la pared con tres clavijas; de la del medio cuelga el sombrero —hay: si está ahí; sombrero: cómo es, D.sombreroDe(av)—)
+    const A = (ob.a || 24) / 2, z = 51, b = 3.3; blob(c, [L(-A, b, z - 2), L(A, b, z - 2), L(A, b, z + 2), L(-A, b, z + 2)].map(P), '#8e6544');
+    for (const a of [-A * .68, 0, A * .68]) { linea(c, [P(L(a, b, z)), P(L(a, b - 2.6, z + .9))], '#5a3a24', 1.7 * s / 2, a + 30); ell(c, ...P(L(a, b - 2.8, z + .95)), .75 * s, .75 * s, '#b98a5c'); }
+    if (ob.hay && ob.sombrero) { const o0 = L(0, 0, 0), x = res(L(1, 0, 0), o0), y = res(L(0, 1, 0), o0), R = inclinado([0, 1, 2].flatMap(i => [x[i], y[i], i === 2 ? 1 : 0]), 90), q = L(0, CUELGA.b, CUELGA.z); for (const p of ['atras', 'adelante']) paja(c, { hatCinta: ob.sombrero.cinta }, ob.sombrero.rad, P, V, s, q, R, p); }
   } else if (ob.cosa === 'cerca') {   // (una cerca de palos: de a = 0 a a = largo)
     const n = Math.max(2, Math.round(ob.largo / 12)), pa = k => k / n * ob.largo;
     for (let k = 0; k <= n; k++) blob(c, capsula(P(L(pa(k), 0, 0)), P(L(pa(k), 0, 16)), 1 * s, .9 * s), '#9a7a58');
@@ -2454,7 +2464,9 @@ function ordena(grupos, ojo, Pt, ve){
     raiz(X[0]).junto = raiz(U[0]); for (const o of [...X, ...U]) { o.d0 = Math.min(...o.items.map(x => x.d)); o.d1 = Math.max(...o.items.map(x => x.d)); } }
   for (let n = 0, cambia = true; cambia && n < 12; n++) { cambia = false; for (const [X, Y] of R) { const x = raiz(X), y = raiz(Y); if (x === y) continue; const falta = Y.d1 + y.mas - X.d0 - x.mas; if (falta >= 0) { x.mas += falta + .02; cambia = true; } } }
   for (const o of G) { const m = raiz(o).mas; if (m) for (const x of o.items) x.d += m; } }
+// (el sombrero que cuelga de una clavija, a z de alto: la copa hacia la pieza, el ala contra la pared)
+const CUELGA = { b: 4.1, z: 47.5 }, sombreroDe = av => av?.look.hatCinta ? { cinta: av.look.hatCinta, rad: E.armar(av, E.POSTURAS.de_pie).m.cabeza } : null;
 const ASIENTO_SILLA = 11.5, ASIENTO_SOFA = 12.5;   // (la altura de lo que se sienta: quien se sienta en una silla o el sofá queda con el trasero ahí)
-const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante', 'cuadro']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
-return { testigo, piso, cuadro, enMano, forma, asentando, tomas, LARGO_UTIL, AGARRE, cesta, vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK, viento, soplar, vaiven, hojea };
+const EN_LA_PARED = new Set(['ventana', 'espejo', 'estante', 'cuadro', 'perchero']);   // (lo que cuelga de un muro: con el ojo adentro, va con la perspectiva del muro)
+return { sombreroDe, testigo, piso, cuadro, enMano, forma, asentando, tomas, LARGO_UTIL, AGARRE, cesta, vestir, libro, FORMAS, CARAS, caraDe, alHablar, CABALLO_BOCA, CARRO, EN_LA_PARED, ASIENTO_SILLA, ASIENTO_SOFA, dibujar, mueble, proyeccion, ordenar, esquinas, acomoda, huellaDe, grupoDe, ALTOS, casco, seTapan, delante, mariposa, ALAS: Object.keys(ALAS), sobreMesa, papel, sketch, blob, ell, linea, INK, viento, soplar, vaiven, hojea };
 });

@@ -56,7 +56,7 @@ resumen: Desayunan los tres. Un solo plano, de principio a fin.
 se_activa: baja.come empieza
 sin_parar: si
 ---
-ana: [contenta] Hoy tengo mucha hambre. En las mañanas nunca estoy en lo más hondo de la desesperación. #cam:general:ana:normal:fija:desde_sofa #corte
+ana: [contenta] Hoy tengo mucha hambre. En las mañanas nunca estoy en lo más hondo de la desesperación. #cam:general:matthew:normal:fija:desde_sofa #corte
 marilla: [seria] Come, que se enfría.
 ana: [pensativa] Matthew, ¿a usted no le parece que las mañanas son todas distintas? [pausa] La de hoy huele a manzana.
 matthew: [pensativo] Bueno, pues… [pausa] no sabría decirte. [sonríe levemente] Puede ser. #sosten:3

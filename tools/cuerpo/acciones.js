@@ -38,7 +38,7 @@ return [
   ['Labores y lectura', [g('leer', 0, 'sentada'), g('coser', 0, 'sentada'), g('tejer', 0, 'sentada'), g('fumar_pipa', 0, 'sentada')]],
   ['Descansar y dormir', [...gs('descansar', 'dormir', 'llorar_en_la_cama'), g('rezar', 'rezar')]],
   ['Puertas y ventanas', gs('abrir_la_puerta', 'cerrar_la_puerta', 'mirar_la_puerta', 'mirar_desde_la_puerta', 'mirar_por_la_ventana', 'esperar_nerviosa', 'otear')],
-  ['Arreglarse', gs('arreglarse', 'medirse_el_vestido', 'lucir_el_vestido', 'echarse_la_trenza', 'saludarse_en_el_vidrio')]]],
+  ['Arreglarse', gs('arreglarse', 'ponerse_el_sombrero', 'sacarse_el_sombrero', 'medirse_el_vestido', 'lucir_el_vestido', 'echarse_la_trenza', 'saludarse_en_el_vidrio')]]],
 ['En la granja', [
   ['Animales', gs('ordeñar', 'dar_de_comer', 'acodarse')],
   ['Campo y huerta', gs('azadonar', 'regar', 'hachar', 'clavar')],

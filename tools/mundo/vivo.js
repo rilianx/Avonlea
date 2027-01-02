@@ -98,6 +98,8 @@
       trajes: D.trajes || {}, deTrajes,
       // (qué lleva puesto —'siempre', 'llegada'…—, y ponérselo de una vez: el botón 👗)
       traje: q => D.trajes?.[q] ? M.get(['traje', q]) : null, vestir(q, cual){ if (D.trajes?.[q]?.tiene[cual]) M.vale(['traje', q], cual); },
+      // (el sombrero: 'puesto', o el perchero donde cuelga; con cual: el cuerpo ya se lo puso, o lo colgó)
+      sombrero(q, cual){ if (!D.sombreros?.[q]) return null; if (cual) M.vale(['sombrero', q], cual); return M.get(['sombrero', q]); },
       // (mojada: el cuerpo entró al agua —o se secó—, y el lógico lo sabe; sin si: ¿lo está?)
       mojada(q, si){ const c = ['como_esta', q, 'mojada'], ya = M.get(c) != null; if (si !== undefined && si !== ya) { M.vale(c, si ? Math.floor(t / 1440) + 1 : null); if (si) M.vale(['como_esta_t', q, 'mojada'], t); } return M.get(c) != null; },
       retener(q, si = true, callada = false){ const c = de(q); if (c.preso === si) return; c.preso = si; if (callada) { c.llego = false; c.t = 0; } else if (!si && c.orden) { c.llego = false; c.t = 0; mando.orden(q, c.orden); } },

@@ -86,7 +86,7 @@ const ui = VivosUI({ barra: arriba, onCambio: () => setTimeout(opciones, 50) });
 window.BOCA = (P, p) => { const b = ui.boca(P.q || qQ(P)); if (!b) return ''; const t = Math.floor(b.t * 10) / 10; p.cara = Habla.cara(p.cara, b.p, t, b.hay, .1); if (Habla.conCabeza(p, b.p, t, b.hay)) p.cabeza = p.cabeza.map(x => Math.round(x / 2) * 2); return '🗣' + p.cara + (p.cabeza || ''); };
 let MIRA_A = null, tEsta = 0, ultimaCh = null;
 const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && P.pieza === VISTA_PZ && (P.pieza !== 'afuera' || (Math.abs(P.x * ESC + OX - innerWidth / 2) < innerWidth * .6 && Math.abs(P.y * ESC + OY - innerHeight / 2) < innerHeight * .6)); };
-const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, pasado: Object.fromEntries(Object.keys(LENGUAJE.trajes).map(q => ['traje.' + q, Avatares[q]?.traje || 'siempre'])),   // (con qué traje empieza: el que tenía puesto, o ?traje=)
+const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, pasado: { 'sombrero.ana': 'puesto', ...Object.fromEntries(Object.keys(LENGUAJE.trajes).map(q => ['traje.' + q, Avatares[q]?.traje || 'siempre'])) },   // (con qué traje empieza: el que tenía puesto, o ?traje=)
   ...(+(/[?&]dia=(\d+)/.exec(location.search) || [])[1] ? { dia: +/[?&]dia=(\d+)/.exec(location.search)[1] } : {}), mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') terminarCharla(P); cumplir(q, o); },
   dice(q, t, piensa, marcas){ if (seVe(q)) ui.decir(q, t, piensa, marcas); },
@@ -122,7 +122,7 @@ GANCHO.cuadro = dt => { botonSalto?.(); if (V.deTrajes.pone(V, Avatares, Dibujo.
   llevan2(); for (const P of GENTE) { const q = qQ(P); if (q && (P.vive || V.mandada(q))) { if (P.orden && (P.hace || P.orden.tipo === 'va') && quietaV(P)) V.llego(q);
       if (P.orden?.abre && !P.abrio && P.hace && !P.g && !P.clip && quietaV(P) && !V.preso(P.q)) { P.abrio = true; P.t0 = reloj; hacerOrden(P, P.orden); continue; }   // (ya llamó: ahora, lo que hace mientras los espera)
       // (los que terminan pronto lo suyo —clavar una vez, servir— y siguen con eso: otra vez)
-      if (P.orden?.tipo === 'hace' && P.hace && P.orden.gesto && !P.g && !P.clip && quietaV(P) && reloj - P.t0 > 4 && !V.preso(P.q) && !/dormir|dejar|recoger|entregar|recibir/.test(P.orden.verbo + P.orden.gesto)) { P.t0 = reloj; hacerOrden(P, P.orden); } }
+      if (P.orden?.tipo === 'hace' && P.hace && P.orden.gesto && !P.g && !P.clip && quietaV(P) && reloj - P.t0 > 4 && !V.preso(P.q) && !/dormir|dejar|recoger|entregar|recibir|sombrero/.test(P.orden.verbo + P.orden.gesto)) { P.t0 = reloj; hacerOrden(P, P.orden); } }
   }
   for (const P of GENTE) if (P.vive && duerme(P) && !P.trans && Math.floor(reloj / 5) !== Math.floor((reloj - dt) / 5) && seVe(P.q)) ui.decir(P.q, '💤');
   barraDelCarro(); tEsta += dt; const ch = V.M.charlas().find(c => c.quienes.includes(YO.q));
@@ -142,8 +142,8 @@ ui.reloj(V, { quienes: ['marilla', 'matthew'], nombres: { marilla: 'Marilla', ma
 
 // ---------------------------------------------------------------- tocar algo: acercarse, y el menú
 const EMOJI_V = { ana: '👧', diana: '👧', marilla: '👩', matthew: '👨' };
-const JUNTO_DE = { mesa: 'mesa', sofa: 'sofa', estufa: 'estufa', fregadero: 'fregadero', cama: 'cama', ventana: 'ventana', espejo: 'espejo', lavatorio: 'lavatorio', silla: 'mesa' };
-const TITULO_V = { mesa: 'La mesa', sofa: 'El sofá', estufa: 'La estufa', fregadero: 'El fregadero', cama: 'La cama', ventana: 'La ventana', espejo: 'El espejo', alacena: 'La alacena', armario: 'El armario', repisas: 'Las repisas', mantequera: 'La mantequera', lavatorio: 'El lavatorio', puerta: 'La puerta' };
+const JUNTO_DE = { mesa: 'mesa', sofa: 'sofa', estufa: 'estufa', fregadero: 'fregadero', cama: 'cama', ventana: 'ventana', espejo: 'espejo', perchero: 'perchero', lavatorio: 'lavatorio', silla: 'mesa' };
+const TITULO_V = { mesa: 'La mesa', sofa: 'El sofá', estufa: 'La estufa', fregadero: 'El fregadero', cama: 'La cama', ventana: 'La ventana', espejo: 'El espejo', perchero: 'El perchero', alacena: 'La alacena', armario: 'El armario', repisas: 'Las repisas', mantequera: 'La mantequera', lavatorio: 'El lavatorio', puerta: 'La puerta' };
 const enPantalla = (x, y) => [x * ESC + OX, y * ESC + OY];
 function sitioDeMueble(pz, m){ const S = PIEZAS[pz].sitios; const j = m.puertas ? 'armario' : m.cosa === 'caja' && S.alacena ? 'alacena' : m.cosa === 'estante' ? (S.repisas ? 'repisas' : 'alacena') : m.cosa === 'mantequera' ? 'mantequera' : JUNTO_DE[m.cosa]; return j && (S[j] || j === 'mantequera') ? j : m.cosa === 'silla' ? 'silla' : null; }
 const EXTRA_V = { mesa: [['🍞 amasar', 'amasar'], ['👕 planchar', 'planchar']], estufa: [['🥄 revolver la olla', 'revolver']], sofa: [['🧶 tejer', 'tejer'], ['☕ tomar té', 'beber']], ventana: [['💭 soñar despierta', 'soñar']] };
@@ -154,6 +154,7 @@ function opsMueble(P, pz, j){
   for (const [t, g] of EXTRA_V[j] || []) if (existe(g) && (j !== 'mesa' || pz === 'cocina') && !ops.some(o => o[0] === t)) ops.push([t, () => GE.GESTOS[g].postura === 'sentada' ? hacerAqui(P, g) : hacer(P, g, j)]);
   if (j === 'mesa') { const l = ESTADO_PIEZAS.mesa[pz] || [];
     if (P.mano) ops.unshift([`⬇ dejar ${NOMBRE_COSA[P.mano] || P.mano}`, () => pulsar('⬇ dejar', 'en la mesa')]); else for (const k of new Set(l.map(c => c.k))) ops.unshift([`✋ tomar ${NOMBRE_COSA[k] || k}`, () => pulsar('✋ tomar', NOMBRE_COSA[k] || k)]); }
+  if (j === 'perchero' && P.q === 'ana') { const s = elSombrero(P); if (s === 'puesto') ops.push(['👒 colgar el sombrero', () => conSombrero2(P, 'sacarse_el_sombrero')]); else if (s === pz) ops.push(['👒 ponerse el sombrero', () => conSombrero2(P, 'ponerse_el_sombrero')]); }
   if (j === 'cama' && pz === 'pieza' && qQ(P)) for (const [t, args] of V.deTrajes.ops(V, qQ(P))) ops.push([t, () => pedir2('cambiarse', args)]);
   return ops; }
 // (lo que ya sabe hacer la barra de abajo: su mismo botón)

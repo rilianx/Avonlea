@@ -71,7 +71,7 @@ export const escenas = {
     sin_parar: true,
     hablan: ['ana', 'marilla', 'matthew'],
     cuerpo: [
-      { q: 'ana', t: "Hoy tengo mucha hambre. En las mañanas nunca estoy en lo más hondo de la desesperación.", camara: camara('general', 'ana', 'normal', 'fija', 'desde_sofa'), corte: corte('seco'), marcas: [acota(0, 'feliz')] },
+      { q: 'ana', t: "Hoy tengo mucha hambre. En las mañanas nunca estoy en lo más hondo de la desesperación.", camara: camara('general', 'matthew', 'normal', 'fija', 'desde_sofa'), corte: corte('seco'), marcas: [acota(0, 'feliz')] },
       { q: 'marilla', t: "Come, que se enfría.", marcas: [acota(0, 'seria')] },
       { q: 'ana', t: "Matthew, ¿a usted no le parece que las mañanas son todas distintas? La de hoy huele a manzana.", marcas: [acota(0, 'pensativa'), acota(68, 'pausa')] },
       { q: 'matthew', t: "Bueno, pues… no sabría decirte. Puede ser.", sosten: 3, marcas: [acota(0, 'pensativa'), acota(13, 'pausa'), acota(32, 'sonrie', "leve")] },

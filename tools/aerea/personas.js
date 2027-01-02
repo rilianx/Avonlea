@@ -3,7 +3,7 @@
 'use strict';
 const FW = 72, FH = 96, PIE = 82, ALTO_ANA = 50;
 // (los muebles que traen los gestos: aquí no se dibujan, están en la pieza)
-const MUEBLE = new Set(['mesa', 'silla', 'sofa', 'estufa', 'fregadero', 'ventana', 'cama', 'caja', 'pesebre', 'mantequera', 'vaca', 'heno']);
+const MUEBLE = new Set(['mesa', 'silla', 'sofa', 'estufa', 'fregadero', 'ventana', 'cama', 'caja', 'pesebre', 'mantequera', 'vaca', 'heno', 'perchero']);
 // (la dirección del 3D para un ángulo de pantalla —0: hacia el fondo, 90: a la derecha—, según hacia qué lado gira el esqueleto)
 const DIR_X = (() => { const E = Esqueleto; E.ponerCamara(26, 0); const r = E.armar(Avatares.ana, E.POSTURAS.de_pie, { dir: 2 }), fw = E.v.ap(r.R0, [0, 1, 0]), a = E.pantalla(fw), b = E.pantalla([0, 0, 0]); return Math.sign(a[0] - b[0]) || 1; })();
 const dir3D = ang => ((Math.round((DIR_X > 0 ? ang : 360 - ang) / 45) % 8) + 8) % 8;

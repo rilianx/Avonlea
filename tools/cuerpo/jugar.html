@@ -265,6 +265,12 @@ function sillas3(dt){ D.acomoda(MUEBLES_CASA, m => { for (const Q of CUERPOS) { 
   if ((Q.ir?.m === m || (Q.ir && Q.vaSilla === m)) && Math.hypot(Q.x - m.casa[0], Q.y - m.casa[1]) < 40) return {}; } return null; }, dt); }
 /* (ir a dormir: Cama3d.rutina —el camisón, abrir la cama, sentarse, recostarse, taparse—; y levantarse, lo mismo al revés, un
    poco más rápido, pase lo que pase: si algo la saca de ahí —la llaman, la mueven, toca hacer otra cosa—, primero se levanta y después eso) */
+/* EL SOMBRERO: puesto, o colgado en un perchero ('pieza', 'cocina'). Lo sabe el lógico (V.sombrero), y solo cambia cuando se lo
+   pone o se lo saca; quien no tiene dónde colgarlo —Ventolina—, afuera con él y adentro sin él. Con «pon», cambió */
+function elSombrero(P, pon){ const V = window.VIVO, q = typeof qDe === 'function' ? qDe(P) : null; if (!V || q !== 'ana') return P.area === 'afuera' ? 'puesto' : 'guardado'; if (pon && V.sombrero(q) !== pon) V.sombrero(q, pon); return V.sombrero(q); }
+const percheroDe = lugar => MUEBLES_CASA.find(m => m.cosa === 'perchero' && m.lugar === lugar);
+// (hasta el perchero, y ahí se lo saca o se lo pone; después, f)
+function conSombrero3(m, nombre, f){ const S = sitioGesto(m, nombre); if (!S) return f?.(); irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.rumbo, () => { yo.usa = { m, nombre, S }; hacerGesto(nombre); yo.alFin = f ? { nombre, hacer: f } : null; }, m); }
 function aLaCama3(){ const { m, S } = yo.usa, C = Cama3d.rutina(yo.av, S); yo.enCama = { m, S, C, st: C.en(0).st }; yo.modo = 'trans'; yo.v = 0; yo.trans = { n: 'a_la_cama', t: 0, C }; }
 function deLaCama3(luego){ const e = yo.enCama; yo.g = null; yo.usa = null; yo.sale = null; yo.modo = 'trans'; yo.v = 0; yo.trans = { n: 'de_la_cama', t: 0, C: e.C, luego, ir: yo.ir, de: yo.dibujo?.pose }; yo.ir = null; }
 function pasoCama(T, dt){
@@ -272,13 +278,13 @@ function pasoCama(T, dt){
   if (!va && T.de && T.t < .7) pose = { ...E.mezclar(T.de, pose, T.t / .7), ancla: 'cadera', cara: T.t < .5 ? 'dormida' : undefined };   // (abre los ojos, se destapa, y se levanta)
   yo.rumbo = s.rumbo; [yo.x, yo.y] = va || T.t < C.dur ? e.S.p : C.pie;
   if (va && T.t >= C.dur) { yo.usa = { m: e.m, nombre: 'dormir', S: e.S }; yo.g = { nombre: 'dormir', C: GE.clip(yo.av, 'dormir'), t: .26, postura: 'de_pie' }; yo.modo = 'gesto'; }
-  if (!va && T.t >= C.dur) { yo.enCama = null; yo.modo = 'libre'; [yo.x, yo.y] = C.pie; yo.rumbo = C.rumbo; if (T.ir) { yo.ir = T.ir; T.ir.otraVez?.(0); } T.luego?.(); }
+  if (!va && T.t >= C.dur) { yo.enCama = null; yo.modo = 'libre'; [yo.x, yo.y] = C.pie; yo.rumbo = C.rumbo; const sigue = () => { if (T.ir) { yo.ir = T.ir; T.ir.otraVez?.(0); } T.luego?.(); }, pe = yo === JUG && !yo.vive && elSombrero(yo) === e.m.lugar && percheroDe(e.m.lugar); if (pe) conSombrero3(pe, 'ponerse_el_sombrero', sigue); else sigue(); }   // (recién levantada, se pone el sombrero; después, adonde iba)
   return { pose, mundo: [s.x, s.y] }; }
 // (al ordeñar, la toma: la cámara va sola hacia su izquierda, de donde se ven los baldes, y al terminar vuelve; si alguien la mueve mientras tanto, se queda ahí)
-let TOMA = null;
+let TOMA = null; const TOMAS3 = { 'ordeñar': [38, 100], sacarse_el_sombrero: [16, 50], ponerse_el_sombrero: [16, 50] };   // (el alto, y el giro desde su rumbo; con el sombrero, de atrás y de lado: que se vea el perchero)
 function tomaDeOrdeñe(dt){
-  const G = JUG.modo === 'gesto' && JUG.g?.nombre === 'ordeñar' && !JUG.vive, c = E.camara, dif = (a, b) => ((a - b + 540) % 360) - 180;
-  if (G && !TOMA) TOMA = { de: [c.alto, c.giro], a: [38, (JUG.rumbo + 100) % 360], ult: [c.alto, c.giro], va: true };
+  const G = JUG.modo === 'gesto' && !JUG.vive && TOMAS3[JUG.g?.nombre], c = E.camara, dif = (a, b) => ((a - b + 540) % 360) - 180;
+  if (G && !TOMA) TOMA = { de: [c.alto, c.giro], a: [G[0], (JUG.rumbo + G[1]) % 360], ult: [c.alto, c.giro], va: true };
   if (!TOMA) return; if (Math.abs(TOMA.ult[0] - c.alto) > .6 || Math.abs(dif(TOMA.ult[1], c.giro)) > .6) TOMA.suelta = true;   // (la movieron)
   if (!G && TOMA.va) { TOMA.va = false; if (!TOMA.suelta) TOMA.a = TOMA.de; }
   const da = TOMA.a[0] - c.alto, dg = dif(TOMA.a[1], c.giro), k = Math.min(1, dt * 3);
@@ -674,6 +680,7 @@ function moverBanquito(m, G){
   const [x, y, g] = Gestos.SITIOS_BANQUITO[st.banquito], a = (m.giro || 0) * Math.PI / 180;
   b.dyn.oculto = true; b.en = [m.en[0] + x * Math.cos(a) - y * Math.sin(a), m.en[1] + x * Math.sin(a) + y * Math.cos(a), m.en[2] || 0]; b.giro = (m.giro || 0) + g; }
 function conMueble(m, nombre){
+  if (nombre === 'dormir' && elSombrero(yo) === 'puesto' && percheroDe(m.lugar)) return conSombrero3(percheroDe(m.lugar), 'sacarse_el_sombrero', () => conMueble(m, nombre));   // (antes de acostarse, lo cuelga)
   const S = sitioGesto(m, nombre); if (!S) return; yo.vaA = S.p; yo.vaSilla = S.silla;
   irPorLaCasa(m.piso, CASA.delPlano(...S.pie), S.llega ?? S.rumbo, () => { yo.usa = { m, nombre, S }; hacerGesto(nombre); }, m);
 }
@@ -1026,7 +1033,7 @@ const suaveA = (a, b, k) => { const d = ((b - a + 540) % 360) - 180; return (a +
 const CAM = { x: 0, y: 0 };
 let t0 = performance.now(), reloj = 0;
 function paso(dt){ moverHoja(dt); tomaDeOrdeñe(dt);
-  for (const m of [...COSAS, ...MUEBLES_CASA]) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; }   // (lo que el gesto le cambia a la cosa: en cada cuadro, de nuevo)
+  for (const m of [...COSAS, ...MUEBLES_CASA]) { m.dyn = {}; if (m.cosa === 'mesa') m.platos = []; if (m.cosa === 'perchero') { m.sombrero ||= D.sombreroDe(A.ana); m.dyn.hay = window.VIVO?.sombrero('ana') === m.lugar; } }   // (lo que el gesto le cambia a la cosa: en cada cuadro, de nuevo)
   { const V = cosa('vaca');   // (acariciada: unos segundos mira a quien la acarició —dónde está ahora, en el marco de la vaca—)
     if (V.caricia && reloj - V.caricia.t0 < 6) { const [u, v] = enCosa(V, yo.x, yo.y); V.dyn.caricia = { a: u + V.huella.c[0], b: v + V.huella.c[1], t0: V.caricia.t0 }; } else V.caricia = null; }
   pasoCarro(dt); otraEnCarro(dt);
@@ -1146,7 +1153,8 @@ function pasoCuerpo(dt){
       const b = G.postura === 'de_pie' ? pose : { ...E.posturaDe(av, G.postura), ancla: 'cadera' };
       const m = E.mezclar(b, f, k); if (f.alto != null && b.alto == null) { const z = E.armar(av, b).cadera[2]; m.alto = z + (f.alto - z) * k; }   // (lo que tiene su altura —acostada en la cama, encima del colchón—: de la de ahora a esa)
       pose = C.anda ? { ...pose, brazos: m.brazos, cabeza: m.cabeza, inclinar: m.inclinar } : m;   // (si anda, solo los brazos y la cabeza son del gesto)
-      Object.assign(pose, { mano: f.mano, manos: f.manos, cara: f.cara, objetos: k > .3 ? f.objetos : undefined, posada: f.posada && !G.cosa ? { ...f.posada, cosa: G.suelta || 'manzana' } : undefined, apunta: f.apunta, corona: f.corona });
+      Object.assign(pose, { mano: f.mano, manos: f.manos, cara: f.cara, objetos: k > .3 ? f.objetos : undefined, posada: f.posada && !G.cosa ? { ...f.posada, cosa: G.suelta || 'manzana' } : undefined, apunta: f.apunta, corona: f.corona, paja: f.paja });
+      if (f.paja?.en && yo.usa?.m.cosa === 'perchero') elSombrero(yo, f.paja.en === 'puesto' ? 'puesto' : yo.usa.m.lugar);   // (ya lo tiene puesto, o ya lo colgó: lo sabe el lógico)
       if (G.nombre === 'ordeñar') { pose = GE.leche(av, pose, GE.cuantaLeche(yo, dt, reloj, window.VIVO, typeof qDe === 'function' ? qDe(yo) : null), yo.leche.seg); if (yo.leche.k >= 1 && !yo.leche.manda) { yo.modo = 'libre'; yo.g = null; } }   // (los dos baldes llenos: se termina)
       if (G.postura !== 'de_pie') { pose.ancla = 'cadera'; mundo = yo.anclaPostura; }
       if (pose.mano) { pose.mano = GE.DEL_MOTOR.conCosa(pose.mano, G.cosa || G.suelta || 'manzana'); const o = yo.carga?.find(k => k !== G.cosa); if (o && !pose.mano[0] && /^(recoger|dejar|tomar_de_su_lugar|dejar_en_su_lugar)$/.test(G.nombre)) pose.mano[0] = GE.DEL_MOTOR.enUna(o); }   // (la manzana de los gestos: lo que de verdad se toma o se da)
@@ -1158,14 +1166,14 @@ function pasoCuerpo(dt){
           if (m.cosa === 'cama' && yo.enCama) pose.subir = (m.alto || 14) - 14;
           if (m.cosa === 'cama' || m.cosa === 'ventana') return false;   // (la cama y la ventana de la casa se quedan: las del gesto, no)
           if (m.puertas) { m.abierto = o.abierto; if (o.botella === false) { m.botella = false; if (BOTELLA.donde === 'armario') { BOTELLA.donde = 'yo'; yo.lleva = 'botella'; } } return false; }   // (el armario se queda: el gesto lo abre y saca la botella —ya no vuelve—)
-          if (m.cosa !== 'mesa') { m.dyn.oculto = true; return true; }
-          const { cosa, en, giro, prof, antes, alto, plato, ...dyn } = o;
+          if (m.cosa !== 'mesa' && m.cosa !== 'perchero') { m.dyn.oculto = true; return true; }
+          const { cosa, en, giro, prof, antes, alto, plato, sombrero, ...dyn } = o;
           if (dyn.masa) { const rg = (S.G - (m.giro || 0)) * Math.PI / 180, [a, b, f] = dyn.masa; dyn.masa = [a * Math.cos(rg) - b * Math.sin(rg) + S.dx * Math.cos(rg), a * Math.sin(rg) + b * Math.cos(rg), f]; }
           Object.assign(m.dyn, dyn); return false; });
         if (yo.enCama) { pose.objetos = pose.objetos.filter(o => o.cosa !== 'frazada'); pose.almohada = false; }   // (la colcha y la almohada, las de su cama)
         if (m.cosa === 'mesa' && S.plato && G.nombre === 'comer') m.platos.push([S.plato[0] - m.en[0], S.plato[1] - m.en[1], (m.alto || 25) + .2]);
       }
-      if (!C.repite && G.t >= dur) { yo.modo = G.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; }
+      if (!C.repite && G.t >= dur) { yo.modo = G.postura === 'de_pie' ? 'libre' : 'postura'; yo.g = null; const f = yo.alFin; yo.alFin = null; if (f?.nombre === G.nombre) f.hacer(); }   // (lo que venía después)
     }
   }
   const MANOS = { saludar: ['abierta', 'abierta'], 'pulgar arriba': ['pulgar', 'pulgar'], empujar: ['abierta', 'abierta'], 'tocar algo': ['señala', 'señala'], caerse: ['abierta', 'abierta'], 'caerse (robot)': ['abierta', 'abierta'], 'golpe en la cabeza': ['abierta', 'abierta'], 'llevar las riendas': ['puño', 'puño'], conversar: ['abierta', 'relajada'] };
@@ -1181,7 +1189,7 @@ function pasoCuerpo(dt){
       const H = yo.silla.cosa === 'sofa' ? D.ASIENTO_SOFA : D.ASIENTO_SILLA, r0 = E.armar(av, pose), sube = Math.max(0, H - (r0.cadera[2] - r0.m.fondo * .95));
       pose = { ...pose, subir: (pose.subir || 0) + sube * Math.max(0, Math.min(1, k)) }; pose.asiento = null; } }   // (hay silla: sin el banquito, tampoco mientras se sienta)
   if (yo.corona) pose.corona = true;   // (la corona de flores que se trenzó)
-  pose.sinSombrero = yo.area !== 'afuera';   // (adentro de la casa, sin sombrero)
+  pose.adentro = yo.area !== 'afuera'; pose.sinSombrero = elSombrero(yo) !== 'puesto';
   pose = Humano.trenza(yo, pose, dt, yo.modo === 'libre' && yo.corre < .5 && !yo.con && !yo.desc || yo.modo === 'postura' && /^sentada/.test(yo.postura));   // (si se le vino una adelante, se la echa atrás)
   yo.dibujo = { pose: Agua3d.pose(yo, pose), mundo };
 }
@@ -1351,7 +1359,7 @@ function dibujar1(V){
         sinP(() => D.mueble(g1, { ...m, ...m.dyn }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, L, d)); env(n0); } return; }
     const zA = area === 'piso1' ? CASA.ALTO : 0;
     for (const m of MUEBLES_CASA) { if (m.area !== area || m.lugar !== pid || m.dyn?.oculto || (persp && vano && !seVeEn([m.en[0], m.en[1], zA], m, vano, Math.max(38, (m.ma || 0) + 10)))) continue;
-      if (D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (m.cosa === 'ventana' || E.prof(en3) > 8) D.mueble(g1, { ...m, en: en3 }, o, L, E.hondura(en3)); continue; }
+      if (D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (m.cosa === 'ventana' || E.prof(en3) > 8) D.mueble(g1, { ...m, ...m.dyn, en: en3 }, o, L, E.hondura(en3)); continue; }
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = L.length;
       const dM = E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m); { sinP(() => D.mueble(g1, { ...m, ...m.dyn, ...(m.lado && { colcha: null }) }, { ...o, x: fr.x, y: fr.y, s: fr.s, pers: fr.pers }, L, dM)); env(n0); }
       if (m.lado) Cama3d.pintar(g1, m, Ppt, zA, L, E.hondura, s, dM); } };
@@ -1361,7 +1369,7 @@ function dibujar1(V){
     if (persp && V.pz) { conFondo(V, laCasa); marcaFijo(cosas, 0, 'casa'); } else laCasa(g, {});
     const zA = vista === 'piso1' ? CASA.ALTO : 0, dzA = zA && !persp ? (E.pantalla([0, 0, zA])[1] - E.pantalla([0, 0, 0])[1]) * s : 0, pz = piezaEn(yo);
     if (vista !== 'afuera') for (const m of MUEBLES_CASA) if (m.area === vista && (!persp || m.lugar === pz?.id) && !m.dyn?.oculto) {   // (con el ojo en la pieza: solo lo de esa pieza)
-      if (persp && D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (m.cosa === 'ventana' || E.prof(en3) > 8) { const n1 = cosas.length; D.mueble(g, { ...m, en: en3 }, o, cosas, E.hondura(en3)); marcaFijo(cosas, n1, m.id + JSON.stringify(m.dyn)); } continue; }   // (lo colgado en la pared: con perspectiva de verdad, que calce con el muro)
+      if (persp && D.EN_LA_PARED.has(m.cosa)) { const en3 = [m.en[0], m.en[1], zA]; if (m.cosa === 'ventana' || E.prof(en3) > 8) { const n1 = cosas.length; D.mueble(g, { ...m, ...m.dyn, en: en3 }, o, cosas, E.hondura(en3)); marcaFijo(cosas, n1, m.id + JSON.stringify(m.dyn)); } continue; }   // (lo colgado en la pared: con perspectiva de verdad, que calce con el muro)
       const fr = marco(m.en, [m.en[0], m.en[1], zA]); if (!fr) continue; const n0 = cosas.length;
       const dM = E.hondura([m.en[0], m.en[1], zA]) - conQuienDuerme(m); { sinP(() => D.mueble(g, { ...m, ...m.dyn, ...(m.lado && { colcha: null }) }, { ...o, x: fr.x, y: fr.y + dzA, s: fr.s, pers: fr.pers }, cosas, dM)); envolver(n0); }
       if (m.lado) Cama3d.pintar(g, m, Ppt, zA, cosas, E.hondura, s, dM); if (persp && !SE_MUEVE.has(m.cosa)) marcaFijo(cosas, n0, [m.id, m.en, m.asiento, JSON.stringify(m.dyn), Cama3d.clave(m)].join()); apretada(m, n0); if (m.huella) grupos.push(D.grupoDe(m, zA, cosas.slice(n0).filter(q => !q.ropa))); } }

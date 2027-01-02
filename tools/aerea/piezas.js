@@ -15,7 +15,7 @@ const caja = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
 // ---------------------------------------------------------------- los muebles
 // (uno del 3D, puesto en una pieza: en: dónde, aquí; giro: hacia dónde mira —si no se dice, como en el 3D—)
 const mu = (lugar, id, x, y, cambios = {}) => { const m = Casa.AMUEBLADO.find(m => m.lugar === lugar && m.id === id); return { giro: 0, ...m, ...cambios, x, y }; };
-const EN_PARED = new Set(['ventana', 'estante', 'espejo']), PLANO_ = Math.sin(26 * Math.PI / 180);
+const EN_PARED = new Set(['ventana', 'estante', 'espejo', 'perchero']), PLANO_ = Math.sin(26 * Math.PI / 180);
 // (lo que ocupa en el suelo: medio ancho y medio fondo, aquí)
 function huella(m){
   const p = { estufa: [6, 8], mesa: [m.ma, m.mb], caja: [m.a / 2, m.b / 2], silla: [6, 6], sofa: [(m.largo || 46) / 2, 9], cama: [12, (m.largo || 50) / 2], fregadero: [12, 6], mantequera: [5, 5], lavatorio: [6, 5] }[m.cosa]; if (!p) return null;
@@ -30,6 +30,7 @@ function fotoMueble(c, m, clave, ob, t){
 // (lo que un gesto le hace a la estufa —la puerta, el fuego— o al armario —las puertas, la botella—: objetos, los del gesto)
 function cambioDeGesto(objetos, m){
   if (m.cosa === 'banquito') return objetos?.some(o => o.cosa === 'banquito') ? { oculto: true } : null;   // (el que usa el gesto va con ella)
+  if (m.cosa === 'perchero') { const o = objetos?.find(o => o.cosa === 'perchero'); return o ? { hay: o.hay } : null; }   // (colgando o descolgando el sombrero)
   if (m.cosa !== 'estufa' && !m.puertas) return null; const o = objetos?.find(o => o.cosa === m.cosa && !!o.puertas === !!m.puertas), r = (v, n) => Math.round((v || 0) * n) / n;
   return !o ? null : m.puertas ? { abierto: r(o.abierto, 10), ...(o.botella === false ? { botella: false } : {}) } : { abierta: r(o.abierta, 10), aviva: r(o.aviva, 5) }; }
 const DE_MESA = new Set(['botella', 'vaso', 'taza', 'taza_vacia', 'tetera']);   // (las que el 3D sabe poner sobre una mesa; las otras, dibujadas aquí)
@@ -39,6 +40,7 @@ function dibujarMueble(c, pz, m, t){
   if (m.cosa === 'banquito') { if (ESTADO_PIEZAS.gesto(pz, m)) return; m = { ...m, ...sitioBanquito() }; }
   const { x, y, lugar, id, piso, en, frente, lejos, sentar, ...ob } = m, cambia = ESTADO_PIEZAS.gesto(pz, m) || {}, h = huella(m); let vivo = 0, otras = [];
   if (h && !EN_PARED.has(m.cosa) && m.cosa !== 'silla') ell(c, x + 2, y + 2, h[0] + 3, h[1] + 3, 'rgba(40,25,15,.2)');
+  if (m.cosa === 'perchero') { ob.sombrero = m.sombrero ||= Dibujo.sombreroDe(Avatares.ana); ob.hay = ESTADO_PIEZAS.sombrero?.() === lugar; }
   if (m.cosa === 'estufa') vivo = Math.floor(t * 6) / 6;   // (el fuego y el vapor)
   if (m.puertas) { ob.botella = !ESTADO_PIEZAS.botellaFuera(); ob.abierto = ESTADO_PIEZAS.armario.abierto; }
   { const L = ESTADO_PIEZAS.cosas(pz, m); ob.cosas = L.filter(q => DE_MESA.has(q[2])); otras = L.filter(q => !DE_MESA.has(q[2])); }   // (lo que hay encima, en las medidas del 3D: a lo largo, hacia el fondo)
@@ -63,19 +65,20 @@ function hacerPieza(nombre, P){
 const silla = (lugar, id, x, y, giro) => mu(lugar, id, x, y, { giro });
 // (junto a una cama: sentarse en el borde, o acostarse —subida: el alto del colchón—)
 const cama = (x, y, m) => (q, sentada, post) => post === 'acostada' ? { x, y: y + 1, dir: 2, desde: [x + 24, y + 8], sube: m.alto * .9 } : sentada ? sentarse(x + 8, y + 4, 1, [x + 24, y + 6], m.alto + 1) : { x: x + 22, y: y + 6, dir: 3 };
+const frentePerchero = x => ({ x, y: MURO + 10 * PLANO_ * ESTADO_PIEZAS.escala(), dir: 0 });   // (a la distancia en que el gesto lo alcanza: gestos.js, CLAVIJA)
 const PIEZAS = {
   cocina: hacerPieza('la cocina de Tejas Verdes', { w: 224, h: 188,
     muebles: [mu('cocina', 'estufa', 76, 87), mu('cocina', 'ventana_este', 118, MURO, { giro: 0 }), mu('cocina', 'alacena', 202, 83), mu('cocina', 'repisas', 202, MURO),
       mu('cocina', 'fregadero', 14, 128), mu('cocina', 'mantequera', 17, 160), mu('cocina', 'mesa', 112, 138, { come: true, ma: 22 }),
       silla('cocina', 'silla_matthew', 101, 152, 90), silla('cocina', 'silla_marilla', 123, 152, 90), silla('cocina', 'silla', 78, 138, 0), silla('cocina', 'silla_ana', 146, 138, 180),
-      mu('cocina', 'sofa', 210, 150), mu('cocina', 'alfombra', 112, 173)],
+      mu('cocina', 'sofa', 210, 150), mu('cocina', 'perchero', 53, MURO, { giro: 0 }), mu('cocina', 'alfombra', 112, 173)],
     puertas: { escalera: PUERTA_N(30), despensa: PUERTA_N(162), afuera: PUERTA_S(112, 188) },
     alLado: { x: 125, y: 125.5, dir: 2 },   // (de pie, al lado de la visita: servirle, ponerle su vaso)
     sitios: {
       estufa: () => ({ x: 76, y: 95, dir: 0 }), fregadero: () => ({ x: 28, y: 129, dir: 3 }), alacena: () => ({ x: 202, y: 90, dir: 0 }),
       mesa: (q, sentada) => sentada ? (q === 'medio' ? sentarse(112, 124, 2, [112, 112]) : q === 'ana' ? sentarse(80, 138, 1, [71, 148]) : sentarse(144, 138, 3, [153, 148])) : { x: 112, y: 125.5, dir: 2 },   // (sentadas: en las cabeceras, frente a frente; la de visita, a la izquierda de quien sirve de pie: del lado de la mano con que da el vaso)
       sofa: (q, sentada) => sentada ? sentarse(207, q === 'ana' ? 154 : 147, 3, [186, 152], 12.5) : { x: 184, y: 160, dir: 1 },
-      puerta: () => ({ x: 112, y: 172, dir: 2 }),
+      puerta: () => ({ x: 112, y: 172, dir: 2 }), perchero: () => frentePerchero(53),
     },
     obst: [caja(93, 146, 131, 156)],   // (las sillas de este lado; del otro no hay: ahí se para quien pone la mesa)
     libres: [[55, 170], [165, 170], [48, 116], [172, 116]] }),
@@ -111,8 +114,8 @@ const PIEZAS = {
     puertas: { escalera: ESCALON, pieza: PUERTA_N(98), pieza_marilla: PUERTA_O(126), cuarto_de_huespedes: PUERTA_O(182), cuarto_de_la_cocina: PUERTA_S(98, H) },
     sitios: { ventana: () => ({ x: 36, y: MURO + 14, dir: 0 }) }, libres: [[98, 148], [70, 168], [134, 184]], obst: [OBST_ESC] }),
   pieza: hacerPieza('la pieza de Ana', { piso: 1, w: 200, h: 166,
-    muebles: [mu('pieza', 'ventana', 110, MURO, { giro: 0 }), mu('pieza', 'cama', 160, 92, { giro: 180 }), mu('pieza', 'mesita', 50, 84), mu('pieza', 'espejo', 50, MURO, { giro: 0 }), mu('pieza', 'lavatorio', 16, 100, { giro: 0 }), silla('pieza', 'silla', 80, 94, -90), mu('pieza', 'alfombra', 106, 138, { a: 50, b: 50 })],
-    puertas: { pasillo: PUERTA_S(66, 166) }, sitios: { ventana: () => ({ x: 110, y: MURO + 14, dir: 0 }), espejo: () => ({ x: 50, y: 95, dir: 0 }), lavatorio: () => ({ x: 16, y: 109, dir: 0 }) } }),
+    muebles: [mu('pieza', 'ventana', 110, MURO, { giro: 0 }), mu('pieza', 'cama', 160, 92, { giro: 180 }), mu('pieza', 'mesita', 50, 84), mu('pieza', 'espejo', 50, MURO, { giro: 0 }), mu('pieza', 'lavatorio', 16, 100, { giro: 0 }), mu('pieza', 'perchero', 80, MURO, { giro: 0 }), silla('pieza', 'silla', 188, 98, 180), mu('pieza', 'alfombra', 106, 138, { a: 50, b: 50 })],
+    puertas: { pasillo: PUERTA_S(66, 166) }, sitios: { ventana: () => ({ x: 110, y: MURO + 14, dir: 0 }), espejo: () => ({ x: 50, y: 95, dir: 0 }), lavatorio: () => ({ x: 16, y: 109, dir: 0 }), perchero: () => frentePerchero(80) } }),
   pieza_marilla: hacerPieza('la pieza de Marilla', { piso: 1, w: 190, h: 158,
     muebles: [mu('pieza_marilla', 'cama', 36, 95), mu('cuarto_de_estar', 'ventana', 92, MURO), mu('pieza_marilla', 'comoda', 138, 84), silla('pieza_marilla', 'silla', 172, 94, -90)],
     puertas: { pasillo: PUERTA_E(138, 190) }, sitios: { ventana: () => ({ x: 92, y: MURO + 14, dir: 0 }) } }),

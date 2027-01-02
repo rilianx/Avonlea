@@ -25,7 +25,7 @@
 import { aceptaDe, como_esta, manos_libres, individuosDe, noticiasDe, entre, es, gustosDe, no_cumplio, ofendida_con, rasgosDe, cosasDe, gestosDe, prestado, elegir, esta_haciendo, hechosDe, hizo, inicioDe, le_manda, mandaDe, mueblesDe, no_quiso, quiere, quiereDe, no, primitivo, procesos, receta, repetir, si, tiempo, tiene_recado, vida, y, o, type Cond } from '../comun/lenguaje'
 import { mundo, ve, type Lugar, type Persona } from '../comun/mundo'
 import { charlar, acompañar, entregar, llevar_de_la_cuerda, dar_recado, devolver, esperar, guardar, ir_a_regalar, regalar, hacer_recado, ir_a, ir_a_hablar_con, ir_por, llevar, pedir_perdon, poner, prestar, quedarse } from '../comun/verbos'
-import { traje, type ConTrajes, type Traje } from '../comun/estado'
+import { sombrero, traje, type ConSombrero, type ConTrajes, type Perchero, type Traje } from '../comun/estado'
 import { dichas } from '../charlas/tejas_verdes.ids'
 
 // ---------------------------------------------------------------- cuándo
@@ -115,6 +115,8 @@ export const gestos = gestosDe({
   levantarse_con_carga: { mueve: 'se endereza despacio con lo que lleva, una cosa en cada mano, los brazos estirados por el peso', vuelta: 3, una_vez: true },
   medirse_el_vestido: { mueve: 'toma el vestido de encima de la cama, lo levanta de los hombros y se lo mide por delante, sobre lo que lleva puesto', vuelta: 4, una_vez: true },
   lucir_el_vestido: { mueve: 'con el vestido puesto, da una vuelta entera tomándose la falda, y se la alisa', vuelta: 4, una_vez: true },
+  sacarse_el_sombrero: { mueve: 'frente al perchero: toma el ala con las dos manos, lo levanta, lo baja delante del pecho y lo cuelga', vuelta: 3.2, una_vez: true },
+  ponerse_el_sombrero: { mueve: 'frente al perchero: lo descuelga con las dos manos, lo sube por encima de la cabeza y se lo acomoda', vuelta: 3.2, una_vez: true },
   acomodarse: { mueve: 'acostada, se da vuelta de lado y se tapa hasta el cuello', vuelta: 4, una_vez: true },
   respirar_dormida: { mueve: 'quieta, con los ojos cerrados; el pecho sube y baja despacio bajo la frazada', vuelta: 4 },
   sentarse: { mueve: 'corre la silla, se sienta y la acerca a la mesa', vuelta: 3, una_vez: true },
@@ -142,8 +144,8 @@ export const gestos = gestosDe({
   corretear: { mueve: 'corren y dan vueltas, una detrás de la otra, riéndose; se detienen y vuelven a empezar', vuelta: 6 },
 })
 export const muebles = mueblesDe({
-  cocina: { estufa: 1, fregadero: 1, mesa: 4, ventana: 2, mantequera: 1, alacena: 1, leñera: 1, canasto: 1, repisa: 1 },
-  pieza: { cama: 1, ventana: 1, estante: 1 }, pieza_marilla: { cama: 1 }, pieza_matthew: { cama: 1 },
+  cocina: { estufa: 1, fregadero: 1, mesa: 4, ventana: 2, mantequera: 1, alacena: 1, leñera: 1, canasto: 1, repisa: 1, perchero: 1 },
+  pieza: { cama: 1, ventana: 1, estante: 1, perchero: 1 }, pieza_marilla: { cama: 1 }, pieza_matthew: { cama: 1 },
   granero: { tronco: 1, pila: 1 }, corral: { vacas: 1, cerca: { caben: 3, en: [0, 1] } }, tejas_verdes: { porche: 3, tina: { caben: 1, en: [1, 0] } },   // (la cerca, un cuadrante más abajo que las vacas; la tina, al lado del patio)
   cocina_barry: { estufa: 1, fregadero: 1, mesa: 5, ventana: 2, alacena: 1, repisa: 1 }, salita_barry: { chimenea: 2, sofa: 2, mesa: 2, ventana: 1 },
   pieza_diana: { cama: 2, ventana: 2, estante: 1, baul: 1 }, pieza_barry: { cama: 2, ventana: 1 },
@@ -311,6 +313,11 @@ export const ponerse = primitivo('ponerse', (q: ConTrajes, cual: Traje) => ({ se
 export const lucir = primitivo('lucir', (_q: ConTrajes) => ({ se_ve: { donde: 'en la pieza, junto a la cama', alrededor: 'el otro vestido, ya guardado', mientras: { postura: 'de_pie', mira: null, mano: null, gesto: 'lucir_el_vestido' } }, icono: '👗', donde: 'pieza', junto_a: 'cama', postura: 'de_pie' }))
 export const cambiarse = receta('cambiarse', (q: ConTrajes, cual: Traje) => ({ se_ve: ['{q} va a su pieza', 'toma el vestido de la cama y se lo mide por delante', 'ya con él puesto, da una vuelta'], icono: '👗', opcion: 'Cambiarse de vestido',
   pide: traje(q).no_es(cual), pasos: { se_lo_pone: ponerse(q, cual), se_mira: lucir(q) } }))
+// (EL SOMBRERO: lo cuelga en el perchero, el de su pieza o el de la cocina, y de ahí se lo vuelve a poner)
+export const sacarse_el_sombrero = primitivo('sacarse_el_sombrero', (q: ConSombrero, donde: Perchero) => ({ se_ve: { donde: 'en {donde}, de pie frente al perchero', alrededor: 'el perchero, con sus clavijas', mientras: { postura: 'de_pie', mira: 'perchero', mano: null, gesto: 'sacarse_el_sombrero' } }, callado: true, icono: '👒', opcion: 'Sacarse el sombrero', donde, junto_a: 'perchero', postura: 'de_pie',
+  pide: sombrero(q).es('puesto'), deja: [sombrero(q).vale(donde)] }))
+export const ponerse_el_sombrero = primitivo('ponerse_el_sombrero', (q: ConSombrero, donde: Perchero) => ({ se_ve: { donde: 'en {donde}, de pie frente al perchero', alrededor: 'el sombrero de paja, colgado', mientras: { postura: 'de_pie', mira: 'perchero', mano: null, gesto: 'ponerse_el_sombrero' } }, callado: true, icono: '👒', opcion: 'Ponerse el sombrero', donde, junto_a: 'perchero', postura: 'de_pie',
+  pide: sombrero(q).es(donde), deja: [sombrero(q).vale('puesto')] }))
 export const estudiar = primitivo('estudiar', (_q: Persona, l: Lugar) => ({ callado: true, icono: '✏️', donde: l, junto_a: 'mesa', postura: 'sentada', usa: ['pizarra'], dura: '30m' }))
 // (con otra: si se ven; si una se va, la otra deja)
 // LAS ESTACIONES: en invierno se patina en el estanque helado de los Barry y se anda en trineo por la cuesta; en
@@ -416,6 +423,11 @@ export const ordeñar_y_traer = receta('ordeñar_y_traer', (q: Persona) => ({ ic
 // (el desayuno, hasta que se dijeron lo que se iban a decir; después, cada uno a lo suyo)
 export const desayunar_juntos = primitivo('desayunar_juntos', (_q: Persona, casa: Lugar, hasta: Cond) => ({ se_ve: { donde: 'en {casa}, sentada a la mesa', alrededor: 'en la mesa, un plato de avena, una taza y el pan', empieza: { postura: 'sentada', mira: 'mesa', mano: null, gesto: 'sentarse', seg: 10 }, mientras: { mano: 'cuchara', gesto: 'comer' } }, de_conversar: true, icono: '🍽', donde: casa, junto_a: 'mesa', mientras: no(hasta), postura: 'sentada', usa: ['taza'], dura: '25m', empieza: [en(casa).platos_sucios.suma(1)] }))
 export const bajar_a_desayunar = receta('bajar_a_desayunar', (q: Persona, casa: Lugar, hasta: Cond) => ({ icono: '🍽', se_ve: ['{q} va a {casa}', 'se sienta a la mesa', 'desayuna'], pasos: { va: ir_a(q, casa), come: desayunar_juntos(q, casa, hasta) } }))
+// (Ana, con su sombrero: se lo pone al salir de la pieza, lo cuelga en la cocina para comer, y se lo pone para ir afuera)
+export const bajar_con_el_sombrero = receta('bajar_con_el_sombrero', (q: ConSombrero, hasta: Cond) => ({ icono: '🍽', se_ve: ['{q} se pone el sombrero', 'baja a la cocina', 'lo cuelga en el perchero', 'desayuna'],
+  pasos: { se_lo_pone: ponerse_el_sombrero(q, 'pieza'), baja: ir_a(q, 'cocina'), lo_cuelga: sacarse_el_sombrero(q, 'cocina'), come: desayunar_juntos(q, 'cocina', hasta) } }))
+export const salir_por_los_huevos = receta('salir_por_los_huevos', (q: ConSombrero) => ({ icono: '🥚', se_ve: ['{q} se pone el sombrero', 'va al gallinero', 'trae los huevos a la cocina'],
+  pasos: { se_lo_pone: ponerse_el_sombrero(q, 'cocina'), trae: llevar(q, 'huevos', 12, 'gallinero', 'cocina') } }))
 export const preparar_la_comida = primitivo('preparar_la_comida', (_q: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, de pie junto a la estufa', alrededor: 'la estufa con la olla encima', mientras: { postura: 'de_pie', mira: 'estufa', mano: 'cuchara', gesto: 'revolver' } }, icono: '🍲', donde: casa, junto_a: 'estufa', postura: 'de_pie', usa: ['olla'], dura: '35m' }))
 export const hacer_el_desayuno = receta('hacer_el_desayuno', (q: Persona, cuando: Cond) => ({ icono: '🍲', se_ve: ['{q} prende la estufa', 'pone la olla y revuelve la avena'], pasos: { espera: quedarse(q, cuando), fuego: avivar_el_fuego(q), avena: preparar_la_comida(q, 'cocina') } }))
 export const fregar_los_platos = primitivo('fregar_los_platos', (_q: Persona, casa: Lugar) => ({ se_ve: { donde: 'en {casa}, de pie junto al fregadero', alrededor: 'los platos sucios apilados', mientras: { postura: 'de_pie', mira: 'fregadero', mano: 'plato', gesto: 'fregar' } }, icono: '🧽', opcion: 'Ayudar con los platos', donde: casa, junto_a: 'fregadero', postura: 'de_pie', usa: ['platos'], dura: '20m',
@@ -529,10 +541,15 @@ export const dia_de_matthew = receta('dia_de_matthew', (q: Persona) => ({
 const prestarlo = y(prestado('diana', 'ana', 'cuentos').lte(0), no(hizo('diana', prestar).desde('<', '3d')), no(hizo('ana', devolver).desde('<', '1d')))
 const devolverlo = y(prestado('diana', 'ana', 'cuentos').gt(0), hizo('diana', prestar).desde('>', '2d'))
 
-export const dia_de_ana = receta('dia_de_ana', (q: ConTrajes) => ({
+export const dia_de_ana = receta('dia_de_ana', (q: ConTrajes & ConSombrero) => ({
   pasos: {
     vive: repetir(elegir(
       { hace: dormir(q, 'pieza'), si: de_noche(6.5, 21), prioridad: 9 },
+      // (el sombrero: al acostarse lo cuelga en su pieza, y al levantarse se lo pone; para comer, al perchero de la cocina)
+      { hace: sacarse_el_sombrero(q, 'pieza'), si: y(sombrero(q).es('puesto'), o(de_noche(6.5, 21), como_esta(q, 'resfriada'))), prioridad: 9.1 },
+      { hace: ponerse_el_sombrero(q, 'pieza'), si: y(sombrero(q).es('pieza'), tiempo.hora.entre(6.5, 20.5), no(como_esta(q, 'resfriada'))), prioridad: 8.45 },
+      { hace: sacarse_el_sombrero(q, 'cocina'), si: y(sombrero(q).es('puesto'), o(y(a_sentarse(7, 7.75), no(hizo(q, desayunar).hoy)), y(o(domingo, hechos.primeros_dias), a_sentarse(12, 13.5), no(hizo(q, comer).hoy)), y(a_sentarse(18, 19), no(hizo(q, cenar).hoy)))), prioridad: 8.1 },
+      { hace: ponerse_el_sombrero(q, 'cocina'), si: y(sombrero(q).es('cocina'), tiempo.hora.entre(6.5, 20.5), no(como_esta(q, 'resfriada'))), prioridad: 7.5 },
       // (llegó con el vestido café; a la mañana siguiente, el de todos los días)
       { hace: cambiarse(q, 'siempre'), si: y(traje(q).es('llegada'), tiempo.dia.gte(2), tiempo.hora.entre(6.5, 20)), prioridad: 8.5 },
       // (resfriada: guarda cama —no va a la escuela—; se levanta solo a comer)

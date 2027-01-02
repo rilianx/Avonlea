@@ -28,6 +28,11 @@ const CORRE = 96, RAPIDO = 54, DESPACIO = 18, DEL_BRAZO = 40;   // (px por segun
 const PER = {}; let AG = null;   // (lo que se toma y se deja en la cocina: cuerpo/agarres.js)
 ESTADO_PIEZAS.botellaFuera = () => QS.some(q => PER[q]?.mano === 'botella') || AG.tiene('botella');
 ESTADO_PIEZAS.gesto = (pz, m) => { for (const q of QS) if (PER[q].visible && PER[q].pieza === pz) { const c = cambioDeGesto(PER[q].pose?.objetos, m); if (c) return c; } return null; };
+/* (EL SOMBRERO: lo que dice el motor —puesto, o en qué perchero—; mientras se lo pone o se lo saca, lo que dice el gesto; y hasta que
+   pase a otra cosa, como quedó) */
+function elSombrero(P, p){ const e = P.rec, s = e?.sombrero, es = /_el_sombrero$/; if (!s) return P.pieza === 'campo' ? 'puesto' : 'guardado';
+  if (es.test(P.g?.nombre || '')) { const d = p?.paja?.en; if (d) P.somb = d === 'puesto' ? d : P.pieza; } else if (!P.somb || !es.test(e.que || '')) P.somb = s; return P.somb; }
+ESTADO_PIEZAS.sombrero = () => PER.ana?.somb;
 ESTADO_PIEZAS.cosas = (pz, m) => pz === 'cocina' && MUEBLES_A[m.id] ? AG.en(m.id, R.t) : [];
 let ESCALA3 = null; const escala3 = () => ESCALA3 ||= medirEscala(); ESTADO_PIEZAS.escala = escala3;
 // (de la pantalla a las medidas del 3D: a lo ancho y hacia el fondo)
@@ -300,10 +305,10 @@ function poseDe(P){
   if (L.l && !P.p.moving && !T && !O2 && !SA && P.rec?.junto_a !== 'sofa' && !(P.g && !P.g.C.repite && p.mano?.some(Boolean))) { const n0 = 'linea_' + L.l.que + (P.p.sit ? '_sentada' : ''), C = GE.clip(P.av, n0), n = C.cuadros.length, i = Math.floor((R.t - L.l.desde) * C.fps), q0 = C.repite ? i % n : Math.min(n - 1, i), q = q0 - q0 % 2, f = copia(C.cuadros[q]);
     if (p.mano?.some(x => /^(vaso|taza)/.test(x))) p.cabeza = f.cabeza; else p = { ...f, objetos: p.objetos, mano: p.mano?.some(Boolean) ? p.mano : f.mano, vaso: p.vaso, ancla: p.ancla || f.ancla }; k += n0 + q; de += n0; }
   if (P.de !== de) { P.pasa = P.ultima && !/trans/.test(de + P.de) ? { p: P.ultima, k: P.de, t: R.t } : null; P.de = de; }
-  if (P.pasa) { const w = Math.floor((R.t - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano, manos, cara, objetos, apunta, ancla, posada } = p; p = { ...E.mezclar(P.pasa.p, p, w), mano, manos, cara, objetos, apunta, ancla, posada }; k = P.pasa.k + '>' + k + w; } }
+  if (P.pasa) { const w = Math.floor((R.t - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano, manos, cara, objetos, apunta, ancla, posada, paja } = p; p = { ...E.mezclar(P.pasa.p, p, w), mano, manos, cara, objetos, apunta, ancla, posada, paja }; k = P.pasa.k + '>' + k + w; } }
   P.ultima = copia(p); P.pose = p;   // (con sus muebles: lo que el gesto les cambia)
   p = copia(p); if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa));
-  p.asiento = null; p.sinSombrero = P.pieza !== 'campo'; if (P.pieza === 'campo') k += '^';
+  p.asiento = null; p.adentro = P.pieza !== 'campo'; p.sinSombrero = elSombrero(P, p) !== 'puesto'; k += (p.adentro ? '' : '~') + (p.sinSombrero ? '' : '^');
   if (p.mano) p.mano = p.mano.map(x => GE.DEL_MOTOR.enMano(x, cosa || MANO[P.mano])); if (p.posada) p.posada.cosa = GE.DEL_MOTOR.enMano('manzana', cosa || MANO[P.mano] || MANO[cu.mano] || 'manzana'); if (cosa && !p.mano?.some(Boolean)) { p = GE.DEL_MOTOR.llevar(P.av, p, cosa); P.ultima.brazos = copia(p.brazos); }   // (al cambiar de pose, parte de los brazos que la llevan)
   if (!P.p.moving && !T) { const A = AG.manos(p, P.q, R.t, .2); p = A.pose; k += A.clave; }   // (las manos, a lo que toman y a donde lo dejan)
   // (sentadas lado a lado: la cabeza, hacia quien habla con ella)

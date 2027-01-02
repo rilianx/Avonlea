@@ -3,7 +3,7 @@
 // quietos (#cam:general:…:normal:fija): la cámara se pone, y la gente entra, hace sus cosas y se va.
 import { hechosDe, historia, tiempo } from '../../comun/lenguaje'
 import { ir_a, quedarse } from '../../comun/verbos'
-import { bajar_a_desayunar, dormir, fregar_los_platos, hacer_el_desayuno, mirar_por_la_ventana, ordeñar_y_traer, recoger_huevos, sentarse_a_la_mesa } from '../../vidas/tejas_verdes'
+import { bajar_a_desayunar, bajar_con_el_sombrero, dormir, fregar_los_platos, hacer_el_desayuno, mirar_por_la_ventana, ordeñar_y_traer, salir_por_los_huevos, sentarse_a_la_mesa } from '../../vidas/tejas_verdes'
 import { dichas, escena } from './escenas.ids'
 
 export const hechos = hechosDe('manana', {
@@ -24,11 +24,11 @@ export const manana = historia('manana', {
     cocina: { quien: 'marilla', tras: [escena.mn_corral], hace: hacer_el_desayuno('marilla', tiempo.hora.entre(5.95, 9)) },
     a_la_mesa: { quien: 'matthew', tras: [escena.mn_leche], hace: sentarse_a_la_mesa('matthew', 'cocina') },
     despierta: { quien: 'ana', tras: [escena.mn_llama], hace: mirar_por_la_ventana('ana', 'pieza', hechos.mn_saludo) },
-    baja: { quien: 'ana', tras: [escena.mn_ventana], hace: bajar_a_desayunar('ana', 'cocina', hechos.mn_desayunaron) },
+    baja: { quien: 'ana', tras: [escena.mn_ventana], hace: bajar_con_el_sombrero('ana', hechos.mn_desayunaron) },
     se_sienta: { quien: 'matthew', tras: [escena.mn_ventana], hace: bajar_a_desayunar('matthew', 'cocina', dichas.mn_patio) },
     sirve: { quien: 'marilla', tras: [escena.mn_ventana], hace: bajar_a_desayunar('marilla', 'cocina', hechos.mn_desayunaron) },
     // (y cada uno a lo suyo; Matthew, sin apuro, se queda un rato más a la mesa)
-    huevos: { quien: 'ana', tras: [escena.mn_mesa], hace: recoger_huevos('ana') },
+    huevos: { quien: 'ana', tras: [escena.mn_mesa], hace: salir_por_los_huevos('ana') },
     al_corral: { quien: 'matthew', tras: [escena.mn_patio], hace: ir_a('matthew', 'corral') },
     platos: { quien: 'marilla', tras: [escena.mn_mesa], hace: fregar_los_platos('marilla', 'cocina') },
   },

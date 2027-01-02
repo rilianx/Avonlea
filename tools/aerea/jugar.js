@@ -64,9 +64,14 @@ const GANCHO = { foco: () => YO, cuadro(){}, tocar: () => false, opciones(){}, m
 Object.assign(ESTADO_PIEZAS, { alto: () => ALTO, escala: () => escalaBase() });
 // (lo que el gesto de alguien le hace a un mueble de la pieza —abrir la estufa o el armario—, y el plato de quien come)
 const cuadroGesto = P => { const C = P.g?.C; if (!C) return null; const n = C.cuadros.length, j = Math.floor(P.g.t * C.fps); return C.cuadros[C.repite ? j % n : Math.min(n - 1, j)]; };
-ESTADO_PIEZAS.gesto = (pz, m) => { if (m.cosa !== 'estufa' && !m.puertas && m.cosa !== 'banquito') return null;
+ESTADO_PIEZAS.gesto = (pz, m) => { if (m.cosa !== 'estufa' && !m.puertas && m.cosa !== 'banquito' && m.cosa !== 'perchero') return null;
   for (const P of GENTE) if (P.pieza === pz) { const c = cambioDeGesto(cuadroGesto(P)?.objetos, m); if (c) return c; }
   return null; };
+/* EL SOMBRERO: puesto, o en un perchero ('pieza', 'cocina'); lo sabe el lógico, y solo cambia cuando Ana se lo pone o se lo saca */
+function elSombrero(P, pon){ const V = window.VIVO; if (!V || P.q !== 'ana') return P.pieza === 'afuera' ? 'puesto' : 'guardado'; if (pon && V.sombrero('ana') !== pon) V.sombrero('ana', pon); return V.sombrero('ana'); }
+ESTADO_PIEZAS.sombrero = () => window.VIVO?.sombrero('ana');
+// (hasta el perchero de esta pieza, y ahí se lo saca o se lo pone; después, f)
+const conSombrero2 = (P, nombre, f) => hacer(P, nombre, 'perchero', { fin: f });
 ESTADO_PIEZAS.platos = (pz, m) => GENTE.filter(P => P.pieza === pz && P.sentadaEn && P.g && cuadroGesto(P)?.objetos?.some(o => o.cosa === 'mesa' && o.plato)).map(P => { const dx = P.sentadaEn.x - m.x, lado = Math.abs(dx) > m.ma; return lado ? [Math.sign(dx) * (m.ma - 6), 0, m.alto + .2] : [dx, m.mb - 5, m.alto + .2]; });
 ESTADO_PIEZAS.cosa = (c, k, x, y) => cosaSuelo(c, k, x, y);
 // (lo que se dejó en la mesa: delante de quien lo dejó)
@@ -171,7 +176,9 @@ function transAvanza(P, dt){
   if (P.tcola.length) { P.trans = { n: P.tcola.shift(), t: 0, de: T.de }; return; }
   P.trans = null; P.post = P.tdest;
   if (!P.post && P.sentadaEn) { const s = P.sentadaEn; P.sentadaEn = null; const pz = P.pieza; for (const dy of [16, -16, 24]) if (libre(pz, s.x, s.y + dy)) { P.y = s.y + dy; break; } }
-  const f = P.tfin; P.tfin = null; if (f) f(); }
+  const f = P.tfin; P.tfin = null;
+  if (T.de === 'acostada' && !P.post && P === YO && !P.vive && elSombrero(P) === P.pieza && PIEZAS[P.pieza].sitios.perchero) return conSombrero2(P, 'ponerse_el_sombrero', f);   // (recién levantada, se lo pone; después, lo que iba a hacer)
+  if (f) f(); }
 // (P.apura: corre o no, según cómo se tocó el suelo —una vez, camina; dos, corre—; si lo manda un botón, corre si va lejos)
 // (ir a un punto: de pie primero; si va en el carrito, bajarse; por el camino; al llegar, «luego»)
 function ir(P, x, y, luego = null){
@@ -252,6 +259,7 @@ function hacer(P, nombre, junto, op = {}){
   const G = GE.GESTOS[nombre], sentada = nombre === 'p:sentada' || G?.postura === 'sentada';
   if (P.carro != null) return bajarse(P, () => hacer(P, nombre, junto, op));
   const empezar = () => { if (!nombre.startsWith('p:')) gesto(P, nombre, op); };
+  if (nombre === 'p:acostada' && junto === 'cama' && elSombrero(P) === 'puesto' && PIEZAS[P.pieza].sitios.perchero) return conSombrero2(P, 'sacarse_el_sombrero', () => hacer(P, nombre, junto, op));   // (antes de acostarse, lo cuelga)
   if (nombre === 'buscar_la_botella' && P === YO && P.mano !== 'botella' && ESTADO_PIEZAS.botellaFuera()) { const s = sitioPara(P, 'armario'); return s && ir(P, s.x, s.y, () => { P.ang = angDir(s.dir); seFue2(P, 'botella', 'la botella'); }); }   // (no está en el armario: ¿dónde estará?)
   if (junto) {   // (con un mueble de la pieza: ir hasta él; sentada, sentarse —con su transición— y luego el gesto)
     const tendida = nombre === 'p:acostada', s = sitioPara(P, junto, sentada, tendida); if (!s) return;
@@ -306,6 +314,7 @@ function avanzaHacer(P, dt){
   if (P.g) { P.g.t += dt * (desparejo(P) && !DE_A_DOS.has(P.g.nombre) && !P.g.S && !P.g.par ? Humano.ritmo(P, P.g, P.g.t) : 1); if (P.g.S?.lugar) { const [a, l, gi] = P.g.S.lugar(P.g.t), [x0, y0, r0] = P.g.en0, c = r0 * Math.PI / 180, e = escalaBase(); P.x = x0 + (a * Math.sin(c) + l * Math.cos(c)) * e; P.y = y0 - (a * Math.cos(c) - l * Math.sin(c)) * e * Math.sin(ALTO * Math.PI / 180); P.ang = (r0 + gi + 720) % 360; } const C = P.g.C, ar = P.pieza === 'cuarto_de_estar' && GE.trasBuscar(P.g.nombre, P.g.t); const pu = P.pieza === 'escalera' ? GE.trasPuerta(P.g.nombre, P.g.t) : null; if (pu != null) PUERTA_AB = pu; if (ar) ESTADO_PIEZAS.armario = ar;   // (las puertas y el banquito quedan como los deja)
      if (P.g.medio && P.g.t >= P.g.medio[0] * C.cuadros.length / C.fps) { const f = P.g.medio[1]; P.g.medio = null; f(); }   // (a mitad del gesto: la cosa pasa de un lado al otro)
     if ((!C.repite && P.g.t >= C.cuadros.length / C.fps) || (P.g.dur && P.g.t >= P.g.dur)) { const f = P.g.fin; if (P.g.nombre === 'buscar_la_botella') P.mano = 'botella'; P.g = null; if (f) f(); } }
+  { const s = P.g && /_el_sombrero$/.test(P.g.nombre) && PIEZAS[P.pieza]?.sitios.perchero && cuadroGesto(P)?.paja?.en; if (s) elSombrero(P, s === 'puesto' ? s : P.pieza); }
   if (P.g?.nombre === 'ordeñar') { GE.cuantaLeche(P, dt, reloj, window.VIVO, P.q); if (P.leche.k >= 1 && !P.leche.manda) { P.g.alCortar?.(P.g.t); P.g = null; } }   // (los dos baldes llenos: se termina)
   if (P.clip) { P.clip.t += dt * (desparejo(P) ? Humano.ritmo(P, P.clip, P.clip.t) : 1); const M = P.clip.M; if (P.clip.medio && P.clip.t >= P.clip.medio[0] * M.cuadros.length / M.fps) { const f = P.clip.medio[1]; P.clip.medio = null; f(); } if (P.clip.nombre === 'echar' && !P.clip.echado && P.clip.t > .72) { P.clip.echado = true; puñado(P); } if (!P.clip.S && P.clip.t >= M.cuadros.length / M.fps) { const f = P.clip.fin; P.clip = null; if (f) f(); } } }
 // (con la otra: ir a su lado, mirarse, y cada una su parte —hablar / escuchar, entregar / recibir, pedir perdón / perdonar—)
@@ -468,12 +477,12 @@ function poseDe(P){
   // (de una cosa a otra —de quieta a saludar, de un gesto a caminar— no salta: en .24 s pasa de la pose que tenía a la nueva)
   const de = (P.trans || SA ? 'trans' : P.carro != null ? 'carro' : P.salto ? (P.salto.B ? 'brinco' : 'saltar') : P.clip?.nombre || P.g?.nombre || (P.mov ? 'anda' : P.post || 'de_pie'));
   if (P.poseDe !== de) { P.pasa = P.ultima && !(de === 'brinco' || (P.poseDe === 'brinco' && P.mov)) && !/trans|carro/.test(de + P.poseDe) ? { p: P.ultima, k: P.poseDe, t: reloj } : null; P.poseDe = de; }
-  if (P.pasa) { const w = Math.floor((reloj - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano: m0, manos, cara, objetos, apunta, ancla } = p; const posada = p.posada; p = { ...E.mezclar(P.pasa.p, p, w), mano: m0, manos, cara, objetos, apunta, ancla, posada }; k = P.pasa.k + '>' + k + w; } }
+  if (P.pasa) { const w = Math.floor((reloj - P.pasa.t) / .06) / 4 + .25; if (w >= 1 || w < 0) P.pasa = null; else { const { mano: m0, manos, cara, objetos, apunta, ancla, paja } = p; const posada = p.posada; p = { ...E.mezclar(P.pasa.p, p, w), mano: m0, manos, cara, objetos, apunta, ancla, posada, paja }; k = P.pasa.k + '>' + k + w; } }
   P.ultima = p;
   if (p.objetos) p.objetos = p.objetos.filter(o => !MUEBLE.has(o.cosa) && (o.cosa !== 'banquito' || P.pieza === 'cuarto_de_estar'));
   if (P.sentadaEn || P.carro != null) p.asiento = null;   // (en la silla, el sofá o el carrito de verdad: sin el banquito del 3D)
   if (P.corona) { p.corona = true; k += 'corona'; }
-  if (P.pieza !== 'afuera') { p.sinSombrero = true; k += 'adentro'; }   // (en la casa, sin sombrero, como en el 3D)
+  { const s = elSombrero(P) === 'puesto'; p.adentro = P.pieza !== 'afuera'; p.sinSombrero = !s; k += (p.adentro ? 'adentro' : '') + (s ? '^' : ''); }   // (el sombrero, si lo tiene puesto)
   // (lo que tiene en las manos: la cosa del gesto, lo suyo —P.mano— y lo que lleva —P.carga: los baldes, la leña, la escoba; lugares.js—)
   const DM = GE.DEL_MOTOR, ob = MANO[P.mano], cg = P.g?.cosa && (MANO[P.g.cosa] || P.g.cosa), lleva = [...(ob ? [ob] : []), ...(P.carga || [])];
   if (p.mano) { p.mano = DM.conCosa(p.mano, cg || ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : P.g?.suelta || 'manzana')); if (p.posada) { if (cg || ob || (P.g?.medio && P.g.nombre === 'recoger' && !P.g.suelta)) delete p.posada; else p.posada.cosa = P.g?.suelta || 'manzana'; k += P.g?.suelta || ''; } const o = P.carga?.find(k => k !== cg); if (o && !p.mano[0] && /^(recoger|dejar|tomar_de_su_lugar|dejar_en_su_lugar)$/.test(P.g?.nombre)) p.mano[0] = DM.enUna(o); }
