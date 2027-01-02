@@ -69,7 +69,10 @@ function planos(g, mundo){
   const A = cara ? g.habla : quienes[0], B = quienes.find(q => q !== A) || null, m = { anda: () => false, manos: () => false, afuera: () => false, juntas: () => true, ...mundo };
   const L = HACE[que]({ A, B: B && m.juntas(A, B) ? B : null, n: g.n, d: g.dura, f: fuerza === 'fuerte' ? 3 : fuerza === 'suave' ? 1 : 2, m, narra }).map(x => x.filter(y => y != null));
   // (un plano que queda con menos de lo mínimo no se hace; y el mismo dos veces seguidas es uno solo)
-  const R = []; for (const x of L) { const a = R[R.length - 1]; if (a && (x[0] - a[0] < 1.2 || (a[1] === x[1] && a[2] === x[2]))) continue; if (R.length && g.dura - x[0] < .9) continue; R.push(x); }
+  // (si quien habla hace algo con la cara —una acotación, [guiño]—, a esa altura de la línea la cámara está con él, no con quien escucha)
+  const gestos = A === g.habla && g.p?.marcas ? g.p.marcas.filter(([, que]) => !/^(pausa|rapido|lento|normal|arrastra|susurra|grita|gesto|fin)$/.test(que)).map(([i]) => i / g.p.dice.length * (g.dura - .5)) : [];
+  const seLoPierde = (x, k) => x[1] !== 'dos' && x[2] !== A && gestos.some(t => t > x[0] - 1.3 && t < (L[k + 1]?.[0] ?? Infinity));
+  const R = []; for (const x of L.filter((x, k) => !seLoPierde(x, k))) { const a = R[R.length - 1]; if (a && (x[0] - a[0] < 1.2 || (a[1] === x[1] && a[2] === x[2]))) continue; if (R.length && g.dura - x[0] < .9) continue; R.push(x); }
   return R; }
 // (se calló y se puso a caminar: un plano de cerca ya no sirve; se abre)
 const CERCA = new Set(['primer_plano', 'primerisimo', 'angular', 'detalle', 'hombro']);

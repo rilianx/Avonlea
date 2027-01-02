@@ -25,7 +25,7 @@ resumen: Diana aparece en la huerta, a unos metros de la casa; Ana la ve por la 
 se_activa: visita.acerca cumplido
 ---
 narra: Por fin, Diana apareció en la huerta. #intencion:descubrir:ana
-ana: ¡Ahí viene! #intencion:reaccion:ana:fuerte #cuerpo:ana:asomarse #cuerpo:ana:feliz #cuerpo:ana:tropezar
+ana: [emocionada] ¡Ahí viene! #intencion:reaccion:ana:fuerte #cuerpo:ana:asomarse #cuerpo:ana:feliz #cuerpo:ana:tropezar
 ===
 
 title: td_abre
@@ -40,9 +40,9 @@ resumen: Diana llega a la puerta de adelante; se saludan muy formales, como dos 
 se_activa: visita.llega cumplido
 ---
 narra: Diana venía también con su segundo mejor vestido, muy seria. #intencion:presentar:diana
-ana: ¿Cómo está su madre? #intencion:conversar:ana:diana #cuerpo:ana:reverencia
-diana: Muy bien, gracias. ¿Supongo que el Sr. Cuthbert está llevando papas al barco esta tarde? #cuerpo:diana:asentir
-ana: Sí. Nuestra cosecha de papas es muy buena este año. Espero que la de su padre también. #cuerpo:ana:manos_juntas
+ana: [muy seria] ¿Cómo está su madre? [levanta las cejas] #intencion:conversar:ana:diana #cuerpo:ana:reverencia
+diana: [seria] Muy bien, gracias. [carraspea] ¿Supongo que el Sr. Cuthbert está llevando papas al barco esta tarde? #cuerpo:diana:asentir
+ana: Sí. Nuestra cosecha de papas es [enfatiza] muy buena este año. Espero que la de su padre también. #cuerpo:ana:manos_juntas
 diana: Bastante buena, gracias. #cuerpo:diana:asentir
 ana: Pase, por favor. Tomaremos el té en la cocina. #cam:dos:ana:diana:tres_cuartos #cuerpo:ana:indicar
 <<deja(hechos.td_pase)>>
@@ -52,21 +52,21 @@ title: td_cocina
 resumen: Llegan a la cocina; Ana le ofrece asiento a Diana.
 se_activa: te.va cumplido
 ---
-ana: Siéntate, por favor. #cam:general:ana:desde_puerta #corte #parte:diana:puerta #cuerpo:ana:ofrecer_asiento
+ana: [sonríe] Siéntate, por favor. #cam:general:ana:desde_puerta #corte #parte:diana:puerta #cuerpo:ana:ofrecer_asiento
 ===
 
 title: td_ofrece
 resumen: Ana pone la tetera al fuego y le ofrece cordial de frambuesa.
 se_activa: te.pone empieza
 ---
-ana: ¿Quieres un poco de cordial de frambuesa mientras se hace el té? Marilla dijo que podía. #intencion:conversar:ana:diana
+ana: ¿Quieres un poco de cordial de frambuesa mientras se hace el té? [guiño] Marilla dijo que podía. #intencion:conversar:ana:diana
 ===
 
 title: td_acepta
 resumen: Diana dice que sí; Ana va a buscar el cordial.
 se_activa: tras td_ofrece
 ---
-diana: Bueno, gracias. #intencion:reaccion:diana #cuerpo:diana:asentir #cuerpo:diana:feliz
+diana: [sonríe levemente] Bueno, [asiente] gracias. #intencion:reaccion:diana #cuerpo:diana:asentir #cuerpo:diana:feliz
 <<deja(hechos.td_quiere)>>
 ===
 
@@ -88,7 +88,7 @@ title: td_repisa
 resumen: Ana abre el armario del cuarto de estar y busca en la segunda repisa: no está; Diana le pregunta desde la cocina.
 se_activa: te.busca.busca empieza
 ---
-ana: Está en la segunda repisa… no, no está. #cam:entero:ana:espalda:desde_sofa #corte #cuerpo:ana:alzar_la_voz
+ana: Está en la segunda repisa… [pausa corta] [frunce el ceño] no, no está. #cam:entero:ana:espalda:desde_sofa #corte #cuerpo:ana:alzar_la_voz
 diana: ¿La encontraste? #cam:entero:ana:espalda:desde_sofa #cuerpo:diana:alzar_la_voz
 ===
 
@@ -111,7 +111,7 @@ resumen: De vuelta en la cocina, Ana le sirve un vaso a Diana y deja la botella 
 se_activa: te.sirve empieza
 ---
 narra: (Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.) #intencion:mostrar:ana #corte
-ana: Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas. #intencion:conversar:ana:diana #cuerpo:ana:negar
+ana: Sírvete, Diana. Yo ahora [niega] no tengo ganas, [suspira] después de tantas manzanas. #intencion:conversar:ana:diana #cuerpo:ana:negar
 ===
 
 title: td_sorbo
@@ -125,16 +125,16 @@ title: td_prueba
 resumen: El primer vaso: Diana toma un sorbo, para probarlo, y le encanta; sigue de a sorbos.
 se_activa: bebe.uno.prueba cumplido
 ---
-diana: ¡Qué rico es! No sabía que el cordial de frambuesa fuera tan rico. #intencion:emocion:diana #cuerpo:diana:feliz
-ana: Me alegro mucho de que te guste. Toma todo lo que quieras. #intencion:conversar:ana:diana #cuerpo:ana:feliz
+diana: [abre mucho los ojos] ¡Qué rico es! [sonríe] No sabía que el cordial de frambuesa fuera tan rico. #intencion:emocion:diana #cuerpo:diana:feliz
+ana: [sonríe] Me alegro mucho de que te guste. [guiño] Toma todo lo que quieras. #intencion:conversar:ana:diana #cuerpo:ana:feliz
 ===
 
 title: td_raton
 resumen: Conversan: Ana cuenta lo del ratón en la salsa del budín.
 se_activa: bebe.pausa empieza
 ---
-ana: Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada eché a perder una salsa de budín: se me olvidó taparla, y a la mañana siguiente había un ratón ahogado adentro. #intencion:confidencia:ana:diana #cuerpo:ana:contar
-diana: ¡Un ratón! #intencion:reaccion:diana:fuerte #cuerpo:diana:mano_en_la_boca
+ana: Marilla es muy buena cocinera, y trata de enseñarme. La semana pasada eché a perder una salsa de budín: [mira al suelo] [avergonzada] se me olvidó taparla, y a la mañana siguiente había [pausa corta] [susurra] un ratón ahogado adentro. #intencion:confidencia:ana:diana #cuerpo:ana:contar
+diana: [asqueada] ¡Un ratón! #intencion:reaccion:diana:fuerte #cuerpo:diana:mano_en_la_boca
 ===
 
 title: td_segundo
@@ -142,7 +142,7 @@ resumen: El segundo vaso: Diana se lo toma de unos tragos largos, mientras Ana s
 se_activa: bebe.sirve empieza
 ---
 narra: Diana se sirvió un segundo vaso. #intencion:mostrar:diana #corte:fundido
-ana: Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de visita la señora Chester Ross. #intencion:conversar:ana:diana:fuerte #cuerpo:ana:contar
+ana: Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… [traga saliva] [abre mucho los ojos] y esa tarde vino de visita la señora Chester Ross. #intencion:conversar:ana:diana:fuerte #cuerpo:ana:contar
 ===
 
 title: td_te
@@ -177,12 +177,12 @@ title: td_mareo
 resumen: Diana se marea y se quiere ir a su casa; Ana trata de que se quede, preocupada y después apenada.
 se_activa: bebe.marea empieza
 ---
-diana: Me siento… muy mal. Me tengo que ir a mi casa. #intencion:malestar:diana #cuerpo:diana:mano_en_la_frente
+diana: Me siento… [cierra los ojos] [lento] muy mal. Me tengo que ir a mi casa. #intencion:malestar:diana #cuerpo:diana:mano_en_la_frente
 ana: ¡Pero si ni siquiera has tomado el té, Diana! #intencion:cuidar:ana:diana #cuerpo:ana:inclinarse #cuerpo:ana:preocupada
 diana: Me quiero ir a mi casa. #cuerpo:ana:preocupada
 ana: Déjame traerte algo, por lo menos. ¿Te duele mucho? #cuerpo:ana:manos_juntas #cuerpo:ana:preocupada
 diana: Me voy a mi casa. #cuerpo:diana:negar
-ana: Bueno… #intencion:emocion:ana:fuerte #cuerpo:ana:cabeza_gacha #cuerpo:ana:triste
+ana: [hace un puchero] Bueno… #intencion:emocion:ana:fuerte #cuerpo:ana:cabeza_gacha #cuerpo:ana:triste
 ===
 
 title: td_cae
@@ -207,7 +207,7 @@ ana: Quédate aquí un ratito, y vas a ver que se te pasa. #cuerpo:ana:preocupad
 narra: (Se quedan así un rato. Ana no le quita los ojos de encima.)
 ana: ¿Cómo te sientes? ¿Dónde te duele? #cuerpo:ana:preocupada
 diana: Estoy muy mareada… Todo me da vueltas. #intencion:malestar:diana
-ana: ¿Y si es la viruela? Si es, yo te voy a cuidar, Diana. No te abandonaré nunca. #intencion:emocion:ana:fuerte #cuerpo:ana:preocupada
+ana: [asustada] ¿Y si es la viruela? [decidida] Si es, yo te voy a cuidar, Diana. No te abandonaré nunca. #intencion:emocion:ana:fuerte #cuerpo:ana:preocupada
 narra: (Pasa otro rato. Ana espera, a su lado.) #intencion:cuidar:ana:diana #corte:fundido
 ana: ¿Te sientes un poquito mejor? #cuerpo:ana:preocupada
 diana: No… Me quiero ir a mi casa. #intencion:malestar:diana:suave
@@ -228,9 +228,9 @@ se_activa: se_va.camina empieza
 narra: Ana la acompañó del brazo, despacito, hasta el puente. #intencion:situar:diana #corte
 ana: Despacito… Apóyate en mí, que no te suelto. #intencion:acompanar:ana:diana #cuerpo:ana:preocupada
 diana: Bueno…
-ana: Qué lástima, Diana… Ni alcanzaste a tomarte tu té.
+ana: [suspira] Qué lástima, Diana… Ni alcanzaste a tomarte tu té.
 diana: Es que todo se mueve…
-ana: Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda.
+ana: [sonríe levemente] Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda.
 diana: Mm… Si me mejoro.
 <<silencio('450s')>>
 ana: Respira hondo, que el aire del arroyo hace bien. #corte:fundido #cuerpo:ana:preocupada

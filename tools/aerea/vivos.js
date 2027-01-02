@@ -82,12 +82,14 @@ const quietaV = P => !P.cola.length && !P.trans && !P.tfin && !P.enUtil;
 
 // ---------------------------------------------------------------- el mundo lógico, y los dos sentidos
 const ui = VivosUI({ barra: arriba, onCambio: () => setTimeout(opciones, 50) });
+// (lo que dice el globo, con la boca —jugar.js, poseDe—; de a décimas: cada forma es una foto)
+window.BOCA = (P, p) => { const b = ui.boca(P.q || qQ(P)); if (!b) return ''; const t = Math.floor(b.t * 10) / 10; p.cara = Habla.cara(p.cara, b.p, t, b.hay, .1); if (Habla.conCabeza(p, b.p, t, b.hay)) p.cabeza = p.cabeza.map(x => Math.round(x / 2) * 2); return '🗣' + p.cara + (p.cabeza || ''); };
 let MIRA_A = null, tEsta = 0, ultimaCh = null;
 const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && P.pieza === VISTA_PZ && (P.pieza !== 'afuera' || (Math.abs(P.x * ESC + OX - innerWidth / 2) < innerWidth * .6 && Math.abs(P.y * ESC + OY - innerHeight / 2) < innerHeight * .6)); };
 const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, pasado: Object.fromEntries(Object.keys(LENGUAJE.trajes).map(q => ['traje.' + q, Avatares[q]?.traje || 'siempre'])),   // (con qué traje empieza: el que tenía puesto, o ?traje=)
   ...(+(/[?&]dia=(\d+)/.exec(location.search) || [])[1] ? { dia: +/[?&]dia=(\d+)/.exec(location.search)[1] } : {}), mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') terminarCharla(P); cumplir(q, o); },
-  dice(q, t, piensa){ if (seVe(q)) ui.decir(q, t, piensa); },
+  dice(q, t, piensa, marcas){ if (seVe(q)) ui.decir(q, t, piensa, marcas); },
   seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
   salta(q, o){ const P = cuerpo(q); if (!P || !o) return; sueltaSitio(P); terminarTrans(P); P.post = null; P.sentadaEn = null; P.lejos = false; cortar(P); P.abrio = !o.abre; P.nOrden = (P.nOrden || 0) + 1;   // (no llegó: se lo pone ahí)
     if (PIEZAS[o.lugar] && o.lugar !== 'afuera') { P.pieza = o.lugar; [P.x, P.y] = PIEZAS[o.lugar].libres[0]; } else { P.pieza = 'afuera'; const [x, y] = puntoV(o); if (Math.hypot(x - GG.x, y - GG.y) > LEJOS_V) P.lejos = true; else [P.x, P.y] = libreCerca('afuera', x, y); }

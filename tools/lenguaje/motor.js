@@ -127,6 +127,8 @@
     // (el texto de una línea: lo que va entre llaves, con su nombre —una cosa, su título; una persona, un lugar, el suyo—)
     const mostrar = v => D.cosas?.tipos?.[v]?.titulo ?? D.personas?.[v] ?? D.lugares?.[v]?.nombre ?? (v == null ? '…' : String(v));
     const textoDe = it => (it.vars ? it.t.replace(/\{(\d+)\}/g, (_, i) => mostrar(val(it.vars[+i]))) : it.t);
+    // (las acotaciones: en qué letra cae cada una, ya con el texto puesto)
+    const marcasDe = it => { if (!it.marcas) return {}; const V = [...it.t.matchAll(/\{(\d+)\}/g)].map(m => [m.index, it.vars ? mostrar(val(it.vars[+m[1]])).length - m[0].length : 0]); return { marcas: it.marcas.map(([en, ...r]) => [en + V.reduce((n, [i, d]) => n + (i < en ? d : 0), 0), ...r]) }; };
     const reloj = () => { const m = Math.round(t % 1440); return `día ${dia()}, ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
     const unir = (a, b) => (a && b ? a + '.' + b : a || b);
     function emitir(inst, momento){
@@ -739,7 +741,7 @@
         }
         top.shift();
         const hace = acc => { escena.acc = acc; mundo.empezar(acc); };
-        if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), ...(it.acto ? { acto: it.acto.verbo, a: it.acto.args?.[1] } : {}), ...(it.camara ? { camara: it.camara } : {}), ...(it.intencion ? { intencion: it.intencion } : {}), ...(it.corte ? { corte: it.corte, parten: it.parten } : {}), ...(it.cuerpo ? { cuerpo: it.cuerpo } : {}) }); hace({ decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa, en_marcha: escena.en_marcha } }); if (it.acto) { const d = def(it.acto); for (const e of d.deja || []) aplicar(e); } }
+        if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), ...(it.acto ? { acto: it.acto.verbo, a: it.acto.args?.[1] } : {}), ...(it.camara ? { camara: it.camara } : {}), ...(it.intencion ? { intencion: it.intencion } : {}), ...(it.corte ? { corte: it.corte, parten: it.parten } : {}), ...(it.cuerpo ? { cuerpo: it.cuerpo } : {}), ...marcasDe(it) }); hace({ decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa, en_marcha: escena.en_marcha } }); if (it.acto) { const d = def(it.acto); for (const e of d.deja || []) aplicar(e); } }
         else if (it.hace && it.hace.e === 'silencio') { registro.push({ tipo: 'silencio', t: it.hace.dura, hora: reloj() }); hace({ silencio: true, dura: aMin(it.hace.dura) }); }
         else if (it.hace && it.hace.e === 'nombrar') hace({ nombrar: it.hace.cosa, pedir: !!it.hace.pedir });
         else if (it.hace) aplicar(it.hace);
@@ -839,7 +841,7 @@
             elegirEnCharla(C, ops, i); continue;
           }
           top.shift();
-          if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), charla: C.id }); C.acc = { decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa } }; mundo.empezar(C.acc); if (it.acto) for (const e of def(it.acto).deja || []) aplicar(e); }
+          if (it.q) { registro.push({ tipo: 'linea', q: it.q, t: textoDe(it), piensa: !!it.piensa, hora: reloj(), charla: C.id, ...marcasDe(it) }); C.acc = { decir: { q: it.q, t: textoDe(it), piensa: !!it.piensa } }; mundo.empezar(C.acc); if (it.acto) for (const e of def(it.acto).deja || []) aplicar(e); }
           else if (it.hace && it.hace.e === 'silencio') { C.acc = { silencio: true, dura: aMin(it.hace.dura) }; mundo.empezar(C.acc); }
           else if (it.hace) aplicar(it.hace);
           else if (it.si) C.pila.push([...(cumple(it.si) ? it.cuerpo : it.sino)]);

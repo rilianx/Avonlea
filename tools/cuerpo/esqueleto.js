@@ -588,30 +588,69 @@ function alcanzar(av, pose, lado, objetivo, opc = {}){
 }
 
 const HOJA = [.97, .24];   // (la hoja en que se escribe, sobre las rodillas: cuánto va hacia adelante y cuánto hacia arriba)
-/* LA VOZ: qué forma tiene la boca a cada momento de una línea, por sus letras. Cada forma (VISEMAS): ap, cuánto se abre —y
-   cuánto baja la mandíbula—; an, el ancho; re, redonda; di, se ven los dientes de arriba; le, la lengua arriba (la L). Las
-   vocales se distinguen (A bien abierta, E ancha, I estirada, O redonda, U chica y en punta); en M, B y P los labios se cierran. */
-const VISEMAS = { A: [1, 1, 0, .6, 0], E: [.58, 1.16, 0, .9, 0], I: [.27, 1.3, 0, 1, 0], O: [.74, .66, 1, 0, 0], U: [.34, .4, 1, 0, 0], M: [0, .9, 0, 0, 0], F: [.15, .95, 0, 1, 0], S: [.2, 1.08, 0, 1, 0], L: [.42, 1, 0, .6, 1], _: [0, 1, 0, 0, 0] };
-const LETRA = { a: 'A', á: 'A', e: 'E', é: 'E', i: 'I', í: 'I', y: 'I', o: 'O', ó: 'O', u: 'U', ú: 'U', ü: 'U', w: 'U', m: 'M', b: 'M', p: 'M', v: 'M', f: 'F', l: 'L' }, FORMAS_VOZ = new Map();
-function formas(dice){   // (la línea, en formas de boca: [forma, empieza, termina], en segundos, dicha sin apuro)
-  if (FORMAS_VOZ.has(dice)) return FORMAS_VOZ.get(dice);
-  const L = []; let t = 0; const pone = (v, d) => { const u = L[L.length - 1]; if (u && u[0] === v) u[2] = t += d * .6; else L.push([v, t, t += d]); };
-  const s = dice.toLowerCase().replace(/qu(?=[eiéí])/g, 'k').replace(/gu(?=[eiéí])/g, 'g').replace(/ll|y(?=[aeiouáéíóú])/g, 's').replace(/h/g, '');
-  for (const c of s) { const v = LETRA[c]; if (/[aeiouáéíóúüyw]/.test(c)) pone(v, /[áéíóú]/.test(c) ? .22 : .17); else if (v) pone(v, v === 'M' ? .11 : .09); else if (/[a-zñ]/.test(c)) pone('S', .06); else if (/[.…!?;:]/.test(c)) pone('_', .34); else if (/[,—]/.test(c)) pone('_', .2); else if (c === ' ') t += .02; }
-  while (L.length && L[L.length - 1][0] === '_') L.pop();
-  const R = { L, dura: L.length ? L[L.length - 1][2] : 0 }; FORMAS_VOZ.set(dice, R); return R; }
+/* LA VOZ: qué forma tiene la boca a cada momento de una línea. Las letras pasan a sonidos como se dicen en español (la H muda,
+   «que» con K, C y Z con S, la V como B, la N antes de B o P con los labios juntos, «Sr.» es «señor»), los sonidos a sílabas, y
+   la sílaba con acento —con tilde o por la regla— se abre más y dura más. Cada forma: ap, cuánto se abre —y cuánto baja la
+   mandíbula—; an, el ancho; re, redonda; di, se ven los dientes de arriba; le, la lengua arriba (T, D, N, L) o, en negativo, el
+   labio de abajo bajo los dientes (la F). Las vocales se distinguen (A bien abierta, E ancha, I estirada, O redonda, U en
+   punta); las consonantes toman algo de la vocal que viene —la boca se adelanta: la S de «su» ya es redonda—; y en M, P y B los
+   labios se cierran de verdad (la B entre vocales apenas se acerca). */
+const VISEMAS = { A: [1, 1, 0, .6, 0], E: [.58, 1.16, 0, .9, 0], I: [.27, 1.3, 0, 1, 0], O: [.74, .66, 1, 0, 0], U: [.34, .4, 1, 0, 0],
+  M: [0, .92, 0, 0, 0], B: [.1, .95, 0, 0, 0], F: [.15, .95, 0, 1, -1], S: [.16, 1.1, 0, 1, 0], T: [.27, 1.05, 0, .9, .6], L: [.4, 1, 0, .6, 1], R: [.28, 1, 0, .7, .45], RR: [.2, 1, .1, .9, .4],
+  K: [.34, 1, 0, .4, 0], Y: [.21, 1.12, 0, .9, 0], CH: [.23, .7, .55, .9, 0], _: [0, 1, 0, 0, 0] };
+const TOMA = { M: .55, B: .55, F: .2, S: .35, T: .45, L: .4, R: .55, RR: .35, K: .8, Y: .25, CH: .1 }, CONS = { M: .1, B: .07, F: .1, S: .09, T: .06, L: .075, R: .05, RR: .1, K: .06, Y: .08, CH: .1 };   // (TOMA: cuánto toma de la vocal; CONS: cuánto dura)
+const VOCAL = { a: 'A', á: 'A', e: 'E', é: 'E', i: 'I', í: 'I', y: 'I', o: 'O', ó: 'O', u: 'U', ú: 'U', ü: 'U', w: 'U' }, FUERTE = /[aeoáéíóú]/, FORMAS_VOZ = new Map();
+const ABREVIA = { 'sr.': 'señor', 'sra.': 'señora', 'srta.': 'señorita', 'dr.': 'doctor', 'dra.': 'doctora', 'ud.': 'usted', 'uds.': 'ustedes' }, NUM = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+const ATONA = new Set('el la los las un una lo le les me te se nos de del a al en con por sin y e o u que si mi tu su mis tus sus como cuando donde pues ni'.split(' '));
+function sonidos(pal){   // (una palabra, en sonidos: [forma, cuánto dura, es la vocal de una sílaba])
+  const w = (ABREVIA[pal.toLowerCase().replace(/^[¡¿(«"—]+/, '')] || pal.toLowerCase()).replace(/\d/g, d => NUM[d]).replace(/[^a-záéíóúüñ]/g, ''), S = []; let i = 0;
+  while (i < w.length) { const c = w[i], n = w[i + 1] || '', ei = /[eiéí]/; let v = null, k = 1;
+    if (c === 'h') { i++; continue; }
+    if (VOCAL[c] && !(c === 'y' && VOCAL[n])) { S.push([VOCAL[c], 0, c]); i++; continue; }
+    if (/[qg]/.test(c) && n === 'u' && ei.test(w[i + 2] || '')) { v = 'K'; k = 2; } else if (c === 'c' && n === 'h') { v = 'CH'; k = 2; } else if (c === 'l' && n === 'l') { v = 'Y'; k = 2; } else if (c === 'r' && (n === 'r' || i === 0)) { v = 'RR'; k = n === 'r' ? 2 : 1; }
+    else if (/[yñ]/.test(c)) v = 'Y'; else if (/[szx]/.test(c) || (c === 'c' && ei.test(n))) v = 'S'; else if (c === 'n' && /[bvpm]/.test(n)) v = 'M'; else if (/[tdn]/.test(c)) v = 'T';
+    else if (c === 'l') v = 'L'; else if (c === 'r') v = 'R'; else if (c === 'f') v = 'F'; else if (/[mp]/.test(c)) v = 'M'; else if (/[bv]/.test(c)) v = i === 0 || /[mn]/.test(w[i - 1]) ? 'M' : 'B'; else v = 'K';
+    S.push([v, CONS[v], null]); i += k; }
+  // (las sílabas: dos vocales juntas son una sola si una es i o u sin tilde; la otra manda)
+  const N = []; S.forEach((x, j) => { if (!x[2]) return; const a = S[j - 1], u = N[N.length - 1]; if (a && a[2] && u && !(FUERTE.test(a[2]) && FUERTE.test(x[2])) && !(u.f && FUERTE.test(x[2]))) { if (FUERTE.test(x[2])) { u.j = j; u.f = true; } else if (!u.f) u.j = j; } else N.push({ j, f: FUERTE.test(x[2]) }); });
+  const tilde = N.findIndex(n => /[áéíóú]/.test(S[n.j][2])), ton = ATONA.has(w) ? -1 : tilde >= 0 ? tilde : N.length < 2 ? 0 : /[aeiouns]$/.test(w) ? N.length - 2 : N.length - 1;
+  S.forEach(x => { if (x[2]) x[1] = .075; }); N.forEach((n, j) => { S[n.j][1] = j === ton ? .185 : .13; S[n.j][3] = j === ton ? 2 : 1; });
+  return S; }
+// (la línea entera, dicha sin apuro: L, [forma, empieza, termina, sus medidas]; palabras, { a, b: dónde está en el texto; t0, t1: cuándo
+// se dice }; T, cuándo cae cada indicación. mandas: las indicaciones —habla.js las saca de las acotaciones del guion—, en orden:
+// { i: en qué letra; pausa: segundos; boca: [[medidas, segundos], …], un ruido —una risa, un suspiro—; ritmo; abre; alarga })
+function formas(dice, mandas = null){
+  const clave = mandas ? dice + JSON.stringify(mandas) : dice; if (FORMAS_VOZ.has(clave)) return FORMAS_VOZ.get(clave);
+  const L = [], palabras = [], T = [], M = mandas || []; let t = 0, m = 0, ritmo = 1, abre = 1, alarga = 1, grita = 1;
+  const pone = (v, d, x = VISEMAS[v]) => { L.push([v, t, t += d / ritmo, x]); };
+  const manda = hasta => { for (; m < M.length && M[m].i <= hasta; m++) { const o = M[m], t0 = t; if (o.ritmo) ritmo = o.ritmo; if (o.abre) abre = o.abre; if (o.alarga) alarga = o.alarga; if (o.pausa) { L.push(['_', t, t += o.pausa, VISEMAS._]); } for (const [x, d] of o.boca || []) L.push(['X', t, t += d, x]); T.push([t0, t]); } };
+  for (const p of dice.matchAll(/\S+/g)) { manda(p.index); const w = p[0], S = sonidos(w), fin = /[.,;:…!?—]["»)]*$/.test(w) && !ABREVIA[w.toLowerCase()], t0 = t; if (/¡/.test(w)) grita = 1.12;
+    const ult = S.reduce((a, x, j) => x[3] ? j : a, -1);
+    S.forEach(([v, d, voc, ac], j) => { const x = VISEMAS[v].slice(); if (voc) x[0] = Math.min(1.1, x[0] * (ac === 2 ? 1.06 : .8) * grita); x[0] *= abre; pone(v, d * (voc && alarga) * (fin && j >= ult ? 1.3 : 1) || d, x); });
+    if (S.length) palabras.push({ a: p.index, b: p.index + w.length, t0, t1: t }); if (S.length) alarga = 1;
+    if (/!/.test(w)) grita = 1; if (fin || !S.length) pone('_', /…/.test(w) ? .5 : /[.!?;:]/.test(w) ? .34 : .2); }
+  while (L.length && L[L.length - 1][0] === '_') t = L.pop()[1];
+  // (las consonantes, con algo de la vocal que viene —o de la que pasó—)
+  L.forEach((x, j) => { const k = TOMA[x[0]]; if (!k) return; let v = null; for (let n = j + 1; n < L.length && !v && L[n][0] !== '_'; n++) if (!TOMA[L[n][0]]) v = L[n][3]; for (let n = j - 1; n >= 0 && !v && L[n][0] !== '_'; n--) if (!TOMA[L[n][0]]) v = L[n][3]; if (!v) return;
+    const c = x[3], kr = Math.min(1, k + (v[2] > .5 ? .2 : 0)), q = (a, b, k) => a + (b - a) * k; x[3] = [x[0] === 'M' || x[0] === 'B' ? c[0] : q(c[0], v[0], k * .6), q(c[1], v[1], kr), q(c[2], v[2], kr), q(c[3], v[3], k * .5), c[4]]; });
+  manda(Infinity);
+  const R = { L, dura: L.length ? L[L.length - 1][2] : 0, palabras, T }; if (FORMAS_VOZ.size > 600) FORMAS_VOZ.clear(); FORMAS_VOZ.set(clave, R); return R; }
+const apuro = (F, hay) => hay ? Math.max(1, F.dura / Math.max(1, hay - .5)) : 1;
 // (voz(t, dice, hay): la cara de quien habla —'hablando@abre,ancho,…' o 'callando'— a los t segundos de empezar; hay: lo que dura el
-// globo, si hay que apurarse. De una forma a la otra se pasa de a poco, como con la boca de verdad)
-function voz(t, dice, hay){
-  const F = formas(dice), k = hay ? Math.max(1, F.dura / Math.max(1, hay - .5)) : 1; if (t < 0 || !F.L.length || t * k > F.dura) return 'callando';
-  const r = [0, 0, 0, 0, 0]; let n = 0; const en = x => { let a = 0, b = F.L.length - 1; while (a < b) { const c = (a + b + 1) >> 1; if (F.L[c][1] <= x) a = c; else b = c - 1; } return x < 0 || x > F.dura ? '_' : F.L[a][0]; };
-  if (en(t * k) === 'M') return 'hablando@0,.9,0,0,0';   // (los labios, juntos del todo)
-  for (const [d, w] of [[-.05, 1], [-.025, 2], [0, 3], [.025, 2], [.05, 1]]) { const v = VISEMAS[en((t + d) * k)]; v.forEach((x, i) => { r[i] += x * w; }); n += w; }
-  return 'hablando@' + r.map(x => +(x / n).toFixed(2)).join(); }
+// globo, si hay que apurarse; paso: de cuánto en cuánto cambia la boca —las fotos de 2D, de a más—. De una forma a la otra se
+// pasa de a poco, como con la boca de verdad)
+function voz(t, dice, hay, mandas = null, paso = .02){
+  const F = formas(dice, mandas), k = apuro(F, hay), tk = t * k; if (t < 0 || !F.L.length || tk > F.dura) return 'callando';
+  const en = x => { let a = 0, b = F.L.length - 1; while (a < b) { const c = (a + b + 1) >> 1; if (F.L[c][1] <= x) a = c; else b = c - 1; } return F.L[a]; }, red = v => +(Math.round(v / paso) * paso).toFixed(2), ya = en(tk);
+  if (ya[0] === '_' && tk - ya[1] > .1 && ya[2] - tk > .06) return 'callando';   // (en una pausa, la cara descansa)
+  if (ya[0] === 'M') return 'hablando@0,' + ya[3].slice(1, 3).map(red).join() + ',0,0';   // (los labios, juntos del todo)
+  const r = [0, 0, 0, 0, 0]; let n = 0;
+  for (const [d, w] of [[-.06, 1], [-.03, 2], [0, 3], [.03, 2], [.06, 1]]) { const x = (t + d) * k, v = x < 0 || x > F.dura ? VISEMAS._ : en(x)[3]; v.forEach((y, i) => { r[i] += y * w; }); n += w; }
+  return 'hablando@' + r.map(x => red(x / n)).join(); }
 // (cuando no hay palabras escritas —charlar en el juego, cantar, contar un cuento—: algo que suena a hablar, y vuelve a empezar)
 const CHARLA = 'bueno mira, me parece muy lindo todo eso, y además la mamá de Ema dijo que sí, ', CANTO = 'laaa leee laaa, miii laaa looo, luuu laaa miii, ';
 const balbuceo = (t, que = CHARLA) => { const F = formas(que); return voz(t % (F.dura + .3), que); };
-return { voz, balbuceo, CANTO, formas, VISEMAS, HOJA, cuadroEn, volcada, bocaDe, MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
+return { voz, balbuceo, CANTO, formas, sonidos, apuro, VISEMAS, HOJA, cuadroEn, volcada, bocaDe, MEDIDAS, RAD, TAU, CAMARA, camara, ponerCamara, VISTA, TIPOS, POSTURAS, RANGOS, MARCHA, ESTILOS, MANERA, MANERA_FIJA, estiloDe, marcha, bn, TRANSICIONES,
   medidas, armar, andar, velocidad, transicion, deGuata, posturaDe, APOYOS, brazosDe, mezclar, mirarHacia, mirada, alcanzar, pantalla, hondura, perspectiva, prof, profDe, desdeOjo, piernaHasta, arrodillarse, recoger, asentar, LIBRO,
   v: { sum, res, por, punto, largo, mul, ap, Rx, Ry, Rz }, copiar };
 });

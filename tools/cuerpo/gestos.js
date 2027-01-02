@@ -653,6 +653,7 @@ const rod = d => [d * .5, 4, d, null];   // (una rodilla que cede: el pie queda 
 const LINEA = {
   indicar: { vuelta: 2.5, f(av, p, r, t, w){ p.cabeza = [30 * w, 0]; return mano(av, p, 1, delPecho(r, 15, 9, -1), w); }, manos: ['relajada', 'abierta'] },
   ofrecer_asiento: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 6 * w; p.cabeza = [16 * w, 8]; return mano(av, p, 1, delPecho(r, 12, 9, -7), w); }, manos: ['relajada', 'abierta'] },
+  encogerse_de_hombros: { vuelta: 1.8, f(av, p, r, t, w){ p.cabeza = [0, 2 * w, 11 * w]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 11, 8, -4), w); return p; }, manos: ['abierta', 'abierta'] },
   reverencia: { vuelta: 2.5, f(av, p, r, t, w){ p.inclinar = (p.inclinar || 0) + 18 * w; p.cabeza = [0, 14 * w]; for (const l of [0, 1]) p = mano(av, p, l, delPecho(r, (l ? 1 : -1) * 1, 5, -12)); return p; }, manos: ['relajada', 'relajada'] },
   asentir: { vuelta: 1.6, f(av, p, r, t){ p.cabeza = [0, claves([[0, 0], [.2, 16], [.4, -2], [.6, 13], [.8, 0]], t)]; return p; } },
   negar: { vuelta: 1.6, f(av, p, r, t){ p.cabeza = [claves([[0, 0], [.2, -22], [.45, 22], [.7, -16], [.9, 0]], t), 4]; return p; } },

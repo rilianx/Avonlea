@@ -467,20 +467,37 @@ export const parte = (quien: Persona, donde: string): Parte => [quien, donde]
 // EL CUERPO MIENTRAS SE DICE UNA LÍNEA (en Yarn, la etiqueta #cuerpo:<quién>:<gesto o cara>, una o varias, también de
 // quien escucha): el lenguaje corporal —indica con la mano, asiente, se inclina hacia la otra, pone cara de
 // preocupación—. Dura lo que dura la línea; si quien lo hace está sentada, el gesto se hace sentada
-export type GestoDeLinea = 'indicar' | 'ofrecer_asiento' | 'reverencia' | 'asentir' | 'negar' | 'manos_juntas' | 'inclinarse' | 'cabeza_gacha'
+export type GestoDeLinea = 'encogerse_de_hombros' | 'indicar' | 'ofrecer_asiento' | 'reverencia' | 'asentir' | 'negar' | 'manos_juntas' | 'inclinarse' | 'cabeza_gacha'
   | 'mano_en_la_boca' | 'mano_en_la_frente' | 'asomarse' | 'alzar_la_voz' | 'contar'
   // las maneras de hablarle a alguien, y las de escuchar (si el guion no pone ninguna, se elige por lo que dice la línea)
   | 'preguntar' | 'entusiasmarse' | 'secretear' | 'reirse' | 'reprender' | 'consolar' | 'quejarse' | 'mostrar' | 'mostrar_izq' | 'timidez'
   | 'atender' | 'dudar' | 'contagiarse' | 'arrimarse' | 'aguantar' | 'apenarse' | 'compadecer' | 'mirar_alla' | 'mirar_alla_izq' | 'enternecerse'
 export type Cara = 'neutra' | 'feliz' | 'triste' | 'llorando' | 'enojada' | 'sorprendida' | 'asustada' | 'pensativa' | 'avergonzada' | 'preocupada' | 'mareada'
+  | 'sonriente' | 'seria' | 'picara' | 'emocionada' | 'aburrida' | 'desconfiada' | 'dolorida' | 'tierna' | 'decidida' | 'confundida' | 'asqueada' | 'soñadora' | 'curiosa' | 'satisfecha'
 export type Cuerpo = readonly [Persona, GestoDeLinea | Cara | TropiezoDeLinea]
 // (y lo que le sale mal, si el guion lo pide: tropieza la próxima vez que camine, en los segundos que siguen a esa línea)
 export type TropiezoDeLinea = 'tropezar' | 'resbalar' | 'perder_el_paso'
 export const cuerpo = (quien: Persona, que: GestoDeLinea | Cara | TropiezoDeLinea): Cuerpo => [quien, que]
 
+// CÓMO SE DICE (en Yarn, entre corchetes dentro de la línea, justo donde pasa: «¿Quieres un poco? [guiño] Marilla dijo que
+// podía»): una acotación. No se lee en el globo; la hacen la cara, la cabeza, el cuerpo y la voz de quien habla. Se puede
+// escribir con su nombre o como salga —«dice sonriendo levemente»—: yarn.js la entiende, o avisa. en: en qué letra; cuánto:
+// 'leve', 'fuerte' o segundos. Las caras, la voz y el ritmo siguen hasta otra, hasta [/] (fin) o hasta que termina la línea.
+// Qué hace cada una: tools/cuerpo/habla.js; la lista para leer: docs/LENGUAJE.md, §9.3
+export type Acotacion = 'pausa' | 'titubea' | 'rapido' | 'lento' | 'normal' | 'arrastra' | 'enfatiza' | 'susurra' | 'grita' | 'entre_dientes'   // el ritmo y la voz
+  | 'guiño' | 'parpadea' | 'cierra_los_ojos' | 'entrecierra_los_ojos' | 'abre_los_ojos' | 'ojos_en_blanco' | 'mira_arriba' | 'mira_abajo' | 'mira_lado' | 'mira_al_otro_lado'   // los ojos
+  | 'levanta_las_cejas' | 'levanta_una_ceja' | 'frunce_el_ceño' | 'cejas_de_pena'
+  | 'se_muerde_el_labio' | 'aprieta_los_labios' | 'hace_un_puchero' | 'hace_una_mueca' | 'saca_la_lengua' | 'queda_con_la_boca_abierta' | 'tira_un_beso'   // la boca
+  | 'suspira' | 'se_rie' | 'risita' | 'solloza' | 'bosteza' | 'tose' | 'carraspea' | 'traga_saliva' | 'resopla' | 'respira_hondo' | 'silba' | 'tararea'   // los ruidos: se toman su tiempo
+  | 'asiente' | 'niega' | 'ladea_la_cabeza' | 'agacha_la_cabeza' | 'levanta_la_cabeza'
+  | 'sonrie' | Exclude<Cara, 'sonriente'> | 'se_sonroja' | 'lagrimea' | 'fin'   // la cara, hasta que cambie
+export type Marca = readonly [en: number, que: Acotacion | 'gesto', cuanto?: 'leve' | 'fuerte' | number | GestoDeLinea]
+export const acota = (en: number, que: Acotacion, cuanto?: 'leve' | 'fuerte' | number): Marca => (cuanto === undefined ? [en, que] : [en, que, cuanto])
+export const acotaGesto = (en: number, g: GestoDeLinea): Marca => [en, 'gesto', g]   // ([gesto:indicar]: el cuerpo, desde esa palabra)
+
 // el guion de una escena: líneas (con su acto), comandos, opciones de la jugadora y variaciones (<<if>>)
 export type Item =
-  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly intencion?: IntencionDeCamara; readonly corte?: Corte; readonly parten?: readonly Parte[]; readonly cuerpo?: readonly Cuerpo[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; intencion: qué se quiere contar con la cámara; cuerpo: el lenguaje corporal mientras se dice)
+  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly intencion?: IntencionDeCamara; readonly corte?: Corte; readonly parten?: readonly Parte[]; readonly cuerpo?: readonly Cuerpo[]; readonly marcas?: readonly Marca[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; intencion: qué se quiere contar con la cámara; cuerpo: el lenguaje corporal mientras se dice)
   | { readonly hace: Efecto | Llamada }
   | { readonly op: string; readonly propia?: true; readonly cuerpo: readonly Item[] }
   | { readonly si: Cond; readonly cuerpo: readonly Item[]; readonly sino: readonly Item[] }

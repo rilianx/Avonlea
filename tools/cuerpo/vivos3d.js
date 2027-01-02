@@ -131,7 +131,7 @@ const ui = VivosUI({ barra: arriba });
 // (lo que dicen: si es una charla y alguno todavía viene, cuando llegue)
 const porDecir = [], vienen3 = q => V.M.charlas().some(c => c.quienes.includes(q) && c.quienes.some(k => { const P = cuerpo(k); return P?.vive && !P.lejos && P.orden?.tipo === 'charla' && !P.hace; }));
 const conFoco3 = q => { const f = GANCHO.foco() || JUG, k = f === JUG ? qDe(JUG) : f.q; return cuerpo(q) && q !== k && V.M.charlas().some(c => c.quienes.includes(q) && c.quienes.includes(k)); };
-function digan3(){ while (porDecir.length && (reloj - porDecir[0].t0 > 45 || !vienen3(porDecir[0].q))) { const { q, t, piensa } = porDecir.shift(); if (seVe(q)) ui.decir(q, t, piensa); else if (!piensa && conFoco3(q)) ui.decir('lejos', `${cuerpo(q).av.nombre || q}: ${t}`); } }   // (le habla a quien se mira, desde fuera del cuadro: se oye igual)
+function digan3(){ while (porDecir.length && (reloj - porDecir[0].t0 > 45 || !vienen3(porDecir[0].q))) { const { q, t, piensa, marcas } = porDecir.shift(); if (seVe(q)) ui.decir(q, t, piensa, marcas); else if (!piensa && conFoco3(q)) ui.decir('lejos', `${cuerpo(q).av.nombre || q}: ${t}`); } }   // (le habla a quien se mira, desde fuera del cuadro: se oye igual)
 let MIRA_A = null, tEsta3 = 0, ultimaCh = null;
 const seVe = q => { const P = cuerpo(q); return !!P && !P.lejos && (P.visto || P === (GANCHO.foco() || JUG)) && !!P.tope && P.tope[0] > -30 && P.tope[0] < W + 30 && P.tope[1] > -40 && P.tope[1] < H; };
 GANCHO.foco = () => MIRA_A && MIRA_A.vive && !MIRA_A.lejos && MIRA_A.dibujo ? MIRA_A : null;
@@ -139,7 +139,7 @@ const TRAJES0 = Object.fromEntries(Object.keys(LENGUAJE.trajes).map(q => ['traje
 const DIA_URL = +(/[?&]dia=(\d+)/.exec(location.search) || [])[1] || 0, PRIMEROS = { dia: 4, quienes: VIVEN3, jugadoras: ['ana'], pasado: { 'tejas_verdes.hechos.primeros_dias': 1, ...TRAJES0 }, semilla: 1 + Math.floor(Math.random() * 1e6) };
 const V = Vivo({ D: LENGUAJE, geo: GEOGRAFIA, mapas: GE.DEL_MOTOR, hora: 7, pasado: TRAJES0, ...(CASITA ? PRIMEROS : {}), ...(DIA_URL ? { dia: DIA_URL } : {}), mando: {
   orden(q, o){ const P = cuerpo(q); if (P && P.orden?.tipo === 'charla' && o?.tipo !== 'charla') { for (const x of P.orden.con) callar(cuerpo(x)); callar(P); } if (P === JUG) GANCHO.juega?.(false); if (o?.verbo === 'llamar_a_la_mesa' && (!P?.lejano)) aLaMesa3(q); if (P && P !== JUG && lejano3(P, o)) return; cumplir(q, o); if (P && P !== JUG && P.venia) acortar3(P); },
-  dice(q, t, piensa){ porDecir.push({ q, t, piensa, t0: reloj }); }, seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
+  dice(q, t, piensa, marcas){ porDecir.push({ q, t, piensa, marcas, t0: reloj }); }, seVe, lejos: q => !!cuerpo(q)?.lejos, cambio: () => ui.pintar(),
   ocupa(q){ const P = cuerpo(q); return P?.modo === 'trans' && !!P.trans?.C; },
   salta(q, o){ const P = cuerpo(q); if (!P || !o || (P === JUG && !JUG.vive)) return; if (o.tipo === 'charla') { P.hace = true; return; } if (P !== JUG && lejano3(P, o)) return; ponerEn(P, o); cumplir(q, o); },
   pregunta(p){ if (!p) return ui.preguntar(null); if (qDe(JUG) !== 'ana' || JUG.vive) return setTimeout(() => V.decideSola(), 600);
@@ -233,6 +233,8 @@ GANCHO.cuadro = dt => { mojar3(); botonSalto?.(); if (V.deTrajes.pone(V, A, D.ve
   if (JUG.hablaCon && (reloj > JUG.hablaHasta || JUG.ir || !mismaPieza(JUG, JUG.hablaCon))) finDeHabla();
   sola3s(dt); V.tick(dt); digan3(); ui.pintar(); if (CASITA) pintaMuneca();
   ui.colocar(dt, q => { if (q === 'lejos') return [W / 2, 130]; if (q === 'otra') { const T = TOCABLES.find(T => T.que === 'otra'); return T ? [T.t[0], T.t[1] - 8] : null; } const P = q === 'yo' ? JUG : cuerpo(q); return P && P.tope && (q === 'yo' ? P.visto || !GANCHO.foco() : seVe(q)) ? [P.tope[0], P.tope[1] - 8] : null; }); };
+// (lo que dice el globo, con la boca; y lo que pide el guion, con la cara y la cabeza)
+GANCHO.boca = (P, pose) => { const b = ui.boca(P === JUG ? 'yo' : P.q) || (P === JUG && qQ(JUG) ? ui.boca(qQ(JUG)) : null) || (P === OTRA ? ui.boca('otra') : null); if (!b || !pose) return pose; const p = { ...pose, cara: Habla.cara(pose.cara, b.p, b.t, b.hay) }; Habla.conCabeza(p, b.p, b.t, b.hay); return p; };
 GANCHO.conUtiles = (n, f) => qQ(JUG) && DM3.UTILES[GE.deQue(n)] ? conUtiles3(n, f) : f();
 // (siempre a la vista: andando, el brinco; sentada, o haciendo algo, primero se para)
 const salta3 = () => { if (JUG.clip?.nombre === 'saltar' || JUG.modo === 'trans' || JUG.modo === 'carro' || CA.guia) return; if (JUG.modo === 'libre') return saltar(); GANCHO.manual(); alzada(saltar)(); };

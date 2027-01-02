@@ -187,7 +187,7 @@ const ocupada = P => (P.cola.length > 0 && !P.paseo) || !!ayudando(P);
 /* (lo de un mismo instante del motor, junto. El siguiente grupo empieza cuando quienes hacen algo en él llegaron adonde
    iban e hicieron lo suyo: el gesto que termina, hasta que termina; el que se repite, un rato —hasta TOPE segundos—. Después, de corrido. Los mensajes no detienen: ver puedeSeguir. Un salto largo del
    motor sin nadie que hable es una elipsis: pasa el tiempo, pero sin cortes; nadie salta de un lugar a otro ni se va a negro) */
-const LUEGO = 12, TOPE = 2.5, ELIPSIS = 40, PACIENCIA = 25, leer = d => 1.2 + d.length * .05;
+const LUEGO = 12, TOPE = 2.5, ELIPSIS = 40, PACIENCIA = 25, leer = p => { const n = 1.2 + p.dice.length * .05; return p.q === 'narra' || p.piensa ? n : Habla.leer(p, n); };
 const GRUPOS = []; for (const p of ES.pasos) { const u = GRUPOS[GRUPOS.length - 1]; if (u && u.s === p.s) u.pasos.push(p); else GRUPOS.push({ s: p.s, pasos: [p] }); }
 const R = { vozN: 0, narro: -9, ultima: -9, sVoz: 0, t: 0, i: 0, voz: 0, hold: 0, globos: [], fin: false, s: 0, elipsis: false, foco: null, cam: null, toma: null };
 const haceAlgo = p => !!p.que && !p.va && p.cuadro?.cual !== 'termina';
@@ -195,8 +195,8 @@ function empezar(k){
   const G = GRUPOS[k], sigG = GRUPOS[k + 1], corta = corteDe(G); R.s = G.s; if (corta) cortar(G);
   for (const p of G.pasos) {
     if (p.dice) {   // (la narración va arriba, por su cuenta: no hace esperar a las voces más que un momento)
-      const nar = p.q === 'narra', desde = Math.max(R.t, nar ? R.vozN : R.voz, nar ? 0 : R.narro + 1.2), hasta = desde + leer(p.dice); if (nar) { R.vozN = hasta; R.narro = desde; } else { R.voz = hasta; R.quien = p.q; }
-      R.ultima = desde; R.sVoz = G.s; for (const [q, n] of p.tropieza || []) if (PER[q]) PER[q].pide = { n, t: 9 }; R.globos.push({ q: p.q, dice: p.dice, cuerpo: p.cuerpo || [], desde, hasta, cam: GUION_CAM.find(x => x.p === p) }); continue; }
+      const nar = p.q === 'narra', desde = Math.max(R.t, nar ? R.vozN : R.voz, nar ? 0 : R.narro + 1.2), hasta = desde + leer(p); if (nar) { R.vozN = hasta; R.narro = desde; } else { R.voz = hasta; R.quien = p.q; }
+      R.ultima = desde; R.sVoz = G.s; for (const [q, n] of p.tropieza || []) if (PER[q]) PER[q].pide = { n, t: 9 }; R.globos.push({ q: p.q, p, dice: p.dice, cuerpo: p.cuerpo || [], desde, hasta, cam: GUION_CAM.find(x => x.p === p) }); continue; }
     const P = PER[p.q]; if (!P) continue; if (!(p.va && P.rec?.va?.a === p.va.a) && !G.pasos.some(x => x.va?.corre && x.q !== p.q)) R.foco = p.q;   // (la vista, con quien empieza algo; si alguien corre, con ella)
     { const s = ES.pasos.find(x => x.q === p.q && !x.dice && x.s > p.s); P.rato = haceAlgo(p) && s ? Math.min(s.s - p.s, TOPE) : 0; P.quieta = R.t; }   // (lo que hace se ve un rato, desde que llega)
     hacer(P, p, ES.pasos.find(x => x.q === p.q && !x.dice && x.s > p.s && !(p.va && x.va?.a === p.va.a))); }
@@ -217,7 +217,7 @@ const hastaElFinal = P => { let n = 0; while (P.cola.length && n++ < 400) camina
 function cortar(G){ R.elipsis = false; R.cortes++; R.globos = []; R.cam = null; CORTADO = true;
   for (const P of Object.values(PER)) { if (P.ay) P.ay.t0 = -99; acomodar(P); }
   // (quien va por el camino y sigue: le queda lo que falta por decir)
-  let habla = 2; for (let i = R.i; i < GRUPOS.length && GRUPOS[i].pasos.every(p => p.dice || p.va); i++) for (const p of GRUPOS[i].pasos) if (p.dice) habla += leer(p.dice);
+  let habla = 2; for (let i = R.i; i < GRUPOS.length && GRUPOS[i].pasos.every(p => p.dice || p.va); i++) for (const p of GRUPOS[i].pasos) if (p.dice) habla += leer(p);
   for (const P of Object.values(PER)) { if (P.pieza === 'campo' && P.rec?.va && !G.pasos.some(p => p.q === P.q && !p.dice)) { let n = 0; while (P.cola.length && falta(P) > habla * velCampo(P) && n++ < 9999) caminar(P, .1); } else if (!P.rec?.va || !G.pasos.some(p => p.q === P.q && !p.dice && !p.va)) hastaElFinal(P); }
   for (const P of Object.values(PER)) pegarse(P, 99); }
 function ponerEnSitio(G, l){
@@ -238,7 +238,7 @@ function puedeSeguir(){
   if (R.t < R.voz && G.pasos.some(p => !p.dice && p.q !== R.quien && PER[p.q]?.rec && !PER[p.q].rec.que && !PER[p.q].rec.va)) return false;
   // (pasó el tiempo: quien se ve sigue en lo suyo; quien no se ve ya llegó. Y por el camino se siguen hablando, repartido en lo que falta)
   if (R.elipsis) { const V = Object.values(PER).filter(P => P.visible && P.cola.length); if (V.some(P => P.pieza !== 'campo')) return false;
-    if (V.length) { const falta = Math.min(...V.map(P => largo([[P.p.x, P.p.y], ...P.cola.map(w => [w.x, w.y])]) / velCampo(P))); let habla = 2; for (let i = R.i; i < GRUPOS.length && GRUPOS[i].pasos.every(p => p.dice || p.va); i++) for (const p of GRUPOS[i].pasos) if (p.dice) habla += leer(p.dice);
+    if (V.length) { const falta = Math.min(...V.map(P => largo([[P.p.x, P.p.y], ...P.cola.map(w => [w.x, w.y])]) / velCampo(P))); let habla = 2; for (let i = R.i; i < GRUPOS.length && GRUPOS[i].pasos.every(p => p.dice || p.va); i++) for (const p of GRUPOS[i].pasos) if (p.dice) habla += leer(p);
       if (falta > habla) return false; }
     R.elipsis = false; for (const P of Object.values(PER)) { let n = 0; while (!P.visible && P.cola.length && n++ < 99) caminar(P, 99); } if (!V.length) return true; }
   if (G.pasos.some(p => !p.dice && PER[p.q] && enCurso(PER[p.q]))) return false;   // (que termine lo que está haciendo: servir, buscar)
@@ -271,7 +271,8 @@ const anguloA = (P, O) => (Math.atan2(O.p.x - P.p.x, -(O.p.y - P.p.y)) / RAD + 3
 function linea(P){   // (qué gesto le toca por lo que se está diciendo: lo que marca el guion o, si no dice, el tono)
   const b = R.globos.filter(b => b.desde <= R.t && b.q !== 'narra'), cu = b.flatMap(b => b.cuerpo.filter(c => c[0] === P.q).map(c => ({ que: c[1], desde: b.desde }))), cara = cu.find(c => !GE.LINEA[c.que])?.que;
   if (enCurso(P)) return { l: null, cara };   // (lo que está haciendo —servir, buscar— no se corta por hablar)
-  let l = cu.find(c => GE.LINEA[c.que]); const libre = (P.g && !P.g.C.repite) || (hablando(P.q) && ES.gestos?.[P.rec?.cuadro?.gesto]?.al_hablar === 'para') || [null, 'hablar', 'escuchar', 'conversar_sentada'].includes(P.g?.nombre ?? null);
+  const dg = b.filter(b => b.q === P.q).pop(), gd = dg && Habla.gesto(dg.p, R.t - dg.desde, dg.hasta - dg.desde);   // (el gesto de una acotación, desde su palabra)
+  let l = gd && GE.LINEA[gd.que] ? { que: gd.que, desde: dg.desde + gd.desde } : cu.find(c => GE.LINEA[c.que]); const libre = (P.g && !P.g.C.repite) || (hablando(P.q) && ES.gestos?.[P.rec?.cuadro?.gesto]?.al_hablar === 'para') || [null, 'hablar', 'escuchar', 'conversar_sentada'].includes(P.g?.nombre ?? null);
   if (!l && libre) { const yo = b.find(b => b.q === P.q), o = b.find(b => b.q !== P.q && PER[b.q]?.visible && PER[b.q].pieza === P.pieza);
     if (yo) l = { que: GE.tono(yo.dice), desde: yo.desde }; else if (o) l = { que: GE.CHARLAS[GE.tono(o.dice)].oye, desde: o.desde }; }
   return { l: l && GE.LINEA[l.que] ? l : null, cara }; }
@@ -298,7 +299,8 @@ function poseDe(P){
   if (!P.p.moving && !T) { const A = AG.manos(p, P.q, R.t, .2); p = A.pose; k += A.clave; }   // (las manos, a lo que toman y a donde lo dejan)
   // (sentadas lado a lado: la cabeza, hacia quien habla con ella)
   if (P.p.sit && !T && p.cabeza) { const O = QS.map(q => PER[q]).find(o => o !== P && o.visible && o.pieza === P.pieza && (hablando(o.q) || habla || P.mira === o.q)); if (O) { const s = Math.sin((anguloA(P, O) - P.p.ang) * RAD); if (Math.abs(s) > .3) { p.cabeza = [p.cabeza[0] + Math.sign(s) * GIRA, ...p.cabeza.slice(1)]; k += 'mira' + Math.sign(s); } } }
-  const cara = L.cara || cu.cara || (MAREA.has(P.g?.nombre) || (P.mareada && P.p.moving) ? 'mareada' : null), dicho = habla && R.globos.find(g => g.q === P.q), boca = habla && dicho && E.voz(Math.floor((R.t - dicho.desde) * 8) / 8, dicho.dice, dicho.hasta - dicho.desde); if (habla) p.cara = D.alHablar(cara || p.cara, boca); else if (cara) p.cara = cara;
+  const cara = L.cara || cu.cara || (MAREA.has(P.g?.nombre) || (P.mareada && P.p.moving) ? 'mareada' : null), dicho = habla && R.globos.filter(g => g.q === P.q && g.desde <= R.t).pop();
+  if (dicho) { const t = Math.floor((R.t - dicho.desde) * 10) / 10, hay = dicho.hasta - dicho.desde; p.cara = Habla.cara(cara || p.cara, dicho.p, t, hay, .1); if (Habla.conCabeza(p, dicho.p, t, hay)) { p.cabeza = p.cabeza.map(x => Math.round(x / 2) * 2); k += 'c' + p.cabeza; } } else if (cara) p.cara = cara;
   return [p, k + '|' + (cosa || '') + '|' + (habla ? p.cara : cara || '')]; }
 const GIRA = 34;   // (cuánto gira la cabeza hacia la de al lado)
 
@@ -339,19 +341,20 @@ function dibujarCampo(dpr, dt){
   return Object.fromEntries(Vs.map(P => [P.q, [(P.p.x - ox) * k, (P.p.y - 56 - oy) * k]])); }
 // (un globo, en pantalla, sobre la cabeza: como en el juego)
 let TECHO = 56;   // (debajo de la narración, si la hay)
-function globo(x, y, texto, ancho){
-  g.font = '14px Georgia, serif'; const pal = texto.split(' '), ls = []; let l = '';
-  for (const w of pal) { const n = l ? l + ' ' + w : w; if (g.measureText(n).width > ancho && l) { ls.push(l); l = w; } else l = n; } if (l) ls.push(l);
-  const w = Math.max(...ls.map(s => g.measureText(s).width)) + 16, h = ls.length * 18 + 10;
-  let bx = Math.max(6, Math.min(cv.width - w - 6, x - w / 2)); const by = Math.max(TECHO, y - h - 10);
+function globo(x, y, b, ancho){
+  const F = '14px Georgia, serif', ls = Habla.renglones(g, b.p, ancho, F), w = Math.max(...ls.map(L => L.w)) + 16, h = ls.length * 18 + 10;
+  let bx = Math.max(6, Math.min(cv.width - w - 6, x - w / 2)); const by = Math.max(TECHO, y - h - 10), ancha = cv.width / (window.devicePixelRatio || 1);
+  const lado = by + h > y + 6 ? (x + 34 + w < ancha - 6 ? 1 : x - 34 - w > 6 ? -1 : 0) : 0; if (lado) bx = lado > 0 ? x + 34 : x - 34 - w;   // (sin sitio encima de la cabeza: a un costado, que no le tape la cara)
+ 
   g.fillStyle = '#fffdf6'; g.strokeStyle = 'rgba(70,42,26,.6)'; g.lineWidth = 1.2;
   g.beginPath(); g.roundRect(bx, by, w, h, 7); g.fill(); g.stroke();
-  g.beginPath(); g.moveTo(x - 6, by + h - .5); g.lineTo(x, by + h + 8); g.lineTo(x + 6, by + h - .5); g.fill(); g.beginPath(); g.moveTo(x - 6, by + h); g.lineTo(x, by + h + 8); g.lineTo(x + 6, by + h); g.stroke();
-  g.fillStyle = '#3a2414'; g.textAlign = 'center'; g.textBaseline = 'top'; ls.forEach((s, i) => g.fillText(s, bx + w / 2, by + 6 + i * 18)); }
+  if (lado) { const b = lado > 0 ? bx : bx + w, m = Math.min(by + h - 12, Math.max(by + 12, y + 20)); g.beginPath(); g.moveTo(b + lado * .5, m - 6); g.lineTo(b - lado * 9, m); g.lineTo(b + lado * .5, m + 6); g.fill(); g.beginPath(); g.moveTo(b, m - 6); g.lineTo(b - lado * 9, m); g.lineTo(b, m + 6); g.stroke(); }
+  else { g.beginPath(); g.moveTo(x - 6, by + h - .5); g.lineTo(x, by + h + 8); g.lineTo(x + 6, by + h - .5); g.fill(); g.beginPath(); g.moveTo(x - 6, by + h); g.lineTo(x, by + h + 8); g.lineTo(x + 6, by + h); g.stroke(); }
+  Habla.pinta(g, ls, bx, by + 18, 18, { ancho: w, fuente: F, tinta: '#3a2414', falta: 'rgba(58,36,20,.5)', ahora: b.p.piensa ? undefined : Habla.va(b.p, R.t - b.desde, b.hasta - b.desde) }); }   // (la palabra que se está diciendo, marcada)
 /* LA CÁMARA DEL GUION: lo que se quiere contar en cada línea (#intencion:, o un plano dicho, #cam:) lo decide
    cuerpo/intencion.js, igual que en 3D; aquí el plano es cuánto se acerca la vista y a quién. De un plano a otro de la misma
    persona, se acerca; a otra, corta. Mientras nadie manda, la pieza entera. */
-const GUION_CAM = Intencion.guion(ES.pasos, p => leer(p.dice));
+const GUION_CAM = Intencion.guion(ES.pasos, p => leer(p));
 const ALTO2 = { entero: 92, dos: 92, hombro: 66, medio: 54, primer_plano: 36, primerisimo: 25, angular: 40, detalle: 34, calma: 128 };   // (cuánto del mundo entra a lo alto, en px del juego: una persona mide 56)
 const juntas2 = (a, b) => !!(PER[a]?.visible && PER[b]?.visible && PER[a].pieza === PER[b].pieza && Math.hypot(PER[a].p.x - PER[b].p.x, PER[a].p.y - PER[b].p.y) < 150);
 const MUNDO2 = { anda: q => !!PER[q]?.p.moving && !PER[q].paseo, manos: q => !!(PER[q]?.mano || PER[q]?.pose?.mano?.some(Boolean)), afuera: q => PER[q]?.pieza === 'campo', juntas: juntas2 };
@@ -421,7 +424,7 @@ function cuadro(ahora){
   if (!LUPA.mia) Angular.pon(g, t, AUTO.n);   // (el gran angular: la pieza se comba y se mece)
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   // (los globos: lo último que dijo cada una que se ve)
-  for (const b of R.globos) { if (b.q === 'narra' || b.desde > t || !donde[b.q] || R.globos.some(o => o.q === b.q && o.desde <= t && o.desde > b.desde)) continue; globo(donde[b.q][0] / dpr, donde[b.q][1] / dpr, b.dice, VISTA === 'casa' ? 150 : 230); }
+  for (const b of R.globos) { if (b.q === 'narra' || b.desde > t || !donde[b.q] || R.globos.some(o => o.q === b.q && o.desde <= t && o.desde > b.desde)) continue; globo(donde[b.q][0] / dpr, donde[b.q][1] / dpr, b, VISTA === 'casa' ? 150 : 230); }
   if (CAMBIO && !deslizar(g, cv, CAMBIO, ahora)) CAMBIO = null;
   // (la narración, la pieza, la hora, lo que hace cada una)
   const nr = [...R.globos].reverse().find(b => b.q === 'narra' && b.desde <= t), N = document.getElementById('narra');

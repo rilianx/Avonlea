@@ -538,6 +538,23 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
 ### 9.3 El cuerpo
 
 - `quien: texto`: una línea. `narra: texto`: narración.
+- **Acotaciones**, entre corchetes dentro del texto, justo donde pasan: `ana: ¿Quieres un poco? [guiño] Marilla dijo que podía.`
+  No se leen en el globo; las hacen la cara, la cabeza, el cuerpo y la voz de quien habla (`tools/cuerpo/habla.js`, igual para la
+  escena en 3D, la de 2D y el juego), y la cámara se queda con quien las hace. Se escriben con su nombre o como salga —`[dice
+  sonriendo levemente]`, `[pausa de 2 segundos]`, `[baja la voz]`—; si una no se entiende, `yarn.js` para y da la lista.
+  `levemente`, `un poco`, `corta` la hacen más suave; `mucho`, `muy`, `larga`, más fuerte; un número son segundos.
+
+  | | |
+  |---|---|
+  | el tiempo | `pausa` · `titubea` · `rápido`, `lento`, `normal` · `arrastra`, `enfatiza` (la palabra que sigue) |
+  | la voz | `susurra` (en el globo, cursiva) · `grita` (negrita) · `entre dientes` |
+  | los ojos | `guiño` · `parpadea` · `cierra los ojos`, `entrecierra los ojos`, `abre los ojos` · `ojos en blanco` · `mira arriba`, `mira abajo`, `mira al lado`, `mira al otro lado` |
+  | las cejas | `levanta las cejas` · `levanta una ceja` · `frunce el ceño` · `cejas de pena` |
+  | la boca | `se muerde el labio` · `aprieta los labios` · `hace un puchero` · `hace una mueca` · `saca la lengua` · `queda con la boca abierta` · `tira un beso` |
+  | los ruidos (se toman su tiempo) | `se ríe`, `risita` · `suspira`, `respira hondo`, `resopla` · `solloza` · `bosteza`, `tose`, `carraspea`, `traga saliva` · `silba`, `tararea` |
+  | la cabeza | `asiente` · `niega` · `ladea la cabeza` · `agacha la cabeza` · `levanta la cabeza` |
+  | la cara, hasta otra o hasta `[/]` | `sonríe` · `feliz` · `triste` · `llorando` · `enojada` · `sorprendida` · `asustada` · `pensativa` · `avergonzada` · `preocupada` · `mareada` · `seria` · `pícara` · `emocionada` · `aburrida` · `desconfiada` · `dolorida` · `tierna` · `decidida` · `confundida` · `asqueada` · `soñadora` · `curiosa` · `satisfecha` · `neutra`; y encima de cualquiera, `se sonroja`, `lagrimea` |
+  | el cuerpo | `se encoge de hombros` · `gesto:<cuál>`: uno de `#cuerpo`, pero desde esa palabra |
 - Etiquetas al final de la línea:
   - `#piensa`: lo que alguien piensa (una nube).
   - `#<acto>:<a quién>`: la línea es ese acto (`#ofender:ana`, `#informar:spencer:equivocacion`).
@@ -572,7 +589,7 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
   - `#parte:<quién>:<dónde>` (con `#corte`, una o varias): en la toma nueva, esa persona parte desde ahí —`puerta`,
     `ventana`, `centro` o el id de un mueble— y camina a su sitio: `#corte #parte:diana:puerta`.
   - `#cuerpo:<quién>:<gesto o cara>`: el lenguaje corporal mientras se dice, de quien habla o de quien escucha (puede
-    haber varias). Gestos (`GestoDeLinea`): `indicar`, `ofrecer_asiento`, `reverencia`, `asentir`, `negar`,
+    haber varias). Gestos (`GestoDeLinea`): `indicar`, `encogerse_de_hombros`, `ofrecer_asiento`, `reverencia`, `asentir`, `negar`,
     `manos_juntas`, `inclinarse`, `cabeza_gacha`, `mano_en_la_boca`, `mano_en_la_frente`, `asomarse`, `alzar_la_voz`,
     `contar`; maneras de hablar: `preguntar`, `entusiasmarse`, `secretear`, `reirse`, `reprender`, `consolar`, `quejarse`,
     `mostrar`, `mostrar_izq`, `timidez`; y de escuchar: `atender`, `dudar`, `contagiarse`, `arrimarse`, `aguantar`,

@@ -433,6 +433,10 @@ la mano llega a lo que toma), y los gestos de cada verbo.
     con el mismo `tras` (o el mismo momento) empiezan juntos: en el té, `sienta` (Diana se sienta) y `busca` (Ana va al
     armario), o `vuelve` y `despide`. Lo único que se ordena entre personas es lo que en el motor pasó después, y las
     líneas, que se dicen de a una.
+  - **cómo habla** (`habla.js`, `Esqueleto.formas`): la línea pasa a sonidos y sílabas; cada sonido tiene su forma de boca, la sílaba
+    con acento se abre y dura más, y las consonantes toman algo de la vocal que viene. En el globo se marca la palabra que se está
+    diciendo. Las acotaciones del guion (`[guiño]`, `[pausa]`, `[sonríe levemente]`…; docs/LENGUAJE.md, §9.3) se ponen encima de
+    la cara que haya: `caraDe('triste+guiño*1')`.
   - **los cortes del guion** (`#corte`, `#corte:fundido`, `#parte:`; docs/LENGUAJE.md, §9.3): `CORTES`. Entre lo último que se
     dijo (y el gesto que se terminaba) y la línea del corte se quita el tiempo; cada quien pasa de un cuadro al otro a su
     sitio, la cámara elige su trípode de nuevo y todo empieza como si recién se abriera la escena. En 2D, lo mismo

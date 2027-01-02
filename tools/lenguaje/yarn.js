@@ -7,7 +7,7 @@
 //                       guion entero (líneas, actos, opciones, comandos, <<if>>). Un nombre mal escrito en un .yarn es un
 //                       error de tsc; y compilados, son los datos que lee el motor (tools/lenguaje/motor.js).
 // Uso: node tools/lenguaje/yarn.js docs/lenguaje            (todas: comun/ y cada historias/<nombre>/)
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), Habla = require('../cuerpo/habla.js');   // (las acotaciones: [guiño], [pausa]…)
 
 // ---------------------------------------------------------------- Yarn: nodos (cabecera, ---, cuerpo, ===)
 function nodos(txt, archivo){
@@ -95,8 +95,14 @@ function guion(n){
         if (cuerpos.length) extra.push(`cuerpo: [${cuerpos.join(', ')}]`);
         if (partes0.length) { if (!extra.some(x => x.startsWith('corte:'))) throw error(n.archivo, i, '#parte: sin #corte (dice dónde está cada quien al empezar una toma)'); extra.push(`parten: [${partes0.join(', ')}]`); }
         // (lo que va entre llaves en el texto: un valor del mundo —{usando('ana', 'libro')}—, revisado como cualquier expresión)
-        const vars = []; const t = m[2].replace(/\{([^{}]+)\}/g, (_, e) => { vars.push(expr(e, d)); return '{' + (vars.length - 1) + '}'; });
-        out.push(`{ q: '${m[1]}', t: ${JSON.stringify(t)}${vars.length ? `, vars: [${vars.join(', ')}]` : ''}${extra.map(x => ', ' + x).join('')} }`); continue;
+        const vars = [], conVars = m[2].replace(/\{([^{}]+)\}/g, (_, e) => { vars.push(expr(e, d)); return '{' + (vars.length - 1) + '}'; });
+        // (las acotaciones, entre corchetes —[guiño], [sonríe levemente], [pausa: 2]—: fuera del texto, cada una en su letra)
+        const marcas = []; let limpio = ''; for (const x of conVars.split(/(\[[^\]]*\])/)) { if (!/^\[.*\]$/.test(x)) { limpio += /(^|\s)$/.test(limpio) ? x.replace(/^\s+/, '') : x; continue; }
+          const a = Habla.lee(x.slice(1, -1)); if (!a) throw error(n.archivo, i, `no entiendo la acotación ${x}. Hay: ${Object.keys(Habla.MARCAS).join(', ')}`);
+          marcas.push([limpio.length, a]); }
+        limpio = limpio.trimEnd(); if (!limpio && marcas.length) throw error(n.archivo, i, 'una línea de puras acotaciones: falta lo que dice (aunque sea «Mm…»)');
+        if (marcas.length) extra.push(`marcas: [${marcas.map(([en, [que, ...a]]) => que === 'gesto' ? `acotaGesto(${Math.min(en, limpio.length)}, '${a[0]}')` : `acota(${[Math.min(en, limpio.length), `'${que}'`, ...a.map(v => JSON.stringify(v))].join(', ')})`).join(', ')}]`);
+        out.push(`{ q: '${m[1]}', t: ${JSON.stringify(limpio)}${vars.length ? `, vars: [${vars.join(', ')}]` : ''}${extra.map(x => ', ' + x).join('')} }`); continue;
       }
       throw error(n.archivo, i, '«' + t + '» no es una línea de Yarn (quien: texto, -> opción, <<comando>>)');
     }

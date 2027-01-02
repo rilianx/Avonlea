@@ -10,7 +10,7 @@
    Es una aproximación: el lógico cuenta en minutos y cuadrantes; el real, en segundos y pasos. Un minuto lógico son
    diez segundos (vel, en minutos por segundo: .1; con REAL, un minuto es un minuto); mientras se conversa a la vista, el reloj
    va como el de verdad; de noche, cuando todos duermen, rápido (salvo con REAL).
-   mando: { orden(q, o), dice(q, texto, piensa), salta(q, o)?, ocupa(q)? (levantándose de la cama: ese rato no es atraso), seVe(q)?, cambio()? } */
+   mando: { orden(q, o), dice(q, texto, piensa, marcas), salta(q, o)?, ocupa(q)? (levantándose de la cama: ese rato no es atraso), seVe(q)?, cambio()? } */
 (function (raiz) {
   const enNode = typeof module !== 'undefined' && !!module.exports;
   const { Motor } = enNode ? require('../lenguaje/motor.js') : raiz, { Mundo } = enNode ? require('./mundo.js') : raiz, { MundoMinimo } = enNode ? require('./mundo_minimo.js') : raiz;
@@ -56,7 +56,7 @@
     const viven = () => [...quienes, ...mandadas];
     function mirar(){   // (¿cambió algo? la orden nueva, a su cuerpo)
       let cambia = false;
-      for (const r of M.registro.slice(reg)) if (r.tipo === 'linea') mando.dice(r.q, String(r.t).replace(/^\((.*)\)$/, '$1'), r.piensa || /^\(/.test(r.t));
+      for (const r of M.registro.slice(reg)) if (r.tipo === 'linea') { const par = /^\(.*\)$/.test(r.t); mando.dice(r.q, String(r.t).replace(/^\((.*)\)$/, '$1'), r.piensa || /^\(/.test(r.t), r.marcas?.map(([i, ...m]) => [Math.max(0, i - par), ...m])); }
       if (M.registro.length !== reg) reg = M.registro.length;
       for (const q of viven()) { const e = estado(q), c = de(q); if (!e || e.clave === c.clave) continue;
         if (e.tipo === 'hace') c.hacia = e; Object.assign(c, { orden: e, clave: e.clave, llego: false, t: 0 }); cambia = true; if (!c.preso) mando.orden(q, e); }

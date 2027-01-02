@@ -479,7 +479,7 @@ function poseDe(P){
   if (p.mano) { p.mano = DM.conCosa(p.mano, cg || ob || (P.g?.nombre === 'sacar_de_la_alacena' ? 'vaso' : P.g?.suelta || 'manzana')); if (p.posada) { if (cg || ob || (P.g?.medio && P.g.nombre === 'recoger' && !P.g.suelta)) delete p.posada; else p.posada.cosa = P.g?.suelta || 'manzana'; k += P.g?.suelta || ''; } const o = P.carga?.find(k => k !== cg); if (o && !p.mano[0] && /^(recoger|dejar|tomar_de_su_lugar|dejar_en_su_lugar)$/.test(P.g?.nombre)) p.mano[0] = DM.enUna(o); }
   if (lleva.length && !p.mano?.some(Boolean) && !/acostada|boca_abajo/.test(P.post || '') && !P.trans && !DM.UTILES[GE.deQue(P.g?.nombre || '')]) p = DM.llevar(P.av, { ...p, brazos: p.brazos.map(b => [...b]) }, lleva.length > 1 ? lleva.slice(0, 2) : lleva[0]);
   if (/marea/.test(P.g?.nombre || '')) p.cara = 'mareada';
-  if (P.vive && P.post === 'acostada') { p.cara = 'dormida'; k += 'dormida'; }
+  if (P.vive && P.post === 'acostada') { p.cara = 'dormida'; k += 'dormida'; } else if (window.BOCA) { const p1 = { ...p }, h = BOCA(P, p1); if (h) { p = p1; k += h; } }
   return [p, k + '|' + lleva.join('+') + (cg ? '·' + cg : '')]; }
 const ANCHAS = new Set(window.GestosSola?.NOMBRES || []);   // (las de jugar sola: los brazos abiertos, las ondas del agua, los pétalos)
 function foto(P, res){

@@ -25,6 +25,7 @@
   .v-reloj .fila { display: flex; gap: 5px; } .v-reloj .fila button { width: auto; flex: 1; text-align: center; padding: 3px 4px; min-height: 32px; } .v-reloj button.si { background: #e8d39c; border-color: #8f6a3a; }
   .v-reloj .uno { display: flex; align-items: center; gap: 6px; margin-top: 7px; } .v-reloj .uno span { flex: 1; } .v-reloj .uno button { width: auto; margin: 0; }
   .v-globo { position: fixed; z-index: 10; pointer-events: none; font: 13px/1.25 Georgia, serif; color: #3a2414; background: rgba(255,252,244,.96); border: 1px solid rgba(90,60,35,.5); border-radius: 11px; padding: 5px 9px; max-width: 190px; width: max-content; transform: translate(-50%, -100%); display: none; }
+  .v-globo i { font-style: inherit; opacity: .55; border-radius: 4px; } .v-globo i.ya { opacity: 1; } .v-globo i.va { opacity: 1; background: rgba(247,205,96,.75); box-shadow: 0 0 0 2px rgba(247,205,96,.75); }   /* (la palabra que se está diciendo) */
   .v-globo.piensa { font-style: italic; opacity: .93; } .v-globo:after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(255,252,244,.96); }`;
   /* LAS COSAS SE APRIETAN: con el dedo encima, la cosa se hunde y se enciende un aro a su alrededor; al soltar, rebota, y
      queda marcada mientras se va hasta ella y su menú está abierto. ref: la cosa misma */
@@ -69,8 +70,14 @@
     // (lo que le piden, o lo que puede contestar)
     function preguntar(titulo, ops){ if (!titulo) { pide.style.display = 'none'; return; } cerrar(); pon(pide, [el('h3', titulo), ...ops.map(([t, f]) => el('button', t, () => { pide.style.display = 'none'; f(); }))]); pide.style.display = 'block'; }
     // (los globos: cuánto dura cada uno, lo que se tarda en decirlo —el del motor: 2 s y casi medio por palabra—)
-    function decir(q, t, piensa){ const g = globos[q] ||= { d: div('v-globo') }; g.d.textContent = t; g.d.classList.toggle('piensa', !!piensa); g.t = 2 + .42 * t.split(/\s+/).length; }
-    function colocar(dt, donde){ ubicar(Math.min(1, dt * 12)); ap.paso(dt); for (const [q, g] of Object.entries(globos)) { g.t -= dt; const p = g.t > 0 ? donde(q) : null; g.d.style.display = p ? 'block' : 'none'; if (p) { const m = g.d.offsetWidth / 2 + 4; g.d.style.left = Math.max(m, Math.min(innerWidth - m, p[0])) + 'px'; g.d.style.top = Math.max(g.d.offsetHeight + 46, p[1]) + 'px'; } } }
+    // (y mientras lo dice, las palabras se van marcando y la boca las dice —cuerpo/habla.js—: boca(q), lo que está diciendo, y por dónde va)
+    const Hb = raiz.Habla;
+    function decir(q, t, piensa, marcas){ const g = globos[q] ||= { d: div('v-globo') }, n = 2 + .42 * t.split(/\s+/).length, p = Hb && !piensa && q !== 'lejos' ? { dice: t, marcas } : null; g.p = p && Hb.plan(p).F.palabras.length ? p : null; g.va = -2; g.d.classList.toggle('piensa', !!piensa);
+      if (g.p) { const P = Hb.plan(p).F.palabras; let a = 0; const L = []; for (const w of P) { if (w.a > a) L.push(t.slice(a, w.a)); const i = document.createElement('i'); i.textContent = t.slice(w.a, w.b); L.push(i); a = w.b; } if (a < t.length) L.push(t.slice(a)); g.d.replaceChildren(...L); g.pal = L.filter(x => x.nodeType); } else g.d.textContent = t;
+      g.hay = g.t = g.p ? Hb.leer(p, n) : n; }
+    const boca = q => { const g = globos[q]; return g?.p && g.t > 0 ? { p: g.p, t: g.hay - g.t, hay: g.hay } : null; };
+    function marcar(g){ const v = Hb.va(g.p, g.hay - g.t, g.hay); if (v !== g.va) { g.va = v; g.pal.forEach((x, i) => { x.className = i === v ? 'va' : i < v ? 'ya' : ''; }); } }
+    function colocar(dt, donde){ ubicar(Math.min(1, dt * 12)); ap.paso(dt); for (const [q, g] of Object.entries(globos)) { g.t -= dt; const p = g.t > 0 ? donde(q) : null; g.d.style.display = p ? 'block' : 'none'; if (p && g.p) marcar(g); if (p) { const m = g.d.offsetWidth / 2 + 4; g.d.style.left = Math.max(m, Math.min(innerWidth - m, p[0])) + 'px'; g.d.style.top = Math.max(g.d.offsetHeight + 46, p[1]) + 'px'; } } }
     // (el reloj: la hora del mundo lógico, a qué velocidad va, y qué hace cada uno)
     let V = null, ver = null, quienes = [], nombres = {}, mirando = () => null; const bR = el('button', '🕰', () => { panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; cerrar(); pintar(true); });
     // (otra estación: el mundo empieza de nuevo, ese día —?dia=, contado desde el 1 de junio—)
@@ -92,6 +99,6 @@
       const suelta = () => b.classList.remove('abajo'); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('abajo'); navigator.vibrate?.(8); f(); });
       for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, suelta); b.addEventListener('contextmenu', e => e.preventDefault());
       return () => { b.classList.toggle('ve', !!puede()); }; }
-    return { ap, salto, abrir, cerrar, abierto, preguntar, decir, colocar, reloj, pintar, luz, panel }; }
+    return { ap, salto, abrir, cerrar, abierto, preguntar, decir, boca, colocar, reloj, pintar, luz, panel }; }
   raiz.VivosUI = UI;
 })(this);
