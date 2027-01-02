@@ -11,6 +11,7 @@
   #controles button { white-space: nowrap; font: inherit; font-size: 14px; background: #f3e6cc; color: #3a2414; border: 1px solid rgba(90,60,35,.35); border-radius: 8px; padding: 2px 9px; cursor: pointer; }
   #controles input { flex: 0 1 auto; min-width: 40px; width: min(320px, 40vw); accent-color: #8a5e3c; }
   #controles button.no { opacity: .45; }
+  @media (max-width: 560px) { #controles { flex-wrap: wrap; width: max-content; justify-content: center; } #controles input { flex: 1 0 100%; } #quehacen { bottom: 92px !important; } }
   #quehacen { bottom: 52px; left: 10px; font-size: 12px; line-height: 1.35; padding: 5px 10px; max-width: 46vw; opacity: .92; }
   #quehacen.oculto { display: none; }
 </style></head><body>
@@ -27,7 +28,7 @@
 <script src="../cuerpo/gestos.js"></script><script src="../cuerpo/gestos_sola.js"></script>
 <script src="../cuerpo/agarres.js"></script><script src="../cuerpo/habla.js"></script><script src="../cuerpo/intencion.js"></script><script src="../cuerpo/desenfoque.js"></script><script src="../cuerpo/angular.js"></script>
 <script src="../cuerpo/casa.js"></script>
-<script src="../cuerpo/humano.js"></script>
+<script src="../cuerpo/humano.js"></script><script src="../cuerpo/foto.js"></script>
 <script src="dibujo_original.js"></script>
 <script src="piezas.js"></script>
 <script src="personas.js"></script>

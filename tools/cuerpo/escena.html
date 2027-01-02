@@ -28,7 +28,7 @@
 <script src="agarres.js"></script><script src="habla.js"></script><script src="intencion.js"></script><script src="desenfoque.js"></script><script src="angular.js"></script>   <!-- (qué plano pide cada intención de cámara) -->
 <script src="colisiones.js"></script>
 <script src="casa.js"></script>
-<script src="humano.js"></script><script src="nitidez.js"></script><script src="hojas.js"></script>
+<script src="humano.js"></script><script src="nitidez.js"></script><script src="foto.js"></script><script src="hojas.js"></script>
 <script src="mapa_datos.js"></script><script src="mapa3d.js"></script><script src="alrededores.js"></script>   <!-- (lo de afuera: el mapa del juego) -->
 <script>const ESCENAS = [];</script>
 <script>{ const e = new URLSearchParams(location.search).get('escena') || 'manana'; if (/^[a-z_]+$/.test(e)) document.write('<script src="escenas/' + e + '.js"><\/script>'); }</script>   <!-- (?escena=rachel: cuál; si no, la mañana) -->
@@ -1181,13 +1181,14 @@ function sombreroSuave(prev, quiere){   // (de un cuadro al otro, el giro del so
 }
 function estadoDe(P){ return { S: +S.toFixed(2), hora: document.getElementById('reloj').textContent, quien: P.q, x: +P.x.toFixed(2), y: +P.y.toFixed(2), rumbo: +P.rumbo.toFixed(1),
   gesto: P.g?.nombre || null, gt: P.g ? +P.g.t.toFixed(2) : null, cama: P.cama || 0, pose: JSON.parse(JSON.stringify(P.pose)), camara: { alto: E.camara.alto, giro: E.camara.giro } }; }
+let CHOQUES = [];   // (los de ahora, para la foto)
 function verificar(solidos, deGesto){
   const vis = Object.values(PER).filter(P => P.visible && P.r);
   const toca = new Set(vis.filter(P => /entregar|recibir|perdon/.test(P.g?.nombre || '')).map(P => P.q));
-  let n = 0;
+  let n = 0; CHOQUES = [];
   for (const ar of new Set(vis.map(P => P.area))) {   // (cada piso con lo suyo: la cama de arriba no está en la cocina)
     const aqui = vis.filter(P => P.area === ar), todas = [...solidos.filter(m => m.area === ar), ...aqui.flatMap(deGesto)];
-    for (const h of Colisiones.revisar(aqui.map(P => ({ id: P.q, r: P.r, dz: P.cama || 0 })), todas, { toca })) n += REG.anotar([h], () => estadoDe(PER[h.quien]), PER[h.quien].g?.nombre || 'sin gesto'); }
+    for (const h of Colisiones.revisar(aqui.map(P => ({ id: P.q, r: P.r, dz: P.cama || 0 })), todas, { toca })) { CHOQUES.push(h); n += REG.anotar([h], () => estadoDe(PER[h.quien]), PER[h.quien].g?.nombre || 'sin gesto'); } }
   if (n) PANEL?.contar();
 }
 function irA(h){   // (volver al momento de una colisión: esa hora, en pausa, siguiendo a quien chocó)
@@ -1330,5 +1331,12 @@ function pelicula(){
 function cuadro(ahora){ const dt = Math.max(0, Math.min(.05, (ahora - antes) / 1000)); antes = ahora; requestAnimationFrame(cuadro);   // (primero: si algo falla en un cuadro, el siguiente igual llega)
   try { if (!pausa && Nitidez.medir(ahora)) tam(); paso(dt); dibujar(); } catch (e) { if (!cuadro.visto?.has(e.message)) { (cuadro.visto ??= new Set()).add(e.message); console.error(e); } } }
 requestAnimationFrame(cuadro);
+// (las fotos de los errores: foto.js. Lo que se anota: dónde está la cámara, qué hacía cada quien, y lo que el verificador ve chocar ahí)
+const FOTOS = Foto.poner({ barra: document.getElementById('arriba'), lienzo: c, titulo: ES.id || U.get('escena') || 'manana', pausado: () => pausa, pausar: v => { if (v !== pausa) document.getElementById('bPausa').onclick({ target: document.getElementById('bPausa') }); },
+  datos: () => { const r = x => +x.toFixed(1), esc = U.get('escena') || 'manana', gente = Object.values(PER).filter(P => P.visible && P.x != null).map(P => { const e = estadoEn(P, S); return { q: P.q, lugar: e?.lugar, hace: e?.va ? 'va a ' + e.va.a : e?.que || null, gesto: P.g?.nombre || null, gt: P.g ? r(P.g.t) : null, x: r(P.x), y: r(P.y), rumbo: r(P.rumbo), sombrero: P.somb || null }; });
+    const cam = { modo: sigue, estilo: ESTILO, toma: TOMA ? { plano: TOMA.plano, quienes: TOMA.quienes, desde: TOMA.desdeMueble } : null, alto: r(E.camara.alto), giro: r(E.camara.giro), zoom: +zoom.toFixed(2), x: r(CAM.x), y: r(CAM.y), z: r(CAM.z), dist: r(CAM.dist || 0) }, dicen = globos.map(x => x.p.q + ': ' + x.p.dice);
+    return { escena: esc, vista: '3D', version: Foto.version(), t: S, hora: document.getElementById('reloj').textContent, camara: cam, gente, dicen, choques: CHOQUES.map(h => ({ quien: h.quien, parte: h.parte, con: h.con, hondo: h.hondo })), enlace: location.href.split('?')[0] + `?escena=${esc}&t=${S.toFixed(2)}&pausa`,
+      lineas: [`3D · versión ${Foto.version()} · cámara ${sigue}${cam.toma?.plano ? ' ' + cam.toma.plano : ''}, alto ${cam.alto}, giro ${cam.giro}, zoom ${cam.zoom}`, gente.map(P => `${ES.quienes[P.q]}: ${(P.hace || 'nada').replace(/_/g, ' ')}${P.gesto ? ` [${P.gesto} ${P.gt} s]` : ''} en ${P.lugar}`).join(' · '), ...(CHOQUES.length ? ['Choca: ' + CHOQUES.map(h => `${h.quien}, ${h.parte} con ${h.con}`).join(' · ')] : [])] }; } });
+setInterval(() => { if (S >= FIN - .01 && !pausa) FOTOS.fin(); }, 500);   // (terminó: se descargan)
 </script>
 </body></html>

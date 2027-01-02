@@ -465,3 +465,11 @@ rg.onchange = () => { arrastra = false; };
 window.AEREA = { LUPA, AUTO, toma: tomaAhora, irA, reiniciar, avanzar, R, PER, get AG(){ return AG; }, GRUPOS, pausar: v => { PAUSA = v; ponP(); }, vista: v => { VISTA = v; ponVi(); },
   estado: () => QS.map(q => ({ q, pieza: PER[q].pieza, x: Math.round(PER[q].p.x), y: Math.round(PER[q].p.y), visible: PER[q].visible, sentada: PER[q].p.sit, mano: PER[q].mano, que: PER[q].rec?.que })) };
 requestAnimationFrame(cuadro);
+if (+qs.get('t') > 0) irA(+qs.get('t'));   // (?t=segundos: desde ahí)
+// (las fotos de los errores: cuerpo/foto.js)
+const ERRADAS = Foto.poner({ barra: document.getElementById('controles'), lienzo: cv, titulo: ES.id || qs.get('escena') || 'te', pausado: () => PAUSA, pausar: v => { PAUSA = v; ponP(); },
+  datos: () => { const r = x => +x.toFixed(1), esc = qs.get('escena') || 'te', gente = QS.map(q => PER[q]).filter(P => P.visible).map(P => ({ q: P.q, lugar: P.pieza, hace: P.rec?.va ? 'va a ' + P.rec.va.a : P.rec?.que || null, gesto: P.g?.nombre || null, gt: P.g ? r(R.t - P.g.t0) : null, x: r(P.p.x), y: r(P.p.y), rumbo: r(P.p.ang), mano: P.mano || null, sombrero: P.somb || null }));
+    const dicen = R.globos.filter(b => b.desde <= R.t).map(b => b.q + ': ' + b.dice), narra = dicen.findLast(x => x.startsWith('narra: '));
+    return { escena: esc, vista: '2D', version: Foto.version(), t: R.t, hora: document.getElementById('reloj').textContent, camara: { vista: VISTA, pieza: MOSTRADA, zoom: +LUPA.z.toFixed(2), x: r(LUPA.x), y: r(LUPA.y) }, gente, dicen, enlace: location.href.split('?')[0] + `?escena=${esc}&t=${R.t.toFixed(2)}&pausa`,
+      lineas: [`2D · versión ${Foto.version()} · ${MOSTRADA}, zoom ${LUPA.z.toFixed(2)}`, gente.map(P => `${ES.quienes[P.q]}: ${(P.hace || 'nada').replace(/_/g, ' ')}${P.gesto ? ` [${P.gesto} ${P.gt} s]` : ''} en ${P.lugar}`).join(' · '), ...(narra ? [narra] : [])] }; } });
+setInterval(() => { if (R.fin && !PAUSA) ERRADAS.fin(); }, 500);   // (terminó: se descargan)
