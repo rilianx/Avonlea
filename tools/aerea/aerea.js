@@ -302,7 +302,7 @@ function dibujarPieza(c, pz, t){
   const S = PIEZAS[pz]; for (const q of QS) if (PER[q].visible && PER[q].pieza === pz) PER[q].foto = poseDe(PER[q]);
   S.dibujar(c, t);
   const L = S.cosas(c, t);
-  for (const q of QS) { const P = PER[q]; if (P.visible && P.pieza === pz && !enUmbral(P)) L.push({ y: P.p.y + (P.p.sit ? 6 : 0), d: () => dibujarPersona(c, P) });
+  for (const q of QS) { const P = PER[q]; if (P.visible && P.pieza === pz && !enUmbral(P)) fondoBorroso(c, P, L), L.push({ y: P.p.y + (P.p.sit ? 6 : 0), d: () => dibujarPersona(c, P) });
     // (de pie detrás de la mesa, haciendo algo en ella: los brazos, las manos y lo que tienen van sobre la tabla, no detrás)
     const m = P.visible && P.pieza === pz && !P.p.sit && P.rec?.junto_a === 'mesa' && S.muebles.find(m => m.id === 'mesa'); if (m && P.p.y < m.y && (!P.p.moving || (P.mano && !solto(P) && Math.abs(P.p.x - m.x) < 40 && m.y - P.p.y < 24))) L.push({ y: m.y + .1, d: () => dibujarPersona(c, P, true) }); }
   L.sort((a, b) => a.y - b.y).forEach(o => o.d()); }
@@ -316,7 +316,7 @@ function dibujarCampo(dpr, dt){
   const ox = Math.max(0, Math.min(O.WW - vw, C.x - vw / 2 - LUPA.x / Z)), oy = Math.max(0, Math.min(O.WH - vh, C.y - vh / 2 - LUPA.y / Z)), k = Z * dpr;
   for (const P of Vs) P.foto = poseDe(P);
   g.setTransform(k, 0, 0, k, -ox * k, -oy * k);
-  Afuera.pintar(g, { ox, oy, vw, vh, t: performance.now() / 1000, foco: Vs[0]?.p || C, estacion: 1 }, L => { for (const P of Vs) L.push({ y: P.p.y, d: () => dibujarPersona(g, P) }); });
+  Afuera.pintar(g, { ox, oy, vw, vh, t: performance.now() / 1000, foco: Vs[0]?.p || C, estacion: 1 }, L => { for (const P of Vs) fondoBorroso(g, P, L), L.push({ y: P.p.y, d: () => dibujarPersona(g, P) }); });
   const hay = l => enMapa(l) && Math.hypot(enMapa(l)[0] - C.x, enMapa(l)[1] - C.y) < 260, l = Object.keys(ES.lugares).find(hay); PIEZAS.campo.nombre = l ? ES.lugares[l].nombre : 'afuera';
   return Object.fromEntries(Vs.map(P => [P.q, [(P.p.x - ox) * k, (P.p.y - 56 - oy) * k]])); }
 // (un globo, en pantalla, sobre la cabeza: como en el juego)
@@ -358,12 +358,13 @@ function miraDe(T){
   else if (T.plano === 'medio') y += 12; else if (T.plano === 'detalle') y += A.p.sit ? 14 : 20; else y += 3;
   return { x, y, quiero, ancho }; }
 // (la cámara: en AUTO, cuánto se acerca —z, sobre la pieza entera— y el centro; kb: los puntos de pantalla por px, sin acercar)
-const AUTO = { si: true, x: 0, y: 0, z: 1, q: null, k: null };
+const fondoBorroso = (c, P, L) => { if (AUTO.b > .02 && AUTO.q === P.q && !LUPA.mia) L.push({ y: P.p.y - 26, d: () => Desenfoque.pon(c, AUTO.b) }); };   // (de cerca, el suelo y lo de más atrás, fuera de foco; la mesa a la que está sentada, no)
+const AUTO = { b: 0, si: true, x: 0, y: 0, z: 1, q: null, k: null };
 function camaraSola(kb, w, h, dt){
   const CW = cv.clientWidth, CH = cv.clientHeight - 108, T = AUTO.si && !LUPA.mia && VISTA === 'una' ? tomaAhora() : null, m = T && miraDe(T);
-  const z = m ? Math.max(1, Math.min(18, CH / m.quiero, CW / m.ancho) / kb) : 1, a = m && z > 1.02 ? { x: m.x, y: m.y, z } : { x: w / 2, y: h / 2, z: 1 }, quien = a.z > 1 ? T.A.q : null;
+  const z = m ? Math.max(1, Math.min(18, CH / m.quiero, CW / m.ancho) / kb) : 1, a = m && z > 1.02 ? { x: m.x, y: m.y, z, b: Desenfoque.CUANTO[T.plano] || 0 } : { x: w / 2, y: h / 2, z: 1, b: 0 }, quien = a.z > 1 ? T.A.q : null;
   // (a otra persona, a otra pieza: corta; a la misma, o a la pieza entera: se acerca o se aleja en un momento)
-  if (AUTO.pz !== MOSTRADA || (quien && AUTO.q && quien !== AUTO.q && T.plano !== 'dos' && T.plano !== 'calma')) Object.assign(AUTO, a); else { const u = 1 - Math.exp(-dt * VEL * 5); AUTO.z *= (a.z / AUTO.z) ** u; AUTO.x += (a.x - AUTO.x) * u; AUTO.y += (a.y - AUTO.y) * u; if (Math.abs(AUTO.z / a.z - 1) < .004) AUTO.z = a.z; }
+  if (AUTO.pz !== MOSTRADA || (quien && AUTO.q && quien !== AUTO.q && T.plano !== 'dos' && T.plano !== 'calma')) Object.assign(AUTO, a); else { const u = 1 - Math.exp(-dt * VEL * 5); AUTO.z *= (a.z / AUTO.z) ** u; AUTO.x += (a.x - AUTO.x) * u; AUTO.y += (a.y - AUTO.y) * u; AUTO.b += (a.b - AUTO.b) * u; if (Math.abs(AUTO.z / a.z - 1) < .004) AUTO.z = a.z; }
   AUTO.q = quien; AUTO.pz = MOSTRADA; return AUTO; }
 // (dos dedos —o la rueda—: acercar y alejar; de cerca, un dedo corre la vista; doble toque, entera otra vez)
 const LUPA = { z: 1, x: 0, y: 0, mia: false }, dedos = new Map(); let pinza = null, toqueAntes = 0;

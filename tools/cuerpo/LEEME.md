@@ -727,3 +727,5 @@ no se ve, salvo en el carrito.
 - Qué plano pide cada `#intencion:` del guion (docs/LENGUAJE.md, §9.3). `escena.html` pone el trípode (`tripode`): de cerca
   evita que quede algo delante de la cara, que alguien salga cortado o que se vea la nuca; los globos no tapan caras.
   `../aerea/aerea.js` acerca la vista (`tomaAhora`, `miraDe`).
+- De cerca (`primer_plano`, y más en `primerisimo`), el fondo sale de foco, como con un teleobjetivo (`desenfoque.js`): se difumina lo que
+  ya está pintado detrás de ella, y ella y lo de adelante van nítidos encima. Igual en 2D. Cuánto, en `CUANTO`.

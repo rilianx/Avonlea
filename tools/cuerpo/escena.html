@@ -25,7 +25,7 @@
 <script src="avatares.js"></script>
 <script src="dibujo.js"></script>
 <script src="gestos.js"></script><script src="gestos_sola.js"></script>   <!-- (los de las acciones de todos los días: chapotear, secarse...) -->
-<script src="agarres.js"></script><script src="intencion.js"></script>   <!-- (qué plano pide cada intención de cámara) -->
+<script src="agarres.js"></script><script src="intencion.js"></script><script src="desenfoque.js"></script>   <!-- (qué plano pide cada intención de cámara) -->
 <script src="colisiones.js"></script>
 <script src="casa.js"></script>
 <script src="humano.js"></script><script src="nitidez.js"></script><script src="hojas.js"></script>
@@ -1203,10 +1203,14 @@ function dibujar1(F, VISTA, PZ, enPersp){
     const n0 = cosas.length;
     if (P.pose) P.pose.sinSombrero = P.area !== 'afuera' || estadoEn(P, S)?.junto_a === 'umbral' || !!laLleva(P);   // (adentro, sin sombrero; y a la puerta sale como estaba)
     P.rEn = [P.x, P.y]; P.r = sinP(() => D.dibujar(g, P.av, P.pose, { x: fr.x, y: fr.y + lift, s: fr.s, rumbo: P.rumbo, mundo: [P.x, P.y], dz: z, t: reloj + QS.indexOf(P.q) * 1.3, cuelga: P.cuelga ||= {}, aire: P.area === 'afuera', sombras: true, partes: cosas })); P.lift = lift; P.zDib = enPersp ? z : 0;   // (la sombra, ya; sus piezas, a la lista)
-    envolver(n0); if (P.area !== 'afuera') { const l = P.pose?.ancla === 'cadera' || P.pose?.objetos ? 9 : 3.5; grupos.push({ es: D.esquinas([P.x, P.y], 0, [0, 0], [l, l]), z: zDe(P.area), alto: 45, items: cosas.slice(n0) }); }
+    envolver(n0); for (let i = n0; i < cosas.length; i++) cosas[i].de = P.q;
+    if (P.area !== 'afuera') { const l = P.pose?.ancla === 'cadera' || P.pose?.objetos ? 9 : 3.5; grupos.push({ es: D.esquinas([P.x, P.y], 0, [0, 0], [l, l]), z: zDe(P.area), alto: 45, items: cosas.slice(n0) }); }
   }
   if (VISTA !== 'afuera') D.ordenar(grupos, enPersp ? E.perspectiva().ojo : [CAM.x + E.VISTA[0] * 1e5, CAM.y + E.VISTA[1] * 1e5], Ppt, enPersp ? p => E.prof(p) > 6 : null);
-  pintarLista(cosas.sort((a, b) => a.d - b.d), !!V && FONDO.quieta);
+  cosas.sort((a, b) => a.d - b.d);
+  // (de cerca, lo que queda detrás de ella, fuera de foco)
+  { const b = sigue === 'director' && TOMA && Desenfoque.CUANTO[TOMA.plano], i = b ? cosas.findIndex(x => x.de === TOMA.quienes?.[0]) : -1; if (i >= 0) cosas.splice(i, 0, { d: cosas[i].d, f: () => Desenfoque.pon(g, b) }); }
+  pintarLista(cosas, !!V && FONDO.quieta);
   if (REG.encendido) verificar(solidos, deGesto);
   // (los globos: lo que dicen, sobre la cabeza)
   g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = '14px Georgia'; const techo = sigue === 'director' ? franja() + 18 : 40;   // (debajo de la franja negra)
