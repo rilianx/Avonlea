@@ -8,14 +8,14 @@ resumen: En la calesa, saliendo de Bright River: Ana es casi perfectamente feliz
 se_activa: trae.camino empieza
 en_marcha: si
 ---
-ana: Ahora me siento casi perfectamente feliz. No puedo ser del todo perfectamente feliz porque… bueno, ¿de qué color diría usted que es esto?
-matthew: Es rojo, ¿no?
-ana: (Suspira desde la punta de los pies.) Sí, es rojo. Ahora entiende por qué no puedo ser perfectamente feliz. Nadie que tenga el pelo rojo podría.
-ana: Lo demás no me importa tanto: las pecas, los ojos verdes, lo flaca. Puedo imaginar que tengo un cutis de pétalo de rosa y ojos violeta como estrellas.
-ana: Pero el pelo rojo NO puedo imaginármelo lejos. Hago lo posible. Pienso: «Ahora mi pelo es de un negro glorioso, negro como el ala del cuervo».
-ana: Pero todo el tiempo SÉ que es simplemente rojo, y eso me rompe el corazón. Será la pena de toda mi vida.
-ana: ¿Qué es una frente de alabastro? Nunca he podido averiguarlo. ¿Usted me lo puede decir?
-matthew: Bueno, pues, me temo que no.
+ana: [feliz] Ahora me siento casi perfectamente feliz. [suspira] No puedo ser del todo perfectamente feliz porque… [titubea] bueno, [se acomoda el pelo] ¿de qué color diría usted que es esto?
+matthew: [mira al lado] Es rojo, [pausa corta] ¿no?
+ana: [suspira mucho] [triste] Sí, es rojo. Ahora entiende por qué no puedo ser perfectamente feliz. [niega] Nadie que tenga el pelo rojo podría.
+ana: [se encoge de hombros] Lo demás no me importa tanto: las pecas, los ojos verdes, lo flaca. [soñadora] [cierra los ojos] Puedo imaginar que tengo un cutis de pétalo de rosa y ojos violeta como estrellas.
+ana: [frunce el ceño] Pero el pelo rojo NO puedo imaginármelo lejos. Hago lo posible. [entrecierra los ojos] Pienso: [susurra] «Ahora mi pelo es de un negro glorioso, negro como el ala del cuervo».
+ana: [triste] Pero todo el tiempo SÉ que es simplemente rojo, [mano al corazón] y eso me rompe el corazón. [suspira] Será la pena de toda mi vida.
+ana: [curiosa] ¿Qué es una frente de alabastro? Nunca he podido averiguarlo. [ladea la cabeza] ¿Usted me lo puede decir?
+matthew: [titubea] Bueno, pues, [se rasca la nuca] [niega] me temo que no.
 ===
 
 title: ll_angelical
@@ -23,16 +23,16 @@ resumen: Divinamente hermosa, deslumbrantemente inteligente o angelicalmente bue
 se_activa: tras ll_pelo
 en_marcha: si
 ---
-ana: Si pudiera elegir, ¿qué preferiría ser: divinamente hermoso, deslumbrantemente inteligente o angelicalmente bueno?
-matthew: Bueno, pues, yo… no sé exactamente.
-ana: Yo tampoco. Nunca me decido. Pero en realidad da casi lo mismo, porque no es probable que llegue a ser ninguna de las tres.
-ana: Ser angelicalmente buena debe ser muy cansador. Habría que andar siempre con cara de vitral de iglesia.
-matthew: Je.
-ana: El cielo se está poniendo rosado. ¿No es raro que el cielo se ruborice todas las tardes? Como si alguien le dijera un cumplido.
-matthew: Ya lo creo.
+ana: [curiosa] Si pudiera elegir, ¿qué preferiría ser: [gesto:contar] divinamente hermoso, deslumbrantemente inteligente o angelicalmente bueno?
+matthew: Bueno, pues, [titubea] yo… [se encoge de hombros] no sé exactamente.
+ana: [niega] Yo tampoco. [mano en la barbilla] Nunca me decido. [se encoge de hombros] Pero en realidad da casi lo mismo, porque no es probable que llegue a ser ninguna de las tres.
+ana: [hace una mueca] Ser angelicalmente buena debe ser muy cansador. [junta las manos] Habría que andar siempre [mira arriba] con cara de vitral de iglesia.
+matthew: [sonríe levemente] Je.
+ana: [soñadora] [señala al cielo] El cielo se está poniendo rosado. ¿No es raro que el cielo se ruborice todas las tardes? [sonríe] Como si alguien le dijera un cumplido.
+matthew: [asiente] [sonríe levemente] Ya lo creo.
 narra: Ana sigue hablando todo el camino: de los cerezos silvestres, de la Sra. Spencer, del orfanato, de todo lo que se imagina. Matthew la escucha, y descubre que le gusta.
 <<silencio('90m')>>
-ana: Lo que es seguro es que nunca seré angelicalmente buena. La señora Spencer dice que…
+ana: [decidida] Lo que es seguro es que nunca seré angelicalmente buena. [levanta un dedo] La señora Spencer dice que…
 ===
 
 title: ll_llegan
@@ -40,6 +40,6 @@ resumen: La calesa entra al patio de Tejas Verdes. Marilla sale a la puerta: esp
 se_activa: trae cumplido
 ---
 narra: Ya es de noche cuando la calesa entra al patio de Tejas Verdes. Marilla sale a la puerta con una lámpara en la mano.
-marilla: Matthew Cuthbert, ¿quién es esa? ¿Dónde está el niño?
+marilla: [sorprendida] [abre mucho los ojos] Matthew Cuthbert, [señala] ¿quién es esa? [frunce el ceño] ¿Dónde está el niño?
 matthew: (Matthew se rasca la nuca.) No había ningún niño, Marilla. Solo estaba ella.
 ===

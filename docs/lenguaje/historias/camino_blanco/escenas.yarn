@@ -18,7 +18,7 @@ interrumpe: si
 en_marcha: si
 ---
 <<if interrumpio>>
-ana: …¡Oh, señor Cuthbert! ¡Oh, señor Cuthbert!! ¡Oh, señor Cuthbert!!!
+ana: [emocionada] [susurra] …¡Oh, señor Cuthbert! [señala] ¡Oh, señor Cuthbert!! [/] [asombrada] ¡Oh, señor Cuthbert!!!
 <<endif>>
 narra: La calesa entra a la Avenida: cuatrocientos o quinientos metros de camino bajo los manzanos en flor, que se juntan arriba como una bóveda. Al fondo, el cielo del atardecer brilla como el rosetón de una catedral.
 ana: (Ana enmudece. Se queda mirando la bóveda de flores, con las manos juntas, como si estuviera en una iglesia.)
@@ -38,23 +38,23 @@ ana: (Sobre los campos aparece la primera estrella. Ana mueve los labios: quizá
 <<silencio('3m')>>
 matthew: (En una laguna junto al camino empiezan a cantar las ranas. La yegua resopla: ya huele su casa.)
 <<silencio('2m')>>
-ana: Blanco… de las Delicias… no, todavía no… #piensa
+ana: [soñadora] Blanco… de las Delicias… [niega] no, todavía no… #piensa
 <<silencio('3m')>>
 <<marca('una_milla')>>
-matthew: Supongo que estarás bien cansada y con hambre. Pero ya no falta mucho: solo una milla más.
-ana: Oh, señor Cuthbert… ese lugar por el que pasamos, ese lugar blanco… ¿qué era?
-matthew: Bueno, pues, debes referirte a la Avenida. Es un lugar bonito, más o menos.
-ana: ¿Bonito? Oh, «bonito» no parece la palabra justa. Ni «hermoso» tampoco. No alcanzan. ¡Oh, era maravilloso, maravilloso!
-ana: Es lo primero que veo que la imaginación no podría mejorar. Me llena aquí (se pone una mano en el pecho). Me dio un dolorcito raro y, sin embargo, agradable.
-ana: ¿Alguna vez ha sentido un dolor así, señor Cuthbert?
-matthew: Bueno, pues, no recuerdo haberlo sentido nunca.
-ana: Yo lo siento muchas veces, cada vez que veo algo regiamente hermoso. Pero no deberían llamar «la Avenida» a ese lugar tan precioso. Ese nombre no significa nada. Deberían llamarlo… a ver…
+matthew: [titubea] Supongo que estarás bien cansada y con hambre. [sonríe levemente] Pero ya no falta mucho: solo una milla más.
+ana: [soñadora] [suspira] Oh, señor Cuthbert… [mira hacia atrás] ese lugar por el que pasamos, ese lugar blanco… ¿qué era?
+matthew: Bueno, pues, [titubea] debes referirte a la Avenida. Es un lugar bonito, [se encoge de hombros] más o menos.
+ana: [sorprendida] ¿Bonito? Oh, «bonito» [niega] no parece la palabra justa. Ni «hermoso» tampoco. No alcanzan. [emocionada] [abre los brazos] ¡Oh, era maravilloso, maravilloso!
+ana: [soñadora] Es lo primero que veo que la imaginación no podría mejorar. Me llena [se pone una mano en el pecho] aquí. Me dio un dolorcito raro y, sin embargo, agradable.
+ana: [curiosa] [ladea la cabeza] ¿Alguna vez ha sentido un dolor así, señor Cuthbert?
+matthew: [se rasca la cabeza] Bueno, pues, [niega] no recuerdo haberlo sentido nunca.
+ana: [asiente] Yo lo siento muchas veces, cada vez que veo algo regiamente hermoso. [frunce el ceño] Pero no deberían llamar «la Avenida» a ese lugar tan precioso. Ese nombre no significa nada. [mano en la barbilla] Deberían llamarlo… [pausa] a ver…
 -> el Camino Blanco de las Delicias #propia
     <<nombrar('avenida')>>
 -> Otro nombre…
     <<nombrar('avenida', 'pedir')>>
-ana: ¡El Camino Blanco de las Delicias! ¿No es un nombre bonito e imaginativo?
-ana: Otros podrán llamarlo la Avenida, pero yo siempre le diré el Camino Blanco de las Delicias.
+ana: [emocionada] [aplaude] ¡El Camino Blanco de las Delicias! [levanta las cejas] ¿No es un nombre bonito e imaginativo?
+ana: [decidida] [se encoge de hombros] Otros podrán llamarlo la Avenida, [mano al corazón] pero yo siempre le diré el Camino Blanco de las Delicias.
 <<deja(hechos.cb_nombre)>>
 ===
 
@@ -66,16 +66,16 @@ interrumpe: si
 en_marcha: si
 ---
 <<if interrumpio>>
-ana: ¡Shh! Perdón, perdón… pero es que ya llegamos. ¡El Camino Blanco de las Delicias!
+ana: [dedo en los labios] ¡Shh! [avergonzada] Perdón, perdón… pero es que ya llegamos. [emocionada] [señala] ¡El Camino Blanco de las Delicias!
 <<else>>
 ana: (Ana se endereza. Ya sabe lo que viene detrás de la curva.)
 <<endif>>
 narra: Los manzanos se cierran sobre el camino. Ana no dice una palabra hasta que salen del otro lado.
 <<silencio('8m')>>
-ana: Creí que la segunda vez no iba a ser igual. Que una se acostumbra. Pero no: me dio el mismo dolorcito aquí. ¿No es una suerte que haya cosas a las que una no se acostumbra nunca?
+ana: [soñadora] Creí que la segunda vez no iba a ser igual. Que una se acostumbra. [niega] Pero no: [mano al pecho] me dio el mismo dolorcito aquí. [sonríe] ¿No es una suerte que haya cosas a las que una no se acostumbra nunca?
 <<if ve('ana', 'marilla')>>
-marilla: Son manzanos, Ana.
-ana: Sí, Srta. Cuthbert. Pero no son solamente manzanos.
+marilla: [seria] [levanta una ceja] Son manzanos, Ana.
+ana: [asiente] Sí, Srta. Cuthbert. [pausa corta] [sonríe levemente] Pero no son solamente manzanos.
 <<endif>>
 ===
 
@@ -88,7 +88,7 @@ en_marcha: si
 ---
 narra: Ana entra sola bajo los manzanos. No hay nadie a quien contárselo, y por una vez no hace falta.
 <<silencio('8m')>>
-ana: El Camino Blanco de las Delicias. Cuando no hay nadie, es todavía más mío. #piensa
+ana: [soñadora] El Camino Blanco de las Delicias. [sonríe levemente] Cuando no hay nadie, es todavía más mío. #piensa
 ===
 
 title: cb_siempre
@@ -103,5 +103,5 @@ repetir: dia
 ana: (Ana deja la frase a medias y levanta la vista. Ya están bajo los manzanos.)
 <<endif>>
 <<silencio('5m')>>
-ana: (Ana suspira, contenta.) Cada vez es como la primera. Casi.
+ana: [suspira] [feliz] Cada vez es como la primera. [pausa corta] Casi.
 ===

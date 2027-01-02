@@ -9,17 +9,17 @@ resumen: La Sra. Lynde llega a Tejas Verdes a ver a la huérfana; Marilla la rec
 se_activa: visita.va cumplido
 ---
 narra: La Sra. Rachel Lynde no había venido antes porque estuvo en cama con gripe. Ahora entra a la cocina de Tejas Verdes, decidida a ver a la huérfana con sus propios ojos.
-lynde: Buenas tardes, Marilla. He oído cosas muy sorprendentes de ti y de Matthew.
-marilla: Me imagino. Siéntate, Rachel, que te sirvo un té.
+lynde: [curiosa] Buenas tardes, Marilla. He oído cosas [levanta las cejas] muy sorprendentes de ti y de Matthew.
+marilla: [seria] Me imagino. Siéntate, Rachel, que te sirvo un té. [suspira]
 ===
 
 title: rl_responsabilidad
 resumen: A la mesa, la Sra. Lynde dice que fue un error; Marilla la defiende a medias.
 se_activa: tras rl_llega
 ---
-lynde: Es una lástima que se hayan equivocado así. ¿No pudieron devolverla?
-marilla: Podríamos, pero decidimos que no. A Matthew le gusta mucho. Y a mí también, aunque tiene sus defectos.
-lynde: Es una gran responsabilidad, Marilla. Una niña de quién sabe dónde… Yo no lo habría hecho, eso te lo aseguro.
+lynde: [niega con la cabeza] Es una lástima que se hayan equivocado así. [levanta una ceja] ¿No pudieron devolverla?
+marilla: Podríamos, pero decidimos que no. [pausa corta] [sonríe levemente] A Matthew le gusta mucho. Y a mí también, [/] aunque tiene sus defectos.
+lynde: [niega con el dedo] Es una gran responsabilidad, Marilla. [desconfiada] Una niña de quién sabe dónde… [mano al pecho] Yo no lo habría hecho, eso te lo aseguro.
 ===
 
 title: rl_pecas
@@ -28,14 +28,14 @@ se_activa: entra cumplido
 con: marilla
 ---
 narra: Ana entra corriendo desde la huerta, con un ramo de flores y la cara encendida de alegría, y se para delante de las dos.
-lynde: Bueno, no te eligieron por tu cara, eso está claro. Es terriblemente flaca y fea, Marilla. #ofender:ana
-lynde: Ven aquí, niña, déjame mirarte. ¡Por Dios! ¿Se vio alguna vez tantas pecas? ¡Y el pelo rojo como zanahorias! #ofender:ana
+lynde: [mira arriba] [desconfiada] Bueno, no te eligieron por tu cara, eso está claro. [pausa corta] Es terriblemente [enfatiza] flaca y fea, Marilla. #ofender:ana
+lynde: [llama con la mano] Ven aquí, niña, déjame mirarte. [abre mucho los ojos] [levanta los brazos] ¡Por Dios! ¿Se vio alguna vez tantas pecas? [señala] ¡Y el pelo rojo como zanahorias! #ofender:ana
 narra: Ana cruza la cocina de un salto y se planta delante de la Sra. Lynde, la cara roja de rabia, los puños apretados, temblando de pies a cabeza.
-ana: ¡La odio! ¡La odio, la odio, la odio! #ofender:lynde
-ana: ¿Cómo se atreve a decir que soy flaca y fea? ¿Cómo se atreve a decir que tengo pecas y el pelo rojo? ¡Es usted una mujer grosera y sin sentimientos! #ofender:lynde
-ana: ¿Qué le parecería que le dijeran que es gorda y torpe, y que seguramente no tiene ni una chispa de imaginación? ¡No me importa si la ofendo! #ofender:lynde
-lynde: ¡Nunca en mi vida…! #escandalizarse:ana
-ana: ¡Usted me hirió como nunca nadie me había herido, y jamás se lo perdonaré! ¡Jamás, jamás! #ofender:lynde
+ana: [furiosa] [aprieta los puños] ¡La odio! [pisa fuerte] ¡La odio, la odio, la odio! #ofender:lynde
+ana: [furiosa] [aprieta los puños] ¿Cómo se atreve a decir que soy flaca y fea? ¿Cómo se atreve a decir que tengo pecas y el pelo rojo? [señala] [grita] ¡Es usted una mujer grosera y sin sentimientos! #ofender:lynde
+ana: [enojada] [en jarras] ¿Qué le parecería que le dijeran que es gorda y torpe, y que seguramente no tiene ni una chispa de imaginación? [furiosa] [pisa fuerte] ¡No me importa si la ofendo! #ofender:lynde
+lynde: [sorprendida] [mano al pecho] [abre mucho los ojos] ¡Nunca en mi vida…! #escandalizarse:ana
+ana: [furiosa] ¡Usted me hirió como nunca nadie me había herido, [grita] y jamás se lo perdonaré! [pisa fuerte] ¡Jamás, jamás! #ofender:lynde
 <<deja(hechos.rl_estallo)>>
 ===
 
@@ -43,9 +43,9 @@ title: rl_se_va
 resumen: Ana huyó a su pieza; la Sra. Lynde, ofendida, se va; Marilla la reprocha.
 se_activa: tras rl_pecas
 ---
-lynde: ¡Con una niña así no se puede, Marilla! Te compadezco, de veras. #escandalizarse:marilla
-marilla: No debiste burlarte de su aspecto, Rachel. #reprochar:lynde
-lynde: ¡Vaya! Así que ahora hay que medir las palabras para no herir a una huérfana salida de quién sabe dónde. Bueno, no pienso volver a esta casa en mucho tiempo. #escandalizarse:marilla
+lynde: [molesta] [levanta los brazos] ¡Con una niña así no se puede, Marilla! [niega] Te compadezco, de veras. #escandalizarse:marilla
+marilla: [seria] [se cruza de brazos] No debiste burlarte de su aspecto, Rachel. #reprochar:lynde
+lynde: [molesta] [en jarras] ¡Vaya! Así que ahora hay que medir las palabras para no herir a una huérfana salida de quién sabe dónde. [levanta la cabeza] Bueno, no pienso volver a esta casa en mucho tiempo. #escandalizarse:marilla
 narra: La Sra. Lynde se levanta y se va, muy tiesa. Marilla se queda un momento sola en la cocina; después sube la escalera.
 ===
 
@@ -54,16 +54,16 @@ resumen: Marilla sube a la pieza: Ana tendrá que pedirle perdón a la Sra. Lynd
 se_activa: sube cumplido
 ---
 narra: Ana está tirada boca abajo en la cama, llorando con la cara en la almohada.
-marilla: Ana. Levántate y escúchame.
+marilla: [seria] Ana. [pausa corta] Levántate y escúchame.
 ana: (Sin levantar la cara.) No.
-marilla: Te portaste muy mal, Ana. Tendrás que ir donde la Sra. Lynde y pedirle perdón. #reprochar:ana
+marilla: [seria] Te portaste muy mal, Ana. [pausa corta] Tendrás que ir donde la Sra. Lynde y pedirle perdón. #reprochar:ana
 -> ¡Nunca! #propia
-  ana: ¡Nunca! Puede encerrarme en un calabozo oscuro y húmedo, con culebras y sapos, y darme solo pan y agua, y no me quejaré. ¡Pero no puedo pedirle perdón a la Sra. Lynde! #negarse:marilla
+  ana: ¡Nunca! [solloza] Puede encerrarme en un calabozo oscuro y húmedo, con culebras y sapos, y darme solo pan y agua, y no me quejaré. [niega] ¡Pero no puedo pedirle perdón a la Sra. Lynde! #negarse:marilla
   <<deja(hechos.rl_no_pide_perdon)>>
 -> Lo voy a pensar.
   ana: (Muy bajito, sin levantar la cara.) Lo voy a pensar.
   <<deja(hechos.rl_quizas)>>
-marilla: Entonces te quedarás en tu pieza hasta que estés dispuesta a hacerlo.
-ana: Entonces me quedaré aquí para siempre. #negarse:marilla
+marilla: [seria] [se cruza de brazos] Entonces te quedarás en tu pieza hasta que estés dispuesta a hacerlo.
+ana: [solloza] [triste] Entonces me quedaré aquí para siempre. #negarse:marilla
 narra: Marilla baja la escalera, preocupada. Ana se queda sola, llorando.
 ===

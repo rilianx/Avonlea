@@ -97,11 +97,13 @@ function guion(n){
         // (lo que va entre llaves en el texto: un valor del mundo —{usando('ana', 'libro')}—, revisado como cualquier expresión)
         const vars = [], conVars = m[2].replace(/\{([^{}]+)\}/g, (_, e) => { vars.push(expr(e, d)); return '{' + (vars.length - 1) + '}'; });
         // (las acotaciones, entre corchetes —[guiño], [sonríe levemente], [pausa: 2]—: fuera del texto, cada una en su letra)
-        const { dice: limpio, marcas, malas } = Habla.separa(conVars);
-        if (malas.length) throw error(n.archivo, i, `no entiendo la acotación ${malas[0]}. Hay: ${Object.keys(Habla.MARCAS).join(', ')}`);
+        // (lo que hace con el mundo —[hace: correr_a orilla]—: el verbo, de quien habla; antes de la línea si va al principio, y si no, después)
+        const antes = [], luego = [], sinVerbos = conVars.replace(/\[hace: ?(\w+)((?:[ ,]+[\wñ]+)*)\]/g, (_, v, a, en, todo) => { (todo.slice(0, en).replace(/\[[^\]]*\]/g, '').trim() ? luego : antes).push(`{ hace: ${expr(v, d)}(${[m[1], ...a.split(/[ ,]+/).filter(Boolean)].map(x => `'${expr(x, d)}'`).join(', ')}) }`); return ''; });
+        const { dice: limpio, marcas, malas } = Habla.separa(sinVerbos);
+        if (malas.length) throw error(n.archivo, i, `no entiendo la acotación ${malas[0]}. Hay: ${Object.keys(Habla.MARCAS).join(', ')}. Del cuerpo: ${Object.keys(Habla.CUERPO).join(', ')}`);
         if (!limpio && marcas.length) throw error(n.archivo, i, 'una línea de puras acotaciones: falta lo que dice (aunque sea «Mm…»)');
         if (marcas.length) extra.push(`marcas: [${marcas.map(([en, que, ...a]) => que === 'gesto' ? `acotaGesto(${en}, '${a[0]}')` : `acota(${[en, `'${que}'`, ...a.map(v => JSON.stringify(v))].join(', ')})`).join(', ')}]`);
-        out.push(`{ q: '${m[1]}', t: ${JSON.stringify(limpio)}${vars.length ? `, vars: [${vars.join(', ')}]` : ''}${extra.map(x => ', ' + x).join('')} }`); continue;
+        out.push(...antes, `{ q: '${m[1]}', t: ${JSON.stringify(limpio)}${vars.length ? `, vars: [${vars.join(', ')}]` : ''}${extra.map(x => ', ' + x).join('')} }`, ...luego); continue;
       }
       throw error(n.archivo, i, '«' + t + '» no es una línea de Yarn (quien: texto, -> opción, <<comando>>)');
     }

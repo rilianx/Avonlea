@@ -468,11 +468,17 @@ export const parte = (quien: Persona, donde: string): Parte => [quien, donde]
 // quien escucha): el lenguaje corporal —indica con la mano, asiente, se inclina hacia la otra, pone cara de
 // preocupación—. Dura lo que dura la línea; si quien lo hace está sentada, el gesto se hace sentada
 export type GestoDeLinea = 'encogerse_de_hombros' | 'indicar' | 'ofrecer_asiento' | 'reverencia' | 'asentir' | 'negar' | 'manos_juntas' | 'inclinarse' | 'cabeza_gacha'
+  // (los movimientos que se piden con una acotación: [se cruza de brazos], [pisa fuerte]; cómo se reconocen: tools/cuerpo/habla.js, CUERPO)
+  | 'cruzar_los_brazos' | 'en_jarras' | 'mano_al_pecho' | 'manos_al_corazon' | 'rascarse_la_cabeza' | 'rascarse_la_nuca' | 'aplaudir' | 'pisar_fuerte'
+  | 'dar_un_salto' | 'taparse_la_cara' | 'taparse_los_oidos' | 'secarse_las_lagrimas' | 'saludar_con_la_mano' | 'llamar_con_la_mano' | 'senalar_arriba' | 'levantar_un_dedo'
+  | 'negar_con_el_dedo' | 'dedo_en_los_labios' | 'mano_en_la_barbilla' | 'abrir_los_brazos' | 'levantar_los_brazos' | 'apretar_los_puños' | 'temblar' | 'abrazarse'
+  | 'frotarse_las_manos' | 'acomodarse_el_pelo' | 'alisarse_la_falda' | 'suplicar' | 'golpear_con_el_puño' | 'estirarse' | 'agacharse' | 'echarse_atras'
+  | 'agarrarse_la_barriga' | 'dar_una_vuelta' | 'dar_la_espalda'
   | 'mano_en_la_boca' | 'mano_en_la_frente' | 'asomarse' | 'alzar_la_voz' | 'contar'
   // las maneras de hablarle a alguien, y las de escuchar (si el guion no pone ninguna, se elige por lo que dice la línea)
   | 'preguntar' | 'entusiasmarse' | 'secretear' | 'secretear_izq' | 'reirse' | 'reprender' | 'consolar' | 'quejarse' | 'mostrar' | 'mostrar_izq' | 'timidez'
   | 'atender' | 'dudar' | 'contagiarse' | 'arrimarse' | 'aguantar' | 'apenarse' | 'compadecer' | 'mirar_alla' | 'mirar_alla_izq' | 'enternecerse'
-export type Cara = 'neutra' | 'feliz' | 'triste' | 'llorando' | 'enojada' | 'sorprendida' | 'asustada' | 'pensativa' | 'avergonzada' | 'preocupada' | 'mareada'
+export type Cara = 'neutra' | 'feliz' | 'triste' | 'llorando' | 'molesta' | 'enojada' | 'furiosa' | 'sorprendida' | 'asustada' | 'pensativa' | 'avergonzada' | 'preocupada' | 'mareada'
   | 'sonriente' | 'seria' | 'picara' | 'emocionada' | 'aburrida' | 'desconfiada' | 'dolorida' | 'tierna' | 'decidida' | 'confundida' | 'asqueada' | 'soñadora' | 'curiosa' | 'satisfecha'
 export type Cuerpo = readonly [Persona, GestoDeLinea | Cara | TropiezoDeLinea]
 // (y lo que le sale mal, si el guion lo pide: tropieza la próxima vez que camine, en los segundos que siguen a esa línea)

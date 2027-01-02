@@ -1087,8 +1087,8 @@ function persona(P, dt){
   // quien está con ella y no hace nada, escucha de esa manera)
   const libreP = q => { const g = gestoDe(estadoEn(PER[q], S)); return !g || g === 'hablar' || g === 'escuchar'; };
   const suyo = q => globos.some(g => (g.p.cuerpo || []).some(c => c[0] === q && GE.LINEA[c[1]]));
-  const auto = () => { if (P.cama || !libreP(P.q) || suyo(P.q)) return; const yo = globos.find(g => g.p.q === P.q && !g.p.piensa); if (yo) return { que: GE.tono(yo.p.dice), desde: yo.desde };
-    const o = globos.find(g => g.p.q !== P.q && !g.p.piensa && PER[g.p.q]?.visible && PER[g.p.q].area === P.area && Math.hypot(PER[g.p.q].x - P.x, PER[g.p.q].y - P.y) < 60); if (o && !suyo(o.p.q)) return { que: GE.CHARLAS[GE.tono(o.p.dice)].oye, desde: o.desde }; };
+  const auto = () => { if (P.cama || !libreP(P.q) || suyo(P.q)) return; const yo = globos.find(g => g.p.q === P.q && !g.p.piensa); if (yo) return { que: GE.tono(yo.p.dice, yo.p.marcas), desde: yo.desde };
+    const o = globos.find(g => g.p.q !== P.q && !g.p.piensa && PER[g.p.q]?.visible && PER[g.p.q].area === P.area && Math.hypot(PER[g.p.q].x - P.x, PER[g.p.q].y - P.y) < 60); if (o && !suyo(o.p.q)) return { que: GE.CHARLAS[GE.tono(o.p.dice, o.p.marcas)].oye, desde: o.desde }; };
   const dice = globos.filter(x => x.p.q === P.q).pop(), gd = dice && Habla.gesto(dice.p, reloj - dice.desde, dice.hasta - dice.desde), ya = gd && GE.LINEA[gd.que] && { que: gd.que, desde: dice.desde + gd.desde };   // (el gesto de una acotación, desde su palabra: [gesto:indicar])
   const lg0 = ya || cuerpo.find(c => GE.LINEA[c.que]) || auto(); if (P.r?.hombro) { const d = E.prof(P.r.hombro[0]) - E.prof(P.r.hombro[1]); if (Math.abs(d) > 1) P.otraMano = d > 0; }   // (el secreto, con la mano del lado de allá: la de acá le taparía la cara)
   const lg = lg0?.que === 'secretear' && P.otraMano ? { ...lg0, que: 'secretear_izq' } : lg0, lcara = cuerpo.find(c => !GE.LINEA[c.que])?.que;

@@ -1059,7 +1059,7 @@ function suave(c, p, cerrada = false, sigue = false){
 }
 const abreB = X => X.boca === 'o' || X.boca === 'abierta' || (X.boca === 'voz' && X.ap > .07);
 // (la risa y el «¡oh!» se dibujan con la misma boca que habla, así el mentón también baja)
-const deVoz = X => X.boca === 'abierta' && X.curva > 0 ? { ...X, boca: 'voz', ap: .72, an: 1.3, re: 0, di: 1, le: 0, rie: 1 } : X.boca === 'o' ? { ...X, boca: 'voz', ap: X.chica ? .5 : .8, an: X.chica ? .42 : .55, re: 1, di: 0, le: 0 } : X;
+const deVoz = X => (X.boca === 'dientes' || X.dientes) && X.boca !== 'voz' ? { ...X, boca: 'voz', ap: .3, an: 1.2, re: 0, di: 1, le: 0, dientes: 1 } : X.boca === 'abierta' && X.curva > 0 ? { ...X, boca: 'voz', ap: .72, an: 1.3, re: 0, di: 1, le: 0, rie: 1 } : X.boca === 'o' ? { ...X, boca: 'voz', ap: X.chica ? .5 : .8, an: X.chica ? .42 : .55, re: 1, di: 0, le: 0 } : X;
 function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, Hu, V, P, hc, L, F, X, ojos, s, sien, aros }){
   X = deVoz(X);
   // los ejes de la cabeza en la pantalla: de ahí salen el giro (0 de frente, 180 de espaldas), el cabeceo y la inclinación
@@ -1201,7 +1201,7 @@ function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, H
         const borde = () => suave(c, [q(-1 + .35 * perfil, -.18), q(-.72 + .3 * perfil, .55), q(0, .98), q(.72, .68), q(1.08, -.02)]);
         c.save(); c.beginPath(); borde(); suave(c, [q(1.08, -.02), q(.78, -.62), q(.1, -.98), q(-.62 + .2 * perfil, -.72), q(-1 + .35 * perfil, -.18)], false, true); c.closePath(); c.fillStyle = B?.bigote ? '#fbe6c8' : B?.blanco || '#fffaf1'; c.fill(); c.clip();
         const mx = X.mira ? X.mira[0] * .035 * de : 0, my = X.mira ? X.mira[1] * .05 : 0, I = q(-.10 - .28 * perfil + mx, my - .02), A = q(-.10 - .28 * perfil + mx, my + .8), ang = Math.atan2(A[1] - I[1], A[0] - I[0]) + Math.PI / 2;
-        const ir = U * w * (anime ? .62 : .66), iv = U * alto0 * .84 * (1 - .25 * baja) * Math.max(.55, cp), iris = L.ojos || '#6b4630';
+        const rabia = B?.bigote ? 0 : Math.max(0, Math.min(1, (-X.cejas[1] - 5) / 13)), ir = U * w * (anime ? .62 : .66) * (1 - .2 * rabia), iv = U * alto0 * .84 * (1 - .24 * rabia) * (1 - .25 * baja) * Math.max(.55, cp), iris = L.ojos || '#6b4630';
         c.translate(I[0], I[1]); c.rotate(ang);
         c.beginPath(); c.ellipse(0, 0, ir, iv, 0, 0, TAU); c.fillStyle = iris; c.fill(); c.save(); c.clip();
         c.beginPath(); c.ellipse(0, -iv * .85, ir * 1.5, iv * .95, 0, 0, TAU); c.fillStyle = 'rgba(25,18,30,.42)'; c.fill(); c.restore();
@@ -1216,23 +1216,27 @@ function cabezaDibujada(c, { tapada, escote, quita, cuello, kc = 1, cc, U, Hf, H
         if (F.pestana && !anime && s > 3) { c.beginPath(); suave(c, [q(.88, .52), q(1.12, .56), q(1.30, .70)]); trazo(.6, tinta); }
         if (!anime) { c.beginPath(); suave(c, [q(-.35, -1.08), q(.15, -1.16), q(.62, -.92)]); trazo(.5, B?.flequillo ? 'rgba(110,64,44,.32)' : 'rgba(110,64,44,.75)'); } else { c.beginPath(); suave(c, [q(-.55, 1.22), q(.1, 1.48), q(.85, 1.16)]); trazo(.45, 'rgba(90,50,40,.7)'); }
       }
-      // (enojo: el párpado de arriba baja hacia la nariz, en diagonal, y recorta el ojo)
-      const ira = oj === 'punto' || oj === 'grandes' ? Math.max(0, Math.min(1, (-X.cejas[1] - 5) / 11)) : 0;
-      if (ira > 0 && !B?.bigote) { const a = q(-1.12 + .3 * perfil, .95 - .78 * ira), m = q(0, 1.12 - .36 * ira), b = q(1.16, .98 - .12 * ira);
-        c.beginPath(); suave(c, [a, m, b]); c.lineTo(...q(1.2, 1.42)); c.lineTo(...q(0, 1.6)); c.lineTo(...q(-1.2 + .3 * perfil, 1.3)); c.closePath(); c.fillStyle = L.skin; c.fill(); c.beginPath(); suave(c, [a, m, b]); trazo(1.5, tinta); }
+      const ira = oj === 'punto' || oj === 'grandes' ? Math.max(0, Math.min(1, (-X.cejas[1] - 5) / 13)) : 0, fiera = ira > 0 && !B?.bigote;
+      // (enojo: la ceja baja hasta el ojo, en diagonal hacia la nariz, y lo recorta; lo que queda encima es piel)
+      const H = (x, d = 0) => q(x, (x < .3 ? .98 + (x - .3) * (.62 * ira + .04) : .98 + (x - .3) * .26) + (1 - ira) * .34 + d);
+      if (fiera) { const L1 = [H(-1.3 + .35 * perfil), H(-.5 + .1 * perfil), H(.3), H(1.25)]; c.beginPath(); suave(c, L1); c.lineTo(...q(1.3, 1.75)); c.lineTo(...q(0, 1.8)); c.lineTo(...q(-1.35 + .35 * perfil, 1.5)); c.closePath(); c.fillStyle = L.skin; c.fill(); }
       // la ceja: un arco fino y tranquilo
       const inc = X.cejas[1], al = X.cejas[0] + (de < 0 ? 8 * (X.ceja || 0) : -1.5 * (X.ceja || 0)), by = (anime ? .375 : .30 + (B?.cejaAlta || 0)) + al * .013, qb = (x, y) => p2(ex + x * Math.max(ew, .07) * de, ey + y, z);
-      if (B?.cejaGruesa) { const y0 = al * .013, b = (x, y, k) => qb(x, y0 + y + inc * .008 * -k);
+      if (B?.cejaGruesa && !fiera) { const y0 = al * .013, b = (x, y, k) => qb(x, y0 + y + inc * .008 * -k);
         c.beginPath(); suave(c, [b(-1.1 + .35 * perfil, .185, -1), b(-.35, .255, -.4), b(.45, .285, .1), b(1.4, .185, .5)]); suave(c, [b(1.4, .185, .5), b(.5, .232, .1), b(-.3, .205, -.4), b(-1.1 + .35 * perfil, .185, -1)], false, true); c.closePath(); c.fillStyle = L.hairD; c.fill(); trazo(.5, L.hairD); }
       if (B?.pliegueAca) { c.beginPath(); suave(c, [p2(ex - .75 * ew * de, ey - .17, z), p2(ex + .1 * ew * de, ey - .225, z), p2(ex + 1.0 * ew * de, ey - .16, z)]); trazo(.6, 'rgba(110,60,42,.75)'); }
       if (B?.bigote) {   // (cejas gruesas, caídas hacia la sien; y la bolsa del ojo)
         const y0 = .205 + al * .013; c.beginPath(); suave(c, [qb(-.95 + .25 * perfil, y0 - .015 + inc * .005), qb(-.1, y0 + .045 + inc * .003), qb(.85, y0 + .01 - inc * .002), qb(1.6, y0 - .12 - inc * .005)]); const g_ = U * .060; c.strokeStyle = INK; c.lineCap = c.lineJoin = 'round'; c.lineWidth = g_ + 1.7 * KL; c.stroke(); c.strokeStyle = L.hair; c.lineWidth = g_; c.stroke();
         c.beginPath(); suave(c, [p2(ex - .55 * ew * de, ey - .18, z), p2(ex + .2 * ew * de, ey - .225, z), p2(ex + 1.0 * ew * de, ey - .17, z)]); trazo(.6, 'rgba(110,60,42,.75)');
         if (X.lagrimas) { const t1 = p2(ex + .4 * ew * de, ey - .4, z); ell(c, t1[0], t1[1], K * .95, 1.35 * K, 'rgba(110,170,230,.9)'); } continue; }
-      if (!B?.cejaGruesa && inc < -5) { const k = Math.min(1.25, -inc / 18); c.beginPath(); suave(c, [qb(-.98 + .2 * perfil, by - .012 - .105 * k), qb(-.2, by + .02 - .035 * k), qb(.6, by + .03 + .025 * k), qb(1.25, by - .012 + .03 * k)]); trazo(F.kCeja * 1.25, L.hairD); }   // (enojada: casi recta, hacia la nariz, sin meterse en el ojo)
+      if (fiera) {   // (enojada: gruesa junto a la nariz, se afina hacia la sien; y entre las cejas, las arruguitas)
+        const g_ = (B?.cejaGruesa ? .30 : .19) * (.75 + .25 * ira), x0 = -1.38 + .4 * perfil, ab = [H(x0, -.02), H(-.55 + .1 * perfil), H(.3, .03), H(1.5, -.02)], ar = [H(1.5, .02), H(.3, .03 + g_ * .75), H(-.55 + .1 * perfil, g_), H(x0 + .06, g_ * .95)];
+        c.beginPath(); suave(c, ab); suave(c, ar, false, true); c.closePath(); c.fillStyle = L.hairD; c.fill(); trazo(.55, '#3a1a12');
+        if (ira > .4 && g < 62 && cg > .3) { c.beginPath(); suave(c, [H(-1.72, .42), H(-1.62, .12), H(-1.78, -.16)]); trazo(.6, 'rgba(110,50,38,.8)'); } }
       else if (!B?.cejaGruesa) c.beginPath(), suave(c, [qb(-1.0 + .2 * perfil, by - .01 + inc * .011), qb(-.35, by + .022 + inc * .005), qb(.4, by + .026 - inc * .001), qb(1.2, by - .022 - inc * .006)]), trazo(F.kCeja, L.hairD);
       const ch = p2(ex + .55 * ew * de, ey - .31, z), rubor = X.rubor ?? F.rubor;
-      if (rubor) { c.beginPath(); c.ellipse(ch[0], ch[1], U * .20 * Math.max(.45, v), U * .11, rol, 0, TAU); c.fillStyle = `rgba(235,115,100,${rubor * (rubor > .3 ? .7 : .5)})`; c.fill(); }
+      if (rubor) { c.beginPath(); c.ellipse(ch[0], ch[1], U * .20 * Math.max(.45, v), U * .11, rol, 0, TAU); c.fillStyle = `rgba(235,115,100,${rubor * (rubor > .3 ? .7 : .5)})`; c.fill();
+        if (ira > .3 && v > .3) for (let i = -2; i <= 2; i++) { const x = i * .052 * U * Math.max(.45, v), y = U * .062 * (1 - Math.abs(i) * .12); c.beginPath(); c.moveTo(ch[0] + x + y * .55, ch[1] - y); c.lineTo(ch[0] + x - y * .55, ch[1] + y); trazo(.6, `rgba(205,85,68,${.6 * ira})`); } }   // (el rubor de la rabia, con rayitas)
       if (L.freckles) for (const [a1, b1] of [[-1.0, -.285], [-.35, -.33], [.15, -.27], [.6, -.335], [1.05, -.28]]) { const h = p2(ex + a1 * ew * de, ey + b1, z); c.beginPath(); c.arc(h[0], h[1], Math.max(.35, .017 * U), 0, TAU); c.fillStyle = 'rgba(176,82,44,.85)'; c.fill(); }
       if (X.lagrimas) { const t0 = q(.35, -1.05), t1 = p2(ex + .4 * ew * de, ey - .5, z); c.beginPath(); suave(c, [t0, t1]); trazo(1.1, 'rgba(110,170,230,.85)'); ell(c, t1[0], t1[1], K * .95, 1.35 * K, 'rgba(110,170,230,.9)'); }
       if (L.arrugas || L.estilo === 'viejo') { c.beginPath(); suave(c, [p2(ex - .7 * ew * de, ey - .33, z), p2(ex - .1 * ew * de, ey - .47, z), p2(ex, ey - .6, z)]); trazo(.6, 'rgba(150,85,60,.5)'); }
@@ -1321,7 +1325,9 @@ const CARAS = {
   feliz:       { emoji: '😄', ojos: 'arco', cejas: [3, 0], boca: 'abierta', curva: 1, rubor: .5 },
   triste:      { emoji: '😢', ojos: 'punto', ojosK: .85, cejas: [1, 16], boca: 'sonrisa', curva: -.8, mira: [0, -4] },
   llorando:    { emoji: '😭', ojos: 'cerrados', cejas: [2, 18], boca: 'abierta', curva: -1, lagrimas: true, rubor: .5 },
-  enojada:     { emoji: '😠', ojos: 'punto', ojosK: .8, cejas: [-2, -18], boca: 'sonrisa', curva: -.6, rubor: .45 },
+  molesta:     { emoji: '😒', ojos: 'punto', cejas: [-1, -11], boca: 'sonrisa', curva: -.25, rubor: .35 },
+  enojada:     { emoji: '😠', ojos: 'punto', cejas: [-2, -18], boca: 'sonrisa', curva: -.55, rubor: .5 },
+  furiosa:     { emoji: '😡', ojos: 'punto', ojosK: 1.04, cejas: [-3, -23], boca: 'dientes', curva: -.4, rubor: .7 },   // (los dientes apretados; si grita, la boca entera)
   sorprendida: { emoji: '😮', ojos: 'grandes', cejas: [6, 2], boca: 'o' },
   asustada:    { emoji: '😨', ojos: 'grandes', cejas: [4, 14], boca: 'o', chica: true },
   pensativa:   { emoji: '🤔', ojos: 'punto', cejas: [2, -6], boca: 'plana', mira: [10, 6] },
@@ -1356,7 +1362,7 @@ const RASGOS = {   // (lo que mueve cada acotación. guiño y ceja: los del lado
   cejas: (X, k) => ({ cejas: [X.cejas[0] + 9 * k, X.cejas[1]] }), ceja: (X, k) => ({ ceja: k }), ceño: (X, k) => ({ cejas: [X.cejas[0] - 3 * k, X.cejas[1] - 17 * k] }), pena: (X, k) => ({ cejas: [X.cejas[0] + k, X.cejas[1] + 14 * k] }),
   mira_arriba: mirando(0, 11), mira_abajo: mirando(0, -9), mira_lado: mirando(13, 0), mira_al_otro_lado: mirando(-13, 0), ojos_blanco: mirando(3, 17),
   rubor: (X, k) => ({ rubor: Math.max(X.rubor || 0, .85 * k) }), lagrimas: (X, k) => ({ lagrimas: X.lagrimas || k > .5 }),
-  mordida: conBoca({ boca: 'mordida' }), apretada: conBoca({ boca: 'apretada' }), puchero: conBoca({ boca: 'puchero' }), mueca: conBoca({ boca: 'mueca' }), lengua: conBoca({ boca: 'lengua' }),
+  mordida: conBoca({ boca: 'mordida' }), apretada: conBoca({ boca: 'apretada' }), puchero: conBoca({ boca: 'puchero' }), mueca: conBoca({ boca: 'mueca' }), lengua: conBoca({ boca: 'lengua' }), dientes: (X, k) => k > .35 ? { dientes: 1 } : {},
 };
 function curva(c, a, m, b, col, w){   // (un solo trazo limpio que pasa por los tres puntos)
   c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2, b[0], b[1]);
@@ -1365,7 +1371,8 @@ function curva(c, a, m, b, col, w){   // (un solo trazo limpio que pasa por los 
 /* (la boca que habla: la forma sale de la letra —Esqueleto.VISEMAS—. Un contorno fino, adentro rosado parejo, los dientes de arriba en una sola
    franja y la lengua abajo. De perfil se abre en cuña: la comisura atrás y el frente hasta el borde de la cara, que la recorta) */
 function bocaVoz(c, X, q, k, s){
-  const { ap, an, re, di, le, perfil: R } = X, w = 12.4 * an * (1 - .1 * re), cv = X.rie ? 2.2 : (X.curva || 0) * 1.1 * (1 - re), kp = R ? R.k : 0, mez = (a, b) => [a[0] + (b[0] - a[0]) * kp, a[1] + (b[1] - a[1]) * kp];
+  let { ap, an, re, di, le, perfil: R } = X; const dientes = X.dientes && ap < .62; if (dientes) { ap = .3 + .25 * ap; an = Math.max(1.2, an); re = 0; di = 1; le = 0; } else if (X.cejas?.[1] < -12 && ap > .3) di = Math.max(di, .8);   // (con rabia, los dientes)
+  const w = 12.4 * an * (1 - .1 * re), rabia = X.cejas?.[1] < -12 && !X.rie ? Math.min(1, (-X.cejas[1] - 12) / 8) : 0, cv = X.rie ? 2.2 : rabia ? -(1.4 + (dientes ? .5 : 3.4 * ap)) * rabia : (X.curva || 0) * 1.1 * (1 - re), kp = R ? R.k : 0, mez = (a, b) => [a[0] + (b[0] - a[0]) * kp, a[1] + (b[1] - a[1]) * kp];
   const lw = (.1 + .025 * an + .035 * ap) * (1 - .3 * re), h = 1 + 12 * ap, hp = .025 + .195 * ap;   // (lw, hp: lo ancho y lo alto de perfil)
   if (ap < .07) { const a = [-w, -39.3 + cv], m = [0, -40.1], b = [w, -39.3 + cv], f = R && [R.p(.095, .008), R.p(.05, .003), R.p(-.02, 0)], t = [a, m, b].map((v, i) => f ? mez(q(...v), f[i]) : q(...v)); curva(c, ...t, '#7d352b', 1.1); return; }   // (m, b, p: los labios apretados)
   // (t: alrededor de la boca, de 0 a 1 —de la comisura de allá por abajo a la de acá, y vuelta por arriba—)
@@ -1376,7 +1383,8 @@ function bocaVoz(c, X, q, k, s){
   const entre = (f, x0 = 0, x1 = n) => arriba.map((a, i) => { const b = abajo[n - 1 - i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }).slice(x0, x1);
   camino(); c.fillStyle = re > .5 ? '#b5514a' : '#a9443f'; c.fill(); c.save(); c.clip();
   if (ap > .3 || le > .3) { const t0 = entre(le > .3 ? .42 : .62 - .08 * ap), t1 = entre(le > .3 ? .8 : 1.15); c.beginPath(); suave(c, t0.map((p, i) => { const k = ((i - 5) / 5) ** 2 * .45, b = t1[i]; return [p[0] + (b[0] - p[0]) * k, p[1] + (b[1] - p[1]) * k]; })); suave(c, t1.reverse(), false, true); c.closePath(); c.fillStyle = '#dd7a72'; c.fill(); }   // (la lengua)
-  if (di > .25) { const a = entre(-.2), b = entre(le < -.4 ? .8 : Math.min(.62, 3.4 / h) * di); c.beginPath(); suave(c, a); suave(c, b.reverse(), false, true); c.closePath(); c.fillStyle = '#fffaf2'; c.fill(); c.beginPath(); suave(c, b); c.strokeStyle = 'rgba(90,40,34,.55)'; c.lineWidth = .45 * KL; c.stroke(); }   // (los dientes)
+  if (dientes) { const a = entre(-.2), b = entre(1.2), m = entre(.52); c.beginPath(); suave(c, a); suave(c, b.reverse(), false, true); c.closePath(); c.fillStyle = '#fffaf2'; c.fill(); c.beginPath(); suave(c, m); for (const i of [2, 8]) { c.moveTo(...entre(.1)[i]); c.lineTo(...entre(.9)[i]); } c.strokeStyle = 'rgba(90,40,34,.7)'; c.lineWidth = .5 * KL; c.stroke(); }   // (apretados: los de arriba y los de abajo)
+  else if (di > .25) { const a = entre(-.2), b = entre(le < -.4 ? .8 : Math.min(.62, 3.4 / h) * di); c.beginPath(); suave(c, a); suave(c, b.reverse(), false, true); c.closePath(); c.fillStyle = '#fffaf2'; c.fill(); c.beginPath(); suave(c, b); c.strokeStyle = 'rgba(90,40,34,.55)'; c.lineWidth = .45 * KL; c.stroke(); }   // (los dientes)
   c.restore(); camino(); c.strokeStyle = '#3d1c14'; c.lineWidth = .85 * KL; c.lineJoin = 'round'; c.stroke();
 }
 function boca(c, X, q, k, s){

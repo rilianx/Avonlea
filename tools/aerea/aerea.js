@@ -274,7 +274,7 @@ function linea(P){   // (qué gesto le toca por lo que se está diciendo: lo que
   const dg = b.filter(b => b.q === P.q).pop(), gd = dg && Habla.gesto(dg.p, R.t - dg.desde, dg.hasta - dg.desde);   // (el gesto de una acotación, desde su palabra)
   let l = gd && GE.LINEA[gd.que] ? { que: gd.que, desde: dg.desde + gd.desde } : cu.find(c => GE.LINEA[c.que]); const libre = (P.g && !P.g.C.repite) || (hablando(P.q) && ES.gestos?.[P.rec?.cuadro?.gesto]?.al_hablar === 'para') || [null, 'hablar', 'escuchar', 'conversar_sentada'].includes(P.g?.nombre ?? null);
   if (!l && libre) { const yo = b.find(b => b.q === P.q), o = b.find(b => b.q !== P.q && PER[b.q]?.visible && PER[b.q].pieza === P.pieza);
-    if (yo) l = { que: GE.tono(yo.dice), desde: yo.desde }; else if (o) l = { que: GE.CHARLAS[GE.tono(o.dice)].oye, desde: o.desde }; }
+    if (yo) l = { que: GE.tono(yo.dice, yo.p?.marcas), desde: yo.desde }; else if (o) l = { que: GE.CHARLAS[GE.tono(o.dice, o.p?.marcas)].oye, desde: o.desde }; }
   if (l?.que === 'secretear' && Math.sin(P.p.ang * RAD) > .3) l = { ...l, que: 'secretear_izq' };   // (mirando a la derecha, su mano derecha queda del lado de acá: con la otra, que no le tape la cara)
   return { l: l && GE.LINEA[l.que] ? l : null, cara }; }
 function poseDe(P){

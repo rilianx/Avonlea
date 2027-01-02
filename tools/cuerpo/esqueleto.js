@@ -144,7 +144,8 @@ function mezclar(a, b, t){
   r.piernas = [0, 1].map(l => [0, 1, 2, 3].map(i => i === 3 && (a.piernas[l][3] == null || b.piernas[l][3] == null)
     ? (a.piernas[l][3] == null && b.piernas[l][3] == null ? null : mezcla(a.piernas[l][3] ?? (a.piernas[l][2] - a.piernas[l][0]), b.piernas[l][3] ?? (b.piernas[l][2] - b.piernas[l][0]), t))
     : mezcla(a.piernas[l][i], b.piernas[l][i], t)));
-  if (a.alto != null && b.alto != null) r.alto = mezcla(a.alto, b.alto, t); else delete r.alto;
+  if (a.alto != null && b.alto != null) r.alto = mezcla(a.alto, b.alto, t); else if (b.salta) r.alto = b.alto; else delete r.alto;   // (salta: en el aire)
+ 
   if (a.asiento && b.asiento) r.asiento = a.asiento; else if (a.asiento || b.asiento) r.asiento = (a.asiento ? t < .85 : t > .15) ? (a.asiento || b.asiento) : undefined;
   // (lo que se vierte: la inclinación pasa de una a otra; hacia dónde, el chorro y lo lleno del vaso, los de la pose a la que va)
   if (a.botella || b.botella) r.botella = mezcla(n(a.botella), n(b.botella), t); else delete r.botella;

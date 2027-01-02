@@ -33,7 +33,7 @@ const MARCAS = {
   // --- la voz
   susurra: { tipo: 'voz', abre: .5, es: /susurr|en voz baja|baja la voz|bajito|murmur/ },
   grita: { tipo: 'voz', abre: 1.3, es: /grit|en voz alta|alza la voz|a todo pulmon|exclama/ },
-  entre_dientes: { tipo: 'voz', abre: .35, cara_larga: [['ceño', .5]], es: /entre dientes|mascull|refunfuñ/ },
+  entre_dientes: { tipo: 'voz', abre: .35, cara_larga: [['ceño', .5], ['dientes', 1]], es: /entre dientes|mascull|refunfuñ/ },
   // --- los ojos
   guiño: { tipo: 'gestito', dura: .6, cara: [['guiño', 1]], cabeza: u => [0, 0, 5 * queda(u)], es: /guiñ/ },
   parpadea: { tipo: 'gestito', dura: .7, parpadeos: 2, cara: [['parpado', 1]], es: /parpade|pestañe/ },
@@ -79,7 +79,7 @@ const MARCAS = {
   levanta_la_cabeza: { tipo: 'gestito', dura: 1.4, cabeza: u => [0, -12 * queda(u), 0], es: /(levant|alz).*(cabeza|menton|barbilla)/ },
   // --- la cara, hasta que cambie (o hasta [/])
   sonrie: cara(/sonri|sonris/, 'sonriente'), feliz: cara(/feliz|alegre|contenta?$|radiante/, 'feliz'), triste: cara(/trist|apenad|con pena/, 'triste'), llorando: cara(/llor/, 'llorando'),
-  enojada: cara(/enojad|furios|con rabia|molest/, 'enojada'), sorprendida: cara(/sorpr|asombr/, 'sorprendida'), asustada: cara(/asustad|con miedo|aterr/, 'asustada'), pensativa: cara(/pensativ|pensando/, 'pensativa'),
+  furiosa: cara(/furios|con (mucha )?(rabia|furia)|indignad|muy enojad/, 'furiosa'), molesta: cara(/molest|un poco enojad|fastidiad|irritad/, 'molesta'), enojada: cara(/enojad|enfad/, 'enojada'), sorprendida: cara(/sorpr|asombr/, 'sorprendida'), asustada: cara(/asustad|con miedo|aterr/, 'asustada'), pensativa: cara(/pensativ|pensando/, 'pensativa'),
   avergonzada: cara(/avergonz|con vergüenza|timid/, 'avergonzada'), preocupada: cara(/preocup/, 'preocupada'), mareada: cara(/maread/, 'mareada'), seria: cara(/^seri|con seriedad|muy seri/, 'seria'),
   picara: cara(/picar|travies|malicios/, 'picara'), emocionada: cara(/emocion|entusias|ilusion/, 'emocionada'), aburrida: cara(/aburrid|con desgano/, 'aburrida'), desconfiada: cara(/desconfi|sospech|recelos/, 'desconfiada'),
   dolorida: cara(/dolor|adolorid/, 'dolorida'), tierna: cara(/tiern|ternura|cariñ|dulce/, 'tierna'), decidida: cara(/decidid|determin|firme/, 'decidida'), confundida: cara(/confund|perplej|sin entender/, 'confundida'),
@@ -89,16 +89,28 @@ const MARCAS = {
   fin: { tipo: 'fin', es: /^\/$/ },   // ([/]: la cara, la voz y el ritmo, como al principio)
   gesto: { tipo: 'cuerpo' },   // ([gesto:indicar]: el del cuerpo, desde esa palabra)
 };
+/* EL CUERPO ENTERO: los movimientos que se piden como salga —[se cruza de brazos], [da un salto]—: con qué palabras se reconoce cada
+   uno → el gesto (Gestos.LINEA). Siguen hasta el próximo, hasta [/], o hasta que termina la línea */
+const CUERPO = {
+  encogerse_de_hombros: /encog.*hombros|alza los hombros/, cruzar_los_brazos: /cruz.*brazos/, en_jarras: /jarra|manos? en (la|las) (cintura|cadera)/, manos_al_corazon: /manos? (al|en el) corazon/, mano_al_pecho: /mano (al|en el|sobre el) pecho/,
+  rascarse_la_nuca: /rasc.*nuca/, rascarse_la_cabeza: /rasc/, aplaudir: /aplau|palmas|palmotea/, pisar_fuerte: /pis(a|ando|ar|oton).*(fuerte|suelo)|pisoton|patalea|zapate|patada en el suelo/, dar_un_salto: /salto|salta|saltando|brinc/,
+  mano_en_la_boca: /(se )?tap.*boca|manos? (a|en) la boca/, taparse_la_cara: /(tap|cubr|escond).*(cara|rostro|ojos)/, taparse_los_oidos: /(tap|cubr).*(oidos|orejas)/, secarse_las_lagrimas: /(sec|limpi|enjug).*(lagrima|ojos|cara)/, mano_en_la_frente: /mano (a|en) la frente/,
+  llamar_con_la_mano: /(llama|hace señas|haciendo señas).*|ven aca/, saludar_con_la_mano: /salud|levanta la mano|hace (adios|hola)|adios con la mano|se despide|agita la mano/, negar_con_el_dedo: /(niega|que no|nieg).*dedo/, dedo_en_los_labios: /dedo.*(labios|boca)|pide silencio|hace callar/, senalar_arriba: /(señal|apunt|indic).*(arriba|cielo|techo|lo alto)/,
+  levantar_un_dedo: /(levant|alz).*dedo/, indicar: /^(señal|apunt|indic)/, mano_en_la_barbilla: /mano.*(barbilla|menton)|toca.*(barbilla|menton)/, abrir_los_brazos: /abr(e|iendo) los brazos/, levantar_los_brazos: /(levant|alz).*(brazos|manos)|brazos (arriba|en alto)/,
+  apretar_los_puños: /puños/, golpear_con_el_puño: /golpe|puñetazo/, temblar: /t(ie|e)mbl|tirit|escalofrio/, abrazarse: /se abraza|abrazandose|abrazad/, frotarse_las_manos: /(frot|restrieg).*manos/, acomodarse_el_pelo: /(acomod|arregl|toca|ech).*(pelo|trenza|cabello)/, alisarse_la_falda: /(alis|arregl|sacud).*(falda|delantal|vestido|ropa)/,
+  manos_juntas: /(junta|junt).*manos|manos juntas|entrelaza/, suplicar: /suplic|ruega|implor/, estirarse: /estir|despereza/, agacharse: /se agach|se acuclill|agachandose|en cuclillas/, echarse_atras: /(ech|salt).*atras|retroced|sobresalt/, agarrarse_la_barriga: /(barriga|guata|estomago|panza)/,
+  dar_una_vuelta: /(da|dando) una vuelta|gira sobre|dando vueltas/, dar_la_espalda: /(da|dando) la espalda|se da vuelta|media vuelta|se voltea/, reverencia: /reverencia/, inclinarse: /se inclina$|se inclina hacia adelante/, asomarse: /asom/, ofrecer_asiento: /ofrec.*asiento|invita a sentarse/, mirar_alla_izq: /mira.*alla.*izquierda/, mirar_alla: /mira.*(alla|lejos|hacia atras|por la ventana)/,
+};
 // (orden en que se prueban las maneras de decirlo: las caras y los ritmos, al final —«se ríe despacio» es una risa—)
 const ORDEN = Object.keys(MARCAS).filter(k => MARCAS[k].es).sort((a, b) => peso(a) - peso(b)); function peso(k){ const t = MARCAS[k].tipo; return t === 'cara' ? 2 : t === 'ritmo' || t === 'voz' ? 1 : 0; }
 const llano = s => s.toLowerCase().replace(/[áéíóú]/g, c => 'aeiou'['áéíóú'.indexOf(c)]).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
 const NUMERO = { medio: .5, un: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5 };
 function lee(texto){   // (lo que va entre corchetes → [cuál, cuánto]: 'leve', 'fuerte', segundos o nada; un gesto del cuerpo, ['gesto', cuál])
   let s = llano(texto); const g = /^gesto ?: ?([\wñ ]+)$/.exec(s); if (g) return ['gesto', g[1].trim().replace(/ /g, '_')];
-  if (/encog.*hombros/.test(s)) return ['gesto', 'encogerse_de_hombros'];
   const [solo, arg] = s.split(/ ?: ?/), id = solo.replace(/ /g, '_'); const num = /(\d+(?:[.,]\d+)?)/.exec(s), dicho = /\b(medio|un|uno|dos|tres|cuatro|cinco) segundo/.exec(s);
   let n = num ? +num[1].replace(',', '.') : dicho ? NUMERO[dicho[1]] : /levemente|\bleve|apenas|un poco|un poquito|suave|liger|\bcorta|chiquit|breve|media sonrisa/.test(s) ? 'leve' : /mucho|fuerte|\bmuy\b|ampli|de oreja a oreja|\blarga|enorme|profund/.test(s) ? 'fuerte' : undefined; if (arg && n === undefined) return null;
   if (Object.hasOwn(MARCAS, id) && id !== 'gesto') return n === undefined ? [id] : [id, n];
+  for (const k in CUERPO) if (llano(k).replace(/ /g, '_') === id || CUERPO[k].test(s)) return ['gesto', k];
   s = s.replace(/^(lo )?(?!dice que)(dice|diciendo|habla|hablando|contesta|responde|pregunta) /, '').replace(/^con (una |un |cara )?(de )?/, 'con ');
   const k = ORDEN.find(k => MARCAS[k].es.test(s) || MARCAS[k].es.test(s.replace(/^con /, ''))); return k ? n === undefined ? [k] : [k, n] : null; }
 // (una línea como se escribe en el guion → lo que se lee, las acotaciones con su letra, y las que no se entienden)
@@ -111,7 +123,8 @@ const cuanto = a => a === 'leve' ? .55 : a === 'fuerte' ? 1.2 : 1, tiempo = (D, 
 const HECHAS = new WeakMap();
 function plan(p){
   let H = HECHAS.get(p); if (H) return H; const ms = p.marcas || [];
-  const mandas = ms.map(([i, que, a]) => { const D = MARCAS[que], o = { i }; if (!D) return o; if (D.ritmo) o.ritmo = D.tipo === 'ritmo' && a === 'leve' ? (1 + D.ritmo) / 2 : D.ritmo; if (D.abre) o.abre = D.abre; if (D.alarga) o.alarga = D.alarga; if (D.tipo === 'fin') o.ritmo = o.abre = 1;
+  const mandas = ms.map(([i, que, a]) => { const D = MARCAS[que], o = { i }; if (!D) return o; if (D.ritmo) o.ritmo = D.tipo === 'ritmo' && a === 'leve' ? (1 + D.ritmo) / 2 : D.ritmo; if (D.abre) o.abre = D.abre; if (D.alarga) o.alarga = D.alarga; if (D.tipo === 'fin') o.ritmo = o.abre = 1; if (que === 'gesto' && i >= p.dice.trimEnd().length) o.pausa = 1.5;   // (un movimiento al final de la línea: que alcance a verse)
+   
     if (D.boca) { const k = typeof a === 'number' ? a / D.dura : a === 'fuerte' ? 1.3 : 1; o.boca = D.boca.map(([x, d]) => [x, d * k]); } else if (D.tipo === 'pausa' || D.tipo === 'ruido') o.pausa = tiempo(D, a); return o; });
   const F = E.formas(p.dice, mandas.length ? mandas : null), V = ms.map(([i, que, a], j) => { const D = MARCAS[que] || {}, [t0, t1] = F.T[j] || [0, 0]; return { que, a, D, k: cuanto(a), t0, t1: t1 > t0 + .05 ? t1 : t0 + (D.dura || 0) }; });
   H = { F, V, mandas: mandas.length ? mandas : null }; HECHAS.set(p, H); return H; }
@@ -130,7 +143,7 @@ function caraDe(base, p, t, hay, paso){
   return E.voz(t, p.dice, hay, H.mandas, paso) + ':' + b; }
 function cabeza(p, t, hay){ const { F, V } = plan(p), r = [0, 0, 0]; if (!V.length) return r; const tk = t * E.apuro(F, hay); for (const v of V) if (v.D.cabeza && tk >= v.t0 && tk < v.t1) v.D.cabeza((tk - v.t0) / (v.t1 - v.t0)).forEach((x, i) => { r[i] += (x || 0) * v.k; }); return r; }
 function conCabeza(pose, p, t, hay){ const r = cabeza(p, t, hay); if (r.some(x => Math.abs(x) > .3)) { const c = pose.cabeza || [0, 0]; pose.cabeza = [c[0] + r[0], c[1] + r[1], (c[2] || 0) + r[2]]; return true; } return false; }
-function gesto(p, t, hay){ const { F, V } = plan(p), k = E.apuro(F, hay); let g = null; for (const v of V) if (v.t0 <= t * k) { if (v.que === 'gesto') g = { que: v.a, desde: v.t0 / k }; else if (v.que === 'susurra') g = { que: 'secretear', desde: v.t0 / k, voz: true }; else if (g?.voz && /^(grita|entre_dientes|normal|fin)$/.test(v.que)) g = null; } return g; }   // (un susurro: se arrima, con la mano junto a la boca)
+function gesto(p, t, hay){ const { F, V } = plan(p), k = E.apuro(F, hay); let g = null; for (const v of V) if (v.t0 <= t * k) { if (v.que === 'gesto') g = { que: v.a, desde: v.t0 / k }; else if (v.que === 'susurra') g = { que: 'secretear', desde: v.t0 / k, voz: true }; else if (g?.voz && /^(grita|entre_dientes|normal)$/.test(v.que)) g = null; else if (v.que === 'fin') g = null; } return g; }   // (un susurro: se arrima, con la mano junto a la boca)
 function va(p, t, hay){ const { F } = plan(p), tk = t * E.apuro(F, hay); if (tk >= F.dura) return F.palabras.length; let n = -1; F.palabras.forEach((w, i) => { if (w.t0 <= tk) n = i; }); return n; }
 
 /* EL GLOBO: las palabras ya dichas, en tinta; la que se está diciendo, con una marca de color detrás; las que faltan, más claras.
@@ -144,5 +157,5 @@ function pinta(g, R, x, y, alto, { ancho = 0, tinta = '#4a2e1c', falta = 'rgba(7
   const al = g.textAlign, bl = g.textBaseline; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   R.forEach((L, i) => { let x1 = x + (ancho ? (ancho - L.w) / 2 : 0); const y1 = y + i * alto + base; for (const P of L.pal) { g.font = P.e + fuente; if (P.n === ahora) { g.fillStyle = marca; g.beginPath(); g.roundRect(x1 - 2.5, y1 - 12.5, P.w + 5, 17, 4); g.fill(); } g.fillStyle = P.n <= ahora ? tinta : falta; g.fillText(P.t, x1, y1); x1 += P.w + R.sp; } });
   g.font = fuente; g.textAlign = al; g.textBaseline = bl; }
-return { MARCAS, lee, separa, plan, dura, leer: lee_, mods, cara: caraDe, cabeza, conCabeza, gesto, va, renglones, pinta };
+return { MARCAS, CUERPO, lee, separa, plan, dura, leer: lee_, mods, cara: caraDe, cabeza, conCabeza, gesto, va, renglones, pinta };
 });
