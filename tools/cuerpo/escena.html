@@ -318,6 +318,12 @@ function llevada(o, m){ const L = lleva2(o, m), w = ST[o].wp, u = w[w.length - 1
   const de = librar(area(L.lugar), u.p); return { de, a, rumbo: Math.atan2(a[0] - de[0], a[1] - de[1]) * 180 / Math.PI, llega: S1.rumbo }; }
 { // (lo que se repite sin que nadie diga nada —un sorbo, lo saborea, otro sorbo igual—: se muestra una vez)
   for (const q of QS) { const L = ES.pasos.filter(p => !p.dice && p.q === q); for (let i = 0; i + 2 < L.length; i++) { const [a, b, c] = L.slice(i, i + 3); if (a.que && !a.va && b.que === 'saborear' && c.que === a.que && !ES.pasos.some(p => p.dice && p.s >= b.s && p.s <= c.s)) { L.splice(i + 1, 2); ES.pasos = ES.pasos.filter(p => p !== b && p !== c); i--; } } } }
+/* LOS CORTES DEL GUION (#corte, #corte:fundido): una toma termina y otra parte con cada quien ya en su sitio. PARTEN: a quién
+   le dice #parte que arranque en otro lado —un mueble, la puerta, el centro—: desde ahí camina a lo suyo, ya en la toma nueva. */
+const PARTEN = new Map(), CORTES = [];
+for (const l of ES.pasos) for (const [q, donde] of l.corte && l.parten || []) { const e = ES.pasos.find(p => !p.dice && p.q === q && p.s === l.s && !p.va); if (e) PARTEN.set(e, { l, donde }); else console.warn(`#parte:${q}: en ese momento no empieza a hacer nada`); }
+function dondeParte(q, e, donde){ const pz = CASA.piezas.find(p => p.id === e.lugar); if (donde === 'centro' || !pz) return librar(area(e.lugar), centro(e.lugar));
+  const m = mueble(e.lugar, donde), s = m && sitio(q, { lugar: e.lugar, junto_a: donde, cuadro: { postura: 'de_pie' } }, null)?.p, p = s || puntoDesde(pz, donde); return librar(area(e.lugar), p || centro(e.lugar)); }
 const sigM = new Map(), sigR = new Map(); { const u = {}; for (const p of ES.pasos) if (!p.dice) { if (u[p.q]) { sigM.set(u[p.q], p.s); sigR.set(u[p.q], p); } u[p.q] = p; } }   // (en el motor: cuándo cambia de nuevo)
 { let frente = 0, nuevo = 0, mAnt = -1, voz = 0, llegando = [];   // (llegando: lo que se dice al final de una caminata larga: se cuenta desde la llegada, hacia atrás)
   for (const e of ES.pasos) {
@@ -329,8 +335,9 @@ const sigM = new Map(), sigR = new Map(); { const u = {}; for (const p of ES.pas
       if (mAnt >= 0 && e.s - mAnt > SALTO_M) { frente = Math.max(frente, voz) + ANTES; }
       mAnt = e.s; }
     e.m = e.s;
+    if (e.dice && e.corte) for (const X of PARTEN.values()) if (X.l === e && X.r) { const P = ST[X.r.q], d = Math.max(frente, voz, nuevo) + .5 - X.t; for (let i = X.i; i < P.wp.length; i++) P.wp[i].s += d; { const k = P.wp.findIndex((w, i) => i >= X.i && w.salto), t0 = X.t + d - .5; for (let i = X.i; i < k; i++) P.wp[i].s = t0; P.wp.splice(k, 0, { ...P.wp[k], s: t0 }); P.wp[k + 1].salto = false; } X.r.parte += d; X.r.s += d; P.libre += d; X.llega = X.r.s; }   // (parte cuando empieza la toma, no antes)
     if (e.dice) { const dos = e.q === 'narra' && Object.values(ST).map(P => P.recs[P.recs.length - 1]).find(r => r?.m === e.m && (SIENTAN.has(r.que) || r.delSofa)), t = camina ? Math.max(voz, camina.parte) : Math.max(frente, voz, dos ? dos.parte : nuevo); e.s = t;   // (una línea espera también lo de su mismo instante: quien llegó; lo que hacen las dos juntas —sentarla, pararla— se cuenta mientras pasa)
-       voz = t + leer(e); nuevo = Math.max(nuevo, e.q === 'narra' ? t + leer(e) * .35 : voz); continue; }
+       voz = t + leer(e); nuevo = Math.max(nuevo, e.q === 'narra' ? t + leer(e) * (e.corte ? .1 : .35) : voz); for (const X of PARTEN.values()) if (X.l === e && X.llega) nuevo = Math.max(nuevo, X.llega); continue; }
     const P = ST[e.q]; if (!P) continue;
     const wp = P.wp, q = e.q, ant = P.ant;
     const poner = (s, p, a, salto) => { const u = wp[wp.length - 1]; if (u && u.s > s) s = u.s; wp.push({ s, p, a, salto }); return s; };
@@ -359,7 +366,8 @@ const sigM = new Map(), sigR = new Map(); { const u = {}; for (const p of ES.pas
     { const sig = e.va?.corre && ant && ES.pasos.find(x => x.q === q && !x.dice && x.m == null && x !== e && x.s > e.s && !x.va), u = wp[wp.length - 1], pu = sig && sig.lugar === e.va.a && sig.que && (puerta(e.lugar, sig.lugar) || salida(e.lugar, sig.lugar)), sD = pu && sitio(q, sig, gestoDe(sig));
       if (sD && u?.p && pu[0] && pu[1] && u.a === area(e.lugar)) { const aD = area(sig.lugar); poner(t, u.p, u.a); let f = ir(t, u.p, pu[0], u.a, [usa(ant)]); f = poner(f + .05, pu[1], aD); f = ir(f, pu[1], sD.p, aD, [usa(sig)]);
         e.s = t; e.fin = f; P.ant = e; P.recs.push(e); P.libre = f; continue; } }
-    if (!dest) t = poner(t, null, null);   // (lejos: no se ve)
+    const PX = PARTEN.get(e); if (PX && dest) { const aD = areaR(e), p0 = dondeParte(q, e, PX.donde); t = Math.max(t, wp[wp.length - 1]?.s ?? 0); Object.assign(PX, { r: e, i: wp.length, t }); e.parte = t; const u = wp[wp.length - 1]; if (u?.p) poner(t, u.p, u.a); poner(t, p0, aD, true); t = ir(t, p0, dest, aD, [usa(e)]); }
+    else if (!dest) t = poner(t, null, null);   // (lejos: no se ve)
     else { const u = wp[wp.length - 1], aD = quieto ? u.a : areaR(e);
       if (!ant || !u || !u.p) t = poner(t, dest, aD);
       else if (ant.fin && u.a === aD && Math.hypot(dest[0] - u.p[0], dest[1] - u.p[1]) < .5) t = poner(t, dest, aD);   // (llegó corriendo: ya está)
@@ -376,12 +384,24 @@ const sigM = new Map(), sigR = new Map(); { const u = {}; for (const p of ES.pas
     }
     if (e.va && !e.va.pasos && enMapa(e.lugar) && ES.lugares[e.va.a]?.mapa && dest) ir(poner(t, dest, 'afuera'), dest, mapaA(...ES.lugares[e.va.a].mapa), 'afuera');   // (se va por el camino, hasta perderse de vista)
     if (llegando.length && ant?.va && !e.va) { voz = Math.max(voz, t); let z = t; for (const l of llegando.reverse()) l.s = z -= leer(l); llegando = []; }
-    if (delSofa) e.delSofa = true; e.s = t; P.ant = e; P.recs.push(e); nuevo = Math.max(nuevo, t);
-    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : SIENTAN.has(e.que) ? .1 : con ? 1 : AYUDA[e.que] ? (enSofa(ST[e.cuadro.mira]?.ant) || ST[e.cuadro.mira]?.ant?.delSofa ? .6 : 2.5) : delSofa ? .6 : dest && dura(e) && sigR.get(e)?.que !== e.que ? dura(e) : Math.min(gap, e.cuadro?.cual === 'termina' && !e.cuadro.gesto ? .3 : dest ? e.que ? TOPE : 2 : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
+    if (delSofa) e.delSofa = true; e.s = t; P.ant = e; P.recs.push(e); if (!PX) nuevo = Math.max(nuevo, t);
+    const gap = (sigM.get(e) ?? e.m) - e.m; P.libre = t + (e.va || (!e.que && dest) ? 0 : SIENTAN.has(e.que) ? .1 : con ? 1 : AYUDA[e.que] ? (enSofa(ST[e.cuadro.mira]?.ant) || ST[e.cuadro.mira]?.ant?.delSofa ? .6 : 2.5) : delSofa ? .6 : dest && dura(e) && sigR.get(e)?.que !== e.que ? dura(e) : Math.min(gap, !e.cuadro?.gesto && (e.cuadro?.cual === 'termina' || (e.cuadro?.cual === 'empieza' && ES.pasos.some(x => x.corte && x.m == null && x.s === e.m))) ? .3 : dest ? e.que ? TOPE : 2 : TOPE_LEJOS));   // (montaje: quedarse parada sin hacer nada —esperando una respuesta— no se muestra entero; ese rato ya lo ocupó la línea que se dijo)
   }
   ES.segundos = Math.max(nuevo, voz, ...Object.values(ST).map(P => P.libre)) + 4;
   { const L = ES.pasos.filter(e => e.dice).pop(); if (L && ES.pasos.every(e => e.dice || e.s <= L.s || e.va)) ES.segundos = Math.min(ES.segundos, L.s + leer(L) + 10); } }   // (después de la última línea, si solo queda quien se va caminando lejos: un rato más, y termina)
-/* SIN CORTES: nada se salta ni se va a negro. Lo muy largo en que nadie dice nada —cuatro minutos de camino hasta el puente—
+/* CORTAR: entre lo último que se dijo —y el gesto que se estaba terminando— y la línea del corte, no se muestra nada: cada
+   quien salta de donde iba a su sitio, y el tiempo de la escena sigue de corrido. Si alguien ya echó a andar, se lo ve
+   partir un momento, y corta. */
+for (const l of ES.pasos.filter(e => e.dice && e.corte).sort((a, b) => a.s - b.s)) {
+  const antes = ES.pasos.filter(e => e.dice && e !== l && e.s <= l.s), R = QS.flatMap(q => ST[q].recs); let a = Math.max(0, ...antes.map(e => e.s + leer(e)));
+  for (const r of R) if (r.m < l.m && !r.va && r.s < a + .4 && dura(r)) a = Math.max(a, r.s + dura(r));
+  if (R.some(r => r.m < l.m && r.parte <= a + .4 && r.s > a + .4)) a += .9; a += .15; if (l.corte === 'fundido') a += .4;
+  const b = l.s, d = b - a; CORTES.push({ s: d > 0 ? a : b, como: l.corte }); if (d <= 0) continue;
+  for (const q of QS) { const W = ST[q].wp; if (!W.length) continue; const pa = dondeEn(ST[q], a), pb = dondeEn(ST[q], b), n = x => ({ s: a, p: x?.p || null, a: x?.a || null });
+    W.splice(0, W.length, ...W.filter(w => w.s < a), n(pa), { ...n(pb), salto: true }, ...W.filter(w => w.s > b).map(w => ({ ...w, s: w.s - d }))); }
+  const corre = s => s > b ? s - d : Math.min(s, a); for (const e of ES.pasos) { e.s = corre(e.s); if (e.parte != null) e.parte = corre(e.parte); if (e.fin != null) e.fin = corre(e.fin); }
+  ES.segundos -= d; }
+/* LO APURADO: donde el guion no corta, nada se salta ni se va a negro. Lo muy largo en que nadie dice nada —cuatro minutos de camino hasta el puente—
    se ve apurado: si entre una línea (ya leída) y la siguiente pasan más de HUECO segundos, el comienzo (ANTES) y el final
    (DESPUES) van a su paso, y el medio cada vez más rápido y de nuevo despacio (dura APURADO), con la cámara en alto. Los
    pasos y los recorridos se corren a ese tiempo. ?real, para ver todo a su paso. */
@@ -404,6 +424,7 @@ if (!new URLSearchParams(location.search).has('real')) {
   const corre = s => { let d = 0; for (const x of apura) { if (s >= x.b) d += x.D - x.n; else if (s > x.a) { let u = 0, v = x.n; for (let i = 0; i < 30; i++) { const m = (u + v) / 2; if (real(x, m) < s) u = m; else v = m; } d += s - x.a - u; } } return s - d; };
   for (const e of ES.pasos) { e.s = corre(e.s); if (e.parte != null) e.parte = corre(e.parte); }
   for (const q of QS) for (const w of ST[q].wp) w.s = corre(w.s);
+  for (const c of CORTES) c.s = corre(c.s);
   let d = 0; for (const x of apura) { APUROS.push([x.a - d, x.a - d + x.n]); d += x.D - x.n; }
   ES.segundos -= d; }
 ES.pasos.sort((a, b) => a.s - b.s);
@@ -786,6 +807,7 @@ function tripode(T){
         L.push({ x: mx, y: my, z: cerca ? importa[0][2] - (T.plano === 'primer_plano' ? 3 : 0) : zP + (anda ? 24 : zc - zP - Math.min((H * .55 - y0) / k0, 30)), dist: 0, alto: al, giro: P.rumbo + 180 + d, zm: k0 * 150 / Math.min(W, H), ad }); } }
     for (const C of L) Object.assign(C, { donde, W, H });
     const lado = T.lado0 ? LADO_CAM[T.lado0] : 35, pasos = anda && !pz ? [.3, .6, .9, 1.2, 1.5, 1.8] : [], suelta = T.plano === 'general' || (anda && pz);
+    const manoEnCara = C => cerca && T.plano !== 'detalle' && P.r?.mano ? conTripode(C, ve => { const k = P.rEn || [P.x, P.y], c = ve(importa[0]), a = p => p && ve([P.x + p[0] - k[0], P.y + p[1] - k[1], p[2] + (P.zDib || 0)]); let x = 0; if (c) for (const l of [0, 1]) { const m = P.r.mano[l], d = P.r.codo?.[l]; const ra = P.r.cabeza && Math.hypot(...m.map((v, i) => v - P.r.cabeza[i])) < 15 ? 8 : 5; for (const f of d ? [0, .35, .7] : [0]) { const q = a(d ? m.map((v, i) => v + (d[i] - v) * f) : m); if (q && q[2] < c[2] - 1) x = Math.max(x, 1 - Math.hypot(q[0] - c[0], (q[1] - c[1]) * .8) / (c[3] * ra)); } } return x; }) : 0;   // (0 a 1: cuánto se la tapa)
     const nota = C => { const a = angulo(P, C.ojo ? { x: C.ojo[0], y: C.ojo[1] } : { x: P.x - Math.sin(C.giro * Math.PI / 180), y: P.y - Math.cos(C.giro * Math.PI / 180) }), da = difA(a, P.rumbo);
       let n = afueraDe(C, importa) * (anda ? 45 : 80) + (C.pide ? T.plano === 'general' ? -15 : -40 : 0) + (C.suelto ? 12 : 0) - (C.mismo ? 60 : 0) + (da > 115 && T.lado0 !== 'espalda' && !dos && !seVa ? 25 : 0);
       const k = conTripode(C, ve => ve(pecho(P))?.[3]) || .1; if (!suelta) n += Math.abs(Math.log2(k / k0)) * 42 + (anda ? 0 : Math.abs((conTripode(C, ve => ve(dos ? [(P.x + O.x) / 2, (P.y + O.y) / 2, pecho(P)[2]] : cerca ? importa[0] : pecho(P)))?.[0] ?? 0) / W - .5) * 70); else n += Math.max(0, Math.log2(k * 150 / W)) * 30;
@@ -798,10 +820,10 @@ function tripode(T){
       if (cerca && pz) { for (const R of Object.values(PER)) if (R !== P && R.visible && R.x != null && R.area === P.area) { const q = conTripode(C, ve => [ve(pecho(R)), ve([R.x, R.y, cab(R)[2] - 4])]), en = q => q && q[0] > W * .04 && q[0] < W * .96; if (en(q[0]) && q[0][1] > fr && (!q[1] || q[1][1] < fr + 6)) n += 30; }
         if (T.plano !== 'detalle') n += conTripode(C, ve => { const c = ve(importa[0]); return c ? (MUEBLES_A.mesa?.cosas || []).reduce((n, o) => { const p = COSA_EN(o), q = p && /^(botella|tetera)/.test(o[2]) && ve(p); return n + (q && q[2] < c[2] - 4 && Math.abs(q[0] - c[0]) < (q[3] * 3 + c[3] * 6) && q[1] < c[1] + c[3] * 6 ? 90 : 0); }, 0) : 0; }); }
       // (ni su propia mano, ni el antebrazo: con la mano en la frente se la mira del otro lado)
-      if (cerca && T.plano !== 'detalle' && P.r?.mano) n += conTripode(C, ve => { const k = P.rEn || [P.x, P.y], c = ve(importa[0]), a = p => p && ve([P.x + p[0] - k[0], P.y + p[1] - k[1], p[2] + (P.zDib || 0)]); let x = 0; if (c) for (const l of [0, 1]) { const m = P.r.mano[l], d = P.r.codo?.[l]; for (const f of d ? [0, .35, .7] : [0]) { const q = a(d ? m.map((v, i) => v + (d[i] - v) * f) : m); if (q && q[2] < c[2] - 1) x = Math.max(x, 1 - Math.hypot(q[0] - c[0], (q[1] - c[1]) * .8) / (c[3] * 6)); } } return x * 240; });
+      n += manoEnCara(C) * 240;
       if (angular && C.dist) n += Math.max(0, C.dist - 20) * .8;
       if (tapado(C, P)) n += 110; if (pz && escaleraEntre(pz, C.ojo, [C.x, C.y])) n += 200;
-      for (const f of pasos) { const p = [P.x + va[0] * C.ad * f, P.y + va[1] * C.ad * f, 30]; n += afueraDe(C, [p]) * 10 + (conTripode(C, () => Casa.tapa(CASA, E, p) || (AF && AF.tapa(p))) ? 16 : 0); }
+      for (const f of pasos) { const p = [P.x + va[0] * C.ad * f, P.y + va[1] * C.ad * f, 30]; n += afueraDe(C, [p]) * 10 + (conTripode(C, () => Casa.tapa(CASA, E, p) || (AF && AF.tapa(p))) ? (f < 1 ? 40 : 16) : 0); }
       if (pz && anda) for (const d of [18, 36, 60]) { const [a, b] = CASA.delPlano(P.x + va[0] * d, P.y + va[1] * d); if (a > pz.x && a < pz.x + pz.w && b > pz.y && b < pz.y + pz.h) n += Math.min(1, afueraDe(C, [[P.x + va[0] * d, P.y + va[1] * d, cab(P)[2]]])) * 30; }   // (y adonde va a estar enseguida)
       if (!C.dist) n += (C.alto - 20) * .3; return n; };
     let m = null; for (const C of L) { const n = nota(C); if (!m || n < m.n) m = { n, C }; }
@@ -809,6 +831,8 @@ function tripode(T){
        const n = nota(Object.assign(C, { pide: false })) - (C === C0 ? (mal === 2 ? 0 : 26) : 14); if (!m || n < m.n) m = { n, C }; }
     // (desde ningún lado se le ve la cara —habla en la puerta, hacia afuera—: de cerca sería una nuca; mejor las dos)
     if (m && (cerca || hombro) && T.plano !== 'detalle' && difA(angulo(P, m.C.ojo ? { x: m.C.ojo[0], y: m.C.ojo[1] } : { x: P.x - Math.sin(m.C.giro * Math.PI / 180), y: P.y - Math.cos(m.C.giro * Math.PI / 180) }), P.rumbo) > 112) { T.plano = O ? 'dos' : 'medio'; T.visto = false; return tripode(T); }
+    // (ni así se le ve la cara a quien escucha, con la mano en la frente: las dos)
+    if (m && O && T.plano === 'primer_plano' && manoEnCara(m.C) > .2) { T.plano = 'dos'; T.visto = false; return tripode(T); }
     if (m) { m.C.para = para; m.C.cerca = cerca; }
     if (m && m.C !== TRIPODE) { TRIPODE = m.C; TRIPODE.desde = reloj; if (!TRIPODES.includes(m.C)) TRIPODES.push(m.C); if (TRIPODES.length > 40) TRIPODES.shift(); }
     else if (TRIPODE && !nueva) TRIPODE.desde = reloj; tripode.mal = 0; }
@@ -886,6 +910,7 @@ function paso(dt){
   reloj += dt; D.soplar(reloj);
   // (el tiempo del juego: un minuto es un minuto; ×10 y ×60 para adelantar)
   if (!pausa) { S = Math.min(FIN, S + dt * vel); rT.value = S / FIN * 1000; }
+  if (CORTES.some(c => c.s > S0 && c.s <= S)) { for (const P of Object.values(PER)) { P.x = null; P.g = null; P.hizo = null; P.mueve = 0; } TRIPODE = null; globos.length = 0; VISTO.clave = null; }   // (otra toma: nadie viene de donde estaba)
   for (const p of ES.pasos) if (p.dice && p.s <= S && p.s > S0 && !globos.find(x => x.p === p)) globos.push({ p, desde: reloj, hasta: reloj + leer(p) });
   S0 = S;
   for (let i = globos.length - 1; i >= 0; i--) if (globos[i].hasta < reloj) globos.splice(i, 1);
@@ -1243,6 +1268,7 @@ function dibujar1(F, VISTA, PZ, enPersp){
 }
 // (lo de cine: las franjas negras —en la pantalla ancha—, la viñeta, y el letrero)
 const franja = () => Math.max(W > H ? (H - W / 2.2) / 2 : H * .06, 40, document.getElementById('abajo').offsetHeight);
+const negro = () => CORTES.reduce((n, c) => c.como === 'fundido' ? Math.max(n, Math.min(1, S < c.s ? 1 - (c.s - S) / .45 : 1.15 - (S - c.s) / .55)) : n, 0);
 function pelicula(){
   document.body.classList.toggle('cine', sigue !== 'libre');
   if (sigue === 'libre') return;
@@ -1251,6 +1277,7 @@ function pelicula(){
   if (!casa) { const vi = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .6);
   vi.addColorStop(0, 'rgba(60,35,20,0)'); vi.addColorStop(1, 'rgba(60,35,20,.28)'); g.fillStyle = vi; g.fillRect(0, 0, W, H);
   g.fillStyle = '#120c08'; g.fillRect(0, 0, W, f); g.fillRect(0, H - f, W, f); }
+  { const n = negro(); if (n > 0) { g.fillStyle = `rgba(18,12,8,${n})`; g.fillRect(0, 0, W, H); } }   // (el fundido a negro de un corte)
   if (letrero) { const t = reloj - letrero.desde, a = Math.max(0, Math.min(1, t / .5, (3.6 - t) / .6));
     if (t > 3.6) letrero = null;
     else { g.save(); g.globalAlpha = a; g.fillStyle = '#3a2414'; g.shadowColor = 'rgba(251,246,234,.95)'; g.shadowBlur = 8;

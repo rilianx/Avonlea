@@ -455,6 +455,15 @@ export type Fuerza = 'suave' | 'fuerte'   // (más lejos y más quieta · más c
 export type IntencionDeCamara = readonly string[]
 export const intencion = (cual: Intencion, quien: Persona, ...mas: readonly (Persona | Fuerza)[]): IntencionDeCamara => [cual, quien, ...mas]
 
+// EL CORTE (en Yarn, #corte o #corte:fundido): aquí termina una toma y empieza otra, como en una película. Lo que quedaba
+// por caminar o por esperar no se muestra: la toma nueva parte con cada quien ya en su sitio, haciendo lo suyo.
+// #parte:<quién>:<dónde>, en la misma línea: esa persona no parte en su sitio sino ahí —la puerta, la ventana, el centro de
+// la pieza o un mueble por su id—, y desde ahí va adonde le toca. «fundido»: se va a negro y vuelve; pasó un rato
+export type Corte = 'seco' | 'fundido'
+export const corte = (c: Corte): Corte => c
+export type Parte = readonly [Persona, string]
+export const parte = (quien: Persona, donde: string): Parte => [quien, donde]
+
 // EL CUERPO MIENTRAS SE DICE UNA LÍNEA (en Yarn, la etiqueta #cuerpo:<quién>:<gesto o cara>, una o varias, también de
 // quien escucha): el lenguaje corporal —indica con la mano, asiente, se inclina hacia la otra, pone cara de
 // preocupación—. Dura lo que dura la línea; si quien lo hace está sentada, el gesto se hace sentada
@@ -471,7 +480,7 @@ export const cuerpo = (quien: Persona, que: GestoDeLinea | Cara | TropiezoDeLine
 
 // el guion de una escena: líneas (con su acto), comandos, opciones de la jugadora y variaciones (<<if>>)
 export type Item =
-  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly intencion?: IntencionDeCamara; readonly cuerpo?: readonly Cuerpo[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; intencion: qué se quiere contar con la cámara; cuerpo: el lenguaje corporal mientras se dice)
+  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly intencion?: IntencionDeCamara; readonly corte?: Corte; readonly parten?: readonly Parte[]; readonly cuerpo?: readonly Cuerpo[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; intencion: qué se quiere contar con la cámara; cuerpo: el lenguaje corporal mientras se dice)
   | { readonly hace: Efecto | Llamada }
   | { readonly op: string; readonly propia?: true; readonly cuerpo: readonly Item[] }
   | { readonly si: Cond; readonly cuerpo: readonly Item[]; readonly sino: readonly Item[] }

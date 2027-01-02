@@ -32,7 +32,7 @@ title: td_abre
 resumen: Ana le abre la puerta de adelante a Diana.
 se_activa: abre.abre empieza
 ---
-narra: (Ana abre la puerta.) #cam:entero:ana:espalda:desde_puerta
+narra: (Ana abre la puerta.) #cam:entero:ana:espalda:desde_puerta #corte
 ===
 
 title: td_saludos
@@ -52,7 +52,7 @@ title: td_cocina
 resumen: Llegan a la cocina; Ana le ofrece asiento a Diana.
 se_activa: te.va cumplido
 ---
-ana: Siéntate, por favor. #cam:general:ana:desde_puerta #cuerpo:ana:ofrecer_asiento
+ana: Siéntate, por favor. #cam:general:ana:desde_puerta #corte #parte:diana:puerta #cuerpo:ana:ofrecer_asiento
 ===
 
 title: td_ofrece
@@ -88,7 +88,7 @@ title: td_repisa
 resumen: Ana abre el armario del cuarto de estar y busca en la segunda repisa: no está; Diana le pregunta desde la cocina.
 se_activa: te.busca.busca empieza
 ---
-ana: Está en la segunda repisa… no, no está. #cam:entero:ana:espalda:desde_sofa #cuerpo:ana:alzar_la_voz
+ana: Está en la segunda repisa… no, no está. #cam:entero:ana:espalda:desde_sofa #corte #cuerpo:ana:alzar_la_voz
 diana: ¿La encontraste? #cam:entero:ana:espalda:desde_sofa #cuerpo:diana:alzar_la_voz
 ===
 
@@ -110,7 +110,7 @@ title: td_sirve
 resumen: De vuelta en la cocina, Ana le sirve un vaso a Diana y deja la botella en la mesa; ella no toma.
 se_activa: te.sirve empieza
 ---
-narra: (Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.) #intencion:mostrar:ana
+narra: (Ana llena un vaso, se lo da a Diana y deja la botella en la mesa.) #intencion:mostrar:ana #corte
 ana: Sírvete, Diana. Yo ahora no tengo ganas, después de tantas manzanas. #intencion:conversar:ana:diana #cuerpo:ana:negar
 ===
 
@@ -141,7 +141,7 @@ title: td_segundo
 resumen: El segundo vaso: Diana se lo toma de unos tragos largos, mientras Ana sigue contando.
 se_activa: bebe.sirve empieza
 ---
-narra: Diana se sirvió un segundo vaso. #intencion:mostrar:diana
+narra: Diana se sirvió un segundo vaso. #intencion:mostrar:diana #corte:fundido
 ana: Lo saqué con una cuchara y lo tiré al patio. Y después se me olvidó decírselo a Marilla… y esa tarde vino de visita la señora Chester Ross. #intencion:conversar:ana:diana:fuerte #cuerpo:ana:contar
 ===
 
@@ -149,7 +149,7 @@ title: td_te
 resumen: El té está listo: Ana se levanta, saca las tazas, lo hace y lo sirve.
 se_activa: te.tazas.saca empieza
 ---
-narra: La tetera hervía. Ana sacó dos tazas. #intencion:accion:ana
+narra: La tetera hervía. Ana sacó dos tazas. #intencion:accion:ana #corte
 ===
 
 title: td_tazas
@@ -163,14 +163,14 @@ title: td_sirve_te
 resumen: Ana sirve el té, una taza y la otra.
 se_activa: te.sirve_te empieza
 ---
-narra: (Ana sirve las dos tazas.) #intencion:accion:ana
+narra: (Ana sirve las dos tazas.) #intencion:accion:ana #corte
 ===
 
 title: td_tercero
 resumen: El tercer vaso: Diana se lo toma despacio, mirando a Ana; los ojos se le achican.
 se_activa: bebe.sirve2 empieza
 ---
-narra: Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana. #intencion:malestar:diana:suave
+narra: Diana se sirvió un tercer vaso, y lo tomaba despacio, mirando a Ana. #intencion:malestar:diana:suave #corte:fundido
 ===
 
 title: td_mareo
@@ -208,7 +208,7 @@ narra: (Se quedan así un rato. Ana no le quita los ojos de encima.)
 ana: ¿Cómo te sientes? ¿Dónde te duele? #cuerpo:ana:preocupada
 diana: Estoy muy mareada… Todo me da vueltas. #intencion:malestar:diana
 ana: ¿Y si es la viruela? Si es, yo te voy a cuidar, Diana. No te abandonaré nunca. #intencion:emocion:ana:fuerte #cuerpo:ana:preocupada
-narra: (Pasa otro rato. Ana espera, a su lado.) #intencion:cuidar:ana:diana
+narra: (Pasa otro rato. Ana espera, a su lado.) #intencion:cuidar:ana:diana #corte:fundido
 ana: ¿Te sientes un poquito mejor? #cuerpo:ana:preocupada
 diana: No… Me quiero ir a mi casa. #intencion:malestar:diana:suave
 <<deja(hechos.td_no_se_queda)>>
@@ -225,7 +225,7 @@ title: td_camino
 resumen: Ana la acompaña, del brazo, despacio, hasta el puente del arroyo; le va hablando por el camino, y Diana le contesta apenas.
 se_activa: se_va.camina empieza
 ---
-narra: Ana la acompañó del brazo, despacito, hasta el puente. #intencion:situar:diana
+narra: Ana la acompañó del brazo, despacito, hasta el puente. #intencion:situar:diana #corte
 ana: Despacito… Apóyate en mí, que no te suelto. #intencion:acompanar:ana:diana #cuerpo:ana:preocupada
 diana: Bueno…
 ana: Qué lástima, Diana… Ni alcanzaste a tomarte tu té.
@@ -233,7 +233,7 @@ diana: Es que todo se mueve…
 ana: Pero cuando te mejores vas a venir otra vez, y voy a poner la mesa igual de linda.
 diana: Mm… Si me mejoro.
 <<silencio('450s')>>
-ana: Respira hondo, que el aire del arroyo hace bien. #cuerpo:ana:preocupada
+ana: Respira hondo, que el aire del arroyo hace bien. #corte:fundido #cuerpo:ana:preocupada
 diana: Mm… Sí. Un poquito.
 ana: ¿Ves? Ya estamos llegando al puente.
 diana: Por fin…

@@ -566,6 +566,11 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
     | `despedida` | una se va y la otra la mira: las dos, y la cara de la que se queda |
 
     Las marcadas con * siguen en las líneas de después, sin repetirlas, hasta otra intención o un `#cam:`.
+  - `#corte`, `#corte:fundido`: aquí termina una toma y empieza otra, como en una película. Termina lo que se estaba
+    diciendo y el gesto que se estaba haciendo; lo que quedaba por caminar o esperar no se muestra, y la toma nueva parte
+    con cada quien en su sitio, haciendo lo suyo. `fundido`: a negro y de vuelta (pasó un rato).
+  - `#parte:<quién>:<dónde>` (con `#corte`, una o varias): en la toma nueva, esa persona parte desde ahí —`puerta`,
+    `ventana`, `centro` o el id de un mueble— y camina a su sitio: `#corte #parte:diana:puerta`.
   - `#cuerpo:<quién>:<gesto o cara>`: el lenguaje corporal mientras se dice, de quien habla o de quien escucha (puede
     haber varias). Gestos (`GestoDeLinea`): `indicar`, `ofrecer_asiento`, `reverencia`, `asentir`, `negar`,
     `manos_juntas`, `inclinarse`, `cabeza_gacha`, `mano_en_la_boca`, `mano_en_la_frente`, `asomarse`, `alzar_la_voz`,

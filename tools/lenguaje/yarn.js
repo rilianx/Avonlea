@@ -81,16 +81,19 @@ function guion(n){
         out.push(`{ op: ${JSON.stringify(m[1])}${tags.includes('#propia') ? ', propia: true' : ''}, cuerpo: [${sub.join(', ')}] }`); continue;
       }
       if ((m = t.match(/^(\w+):\s*(.*?)((?:\s+#\S+)*)$/))) {
-        hablan.add(m[1]); const extra = [], cuerpos = [];
+        hablan.add(m[1]); const extra = [], cuerpos = [], partes0 = [];
         for (const tag of m[3].trim().split(/\s+/).filter(Boolean).map(x => x.slice(1))) {
           if (tag === 'piensa') { extra.push('piensa: true'); continue; }
           if (tag.startsWith('cuerpo:')) { cuerpos.push(`cuerpo(${tag.slice(7).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#cuerpo:ana:indicar → lo que hace el cuerpo mientras dice)
           if (tag.startsWith('cam:')) { extra.push(`camara: camara(${tag.slice(4).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#cam:primer_plano:diana:frente → el plano desde esta línea)
           if (tag.startsWith('intencion:')) { extra.push(`intencion: intencion(${tag.slice(10).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#intencion:conversar:ana:diana → qué contar con la cámara; el plano lo elige la escena)
+          if (/^corte(:|$)/.test(tag)) { extra.push(`corte: corte('${expr(tag.slice(6) || 'seco', d)}')`); continue; }   // (#corte, #corte:fundido → aquí empieza otra toma, con cada quien ya en su sitio)
+          if (tag.startsWith('parte:')) { partes0.push(`parte(${tag.slice(6).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#parte:diana:puerta → en esa toma, desde dónde parte)
           const [acto, ...args] = tag.split(':');                          // #ofender:ana → ofender('srapye', 'ana')
           extra.push(`acto: ${expr(acto, d)}('${m[1]}'${args.map(x => `, '${expr(x, d)}'`).join('')})`);
         }
         if (cuerpos.length) extra.push(`cuerpo: [${cuerpos.join(', ')}]`);
+        if (partes0.length) { if (!extra.some(x => x.startsWith('corte:'))) throw error(n.archivo, i, '#parte: sin #corte (dice dónde está cada quien al empezar una toma)'); extra.push(`parten: [${partes0.join(', ')}]`); }
         // (lo que va entre llaves en el texto: un valor del mundo —{usando('ana', 'libro')}—, revisado como cualquier expresión)
         const vars = []; const t = m[2].replace(/\{([^{}]+)\}/g, (_, e) => { vars.push(expr(e, d)); return '{' + (vars.length - 1) + '}'; });
         out.push(`{ q: '${m[1]}', t: ${JSON.stringify(t)}${vars.length ? `, vars: [${vars.join(', ')}]` : ''}${extra.map(x => ', ' + x).join('')} }`); continue;

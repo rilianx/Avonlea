@@ -10,7 +10,8 @@
   las dos. También las transiciones (sentarse, levantarse), el andar mareado y lo que hace el cuerpo al hablar y escuchar.
 - **Las piezas** (`piezas.js`): los muebles del 3D; ver «Adentro», más abajo.
 - **Una pieza a la vez**, como en el juego: la de quien habla, o la de quien acaba de hacer algo; al cambiar, la vista se desliza hacia
-  ella por el lado de la puerta (`deslizar`, piezas.js), y al salir afuera se disuelve. No hay cortes ni fundidos a negro.
+  ella por el lado de la puerta (`deslizar`, piezas.js), y al salir afuera se disuelve. Solo corta, o se va a
+  negro, donde el guion lo dice (`#corte`, `#corte:fundido`).
 - **Cada pieza tiene su tamaño** (`w`, `h` en `PIEZAS`), parecido al del plano de la casa; `W` y `H` son lo más grande.
   Se pasa de una pieza a otra por sus puertas: la de afuera (en la cocina y en el vestíbulo), la de la cocina al vestíbulo
   y la del vestíbulo al cuarto de estar. 🏠: las tres piezas juntas.

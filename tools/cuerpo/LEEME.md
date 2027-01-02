@@ -433,7 +433,11 @@ la mano llega a lo que toma), y los gestos de cada verbo.
     con el mismo `tras` (o el mismo momento) empiezan juntos: en el té, `sienta` (Diana se sienta) y `busca` (Ana va al
     armario), o `vuelve` y `despide`. Lo único que se ordena entre personas es lo que en el motor pasó después, y las
     líneas, que se dicen de a una.
-  - **sin cortes**: si entre una línea ya leída y la siguiente pasan más de 20 segundos sin que nadie diga nada (la
+  - **los cortes del guion** (`#corte`, `#corte:fundido`, `#parte:`; docs/LENGUAJE.md, §9.3): `CORTES`. Entre lo último que se
+    dijo (y el gesto que se terminaba) y la línea del corte se quita el tiempo; cada quien pasa de un cuadro al otro a su
+    sitio, la cámara elige su trípode de nuevo y todo empieza como si recién se abriera la escena. En 2D, lo mismo
+    (`cortar`, `ponerEnSitio` en aerea/aerea.js).
+  - **donde el guion no corta**: si entre una línea ya leída y la siguiente pasan más de 20 segundos sin que nadie diga nada (la
     caminata al puente: cuatro minutos), los primeros 3,5 y los últimos 3 van a su paso y el medio se apura, cada vez más
     rápido y de nuevo despacio, con la cámara en alto (`APUROS`). Lo que alguien hace no se apura. `?real` muestra todo a
     su paso. Un salto de más de 2 minutos en el motor (Diana se toma tres vasos en un cuarto de hora) no se nota: siguen
