@@ -6,8 +6,9 @@ estalla («¡La odio!»). Ana huye a su pieza a llorar boca abajo; la Sra. Lynde
 tendrá que pedirle perdón. Ana no quiere. (El perdón es el cap. 10: otra historia.)
 
 - `historia.ts`: los encargos (la visita, el té, las flores, la huida, la salida, Marilla que sube) y el orden.
-- `escenas.yarn`: las cinco escenas. Los actos marcan el cuerpo: `#ofender`, `#escandalizarse`, `#reprochar`, `#negarse`.
-- Verbos nuevos (comunes): `tomar_te` (de a dos), `juntar_flores`, `llorar_en_la_cama`, `ir_de_visita`, `huir_a_llorar`.
+- `escenas.yarn`: las seis escenas. Los actos marcan el cuerpo: `#ofender`, `#escandalizarse`, `#reprochar`, `#negarse`.
+- Verbos nuevos (comunes): `tomar_te` (de a dos), `juntar_flores`, `llorar_en_la_cama`, `sentarse_en_la_cama`, `huir_a_llorar`.
+- La cámara: `#intencion:` y `#cam:` en cada momento, y tres `#corte` (las dos ya sentadas; Ana en la puerta; la pieza).
 - Persona nueva: `lynde`.
 
 Para verla animada: `node tools/mundo/escena.js --situacion rachel_se_horroriza --paso 0.05 --salida tools/cuerpo/escenas/rachel.js`

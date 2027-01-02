@@ -7,4 +7,5 @@ export const { escena, dichas } = escenasDe('rachel', [
   'rl_pecas',
   'rl_se_va',
   'rl_pieza',
+  'rl_perdon',
 ] as const)

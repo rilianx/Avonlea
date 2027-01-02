@@ -272,7 +272,6 @@
       "id": "rachel_se_horroriza",
       "titulo": "La Sra. Rachel Lynde se horroriza (cap. 9): viene a conocer a Ana, se burla de su pelo y sus pecas, y Ana estalla",
       "verbos": [
-        "ir_de_visita",
         "tomar_te",
         "huir_a_llorar",
         "llorar_en_la_cama"
@@ -288,14 +287,14 @@
       "lugares": {
         "ana": "huerta",
         "marilla": "cocina",
-        "lynde": "hondonada_lynde"
+        "lynde": "c:6,1"
       },
       "estado": {
         "estado.ana_en_tv": "decidida"
       },
       "dia": 16,
       "hora": 15,
-      "horas": 0.2
+      "horas": 0.079
     },
     {
       "id": "te_con_diana",

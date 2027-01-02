@@ -294,6 +294,12 @@ const GESTOS = {
                  { cosa: 'frazada', en: [0, 0, 0], desde: pecho[1] + (pie[1] - pecho[1]) * .08, hasta: pie[1] + Math.sign(pie[1] - cab[1]) * 3, z: CAMA + r.m.fondo * 1.1 + resp, ancho: r.m.hombros * 1.25 + 2, prof: [0, 0, CAMA + 40] },
                  { cosa: 'zzz', en: [cab[0], cab[1], cab[2] + 6], t, prof: [0, 0, CAMA + 60] }];
     return p; } },
+  // (llorar en la cama, de bruces: la cara hundida en los brazos cruzados, los hombros que se sacuden con cada sollozo; de a ratos, una pausa)
+  llorar_en_la_cama: { postura: 'de_pie', vuelta: 6, repite: true, motor: 'llorar en la cama (echarse, sollozar)', pose(av, t){
+    let p = E.posturaDe(av, 'boca_abajo'); const CAMA = 14, sol = Math.abs(Math.sin(t * 6 * Math.PI)) ** 2 * (1 - ida_y_vuelta(t, .6, .66, .8, .9));
+    p.cabeza = [5, p.cabeza[1] + 26 + 3 * sol]; p.inclinar -= 2.2 * sol; p.alto += CAMA + .4 * sol; p.cara = 'llorando';
+    const r = E.armar(av, p), b0 = [r.cadera[0], r.cadera[1], 0], ey = ap(r.R0, [0, 1, 0]), loc = q => { const d = sum(q, por(b0, -1)); return d[0] * ey[0] + d[1] * ey[1]; }, cab = loc(r.cabeza), pie = loc(r.punta[0]);
+    p.objetos = [{ cosa: 'cama', en: [0, (cab + pie) / 2, 0], largo: Math.abs(pie - cab) + 16, alto: CAMA, cabeza: Math.sign(cab - pie), prof: [0, 0, -120] }]; return p; } },
   // (sentada junto a la ventana: el codo en el alféizar y el mentón en la mano, mirando afuera, hacia arriba; suspira y
   // ladea la cabeza; una nube de lo que imagina)
   soñar: { postura: 'sentada', vuelta: 6, repite: true, motor: 'sonar_despierta (soñar despierta)', pose(av, t){
@@ -928,7 +934,7 @@ const tono = (texto, marcas) => { const m = marcas?.find(m => DE_ACOTACION[m[1]]
 // ---------------------------------------------------------------- del motor al gesto
 // (lo que dice el cuadro del motor —su gesto, o lo que está haciendo; lo que tiene en la mano— → el gesto y la cosa de aquí.
 // Lo usan las dos escenas: la del 3D, escena.html, y la del juego, tools/aerea/aerea.html)
-const GESTO = { secarse_al_fuego: 'secarse_al_fuego', meterse_al_lago: 'chapotear', revisar_los_manzanos: 'revisar_la_rama', mecer_la_muneca: 'mecer_la_muneca', ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', alzar_la_voz: 'linea_alzar_la_voz', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
+const GESTO = { echarse_en_la_cama: 'llorar_en_la_cama', sollozar: 'llorar_en_la_cama', secarse_al_fuego: 'secarse_al_fuego', meterse_al_lago: 'chapotear', revisar_los_manzanos: 'revisar_la_rama', mecer_la_muneca: 'mecer_la_muneca', ...Object.fromEntries(['subir_a_la_calesa', 'bajar_de_la_calesa', 'enganchar', 'atar_la_cuerda', 'soltar_la_cuerda', 'dar_la_mano', 'soltar_la_mano'].map(x => [x, x])), atender: 'escuchar', retar: 'linea_reprender', alzar_la_voz: 'linea_alzar_la_voz', bajar_la_cabeza: 'linea_cabeza_gacha', asentir_callada: 'linea_asentir', tocar_la_frente: 'acudir_preocupada',
   revolver: 'revolver', echar_al_fuego: 'avivar', ordeñar: 'ordeñar', comer: 'comer', pasar_la_pagina: 'leer', abrir_el_libro: 'leer',
   medirse_el_vestido: 'medirse_el_vestido', lucir_el_vestido: 'lucir_el_vestido', dejar: 'dejar', recoger: 'recoger', hablar: 'hablar', asentir: 'asentir', negar: 'negar', barrer: 'barrer', coser: 'coser', entregar: 'entregar',
   recibir: 'recibir', pedir_perdon: 'pedir_perdon', perdonar: 'perdonar', hachazo: 'hachar', clavar: 'clavar', fregar: 'fregar', arreglar_la_mesa: 'arreglar_la_mesa', amasar: 'amasar', batir: 'batir', colar: 'colar', rezar: 'rezar', descansar: 'descansar', respirar_dormida: 'dormir', acomodarse: 'dormir',

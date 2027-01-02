@@ -9,7 +9,7 @@
      [{ s, p, int: { que, quienes, fuerza }, n, habla, dura }] —una intención—. Las que son de una conversación siguen en las
      líneas que vienen, sin repetirlas, hasta otra intención o un plano dicho.
    Intencion.planos(g, mundo): los planos de esa línea, [[desde qué segundo, plano, persona, otra, …], …]. mundo:
-     { anda(q), manos(q), afuera(q), juntas(a, b) } (juntas: a la vista las dos, y cerca). */
+     { anda(q), manos(q), afuera(q), acostada(q), juntas(a, b) } (juntas: a la vista las dos, y cerca). */
 (function (raiz, f) { if (typeof module === 'object' && module.exports) module.exports = f(); else raiz.Intencion = f(); })(this, function () {
 const SIGUE = new Set(['conversar', 'confidencia', 'tension', 'cuidar', 'acompanar']);   // (las que siguen en las líneas de después)
 const FUERZA = new Set(['suave', 'fuerte']), MIN = 1.5;   // (MIN: lo menos que dura un plano, en segundos)
@@ -66,8 +66,8 @@ const HACE = {
 };
 function planos(g, mundo){
   const { que, quienes, fuerza } = g.int, narra = g.habla === 'narra' || !quienes.includes(g.habla), cara = SIGUE.has(que) && !narra;
-  const A = cara ? g.habla : quienes[0], B = quienes.find(q => q !== A) || null, m = { anda: () => false, manos: () => false, afuera: () => false, juntas: () => true, ...mundo };
-  const L = HACE[que]({ A, B: B && m.juntas(A, B) ? B : null, n: g.n, d: g.dura, f: fuerza === 'fuerte' ? 3 : fuerza === 'suave' ? 1 : 2, m, narra }).map(x => x.filter(y => y != null));
+  const A = cara ? g.habla : quienes[0], B = quienes.find(q => q !== A) || null, m = { anda: () => false, manos: () => false, afuera: () => false, juntas: () => true, acostada: () => false, ...mundo };
+  const L = HACE[que]({ A, B: B && m.juntas(A, B) ? B : null, n: g.n, d: g.dura, f: fuerza === 'fuerte' ? 3 : fuerza === 'suave' ? 1 : 2, m, narra }).map(x => x.filter(y => y != null)).map(x => m.acostada(x[2]) ? [x[0], 'general', x[2]] : x);   // (acostada, de cerca y a su altura la cámara queda metida en la cama: la pieza, con ella)
   // (un plano que queda con menos de lo mínimo no se hace; y el mismo dos veces seguidas es uno solo)
   // (si quien habla hace algo con la cara —una acotación, [guiño]—, a esa altura de la línea la cámara está con él, no con quien escucha)
   const gestos = A === g.habla && g.p?.marcas ? g.p.marcas.filter(([, que]) => !/^(pausa|rapido|lento|normal|arrastra|susurra|grita|gesto|fin)$/.test(que)).map(([i]) => i / g.p.dice.length * (g.dura - .5)) : [];
