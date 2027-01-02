@@ -464,6 +464,9 @@ export const corte = (c: Corte): Corte => c
 export type Parte = readonly [Persona, string]
 export const parte = (quien: Persona, donde: string): Parte => [quien, donde]
 
+// EL PLANO SOSTENIDO (en Yarn, #sosten:<segundos>): dicha la línea, el cuadro se queda ese rato más, en silencio, y se ve
+// a la gente seguir en lo suyo; recién después viene la línea que sigue, o el corte
+
 // EL CUERPO MIENTRAS SE DICE UNA LÍNEA (en Yarn, la etiqueta #cuerpo:<quién>:<gesto o cara>, una o varias, también de
 // quien escucha): el lenguaje corporal —indica con la mano, asiente, se inclina hacia la otra, pone cara de
 // preocupación—. Dura lo que dura la línea; si quien lo hace está sentada, el gesto se hace sentada
@@ -503,7 +506,7 @@ export const acotaGesto = (en: number, g: GestoDeLinea): Marca => [en, 'gesto', 
 
 // el guion de una escena: líneas (con su acto), comandos, opciones de la jugadora y variaciones (<<if>>)
 export type Item =
-  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly intencion?: IntencionDeCamara; readonly corte?: Corte; readonly parten?: readonly Parte[]; readonly cuerpo?: readonly Cuerpo[]; readonly marcas?: readonly Marca[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; intencion: qué se quiere contar con la cámara; cuerpo: el lenguaje corporal mientras se dice)
+  | { readonly q: Persona | 'narra' | 'alguien' | 'otro'; readonly t: string; readonly piensa?: true; readonly acto?: Llamada; readonly vars?: readonly Campo<Valor>[]; readonly camara?: Camara; readonly intencion?: IntencionDeCamara; readonly corte?: Corte; readonly parten?: readonly Parte[]; readonly sosten?: number; readonly cuerpo?: readonly Cuerpo[]; readonly marcas?: readonly Marca[] }   // (vars: lo que va en {0}, {1}… del texto; camara: el plano desde esa línea; intencion: qué se quiere contar con la cámara; cuerpo: el lenguaje corporal mientras se dice)
   | { readonly hace: Efecto | Llamada }
   | { readonly op: string; readonly propia?: true; readonly cuerpo: readonly Item[] }
   | { readonly si: Cond; readonly cuerpo: readonly Item[]; readonly sino: readonly Item[] }

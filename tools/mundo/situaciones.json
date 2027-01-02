@@ -360,6 +360,7 @@
       "dia": 20,
       "hora": 15,
       "horas": 0.63
-    }
+    },
+    {"id": "una_manana", "titulo": "Una mañana en Tejas Verdes", "verbos": ["mirar_por_la_ventana", "bajar_a_desayunar", "dejar_la_leche", "avivar_el_fuego"], "historias": ["manana"], "quienes": ["ana", "marilla", "matthew"], "lugares": {"ana": "pieza", "marilla": "cocina", "matthew": "corral"}, "dia": 5, "hora": 5.85, "horas": 0.325}
   ]
 }

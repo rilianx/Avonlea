@@ -349,9 +349,9 @@ lógico (`geografia.json`) y con cuáles se une cada uno. Para agrandarlo: `ZONA
   siempre igual. `?t=segundos&pausa` abre en un momento.
   Cuando un gesto trae su propio mueble (la estufa, el fregadero, la mantequera, la vaca), se dibuja ese, ordenado con el
   cuerpo; la mesa, que es de todos, es la de la escena.
-  Ahora: «Una mañana en Tejas Verdes» (`escenas/manana.js`, el día 5 de 5:51 a 8:33, Ana, Marilla y Matthew):
+  Ahora: «Una mañana en Tejas Verdes» (`escenas/manana.js`, el día 5 a las 5:51; la historia, en `docs/lenguaje/historias/manana`: pocos planos, generales y quietos):
   ```
-  node tools/mundo/escena.js --dia 5 --desde 5.85 --horas 2.7 --quienes ana,marilla,matthew --titulo "Una mañana en Tejas Verdes" --salida tools/cuerpo/escenas/manana.js
+  node tools/mundo/escena.js --situacion una_manana --paso 0.05 --salida tools/cuerpo/escenas/manana.js
   ```
 - `jugar.html` — para probar con el dedo (o el teclado): arrastrar camina hacia ese lado, más lejos corre; doble
   toque salta; botones a la vista para sentarse, agacharse, al suelo, acostarse, saludar, sí, no, bailar, caerse,

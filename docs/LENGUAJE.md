@@ -590,6 +590,9 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
   - `#corte`, `#corte:fundido`: aquí termina una toma y empieza otra, como en una película. Termina lo que se estaba
     diciendo y el gesto que se estaba haciendo; lo que quedaba por caminar o esperar no se muestra, y la toma nueva parte
     con cada quien en su sitio, haciendo lo suyo. `fundido`: a negro y de vuelta (pasó un rato).
+  - `#sosten:<segundos>`: el plano sostenido. Dicha la línea, el cuadro se queda ese rato más, en silencio, y la gente
+    sigue en lo suyo; recién después viene lo que sigue, o el corte. Con `#cam:general:…:normal:fija` —el ojo a la altura
+    de la gente, y la cámara clavada aunque alguien salga del cuadro— es el plano de «Una mañana en Tejas Verdes».
   - `#parte:<quién>:<dónde>` (con `#corte`, una o varias): en la toma nueva, esa persona parte desde ahí —`puerta`,
     `ventana`, `centro` o el id de un mueble— y camina a su sitio: `#corte #parte:diana:puerta`.
   - `#cuerpo:<quién>:<gesto o cara>`: el lenguaje corporal mientras se dice, de quien habla o de quien escucha (puede

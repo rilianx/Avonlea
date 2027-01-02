@@ -73,7 +73,7 @@ const PIEZAS = {
     alLado: { x: 125, y: 125.5, dir: 2 },   // (de pie, al lado de la visita: servirle, ponerle su vaso)
     sitios: {
       estufa: () => ({ x: 76, y: 95, dir: 0 }), fregadero: () => ({ x: 28, y: 129, dir: 3 }), alacena: () => ({ x: 202, y: 90, dir: 0 }),
-      mesa: (q, sentada) => sentada ? (q === 'ana' ? sentarse(80, 138, 1, [71, 148]) : sentarse(144, 138, 3, [153, 148])) : { x: 112, y: 125.5, dir: 2 },   // (sentadas: en las cabeceras, frente a frente; la de visita, a la izquierda de quien sirve de pie: del lado de la mano con que da el vaso)
+      mesa: (q, sentada) => sentada ? (q === 'medio' ? sentarse(112, 124, 2, [112, 112]) : q === 'ana' ? sentarse(80, 138, 1, [71, 148]) : sentarse(144, 138, 3, [153, 148])) : { x: 112, y: 125.5, dir: 2 },   // (sentadas: en las cabeceras, frente a frente; la de visita, a la izquierda de quien sirve de pie: del lado de la mano con que da el vaso)
       sofa: (q, sentada) => sentada ? sentarse(207, q === 'ana' ? 154 : 147, 3, [186, 152], 12.5) : { x: 184, y: 160, dir: 1 },
       puerta: () => ({ x: 112, y: 172, dir: 2 }),
     },

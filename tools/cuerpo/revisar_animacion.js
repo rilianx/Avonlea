@@ -18,7 +18,9 @@ const args = process.argv.slice(2), ESC = args.includes('--acciones') ? 'te' : a
 // (corre en la página: la misma vigilancia para las dos vistas; ver(s) da, de cada una: dónde está, si camina, qué hace)
 const vigila = ({ MUERTO, LETRAS }) => { const H = [], U = {}, G = new Map(); let vivo = null, tpo = 0;
   const digo = (regla, t, quien, dice) => { const u = H.findLast(h => h.regla === regla && h.quien === quien); if (u && t - u.hasta < 2) { u.hasta = t; return; } H.push({ regla, t, hasta: t, quien, dice }); };
-  window.VIGILA = { H, mira(t, dt, gente, globos, U1, apurado){ tpo = t; if (vivo == null) vivo = t; let algo = apurado || globos.length > 0;
+  // (un plano sostenido a propósito —#sosten— no está muerto)
+  const sostiene = () => window.AEREA ? ES.pasos.some(p => p.sosten) && R.t < Math.max(R.voz, R.vozN) + .5 : ES.pasos.some(p => p.sosten && S >= p.s && S < p.s + leer(p) + p.sosten + .5);
+  window.VIGILA = { H, mira(t, dt, gente, globos, U1, apurado){ tpo = t; if (vivo == null) vivo = t; let algo = apurado || globos.length > 0 || sostiene();
     for (const p of gente) { const u = U[p.q] ||= { h: [] }; if (!p.ve) { u.h = []; u.x = null; continue; }
       if (u.sent !== p.sent || u.post !== p.post) { u.h = []; u.x = null; u.cambio = t; }   // (se sienta, se acuesta o se para: el cuerpo se corre a la silla)
       if (u.x != null && u.donde === p.donde && !apurado) { const d = Math.hypot(p.x - u.x, p.y - u.y) / U1; if (d > (window.AEREA ? 16 : 9) && !p.junto && t > VIGILA.desde + .3 && t - (u.cambio ?? -9) > .5) digo('salta', t, p.q, `${p.nom} aparece de golpe ${Math.round(d)} más allá (${p.hace})`); }
@@ -44,7 +46,7 @@ async function en3D(b, k, n, texto, verbos){ const p = await nueva(b, texto,{ vi
   const [T0, T1] = await p.evaluate(([k, n]) => { const a = FIN * k / n, z = Math.min(FIN, FIN * (k + 1) / n + (k + 1 < n ? 8 : 0)); S = S0 = Math.max(0, a - 3); pausa = false; vel = 1; while (S < a) paso(.05); VIGILA.desde = a; window.requestAnimationFrame = () => 0; window.N3 = 0; return [a, z]; }, [k, n]);
   for (let t = T0; t < T1; t += 10) await p.evaluate(hasta => { const DT = .05;
     while (S < hasta && S < FIN - .01) { pausa = false; paso(DT); pausa = true; if (!window.SIN_DIBUJO && N3++ % 4 === 0) dibujar();   // (se dibuja una de cada cuatro: basta para saber qué se ve)
-      const F = PER[foco], persp = !!(F && F.area !== 'afuera' && piezaDe(F) && CAM.dist > 0), s = Math.min(W, H) / 150 * zoom;
+      const F = PER[foco], KL = ESTILO === 'fija' && TOMA?.clavada, persp = !!((KL ? KL.pz : F && F.area !== 'afuera' && piezaDe(F)) && CAM.dist > 0), s = Math.min(W, H) / 150 * zoom;
       E.perspectiva(persp ? { ojo: [CAM.x + E.VISTA[0] * CAM.dist, CAM.y + E.VISTA[1] * CAM.dist, CAM.z + E.VISTA[2] * CAM.dist], F: CAM.dist } : null); const c0 = E.pantalla([CAM.x, CAM.y, CAM.z]);
       const seVe = P => { if (!P?.visible || P.x == null || !P.r) return false; const c = P.r.cabeza, q = E.pantalla([c[0], c[1], c[2] + (P.zDib || 0)]), x = W / 2 + (q[0] - c0[0]) * s, y = H * .55 + (q[1] - c0[1]) * s + (P.lift || 0), f = sigue === 'director' ? franja() : 0; return x > 0 && x < W && y > f && y < H - f; };   // (la cara, dentro del cuadro: en un primer plano el cuerpo queda afuera)
       for (const q of QS) { const P = PER[q], e = estadoEn(P, S), v = e?.que?.split(' ')[0]; if (!v || !P.visible || S < e.s) continue; const N = (window.NOTA ||= {})[v] ||= { n: 0, si: false, t: S, q }; N.n++; if (P.g || P.paseo || P.mueve > .5 || llevaA(P) || laLleva(P) || sentando(P) || !['de_pie', undefined].includes(e.cuadro?.postura)) N.si = true; }

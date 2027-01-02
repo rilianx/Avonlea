@@ -106,7 +106,7 @@ function pasear(P, dt){ const S = P.paseo, kz = S.va?.anda ? tropieza(P, dt) : 1
 // (dónde se para: el sitio de lo que hace, en esa pieza; si no hace nada en particular, donde está o en un sitio libre)
 // (a la mesa hay una cabecera para Ana y otra para quien está con ella; si Ana no se sienta con ellas, la suya es de quien recibe: la primera)
 const A_LA_MESA = {};
-function cabecera(q, r){ const L = A_LA_MESA[r.lugar] ||= QS.filter(o => ES.pasos.some(x => x.q === o && !x.va && x.lugar === r.lugar && x.junto_a === 'mesa' && x.cuadro?.postura === 'sentada')); return !L.includes('ana') && L.length > 1 && L[0] === q ? 'ana' : q; }
+function cabecera(q, r){ const L = A_LA_MESA[r.lugar] ||= QS.filter(o => ES.pasos.some(x => x.q === o && !x.va && x.lugar === r.lugar && x.junto_a === 'mesa' && x.cuadro?.postura === 'sentada')); return !L.includes('ana') ? L.length > 1 && L[0] === q ? 'ana' : q : L.length > 2 && L.find(o => o !== 'ana') === q ? 'medio' : q; }   // (tres: una en cada cabecera, y quien sirve, al medio, del lado de la estufa)
 function sitioDe(P, r){
   const pz = piezaR(r), S = PIEZAS[pz], sentada = r.cuadro?.postura === 'sentada';
   if (!S) return null;
@@ -202,7 +202,7 @@ function empezar(k){
   const G = GRUPOS[k], sigG = GRUPOS[k + 1], corta = corteDe(G); R.s = G.s; if (corta) cortar(G);
   for (const p of G.pasos) {
     if (p.dice) {   // (la narración va arriba, por su cuenta: no hace esperar a las voces más que un momento)
-      const nar = p.q === 'narra', desde = Math.max(R.t, nar ? R.vozN : R.voz, nar ? 0 : R.narro + 1.2), hasta = desde + leer(p); if (nar) { R.vozN = hasta; R.narro = desde; } else { R.voz = hasta; R.quien = p.q; }
+      const nar = p.q === 'narra', desde = Math.max(R.t, nar ? R.vozN : R.voz, nar ? 0 : R.narro + 1.2), hasta = desde + leer(p); if (nar) { R.vozN = hasta + (p.sosten || 0); R.narro = desde; } else { R.voz = hasta + (p.sosten || 0); R.quien = p.q; }   // (#sosten: el plano se queda)
       R.ultima = desde; R.sVoz = G.s; for (const [q, n] of p.tropieza || []) if (PER[q]) PER[q].pide = { n, t: 9 }; R.globos.push({ q: p.q, p, dice: p.dice, cuerpo: p.cuerpo || [], desde, hasta, cam: GUION_CAM.find(x => x.p === p) }); continue; }
     const P = PER[p.q]; if (!P) continue; if (!(p.va && P.rec?.va?.a === p.va.a) && !G.pasos.some(x => x.va?.corre && x.q !== p.q)) R.foco = p.q;   // (la vista, con quien empieza algo; si alguien corre, con ella)
     { const s = ES.pasos.find(x => x.q === p.q && !x.dice && x.s > p.s); P.rato = haceAlgo(p) && s ? Math.min(s.s - p.s, TOPE) : 0; P.quieta = R.t; }   // (lo que hace se ve un rato, desde que llega)
@@ -372,7 +372,7 @@ function tomaAhora(){
   for (const b of R.globos) if (b.cam && b.desde <= R.t && (!R.toma || b.desde >= R.toma.desde) && R.toma?.g !== b.cam) R.toma = { g: b.cam, desde: b.desde, hasta: b.hasta, L: null };
   const T = R.toma; if (T?.g.c?.[0] === 'director') return null;
   // (nadie manda: bajo techo, con sitio, quien hace algo —y la otra, si está cerca—; afuera, el campo)
-  if (!T || R.t > T.hasta + 1.6) { const A = PER[R.foco]; if (!T || !A?.visible || A.pieza === 'campo') return null; const B = QS.find(q => q !== A.q && juntas2(q, A.q)); return { plano: 'calma', A, B: PER[B], k: [0, 'calma', A.q] }; }
+  if (!T || (R.t > T.hasta + 1.6 && !T.g.c?.includes('fija'))) { const A = PER[R.foco]; if (!T || !A?.visible || A.pieza === 'campo') return null; const B = QS.find(q => q !== A.q && juntas2(q, A.q)); return { plano: 'calma', A, B: PER[B], k: [0, 'calma', A.q] }; }
   T.L ??= T.g.int ? Intencion.planos(T.g, MUNDO2) : [[0, ...T.g.c]]; const t = R.t - T.desde; let k = T.L[0]; for (const x of T.L) if (x[0] <= t) k = x;
   if (T.g.int) { const a = Intencion.abre(T.g, k, t, MUNDO2); if (a) T.L.push(k = a); }
   const qs = k.slice(2).filter(q => PER[q]); return qs.length ? { plano: k[1], A: PER[qs[0]], B: PER[qs[1]], k } : null; }

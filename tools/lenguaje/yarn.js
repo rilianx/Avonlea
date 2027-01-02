@@ -87,6 +87,7 @@ function guion(n){
           if (tag.startsWith('cuerpo:')) { cuerpos.push(`cuerpo(${tag.slice(7).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#cuerpo:ana:indicar → lo que hace el cuerpo mientras dice)
           if (tag.startsWith('cam:')) { extra.push(`camara: camara(${tag.slice(4).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#cam:primer_plano:diana:frente → el plano desde esta línea)
           if (tag.startsWith('intencion:')) { extra.push(`intencion: intencion(${tag.slice(10).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#intencion:conversar:ana:diana → qué contar con la cámara; el plano lo elige la escena)
+          if (/^sosten:/.test(tag)) { const seg = +tag.slice(7); if (!(seg > 0 && seg <= 20)) throw error(n.archivo, i, `#${tag}: se espera un número de segundos, hasta 20`); extra.push(`sosten: ${seg}`); continue; }   // (#sosten:6 → dicha la línea, el plano se queda seis segundos más, en silencio)
           if (/^corte(:|$)/.test(tag)) { extra.push(`corte: corte('${expr(tag.slice(6) || 'seco', d)}')`); continue; }   // (#corte, #corte:fundido → aquí empieza otra toma, con cada quien ya en su sitio)
           if (tag.startsWith('parte:')) { partes0.push(`parte(${tag.slice(6).split(':').map(x => `'${expr(x, d)}'`).join(', ')})`); continue; }   // (#parte:diana:puerta → en esa toma, desde dónde parte)
           const [acto, ...args] = tag.split(':');                          // #ofender:ana → ofender('srapye', 'ana')
