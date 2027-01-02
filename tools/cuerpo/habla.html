@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cómo lo dicen</title>
+<!-- Ejemplos de las acotaciones del guion ([guiño], [pausa]…; habla.js): se toca uno y alguien lo dice; el texto se puede cambiar. -->
+<style>
+  * { box-sizing: border-box; } body { margin: 0; background: #f3ead6; color: #3a2414; font: 16px/1.4 Georgia, serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 10px; display: grid; gap: 10px; } @media (min-width: 820px) { main { grid-template-columns: 420px 1fr; align-items: start; } .ve { position: sticky; top: 10px; } }
+  canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 12px; background: #d9d0ea; } @media (max-width: 819px) { .ve { position: sticky; top: 0; z-index: 2; background: #f3ead6; padding-bottom: 8px; } canvas { aspect-ratio: 1.25; } }
+  textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #b99b72; border-radius: 9px; background: #fffdf6; color: inherit; resize: vertical; margin-top: 8px; }
+  button, select { font: inherit; color: inherit; background: #fffdf6; border: 1px solid #c9ae86; border-radius: 9px; padding: 9px 12px; cursor: pointer; min-height: 42px; } button.si { background: #f7cd60; border-color: #a97d2a; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } #malas { color: #a3301c; min-height: 1.2em; font-size: 14px; margin: 4px 0 0; }
+  h2 { font-size: 17px; margin: 14px 0 6px; } #ejemplos button { display: block; width: 100%; text-align: left; margin-bottom: 6px; } #ejemplos b { color: #a3541c; font-weight: normal; } #marcas { display: flex; flex-wrap: wrap; gap: 6px; } #marcas button { font-size: 14px; padding: 5px 9px; min-height: 36px; }
+</style></head><body><main>
+<div class="ve"><canvas id="cv"></canvas><textarea id="texto" rows="2" aria-label="Lo que dice"></textarea><p id="malas" role="status"></p>
+  <div class="fila"><button id="va">▶ Decirlo</button><select id="quien" aria-label="Quién lo dice"></select><button id="lento">🐢 lento</button></div></div>
+<div><h2>Ejemplos</h2><div id="ejemplos"></div><h2>Todas, una por una</h2><div id="marcas"></div></div>
+</main>
+<script src="estilos_bn.js"></script><script src="esqueleto.js"></script><script src="avatares.js"></script><script src="dibujo.js"></script><script src="gestos.js"></script><script src="gestos_sola.js"></script><script src="habla.js"></script>
+<script>
+const E = Esqueleto, D = Dibujo, GE = Gestos, $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d');
+const QUIENES = [['ana', 'Ana'], ['diana', 'Diana'], ['gilbert', 'Gilbert'], ['marilla', 'Marilla'], ['matthew', 'Matthew'], ['lynde', 'Sra. Lynde']].filter(([q]) => Avatares[q]);
+const EJEMPLOS = [
+  ['ana', '¿Quieres un poco? [guiño] Marilla dijo que podía.'],
+  ['diana', '[sonríe levemente] Bueno, [asiente] gracias.'],
+  ['ana', 'Y a la mañana siguiente había [pausa] [susurra] un ratón ahogado adentro.'],
+  ['marilla', '[seria] Ana… [levanta una ceja] ¿dónde está mi [enfatiza] broche?'],
+  ['ana', '[mira al suelo] [avergonzada] Yo… [traga saliva] no fui. [se muerde el labio]'],
+  ['diana', '[abre mucho los ojos] ¡Qué rico es! [sonríe] ¿Me das otro poquito?'],
+  ['ana', '[soñadora] [lento] Imagínate vivir en un cerezo… [suspira] todo blanco de flores.'],
+  ['gilbert', '[pícara] ¡Zanahorias! [se ríe] ¡Zanahorias!'],
+  ['ana', '[enojada] [entre dientes] Nunca, [grita] ¡nunca te voy a perdonar!'],
+  ['lynde', '[desconfiada] Un niño del orfanato, dicen… [niega] A mí me lo habrían preguntado.'],
+  ['matthew', '[titubea] Bueno… [se encoge de hombros] no sé. [pausa larga] [sonríe levemente] Me cae bien.'],
+  ['ana', '[triste] Me devuelven… [hace un puchero] [lagrimea] porque no soy un niño.'],
+  ['diana', '[bosteza] Ay, perdón. [parpadea] ¿Qué decías?'],
+  ['ana', '[decidida] Me llamo Ana, [levanta las cejas] con una sola ene.'],
+];
+let quien = 'ana', p = null, t = 0, hay = 3, vel = 1, de = null, hasta = 0;
+const poseQuieta = () => ({ ...JSON.parse(JSON.stringify(E.POSTURAS.de_pie)) });
+function decir(q, texto){ quien = q; $('quien').value = q; $('texto').value = texto; const s = Habla.separa(texto); p = { dice: s.dice || 'Mm…', marcas: s.marcas }; hay = Habla.leer(p, 1.5); t = -.35; $('malas').textContent = s.malas.length ? 'No entiendo ' + s.malas.join(' ') + ': prueba con otra palabra, o mira la lista.' : ''; }
+function tamano(){ const r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); }
+addEventListener('resize', tamano);
+let antes = performance.now(), reloj = 0; const cuelga = {};
+function cuadro(ahora){
+  const dt = Math.min(.1, (ahora - antes) / 1000); antes = ahora; reloj += dt * vel; t += dt * vel; pinta(dt * vel); requestAnimationFrame(cuadro); }
+function pinta(dt){
+  const k = Math.min(2, devicePixelRatio || 1), W = cv.width / k, H = cv.height / k, av = Avatares[quien], tt = Math.max(0, t), F = '16px Georgia', alHablar = p && t >= 0 && t < hay;
+  g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = '#d9d0ea'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(140,110,175,.16)'; for (let x = 0; x < W; x += 34) g.fillRect(x, 0, 15, H);
+  let pose = poseQuieta(); if (alHablar) { const q = Habla.gesto(p, tt, hay), n = q ? q.que : 'contar', C = GE.clip(av, 'linea_' + n), i = Math.floor((tt - (q ? q.desde : 0)) * C.fps), N = C.cuadros.length; pose = JSON.parse(JSON.stringify(C.cuadros[C.repite ? i % N : Math.min(N - 1, i)])); if (!q) pose.cabeza = (pose.cabeza || [0, 0]).map(x => x * .4); }
+  if (de && de.q === quien) pose = { ...E.mezclar(de.pose, pose, Math.min(1, dt * 8)), manos: pose.manos }; de = { q: quien, pose: JSON.parse(JSON.stringify(pose)) };
+  pose.cara = 'neutra'; pose.sinSombrero = true; if (p && t >= 0) { pose.cara = Habla.cara('neutra', p, Math.min(tt, hay), hay); Habla.conCabeza(pose, p, tt, hay); }
+  const r = E.armar(av, pose, { dir: 4 }), q0 = E.armar(av, poseQuieta(), { dir: 4 }), a = E.pantalla(q0.cabeza), s = H / 25; g.save(); D.dibujar(g, av, pose, { x: W / 2 - a[0] * s, y: H * .64 - a[1] * s, s, dir: 4, t: reloj, cuelga }); g.restore();
+  if (!p) return; const R = Habla.renglones(g, p, W - 44, F), w = Math.max(...R.map(L => L.w)) + 24, h = R.length * 21 + 14, x = (W - w) / 2, y = 10;
+  g.fillStyle = 'rgba(255,253,246,.96)'; g.strokeStyle = '#7a5a3e'; g.lineWidth = 1.2; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); g.stroke(); Habla.pinta(g, R, x, y + 23, 21, { ancho: w, fuente: F, ahora: t < 0 ? -1 : Habla.va(p, tt, hay) }); }
+QUIENES.forEach(([q, n]) => $('quien').add(new Option(n, q))); $('quien').onchange = () => decir($('quien').value, $('texto').value);
+$('va').onclick = () => decir(quien, $('texto').value); $('texto').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); decir(quien, $('texto').value); } };
+$('lento').onclick = () => { vel = vel === 1 ? .4 : 1; $('lento').classList.toggle('si', vel < 1); decir(quien, $('texto').value); };
+for (const [q, x] of EJEMPLOS) { const b = document.createElement('button'), n = document.createElement('strong'); n.textContent = QUIENES.find(k => k[0] === q)[1] + ': '; b.append(n, ...x.split(/(\[[^\]]*\])/).filter(Boolean).map(y => { if (y[0] !== '[') return y; const e = document.createElement('b'); e.textContent = y; return e; })); b.onclick = () => decir(q, x); $('ejemplos').append(b); }
+const COMO = { fin: 0, gesto: 0, normal: 0 }; for (const m of Object.keys(Habla.MARCAS)) { if (m in COMO) continue; const b = document.createElement('button'), n = m.replace(/_/g, ' '); b.textContent = n; b.onclick = () => decir(quien, `Mira, [${n}] así se ve cuando lo digo.`); $('marcas').append(b); }
+tamano(); decir(...EJEMPLOS[0]); requestAnimationFrame(cuadro);
+</script></body></html>

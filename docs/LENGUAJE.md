@@ -543,6 +543,7 @@ Una escena de una historia pide, además, sin escribirlo, que su historia esté 
   escena en 3D, la de 2D y el juego), y la cámara se queda con quien las hace. Se escriben con su nombre o como salga —`[dice
   sonriendo levemente]`, `[pausa de 2 segundos]`, `[baja la voz]`—; si una no se entiende, `yarn.js` para y da la lista.
   `levemente`, `un poco`, `corta` la hacen más suave; `mucho`, `muy`, `larga`, más fuerte; un número son segundos.
+  Para verlas y probar las propias: `tools/cuerpo/habla.html`.
 
   | | |
   |---|---|

@@ -97,11 +97,10 @@ function guion(n){
         // (lo que va entre llaves en el texto: un valor del mundo —{usando('ana', 'libro')}—, revisado como cualquier expresión)
         const vars = [], conVars = m[2].replace(/\{([^{}]+)\}/g, (_, e) => { vars.push(expr(e, d)); return '{' + (vars.length - 1) + '}'; });
         // (las acotaciones, entre corchetes —[guiño], [sonríe levemente], [pausa: 2]—: fuera del texto, cada una en su letra)
-        const marcas = []; let limpio = ''; for (const x of conVars.split(/(\[[^\]]*\])/)) { if (!/^\[.*\]$/.test(x)) { limpio += /(^|\s)$/.test(limpio) ? x.replace(/^\s+/, '') : x; continue; }
-          const a = Habla.lee(x.slice(1, -1)); if (!a) throw error(n.archivo, i, `no entiendo la acotación ${x}. Hay: ${Object.keys(Habla.MARCAS).join(', ')}`);
-          marcas.push([limpio.length, a]); }
-        limpio = limpio.trimEnd(); if (!limpio && marcas.length) throw error(n.archivo, i, 'una línea de puras acotaciones: falta lo que dice (aunque sea «Mm…»)');
-        if (marcas.length) extra.push(`marcas: [${marcas.map(([en, [que, ...a]]) => que === 'gesto' ? `acotaGesto(${Math.min(en, limpio.length)}, '${a[0]}')` : `acota(${[Math.min(en, limpio.length), `'${que}'`, ...a.map(v => JSON.stringify(v))].join(', ')})`).join(', ')}]`);
+        const { dice: limpio, marcas, malas } = Habla.separa(conVars);
+        if (malas.length) throw error(n.archivo, i, `no entiendo la acotación ${malas[0]}. Hay: ${Object.keys(Habla.MARCAS).join(', ')}`);
+        if (!limpio && marcas.length) throw error(n.archivo, i, 'una línea de puras acotaciones: falta lo que dice (aunque sea «Mm…»)');
+        if (marcas.length) extra.push(`marcas: [${marcas.map(([en, que, ...a]) => que === 'gesto' ? `acotaGesto(${en}, '${a[0]}')` : `acota(${[en, `'${que}'`, ...a.map(v => JSON.stringify(v))].join(', ')})`).join(', ')}]`);
         out.push(`{ q: '${m[1]}', t: ${JSON.stringify(limpio)}${vars.length ? `, vars: [${vars.join(', ')}]` : ''}${extra.map(x => ', ' + x).join('')} }`); continue;
       }
       throw error(n.archivo, i, '«' + t + '» no es una línea de Yarn (quien: texto, -> opción, <<comando>>)');

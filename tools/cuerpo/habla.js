@@ -8,6 +8,7 @@
 
    Aquí está lo que usan la escena en 3D, la de 2D y el juego, igual para todos. p: { dice, marcas: [[letra, cuál, cuánto], …] }; t:
    segundos desde que empezó a decirla; hay: lo que dura el globo.
+     separa(texto) → { dice, marcas, malas }: la línea del guion, sin sus corchetes
      lee(texto) → [cuál, cuánto] | null             dura(p) → lo que se tarda en decirla
      cara(base, p, t, hay, paso) → la cara, para Dibujo.caraDe: la base, lo que le hacen las acotaciones, y la boca
      cabeza(p, t, hay) → [gira, agacha, ladea], para sumar       gesto(p, t, hay) → { que, desde } | null, el del cuerpo desde ahí
@@ -100,6 +101,10 @@ function lee(texto){   // (lo que va entre corchetes → [cuál, cuánto]: 'leve
   if (Object.hasOwn(MARCAS, id) && id !== 'gesto') return n === undefined ? [id] : [id, n];
   s = s.replace(/^(lo )?(?!dice que)(dice|diciendo|habla|hablando|contesta|responde|pregunta) /, '').replace(/^con (una |un |cara )?(de )?/, 'con ');
   const k = ORDEN.find(k => MARCAS[k].es.test(s) || MARCAS[k].es.test(s.replace(/^con /, ''))); return k ? n === undefined ? [k] : [k, n] : null; }
+// (una línea como se escribe en el guion → lo que se lee, las acotaciones con su letra, y las que no se entienden)
+function separa(texto){
+  const marcas = [], malas = []; let dice = ''; for (const x of texto.split(/(\[[^\]]*\])/)) { if (!/^\[.*\]$/.test(x)) { dice += /(^|\s)$/.test(dice) ? x.replace(/^\s+/, '') : x; continue; } const a = lee(x.slice(1, -1)); if (a) marcas.push([dice.length, ...a]); else malas.push(x); }
+  dice = dice.trimEnd(); return { dice, marcas: marcas.map(([i, ...a]) => [Math.min(i, dice.length), ...a]), malas }; }
 const cuanto = a => a === 'leve' ? .55 : a === 'fuerte' ? 1.2 : 1, tiempo = (D, a) => typeof a === 'number' ? a : D.dura * (a === 'leve' ? .5 : a === 'fuerte' ? 1.9 : 1);
 
 // (de las acotaciones, lo que le toca a la boca —Esqueleto.formas— y, con sus tiempos, lo que le toca a lo demás)
@@ -139,5 +144,5 @@ function pinta(g, R, x, y, alto, { ancho = 0, tinta = '#4a2e1c', falta = 'rgba(7
   const al = g.textAlign, bl = g.textBaseline; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   R.forEach((L, i) => { let x1 = x + (ancho ? (ancho - L.w) / 2 : 0); const y1 = y + i * alto + base; for (const P of L.pal) { g.font = P.e + fuente; if (P.n === ahora) { g.fillStyle = marca; g.beginPath(); g.roundRect(x1 - 2.5, y1 - 12.5, P.w + 5, 17, 4); g.fill(); } g.fillStyle = P.n <= ahora ? tinta : falta; g.fillText(P.t, x1, y1); x1 += P.w + R.sp; } });
   g.font = fuente; g.textAlign = al; g.textBaseline = bl; }
-return { MARCAS, lee, plan, dura, leer: lee_, mods, cara: caraDe, cabeza, conCabeza, gesto, va, renglones, pinta };
+return { MARCAS, lee, separa, plan, dura, leer: lee_, mods, cara: caraDe, cabeza, conCabeza, gesto, va, renglones, pinta };
 });
